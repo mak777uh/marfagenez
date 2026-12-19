@@ -54,12 +54,19 @@ least one catalyst» в замыкании F под R′), по §3 — Theorem 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import datetime
+import hashlib
+import io
 import itertools
 import math
 import json
+import os
 import pathlib
 import random
+import shutil
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "checks"))
@@ -67,6 +74,11 @@ import organization as org  # noqa: E402
 
 NETWORKS = ROOT / "lab/chemoton-knockout.json"
 MAX_REACTIONS = 8
+
+CACHE = ROOT / "results" / "closed-raf" / "survey.json"
+CACHE_PIN = "cro-verdict-cache/v1"
+CACHE_AUDIT_K = 0.05
+_FOUND_HOLDER: dict = {}
 
 
 def closure_supp(net: dict, names) -> frozenset:
@@ -1340,9 +1352,8 @@ GROWTH = {
 }
 
 
-def counts(net: dict) -> dict:
-    """Числа, которые прибор печатает: их держит база, иначе мутация меняет их молча."""
-    res = survey(net)
+def counts_from(res: dict) -> dict:
+    """Числа из уже посчитанного survey: единый источник для found, базы и аудита кэша (Q-113)."""
     if "skipped" in res:
         return {"skipped": res["skipped"]}
     return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
@@ -1369,6 +1380,11 @@ def counts(net: dict) -> dict:
             "closure_cp": res["closure"]["closed_cp"],
             "closure_t3_pairs": res["closure"]["t3_pairs"],
             "closure_t3_bad": len(res["closure"]["t3_violations"])}
+
+
+def counts(net: dict) -> dict:
+    """Числа, которые прибор печатает: их держит база, иначе мутация меняет их молча."""
+    return counts_from(survey(net))
 
 
 def judge_baseline(found: dict, base: dict) -> list[str]:
@@ -1766,7 +1782,250 @@ def selftest() -> list[str]:
     if cp["closed_cp"] < 2:
         problems.append("S21c: на фикстуре CP_UNION меньше двух CP-замкнутых наборов — объединять нечего")
 
+    cache_selftest(problems)
+
     return problems
+
+
+# ---------------------------------------------------------- verdict cache (Q-113)
+# Q-113 (docs/QUEUE.md): при неизменных входах перебор даёт один и тот же вердикт,
+# поэтому ЗЕЛЁНЫЙ вердикт кэшируется артефактом results/closed-raf/survey.json с ключом
+# sha256 по всем входам (сети, checks/organization.py, текст прибора, база чисел, пин).
+# Полный перебор — только при смене ключа или отсутствии артефакта; на хите
+# пересчитывается детерминированная выборка k=5% сетей (аудит), расхождение — красное.
+# Красные прогоны не кэшируются. Случайные переборы (closure_union_search и др.)
+# детерминированы seed'ами, которые лежат в тексте прибора и потому входят в ключ;
+# аудит-пересчёт покрывает именованные сети, а правка любого байта прибора
+# инвалидирует артефакт целиком.
+
+
+def cache_key(root: pathlib.Path = ROOT) -> str:
+    """sha256 по всем входам вердикта; root переопределяется только в тестах."""
+    h = hashlib.sha256()
+    for rel in ("lab/chemoton-knockout.json", "checks/organization.py",
+                "checks/" + pathlib.Path(__file__).name, "lab/closed-raf-baseline.json"):
+        h.update((root / rel).read_bytes())
+        h.update(b"\0")
+    h.update(CACHE_PIN.encode())
+    return h.hexdigest()
+
+
+def load_nets() -> dict:
+    """Сети вердикта: файл плюс встроенные фикстуры (единый источник для main и аудита)."""
+    data = json.loads(NETWORKS.read_text(encoding="utf-8"))
+    nets = dict(data["networks"])
+    nets["rafNet"] = org.RAFNET
+    nets["rafNoCatalyst"] = org.RAFNO_CATALYST
+    nets["unionNet"] = org.UNIONNET
+    nets["paperS3"] = PAPER_S3          # материал самих авторов (2004, стр. 2–3), не наш
+    return nets
+
+
+def _cache_sample(names, key):
+    """Выборка k=5% имён (минимум одно) для аудита хита.
+
+    Семя — ключ плюс дата: внутри одних суток выборка детерминирована, но день ко дню
+    ротируется, поэтому за несколько гейтов аудит пересчитывает ВСЕ сети, а не одну
+    и ту же; подмена нечитаемой записи артефакта рано или поздно поймана.
+    """
+    seed = key + ":" + datetime.date.today().isoformat()
+    ordered = sorted(names, key=lambda n: hashlib.sha256((seed + ":" + n).encode()).hexdigest())
+    k = max(1, int(round(CACHE_AUDIT_K * len(ordered))))
+    return ordered[:k]
+
+
+def load_cache(key: str):
+    """Артефакт хита или None: битый, чужой или незелёный артефакт — просто miss."""
+    try:
+        art = json.loads(CACHE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if (art.get("schema") != 1 or art.get("pin") != CACHE_PIN or art.get("key") != key
+            or art.get("rc") != 0 or not isinstance(art.get("stdout"), str)
+            or not isinstance(art.get("found"), dict)):
+        return None
+    return art
+
+
+def audit_hit(art: dict, nets: dict):
+    """Пересчёт выборки: кэшированный вердикт обязан совпасть с пересчётом."""
+    found = art["found"]
+    names = sorted(nets)
+    for n in names:
+        if n not in found and "skipped" not in counts(nets[n]):
+            return f"{n}: сети нет в артефакте, а пересчёт её не пропускает"
+    sampleable = [n for n in names if n in found]
+    if not sampleable:
+        return "в артефакте нет ни одной сети — аудировать нечего"
+    for n in _cache_sample(sampleable, art["key"]):
+        got = counts(nets[n])
+        if got != found[n]:
+            diff = {k: (found[n].get(k), got.get(k))
+                    for k in set(got) | set(found[n]) if got.get(k) != found[n].get(k)}
+            return f"{n}: пересчёт выборки разошёлся с артефактом {diff}"
+    return None
+
+
+def write_cache(key: str, text: str) -> None:
+    """Зелёный вердикт → артефакт (атомарно); вызывается только при rc=0."""
+    art = {"schema": 1, "pin": CACHE_PIN, "key": key, "rc": 0, "audit_k": CACHE_AUDIT_K,
+           "created": datetime.date.today().isoformat(), "stdout": text,
+           "found": json.loads(json.dumps(_FOUND_HOLDER))}
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_name(CACHE.name + ".tmp")
+    tmp.write_text(json.dumps(art, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.replace(tmp, CACHE)
+    try:
+        shown = CACHE.relative_to(ROOT)
+    except ValueError:
+        shown = CACHE
+    print(f"CLOSED_RAF_CACHE: miss key={key[:12]} — полный перебор зелёный, артефакт записан ({shown})")
+
+
+def cli(argv: list[str]) -> int:
+    """Точка входа: кэш зелёного вердикта (Q-113) поверх неизменённого полного прогона."""
+    if "--selftest" in argv or "--write-baseline" in argv:
+        return main(argv)
+    try:
+        key = cache_key()
+    except OSError as exc:
+        print(f"CLOSED_RAF_CACHE: ключ не считается ({exc}) — полный прогон без кэша")
+        return main(argv)
+    art = load_cache(key)
+    if art is not None:
+        try:
+            nets = load_nets()
+        except (OSError, KeyError, json.JSONDecodeError):
+            nets = None
+        if nets is not None:
+            err = audit_hit(art, nets)
+            if err is not None:
+                print(f"CLOSED_RAF_RED: артефакт кэша не прошёл аудит: {err}")
+                return 1
+            sys.stdout.write(art["stdout"])
+            net_keys = [n for n in sorted(nets) if n in art["found"]]
+            sample = _cache_sample(net_keys, key)
+            print(f"CLOSED_RAF_CACHE: hit key={key[:12]}, аудит k={CACHE_AUDIT_K} "
+                  f"(ротация по дате {datetime.date.today().isoformat()}): пересчитано "
+                  f"{len(sample)} из {len(net_keys)} сетей ({', '.join(sample)}) — совпало с артефактом; "
+                  "полный перебор пропущен, входы не изменились")
+            return 0
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = main(argv)
+    text = buf.getvalue()
+    sys.stdout.write(text)
+    if rc == 0:
+        write_cache(key, text)
+    else:
+        print(f"CLOSED_RAF_CACHE: miss key={key[:12]}, rc={rc} — красный прогон не кэшируется")
+    return rc
+
+
+def cache_selftest(problems: list[str]) -> None:
+    """S22 (Q-113): кэш вердикта — ключ, хит, аудит порчи, miss, красный не кэшируется.
+
+    Тесты внутрипроцессные на малых фикстурах, полный перебор не запускается:
+    цепочка «правка входа → смена ключа» проверена на каждом из четырёх входов
+    (включая текст прибора — planted-дефект меняет ключ и потому пересчитывается),
+    «хит → аудит → replay» и «miss → полный прогон → запись артефакта» — подменой
+    main/load_nets; настоящее красное от расхождения чисел ловит храповик
+    judge_baseline (проверен тестами выше).
+    """
+    global CACHE
+    saved = {"CACHE": CACHE, "load_nets": load_nets, "main": main}
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            CACHE = pathlib.Path(td) / "survey.json"
+
+            # S22a/b: ключ чувствителен к КАЖДОМУ входу
+            root = pathlib.Path(td) / "tree"
+            rels = ("lab/chemoton-knockout.json", "checks/organization.py",
+                    "checks/" + pathlib.Path(__file__).name, "lab/closed-raf-baseline.json")
+            for rel in rels:
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / rel, p)
+            base_key = cache_key(root)
+            if len(base_key) != 64:
+                problems.append("S22a: ключ не похож на sha256")
+            for rel in rels:
+                p = root / rel
+                original = p.read_bytes()
+                p.write_bytes(original + b"\n# planted\n")
+                if cache_key(root) == base_key:
+                    problems.append(f"S22b: ключ не изменился при правке {rel} — кэш слеп к входу")
+                p.write_bytes(original)
+
+            # S22c: хит переигрывает вердикт и проходит аудит
+            tiny = {"tinyCycle": cro_self_cycle_net(), "tinyGrowth": GROWTH}
+            globals()["load_nets"] = lambda: dict(tiny)
+            key = cache_key()
+            found = {n: counts(net) for n, net in tiny.items()}
+            art = {"schema": 1, "pin": CACHE_PIN, "key": key, "rc": 0,
+                   "stdout": "VERDICT-LINE\n", "found": found}
+            CACHE.write_text(json.dumps(art), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([])
+            out = buf.getvalue()
+            if rc != 0 or "VERDICT-LINE" not in out or "CLOSED_RAF_CACHE: hit" not in out:
+                problems.append(f"S22c: хит не сработал (rc={rc}): {out[-300:]}")
+
+            # S22d: аудит ловит порчу артефакта
+            bad = json.loads(json.dumps(art))
+            for n in bad["found"]:
+                for k in list(bad["found"][n]):
+                    if isinstance(bad["found"][n][k], int):
+                        bad["found"][n][k] += 1
+            CACHE.write_text(json.dumps(bad), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([])
+            if rc == 0 or "CLOSED_RAF_RED" not in buf.getvalue():
+                problems.append(f"S22d: порча артефакта не поймана аудитом (rc={rc})")
+
+            # S22e/f: miss при чужом ключе → полный прогон → артефакт перезаписан
+            def fake_main(argv):
+                print("FULL-RUN")
+                _FOUND_HOLDER.clear()
+                _FOUND_HOLDER.update({n: counts(net) for n, net in tiny.items()})
+                return 0
+            globals()["main"] = fake_main
+            CACHE.write_text(json.dumps({**art, "key": "f" * 64}), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([])
+            out = buf.getvalue()
+            if rc != 0 or "FULL-RUN" not in out or "CLOSED_RAF_CACHE: miss" not in out:
+                problems.append(f"S22e: miss-ветка не сработала (rc={rc}): {out[-300:]}")
+            art2 = json.loads(CACHE.read_text(encoding="utf-8"))
+            if art2.get("key") != key or art2.get("found") != found:
+                problems.append("S22f: артефакт после miss не перезаписан зелёным вердиктом")
+
+            # S22g: сразу после miss повторный вызов — хит
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([])
+            if rc != 0 or "CLOSED_RAF_CACHE: hit" not in buf.getvalue():
+                problems.append(f"S22g: после miss повтор не попал в кэш (rc={rc})")
+
+            # S22h: красный прогон не кэшируется
+            def red_main(argv):
+                print("RED-RUN")
+                return 1
+            globals()["main"] = red_main
+            CACHE.unlink()
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([])
+            if rc != 1 or CACHE.exists():
+                problems.append(f"S22h: красный прогон закэшировался (rc={rc})")
+    finally:
+        CACHE = saved["CACHE"]
+        globals()["load_nets"] = saved["load_nets"]
+        globals()["main"] = saved["main"]
+        _FOUND_HOLDER.clear()
 
 
 # -------------------------------------------------------------------- main -----
@@ -1786,18 +2045,13 @@ def main(argv: list[str]) -> int:
         return 0 if not problems else 1
 
     try:
-        data = json.loads(NETWORKS.read_text(encoding="utf-8"))
-        nets = dict(data["networks"])
+        nets = load_nets()
     except (OSError, KeyError, json.JSONDecodeError) as exc:
         print(f"CLOSED_RAF_SKIP: сети не читаются ({exc}) — проверять нечего")
         return 3
 
-    nets["rafNet"] = org.RAFNET
-    nets["rafNoCatalyst"] = org.RAFNO_CATALYST
-    nets["unionNet"] = org.UNIONNET
-    nets["paperS3"] = PAPER_S3          # материал самих авторов (2004, стр. 2–3), не наш
-
-    found: dict = {}
+    found = _FOUND_HOLDER
+    found.clear()
     total_closed = total_viol = total_strict_viol = total_converse = 0
     total_rprime = 0
     total_witness = total_witness_bad = total_multi = 0
@@ -1819,32 +2073,7 @@ def main(argv: list[str]) -> int:
         total_witness_bad += len(res["witness_bad"])
         total_multi += res["multi_pass"]
         total_closed_source += len(res["closed_source"])
-        found[name] = {"closed_raf": len(res["closed_rafs"]),
-                       "closed_strict": len(res["closed_strict"]),
-                       "closed_cp": len(res["closed_cp"]),
-                       "cp_violations": len(res["cp_violations"]),
-                       "t2_violations": len(res["t2_violations"]),
-                       "t2_rprime": len(res["t2_rprime"]),
-                       "witness_sets": len(res["witness_sets"]),
-                       "witness_bad": len(res["witness_bad"]),
-                       "flux_violations": len(res["flux_violations"]),
-                       "flux_gray": len(res["flux_gray"]),
-                       "flux_disagreements": len(res["flux_disagreements"]),
-                       "t2_inside_class": len(res["t2_inside_class"]),
-                       "spontaneous_nonfood": len(res["spontaneous_nonfood"]),
-                       "flux_zero": res["flux_census"]["zero"],
-                       "flux_one": res["flux_census"]["one"],
-                       "self_flux_divergences": len(res["self_flux_divergences"]),
-                       "closed_source": len(res["closed_source"]),
-                       "violations": len(res["violations"]),
-                       "source_violations": len(res["source_violations"]),
-                       "closure_raf": res["closure"]["raf"],
-                       "closure_t1": len(res["closure"]["t1_violations"]),
-                       "closure_t2_pairs": res["closure"]["t2_pairs"],
-                       "closure_t2_bad": len(res["closure"]["t2_violations"]),
-                       "closure_cp": res["closure"]["closed_cp"],
-                       "closure_t3_pairs": res["closure"]["t3_pairs"],
-                       "closure_t3_bad": len(res["closure"]["t3_violations"])}
+        found[name] = counts_from(res)
         total_converse += len(res["converse"])
         total_t1 += len(res["closure"]["t1_violations"])
         total_t2_pairs += res["closure"]["t2_pairs"]
@@ -2150,4 +2379,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(cli(sys.argv[1:]))
