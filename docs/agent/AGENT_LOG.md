@@ -30581,9 +30581,8 @@ rate и demand независимо (ограничение `C-131` из цик�
 детерминированных вердиктов по ключу входов, которое здесь дало 158.7 с → 0.5 с без потери
 чувствительности (planted-дефект по-прежнему краснеет).
 
-Коммит записи: 05d60f3b (журнал называет его — 05cd10b0; полный гейт на 05cd10b0 остановился
-на preflight: 4 провала — atlas_fresh, elephant_map_coverage, elephant_map_slices (карты не
-пересобраны после FINDING-2206) и results_allowlist (новый вид артефакта
-results/closed-raf/survey.json не был зарегистрирован); починка — этот коммит: allowlist +
-PROTOCOL.md + пересборка atlas/elephant/embeddings, все 4 чека проверены по отдельности rc=0;
+Коммит записи: 05d60f3b (журнал — 05cd10b0; фикс preflight — 7ea24e33: allowlist + PROTOCOL.md +
+пересборка atlas/elephant/embeddings, 4 чека rc=0 по отдельности; повторный гейт на 7ea24e33:
+preflight GREEN 285, но секция agents красная — состояние отстало от правки
+checks/results_allowlist.py; этот коммит синхронизирует docs/agent/AGENT_STATE.md;
 повторный полный гейт и записи gate_section — следующие коммиты цикла)
