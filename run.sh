@@ -936,6 +936,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check reach_selftest python3 checks/reach.py --selftest
   preflight_check accepted_tools_wired python3 checks/accepted_tools_wired.py
   preflight_check accepted_tools_wired_selftest python3 checks/accepted_tools_wired.py --selftest
+# E1/F1 (цикл 1403): контроль новизны (docs/UPSTREAM.md §2) теперь в автоматическом
+# гейте, fail-closed; на 19.12 вердикт зелёный (НОВА, контроль 5/5 известных).
+preflight_check novelty_check python3 tools/novelty_check.py --theorem Medium.kernel_step_subset --against laws/PortProbe
+preflight_check novelty_check_selftest python3 tools/novelty_check.py --selftest
   # Принятые инструменты пайплайна Lean Research Integration. У lean_contract и
   # lean_impact вердикт настоящий (документы-примеры и граф импортов laws/); у
   # остальных в дереве нет входа — lab/state/lean-index не коммитится, — поэтому
@@ -2164,7 +2168,13 @@ do_accepted() {
     python3 tools/upstream_candidates.py >/dev/null 2>&1 && echo "    ok upstream_candidates" || { echo "    FAIL upstream_candidates"; rc=1; }
   fi
   if [ -f tools/novelty_check.py ]; then
-    python3 tools/novelty_check.py --theorem Medium.kernel_step_subset --against laws/PortProbe >/dev/null 2>&1 && echo "    ok novelty_check (на реальной теореме)" || echo "    (novelty_check: нет PortProbe — пропуск)"
+    if [ ! -d laws/PortProbe ]; then
+      echo "    (novelty_check: нет laws/PortProbe — пропуск)"
+    elif python3 tools/novelty_check.py --theorem Medium.kernel_step_subset --against laws/PortProbe >/dev/null 2>&1; then
+      echo "    ok novelty_check (на реальной теореме)"
+    else
+      echo "    FAIL novelty_check (на реальной теореме)"; rc=1
+    fi
   fi
 
   # prereg: все предрегистрации валидны
@@ -2570,6 +2580,20 @@ do_leangraph() {
     echo "    FAIL: реестр невалиден"
     grep -E "ERROR" "$out" | head -3 | sed "s/^/      /"
   fi
+  # E1 (цикл 1403): research-очередь из СВЕЖЕГО индекса (--ensure-index выше прибил
+  # его к HEAD). Вывод в temp через --output, чтобы не пачкать дерево. Отказ
+  # инструмента — FAIL; пустая очередь — INFO (может быть легитимно пустой).
+  local qout qrc=0
+  qout=$(mktemp)
+  if ! python3 tools/lean_research_queue.py --output "$qout" >/dev/null 2>&1; then
+    echo "    FAIL: lean_research_queue не отработал на свежем индексе"
+    rc=1
+  elif [ ! -s "$qout" ]; then
+    echo "    INFO: lean_research_queue дал пустую очередь (проверить вручную)"
+  else
+    echo "    ok lean_research_queue: очередь из свежего индекса ($(wc -c < "$qout") байт)"
+  fi
+  rm -f "$qout"
   rm -f "$out"
   return $rc
 }

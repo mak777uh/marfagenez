@@ -56,6 +56,18 @@ AGENT_STATE.md не переписываются никогда — иначе c
   Прибор атласа подключён в гейт: `preflight_check atlas_fresh python3 tools/atlas_build.py --check`
   и `atlas_fresh_selftest`; отставший `docs/ATLAS.md` теперь краснеет в preflight, а не живёт
   отдельно от дерева (P-009: принятый инструмент обязан быть вызван).
+### §2.0 Короткое состояние (цикл 1403, 2026-12-19)
+- **Аудит 19.12, батч исправлений 1.** `novelty_check` теперь в preflight fail-closed
+  (docs/UPSTREAM.md §2; вердикт зелёный, встроенный контроль 5/5 известных); `do_accepted`
+  больше не маскирует отказ новизны как «пропуск»; `do_leangraph` генерирует research-очередь
+  из свежего HEAD-индекса (вывод в temp; очередь ожила: кандидаты F-019/F-030 scouting_required);
+  `latest_index` — по mtime (была сортировка хэш-имён, риск стале-индекса); `next_step` печатает
+  NEXT_STEP_INFO слепые зоны метрики (G8, центр 0); ключи кэшей Q-120 — по `git ls-files`
+  (tracked), локальный warmup и git-worktree пин теперь дают одинаковые ключи; кэши регенерированы
+  (TC 837195d58b98, SL 7cd26ae34fc9), хиты локально зелёные. Отложено в Q-127: selftest closed_raf
+  42с/прeflight, gate_coverage_fresh 25с, exp_memory_sampling 26.5с, exp_memory_cost 20.5с,
+  lean_ffi_feature 19.5с. Детали: `docs/FINDING-2212.md`. Открыто: G8-объект (наследуемое
+  описание сети) — настоящий блокер главной цели.
 ### §2.0 Короткое состояние (цикл 1402, 2026-12-19)
 - **Q-120 исполнен: кэши зелёных вердиктов exp-лейна (19.12).** `checks/tree_contract.py` (37 с → 2.1 с на хите,
   аудит k=5% — 21 из 413 файлов сошёлся) и `checks/stub_links.sh` (33 с → живой аудит одной подпроверки по

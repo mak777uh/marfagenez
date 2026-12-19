@@ -84,6 +84,9 @@ def check(root):
     rows = parse(text)
     if not rows:
         return ['NEXT_STEP_RED: в docs/GOAL-CLAUSES.md не разобрано ни одной клаузы — проверка не может сработать']
+    blind = [r['id'] for r in rows if r.get('centrality', 0) == 0 and r['status'] != 'proven']
+    if blind:
+        print('NEXT_STEP_INFO: слепые зоны метрики (центр 0, вне топа без override): ' + ', '.join(blind))
     want = top_ids(rows)
     if not LOG.exists():
         return ['NEXT_STEP_RED: нет журнала циклов']

@@ -28,6 +28,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -232,29 +233,59 @@ def categorize(name, invoked_set, imports, data, legacy):
     return "orphan"
 
 
+def _tracked(root):
+    """Множество tracked-путей (git ls-files) или None, если git недоступен.
+
+    F11 (цикл 1403): ключ обязан совпадать с git-worktree пином гейта — в пине
+    только tracked-файлы, а локально rglob видит ещё и игнорируемые
+    (core/results/, __pycache__), из-за чего кэш вечно промахивался в гейте.
+    """
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=str(root),
+                             capture_output=True, timeout=60)
+        if out.returncode == 0:
+            return {p for p in out.stdout.decode("utf-8", "replace").split("\0") if p}
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _top_level(rel, dir_name):
+    if not rel.startswith(dir_name + "/"):
+        return False
+    rest = rel[len(dir_name) + 1:]
+    return rest != "" and "/" not in rest
+
+
 def cache_key(root=None):
-    """sha256 по всем входам вердикта; root переопределяется только в тестах."""
+    """sha256 по всем входам вердикта; root переопределяется только в тестах.
+
+    Набор файлов — tracked (git ls-files), чтобы ключ совпадал с пином гейта;
+    в tmp-фикстурах selftest'а git нет — fallback на обход дерева (прежний вид).
+    """
     root = root or ROOT
     h = hashlib.sha256()
+    tracked = _tracked(root)
 
-    def add(p):
-        h.update(p.read_bytes())
+    def add(rel):
+        h.update(rel.encode())
+        h.update(b"\0")
+        h.update((root / rel).read_bytes())
         h.update(b"\0")
 
-    add(root / "run.sh")
-    checks = root / "checks"
-    for p in sorted(checks.iterdir(), key=lambda q: q.name):
-        if p.is_file():
-            h.update(p.name.encode())
-            h.update(b"\0")
-            add(p)
-    probes = root / "probes"
-    if probes.exists():
-        for p in sorted(probes.iterdir(), key=lambda q: q.name):
-            if p.is_file():
-                h.update(("probes/" + p.name).encode())
-                h.update(b"\0")
-                add(p)
+    add("run.sh")
+    if tracked is not None:
+        rels = sorted(r for r in tracked
+                      if _top_level(r, "checks") or _top_level(r, "probes"))
+    else:
+        rels = []
+        for d in ("checks", "probes"):
+            dp = root / d
+            if dp.exists():
+                rels += [d + "/" + p.name for p in sorted(dp.iterdir(), key=lambda q: q.name)
+                         if p.is_file()]
+    for rel in rels:
+        add(rel)
     h.update(CACHE_PIN.encode())
     return h.hexdigest()
 

@@ -191,7 +191,7 @@ CACHE_FILE="$CACHE_DIR/cache.json"
 CACHE_PIN="stub-links-verdict-cache/v1"
 
 cache_key=$(python3 - "$ROOT" "$CACHE_PIN" <<'PY'
-import hashlib, pathlib, sys
+import hashlib, pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
 pin = sys.argv[2]
 h = hashlib.sha256()
@@ -205,9 +205,25 @@ def add(rel, p):
 for rel in ("laws/Legacy/FFI.lean", "checks/stub_links.sh",
             "checks/stub_covers_bridge.py"):
     add(rel, root / rel)
-for p in sorted((root / "core").rglob("*")):
-    if p.is_file() and "target" not in p.relative_to(root).parts:
-        add(str(p.relative_to(root)), p)
+# F11 (цикл 1403): набор core-файлов — tracked (git ls-files), чтобы ключ совпал
+# с git-worktree пином гейта; игнорируемые core/results/ и core/target/ в пине
+# отсутствуют. В tmp-копиях без git — fallback на rglob (прежнее поведение).
+tracked = None
+try:
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=str(root),
+                         capture_output=True, timeout=60)
+    if out.returncode == 0:
+        tracked = {p for p in out.stdout.decode("utf-8", "replace").split("\0") if p}
+except (OSError, subprocess.SubprocessError):
+    tracked = None
+if tracked is not None:
+    rels = sorted(r for r in tracked
+                 if r.startswith("core/") and "target" not in pathlib.PurePosixPath(r).parts)
+else:
+    rels = [str(p.relative_to(root)) for p in sorted((root / "core").rglob("*"))
+            if p.is_file() and "target" not in p.relative_to(root).parts]
+for rel in rels:
+    add(rel, root / rel)
 h.update(pin.encode())
 print(h.hexdigest())
 PY

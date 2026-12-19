@@ -71,7 +71,9 @@ def latest_index() -> Path:
     candidates = sorted(INDEX_DIR.glob("index-*.json"))
     if not candidates:
         raise SystemExit("no lean index artifact; run lab/lean_formula_index.py first")
-    return candidates[-1]
+    # E1b (цикл 1403): имена файлов — хэши коммитов, сортировка по имени не даёт
+    # «самый свежий»; берём по mtime, иначе очередь строится на стале-индексе.
+    return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
 def formula_docs(formula_id: str) -> list[str]:
