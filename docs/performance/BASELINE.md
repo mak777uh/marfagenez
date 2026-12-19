@@ -1,9 +1,9 @@
 # BASELINE — измеренные длительности гейта
 
 <!-- Сгенерировано tools/perf_baseline.py; руками не править: --write перезапишет. -->
-<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-19T17:19:37Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "2ff10aadc38156026f9fd80a73584d5a82fc3294f21cd2f5394c4805e788ee27", "records": 168000} -->
+<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-19T17:52:11Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "37f28f4053c8c052753905d1025c04975f6cae9a40e41e2c0b665b23e713af12", "records": 168297} -->
 
-Источник: `lab/perf-ledger.jsonl` — записей 168000, коммитов 490, последняя запись `2026-12-19T17:19:37Z`.
+Источник: `lab/perf-ledger.jsonl` — записей 168297, коммитов 491, последняя запись `2026-12-19T17:52:11Z`.
 Коммит последней записи: `ff7b2593`.
 
 Проверок в леджере: 361. Разделов: 5.
@@ -23,13 +23,13 @@
 
 | проверка | раздел | запусков | сумма, с | среднее, с | максимум, с | последний rc |
 |---|---|---|---|---|---|---|
-| `closed_raf_organization` | `preflight` | 451 | 82851.00 | 183.71 | 1127.00 | 0 |
-| `disk_free` | `preflight` | 572 | 30682.00 | 53.64 | 452.00 | 0 |
-| `laws_registry` | `preflight` | 507 | 21697.00 | 42.79 | 496.00 | 0 |
-| `closed_raf_organization_selftest` | `preflight` | 447 | 21561.00 | 48.23 | 296.00 | 0 |
-| `claims` | `gate_section` | 29 | 17423.00 | 600.79 | 3159.00 | 0 |
-| `gate_coverage_fresh` | `preflight` | 586 | 16471.00 | 28.11 | 141.00 | 0 |
-| `audit` | `gate_section` | 29 | 12644.00 | 436.00 | 2267.00 | 0 |
+| `closed_raf_organization` | `preflight` | 452 | 82851.00 | 183.30 | 1127.00 | 0 |
+| `disk_free` | `preflight` | 573 | 30684.00 | 53.55 | 452.00 | 0 |
+| `laws_registry` | `preflight` | 508 | 21697.00 | 42.71 | 496.00 | 0 |
+| `closed_raf_organization_selftest` | `preflight` | 448 | 21599.00 | 48.21 | 296.00 | 0 |
+| `claims` | `gate_section` | 30 | 17793.00 | 593.10 | 3159.00 | 0 |
+| `gate_coverage_fresh` | `preflight` | 587 | 16497.00 | 28.10 | 141.00 | 0 |
+| `audit` | `gate_section` | 30 | 12868.00 | 428.93 | 2267.00 | 0 |
 | `test` | `gate_section` | 21 | 12379.00 | 589.48 | 2381.00 | 0 |
 | `lean` | `gate_section` | 21 | 10498.00 | 499.90 | 1857.00 | 0 |
 | `tree_contract.py` | `exp` | 210 | 9704.00 | 46.21 | 503.00 | 0 |
@@ -52,14 +52,14 @@
 | `exp_look_order.py` | 210 | 280.00 | 1.33 | 13.00 | 0 |
 | `exp05_frozen.py` | 211 | 184.00 | 0.87 | 6.00 | 0 |
 | `exp_shape_regulator.py` | 209 | 166.00 | 0.79 | 7.00 | 0 |
-| `exp4202_prereg_match_selftest` | 590 | 38.00 | 0.06 | 1.00 | 0 |
+| `exp4202_prereg_match_selftest` | 591 | 38.00 | 0.06 | 1.00 | 0 |
 
 ## Разделы гейта
 
 | раздел | записей | проверок | сумма, с |
 |---|---|---|---|
-| `preflight` | 156257 | 287 | 221264.00 |
-| `gate_section` | 393 | 15 | 67323.00 |
+| `preflight` | 156544 | 287 | 221415.00 |
+| `gate_section` | 403 | 15 | 67993.00 |
 | `exp` | 11337 | 54 | 51191.00 |
 | `models` | 3 | 3 | 656.00 |
 | `tool` | 10 | 2 | 0.00 |
