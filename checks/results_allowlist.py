@@ -45,6 +45,9 @@ ALLOW = [
     (r"(left|right|random)[^/]*\.json$", "артефакт сравнения"),
     (r"nets/[^/]+\.json$", "сеть моста структура-динамика (tools/net_export.py, results/cot-bridge)"),
     (r"_archive/", "история (не проверяется)"),
+    (r"closed-raf/survey\.json$",
+     "кэш вердикта closed_raf_organization (Q-113: ключ sha256 по входам, "
+     "носитель checks/closed_raf_organization.py, красные прогоны не кэшируются)"),
 ]
 
 
