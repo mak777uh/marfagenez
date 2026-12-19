@@ -7808,3 +7808,93 @@ fn s6_grown_novelty_competition() {
     //Assert только на null (прибор валиден); научные ячейки печатаются, не утверждаются.
     assert!(p5, "нулевой контроль обязан стоять около половины: {:.3}", m_null);
 }
+
+/// `S1` probe (NEILL-KRISHNAMURTI-L4.md, docs/ideas): осуществимость метрики каскада R0 из
+/// УЖЕ логируемых строк «рост:». G1 логирует шаблон и нового: «рост: G1 дупликация SRC -> DST»;
+/// G4 логирует цель: «рост: G4 vmax ID old -> new»; G3 — «рост: G3 восстановлен ID».
+/// R0 (ветвление) = доля событий G1, чей ШАБЛОН — выросший процесс (p_g*), среди всех G1;
+/// дополнительно считаем G4/G3, действующие на p_g* («дальнейшие изменения новизны»).
+/// Пробный прогон: те же плечи, что n40 (A/B/S), 5 seed'ов; ничем не утверждается, только печать.
+#[test]
+fn n41_cascade_probe() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        // формат: «TAG: рост: G1 дупликация SRC -> DST (vmax xU)»
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    let mut print_arm = |name: &str, mu: f64, sham: bool| {
+        let mut g1_total = 0usize;
+        let mut g1_pg_template = 0usize;
+        let mut g1_created_pg = 0usize;
+        let mut g4_on_pg = 0usize;
+        let mut g4_total = 0usize;
+        let mut g3_on_pg = 0usize;
+        let mut max_depth = 0usize;
+        for k in 0..5u64 {
+            let (h, _ma, _hs, _share, _reached) = run_n40(SEED + k, mu, sham);
+            // глубина каскада: цепочка p_g1 -> p_g2 -> ... по шаблонам G1
+            let mut parent: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+            for line in &h.log {
+                if line.contains("рост: G1 дупликация ") {
+                    g1_total += 1;
+                    if let Some((src, dst)) = parse_g1(line) {
+                        if dst.starts_with("p_g") {
+                            g1_created_pg += 1;
+                            parent.insert(dst.clone(), src.clone());
+                        }
+                        if src.starts_with("p_g") {
+                            g1_pg_template += 1;
+                        }
+                    }
+                } else if line.contains("рост: G4 vmax ") {
+                    g4_total += 1;
+                    let i = line.find("рост: G4 vmax ").unwrap();
+                    let rest = &line[i + "рост: G4 vmax ".len()..];
+                    let id = rest.split_whitespace().next().unwrap_or("");
+                    if id.starts_with("p_g") {
+                        g4_on_pg += 1;
+                    }
+                } else if line.contains("рост: G3 восстановлен ") {
+                    let i = line.find("рост: G3 восстановлен ").unwrap();
+                    let id = line[i + "рост: G3 восстановлен ".len()..].trim();
+                    if id.starts_with("p_g") {
+                        g3_on_pg += 1;
+                    }
+                }
+            }
+            for dst in parent.keys() {
+                let mut depth = 1usize;
+                let mut cur = dst.clone();
+                while let Some(p) = parent.get(&cur) {
+                    if !p.starts_with("p_g") {
+                        break;
+                    }
+                    depth += 1;
+                    cur = p.clone();
+                    if depth > 16 {
+                        break;
+                    }
+                }
+                max_depth = max_depth.max(depth);
+            }
+        }
+        let r0 = if g1_total > 0 {
+            g1_pg_template as f64 / g1_total as f64
+        } else {
+            0.0
+        };
+        println!(
+            "N41 {} (mu_grow={}, sham={}): G1 всего {}, из них шаблон p_g* {} (R0={:.3}), создано p_g* {}, G4 на p_g* {}/{}, G3 p_g* {}, max глубина каскада {}",
+            name, mu, sham, g1_total, g1_pg_template, r0, g1_created_pg, g4_on_pg, g4_total, g3_on_pg, max_depth
+        );
+    };
+    print_arm("A", 0.0, false);
+    print_arm("B", 0.02, false);
+    print_arm("S", 0.02, true);
+}
