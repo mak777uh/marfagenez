@@ -20,6 +20,12 @@ Usage:
 
 from __future__ import annotations
 
+import contextlib
+import datetime
+import hashlib
+import io
+import json
+import os
 import pathlib
 import re
 import sys
@@ -29,6 +35,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKS = ROOT / "checks"
 PROBES = ROOT / "probes"
 LEGACY = CHECKS / "LEGACY.txt"
+
+CACHE = ROOT / "results" / "tree-contract" / "cache.json"
+CACHE_PIN = "tree-contract-verdict-cache/v1"
+CACHE_AUDIT_K = 0.05
+_STATUS_HOLDER: dict = {}
 
 CALL_RE = re.compile(r"(?:python3|python|bash|node)\s+(\S*checks/[a-z_0-9]+\.(?:py|sh|js))")
 
@@ -112,7 +123,14 @@ def write_legacy(invoked_set: set[str], imports: dict[str, list[str]],
     return 0
 
 
-def check(root: pathlib.Path = ROOT) -> list[str]:
+def check(root: pathlib.Path | None = None) -> list[str]:
+    errs, _ = check_full(root)
+    return errs
+
+
+def check_full(root: pathlib.Path | None = None) -> tuple[list[str], dict]:
+    """Вердикт check() плюс status: имя файла → категория регистрации (аудит кэша Q-120)."""
+    root = root or ROOT
     checks = root / "checks"
     probes = root / "probes"
     run = (root / "run.sh").read_text(encoding="utf-8")
@@ -151,7 +169,13 @@ def check(root: pathlib.Path = ROOT) -> list[str]:
                 errs.append(f"T4 `probes/{path.name}` не назван в probes/INDEX.md")
             if path.name in invoked_set:
                 errs.append(f"T5 `probes/{path.name}` запускается гейтом: probes/ — не гейт")
-    return errs
+    status = {name: categorize(name, invoked_set, imports, data, legacy)
+              for name in sorted(files)}
+    if probes.exists():
+        for path in sorted(probes.iterdir()):
+            if path.is_file() and path.name not in ("INDEX.md", "README.md"):
+                status["probes/" + path.name] = "probes"
+    return errs, status
 
 
 def selftest() -> int:
@@ -177,15 +201,253 @@ def selftest() -> int:
     print(f"  {'ok  ' if commented else 'FAIL'} упоминание в комментарии не считается вызовом")
     print(f"  {'ok  ' if data_named else 'FAIL'} данные чека по имени зарегистрированы")
     print(f"  {'ok  ' if data_orphan else 'FAIL'} данные-сирота ловятся")
-    return 0 if (orphan and commented and data_named and data_orphan) else 1
+    cache_ok = cache_selftest() == 0
+    print(f"  {'ok  ' if cache_ok else 'FAIL'} кэш вердикта (Q-120): хит, аудит порчи, planted-дефект через кэш")
+    return 0 if (orphan and commented and data_named and data_orphan and cache_ok) else 1
 
 
-def main(argv: list[str]) -> int:
+# ---------------------------------------------------------- verdict cache (Q-120)
+# Q-120 (docs/QUEUE.md): при неизменных входах дерево проверок даёт один и тот же
+# вердикт, поэтому ЗЕЛЁНЫЙ вердикт кэшируется артефактом results/tree-contract/cache.json
+# с ключом sha256 по всем входам (run.sh, листинг и байты checks/, probes/, пин).
+# Полный прогон — только при смене ключа или отсутствии артефакта; на хите
+# пересчитывается детерминированная выборка k=5% файлов (аудит), расхождение — красное.
+# Красные прогоны не кэшируются. Правка любого байта входа (включая текст прибора
+# и probes/INDEX.md) инвалидирует артефакт целиком: planted-дефект в checks/
+# меняет ключ и потому пересчитывается полным прогоном.
+
+
+def categorize(name, invoked_set, imports, data, legacy):
+    """Категория регистрации файла; единый источник для полного прогона и аудита."""
+    if name in invoked_set:
+        return "invoked"
+    if name in imports:
+        return "imported"
+    if name in data:
+        return "data"
+    if name in legacy:
+        return "legacy"
+    if name == "LEGACY.txt" or name.endswith(".txt"):
+        return "exempt"
+    return "orphan"
+
+
+def cache_key(root=None):
+    """sha256 по всем входам вердикта; root переопределяется только в тестах."""
+    root = root or ROOT
+    h = hashlib.sha256()
+
+    def add(p):
+        h.update(p.read_bytes())
+        h.update(b"\0")
+
+    add(root / "run.sh")
+    checks = root / "checks"
+    for p in sorted(checks.iterdir(), key=lambda q: q.name):
+        if p.is_file():
+            h.update(p.name.encode())
+            h.update(b"\0")
+            add(p)
+    probes = root / "probes"
+    if probes.exists():
+        for p in sorted(probes.iterdir(), key=lambda q: q.name):
+            if p.is_file():
+                h.update(("probes/" + p.name).encode())
+                h.update(b"\0")
+                add(p)
+    h.update(CACHE_PIN.encode())
+    return h.hexdigest()
+
+
+def _cache_sample(names, key):
+    """Выборка k=5% имён (минимум одно) для аудита хита; ротация по дате."""
+    seed = key + ":" + datetime.date.today().isoformat()
+    ordered = sorted(names, key=lambda n: hashlib.sha256((seed + ":" + n).encode()).hexdigest())
+    k = max(1, int(round(CACHE_AUDIT_K * len(ordered))))
+    return ordered[:k]
+
+
+def load_cache(key):
+    """Артефакт хита или None: битый, чужой или незелёный артефакт — просто miss."""
+    try:
+        art = json.loads(CACHE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if (art.get("schema") != 1 or art.get("pin") != CACHE_PIN or art.get("key") != key
+            or art.get("rc") != 0 or not isinstance(art.get("stdout"), str)
+            or not isinstance(art.get("status"), dict)):
+        return None
+    return art
+
+
+def audit_hit(art, root=None):
+    """Пересчёт выборки: кэшированные категории обязаны совпасть с пересчётом."""
+    root = root or ROOT
+    status = art["status"]
+    checks = root / "checks"
+    invoked_set = invoked((root / "run.sh").read_text(encoding="utf-8"))
+    legacy = read_legacy(checks / "LEGACY.txt")
+    texts = {p.name: p.read_text(encoding="utf-8", errors="ignore")
+             for p in checks.glob("*.py")}
+    probes = root / "probes"
+    index_text = ""
+    if probes.exists():
+        index = probes / "INDEX.md"
+        index_text = index.read_text(encoding="utf-8") if index.exists() else ""
+    for name in _cache_sample(sorted(status), art["key"]):
+        if name.startswith("probes/"):
+            base = name[len("probes/"):]
+            if base not in index_text:
+                return f"{name}: не назван в probes/INDEX.md, артефакт считает его зондом"
+            if base in invoked_set:
+                return f"{name}: запускается гейтом, артефакт считает его зондом"
+            continue
+        imports_f: dict = {}
+        data_f: dict = {}
+        if name.endswith(".py"):
+            stem = name[:-3]
+            if any(re.search(rf"\b(import\s+{stem}\b|from\s+{stem}\s+import)", t)
+                   for n, t in texts.items() if n != name):
+                imports_f[name] = ["audit"]
+        elif not name.endswith(".txt"):
+            if any(re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", t)
+                   for t in texts.values()):
+                data_f[name] = ["audit"]
+        got = categorize(name, invoked_set, imports_f, data_f, legacy)
+        if got != status[name]:
+            return f"{name}: пересчёт разошёлся с артефактом ({status[name]} != {got})"
+    return None
+
+
+def write_cache(key, text, status):
+    """Зелёный вердикт → артефакт (атомарно); вызывается только при rc=0."""
+    art = {"schema": 1, "pin": CACHE_PIN, "key": key, "rc": 0, "audit_k": CACHE_AUDIT_K,
+           "created": datetime.date.today().isoformat(), "stdout": text, "status": status}
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_name(CACHE.name + ".tmp")
+    tmp.write_text(json.dumps(art, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.replace(tmp, CACHE)
+    try:
+        shown = CACHE.relative_to(ROOT)
+    except ValueError:
+        shown = CACHE
+    print(f"TREE_CONTRACT_CACHE: miss key={key[:12]} — полный прогон зелёный, артефакт записан ({shown})")
+
+
+def cli(argv, root=None):
+    """Точка входа: кэш зелёного вердикта (Q-120) поверх неизменённого полного прогона."""
+    root = root or ROOT
+    if "--selftest" in argv or "--write-legacy" in argv:
+        return main(argv, root)
+    try:
+        key = cache_key(root)
+    except OSError as exc:
+        print(f"TREE_CONTRACT_CACHE: ключ не считается ({exc}) — полный прогон без кэша")
+        return main(argv, root)
+    art = load_cache(key)
+    if art is not None:
+        err = audit_hit(art, root)
+        if err is not None:
+            print(f"TREE_CONTRACT_RED: артефакт кэша не прошёл аудит: {err}")
+            return 1
+        sys.stdout.write(art["stdout"])
+        sample = _cache_sample(sorted(art["status"]), key)
+        print(f"TREE_CONTRACT_CACHE: hit key={key[:12]}, аудит k={CACHE_AUDIT_K} "
+              f"(ротация по дате {datetime.date.today().isoformat()}): пересчитано "
+              f"{len(sample)} из {len(art['status'])} файлов — совпало с артефактом; "
+              "полный прогон пропущен, входы не изменились")
+        return 0
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = main(argv, root)
+    text = buf.getvalue()
+    sys.stdout.write(text)
+    if rc == 0:
+        write_cache(key, text, dict(_STATUS_HOLDER))
+    else:
+        print(f"TREE_CONTRACT_CACHE: miss key={key[:12]}, rc={rc} — красный прогон не кэшируется")
+    return rc
+
+
+def cache_selftest():
+    """S23 (Q-120): кэш вердикта — miss/hit, смена ключа, planted-дефект, аудит порчи.
+
+    Внутрипроцессный, на малой фикстуре в tmp: полный прогон на ней мгновенный.
+    Planted-дефект (незарегистрированный файл в checks/) меняет ключ и потому
+    краснеет ЧЕРЕЗ кэш полным прогоном; красный прогон артефакт не перезаписывает,
+    после отката дефекта — снова хит на старом артефакте.
+    """
+    global CACHE, ROOT
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="tree-contract-cache-"))
+    checks = tmp / "checks"
+    checks.mkdir()
+    (tmp / "run.sh").write_text("python3 checks/gate.py\n", encoding="utf-8")
+    (checks / "gate.py").write_text("import lib\n", encoding="utf-8")
+    (checks / "lib.py").write_text("x = 1\n", encoding="utf-8")
+    (checks / "LEGACY.txt").write_text("", encoding="utf-8")
+    saved = {"CACHE": CACHE, "ROOT": ROOT}
+    CACHE = tmp / "cache.json"
+    ROOT = tmp
+    problems = []
+    try:
+        def run():
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli([], root=tmp)
+            return rc, buf.getvalue()
+
+        base_key = cache_key(tmp)
+        rc, out = run()
+        problems.append(("miss пишет артефакт",
+                         rc == 0 and CACHE.exists() and "TREE_CONTRACT_CACHE: miss" in out))
+        rc, out = run()
+        problems.append(("повтор — хит", rc == 0 and "TREE_CONTRACT_CACHE: hit" in out))
+
+        (tmp / "run.sh").write_text("python3 checks/gate.py\n# правка\n", encoding="utf-8")
+        problems.append(("правка run.sh меняет ключ", cache_key(tmp) != base_key))
+        (tmp / "run.sh").write_text("python3 checks/gate.py\n", encoding="utf-8")
+
+        art = json.loads(CACHE.read_text(encoding="utf-8"))
+        art["key"] = "f" * 64
+        CACHE.write_text(json.dumps(art), encoding="utf-8")
+        rc, out = run()
+        problems.append(("чужой ключ — miss и полный прогон",
+                         rc == 0 and "TREE_CONTRACT_CACHE: hit" not in out
+                         and "TREE_CONTRACT_CACHE: miss" in out))
+
+        (checks / "orphan_new.py").write_text("", encoding="utf-8")
+        rc, out = run()
+        problems.append(("planted-дефект красный через кэш",
+                         rc == 1 and "T1" in out and "красный прогон не кэшируется" in out))
+        art = json.loads(CACHE.read_text(encoding="utf-8"))
+        problems.append(("красный прогон артефакт не перезаписал", art.get("key") == base_key))
+
+        (checks / "orphan_new.py").unlink()
+        rc, out = run()
+        problems.append(("после отката — снова хит",
+                         rc == 0 and "TREE_CONTRACT_CACHE: hit" in out))
+
+        art = json.loads(CACHE.read_text(encoding="utf-8"))
+        art["status"] = {k: "orphan" for k in art["status"]}
+        CACHE.write_text(json.dumps(art), encoding="utf-8")
+        rc, out = run()
+        problems.append(("порча артефакта ловится аудитом",
+                         rc == 1 and "не прошёл аудит" in out))
+    finally:
+        CACHE, ROOT = saved["CACHE"], saved["ROOT"]
+    ok = True
+    for name, good in problems:
+        print(f"  {'ok  ' if good else 'FAIL'} {name}")
+        ok = ok and good
+    return 0 if ok else 1
+
+
+def main(argv: list[str], root: pathlib.Path | None = None) -> int:
     if "--selftest" in argv:
         result = selftest()
         print(f"selftest: {'ok' if result == 0 else 'провал'}")
         return result
-    root = ROOT
+    root = root or ROOT
     if "--write-legacy" in argv:
         run = (root / "run.sh").read_text(encoding="utf-8")
         files = {p.name for p in (root / "checks").iterdir() if p.is_file() and p.name.endswith(".py")}
@@ -194,16 +456,18 @@ def main(argv: list[str]) -> int:
                       if not n.endswith(".py") and not n.endswith(".txt")}
         return write_legacy(invoked(run), imported(files, root / "checks"),
                             referenced(data_files, root / "checks"))
-    errs = check(root)
+    errs, status = check_full(root)
+    _STATUS_HOLDER.clear()
+    _STATUS_HOLDER.update(status)
     if errs:
         print(f"ДЕРЕВО ПРОВЕРОК: {len(errs)} нарушений")
         for e in errs[:20]:
             print("  " + e)
         return 1
-    legacy = read_legacy(LEGACY)
+    legacy = read_legacy(root / "checks" / "LEGACY.txt")
     print(f"дерево проверок: согласовано (записей прошлого: {len(legacy)})")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(cli(sys.argv[1:]))
