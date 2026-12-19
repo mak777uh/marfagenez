@@ -1130,6 +1130,13 @@ impl World {
                             // ledger would have caught.
                             let paid = self.energy.take(cost);
                             if rep.pays_from_flow {
+                                // Audit 1411 (FINDING-2220): this debit is DEAD — there is a
+                                // single `rep` per step (`if let Some(rep)`), flow_left is
+                                // re-declared next step (line ~956), and nothing reads it after
+                                // this point (rustc unused_assignments agrees). The real bound is
+                                // the pre-clamp of dq by flow_left above (~line 1096); any
+                                // overflow is caught post-hoc by the ledger. Kept as documentation
+                                // of intent; behavior unchanged.
                                 flow_left -= paid;
                             }
                             paid
