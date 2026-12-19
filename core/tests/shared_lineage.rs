@@ -170,6 +170,10 @@ struct Org {
     /// `Q-122`: произведённая основа за ПРЕДЫДУЩИЙ шаг (`Δ base_made`). Задержка обязательна:
     /// вес дележа читается в начале шага, а продукт считается в конце.
     last_made: f64,
+    /// `Q-133` rev1 (PREREG-SELFPAY-001-rev1.1): признак gated-линии — runtime-гейт
+    /// самооплаты применяется к этому организму. Harness-конструкт (не геном):
+    /// наследуется потомку как метка линии, порог θ herd-level; клейм наследуемости НЕ делается.
+    selfpay_gated: bool,
 }
 
 impl Org {
@@ -193,6 +197,7 @@ impl Org {
             surplus: 0.0,
             e_surplus: 0.0,
             last_made: 0.0,
+            selfpay_gated: false,
         }
     }
 
@@ -301,6 +306,14 @@ struct Herd {
     /// `Q-131` rev1: плечо S — disposition ребёнка пере-брошен при рождении
     /// (sham наследуемости генератора, rev1.1: независимый Bernoulli(0.5)).
     growth_disp_sham: bool,
+    /// `Q-133` rev1: порог demand-side гейта самооплаты (None — гейт выключен, динамика
+    /// байт-в-байт прежняя). Гейт перезаписывает world.on[idx_p_g1] после нативного on/off.
+    selfpay_theta: Option<f64>,
+    /// `Q-133` rev1 sham: сигнал гейта = e_surplus соседа по циклическому сдвигу на 1
+    /// (паттерн Q-103/Q-122: распределение сохранено, связь «свой избыток → своя экспрессия» разорвана).
+    selfpay_sham: bool,
+    /// `Q-133` rev1: тег породы каждого рождения (для M2 births focal/A).
+    birth_log: Vec<&'static str>,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
     /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
@@ -510,6 +523,9 @@ impl Herd {
             sham_grow: false,
             growth_disp_arm: false,
             growth_disp_sham: false,
+            selfpay_theta: None,
+            selfpay_sham: false,
+            birth_log: Vec::new(),
             throughput_ration: false,
             normalise_ration: false,
             energy_bound_steps: 0,
@@ -821,7 +837,11 @@ impl Herd {
         let pop_at_start = self.orgs.len();
         let mut born: Vec<Org> = Vec::new();
         let mut keep: Vec<Org> = Vec::with_capacity(self.orgs.len());
-        for mut o in std::mem::take(&mut self.orgs) {
+        // `Q-133` rev1: снимок e_surplus на начало цикла организмов (после начисления доли
+        // текущего шага, до списания расхода) — сигнал гейта для own и sham плечей.
+        let esurplus_snap: Vec<f64> = self.orgs.iter().map(|o| o.e_surplus).collect();
+        let n_orgs_snap = self.orgs.len();
+        for (oi, mut o) in std::mem::take(&mut self.orgs).into_iter().enumerate() {
             let starved_before = o.world.base_starved;
             let energy_before = o.world.energy;
             // `Q-110`: дефицит энергии мерится приростом, поэтому погибшие тела не задваивают счёт.
@@ -834,6 +854,25 @@ impl Herd {
             self.spent += (energy_before - o.world.energy).max(0.0);
             // `Q-87`: расход за шаг вычитается из энергетического избытка.
             o.e_surplus -= (energy_before - o.world.energy).max(0.0);
+            // `Q-133` rev1 (PREREG-SELFPAY-001-rev1.1): demand-side гейт самооплаты.
+            // После нативного on/off мира гейт перезаписывает world.on[idx_p_g1] у gated-организмов:
+            // новизна выражается только когда сигнал > θ. Own-сигнал — свой e_surplus (снимок
+            // начала цикла); sham — e_surplus соседа по циклическому сдвигу на 1. Одношаговый
+            // лаг объявлен в rev1.1: гейт влияет на СЛЕДУЮЩИЙ шаг (demand и динамика).
+            if let Some(theta) = self.selfpay_theta {
+                if o.selfpay_gated && n_orgs_snap > 0 {
+                    if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                        if idx < 8 {
+                            let signal = if self.selfpay_sham {
+                                esurplus_snap[(oi + 1) % n_orgs_snap]
+                            } else {
+                                esurplus_snap[oi]
+                            };
+                            o.world.on[idx] = signal > theta;
+                        }
+                    }
+                }
+            }
             if let Some(row) = o.world.rows.last() {
                 for i in 0..o.world.net.processes.len().min(8) {
                     self.defect += o.world.mass_defect(i) * row.rates[i];
@@ -1037,6 +1076,9 @@ impl Herd {
                 }
                 let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
                 child.generation = o.generation + 1;
+                // `Q-133` rev1.1: метка gated-линии переходит потомку (harness-конструкт,
+                // не геном; θ herd-level — клейм наследуемости гейта НЕ делается).
+                child.selfpay_gated = o.selfpay_gated;
                 if self.structure_maint {
                     // `Q-91`: содержание ограничения растёт с числом ссылающихся на него зависимостей.
                     for j in 0..4 {
@@ -1064,6 +1106,7 @@ impl Herd {
                 born.push(child);
                 o.last_division = o.age;
                 self.births += 1;
+                self.birth_log.push(o.kind.tag());
             }
             keep.push(o);
         }
@@ -8617,4 +8660,175 @@ fn n49_selfpay_gate_probe_maint() {
     // Санность прибора: probe обязан увидеть G-организмы с p_g1 на многих шагах.
     assert!(total_steps > 100, "probe n49: слишком мало шагов с G-организмами");
     assert!(cfprods.len() == total_steps, "probe n49: рассинхрон счётчиков");
+}
+
+/// Exploratory n50 (Q-133, PREREG-SELFPAY-001-rev1.1): demand-side гейт самооплаты.
+/// Плечи GA/GsA/SA/GsG × 5 seed’ов SEED+9600+k × 12000 шагов, режим maint_setup (конфиг probe n49).
+/// M1 первичный: time-averaged share фокального kind на шагах 11001–12000 (сэмпл каждые 10 шагов).
+/// M2: births focal/A из birth_log, ratio-of-ratios GsA против GA. M3: sham SA против GA.
+/// M4: книги (maint-инвариант |defect| < 1e-9, FINDING-2218 §3). Диагностика void-by-instrument:
+/// доля сэмплов с закрытым гейтом у gated-организмов (медиана > 0.95 → прогон void).
+#[test]
+fn n50_selfpay_exploratory() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn run_arm(
+        name: &str,
+        founders: &[Kind],
+        gated: &[bool],
+        theta: Option<f64>,
+        sham: bool,
+        focal_gated_only: bool,
+        seed: u64,
+    ) -> (f64, f64, f64, f64) {
+        assert_eq!(founders.len(), gated.len(), "N50 {}: founders/gated рассинхрон", name);
+        let mut h = maint_kinds(founders, seed);
+        h.mu_grow = 0.0;
+        h.cooldown = LIVE_PAUSE;
+        h.selfpay_theta = theta;
+        h.selfpay_sham = sham;
+        for (i, o) in h.orgs.iter_mut().enumerate() {
+            o.selfpay_gated = gated[i];
+        }
+        let mut share_sum = 0.0f64;
+        let mut share_n = 0usize;
+        let mut gate_closed = 0usize;
+        let mut gate_open = 0usize;
+        for step in 1..=12000usize {
+            h.step();
+            if step > 11000 && step % 10 == 0 {
+                let mut focal = 0usize;
+                let mut total = 0usize;
+                for o in h.orgs.iter() {
+                    total += 1;
+                    let is_focal = if focal_gated_only {
+                        o.kind == Kind::G && o.selfpay_gated
+                    } else {
+                        o.kind == Kind::G
+                    };
+                    if is_focal {
+                        focal += 1;
+                    }
+                    if o.selfpay_gated {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            if idx < 8 {
+                                if o.world.on[idx] {
+                                    gate_open += 1;
+                                } else {
+                                    gate_closed += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                share_sum += focal as f64 / total.max(1) as f64;
+                share_n += 1;
+            }
+        }
+        let m1 = share_sum / share_n.max(1) as f64;
+        let mut births_g = 0usize;
+        let mut births_a = 0usize;
+        for t in h.birth_log.iter() {
+            if *t == "G" {
+                births_g += 1;
+            } else if *t == "A" {
+                births_a += 1;
+            }
+        }
+        let gate_closed_frac = gate_closed as f64 / (gate_closed + gate_open).max(1) as f64;
+        println!(
+            "N50 {} seed+{}: M1 {:.4} birthsG {} birthsA {} defect {:.2e} residual {:.2e} gate_closed {:.3} pop {}",
+            name,
+            seed - (SEED + 9600),
+            m1,
+            births_g,
+            births_a,
+            h.defect,
+            h.residual,
+            gate_closed_frac,
+            h.orgs.len()
+        );
+        assert!(h.defect.abs() < 1e-9, "N50 {}: maint-инвариант книг нарушен (defect)", name);
+        (m1, births_g as f64, births_a as f64, gate_closed_frac)
+    }
+    let founders_mix = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let gated_all_g = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    let founders_gsg = [Kind::G, Kind::G, Kind::G, Kind::G, Kind::G, Kind::G];
+    let gated_half = [true, true, true, false, false, false];
+    let mut m1_ga: Vec<f64> = Vec::new();
+    let mut m1_gsa: Vec<f64> = Vec::new();
+    let mut m1_sa: Vec<f64> = Vec::new();
+    let mut m1_gsg: Vec<f64> = Vec::new();
+    let mut r_ga: Vec<f64> = Vec::new();
+    let mut r_gsa: Vec<f64> = Vec::new();
+    let mut gc_gsa: Vec<f64> = Vec::new();
+    for k in 0..5u64 {
+        let seed = SEED + 9600 + k;
+        let (m, bg, ba, _gc) = run_arm("GA", &founders_mix, &gated_none, None, false, false, seed);
+        m1_ga.push(m);
+        r_ga.push(if ba > 0.0 { bg / ba } else { 0.0 });
+        let (m, bg, ba, gc) = run_arm("GsA", &founders_mix, &gated_all_g, Some(8.0), false, false, seed);
+        m1_gsa.push(m);
+        r_gsa.push(if ba > 0.0 { bg / ba } else { 0.0 });
+        gc_gsa.push(gc);
+        let (m, _bg, _ba, _gc) = run_arm("SA", &founders_mix, &gated_all_g, Some(8.0), true, false, seed);
+        m1_sa.push(m);
+        let (m, _bg, _ba, _gc) = run_arm("GsG", &founders_gsg, &gated_half, Some(8.0), false, true, seed);
+        m1_gsg.push(m);
+    }
+    fn med(v: &Vec<f64>) -> f64 {
+        let mut w = v.clone();
+        w.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        w[w.len() / 2]
+    }
+    let ror: Vec<f64> = r_gsa
+        .iter()
+        .zip(r_ga.iter())
+        .map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 })
+        .collect();
+    println!(
+        "N50 SUMMARY M1 med: GA {:.4} GsA {:.4} SA {:.4} GsG(gated) {:.4}",
+        med(&m1_ga),
+        med(&m1_gsa),
+        med(&m1_sa),
+        med(&m1_gsg)
+    );
+    println!("N50 SUMMARY M1 per-seed GsA: {:?}", m1_gsa);
+    println!("N50 SUMMARY M1 per-seed GA: {:?}", m1_ga);
+    println!("N50 SUMMARY M2 ratio-of-ratios med {:.3} per-seed {:?}", med(&ror), ror);
+    println!("N50 SUMMARY M3 sham/GA med {:.3}", med(&m1_sa) / med(&m1_ga).max(1e-9));
+    println!("N50 SUMMARY gate_closed(GsA) per-seed {:?} (void если медиана > 0.95)", gc_gsa);
+    println!("N50 FROZEN: M1(GsA) >= 0.4 поддерживает предсказание; <= 0.25 фальсификатор; M2 ror >= 2; M3 sham в [0.5, 2.0]x GA");
+    // Санность прибора: база GA обязана быть низкой (иначе режим не воспроизвёл disadvantage probe n49).
+    assert!(med(&m1_ga) < 0.5, "N50: база GA неожиданно высока — режим не тот");
 }
