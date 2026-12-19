@@ -9060,3 +9060,123 @@ fn n53_selfpay_mixer_exploratory() {
     // Санность: база GA обязана реплицировать disadvantage (иначе режим/метрика не те).
     assert!(s_ga < 0.25, "N53: база GA не реплицирует disadvantage C-141 — прибор не тот");
 }
+
+/// Confirmatory n54 (Q-133, PREREG-SELFPAY-001-rev1.2, confirmatory на замороженных SEED+10000+k): demand-side гейт на world.energy в МИКСЕРЕ.
+/// Плечи GA/GsA/SA/GsG; метрика s6/C-141 (final share + fixations), 20 прогонов SEED+9800+k,
+/// 1500 шагов, дефолтный run(). θ_e=6.6 заморожен от probe n48 (p25 world.energy(G)=6.614) ДО прогона.
+/// Пороги rev1 не менялись: M1 ≥ 0.4 поддерживает, ≤ 0.25 фальсификатор; sham ≈ always-on.
+/// Void-diagnostic: медиана gate_closed вне [0.05, 0.95] → гейт не связывает → void, rev1.3 ДО confirmatory.
+/// Книги: миксер-инвариант per-seed |defect + residual| < 1e-6 (FINDING-2218 §3, как s6c/C-141).
+#[test]
+fn n54_selfpay_mixer_confirmatory() {
+    fn mix_arm(
+        name: &str,
+        founders: &[Kind],
+        gated: &[bool],
+        theta: Option<f64>,
+        sham: bool,
+        focal_gated_only: bool,
+        steps: usize,
+        seed0: u64,
+    ) -> (f64, usize, f64, f64) {
+        let mut shares: Vec<f64> = Vec::new();
+        let mut fixed = 0usize;
+        let mut gc_all: Vec<f64> = Vec::new();
+        let mut focal_steps = 0usize;
+        let mut total_steps = 0usize;
+        for k in 0..20u64 {
+            let seed = seed0 + k;
+            let mut h = Herd::new(founders, M_SYM, seed);
+            h.selfpay_theta = theta;
+            h.selfpay_sham = sham;
+            h.selfpay_use_energy = true;
+            for (i, o) in h.orgs.iter_mut().enumerate() {
+                o.selfpay_gated = gated[i];
+            }
+            let mut gc_sum = 0.0f64;
+            let mut gc_n = 0usize;
+            for step in 1..=steps {
+                h.step();
+                for o in h.orgs.iter() {
+                    total_steps += 1;
+                    let is_focal = if focal_gated_only {
+                        o.kind == Kind::G && o.selfpay_gated
+                    } else {
+                        o.kind == Kind::G
+                    };
+                    if is_focal {
+                        focal_steps += 1;
+                    }
+                    if o.selfpay_gated && step % 50 == 0 {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            if idx < 8 {
+                                gc_sum += if o.world.on[idx] { 0.0 } else { 1.0 };
+                                gc_n += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let nx = h.orgs.iter().filter(|o| {
+                if focal_gated_only {
+                    o.kind == Kind::G && o.selfpay_gated
+                } else {
+                    o.kind == Kind::G
+                }
+            }).count();
+            let ny = h.orgs.len() - nx;
+            if nx + ny > 0 {
+                shares.push(nx as f64 / (nx + ny) as f64);
+                if ny == 0 && nx > 0 {
+                    fixed += 1;
+                }
+            }
+            gc_all.push(if gc_n > 0 { gc_sum / gc_n as f64 } else { 0.0 });
+            // миксер-инвариант книг per-seed
+            assert!(
+                (h.defect + h.residual).abs() < 1e-6,
+                "N54 {}: миксер-инвариант книг нарушен (defect {} residual {})",
+                name,
+                h.defect,
+                h.residual
+            );
+        }
+        let mean_share = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+        let mean_gc = gc_all.iter().sum::<f64>() / gc_all.len().max(1) as f64;
+        let focal_frac = focal_steps as f64 / total_steps.max(1) as f64;
+        println!(
+            "N54 {}: mean final share {:.4} fixations {}/20 gate_closed med {:.3} focal org-steps frac {:.4}",
+            name,
+            mean_share,
+            fixed,
+            mean_gc,
+            focal_frac
+        );
+        (mean_share, fixed, mean_gc, focal_frac)
+    }
+    let founders_mix = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let gated_all_g = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    let founders_gsg = [Kind::G, Kind::G, Kind::G, Kind::G, Kind::G, Kind::G];
+    let gated_half = [true, true, true, false, false, false];
+    let seed0 = SEED + 10000;
+    let (s_ga, f_ga, gc_ga, ff_ga) = mix_arm("GA", &founders_mix, &gated_none, None, false, false, 1500, seed0);
+    let (s_gsa, f_gsa, gc_gsa, ff_gsa) = mix_arm("GsA", &founders_mix, &gated_all_g, Some(6.6), false, false, 1500, seed0);
+    let (s_sa, f_sa, gc_sa, ff_sa) = mix_arm("SA", &founders_mix, &gated_all_g, Some(6.6), true, false, 1500, seed0);
+    let (s_gsg, f_gsg, gc_gsg, ff_gsg) = mix_arm("GsG", &founders_gsg, &gated_half, Some(6.6), false, true, 1500, seed0);
+    println!(
+        "N54 SUMMARY: GA share {:.4} (база C-141 0.000) | GsA share {:.4} fix {}/20 | SA share {:.4} | GsG(gated) share {:.4}",
+        s_ga, s_gsa, f_gsa, s_sa, s_gsg
+    );
+    println!(
+        "N54 SUMMARY gate_closed: GA {:.3} GsA {:.3} SA {:.3} GsG {:.3} (void если вне [0.05,0.95])",
+        gc_ga, gc_gsa, gc_sa, gc_gsg
+    );
+    println!(
+        "N54 SUMMARY focal org-steps frac: GA {:.4} GsA {:.4} SA {:.4} GsG {:.4}",
+        ff_ga, ff_gsa, ff_sa, ff_gsg
+    );
+    println!("N54 FROZEN: M1(GsA) >= 0.4 поддерживает; <= 0.25 фальсификатор; sham SA в [0.5,2.0]x GA; книги |defect+residual|<1e-6 per-seed");
+    // Санность: база GA обязана реплицировать disadvantage (иначе режим/метрика не те).
+    assert!(s_ga < 0.25, "N54: база GA не реплицирует disadvantage C-141 — прибор не тот");
+}
