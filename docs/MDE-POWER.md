@@ -105,7 +105,7 @@ not close the formal power requirement. Confirmatory follow-up should use
 predeclared independent seeds per environment, estimate sigma between those seeds,
 then calculate MDE with the checks/result.py:arms_needed contract before running.
 
-## Парный дизайн — другой счёт (цикл 1393, `C-126`)
+## Парный дизайн — другой счёт (цикл 1393, `F-B`)
 
 Когда плечи идут на ОДНИХ И ТЕХ ЖЕ сидах (а мы сравниваем именно так), единица сравнения —
 разность внутри пары `D_i = Y_{B,i} − Y_{A,i}`, и нужен другой счёт:
