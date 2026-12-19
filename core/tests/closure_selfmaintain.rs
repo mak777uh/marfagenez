@@ -53,7 +53,7 @@ fn net() -> Net {
         mols: 6,
         processes: vec![
             Process {
-                id: "p_food",
+                id: "p_food".to_string(),
                 inputs: vec![(FOOD, 1)],
                 outputs: vec![(MOL_A, 1)],
                 needs: Vec::new(),
@@ -62,7 +62,7 @@ fn net() -> Net {
                 enabled: true,
             },
             Process {
-                id: "p_T",
+                id: "p_T".to_string(),
                 inputs: vec![(MOL_A, 1)],
                 outputs: Vec::new(),
                 needs: vec![C_K],
@@ -71,7 +71,7 @@ fn net() -> Net {
                 enabled: true,
             },
             Process {
-                id: "p_K",
+                id: "p_K".to_string(),
                 inputs: vec![(MOL_A, 1)],
                 outputs: Vec::new(),
                 needs: vec![C_T],
@@ -80,7 +80,7 @@ fn net() -> Net {
                 enabled: true,
             },
             Process {
-                id: "p_R",
+                id: "p_R".to_string(),
                 inputs: vec![(MOL_A, 1), (MOL_BD, 1)],
                 outputs: Vec::new(),
                 needs: vec![C_T, C_K],
@@ -89,7 +89,7 @@ fn net() -> Net {
                 enabled: true,
             },
             Process {
-                id: "p_BD",
+                id: "p_BD".to_string(),
                 inputs: vec![(MOL_A, 1)],
                 outputs: vec![(MOL_BD, 1)],
                 needs: vec![C_R],

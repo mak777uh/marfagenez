@@ -7,7 +7,7 @@ use medium_core::constraint_closure::{Constraint, Net, Process};
 use medium_core::constraint_dynamics::{Env, World, C_BD, C_K, C_R, C_T, FOOD, MOL_B};
 
 fn p(
-    id: &'static str,
+    id: &str,
     inputs: &[(usize, i64)],
     outputs: &[(usize, i64)],
     needs: &[usize],
@@ -15,7 +15,7 @@ fn p(
     vmax: f64,
 ) -> Process {
     Process {
-        id,
+        id: id.to_string(),
         inputs: inputs.to_vec(),
         outputs: outputs.to_vec(),
         needs: needs.to_vec(),

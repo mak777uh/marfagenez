@@ -32,7 +32,7 @@ const P6_PAID: f64 = 0.2093023;
 
 fn p0(vmax: f64) -> Process {
     Process {
-        id: "p_prod",
+        id: "p_prod".to_string(),
         inputs: Vec::new(),
         outputs: Vec::new(),
         needs: Vec::new(),

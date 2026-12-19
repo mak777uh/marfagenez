@@ -35,9 +35,9 @@ fn dummy_constraints() -> Vec<Constraint> {
         .collect()
 }
 
-fn proc(id: &'static str, inp: Vec<(usize, i64)>, out: Vec<(usize, i64)>, vmax: f64) -> Process {
+fn proc(id: &str, inp: Vec<(usize, i64)>, out: Vec<(usize, i64)>, vmax: f64) -> Process {
     Process {
-        id,
+        id: id.to_string(),
         inputs: inp,
         outputs: out,
         needs: Vec::new(),
@@ -239,15 +239,15 @@ fn closure_net(r_loss: i64) -> Net {
     Net {
         mols: 6,
         processes: vec![
-            Process { id: "p_food", inputs: vec![(FOOD, 1)], outputs: vec![(MOL_A, 1)],
+            Process { id: "p_food".to_string(), inputs: vec![(FOOD, 1)], outputs: vec![(MOL_A, 1)],
                       needs: Vec::new(), loss: 0, vmax: 1.0, enabled: true },
-            Process { id: "p_T", inputs: vec![(MOL_A, 1)], outputs: Vec::new(),
+            Process { id: "p_T".to_string(), inputs: vec![(MOL_A, 1)], outputs: Vec::new(),
                       needs: vec![C_K], loss: 0, vmax: VMAX, enabled: true },
-            Process { id: "p_K", inputs: vec![(MOL_A, 1)], outputs: Vec::new(),
+            Process { id: "p_K".to_string(), inputs: vec![(MOL_A, 1)], outputs: Vec::new(),
                       needs: vec![C_T], loss: 0, vmax: VMAX, enabled: true },
-            Process { id: "p_R", inputs: vec![(MOL_A, 1), (MOL_BD, 1)], outputs: Vec::new(),
+            Process { id: "p_R".to_string(), inputs: vec![(MOL_A, 1), (MOL_BD, 1)], outputs: Vec::new(),
                       needs: vec![C_T, C_K], loss: r_loss, vmax: VMAX, enabled: true },
-            Process { id: "p_BD", inputs: vec![(MOL_A, 1)], outputs: vec![(MOL_BD, 1)],
+            Process { id: "p_BD".to_string(), inputs: vec![(MOL_A, 1)], outputs: vec![(MOL_BD, 1)],
                       needs: vec![C_R], loss: 0, vmax: VMAX, enabled: true },
         ],
         constraints: vec![
