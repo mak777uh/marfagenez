@@ -30795,3 +30795,26 @@ schema/pin/key/rc + живой аудит на хите; порча status ло�
 founder-карте производителей; опционально — miss-путь stub_links (исключить target из fresh_copy).
 
 Коммит записи: 3eea63bc (код, кэши Q-120, FINDING-2211, AGENT_STATE, атлас/слон/эмбеддинги); цикл также: eee4ad46 (живые числа хука), 670d3688 (журнал+QUEUE Q-120), 09b1aab7 (регистрационные фиксы после первого PREFLIGHT_RED: allowlist+PROTOCOL, questions-ledger 1402c01, переформулировка цитаты в FINDING-2211, атлас), 426a85cd/c8cd48a3/15522696 (journal touch); полный гейт на 15522696 — ВСЁ ЗЕЛЁНОЕ (preflight 285 + все секции; первый прогон был PREFLIGHT_RED на 4 регистрационных пробела, исправлены в 09b1aab7); Rust 75 passed 0 failed (/tmp/suite1402.log). Честно о кэшах: в гейте оба дали miss (ключ по rglob против git-worktree пина + правка checks/ после генерации) — системные фиксы F10/F11 запланированы в 1403; локально miss 37.4с -> hit 2.1с доказано. Секции гейта шли в 3-10 раз медленнее гейта 1401 равномерно по всем секциям — environmental (нагрузка машины), не код; записи gate_section за гейт и служебные инбоксы — этот коммит)
+
+### Цикл 1403 — 19.12, аудит софта и мета-цикла: novelty в preflight fail-closed, research-очередь оживлена в do_leangraph, latest_index по mtime, слепые зоны метрики видны, ключи кэшей по tracked-файлам (main) [harness]
+- **clause:** — (приборный цикл: честность и цена гейта, аудит 19.12)
+- **override:** аудит батчем 1 (F1/E1/E1b/E3/F11); научного утверждения цикл не проверяет, тег harness; слепая зона G8 теперь видна как NEXT_STEP_INFO на каждом гейте
+- **target:** improvement
+- **signature:** 1403c01 (`QL-audit-fixes` — честность и цена контура после аудита 19.12)
+- **queue:** Q-127 (дедуп-кандидаты F4/F5/F6 — следующий батч)
+- **read:** docs/QUEUE.md, docs/FINDING-2211.md, docs/FINDING-2206.md, docs/UPSTREAM.md
+- **predicted_delta:** improvement 3 -> 3
+- **artifact:** run.sh, checks/tree_contract.py, checks/stub_links.sh, tools/lean_research_queue.py, tools/next_step.py, results/tree-contract/cache.json, results/stub-links/cache.json, docs/FINDING-2212.md
+- **outcome:** passed
+- **decision:** novelty_check теперь preflight fail-closed (на 19.12 зелёный, контроль 5/5); do_accepted не маскирует отказ как «пропуск»; do_leangraph генерирует research-очередь из свежего HEAD-индекса (вывод в temp; живые кандидаты F-019/F-030 scouting_required); latest_index по mtime (была сортировка хэш-имён); next_step печатает NEXT_STEP_INFO слепые зоны (G8); ключи обоих кэшей — по git ls-files (tracked), warmup и git-worktree пин совпадают; кэши регенерированы (TC 837195d58b98, SL 7cd26ae34fc9), локальные хиты зелёные; все затронутые инструменты локально протестированы (selftest'ы зелёные, cycle_contract 0 red)
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в коммите c96e6ca8
+
+**1. Что предъявлено.** Батч исправлений по аудиту 19.12 (фазы A–E): проводка novelty_check в preflight fail-closed, оживление research-очереди в do_leangraph, фикс latest_index по mtime, INFO о слепых зонах метрики в next_step, tracked-only ключи обоих кэшей Q-120 с регенерацией. Все изменения локально протестированы до коммита.
+
+**2. Что это меняет.** Контроль новизны и генерация research-очереди перестали быть ручными ритуалами; слепая зона метрики (G8) видна на каждом гейте; кэши Q-120 больше не промахиваются в гейте из-за расхождения локального дерева и пина.
+
+**3. Чего это НЕ значит.** Что ось G8 появилась (нет — выдумывать измерение честно нельзя; слепая зона теперь видима, объект G8 — отдельная научная задача). Что dedup-батч Q-127 сделан (нет — следующий цикл). Что environmental-замедление гейтов исправлено (нет — зафиксировано как F12).
+
+**4. Следующий ход.** Q-127 (дедуп: selftest closed_raf 42с, gate_coverage_fresh 25с, exp_memory_*), научный цикл по кандидатам очереди (F-019/F-030), G8-объект как отдельная предрегистрация.
+
+Коммит записи: c96e6ca8 (патчи run.sh/tools/checks, регенерированные кэши, FINDING-2212, AGENT_STATE, questions-ledger, атлас); QUEUE Q-127 и эта запись — коммит следом
