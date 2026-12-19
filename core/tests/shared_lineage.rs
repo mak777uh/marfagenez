@@ -285,6 +285,8 @@ struct Herd {
     product_payoff: f64,
     /// `Q-122`: переставить показатели продукта между организмами (sham-плечо `D`).
     product_sham: bool,
+    /// `Q-103`: переставить sat между организмами (sham-плечо `C`, PREREG-NEEDS-SHAM-001).
+    needs_sham: bool,
     /// `PREREG-RATE-KNOCKOUT-001` (E2): индексы процессов, у которых rate_scale обнулён.
     rate_zero: Vec<usize>,
     demand_zero: Vec<usize>,
@@ -463,6 +465,7 @@ impl Herd {
             needs_payoff: 0.0,
             product_payoff: 0.0,
             product_sham: false,
+            needs_sham: false,
             rate_zero: Vec::new(),
             demand_zero: Vec::new(),
             cf_zero: Vec::new(),
@@ -628,8 +631,15 @@ impl Herd {
                 self.orgs.iter().map(|o| o.world.energy_demand()).collect()
             };
             if self.needs_payoff > 0.0 {
+                let mut sats: Vec<f64> = self.orgs.iter().map(needs_sat).collect();
+                if self.needs_sham && !sats.is_empty() {
+                    // `Q-103`: перестановка задана заранее — циклический сдвиг на 1 (как
+                    // product_sham, Q-122). Распределение показателей и бюджет сохранены,
+                    // связь «свой sat → своя награда» разорвана.
+                    sats.rotate_left(1);
+                }
                 for i in 0..self.orgs.len() {
-                    want[i] *= 1.0 + self.needs_payoff * needs_sat(&self.orgs[i]);
+                    want[i] *= 1.0 + self.needs_payoff * sats[i];
                 }
             }
             // `Q-122`: плата за произведённую основу. Показатель прошлого шага, нормированный на
@@ -5066,7 +5076,7 @@ fn n22_needs_payoff() {
 // Предсказания заморожены в `docs/prereg/PREREG-INTERIOR-001.md` до прогона.
 // ---------------------------------------------------------------------------
 
-fn run_interior(seed: u64, coef: f64, power: f64) -> Herd {
+fn run_interior_setup(seed: u64, coef: f64, power: f64) -> Herd {
     let mut h = maint_setup(seed, MAINT_SYM, true, 0.02, J_AFFORD);
     h.cooldown = LIVE_PAUSE;
     h.needs_payoff = 2.0;
@@ -5083,6 +5093,23 @@ fn run_interior(seed: u64, coef: f64, power: f64) -> Herd {
             h.orgs[i].world.net.constraints[j].maint = MAINT_SYM * f;
         }
     }
+    h
+}
+
+fn run_interior(seed: u64, coef: f64, power: f64) -> Herd {
+    let mut h = run_interior_setup(seed, coef, power);
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+/// `Q-103`: interior-режим (контроль 3.959 при coef 0.5, power 1.0) с заданной платой и
+/// sham-перестановкой sat. Предсказания заморожены в `docs/prereg/PREREG-NEEDS-SHAM-001.md`.
+fn run_needs_sham(seed: u64, payoff: f64, sham: bool) -> Herd {
+    let mut h = run_interior_setup(seed, 0.5, 1.0);
+    h.needs_payoff = payoff;
+    h.needs_sham = sham;
     for _ in 0..12000 {
         h.step();
     }
@@ -6974,4 +7001,82 @@ fn n36_diag_trajectory2() {
             }
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// `Q-103`: sham-плата за ПЕРЕМЕШАННЫЙ sat в interior-режиме. Удерживает ли плата
+// структуру за СВОЮ удовлетворённость (организация специфична, C-109), или за любую
+// наследуемую конструкцию? Предсказания заморожены в `docs/prereg/PREREG-NEEDS-SHAM-001.md`.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n37_needs_sham() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, payoff, sham) in [("S", 0.0_f64, false), ("B", 2.0_f64, false), ("C", 2.0_f64, true)] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_needs_sham(SEED + k, payoff, sham);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let ms = mean(&needs);
+        let sh = mean(&share);
+        println!(
+            "N37 плечо {} (плата {}, sham {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), выжило {}",
+            tag,
+            payoff,
+            sham,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            ms,
+            share,
+            sh,
+            alive
+        );
+        out.push((tag.to_string(), alive, ms, sh));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ts, alive_s, ms, _ss) = get("S");
+    let (_tb, alive_b, mb, _sb) = get("B");
+    let (_tc, alive_c, mc, _sc) = get("C");
+    println!(
+        "N37 ВЕРДИКТ P1 (контроль B воспроизводит 3.959 ± 0.01, живы 5/5): {}",
+        (mb - 3.959).abs() <= 0.01 && alive_b == 5
+    );
+    println!(
+        "N37 ВЕРДИКТ P2 (молчание хуже платы: S ниже B не менее чем на 0.3): {}",
+        ms < mb - 0.3
+    );
+    println!(
+        "N37 ВЕРДИКТ P3 (sham разрушает удержание: C ниже B не менее чем на 0.3): {}",
+        mc < mb - 0.3
+    );
+    println!(
+        "N37 ВЕРДИКТ P4 (дефект нулевой и книга сходится во всех плечах): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (alive_s, alive_c);
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "плата не должна рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
 }
