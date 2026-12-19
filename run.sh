@@ -2583,7 +2583,7 @@ do_leangraph() {
   # E1 (цикл 1403): research-очередь из СВЕЖЕГО индекса (--ensure-index выше прибил
   # его к HEAD). Вывод в temp через --output, чтобы не пачкать дерево. Отказ
   # инструмента — FAIL; пустая очередь — INFO (может быть легитимно пустой).
-  local qout qrc=0
+  local qout
   qout=$(mktemp)
   if ! python3 tools/lean_research_queue.py --output "$qout" >/dev/null 2>&1; then
     echo "    FAIL: lean_research_queue не отработал на свежем индексе"

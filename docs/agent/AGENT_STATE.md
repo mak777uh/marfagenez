@@ -57,6 +57,8 @@ AGENT_STATE.md не переписываются никогда — иначе c
   и `atlas_fresh_selftest`; отставший `docs/ATLAS.md` теперь краснеет в preflight, а не живёт
   отдельно от дерева (P-009: принятый инструмент обязан быть вызван).
 ### §2.0 Короткое состояние (цикл 1403, 2026-12-19)
+- **Гейт 1403b: dispatcher RED на shellcheck SC2034 → батч 3.** В `do_leangraph` (правка E1 батча 1) осталась неиспользуемая `qrc` (`local qout qrc=0`); shellcheck секции dispatcher (SC2034/SC2154) её поймал — preflight линтеры секций НЕ покрывает.
+  Исправлено: `qrc` удалена, кэш TC перегенерирован (run.sh — вход ключа). Дисциплина F14 уточнена: перед push гонять `bash run.sh quick` (preflight + секции reach/dispatcher/claims/audit/kg/export/agents/lab/inbox без компиляторов), а не только preflight.
 - **Гейт 1403, батч 2 (регистрации после PREFLIGHT_RED).** `checks/tree_contract.py` внесён в раздел `git.files` `lab/machine-assumptions.json` (причина: ключ кэша по tracked-файлам, на копии без .git — fallback на обход дерева); в `docs/FINDING-2212.md` добавлен блок «Предикат» (порог 2040) и находка F15 (AGENT_STATE.md разросся до 2861 строк при правиле ≤250); перезапущены `elephant_map_build --write`, `gate_coverage --write`, атлас. Новая дисциплина F14: после коммита и ДО push — локальный `bash run.sh preflight` на чистом дереве: в 1402/1403 регистрационные дыры съедали по полному гейту.
 - **Аудит 19.12, батч исправлений 1.** `novelty_check` теперь в preflight fail-closed
   (docs/UPSTREAM.md §2; вердикт зелёный, встроенный контроль 5/5 известных); `do_accepted`
