@@ -8387,3 +8387,234 @@ fn n47_endogrowth_confirmatory() {
         b_births, d_births, ratios
     );
 }
+
+
+/// `Q-133` probe n48 (подготовка rev1 PREREG-SELFPAY-001; READ-ONLY): распределения величин,
+/// от которых будет зависеть гейт самооплаты `p_g1`, в режиме миксера (дефолтный `run`).
+/// Ничего не меняет в динамике: показания снимаются ПОСЛЕ каждого шага, rng не трогается.
+/// Миксер как s6c: 3×Kind::G + 3×Kind::A; свежие seed’ы SEED+9000+k (диапазоны +1000…+7000 заняты).
+/// Записывается по каждому G-организму на каждом шаге: Π cᶠ по needs `p_g1`, e_surplus,
+/// world.energy, structured_energy_demand (Σ cost·vmax·Πcᶠ + содержание, Q-83 — механизм C-140),
+/// present `p_g1` в геноме и в рантайме (`world.on`). По A-организмам — только structured_energy_demand
+/// (база сравнения цены структуры, C-140).
+#[test]
+fn n48_selfpay_gate_probe() {
+    fn pct(v: &mut Vec<f64>, q: f64) -> f64 {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        let i = ((v.len() - 1) as f64 * q).round() as usize;
+        v[i.min(v.len() - 1)]
+    }
+    fn report(name: &str, v: &mut Vec<f64>) {
+        println!(
+            "N48 {}: n {} min {:.3} p5 {:.3} p25 {:.3} med {:.3} p75 {:.3} p95 {:.3} max {:.3}",
+            name,
+            v.len(),
+            pct(v, 0.0),
+            pct(v, 0.05),
+            pct(v, 0.25),
+            pct(v, 0.5),
+            pct(v, 0.75),
+            pct(v, 0.95),
+            pct(v, 1.0)
+        );
+    }
+    let start = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let mut cfprods: Vec<f64> = Vec::new();
+    let mut esurplus: Vec<f64> = Vec::new();
+    let mut wenergy: Vec<f64> = Vec::new();
+    let mut sed_g: Vec<f64> = Vec::new();
+    let mut sed_a: Vec<f64> = Vec::new();
+    let mut present_genome = 0usize;
+    let mut present_runtime = 0usize;
+    let mut total_steps = 0usize;
+    let mut births = 0usize;
+    for k in 0..5u64 {
+        let mut h = Herd::new(&start, M_SYM, SEED + 9000 + k);
+        for _ in 0..1500usize {
+            h.step();
+            for o in h.orgs.iter() {
+                match o.kind {
+                    Kind::G => {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            let p = &o.genome.procs[idx];
+                            let cf = o.world.cf();
+                            let mut prod = 1.0f64;
+                            for &j in &p.needs {
+                                prod *= cf[j];
+                            }
+                            cfprods.push(prod);
+                            esurplus.push(o.e_surplus);
+                            wenergy.push(o.world.energy);
+                            sed_g.push(o.structured_energy_demand());
+                            total_steps += 1;
+                            if p.present {
+                                present_genome += 1;
+                            }
+                            if idx < 8 && o.world.on[idx] {
+                                present_runtime += 1;
+                            }
+                        }
+                    }
+                    Kind::A => {
+                        sed_a.push(o.structured_energy_demand());
+                    }
+                    _ => {}
+                }
+            }
+        }
+        births += h.births;
+        println!("N48 seed+{} done: births так далеко {}", k, births);
+    }
+    report("cf_product(p_g1 needs)", &mut cfprods);
+    report("e_surplus(G)", &mut esurplus);
+    report("world.energy(G)", &mut wenergy);
+    report("structured_energy_demand(G)", &mut sed_g);
+    report("structured_energy_demand(A)", &mut sed_a);
+    println!(
+        "N48 p_g1 present: genome {}/{} = {:.3}, runtime {}/{} = {:.3}; births total {}",
+        present_genome,
+        total_steps,
+        present_genome as f64 / total_steps.max(1) as f64,
+        present_runtime,
+        total_steps,
+        present_runtime as f64 / total_steps.max(1) as f64,
+        births
+    );
+    // Санность прибора: probe обязан увидеть G-организмы с p_g1 на многих шагах.
+    assert!(total_steps > 100, "probe n48: слишком мало шагов с G-организмами");
+    assert!(cfprods.len() == total_steps, "probe n48: рассинхрон счётчиков");
+}
+
+/// Probe n49 (Q-133, P0): те же read-only величины, что n48, но в режиме maint_setup
+/// (живые каналы cf/e_surplus по probe n45) с founders Kind::G/Kind::A.
+/// Цель: распределения каналов гейта самооплаты для G-организмов в режиме, где
+/// каталитический канал НЕ вырожден (в миксере n48: cf≡1, e_surplus≡0), ДО заморозки
+/// rev1 PREREG-SELFPAY-001. Read-only: ничего в динамике не меняет.
+#[test]
+fn n49_selfpay_gate_probe_maint() {
+    fn pct(v: &mut Vec<f64>, q: f64) -> f64 {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        let i = ((v.len() - 1) as f64 * q).round() as usize;
+        v[i.min(v.len() - 1)]
+    }
+    fn report(name: &str, v: &mut Vec<f64>) {
+        println!(
+            "N49 {}: n {} min {:.3} p5 {:.3} p25 {:.3} med {:.3} p75 {:.3} p95 {:.3} max {:.3}",
+            name,
+            v.len(),
+            pct(v, 0.0),
+            pct(v, 0.05),
+            pct(v, 0.25),
+            pct(v, 0.5),
+            pct(v, 0.75),
+            pct(v, 0.95),
+            pct(v, 1.0)
+        );
+    }
+    fn maint_setup_kinds(kinds: &[Kind], seed: u64, base: f64, structural: bool, mu_needs: f64, j: f64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, j);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = mu_needs;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = structural;
+        h.maint_base = [base; 4];
+        if base > 0.0 || structural {
+            for i in 0..h.orgs.len() {
+                for j in 0..4 {
+                    let mut refs = 0usize;
+                    for p in &h.orgs[i].genome.procs {
+                        refs += p.needs.iter().filter(|n| **n == j).count();
+                    }
+                    let f = if structural { 1.0 + 0.5 * refs as f64 } else { 1.0 };
+                    h.orgs[i].world.net.constraints[j].maint = base * f;
+                }
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    let start = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let mut cfprods: Vec<f64> = Vec::new();
+    let mut esurplus: Vec<f64> = Vec::new();
+    let mut wenergy: Vec<f64> = Vec::new();
+    let mut sed_g: Vec<f64> = Vec::new();
+    let mut sed_a: Vec<f64> = Vec::new();
+    let mut present_genome = 0usize;
+    let mut present_runtime = 0usize;
+    let mut total_steps = 0usize;
+    let mut births = 0usize;
+    for k in 0..5u64 {
+        let mut h = maint_setup_kinds(&start, SEED + 9500 + k, 0.02, true, 0.02, J_AFFORD);
+        h.mu_grow = 0.0;
+        h.cooldown = LIVE_PAUSE;
+        for _ in 0..12000usize {
+            h.step();
+            for o in h.orgs.iter() {
+                match o.kind {
+                    Kind::G => {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            let p = &o.genome.procs[idx];
+                            let cf = o.world.cf();
+                            let mut prod = 1.0f64;
+                            for &j in &p.needs {
+                                prod *= cf[j];
+                            }
+                            cfprods.push(prod);
+                            esurplus.push(o.e_surplus);
+                            wenergy.push(o.world.energy);
+                            sed_g.push(o.structured_energy_demand());
+                            total_steps += 1;
+                            if p.present {
+                                present_genome += 1;
+                            }
+                            if idx < 8 && o.world.on[idx] {
+                                present_runtime += 1;
+                            }
+                        }
+                    }
+                    Kind::A => {
+                        sed_a.push(o.structured_energy_demand());
+                    }
+                    _ => {}
+                }
+            }
+        }
+        births += h.births;
+        println!("N49 seed+{} done: births total {}", k, births);
+    }
+    report("cf_product(p_g1 needs)", &mut cfprods);
+    report("e_surplus(G)", &mut esurplus);
+    report("world.energy(G)", &mut wenergy);
+    report("structured_energy_demand(G)", &mut sed_g);
+    report("structured_energy_demand(A)", &mut sed_a);
+    println!(
+        "N49 p_g1 present: genome {}/{} = {:.3}, runtime {}/{} = {:.3}; births total {}",
+        present_genome,
+        total_steps,
+        present_genome as f64 / total_steps.max(1) as f64,
+        present_runtime,
+        total_steps,
+        present_runtime as f64 / total_steps.max(1) as f64,
+        births
+    );
+    // Санность прибора: probe обязан увидеть G-организмы с p_g1 на многих шагах.
+    assert!(total_steps > 100, "probe n49: слишком мало шагов с G-организмами");
+    assert!(cfprods.len() == total_steps, "probe n49: рассинхрон счётчиков");
+}
