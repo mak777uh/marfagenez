@@ -104,12 +104,24 @@
   },
   "reproduction": {
    "level": 2,
-   "classes": [],
+   "classes": [
+    "formal",
+    "numeric"
+   ],
    "weight": 3,
    "axis": "reproduction",
-   "next": "Q-111 (смерть против доли дележа)"
+   "next": "Q-128: prereg отбора выросшей новизны — закрепляется ли рост алфавита (alpha > 11) под отбором общего пула при sham-контроле"
+  },
+  "open_evolution": {
+   "level": 2,
+   "classes": [
+    "numeric"
+   ],
+   "weight": 3,
+   "axis": "open_evolution",
+   "next": "Q-128: prereg отбора выросшей новизны (P1-P4 заморожены до прогона)"
   }
  },
- "distance": 3,
+ "distance": 6,
  "tool_sha256": "1fd14ce6bec5b1b1c77beb3f96bad9b4b211990fa63b810af07f2a599a42af49"
 }
