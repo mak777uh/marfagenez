@@ -119,7 +119,7 @@
    ],
    "weight": 3,
    "axis": "open_evolution",
-   "next": "Q-131 (S2 эндогенный рост без экзогенных G, prereg PREREG-ENDOGROWTH-001) + Q-132 (S3 проприоцепция, PREREG-PROPRIO-001); формальный класс — лемма ветвления"
+   "next": "Q-131 (S2 эндогенный рост без экзогенных G, prereg PREREG-ENDOGROWTH-001) + Q-132 (S3 проприоцепция, PREREG-PROPRIO-001); формальный класс — лемма ветвления + Q-133 (N2 самооплата, PREREG-SELFPAY-001)"
   }
  },
  "distance": 3,
