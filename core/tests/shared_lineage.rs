@@ -328,6 +328,10 @@ struct Herd {
     /// `Q-131` rev1: плечо S — disposition ребёнка пере-брошен при рождении
     /// (sham наследуемости генератора, rev1.1: независимый Bernoulli(0.5)).
     growth_disp_sham: bool,
+    /// `Q-134` шаг 1б (N7, probe n51): доли энергии, розданные на ТЕКУЩЕМ шаге,
+    /// выровненные по порядку self.orgs на момент дележа (до смертей/рождений шага).
+    /// Очищается в начале каждого шага; заполняется только если блок дележа энергии отработал.
+    last_energy_shares: Vec<f64>,
     /// `Q-133` rev1: порог demand-side гейта самооплаты (None — гейт выключен, динамика
     /// байт-в-байт прежняя). Гейт перезаписывает world.on[idx_p_g1] после нативного on/off.
     selfpay_theta: Option<f64>,
@@ -551,6 +555,7 @@ impl Herd {
             sham_grow: false,
             growth_disp_arm: false,
             growth_disp_sham: false,
+            last_energy_shares: Vec::new(),
             selfpay_theta: None,
             selfpay_sham: false,
             selfpay_use_energy: false,
@@ -651,6 +656,8 @@ impl Herd {
         // `Q-111`: подокно `500` шагов — разрешение вчетверо мельче, чем у `win`.
         let sub = (self.steps / 500).min(23);
         self.steps += 1;
+        // `Q-134` N7: вчерашние доли не должны пережить шаг (иначе устаревшее выравнивание).
+        self.last_energy_shares.clear();
         self.shuffle();
         // `Q-102`: знак катализа — свойство мира, а не одного организма. Раздаётся каждый шаг,
         // поэтому новорождённый получает его в первом же шаге своей жизни.
@@ -798,13 +805,17 @@ impl Herd {
                 self.min_lam = lam;
             }
             let mut given = 0.0;
+            let mut shares_vec: Vec<f64> = Vec::with_capacity(self.orgs.len());
             for (i, o) in self.orgs.iter_mut().enumerate() {
                 let share = want[i] * lam;
                 o.world.energy += share;
                 // `Q-87`: доля из общего пула энергии — приход для счёта избытка.
                 o.e_surplus += share;
                 given += share;
+                shares_vec.push(share);
             }
+            // `Q-134` N7: доли шага, выровненные по orgs на момент дележа.
+            self.last_energy_shares = shares_vec;
             self.e_pool = (self.e_pool - given).max(0.0);
             self.granted += given;
             lam_used = lam;
@@ -9628,4 +9639,86 @@ fn n56_gt_price_side_maint_early() {
         a3, b3, c3, a1, b1, c1
     );
     println!("N56 FROZEN (rev2): Gts assembled > Gt и/или births_Gts > 0 при births_Gt = 0 поддерживает гипотезу спасения сборки; отсутствие улучшения → price-side форма закрыта");
+}
+
+/// Probe n51 (Q-134 шаг 1б, N7): I(собственный cf; следующая доля дележа).
+/// Режим maint_setup (конфиг probe n49), founders [A×6], 5 seed’ов SEED+9700+k × 12000 шагов.
+/// Каждые 50 шагов печатаются строки N7ROW: cf-вектор организмов на КОНЦЕ шага t–1 и доля
+/// энергии, полученная тем же организмом на шаге t (last_energy_shares выровнена по порядку
+/// self.orgs на момент дележа шага t — до смертей/рождений этого шага, поэтому пары корректны).
+/// Вывод направляется в /tmp/n7_raw.txt; анализ — n7_analyze.py (MI + shuffle null).
+/// Read-only: rng не трогается, динамика не меняется.
+#[test]
+fn n51_n7_proprioception_probe() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    let founders = [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A];
+    for k in 0..5u64 {
+        let seed = SEED + 9700 + k;
+        let mut h = maint_kinds(&founders, seed);
+        h.mu_grow = 0.0;
+        h.cooldown = LIVE_PAUSE;
+        let mut prev_cf: Vec<Vec<f64>> = Vec::new();
+        for step in 1..=12000usize {
+            h.step();
+            if !prev_cf.is_empty()
+                && h.last_energy_shares.len() == prev_cf.len()
+                && step % 50 == 0
+            {
+                for i in 0..prev_cf.len() {
+                    let cf = &prev_cf[i];
+                    println!(
+                        "N7ROW {} {} {} {:.6} {:.6} {:.6} {:.6} {:.6} {:.6}",
+                        k,
+                        step - 1,
+                        i,
+                        cf[0],
+                        cf[1],
+                        cf[2],
+                        cf[3],
+                        cf[4],
+                        h.last_energy_shares[i]
+                    );
+                }
+            }
+            prev_cf = h.orgs.iter().map(|o| o.world.cf().to_vec()).collect();
+        }
+        println!(
+            "N51 seed+{} done: orgs {} births {} defect {:.2e}",
+            k,
+            h.orgs.len(),
+            h.births,
+            h.defect
+        );
+        assert!(h.defect.abs() < 1e-9, "N51: maint-инвариант книг нарушен");
+    }
 }
