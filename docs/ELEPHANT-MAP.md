@@ -287,7 +287,8 @@
 | не размечено | `FINDING-2225` | — | FINDING-2225 — Q-133 (N2) demand-side: exploratory n53 + confirmatory n54 (свежие SEED+10000+k) — ФАЛЬСИФИКАТОР сработал ДВАЖДЫ (GsA vs A = 0.0050 … |
 | не размечено | `FINDING-2226` | — | FINDING-2226 — Q-135 (Track 2) probe n52: каталитический канал cf[C_T] для Kind::Gt ЖИВОЙ в обоих режимах (миксер: бимодальный {0; 1.0}, p5=0.000/p… |
 | не размечено | `FINDING-2227` | — | FINDING-2227 — Q-135 (Track 2) exploratory n55: VOID-BY-INSTRUMENT (treatment отсутствовал — Gts ≡ Gt ≡ S точно; канал cf[C_T] в миксере НАСЫЩАЕТСЯ… |
+| не размечено | `FINDING-2228` | — | FINDING-2228 — Q-135 (Track 2) exploratory n56: ФАЛЬСИФИКАТОР сработал — price-side гейт связал (gate_closed 0.250), но НЕ спас сборку (max_assembl… |
 
-Срезов: 23, находок: 127; не размечено: 67.
+Срезов: 23, находок: 128; не размечено: 68.
 
 <!-- /elephant:slices -->
