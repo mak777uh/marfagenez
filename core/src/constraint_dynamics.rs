@@ -91,6 +91,10 @@ pub struct Env {
     /// и в требование, то есть дележ делит пул между «большими» спросами (плечо `D`, оно гибнет
     /// при `J = 2.4`: спрос вырастает втрое до сборки основы).
     pub catalysis_in_demand: bool,
+    /// `Q-122`/E2: поконтурный множитель СКОРОСТИ. Читается только в `rates()`,
+    /// поэтому не меняет ни `demands()`, ни `cf()` и не срабатывает предикат живости.
+    /// Default `[1.0; 8]` сохраняет все прежние прогоны бит-в-бит.
+    pub rate_scale: [f64; 8],
 }
 
 impl Default for Env {
@@ -106,6 +110,7 @@ impl Default for Env {
             catalysis_leak: 0.1,
             catalysis_cost: false,
             catalysis_in_demand: false,
+            rate_scale: [1.0; 8],
         }
     }
 }
@@ -279,7 +284,7 @@ impl World {
             let p = &self.net.processes[i];
             // `Q-102`: знак предусловия задаётся онтологией, а не плечом эксперимента.
             let f = self.needs_factor(i, &cf);
-            v[i] = p.vmax * self.substrate(i).min(1.0) * ene * f;
+            v[i] = p.vmax * self.env.rate_scale[i] * self.substrate(i).min(1.0) * ene * f;
         }
         v
     }
@@ -513,7 +518,9 @@ impl World {
                     lam = lam_cap[j];
                 }
             }
-            v[i] = d[i] * lam;
+            // `PREREG-RATE-KNOCKOUT-001` (E2): множитель realised rate. `d[i]` (спрос) и `lam`
+            // (доля) не меняются — отделяем потерю производства от потери доли в дележе.
+            v[i] = d[i] * lam * self.env.rate_scale[i];
         }
         v
     }

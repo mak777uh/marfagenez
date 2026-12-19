@@ -6150,6 +6150,52 @@
       "kind": "claim"
     },
     {
+      "id": "C-131",
+      "text": "Специфичности предусловий в смертности нет: обнуление realised rate ЛЮБОГО процесса — и ссылающегося на ограничение (p_K, p_R, p_T+p_BD), и не ссылающегося (sham: p_food+p_seed) — смертельно для линии (0/5 выживших, 0 рождений против 5/5 и 904.4 в контроле). Прибор при этом валиден: rate_scale меняет только realised rate, cf() и demands() остаются бит-в-бит прежними, предикат живости не срабатывает. Ограничение метода: E2 сохраняет demands, поэтому смешивает потерю производства с бесполезной тратой доли пула, и разделить их этим прогоном нельзя.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs + core/src/constraint_dynamics.rs",
+        "parameters": "старт Bottle, cooldown 50, J 2.4, цена 0.01, ε 0.1, горизонт 12000, пять seed'ов; Env::rate_scale default [1.0;8], плечи K_T/K_K/K_R/S",
+        "conditions": "rate_scale обнуляет realised rate, demands и cf не меняются"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-129",
+          "type": "extends"
+        },
+        {
+          "target": "C-120",
+          "type": "extends"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2207",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2207",
+          "locator": "вердикты P1–P5",
+          "strength": "P3 опровергнуто (sham 1.000 = max K 1.000), P1/P2/P4/P5 подтверждены",
+          "note": "Снят только вариант «смертельен срыв конкретного предусловия» (P3); утверждение об отсутствии специфичности и об ограничении метода стоит и подкреплено прогоном"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2205.md",
+          "locator": "§3, что измерено",
+          "quote": "[обнуление realised rate любого процесса смертельно: все три knockout и sham дают 0/5 выживших и 0 рождений]",
+          "quote_line": 41,
+          "source": "docs/FINDING-2205.md",
+          "source_sha256": "95cb01ad75589b3ebe070f523c90e1b402155600c6608f0eabde0d83330ea682",
+          "strength": "0/5 во всех возмущённых плечах против 5/5 в контроле"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37348,6 +37394,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2207",
+      "kind": "experiment",
+      "text": "E2 rate-knockout: контроль 2.132 зависимости и 904.4 рождений (5/5); knockout p_K, p_R, p_T+p_BD и sham (p_food+p_seed, needs пуст) — все дают 0/5 выживших и 0 рождений. Специфичности предусловий нет; прибор валиден (rate_scale меняет только realised rate, cf и demands бит-в-бит прежние), но E2 смешивает потерю производства с потраченной долей.",
+      "test": "n33_rate_knockout_vs_sham",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2205.md",
+      "relations": [
+        {
+          "target": "C-131",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2205.md",
+          "locator": "§3, что измерено",
+          "quote": "[обнуление realised rate любого процесса смертельно: все три knockout и sham дают 0/5 выживших и 0 рождений]",
+          "quote_line": 41,
+          "source": "docs/FINDING-2205.md",
+          "source_sha256": "95cb01ad75589b3ebe070f523c90e1b402155600c6608f0eabde0d83330ea682",
+          "strength": "0/5 и 0 рождений во всех четырёх возмущённых плечах против 5/5 и 904.4 в контроле"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "пять плеч по пять seed'ов, цена 0.01, ε 0.1, горизонт 12000"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57259,6 +57340,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -57266,11 +57352,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57309,13 +57390,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -57359,7 +57440,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -57369,7 +57450,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -57404,13 +57485,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -58399,22 +58480,22 @@
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2188",
+      "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2189",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-080",
       "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
       "from": "C-080",
       "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
@@ -59018,6 +59099,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-131",
+      "to": "C-129",
+      "type": "extends"
+    },
+    {
+      "from": "C-131",
+      "to": "C-120",
+      "type": "extends"
+    },
+    {
+      "from": "C-131",
+      "to": "EXP-CARGO-2207",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-131",
+      "to": "EXP-CARGO-2207",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59059,7 +59160,7 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -59069,18 +59170,18 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -61849,6 +61950,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -61856,11 +61962,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -61884,12 +61985,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -62745,6 +62846,11 @@
     {
       "from": "EXP-CARGO-2206",
       "to": "C-130",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2207",
+      "to": "C-131",
       "type": "supports"
     },
     {

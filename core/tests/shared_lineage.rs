@@ -285,6 +285,12 @@ struct Herd {
     product_payoff: f64,
     /// `Q-122`: переставить показатели продукта между организмами (sham-плечо `D`).
     product_sham: bool,
+    /// `PREREG-RATE-KNOCKOUT-001` (E2): индексы процессов, у которых rate_scale обнулён.
+    rate_zero: Vec<usize>,
+    /// Считать ли organismo-шаги живых с `cf_j < θ` (прибор валидности E2).
+    count_cf_below: bool,
+    /// `PREREG-RATE-KNOCKOUT-001`: organismo-шаги живых с `cf_j < θ` по каждому j.
+    cf_below: [usize; 4],
     /// `Q-109`: номер окна времени (шесть окон по `2000` шагов) — для кучности смертей.
     steps: usize,
     /// `Q-109`: смерти после сборки по окнам времени.
@@ -437,6 +443,9 @@ impl Herd {
             needs_payoff: 0.0,
             product_payoff: 0.0,
             product_sham: false,
+            rate_zero: Vec::new(),
+            count_cf_below: false,
+            cf_below: [0; 4],
             steps: 0,
             deaths_after_win: [0; 6],
             lam_sum_sub: [0.0; 24],
@@ -504,6 +513,14 @@ impl Herd {
                 o.world.env.catalysis_leak = self.cat_leak;
                 o.world.env.catalysis_in_demand = self.cat_in_demand;
                 o.world.env.catalysis_cost = self.cat_cost;
+            }
+        }
+        // `PREREG-RATE-KNOCKOUT-001` (E2): обнуляем СКОРОСТЬ процессов, не трогая cf и demands.
+        if !self.rate_zero.is_empty() {
+            for o in self.orgs.iter_mut() {
+                for &i in &self.rate_zero {
+                    o.world.env.rate_scale[i] = 0.0;
+                }
             }
         }
         let before = self.total_mass();
@@ -801,6 +818,22 @@ impl Herd {
         }
         keep.extend(born);
         self.orgs = keep;
+        // `PREREG-RATE-KNOCKOUT-001`: прибор валидности — предикат живости не должен сработать.
+        if self.count_cf_below {
+            for o in self.orgs.iter() {
+                // Несобранные организмы легально имеют cf < θ (они ещё собираются), поэтому
+                // прибор считает только собранных: для них alive_now() гарантирует все cf ≥ θ.
+                if o.assembled_at.is_none() {
+                    continue;
+                }
+                let cf = o.world.cf();
+                for j in 0..4 {
+                    if cf[j] < THETA {
+                        self.cf_below[j] += 1;
+                    }
+                }
+            }
+        }
         // `Q-110`: знаменатель недоплат — организмо-шаги (выжившие на конец шага).
         self.org_steps += self.orgs.len();
         // `Q-108`: пик численности — мера темпа, меряется каждый шаг, а не в конце.
@@ -5970,4 +6003,125 @@ fn n32_product_payoff_vs_sham() {
     assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
     assert!(p5, "книги обязаны сойтись во всех плечах");
     let _ = (p2, p3, p4, m_c2, m_d2);
+}
+
+
+/// Плечо `PREREG-RATE-KNOCKOUT-001` (E2): knockout СКОРОСТИ процессов, cf и demands не тронуты.
+fn run_rate_knockout(seed: u64, zero_ids: &[&str]) -> Herd {
+    let mut h = maint_setup(seed, 0.01, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.cat_gain = 0.0;
+    h.cat_in_demand = false;
+    h.cat_cost = true;
+    h.cat_leak = 0.1;
+    h.count_cf_below = true;
+    // Индексы процессов ищем по id в геноме основателя, а не по предположению о порядке.
+    let ids: Vec<String> = h.orgs[0].genome.procs.iter().map(|p| p.id.to_string()).collect();
+    h.rate_zero = zero_ids
+        .iter()
+        .map(|id| {
+            ids.iter()
+                .position(|x| x == id)
+                .unwrap_or_else(|| panic!("процесс {} не найден в геноме основателя", id))
+        })
+        .collect();
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+/// `PREREG-RATE-KNOCKOUT-001` (E2): срыв предусловия через производство, knockout rates против sham.
+#[test]
+fn n33_rate_knockout_vs_sham() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let arms: [(&str, &[&str]); 5] = [
+        ("A", &[]),
+        ("K_T", &["p_K"]),
+        ("K_K", &["p_R"]),
+        ("K_R", &["p_T", "p_BD"]),
+        ("S", &["p_food", "p_seed"]),
+    ];
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(f64, f64, usize, [usize; 4])> = Vec::new();
+    for (tag, zero) in arms {
+        let mut needs = Vec::new();
+        let mut births = Vec::new();
+        let mut alive = 0usize;
+        let mut cf_below = [0usize; 4];
+        for k in 0..5u64 {
+            let h = run_rate_knockout(SEED + k, zero);
+            needs.push(mean_needs(&h));
+            births.push(h.births as f64);
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            for j in 0..4 {
+                cf_below[j] += h.cf_below[j];
+            }
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "плечо {}: энергии выдано больше притока",
+                tag
+            );
+        }
+        let m = mean(&needs);
+        let b = mean(&births);
+        println!(
+            "N33 плечо {} (zero {:?}): нужд {:.3}, рождений {:.1}, выжило {}/5, cf_below {:?}",
+            tag, zero, m, b, alive, cf_below
+        );
+        out.push((m, b, alive, cf_below));
+    }
+    let (m_a, b_a, alive_a, _) = out[0];
+    let p1 = alive_a == 5 && (m_a - 2.132).abs() < 0.01;
+    let p4 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    // P5 — проверка прибора на одном мире: rate_scale обязан менять realised rate и НЕ менять
+    // ни cf(), ни demands(). Именно это отличает E2 от forced_zero и от vmax=0.
+    let mut w = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD).orgs.remove(0).world;
+    for _ in 0..50 {
+        w.step();
+    }
+    let cf_before = w.cf();
+    let dem_before = w.demands();
+    let alloc_before = w.allocated();
+    let rates_before = w.rates();
+    w.env.rate_scale = [0.0; 8];
+    let cf_after = w.cf();
+    let dem_after = w.demands();
+    let alloc_after = w.allocated();
+    let rates_after = w.rates();
+    let p5 = cf_before == cf_after
+        && dem_before == dem_after
+        && alloc_before.iter().zip(alloc_after.iter()).any(|(a, b)| a != b)
+        && rates_before.iter().zip(rates_after.iter()).any(|(a, b)| a != b)
+        && alloc_after.iter().all(|v| *v == 0.0);
+    println!(
+        "N33 прибор: cf совпали {}, demands совпали {}, allocated изменился {}, rates изменился {}",
+        cf_before == cf_after,
+        dem_before == dem_after,
+        alloc_before != alloc_after,
+        rates_before != rates_after
+    );
+    // P2/P3 — результат, а не гейт.
+    let effects: Vec<f64> = out.iter().skip(1).take(3).map(|(m, b, _, _)| {
+        ((m - m_a).abs() / m_a.max(1e-9)).max((b - b_a).abs() / b_a.max(1e-9))
+    }).collect();
+    let max_k = effects.iter().cloned().fold(0.0_f64, f64::max);
+    let sham_eff = ((out[4].0 - m_a).abs() / m_a.max(1e-9)).max((out[4].1 - b_a).abs() / b_a.max(1e-9));
+    let p2 = max_k >= 0.20;
+    let p3 = sham_eff < 0.5 * max_k;
+    println!("N33 ВЕРДИКТ P1 (контроль 2.132, 5/5): {} (структура {:.3}, выжило {})", p1, m_a, alive_a);
+    println!("N33 ВЕРДИКТ P2 (хотя бы один K меняет исход ≥ 20%): {} (максимум {:.3})", p2, max_k);
+    println!("N33 ВЕРДИКТ P3 (sham меньше половины максимального K): {} (sham {:.3} против max K {:.3})", p3, sham_eff, max_k);
+    println!("N33 ВЕРДИКТ P4 (книги и бюджет): {}", p4);
+    println!("N33 ВЕРДИКТ P5 (rate_scale меняет только realised rate, не cf и не demands): {}", p5);
+    println!("N33 справочно cf_below (собранные с cf_j < θ) по плечам: {:?}", out.iter().map(|o| o.3).collect::<Vec<_>>());
+    assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
+    assert!(p4, "книги обязаны сойтись");
+    assert!(p5, "прибор недействителен: rate_scale меняет cf или demands либо не меняет rate");
+    let _ = (p2, p3);
 }
