@@ -6288,6 +6288,56 @@
       "kind": "claim"
     },
     {
+      "id": "C-134",
+      "text": "Смертельна потеря функционального снабжения потребителей, а не потеря производства самого производителя: при полностью обнулённом p_K (rate_k.o. или demand_k.o.) и replay-подпитке cm[C_K] по траектории контроля (оплаченной из общего пула) линия ВЫЖИВАЕТ — 3/5 seed'ов, 782.8/763.0 рождений против 0/5 и 0 рождений в том же прогоне без подпитки (плечо B). Материал без читаемости не спасает: в плече D (cf_zero[C_K]) линия умирает при cm[C_K]=1.0≥0.75 и cf[C_K]=0, и исход D идентичен исходу B (где материала нет) — решает сигнал cf у потребителей, а не наличие материала. Уточняет C-132: смертельна потеря продукта ДЛЯ ПОТРЕБИТЕЛЕЙ, а не потеря оборотов производителя. Границы: спасение частичное (3/5; два seed'а падают на шаге 114 после ~98 рождений, причина не разрешена); в геноме Kind::Bottle у C_K два производителя (p_K и p_T), и после разблокировки p_T со-производит C_K нативно.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n36_assembly_knockout, харнесс Herd) + core/src/constraint_dynamics.rs (forced_zero, external_base, allocated)",
+        "parameters": "пять плеч × пять seed'ов, горизонт 12000, maint_setup(Kind::Bottle), cooldown 50, J 2.4, cat_cost=true, cat_leak=0.1, degrade 0.4, Shared; prereg PREREG-ASSEMBLY-KNOCKOUT-001 rev 1-3",
+        "conditions": "replay-подпитка: цель по возрасту = cm[C_K] исходного организма контроля того же seed'а; ext = max(0, target − (1−d)·cm), оплата из общего пула; cf_zero: forced_zero каждый шаг"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-132",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-133",
+          "type": "extends"
+        },
+        {
+          "target": "C-131",
+          "type": "extends"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2210",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2210",
+          "locator": "вердикты P1–P6, плечи A–E, rev 3",
+          "strength": "P1/P2/P3 подтверждены (гейт); P4: C 3/5 (782.8 рождений), E 3/5 (763.0) против B 0/5; P5: D мертво при cm[C_K]=1.0≥0.75 и cf[C_K]=0, исход D идентичен B; P6: below-θ B/D=[C_K,C_R,C_BD,C_C], C/E=[C_T,C_R,C_BD,C_C]",
+          "note": "Снята формулировка C-132 «потеря производства сама смертельна» в части необходимости оборотов производителя: при восстановленной траектории cm[C_K] линия живёт с мёртвым p_K; утверждение о смертельности потери снабжения потребителей стоит и подкреплено прогоном"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2210.md",
+          "locator": "§4, что это значит",
+          "quote": "**Смертельна потеря функционального СНАБЖЕНИЯ потребителей, а не потеря производства самого производителя.**",
+          "quote_line": 69,
+          "source": "docs/FINDING-2210.md",
+          "source_sha256": "2a4d3a4245c85e8d44379af534835ab333ef04655fc4d9b092f742d489f07f9f",
+          "strength": "C/E 3/5 с ~780 рождениями против B 0/5; D 0/5 при материале cm[C_K]=1.0 и cf=0"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37591,6 +37641,46 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2210",
+      "kind": "experiment",
+      "text": "E4 assembly-level knockout (rev 3), фактор 2×2 продукт × снабжение. A контроль 2.132/5/5/904.4 рождений; B rate_k.o. p_K — 0/5, 0 рождений, age-out 201; C rate_k.o. p_K + replay-подпитка cm[C_K] по траектории контроля (оплачена из пула) — 3/5, 782.8 рождений; D cf_zero[C_K] — 0/5 при материале cm[C_K]=1.0 и cf=0; E demand_k.o. p_K + replay — 3/5, 763.0. Вывод: смертельна потеря функционального снабжения потребителей, не производства; материал без читаемости не спасает (исход D идентичен B). Rev 1: подпитка с шага 1 ловит систему ниже порога сборки (конфаунд назван, буфер MOL_A); rev 2: подпитка оплачена из пула, книги сходятся; rev 3: эрратум генома Bottle (у C_K два производителя p_K и p_T), P3(iii) исправлена, гейт зелёный.",
+      "test": "n36_assembly_knockout",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2210.md",
+      "relations": [
+        {
+          "target": "C-134",
+          "type": "supports"
+        },
+        {
+          "target": "C-132",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2210.md",
+          "locator": "§3, что измерено",
+          "quote": "| `C` rate_k.o. + replay | `3/5` | `782.8` | `2.304` | выжившие живы; павшие — шаг 114 | `1.783` | `1.0` |",
+          "quote_line": 53,
+          "source": "docs/FINDING-2210.md",
+          "source_sha256": "2a4d3a4245c85e8d44379af534835ab333ef04655fc4d9b092f742d489f07f9f",
+          "strength": "C 3/5 с 782.8 рождений против B 0/5; D 0/5 при cm[C_K]=1.0 и cf=0"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "пять плеч по пять seed'ов, горизонт 12000, prereg PREREG-ASSEMBLY-KNOCKOUT-001 rev 1-3",
+        "data": "results/assembly-knockout/seeds.jsonl (rev 1-3)"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57502,7 +57592,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -57512,7 +57602,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -57552,12 +57642,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -57602,8 +57692,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -57612,8 +57702,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -57647,13 +57737,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -57722,13 +57812,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -57977,13 +58067,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -58017,13 +58107,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -58057,6 +58147,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -58066,11 +58161,6 @@
       "type": "stated_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -58447,12 +58537,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -58462,12 +58552,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -58592,12 +58682,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -58642,22 +58732,22 @@
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2188",
+      "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2189",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-080",
       "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
       "from": "C-080",
       "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
@@ -59321,6 +59411,31 @@
       "type": "tested_in"
     },
     {
+      "from": "C-134",
+      "to": "C-132",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-134",
+      "to": "C-133",
+      "type": "extends"
+    },
+    {
+      "from": "C-134",
+      "to": "C-131",
+      "type": "extends"
+    },
+    {
+      "from": "C-134",
+      "to": "EXP-CARGO-2210",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-134",
+      "to": "EXP-CARGO-2210",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59362,8 +59477,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -59372,17 +59487,17 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -62152,7 +62267,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -62162,7 +62277,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -62187,12 +62302,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -63064,6 +63179,16 @@
       "from": "EXP-CARGO-2209",
       "to": "C-133",
       "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2210",
+      "to": "C-134",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2210",
+      "to": "C-132",
+      "type": "qualifies"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

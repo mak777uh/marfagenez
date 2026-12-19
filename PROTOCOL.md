@@ -213,8 +213,9 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | судящая проверка | что решает |
 |---|---|
-| `cargo test --release` | 842 тестов Rust |
+| `cargo test --release` | 845 тестов Rust |
 | `tools/disk_guard.py --check` | свободное место на хосте (не `df` внутри WSL) и размер дампов падений `%TEMP%\wsl-crashes`; меньше 5 ГБ — красный, и вердикт не зависит от того, нашлось ли что чистить |
+| `tools/seed_jsonl.py` | реанализ JSONL по seed без запуска Rust (`Q-114`): дедуп по `(rev, arm, seed)` с сохранением последней строки, «НЕ ПОСЧИТАНО» для отсутствующих плеч, красный флаг при смешении `model_sha`/`prereg_sha`; носитель строк — тест `n36` (`MARFA_SEED_JSONL=1`) |
 | `lake build` | <!-- live:lean_theorems -->1120<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
 | `checks/crash_dumps.py` | падение, оставившее дамп, не остаётся незамеченным: `/var/crash` в WSL уже содержал шесть дампов (`python3.14`, `tools_wiring_audit`, три gatepin-дампа), и ни один не был прочитан. Ядро пишет `core_pattern=|/bin/false`, поэтому core-файлов в дереве нет — единственный след здесь. Новый дамп краснеет именем файла и временем, пропажа известного — предупреждение, отсутствие каталога на CI — SKIP, а не «всё хорошо». `--selftest`: 4 случая. **Граница:** чек не разбирает дампы, а требует, чтобы новый был назван |
 | `checks/host_memory.py` | память ноутбука как ограничение, а не как напоминание: пол свободного `MemAvailable` = 1024 МиБ (ниже — следующий `lake build`/`cargo test` уйдёт в OOM; вернуть память хосту может только владелец через `wsl --shutdown`), потолок `MemTotal` = 8704 МиБ (выше — лимит `.wslconfig` не действует и утечка 08.12 вернётся), своп — предупреждение, не красное. `--selftest`: 5 случаев в обе стороны. **Граница:** чек не убивает процессы и не планирует прогоны — он называет предел числом, решение остаётся за запускающим |
@@ -242,7 +243,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/readme_features.py` | README описывает **ту** модель, которая есть |
 | `checks/life_calibration.py` | калибровка на «Жизни»: что в этой модели вообще измеримо |
 | `checks/protocol_checks.py` | этот список совпадает с тем, что гейт запускает |
-| `checks/results_allowlist.py` | в `results/` только артефакты прогонов модели и бандлы принятых экспериментов lab (`results/experiments/EXP-*`; провенанс: цепочка submission + побайтовая идентичность в blob-store); сети моста структура-динамика — `results/cot-bridge/nets/*.json` (объявленный вид: структурная проекция мира, `tools/net_export.py`, носитель назван в его шапке); поисковые снимки и леджер бюджета живут в `literature/`; кэш вердикта `closed_raf_organization` — `results/closed-raf/survey.json` (Q-113: ключ sha256 по всем входам, носитель `checks/closed_raf_organization.py`, красные прогоны не кэшируются) |
+| `checks/results_allowlist.py` | в `results/` только артефакты прогонов модели и бандлы принятых экспериментов lab (`results/experiments/EXP-*`; провенанс: цепочка submission + побайтовая идентичность в blob-store); сети моста структура-динамика — `results/cot-bridge/nets/*.json` (объявленный вид: структурная проекция мира, `tools/net_export.py`, носитель назван в его шапке); поисковые снимки и леджер бюджета живут в `literature/`; кэш вердикта `closed_raf_organization` — `results/closed-raf/survey.json` (Q-113: ключ sha256 по всем входам, носитель `checks/closed_raf_organization.py`, красные прогоны не кэшируются); JSONL по seed плеч E4 — `results/assembly-knockout/seeds.jsonl` (Q-114: привязка `model_sha`/`prereg_sha`, пишется только при `MARFA_SEED_JSONL=1`, реанализ `tools/seed_jsonl.py`) |
 | `checks/embeddings_fresh.py` | индекс эмбеддингов собран из текущего графа: sha, число и порядок узлов, размер матрицы; после `kg/kg.py build` остаётся маркер `kg/.embeddings_dirty` — пока он есть, индекс считается устаревшим |
 | `checks/verus_copies_match.py` | Rust-копии Verus-функций не расходятся с оригиналами (ветка C аналитика; tree_contract T1) |
 | `checks/tree_contract.py` | `checks/` не растёт без вызова, импорта или записи в `LEGACY.txt`; `probes/` не запускается гейтом и перечислен в `probes/INDEX.md` |
@@ -1000,7 +1001,7 @@ preflight), вторая — только в on-demand секции `accepted`. 
 ### 12.4 Прозаические числа словом: у этого вида есть держатель
 
 `checks/doc_numbers.py` ловит число в двух видах — live-маркер (`<!-- live:name -->`) и
-счётчик единиц («842 тестов») — и печатает для обоих **номер строки**. Прозаическое
+счётчик единиц («845 тестов») — и печатает для обоих **номер строки**. Прозаическое
 проза вида «всего N теорем» он не ловит: слова «теорем» нет в его `COUNT_CLAIM`, и подложенная
 проза даёт rc=0 вместе с вердиктом «совпадают».
 

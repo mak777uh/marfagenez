@@ -288,6 +288,23 @@ struct Herd {
     /// `PREREG-RATE-KNOCKOUT-001` (E2): индексы процессов, у которых rate_scale обнулён.
     rate_zero: Vec<usize>,
     demand_zero: Vec<usize>,
+    /// `PREREG-ASSEMBLY-KNOCKOUT-001` (E4): индексы ограничений, у которых `cf` читается
+    /// как 0 ВСЕМИ потребителями (`forced_zero`); материал `cm` производится прежне.
+    cf_zero: Vec<usize>,
+    /// `PREREG-ASSEMBLY-KNOCKOUT-001` rev 2 (E4): индексы ограничений, подпитываемых
+    /// replay'ем траектории контроля (цель по возрасту из `replay_traj`), оплата из пула.
+    supply_replay: Vec<usize>,
+    /// Rev 2: цель подпитки по возрасту организма (траектория `cm[C_K]` контроля, индекс = возраст).
+    replay_traj: Vec<f64>,
+    /// Rev 2: записывать траекторию `cm[C_K]` исходного организма (единственный с `age == steps`).
+    record_traj: bool,
+    /// Rev 2: записанная траектория (индекс = возраст, за концом — последнее значение).
+    traj: Vec<f64>,
+    /// `PREREG-ASSEMBLY-KNOCKOUT-001` (E4): раз в 100 шагов (средний `cm[C_K]`, средний `cf[C_K]`)
+    /// по живым организмам. Только запись, на динамику не влияет.
+    cmk_log: Vec<(f64, f64)>,
+    /// `Q-114`: шаг первой смерти любого типа (для JSONL по seed).
+    first_death_step: Option<usize>,
     /// `PREREG-DEATH-AUTOPSY-001`: (age, cf(), energy, any rate > 0) в момент КАЖДОЙ смерти.
     autopsy: Vec<(usize, [f64; 5], f64, bool)>,
     /// Считать ли organismo-шаги живых с `cf_j < θ` (прибор валидности E2).
@@ -448,6 +465,13 @@ impl Herd {
             product_sham: false,
             rate_zero: Vec::new(),
             demand_zero: Vec::new(),
+            cf_zero: Vec::new(),
+            supply_replay: Vec::new(),
+            replay_traj: Vec::new(),
+            record_traj: false,
+            traj: Vec::new(),
+            cmk_log: Vec::new(),
+            first_death_step: None,
             autopsy: Vec::new(),
             count_cf_below: false,
             cf_below: [0; 4],
@@ -537,8 +561,51 @@ impl Herd {
                 }
             }
         }
+        // `PREREG-ASSEMBLY-KNOCKOUT-001` (E4): функциональный knockout — `cf` компоненты читается
+        // как 0 ВСЕМИ потребителями (needs и предикат сборки), материал `cm` производится прежне.
+        if !self.cf_zero.is_empty() {
+            for o in self.orgs.iter_mut() {
+                for &j in &self.cf_zero {
+                    o.world.forced_zero[j] = true;
+                }
+            }
+        }
+        // `PREREG-ASSEMBLY-KNOCKOUT-001` (E4): сэмплинг `cm`/`cf` по `C_K` (индекс 1) раз в 100 шагов.
+        if self.steps % 100 == 0 && !self.orgs.is_empty() {
+            let n = self.orgs.len() as f64;
+            let mcm = self.orgs.iter().map(|o| o.world.cm[1]).sum::<f64>() / n;
+            let mcf = self.orgs.iter().map(|o| o.world.cf()[1]).sum::<f64>() / n;
+            self.cmk_log.push((mcm, mcf));
+        }
         let before = self.total_mass();
         self.pool += self.inflow;
+        // `PREREG-ASSEMBLY-KNOCKOUT-001` rev 2 (E4): replay-подпитка по траектории контроля,
+        // оплаченная из общего пула (перенос массы ВНУТРИ окна книги, а не создание из ничего).
+        if !self.supply_replay.is_empty() && !self.replay_traj.is_empty() {
+            let last = self.replay_traj.len() - 1;
+            let mut total_ext = 0.0;
+            for o in self.orgs.iter_mut() {
+                let target = self.replay_traj[o.age.min(last)];
+                for &j in &self.supply_replay {
+                    let d = o.world.net.constraints[j].degrade;
+                    // точное ведение: при gain=0 cm после шага РАВЕН цели
+                    let ext = (target - (1.0 - d) * o.world.cm[j]).max(0.0);
+                    o.world.external_base[j] = ext;
+                    total_ext += ext;
+                }
+            }
+            let give = total_ext.min(self.pool.max(0.0));
+            self.pool -= give;
+            if total_ext > 0.0 && give < total_ext {
+                // пула не хватило — пропорциональное масштабирование (объявлено в rev 2)
+                let k = give / total_ext;
+                for o in self.orgs.iter_mut() {
+                    for &j in &self.supply_replay {
+                        o.world.external_base[j] *= k;
+                    }
+                }
+            }
+        }
 
         // энергия из общего пула: тот же дележ по спросу, что и у вещества
         let mut lam_used = 1.0;
@@ -706,6 +773,10 @@ impl Herd {
                     o.assembled_at = Some(o.age);
                     self.log.push(format!("{}: собрался за {}", o.kind.tag(), o.age));
                 } else if o.age > ASSEMBLY_LIMIT {
+                    // `Q-114`: шаг первой смерти (для JSONL по seed).
+                    if self.first_death_step.is_none() {
+                        self.first_death_step = Some(self.steps);
+                    }
                     // `PREREG-DEATH-AUTOPSY-001`: снапшот состояния в момент доборочной смерти
                     self.autopsy.push((
                         o.age,
@@ -725,6 +796,10 @@ impl Herd {
                 }
             }
             if o.assembled_at.is_some() && !o.alive() {
+                // `Q-114`: шаг первой смерти (для JSONL по seed).
+                if self.first_death_step.is_none() {
+                    self.first_death_step = Some(self.steps);
+                }
                 // `PREREG-DEATH-AUTOPSY-001`: снапшот и для post-сборочной смерти
                 self.autopsy.push((
                     o.age,
@@ -870,6 +945,17 @@ impl Herd {
             self.peak_win = win;
         }
 
+        // `PREREG-ASSEMBLY-KNOCKOUT-001` rev 2: запись траектории `cm[C_K]` исходного
+        // организма (единственный с `age == steps`; новорождённые моложе).
+        if self.record_traj {
+            let mut val = self.traj.last().copied().unwrap_or(0.0);
+            for o in self.orgs.iter() {
+                if o.age == self.steps {
+                    val = o.world.cm[1];
+                }
+            }
+            self.traj.push(val);
+        }
         let after = self.total_mass();
         self.residual += (after - before) - self.inflow;
     }
@@ -6455,4 +6541,437 @@ fn n35_death_autopsy() {
     assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
     assert!(p2, "книги обязаны сойтись");
     let _ = (p3, p4, p5_energy_positive_bc);
+}
+
+// ===== `PREREG-ASSEMBLY-KNOCKOUT-001` rev 2 (E4, цикл 1401) + `Q-114` (JSONL по seed) =====
+
+/// FNV-1a 64 — стабильный хеш для привязки JSONL (`Q-114`) к модели и предрегистрации.
+fn fnv1a64(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+/// Строка JSONL по seed (`Q-114`); печатается всегда, в файл — только при `MARFA_SEED_JSONL=1`.
+fn e4_seed_row(rev: u32, arm: &str, seed: u64, h: &Herd, wall_ms: u128, model_sha: u64, prereg_sha: u64) -> String {
+    let cm_max = h.cmk_log.iter().map(|(c, _)| *c).fold(0.0_f64, f64::max);
+    let cf_max = h.cmk_log.iter().map(|(_, c)| *c).fold(0.0_f64, f64::max);
+    format!(
+        "{{\"rev\":{},\"arm\":\"{}\",\"seed\":{},\"survived\":{},\"death_step\":{},\"births\":{},\"needs_mean\":{:.6},\"no_needs_share\":{:.6},\"min_lam\":{:.6},\"food_bound_steps\":{},\"energy_bound_steps\":{},\"residual\":{:.3e},\"defect\":{:.3e},\"wall_ms\":{},\"cm_c_k_max\":{:.6},\"cf_c_k_max\":{:.6},\"model_sha\":\"{:016x}\",\"prereg_sha\":\"{:016x}\"}}",
+        rev,
+        arm,
+        seed,
+        !h.orgs.is_empty(),
+        h.first_death_step.map(|s| s as i64).unwrap_or(-1),
+        h.births,
+        mean_needs(h),
+        no_needs_share(h),
+        h.min_lam,
+        h.food_bound_steps,
+        h.energy_bound_steps,
+        h.residual,
+        h.defect,
+        wall_ms,
+        cm_max,
+        cf_max,
+        model_sha,
+        prereg_sha
+    )
+}
+
+/// Дописывает строку в `results/assembly-knockout/seeds.jsonl` только при `MARFA_SEED_JSONL=1`
+/// (иначе прогон гейта пачкал бы рабочее дерево; строки всегда есть в stdout).
+fn e4_write_jsonl(row: &str) {
+    if std::env::var("MARFA_SEED_JSONL").ok().as_deref() != Some("1") {
+        return;
+    }
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../results/assembly-knockout");
+    std::fs::create_dir_all(dir).expect("create results/assembly-knockout");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../results/assembly-knockout/seeds.jsonl"
+    );
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .expect("open seeds.jsonl");
+    f.write_all(row.as_bytes()).expect("write seeds.jsonl");
+    f.write_all(b"\n").expect("newline");
+}
+
+/// Прогон одного seed'а плеча E4 rev 2 (параметры как в `run_demand_knockout`).
+fn run_assembly_knockout(
+    seed: u64,
+    rate_ids: &[&str],
+    demand_ids: &[&str],
+    cf_zero_ids: &[usize],
+    replay: bool,
+    record: bool,
+    traj: &[f64],
+) -> Herd {
+    let mut h = maint_setup(seed, 0.01, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.cat_gain = 0.0;
+    h.cat_in_demand = false;
+    h.cat_cost = true;
+    h.cat_leak = 0.1;
+    h.count_cf_below = true;
+    let ids: Vec<String> = h.orgs[0].genome.procs.iter().map(|p| p.id.to_string()).collect();
+    let find = |list: &[&str]| -> Vec<usize> {
+        list.iter()
+            .map(|id| {
+                ids.iter()
+                    .position(|x| x == id)
+                    .unwrap_or_else(|| panic!("процесс {} не найден в геноме основателя", id))
+            })
+            .collect()
+    };
+    h.rate_zero = find(rate_ids);
+    h.demand_zero = find(demand_ids);
+    h.cf_zero = cf_zero_ids.to_vec();
+    if replay {
+        h.supply_replay = vec![1]; // C_K
+        h.replay_traj = traj.to_vec();
+    }
+    h.record_traj = record;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+/// `PREREG-ASSEMBLY-KNOCKOUT-001` rev 2 (E4): продукт против функционального снабжения.
+/// Фаза 1 — контроль `A` с записью траекторий `cm[C_K]` исходного организма; фаза 2 — плечи
+/// `B` (rate_k.o. `p_K`), `C` (rate_k.o. + replay-подпитка), `D` (`cf_zero[C_K]`),
+/// `E` (demand_k.o. + replay-подпитка). Гейт — `P1` контроль, `P2` книги во ВСЕХ плечах
+/// (подпитка оплачена из пула), `P3` валидность приборов (i/ii как rev 1 + iii точное ведение);
+/// `P4`/`P5`/`P6` — результат.
+#[test]
+fn n36_assembly_knockout() {
+    const C_K: usize = 1;
+    const REV: u32 = 3;
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let h0 = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD);
+    let model_str = format!(
+        "E4rev3|base=0.01|structural=true|mu_needs=0.02|J={}|cooldown={}|cat_cost=true|cat_leak=0.1|world_degrade=0.4|horizon=12000|seeds={}-{}|genome={:?}",
+        J_AFFORD,
+        LIVE_PAUSE,
+        SEED,
+        SEED + 4,
+        h0.orgs[0].genome
+    );
+    let model_sha = fnv1a64(model_str.as_bytes());
+    let prereg_path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../docs/prereg/PREREG-ASSEMBLY-KNOCKOUT-001.md"
+    );
+    let prereg_sha = fnv1a64(&std::fs::read(prereg_path).expect("prereg file must exist"));
+
+    // Фаза 1: контроль `A`, запись траекторий (rev 2).
+    let mut trajs: Vec<Vec<f64>> = Vec::new();
+    let mut a_needs: Vec<f64> = Vec::new();
+    let mut a_births: Vec<f64> = Vec::new();
+    let mut a_alive = 0usize;
+    let mut defects: Vec<f64> = Vec::new();
+    let mut residuals: Vec<f64> = Vec::new();
+    for k in 0..5u64 {
+        let t0 = std::time::Instant::now();
+        let h = run_assembly_knockout(SEED + k, &[], &[], &[], false, true, &[]);
+        let wall = t0.elapsed().as_millis();
+        let row = e4_seed_row(REV, "A", SEED + k, &h, wall, model_sha, prereg_sha);
+        println!("N36 JSONL {}", row);
+        e4_write_jsonl(&row);
+        a_needs.push(mean_needs(&h));
+        a_births.push(h.births as f64);
+        if !h.orgs.is_empty() {
+            a_alive += 1;
+        }
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+        assert!(
+            h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+            "плечо A: энергии выдано больше притока"
+        );
+        trajs.push(h.traj.clone());
+        let marks: Vec<f64> = [40usize, 60, 80, 100]
+            .iter()
+            .map(|&a| h.traj.get(a).copied().unwrap_or(-1.0))
+            .collect();
+        println!(
+            "N36 плечо A seed {}: traj len {}, cm[C_K] в возрастах [40,60,80,100] = {:?}",
+            SEED + k,
+            h.traj.len(),
+            marks
+        );
+    }
+    let m_a = mean(&a_needs);
+    let b_a = mean(&a_births);
+    let p1 = a_alive == 5 && (m_a - 2.132).abs() < 0.01;
+
+    // Фаза 2: плечи B, C, D, E (C/E — replay-подпитка по траектории контроля того же seed).
+    let arms: [(&str, &[&str], &[&str], &[usize], bool); 4] = [
+        ("B", &["p_K"], &[], &[], false),
+        ("C", &["p_K"], &[], &[], true),
+        ("D", &[], &[], &[C_K], false),
+        ("E", &[], &["p_K"], &[], true),
+    ];
+    let mut out: Vec<(f64, f64, usize, usize, usize)> = Vec::new();
+    let mut cmk_by_arm: Vec<Vec<(f64, f64)>> = Vec::new();
+    let mut below_by_arm: Vec<[bool; 5]> = Vec::new();
+    for &(tag, rate_ids, demand_ids, cfz, replay) in arms.iter() {
+        let mut needs: Vec<f64> = Vec::new();
+        let mut births: Vec<f64> = Vec::new();
+        let mut alive = 0usize;
+        let mut unasm = 0usize;
+        let mut after = 0usize;
+        let mut cmk: Vec<(f64, f64)> = Vec::new();
+        let mut below = [false; 5];
+        for k in 0..5u64 {
+            let empty: Vec<f64> = Vec::new();
+            let traj: &[f64] = if replay { &trajs[k as usize] } else { &empty };
+            let t0 = std::time::Instant::now();
+            let h = run_assembly_knockout(SEED + k, rate_ids, demand_ids, cfz, replay, false, traj);
+            let wall = t0.elapsed().as_millis();
+            let row = e4_seed_row(REV, tag, SEED + k, &h, wall, model_sha, prereg_sha);
+            println!("N36 JSONL {}", row);
+            e4_write_jsonl(&row);
+            needs.push(mean_needs(&h));
+            births.push(h.births as f64);
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            unasm += h.deaths_unassembled;
+            after += h.deaths_after;
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "плечо {}: энергии выдано больше притока",
+                tag
+            );
+            if k == 0 {
+                cmk = h.cmk_log.clone();
+                for (_, cf, _, _) in h.autopsy.iter() {
+                    for j in 0..5 {
+                        if cf[j] < THETA {
+                            below[j] = true;
+                        }
+                    }
+                }
+            }
+        }
+        let m = mean(&needs);
+        let b = mean(&births);
+        let cm_max = cmk.iter().map(|(c, _)| *c).fold(0.0_f64, f64::max);
+        let cf_max = cmk.iter().map(|(_, c)| *c).fold(0.0_f64, f64::max);
+        println!(
+            "N36 плечо {} (rate {:?}, demand {:?}, cf_zero {:?}, replay {}): нужд {:.3}, рождений {:.1}, выжило {}/5, доборочных смертей {}, после сборки {}, cm[C_K] max {:.3}, cf[C_K] max {:.3}, below-theta {:?}",
+            tag, rate_ids, demand_ids, cfz, replay, m, b, alive, unasm, after, cm_max, cf_max, below
+        );
+        out.push((m, b, alive, unasm, after));
+        cmk_by_arm.push(cmk);
+        below_by_arm.push(below);
+    }
+    let p2 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+
+    // P3 (гейт) — валидность приборов на синтетическом живом состоянии.
+    let mk = || {
+        let mut w = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD).orgs.remove(0).world;
+        for j in 0..4 {
+            w.cm[j] = 0.9;
+        }
+        w.energy = 20.0;
+        for m in 0..6 {
+            w.x[m] = 5.0;
+        }
+        w
+    };
+    let w0 = mk();
+    let ids: Vec<String> = w0.net.processes.iter().map(|p| p.id.to_string()).collect();
+    let k_idx = ids.iter().position(|x| x == "p_K").expect("p_K в геноме");
+    let r_idx = ids.iter().position(|x| x == "p_R").expect("p_R в геноме");
+    // (i) forced_zero — как rev 1.
+    let w1 = mk();
+    let mut w2 = mk();
+    w2.forced_zero[C_K] = true;
+    let cf1 = w1.cf();
+    let cf2 = w2.cf();
+    let r1 = w1.rates();
+    let r2 = w2.rates();
+    let d1 = w1.demands();
+    let d2 = w2.demands();
+    let cm_same = (0..5).all(|j| w1.cm[j] == w2.cm[j]);
+    let pk_same = r1[k_idx] == r2[k_idx] && d1[k_idx] == d2[k_idx];
+    let pr_changed = r1[r_idx] != r2[r_idx] && d1[r_idx] != d2[r_idx];
+    let p3i = cf2[C_K] == 0.0 && (cf1[C_K] - 0.8).abs() < 1e-9 && cm_same && pk_same && pr_changed;
+    // (ii) external_base аддитивен — как rev 1.
+    let mut w3 = mk();
+    let mut w4 = mk();
+    w4.external_base[C_K] = 0.5;
+    w3.step();
+    w4.step();
+    let dk = (w4.cm[C_K] - w3.cm[C_K]).abs();
+    let others_same = (0..5).filter(|&j| j != C_K).all(|j| w3.cm[j] == w4.cm[j]);
+    let p3ii = (dk - 0.5).abs() < 1e-9 && others_same;
+    // (iii) rev 3: точное ведение — при gain=0 cm[C_K] после шага РАВЕН цели.
+    // Rev 3 эрратум: в геноме Kind::Bottle у C_K ДВА производителя (p_K и p_T),
+    // поэтому обнуляем rate_scale ОБОИХ, иначе gain[C_K] = v[p_T] > 0.
+    let t_idx = ids.iter().position(|x| x == "p_T").expect("p_T в геноме");
+    let mut w5 = mk();
+    w5.env.rate_scale[k_idx] = 0.0;
+    w5.env.rate_scale[t_idx] = 0.0;
+    let c0 = w5.cm[C_K];
+    let d_deg = w5.net.constraints[C_K].degrade;
+    let target = 1.234;
+    w5.external_base[C_K] = (target - (1.0 - d_deg) * c0).max(0.0);
+    w5.step();
+    let p3iii = (w5.cm[C_K] - target).abs() < 1e-12;
+    let p3 = p3i && p3ii && p3iii;
+    println!(
+        "N36 прибор P3: (i) forced_zero cf {} -> {}, cm совпал {}, p_K совпал {}, p_R изменился {}; (ii) dcm[C_K] = {:.6}, остальные совпали {}; (iii) точное ведение: cm[C_K] = {:.6} против цели {}, d = {}",
+        cf1[C_K], cf2[C_K], cm_same, pk_same, pr_changed, dk, others_same, w5.cm[C_K], target, d_deg
+    );
+
+    // P4/P5/P6 — результат (out: 0=B, 1=C, 2=D, 3=E).
+    let (_, b_b, alive_b, _, _) = out[0];
+    let (_, b_c, alive_c, _, _) = out[1];
+    let (_, _, alive_d, un_d, after_d) = out[2];
+    let (_, b_e, alive_e, _, _) = out[3];
+    let p4_rescue = alive_b == 0 && (alive_c > 0 || b_c > 0.0 || alive_e > 0 || b_e > 0.0);
+    let cm_d_max = cmk_by_arm[2].iter().map(|(c, _)| *c).fold(0.0_f64, f64::max);
+    let cf_d_max = cmk_by_arm[2].iter().map(|(_, c)| *c).fold(0.0_f64, f64::max);
+    let p5_material = alive_d == 0 && cm_d_max >= 0.75 && cf_d_max == 0.0;
+    println!(
+        "N36 ВЕРДИКТ P1 (контроль 2.132, 5/5): {} (структура {:.3}, рождений {:.1}, выжило {})",
+        p1, m_a, b_a, a_alive
+    );
+    println!("N36 ВЕРДИКТ P2 (книги во ВСЕХ плечах, подпитка оплачена из пула): {}", p2);
+    println!("N36 ВЕРДИКТ P3 (приборы валидны): {} (i={}, ii={}, iii={})", p3, p3i, p3ii, p3iii);
+    println!(
+        "N36 РЕЗУЛЬТАТ P4 (спасение): B выжило {}/5, рождений {:.1}; C {}/5, {:.1}; E {}/5, {:.1}; спасение есть: {}",
+        alive_b, b_b, alive_c, b_c, alive_e, b_e, p4_rescue
+    );
+    println!(
+        "N36 РЕЗУЛЬТАТ P5 (материал в D): выжило {}/5, доборочных {}, после сборки {}, cm[C_K] max {:.3}, cf[C_K] max {:.3}; материал без читаемости не спасает: {}",
+        alive_d, un_d, after_d, cm_d_max, cf_d_max, p5_material
+    );
+    println!(
+        "N36 РЕЗУЛЬТАТ P6 (below-theta по автокопсии): B {:?}, C {:?}, D {:?}, E {:?}",
+        below_by_arm[0], below_by_arm[1], below_by_arm[2], below_by_arm[3]
+    );
+    assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, a_alive);
+    assert!(p2, "книги обязаны сойтись во всех плечах");
+    assert!(p3, "прибор недействителен: i={}, ii={}, iii={}", p3i, p3ii, p3iii);
+    let _ = (p4_rescue, p5_material);
+}
+
+/// Диагностика цикла 1401 (rev 2): траектория плеча C (rate_k.o. p_K + подпитка cm[C_K]).
+/// Отдельный тест, замороженный n36 не трогает. Печатает состояние мира и стада по шагам.
+#[test]
+fn n36_diag_trajectory() {
+    const C_K: usize = 1;
+    let mut h = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.cat_gain = 0.0;
+    h.cat_in_demand = false;
+    h.cat_cost = true;
+    h.cat_leak = 0.1;
+    h.count_cf_below = true;
+    let ids: Vec<String> = h.orgs[0].genome.procs.iter().map(|p| p.id.to_string()).collect();
+    let k_idx = ids.iter().position(|x| x == "p_K").expect("p_K");
+    h.rate_zero = vec![k_idx];
+    h.supply_replay = vec![C_K];
+    h.replay_traj = vec![1.5; 256]; // постоянная цель — воспроизведение rev-1 поведения
+    println!("DIAG ids={:?}", ids);
+    for step in 1..=201usize {
+        h.step();
+        if h.orgs.is_empty() {
+            println!("DIAG step={} herd empty", step);
+            break;
+        }
+        if step <= 12 || step % 20 == 0 || step >= 198 {
+            let o = &h.orgs[0];
+            let w = &o.world;
+            let cf = w.cf();
+            let v = w.rates();
+            let d = w.demands();
+            println!(
+                "DIAG step={} age={} cm={:?} cf={:?} E={:.4} xFOOD={:.4} xMOLA={:.4} xMOLBD={:.4} extK={:.4} v={:?} d={:?} pool={:.4} assembled={:?}",
+                step,
+                o.age,
+                w.cm,
+                cf,
+                w.energy,
+                w.x[0],
+                w.x[1],
+                w.x[4],
+                w.external_base[C_K],
+                &v[..6],
+                &d[..6],
+                h.pool,
+                o.assembled_at
+            );
+        }
+    }
+}
+
+/// Диагностика цикла 1401 (rev 2), часть 2: траектории плеч A (контроль) и D (cf_zero).
+/// Отдельный тест, замороженный n36 не трогает.
+#[test]
+fn n36_diag_trajectory2() {
+    const C_K: usize = 1;
+    for (tag, rate_zero, cf_zero) in [("A", false, false), ("D", false, true)] {
+        let mut h = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD);
+        h.cooldown = LIVE_PAUSE;
+        h.cat_gain = 0.0;
+        h.cat_in_demand = false;
+        h.cat_cost = true;
+        h.cat_leak = 0.1;
+        h.count_cf_below = true;
+        let ids: Vec<String> = h.orgs[0].genome.procs.iter().map(|p| p.id.to_string()).collect();
+        let k_idx = ids.iter().position(|x| x == "p_K").expect("p_K");
+        if rate_zero {
+            h.rate_zero = vec![k_idx];
+        }
+        if cf_zero {
+            h.cf_zero = vec![C_K];
+        }
+        println!("DIAG2 === плечо {} ===", tag);
+        for step in 1..=201usize {
+            h.step();
+            if h.orgs.is_empty() {
+                println!("DIAG2 {} step={} herd empty", tag, step);
+                break;
+            }
+            if step <= 6 || step % 20 == 0 || step >= 198 {
+                let o = &h.orgs[0];
+                let w = &o.world;
+                let cf = w.cf();
+                let v = w.rates();
+                println!(
+                    "DIAG2 {} step={} age={} cm={:?} cf={:?} E={:.3} xMOLA={:.3} v={:?} pool={:.1} assembled={:?} orgs={}",
+                    tag,
+                    step,
+                    o.age,
+                    w.cm,
+                    cf,
+                    w.energy,
+                    w.x[1],
+                    &v[..6],
+                    h.pool,
+                    o.assembled_at,
+                    h.orgs.len()
+                );
+            }
+            if h.orgs.is_empty() {
+                println!("DIAG2 {} step={} herd empty", tag, step);
+                break;
+            }
+        }
+    }
 }

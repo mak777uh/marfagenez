@@ -1,9 +1,9 @@
 # BASELINE — измеренные длительности гейта
 
 <!-- Сгенерировано tools/perf_baseline.py; руками не править: --write перезапишет. -->
-<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-19T07:22:42Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "d195af672c627899e3aab0f3523d844e20cb6d982d7e965b5876a8b08650cb78", "records": 157777} -->
+<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-19T07:51:35Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "4551a2f687191403aeacd765806b8329a6dc50404e2f117300b9347f4474b35d", "records": 158416} -->
 
-Источник: `lab/perf-ledger.jsonl` — записей 157777, коммитов 461, последняя запись `2026-12-19T07:22:42Z`.
+Источник: `lab/perf-ledger.jsonl` — записей 158416, коммитов 463, последняя запись `2026-12-19T07:51:35Z`.
 Коммит последней записи: `ff7b2593`.
 
 Проверок в леджере: 359. Разделов: 5.
@@ -23,44 +23,44 @@
 
 | проверка | раздел | запусков | сумма, с | среднее, с | максимум, с | последний rc |
 |---|---|---|---|---|---|---|
-| `closed_raf_organization` | `preflight` | 418 | 82829.00 | 198.16 | 1127.00 | 0 |
-| `disk_free` | `preflight` | 539 | 30658.00 | 56.88 | 452.00 | 0 |
-| `laws_registry` | `preflight` | 474 | 21694.00 | 45.77 | 496.00 | 0 |
-| `closed_raf_organization_selftest` | `preflight` | 414 | 20137.00 | 48.64 | 296.00 | 0 |
-| `gate_coverage_fresh` | `preflight` | 553 | 15575.00 | 28.16 | 141.00 | 0 |
-| `tree_contract.py` | `exp` | 200 | 9110.00 | 45.55 | 214.00 | 0 |
-| `stub_links.sh` | `exp` | 200 | 8968.00 | 44.84 | 177.00 | 0 |
-| `exp_memory_sampling.py` | `exp` | 199 | 6669.00 | 33.51 | 142.00 | 0 |
-| `claims` | `gate_section` | 11 | 6257.00 | 568.82 | 691.00 | 0 |
-| `test` | `gate_section` | 11 | 5400.00 | 490.91 | 624.00 | 0 |
-| `exp_memory_cost.py` | `exp` | 200 | 5050.00 | 25.25 | 97.00 | 0 |
-| `audit` | `gate_section` | 11 | 4769.00 | 433.55 | 538.00 | 0 |
-| `lean` | `gate_section` | 11 | 4758.00 | 432.55 | 553.00 | 0 |
-| `lean_ffi_feature.py` | `exp` | 200 | 4747.00 | 23.73 | 125.00 | 0 |
-| `payload_charset` | `preflight` | 582 | 2999.00 | 5.15 | 32.00 | 0 |
+| `closed_raf_organization` | `preflight` | 420 | 82830.00 | 197.21 | 1127.00 | 0 |
+| `disk_free` | `preflight` | 541 | 30658.00 | 56.67 | 452.00 | 0 |
+| `laws_registry` | `preflight` | 476 | 21694.00 | 45.58 | 496.00 | 0 |
+| `closed_raf_organization_selftest` | `preflight` | 416 | 20223.00 | 48.61 | 296.00 | 0 |
+| `gate_coverage_fresh` | `preflight` | 555 | 15628.00 | 28.16 | 141.00 | 0 |
+| `tree_contract.py` | `exp` | 201 | 9147.00 | 45.51 | 214.00 | 0 |
+| `stub_links.sh` | `exp` | 201 | 9021.00 | 44.88 | 177.00 | 0 |
+| `claims` | `gate_section` | 12 | 6904.00 | 575.33 | 691.00 | 0 |
+| `exp_memory_sampling.py` | `exp` | 200 | 6698.00 | 33.49 | 142.00 | 0 |
+| `test` | `gate_section` | 12 | 5914.00 | 492.83 | 624.00 | 0 |
+| `audit` | `gate_section` | 12 | 5261.00 | 438.42 | 538.00 | 0 |
+| `lean` | `gate_section` | 12 | 5229.00 | 435.75 | 553.00 | 0 |
+| `exp_memory_cost.py` | `exp` | 201 | 5087.00 | 25.31 | 97.00 | 0 |
+| `lean_ffi_feature.py` | `exp` | 201 | 4773.00 | 23.75 | 125.00 | 0 |
+| `payload_charset` | `preflight` | 584 | 3013.00 | 5.16 | 32.00 | 0 |
 
 ## Топ экспериментов (метки exp*, файлы checks/exp*.py)
 
 | эксперимент | запусков | сумма, с | среднее, с | максимум, с | последний rc |
 |---|---|---|---|---|---|
-| `exp_memory_sampling.py` | 199 | 6669.00 | 33.51 | 142.00 | 0 |
-| `exp_memory_cost.py` | 200 | 5050.00 | 25.25 | 97.00 | 0 |
-| `exp_division_threshold.py` | 199 | 2555.00 | 12.84 | 110.00 | 0 |
-| `exp99_protocol_capacity.py` | 200 | 2130.00 | 10.65 | 45.00 | 0 |
-| `exp` | 10 | 1168.00 | 116.80 | 127.00 | 0 |
-| `exp_memory_question.py` | 200 | 1158.00 | 5.79 | 28.00 | 0 |
-| `exp_look_order.py` | 200 | 259.00 | 1.29 | 6.00 | 0 |
-| `exp05_frozen.py` | 201 | 173.00 | 0.86 | 6.00 | 0 |
-| `exp_shape_regulator.py` | 199 | 154.00 | 0.77 | 5.00 | 0 |
-| `exp4202_prereg_match_selftest` | 557 | 35.00 | 0.06 | 1.00 | 0 |
+| `exp_memory_sampling.py` | 200 | 6698.00 | 33.49 | 142.00 | 0 |
+| `exp_memory_cost.py` | 201 | 5087.00 | 25.31 | 97.00 | 0 |
+| `exp_division_threshold.py` | 200 | 2569.00 | 12.85 | 110.00 | 0 |
+| `exp99_protocol_capacity.py` | 201 | 2148.00 | 10.69 | 45.00 | 0 |
+| `exp` | 11 | 1310.00 | 119.09 | 142.00 | 0 |
+| `exp_memory_question.py` | 201 | 1166.00 | 5.80 | 28.00 | 0 |
+| `exp_look_order.py` | 201 | 261.00 | 1.30 | 6.00 | 0 |
+| `exp05_frozen.py` | 202 | 174.00 | 0.86 | 6.00 | 0 |
+| `exp_shape_regulator.py` | 200 | 154.00 | 0.77 | 5.00 | 0 |
+| `exp4202_prereg_match_selftest` | 559 | 35.00 | 0.06 | 1.00 | 0 |
 
 ## Разделы гейта
 
 | раздел | записей | проверок | сумма, с |
 |---|---|---|---|
-| `preflight` | 146804 | 285 | 216012.00 |
-| `exp` | 10797 | 54 | 47851.00 |
-| `gate_section` | 163 | 15 | 26835.00 |
+| `preflight` | 147374 | 285 | 216325.00 |
+| `exp` | 10851 | 54 | 48103.00 |
+| `gate_section` | 178 | 15 | 29771.00 |
 | `models` | 3 | 3 | 656.00 |
 | `tool` | 10 | 2 | 0.00 |
 
