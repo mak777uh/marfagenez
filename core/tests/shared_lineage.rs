@@ -287,6 +287,7 @@ struct Herd {
     product_sham: bool,
     /// `PREREG-RATE-KNOCKOUT-001` (E2): индексы процессов, у которых rate_scale обнулён.
     rate_zero: Vec<usize>,
+    demand_zero: Vec<usize>,
     /// Считать ли organismo-шаги живых с `cf_j < θ` (прибор валидности E2).
     count_cf_below: bool,
     /// `PREREG-RATE-KNOCKOUT-001`: organismo-шаги живых с `cf_j < θ` по каждому j.
@@ -444,6 +445,7 @@ impl Herd {
             product_payoff: 0.0,
             product_sham: false,
             rate_zero: Vec::new(),
+            demand_zero: Vec::new(),
             count_cf_below: false,
             cf_below: [0; 4],
             steps: 0,
@@ -520,6 +522,15 @@ impl Herd {
             for o in self.orgs.iter_mut() {
                 for &i in &self.rate_zero {
                     o.world.env.rate_scale[i] = 0.0;
+                }
+            }
+        }
+        // `PREREG-DEMAND-KNOCKOUT-001` (E3): обнуляем СПРОС процессов — производство
+        // падает через d=0, но процесс НЕ участвует в суммах λ (нет размывания дележа).
+        if !self.demand_zero.is_empty() {
+            for o in self.orgs.iter_mut() {
+                for &i in &self.demand_zero {
+                    o.world.env.demand_scale[i] = 0.0;
                 }
             }
         }
@@ -6124,4 +6135,201 @@ fn n33_rate_knockout_vs_sham() {
     assert!(p4, "книги обязаны сойтись");
     assert!(p5, "прибор недействителен: rate_scale меняет cf или demands либо не меняет rate");
     let _ = (p2, p3);
+}
+
+
+/// Плечо `PREREG-DEMAND-KNOCKOUT-001` (E3): независимые рычаги. `rate_ids` обнуляют скорость
+/// (E2, спрос сохранён — размывание есть), `demand_ids` обнуляют спрос (производство падает
+/// через d=0, размывания нет).
+fn run_demand_knockout(seed: u64, rate_ids: &[&str], demand_ids: &[&str]) -> Herd {
+    let mut h = maint_setup(seed, 0.01, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.cat_gain = 0.0;
+    h.cat_in_demand = false;
+    h.cat_cost = true;
+    h.cat_leak = 0.1;
+    h.count_cf_below = true;
+    let ids: Vec<String> = h.orgs[0].genome.procs.iter().map(|p| p.id.to_string()).collect();
+    let find = |list: &[&str]| -> Vec<usize> {
+        list.iter()
+            .map(|id| {
+                ids.iter()
+                    .position(|x| x == id)
+                    .unwrap_or_else(|| panic!("процесс {} не найден в геноме основателя", id))
+            })
+            .collect()
+    };
+    h.rate_zero = find(rate_ids);
+    h.demand_zero = find(demand_ids);
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+/// `PREREG-DEMAND-KNOCKOUT-001` (E3): потеря производства против потраченной доли.
+///
+/// Плечи `A` (контроль), `B` (rate_scale[p_K]=0 — повтор E2, размывание есть), `C`
+/// (demand_scale[p_K]=0 — производство 0 без размывания), `D` (sham: demand_scale у `p_food`,
+/// `p_seed`, needs пусто). Гейт — `P1` контроль, `P2` книги, `P3` валидность прибора;
+/// судьба `P4`/`P5` и именование механизма `P6` — результат, а не условие прохода.
+#[test]
+fn n34_demand_knockout_vs_sham() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let arms: [(&str, &[&str], &[&str]); 4] = [
+        ("A", &[], &[]),
+        ("B", &["p_K"], &[]),
+        ("C", &[], &["p_K"]),
+        ("D", &[], &["p_food", "p_seed"]),
+    ];
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(f64, f64, usize, [usize; 4], [usize; 6])> = Vec::new();
+    for (tag, rate_ids, demand_ids) in arms {
+        let mut needs = Vec::new();
+        let mut births = Vec::new();
+        let mut alive = 0usize;
+        let mut cf_below = [0usize; 4];
+        let mut dwins = [0usize; 6];
+        for k in 0..5u64 {
+            let h = run_demand_knockout(SEED + k, rate_ids, demand_ids);
+            needs.push(mean_needs(&h));
+            births.push(h.births as f64);
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            for j in 0..4 {
+                cf_below[j] += h.cf_below[j];
+            }
+            for w in 0..6 {
+                dwins[w] += h.deaths_after_win[w];
+            }
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "плечо {}: энергии выдано больше притока",
+                tag
+            );
+        }
+        let m = mean(&needs);
+        let b = mean(&births);
+        println!(
+            "N34 плечо {} (rate {:?}, demand {:?}): нужд {:.3}, рождений {:.1}, выжило {}/5, cf_below {:?}, смерти по окнам {:?}",
+            tag, rate_ids, demand_ids, m, b, alive, cf_below, dwins
+        );
+        out.push((m, b, alive, cf_below, dwins));
+    }
+    let (m_a, b_a, alive_a, _, _) = out[0];
+    let p1 = alive_a == 5 && (m_a - 2.132).abs() < 0.01;
+    let p2 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    // P3 (rev 4) — валидность прибора на СИНТЕТИЧЕСКОМ живом состоянии мира.
+    // Rev 1–3 брали мир из динамики стада (вырванный мир не собирается; alive_now во время
+    // сборки ложен по построению) — проверки были вакуальны или невыполнимы. Rev 4: поля
+    // мира выставляются вручную в живое состояние (cm=0.9 → cf=0.8 ≥ θ, energy=20 → ene=1,
+    // x=5 → λ определён), поэтому все шесть demands > 0 и allocated имеет ненулевые v.
+    let mut w = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD).orgs.remove(0).world;
+    for j in 0..4 {
+        w.cm[j] = 0.9;
+    }
+    w.energy = 20.0;
+    for m in 0..6 {
+        w.x[m] = 5.0;
+    }
+    let ids: Vec<String> = w.net.processes.iter().map(|p| p.id.to_string()).collect();
+    let k_idx = ids.iter().position(|x| x == "p_K").expect("p_K в геноме");
+    let cf_before = w.cf();
+    let dem_before = w.demands();
+    let alloc_before = w.allocated();
+    let ready = cf_before.iter().take(4).all(|c| *c >= w.env.theta)
+        && dem_before.iter().take(6).all(|d| *d > 0.0)
+        && alloc_before.iter().take(6).any(|v| *v > 0.0);
+    // точечная проверка: только p_K обнулён
+    let mut scale = [1.0; 8];
+    scale[k_idx] = 0.0;
+    w.env.demand_scale = scale;
+    let cf_point = w.cf();
+    let dem_point = w.demands();
+    let alloc_point = w.allocated();
+    let p3_point = cf_point == cf_before
+        && dem_point[k_idx] == 0.0
+        && (0..6).filter(|&i| i != k_idx).all(|i| dem_point[i] == dem_before[i])
+        && alloc_point[k_idx] == 0.0;
+    // полная проверка: все спросы обнулены
+    w.env.demand_scale = [0.0; 8];
+    let cf_after = w.cf();
+    let dem_after = w.demands();
+    let alloc_after = w.allocated();
+    let p3 = ready
+        && cf_after == cf_before
+        && dem_after.iter().all(|d| *d == 0.0)
+        && alloc_after.iter().all(|v| *v == 0.0)
+        && p3_point;
+    println!(
+        "N34 прибор (rev 4, синтетическое живое состояние): готовность (cf >= theta, 6 demands > 0, allocated > 0): {}, cf совпали {}, demands обнулились {}, allocated обнулился {}, точечная p_K {}",
+        ready,
+        cf_after == cf_before,
+        dem_after.iter().all(|d| *d == 0.0),
+        alloc_after.iter().all(|v| *v == 0.0) && alloc_before.iter().take(6).any(|v| *v > 0.0),
+        p3_point
+    );
+    // P4/P5/P6 — результат, а не гейт.
+    let (m_b, b_b, alive_b, _, dwins_b) = out[1];
+    let (m_c, b_c, alive_c, _, dwins_c) = out[2];
+    let (m_d, b_d, alive_d, _, _) = out[3];
+    let p4_dilution_necessary = alive_b == 0 && (alive_c > 0 || b_c > 0.0);
+    let p4_production_alone_fatal = alive_c == 0 && b_c == 0.0;
+    let p5_sham_like_c = (alive_d == alive_c) && ((m_d - m_c).abs() < 0.05 * m_c.max(1e-9) || b_d == b_c);
+    println!("N34 ВЕРДИКТ P1 (контроль 2.132, 5/5): {} (структура {:.3}, выжило {})", p1, m_a, alive_a);
+    println!("N34 ВЕРДИКТ P2 (книги и бюджет): {}", p2);
+    println!("N34 ВЕРДИКТ P3 (demand_scale меняет только demands/allocated, не cf): {}", p3);
+    println!(
+        "N34 РЕЗУЛЬТАТ P4: B (rate-k.o., размывание есть) выжило {}/5, рождений {:.1}; C (demand-k.o., без размывания) выжило {}/5, рождений {:.1}; размывание необходимо: {}, производство само смертельно: {}",
+        alive_b, b_b, alive_c, b_c, p4_dilution_necessary, p4_production_alone_fatal
+    );
+    println!(
+        "N34 РЕЗУЛЬТАТ P4b: смерти по окнам B {:?} против C {:?} (ранняя смерть в B → размывание ускоряет)",
+        dwins_b, dwins_c
+    );
+    println!(
+        "N34 РЕЗУЛЬТАТ P5: sham D выжило {}/5, нужд {:.3}, рождений {:.1} против C {}/5, {:.3}, {:.1}; sham как C: {}",
+        alive_d, m_d, b_d, alive_c, m_c, b_c, p5_sham_like_c
+    );
+    println!("N34 справочно cf_below по плечам: {:?}", out.iter().map(|o| o.3).collect::<Vec<_>>());
+    assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
+    assert!(p2, "книги обязаны сойтись");
+    assert!(p3, "прибор недействителен: demand_scale меняет cf или не обнуляет v knocked-процесса");
+    let _ = (p4_dilution_necessary, p4_production_alone_fatal, p5_sham_like_c, m_b, m_d);
+}
+
+
+/// Диагностика для rev 3 PREREG-DEMAND-KNOCKOUT-001: почему условие готовности P3
+/// («все demands > 0») невыполнимо. Печатает demands/cf/energy контроля по шагам.
+/// Отдельный тест, замороженный n34 не трогает.
+#[test]
+fn n34_diag_demands() {
+    let mut w = maint_setup(SEED, 0.01, true, 0.02, J_AFFORD).orgs.remove(0).world;
+    let ids: Vec<String> = w.net.processes.iter().map(|p| p.id.to_string()).collect();
+    println!("N34-DIAG процессы: {:?}", ids);
+    println!("N34-DIAG on: {:?}", w.on);
+    for step in 0..2001usize {
+        if step % 200 == 0 || step == 50 {
+            let d = w.demands();
+            let cf = w.cf();
+            println!(
+                "N34-DIAG step {}: energy {:.3}, cf {:?}, demands {:?}",
+                step, w.energy, cf, d
+            );
+        }
+        w.step();
+    }
+    let d = w.demands();
+    println!("N34-DIAG step 2000 final: energy {:.3}, demands {:?}", w.energy, d);
+    let nonzero: Vec<&str> = ids
+        .iter()
+        .zip(d.iter())
+        .filter(|(_, v)| **v > 0.0)
+        .map(|(id, _)| id.as_str())
+        .collect();
+    println!("N34-DIAG ненулевые demands на шаге 2000: {:?}", nonzero);
 }

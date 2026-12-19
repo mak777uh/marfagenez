@@ -95,6 +95,12 @@ pub struct Env {
     /// поэтому не меняет ни `demands()`, ни `cf()` и не срабатывает предикат живости.
     /// Default `[1.0; 8]` сохраняет все прежние прогоны бит-в-бит.
     pub rate_scale: [f64; 8],
+    /// `PREREG-DEMAND-KNOCKOUT-001` (E3): поконтурный множитель СПРОСА. Читается только
+    /// в `demands()`: `d_i *= demand_scale_i`. `cf()` и `rates()` его не читают; в
+    /// `allocated()` масштабированный `d` автоматически уменьшает и `v_i`, и суммы λ,
+    /// то есть процесс перестаёт и производить, и размывать дележ. Default `[1.0; 8]`
+    /// сохраняет все прежние прогоны бит-в-бит.
+    pub demand_scale: [f64; 8],
 }
 
 impl Default for Env {
@@ -111,6 +117,7 @@ impl Default for Env {
             catalysis_cost: false,
             catalysis_in_demand: false,
             rate_scale: [1.0; 8],
+            demand_scale: [1.0; 8],
         }
     }
 }
@@ -412,6 +419,7 @@ impl World {
                 plain
             };
             d[i] = p.vmax * ene * f;
+            d[i] *= self.env.demand_scale[i];
         }
         d
     }
