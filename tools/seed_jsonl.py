@@ -39,14 +39,69 @@ def load(path: pathlib.Path) -> dict[tuple[int, str, int], dict]:
     return rows
 
 
+def write_summary(rows: dict, out: pathlib.Path) -> None:
+    """Машинная запись прогона (summary.json) — генерируется из JSONL, не руками.
+
+    finding_artifacts разрешает ссылку results/<каталог>/ только если в каталоге
+    есть машинная запись (summary.json / analysis/ / *.json); seeds.jsonl сам
+    записью не является (глоб *.json его не видит).
+    """
+    revs = sorted({k[0] for k in rows})
+    summary = {
+        "generated_by": "tools/seed_jsonl.py --write-summary",
+        "source": "results/assembly-knockout/seeds.jsonl",
+        "note": "сводка прогона E4 (PREREG-ASSEMBLY-KNOCKOUT-001): агрегаты по (rev, arm) из JSONL по seed; числа генерируются из файла, не пишутся рукой",
+        "revs": {},
+    }
+    for rev in revs:
+        sub = {k: v for k, v in rows.items() if k[0] == rev}
+        model_shas = sorted({r["model_sha"] for r in sub.values()})
+        prereg_shas = sorted({r["prereg_sha"] for r in sub.values()})
+        arms = {}
+        for (_r, arm, _seed), row in sorted(sub.items()):
+            a = arms.setdefault(arm, {"seeds": 0, "survived": 0, "births": [], "needs_mean": [],
+                                      "cm_c_k_max": 0.0, "cf_c_k_max": 0.0, "residual_abs_max": 0.0})
+            a["seeds"] += 1
+            a["survived"] += 1 if row["survived"] else 0
+            a["births"].append(float(row["births"]))
+            a["needs_mean"].append(float(row["needs_mean"]))
+            a["cm_c_k_max"] = max(a["cm_c_k_max"], float(row["cm_c_k_max"]))
+            a["cf_c_k_max"] = max(a["cf_c_k_max"], float(row["cf_c_k_max"]))
+            a["residual_abs_max"] = max(a["residual_abs_max"], abs(float(row["residual"])))
+        for arm, a in arms.items():
+            n = len(a["births"])
+            arms[arm] = {
+                "seeds": a["seeds"],
+                "survived": a["survived"],
+                "births_mean": sum(a["births"]) / n,
+                "needs_mean": sum(a["needs_mean"]) / n,
+                "cm_c_k_max": a["cm_c_k_max"],
+                "cf_c_k_max": a["cf_c_k_max"],
+                "residual_abs_max": a["residual_abs_max"],
+            }
+        summary["revs"][str(rev)] = {
+            "model_sha": model_shas,
+            "prereg_sha": prereg_shas,
+            "arms": arms,
+        }
+    out.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"summary written: {out}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--path", default=str(DEFAULT))
+    ap.add_argument("--write-summary", action="store_true",
+                    help="сгенерировать results/assembly-knockout/summary.json из JSONL (машинная запись для finding_artifacts)")
     args = ap.parse_args()
     rows = load(pathlib.Path(args.path))
     if not rows:
         print(f"НЕ ПОСЧИТАНО: файл {args.path} отсутствует или пуст")
         return 1
+    if args.write_summary:
+        out = pathlib.Path(args.path).parent / "summary.json"
+        write_summary(rows, out)
+        return 0
     revs = sorted({k[0] for k in rows})
     print("=== seed_jsonl: реанализ E4 без запуска Rust (Q-114) ===")
     print(f"ревизии в файле: {revs}")

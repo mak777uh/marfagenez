@@ -1,0 +1,172 @@
+{
+ "generated_by": "tools/seed_jsonl.py --write-summary",
+ "source": "results/assembly-knockout/seeds.jsonl",
+ "note": "сводка прогона E4 (PREREG-ASSEMBLY-KNOCKOUT-001): агрегаты по (rev, arm) из JSONL по seed; числа генерируются из файла, не пишутся рукой",
+ "revs": {
+  "1": {
+   "model_sha": [
+    "7d55cdb2c304258a"
+   ],
+   "prereg_sha": [
+    "caaea02772816600"
+   ],
+   "arms": {
+    "A": {
+     "seeds": 5,
+     "survived": 5,
+     "births_mean": 904.4,
+     "needs_mean": 2.131579,
+     "cm_c_k_max": 2.426999,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 1.513e-09
+    },
+    "B": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 0.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "C": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 1.125096,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 80.42
+    },
+    "D": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 1.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "E": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 1.125096,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 80.41
+    }
+   }
+  },
+  "2": {
+   "model_sha": [
+    "d8538357bfa457e9"
+   ],
+   "prereg_sha": [
+    "55e8337bee07702b"
+   ],
+   "arms": {
+    "A": {
+     "seeds": 5,
+     "survived": 5,
+     "births_mean": 904.4,
+     "needs_mean": 2.131579,
+     "cm_c_k_max": 2.426999,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 1.513e-09
+    },
+    "B": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 0.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "C": {
+     "seeds": 5,
+     "survived": 3,
+     "births_mean": 782.8,
+     "needs_mean": 2.3044643999999996,
+     "cm_c_k_max": 1.782573,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 3.456e-08
+    },
+    "D": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 1.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "E": {
+     "seeds": 5,
+     "survived": 3,
+     "births_mean": 763.0,
+     "needs_mean": 2.3733334,
+     "cm_c_k_max": 1.782573,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 2.111e-08
+    }
+   }
+  },
+  "3": {
+   "model_sha": [
+    "e522bc04222e4380"
+   ],
+   "prereg_sha": [
+    "866ebaf3c5cdad58"
+   ],
+   "arms": {
+    "A": {
+     "seeds": 5,
+     "survived": 5,
+     "births_mean": 904.4,
+     "needs_mean": 2.131579,
+     "cm_c_k_max": 2.426999,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 1.513e-09
+    },
+    "B": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 0.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "C": {
+     "seeds": 5,
+     "survived": 3,
+     "births_mean": 782.8,
+     "needs_mean": 2.3044643999999996,
+     "cm_c_k_max": 1.782573,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 3.456e-08
+    },
+    "D": {
+     "seeds": 5,
+     "survived": 0,
+     "births_mean": 0.0,
+     "needs_mean": 0.0,
+     "cm_c_k_max": 1.0,
+     "cf_c_k_max": 0.0,
+     "residual_abs_max": 0.0
+    },
+    "E": {
+     "seeds": 5,
+     "survived": 3,
+     "births_mean": 763.0,
+     "needs_mean": 2.3733334,
+     "cm_c_k_max": 1.782573,
+     "cf_c_k_max": 1.0,
+     "residual_abs_max": 2.111e-08
+    }
+   }
+  }
+ }
+}
