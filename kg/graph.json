@@ -6518,6 +6518,52 @@
       "kind": "claim"
     },
     {
+      "id": "C-139",
+      "text": "Выросшая новизна ПЕРСИСТИРУЕТ под отбором общего пула, и персистирование зависит от наследования фенотипа новизны: в прогоне n40 (prereg PREREG-NOVELTY-001 + rev1, плечи A/B/S по 5 seed'ов, горизонт H=50 поколений) плечо B (mu_grow=0.02) дало долю организмов с alpha>11 на горизонте 1.000 во всех пяти seed'ах, а sham S (то же распределение ростов, но фенотип новизны пере-брасывается при каждом рождении) — в среднем 0.680; маржа 0.320 против замороженных 0.2. Контроль A воспроизвёл историку n39 байт-в-байт; книги целы во всех 15 прогонах. Честно: 2 seed'а B и 2 seed'а S не достигли H=50 за 12000 шагов (метрика на шаге 12000, reached=false); персистирование != конкурентное преимущество — в этом режиме рост не вычищается отбором.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (Org.generation, Herd.sham_grow, run_n40, n40_novelty_selection), core/src/genome.rs (copy_with_growth, G1 распределения)",
+        "parameters": "режим n21 плечо B: содержание 0.02, J=J_AFFORD, cooldown=LIVE_PAUSE, горизонт 12000 шагов, метрика на первом шаге max generation>=50 (иначе шаг 12000, reached=false), пять seed'ов SEED+k на плечо; mu_grow: A=0, B=0.02, S=0.02+sham_grow; sham пере-брос фенотипа p_g*: vmax x[0.5,2.0], needs подвыборка 0.5 + один %5 с вероятностью 0.5",
+        "conditions": "prereg PREREG-NOVELTY-001 (дизайн заморожен в 1407) + rev1 (проводка до первого прогона: sham на наследование фенотипа, P1 переякорен на контроль этого прибора, горизонт операционализирован); прогон первый, параметры не подбирались"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-138",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2214",
+          "type": "supports"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2214",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2214",
+          "locator": "проверки P1-P4, плечи A/B/S",
+          "strength": "P1 контроль байт-в-байт с историкой n39 (нужды 1.188/0.706/1.059/0.000/0.706, организмы 16/17/17/16/17, max alpha ровно 11, 0 строк роста); P2 доля 1.000 в 5/5 seed'ах B; P3 sham 0.680 <= 1.000-0.2 (маржа 0.320); P4 книги целы во всех 15 прогонах",
+          "note": "2 seed'а B и 2 seed'а S не достигли H=50 за 12000 шагов (метрика на шаге 12000, reached=false, правило заморожено в rev1 R3); персистирование != конкурентное преимущество"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2216.md",
+          "locator": "§3, вердикты",
+          "quote": "P3 (sham различает механизм): истинно.",
+          "quote_line": 27,
+          "source": "docs/FINDING-2216.md",
+          "source_sha256": "44871facc171e5a95878d73b0c150eb410f32a3199a5770fbd5cfdcd48169d88",
+          "strength": "sham 0.680 против B 1.000, маржа 0.320 >= замороженных 0.2; наследование фенотипа новизны значимо"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37969,6 +38015,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2214",
+      "kind": "experiment",
+      "text": "Q-128 приборный прогон отбора выросшей новизны (prereg PREREG-NOVELTY-001 + rev1). Плечи: A (mu_grow=0, контроль), B (mu_grow=0.02, рост наследуется), S (mu_grow=0.02 + sham_grow: фенотип унаследованных p_g* пере-брасывается при каждом рождении из тех же распределений G1). Метрика — доля живых с alpha>11 на горизонте H=50 поколений (поле generation добавлено в harness; если горизонт не достигнут за 12000 шагов — доля на шаге 12000, reached=false). P1: контроль A воспроизвёл историку n39 байт-в-байт. P2: доля 1.000 в 5/5 seed'ах B. P3: sham среднее 0.680 <= 1.000-0.2 (маржа 0.320) — наследование фенотипа новизны значимо. P4: книги целы во всех 15 прогонах. Честно: 2 seed'а B и 2 seed'а S не достигли H=50 (metrika на шаге 12000); персистирование != конкурентное преимущество.",
+      "test": "n40_novelty_selection",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2216.md",
+      "relations": [
+        {
+          "target": "C-139",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2216.md",
+          "locator": "§2, что измерено",
+          "quote": "B (рост наследуется)",
+          "quote_line": 20,
+          "source": "docs/FINDING-2216.md",
+          "source_sha256": "44871facc171e5a95878d73b0c150eb410f32a3199a5770fbd5cfdcd48169d88",
+          "strength": "доля alpha>11 на горизонте 1.000 в 5/5 seed'ах плеча B против среднего 0.680 в sham S"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "3 плеча (A mu_grow=0 / B mu_grow=0.02 / S mu_grow=0.02+sham) по 5 seed'ов, горизонт 12000 шагов с метрикой на H=50 поколений, prereg PREREG-NOVELTY-001 + rev1 (заморожены до прогона)",
+        "data": "вывод cargo test --release --test shared_lineage n40_novelty_selection -- --nocapture (1 passed, 78 filtered, 1.51s, rc=0); лог /tmp/n40.log"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57880,8 +57962,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57890,8 +57972,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -57930,6 +58012,11 @@
     },
     {
       "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -57937,11 +58024,6 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -58025,13 +58107,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -58435,8 +58517,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -58445,8 +58527,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -58865,12 +58947,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -58880,12 +58962,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -58970,12 +59052,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -59804,6 +59886,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-139",
+      "to": "C-138",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-139",
+      "to": "EXP-CARGO-2214",
+      "type": "supports"
+    },
+    {
+      "from": "C-139",
+      "to": "EXP-CARGO-2214",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-139",
+      "to": "EXP-CARGO-2214",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59860,6 +59962,11 @@
     },
     {
       "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -59867,11 +59974,6 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -62635,8 +62737,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -62645,8 +62747,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -62670,17 +62772,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -63571,6 +63673,11 @@
     {
       "from": "EXP-CARGO-2213",
       "to": "C-138",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2214",
+      "to": "C-139",
       "type": "supports"
     },
     {
