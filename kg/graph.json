@@ -6468,6 +6468,56 @@
       "kind": "claim"
     },
     {
+      "id": "C-138",
+      "text": "Алфавит организации МОЖЕТ расти: операторы роста G1 (дупликация present-процесса с новым id p_g{k}, дивергенцией vmax и needs, зеркалом записей producers), G3 (восстановление present) и G4 (рост vmax, кап 4.0) порождают новые наследуемые процессы при целых книгах мира. В приборном прогоне n39 (prereg PREREG-ALPHABET-001 + rev1–rev4, режим = историческое плечо B n21) все пять seed'ев плеча B (mu_grow=0.02) превысили стартовый алфавит 11: максимум по прогону «present-процессы + ограничения» = 13/12/13/12/13, 81 строка лога «рост:»; контроль A (mu_grow=0) держался ровно 11 и воспроизвёл историческое плечо B n21 байт-в-байт; дефект <1e-9 и книга <1e-6 во всех 10 прогонах. Закрытость алфавита (C-135/C-110) была свойством оператора copy_with_rates, а не онтологии: L4 выразим в рамках структурного потолка реализации (8 процессов, массивы динамики фиксированного размера); неограниченный рост и рождение ограничений (G2) требуют перевода массивов в Vec (backlog).",
+      "context": {
+        "scope": "core/src/genome.rs (copy_with_growth, ProcSpec.id -> String), core/src/constraint_closure.rs (Process.id -> String), core/tests/shared_lineage.rs (Herd.mu_grow, n39_alphabet_growth)",
+        "parameters": "режим n21 плечо B: содержание 0.02·(1+0.5·refs_j), J=2.4, cooldown=50, порча needs 0.02, mu_proc=mu_edge=0, горизонт 12000, пять seed'ов 20261217+k на плечо; mu_grow: A=0, B=0.02; G1 vmax x[0.5,2.0], G4 x[1.0,1.5] кап 4.0, потолок 8 процессов",
+        "conditions": "prereg PREREG-ALPHABET-001 + rev1–rev4 заморожены до кода; первый прогон void по P2 (проводка G1 без зеркала producers), ремонт rev3, потолок rev4; записан третий прогон"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-135",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-110",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2213",
+          "type": "supports"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2213",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2213",
+          "locator": "проверки P1–P4, плечи A/B",
+          "strength": "P1 контроль байт-в-байт (нужды 1.188/0.706/1.059/0.000/0.706, организмы 16/17/17/16/17, 5/5); P2 книги целы во всех 10 прогонах; P3 max alpha плеча B 13/12/13/12/13 против 11 в контроле; P4 81 строка «рост:» в B, 0 в A",
+          "note": "Первый прогон void по P2 (дефект 13348.8/19700.7/7.5 в трёх seed'ах B) — дупликат без зеркала producers; ремонт проводки rev3 до повторного прогона, параметры не менялись"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2215.md",
+          "locator": "§4, что измерено",
+          "quote": "[алфавит вырос во всех пяти seed'ах плеча B: максимум по прогону «present-процессы + ограничения» = 13, 12, 13, 12, 13 против ровно 11 в контроле — L4 выразим в онтологии в рамках структурного потолка 8 процессов]",
+          "quote_line": 43,
+          "source": "docs/FINDING-2215.md",
+          "source_sha256": "12466e8b2a286b489db9195f8a055a46cfbf5bfd54751936e4b226077d42546a",
+          "strength": "max alpha 13/12/13/12/13 во всех пяти seed'ах плеча B против 11 в контроле"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37883,6 +37933,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2213",
+      "kind": "experiment",
+      "text": "Q-106 приборный прогон операторов роста алфавита (G1 дупликация с новым id p_g{k} и зеркалом producers, G3 восстановление present, G4 рост vmax с капом 4.0; G2 отложен rev1; потолок 8 процессов rev4). Режим = историческое плечо B прогона n21 (цена 0.02, cooldown 50, J 2.4, 12000 шагов, seed'ы 20261217+k). Плечо A (mu_grow=0) воспроизвело историю байт-в-байт: нужды 1.188/0.706/1.059/0.000/0.706, организмы 16/17/17/16/17, 5/5, max alpha ровно 11. Плечо B (mu_grow=0.02): max alpha 13/12/13/12/13 — все пять seed'ев превысили старт 11; 81 строка лога «рост:». P1–P4 все true; дефект <1e-9 и книга <1e-6 во всех 10 прогонах. Первый прогон void по P2 (дупликат без зеркала producers рвал книгу), ремонт проводки — rev3, повторный прогон после rev3+rev4 — записанный.",
+      "test": "n39_alphabet_growth",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2215.md",
+      "relations": [
+        {
+          "target": "C-138",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2215.md",
+          "locator": "§4, что измерено",
+          "quote": "[операторы роста алфавита работают при целых книгах: все 10 прогонов n39 дали дефект < 1e-9 и невязку < 1e-6, а контроль плеча A воспроизвёл историческое плечо B прогона n21 байт-в-байт (нужды 1.188/0.706/1.059/0.000/0.706, организмы 16/17/17/16/17, 5/5)]",
+          "quote_line": 40,
+          "source": "docs/FINDING-2215.md",
+          "source_sha256": "12466e8b2a286b489db9195f8a055a46cfbf5bfd54751936e4b226077d42546a",
+          "strength": "книги целы во всех 10 прогонах; контроль байт-в-байт с историческим плечом B n21"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "2 плеча (mu_grow 0 / 0.02) по 5 seed'ов, горизонт 12000, prereg PREREG-ALPHABET-001 + rev1–rev4 (заморожены до кода)",
+        "data": "вывод cargo test --release --test shared_lineage n39_alphabet_growth -- --nocapture (1 passed, 77 filtered, 0.99s); полный cargo test --release: 848 passed, 0 failed"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57799,13 +57885,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57844,12 +57930,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -57899,13 +57985,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -57939,13 +58025,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -58014,13 +58100,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -58089,13 +58175,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -58269,13 +58355,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -58309,13 +58395,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -58349,12 +58435,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -58739,18 +58825,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -58758,11 +58849,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -58779,12 +58865,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58794,12 +58880,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58934,22 +59020,22 @@
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2189",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2188",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-080",
       "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
       "from": "C-080",
       "to": "EXP-CARGO-2188",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
@@ -59693,6 +59779,31 @@
       "type": "tested_in"
     },
     {
+      "from": "C-138",
+      "to": "C-135",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-138",
+      "to": "C-110",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-138",
+      "to": "EXP-CARGO-2213",
+      "type": "supports"
+    },
+    {
+      "from": "C-138",
+      "to": "EXP-CARGO-2213",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-138",
+      "to": "EXP-CARGO-2213",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59739,22 +59850,22 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -62529,13 +62640,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -62559,12 +62670,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -63455,6 +63566,11 @@
     {
       "from": "EXP-CARGO-2212",
       "to": "C-137",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2213",
+      "to": "C-138",
       "type": "supports"
     },
     {
