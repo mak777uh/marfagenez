@@ -281,6 +281,12 @@ struct Herd {
     steps: usize,
     /// `Q-109`: смерти после сборки по окнам времени.
     deaths_after_win: [usize; 6],
+    /// `Q-111`: сумма долей дележа `λ_E` по подокнам `500` шагов (только шаги с `λ < 1`).
+    lam_sum_sub: [f64; 24],
+    /// `Q-111`: число ограничивающих шагов в каждом подокне.
+    lam_bound_sub: [usize; 24],
+    /// `Q-111`: смерти после сборки по подокнам `500` шагов.
+    deaths_after_sub: [usize; 24],
     /// `Q-109`: окно, в котором численность достигла пика.
     peak_win: usize,
     /// `Q-109`: суммарный дефицит энергии погибших тел. В `Rationing::Shared` он **структурно нулевой**:
@@ -423,6 +429,9 @@ impl Herd {
             needs_payoff: 0.0,
             steps: 0,
             deaths_after_win: [0; 6],
+            lam_sum_sub: [0.0; 24],
+            lam_bound_sub: [0; 24],
+            deaths_after_sub: [0; 24],
             peak_win: 0,
             deficit: 0.0,
             org_steps: 0,
@@ -473,6 +482,8 @@ impl Herd {
     fn step(&mut self) {
         // `Q-109`: окно времени — для кучности смертей. Шесть окон по `2000` шагов.
         let win = (self.steps / 2000).min(5);
+        // `Q-111`: подокно `500` шагов — разрешение вчетверо мельче, чем у `win`.
+        let sub = (self.steps / 500).min(23);
         self.steps += 1;
         self.shuffle();
         // `Q-102`: знак катализа — свойство мира, а не одного организма. Раздаётся каждый шаг,
@@ -521,6 +532,9 @@ impl Herd {
             };
             if lam < 1.0 {
                 self.energy_bound_steps += 1;
+                // `Q-111`: наблюдаемый признак недостачи — доля дележа, а не недоплата (`C-123`).
+                self.lam_bound_sub[sub] += 1;
+                self.lam_sum_sub[sub] += lam;
             }
             if lam < self.min_lam {
                 self.min_lam = lam;
@@ -643,6 +657,8 @@ impl Herd {
                 self.deaths_after += 1;
                 // `Q-109`: кучность по окнам и дефицит энергии погибшего.
                 self.deaths_after_win[win] += 1;
+                // `Q-111`: та же смерть по подокну `500` шагов.
+                self.deaths_after_sub[sub] += 1;
                 self.deficit += o.world.energy_deficit;
                 continue;
             }
@@ -802,6 +818,20 @@ impl Herd {
             done += 1;
         }
         done
+    }
+
+    /// Средняя доля дележа `λ_E` по подокнам `500` шагов (`Q-111`).
+    ///
+    /// Подокно без ограничивающих шагов даёт `1.0` — это **не наблюдение**, а объявленное
+    /// значение по предрегистрации (`V3` требует, чтобы таких подокон было меньше `20 %`).
+    fn lam_hist(&self) -> [f64; 24] {
+        let mut out = [1.0_f64; 24];
+        for i in 0..24 {
+            if self.lam_bound_sub[i] > 0 {
+                out[i] = self.lam_sum_sub[i] / self.lam_bound_sub[i] as f64;
+            }
+        }
+        out
     }
 
     fn share_of(&self, k: Kind) -> f64 {
@@ -5723,4 +5753,95 @@ fn n30_absorbing_extinction() {
         plain.defect,
         plain.residual
     );
+}
+
+
+/// `Q-111` (`PREREG-CATALYSIS-LAMBDA-001`): смерть против доли дележа по подокнам `500` шагов.
+///
+/// `C-123` показал, что недостача наблюдаема только как `λ_E`, а `C-121` не нашёл связи на окнах
+/// `2000` шагов. Здесь разрешение вчетверо мельче. Статистика считается по seed'у (медиана его же
+/// подокон), итоговая доля взвешена по смертям — ровно как заморожено.
+#[test]
+fn n31_death_vs_lambda() {
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // плечо -> (доля смертей ниже медианы, доля подокон с наблюдением λ, выживших, средняя структура)
+    let mut out: Vec<(f64, f64, usize, f64)> = Vec::new();
+    for (tag, leak) in [("A", 0.1_f64), ("B", 0.3_f64)] {
+        let mut below = 0usize;
+        let mut total = 0usize;
+        let mut observed = 0usize;
+        let mut alive = 0usize;
+        let mut needs_all = Vec::new();
+        for k in 0..5u64 {
+            let h = run_catalysis_leak(SEED + k, 0.0, 0.01, false, true, leak);
+            let hist = h.lam_hist();
+            let mut vals: Vec<f64> = hist.to_vec();
+            vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            // Медиана по 24 подокнам этого seed'а (среднее двух центральных).
+            let median = 0.5 * (vals[11] + vals[12]);
+            let mut seed_below = 0usize;
+            for i in 0..24 {
+                if h.deaths_after_sub[i] > 0 {
+                    total += h.deaths_after_sub[i];
+                    if hist[i] < median {
+                        seed_below += h.deaths_after_sub[i];
+                    }
+                }
+                if h.lam_bound_sub[i] > 0 {
+                    observed += 1;
+                }
+            }
+            below += seed_below;
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            needs_all.push(mean_needs(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            println!(
+                "N31 плечо {} seed {}: медианная λ {:.4}, смертей ниже медианы {} из {}, организмов {}, нужд {:.3}",
+                tag,
+                SEED + k,
+                median,
+                seed_below,
+                h.deaths_after,
+                h.orgs.len(),
+                mean_needs(&h)
+            );
+        }
+        let share = if total > 0 { below as f64 / total as f64 } else { 0.0 };
+        let cover = observed as f64 / (5.0 * 24.0);
+        let m = needs_all.iter().sum::<f64>() / needs_all.len() as f64;
+        println!(
+            "N31 плечо {} (ε {:.1}, цена 0.01): доля смертей ниже медианы {:.3} ({} из {}), подокон с наблюдением λ {:.1}%, выжило {}/5, структура {:.3}",
+            tag,
+            leak,
+            share,
+            below,
+            total,
+            cover * 100.0,
+            alive,
+            m
+        );
+        out.push((share, cover, alive, m));
+    }
+    let (share_a, cover_a, alive_a, m_a) = out[0];
+    let (share_b, cover_b, alive_b, m_b) = out[1];
+    let v1 = share_a >= 0.60;
+    let v2 = share_b <= 0.60;
+    let v3 = cover_a >= 0.80 && cover_b >= 0.80;
+    let v4 = alive_a == 5 && alive_b == 5 && (m_a - 2.132).abs() < 0.01 && (m_b - 2.433).abs() < 0.01;
+    let v5 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!("N31 ВЕРДИКТ V1 (при ε 0.1 не меньше 60% смертей в подокнах ниже медианы, {:.3}): {}", share_a, v1);
+    println!("N31 ВЕРДИКТ V2 (при ε 0.3 не больше 60%, {:.3}): {}", share_b, v2);
+    println!("N31 ВЕРДИКТ V3 (прибор видит λ: не меньше 80% подокон, {:.1}% и {:.1}%): {}", cover_a * 100.0, cover_b * 100.0, v3);
+    println!("N31 ВЕРДИКТ V4 (известное воспроизводится: 2.132 и 2.433, 5/5): {}", v4);
+    println!("N31 ВЕРДИКТ V5 (книги сходятся): {}", v5);
+    // Предрегистрация не требует, чтобы V1/V2 выполнились: их судьба — результат, а не гейт.
+    // Гейт — только прибор (V3) и воспроизводимость известного (V4), книги (V5).
+    assert!(v3, "прибор обязан видеть λ в не меньшем 80% подокон: {:.3} и {:.3}", cover_a, cover_b);
+    assert!(v4, "известное обязано воспроизвестись: {:.3} и {:.3}, выжило {} и {}", m_a, m_b, alive_a, alive_b);
+    assert!(v5, "книги обязаны сойтись");
+    let _ = (v1, v2, share_a, share_b);
 }
