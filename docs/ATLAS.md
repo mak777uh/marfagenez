@@ -2235,7 +2235,7 @@
 ```bash
 bash run.sh all            # 13 разделов, ~15 минут; ждём «ВСЁ ЗЕЛЁНОЕ»
 bash run.sh preflight      # быстрые приборы и селфтесты
-cd core && cargo test --release   # 866 тестов
+cd core && cargo test --release   # 867 тестов
 cd laws && lake build Medium Legacy  # 1120 теорем, 0 sorry
 python3 kg/kg.py build && python3 tools/build_embeddings.py  # граф и индекс
 ```

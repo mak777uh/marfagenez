@@ -337,6 +337,9 @@ struct Herd {
     /// `Q-133` rev1.2: сигнал гейта — world.energy (true) вместо e_surplus (false).
     /// В миксере e_surplus вырожден (≡0, probe n48), world.energy жив (p25 6.614).
     selfpay_use_energy: bool,
+    /// `Q-135` rev1 (PREREG-SELFPAY-002-rev1): сигнал гейта — Πcf по needs цели
+    /// (первого p_g*-процесса). Price-side канал C-112; у Kind::Gt single need [C_T].
+    selfpay_signal_cf: bool,
     /// `Q-133` rev1: тег породы каждого рождения (для M2 births focal/A).
     birth_log: Vec<&'static str>,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
@@ -551,6 +554,7 @@ impl Herd {
             selfpay_theta: None,
             selfpay_sham: false,
             selfpay_use_energy: false,
+            selfpay_signal_cf: false,
             birth_log: Vec::new(),
             throughput_ration: false,
             normalise_ration: false,
@@ -867,7 +871,23 @@ impl Herd {
         // текущего шага, до списания расхода) — сигнал гейта для own и sham плечей.
         let n_orgs_snap = self.orgs.len();
         // `Q-133` rev1.2: сигнал гейта выбирается флагом (e_surplus или world.energy).
-        let signal_snap: Vec<f64> = if self.selfpay_use_energy {
+        let signal_snap: Vec<f64> = if self.selfpay_signal_cf {
+            // `Q-135` rev1: Πcf по needs цели (первого p_g*-процесса) на начало цикла.
+            self.orgs
+                .iter()
+                .map(|o| match o.genome.procs.iter().find(|p| p.id.starts_with("p_g")) {
+                    Some(p) => {
+                        let cf = o.world.cf();
+                        let mut prod = 1.0f64;
+                        for &j in &p.needs {
+                            prod *= cf[j];
+                        }
+                        prod
+                    }
+                    None => 1.0,
+                })
+                .collect()
+        } else if self.selfpay_use_energy {
             self.orgs.iter().map(|o| o.world.energy).collect()
         } else {
             self.orgs.iter().map(|o| o.e_surplus).collect()
@@ -892,7 +912,7 @@ impl Herd {
             // лаг объявлен в rev1.1: гейт влияет на СЛЕДУЮЩИЙ шаг (demand и динамика).
             if let Some(theta) = self.selfpay_theta {
                 if o.selfpay_gated && n_orgs_snap > 0 {
-                    if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                    if let Some(idx) = o.genome.procs.iter().position(|p| p.id.starts_with("p_g")) {
                         if idx < 8 {
                             let signal = if self.selfpay_sham {
                                 signal_snap[(oi + 1) % n_orgs_snap]
@@ -9360,4 +9380,118 @@ fn n52_gt_probe() {
         present_runtime_m, total_steps_m, present_runtime_m as f64 / total_steps_m.max(1) as f64,
         births_m, total_steps_m
     );
+}
+
+/// Exploratory n55 (Q-135, PREREG-SELFPAY-002-rev1): price-side гейт на Kind::Gt в МИКСЕРЕ.
+/// φ=0.5 заморожен от probe n52 (FINDING-2226). Плечи A-control/Gt/Gts/S; метрика s6/C-141
+/// (final share + fixations), 20 прогонов × 1500 шагов, свежие SEED+11000+k, run() default.
+/// Сигнал: Πcf по needs цели (p_g2, single need [C_T] → cf[C_T]); sham — rotate-1 соседа.
+/// Пороги линии rev1: M1 ≥ 0.4 поддерживает, ≤ 0.25 фальсификатор; M3 sham обязателен;
+/// void: gate_closed вне [0.05, 0.95]. Гистерезис — объявленный класс динамики (доля шагов
+/// в состоянии гейта печатается). Книги: per-seed |defect+residual| < 1e-6.
+#[test]
+fn n55_gt_price_side_exploratory() {
+    fn mix_arm(
+        name: &str,
+        founders: &[Kind],
+        gated: &[bool],
+        theta: Option<f64>,
+        sham: bool,
+        focal_kind: Kind,
+        steps: usize,
+        seed0: u64,
+    ) -> (f64, usize, f64, f64, f64) {
+        let mut shares: Vec<f64> = Vec::new();
+        let mut fixed = 0usize;
+        let mut gc_all: Vec<f64> = Vec::new();
+        let mut focal_steps = 0usize;
+        let mut total_steps = 0usize;
+        let mut open_samples = 0usize;
+        let mut closed_samples = 0usize;
+        for k in 0..20u64 {
+            let seed = seed0 + k;
+            let mut h = Herd::new(founders, M_SYM, seed);
+            h.selfpay_theta = theta;
+            h.selfpay_sham = sham;
+            h.selfpay_signal_cf = true;
+            h.selfpay_use_energy = false;
+            for (i, o) in h.orgs.iter_mut().enumerate() {
+                o.selfpay_gated = gated[i];
+            }
+            let mut gc_sum = 0.0f64;
+            let mut gc_n = 0usize;
+            for step in 1..=steps {
+                h.step();
+                for o in h.orgs.iter() {
+                    total_steps += 1;
+                    if o.kind == focal_kind {
+                        focal_steps += 1;
+                    }
+                    if o.selfpay_gated && step % 50 == 0 {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id.starts_with("p_g")) {
+                            if idx < 8 {
+                                if o.world.on[idx] {
+                                    open_samples += 1;
+                                    gc_sum += 0.0;
+                                } else {
+                                    closed_samples += 1;
+                                    gc_sum += 1.0;
+                                }
+                                gc_n += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let nx = h.orgs.iter().filter(|o| o.kind == focal_kind).count();
+            let ny = h.orgs.len() - nx;
+            if nx + ny > 0 {
+                shares.push(nx as f64 / (nx + ny) as f64);
+                if ny == 0 && nx > 0 {
+                    fixed += 1;
+                }
+            }
+            gc_all.push(if gc_n > 0 { gc_sum / gc_n as f64 } else { 0.0 });
+            assert!(
+                (h.defect + h.residual).abs() < 1e-6,
+                "N55 {}: миксер-инвариант книг нарушен (defect {} residual {})",
+                name,
+                h.defect,
+                h.residual
+            );
+        }
+        let mean_share = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+        let mean_gc = gc_all.iter().sum::<f64>() / gc_all.len().max(1) as f64;
+        let focal_frac = focal_steps as f64 / total_steps.max(1) as f64;
+        let open_frac = open_samples as f64 / (open_samples + closed_samples).max(1) as f64;
+        println!(
+            "N55 {}: mean final share {:.4} fixations {}/20 gate_closed med {:.3} focal org-steps frac {:.4} gate_open frac {:.3}",
+            name, mean_share, fixed, mean_gc, focal_frac, open_frac
+        );
+        (mean_share, fixed, mean_gc, focal_frac, open_frac)
+    }
+    let founders_mix = [Kind::Gt, Kind::Gt, Kind::Gt, Kind::A, Kind::A, Kind::A];
+    let gated_all_gt = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    let founders_a = [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A];
+    let seed0 = SEED + 11000;
+    let (s_a, f_a, gc_a, ff_a, of_a) = mix_arm("A-control", &founders_a, &gated_none, None, false, Kind::A, 1500, seed0);
+    let (s_gt, f_gt, gc_gt, ff_gt, of_gt) = mix_arm("Gt", &founders_mix, &gated_none, None, false, Kind::Gt, 1500, seed0);
+    let (s_gts, f_gts, gc_gts, ff_gts, of_gts) = mix_arm("Gts", &founders_mix, &gated_all_gt, Some(0.5), false, Kind::Gt, 1500, seed0);
+    let (s_s, f_s, gc_s, ff_s, of_s) = mix_arm("S", &founders_mix, &gated_all_gt, Some(0.5), true, Kind::Gt, 1500, seed0);
+    println!(
+        "N55 SUMMARY: A-control share(A) {:.4} | Gt share {:.4} fix {}/20 | Gts share {:.4} fix {}/20 | S share {:.4}",
+        s_a, s_gt, f_gt, s_gts, f_gts, s_s
+    );
+    println!(
+        "N55 SUMMARY gate_closed: Gt {:.3} Gts {:.3} S {:.3} (void вне [0.05,0.95]); gate_open frac: Gts {:.3} S {:.3} (гистерезис-диагностика)",
+        gc_gt, gc_gts, gc_s, of_gts, of_s
+    );
+    println!(
+        "N55 SUMMARY focal org-steps frac: Gt {:.4} Gts {:.4} S {:.4}",
+        ff_gt, ff_gts, ff_s
+    );
+    println!("N55 FROZEN: M1(Gts) >= 0.4 поддерживает; <= 0.25 фальсификатор; M3: S в [0.5,2.0]x Gt (иначе клейма нет); книги |defect+residual|<1e-6 per-seed");
+    // Санность: always-on Gt обязан реплицировать disadvantage (иначе конструкция/режим не те).
+    assert!(s_gt < 0.25, "N55: база Gt не реплицирует disadvantage — прибор не тот");
 }
