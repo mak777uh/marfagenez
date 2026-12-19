@@ -84,6 +84,10 @@ enum Kind {
     /// Та же сеть, что `Gn`, но отдельная метка: нулевой контроль, где описания обязаны быть
     /// **одинаковыми** (аналог `A2` для оси новизны).
     Gn2,
+    /// `Q-135` Track 2 (PREREG-SELFPAY-002): дупликат p_K (procs[3]) с НЕПУСТЫМИ needs [C_T]
+    /// и producer-mirror рёбер p_K (c_K ← p_g2). Founder-сеть имеет каталитический 3-цикл,
+    /// поэтому активность p_g2 катализирует собственное предусловие c_T (price-side канал C-112 жив).
+    Gt,
 }
 
 impl Kind {
@@ -102,6 +106,23 @@ impl Kind {
             Kind::Double => {
                 // T <- {p_seed ×2}; число рёбер то же, кратность удвоена
                 g.producers[0] = vec![(1, 2)];
+            }
+            Kind::Gt => {
+                // `Q-135` Track 2: дупликат p_K (procs[3]), id p_g2, vmax ×1.5 (G1-диапазон),
+                // needs — полная копия [C_T] (непустые), producer-mirror рёбер p_K (c_K ← p_g2).
+                let mut dup = g.procs[3].clone();
+                dup.id = "p_g2".to_string();
+                dup.vmax *= 1.5;
+                let new_idx = g.procs.len();
+                for j in 0..g.producers.len() {
+                    let mirror: Vec<(usize, i64)> = g.producers[j]
+                        .iter()
+                        .filter(|(pi, _)| *pi == 3)
+                        .map(|(_, q)| (new_idx, *q))
+                        .collect();
+                    g.producers[j].extend(mirror);
+                }
+                g.procs.push(dup);
             }
             Kind::G | Kind::Gn | Kind::Gn2 => {
                 // G1-подобный дупликат производителя основы (proc 1, p_seed): новый id p_g1,
@@ -146,6 +167,7 @@ impl Kind {
             Kind::G => "G",
             Kind::Gn => "Gn",
             Kind::Gn2 => "Gn2",
+            Kind::Gt => "Gt",
         }
     }
 }
@@ -9179,4 +9201,163 @@ fn n54_selfpay_mixer_confirmatory() {
     println!("N54 FROZEN: M1(GsA) >= 0.4 поддерживает; <= 0.25 фальсификатор; sham SA в [0.5,2.0]x GA; книги |defect+residual|<1e-6 per-seed");
     // Санность: база GA обязана реплицировать disadvantage (иначе режим/метрика не те).
     assert!(s_ga < 0.25, "N54: база GA не реплицирует disadvantage C-141 — прибор не тот");
+}
+
+/// Probe n52 (Q-135, PREREG-SELFPAY-002 skel): распределения каналов для Kind::Gt
+/// (p_g2 = дупликат p_K, needs [C_T], producer-mirror c_K ← p_g2). Read-only: rng не трогается.
+/// Миксер (паттерн n48): founders [Gt×3, A×3], 5 seed’ов SEED+9900+k × 1500 шагов.
+/// Maint (конфиг n49): founders [Gt×3, A×3], 5 seed’ов SEED+9900+k × 12000 шагов.
+/// Канал гейта Track 2: cf_product по needs p_g2 = cf[C_T] (single need). Печать percentilей:
+/// cf[C_T], e_surplus, world.energy, sed(Gt) vs sed(A), present p_g2, org-steps, births.
+#[test]
+fn n52_gt_probe() {
+    fn pct(v: &mut Vec<f64>, q: f64) -> f64 {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        let i = ((v.len() - 1) as f64 * q).round() as usize;
+        v[i.min(v.len() - 1)]
+    }
+    fn report(tag: &str, name: &str, v: &mut Vec<f64>) {
+        println!(
+            "N52 {} {}: n {} min {:.3} p5 {:.3} p25 {:.3} med {:.3} p75 {:.3} p95 {:.3} max {:.3}",
+            tag,
+            name,
+            v.len(),
+            pct(v, 0.0),
+            pct(v, 0.05),
+            pct(v, 0.25),
+            pct(v, 0.5),
+            pct(v, 0.75),
+            pct(v, 0.95),
+            pct(v, 1.0)
+        );
+    }
+    fn snapshot(h: &Herd, tag: &str, cf0: &mut Vec<f64>, esurplus: &mut Vec<f64>, wenergy: &mut Vec<f64>, sed_g: &mut Vec<f64>, sed_a: &mut Vec<f64>, present_genome: &mut usize, present_runtime: &mut usize, total_steps: &mut usize) {
+        for o in h.orgs.iter() {
+            match o.kind {
+                Kind::Gt => {
+                    if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g2") {
+                        let p = &o.genome.procs[idx];
+                        let cf = o.world.cf();
+                        let mut prod = 1.0f64;
+                        for &j in &p.needs {
+                            prod *= cf[j];
+                        }
+                        cf0.push(prod);
+                        esurplus.push(o.e_surplus);
+                        wenergy.push(o.world.energy);
+                        sed_g.push(o.structured_energy_demand());
+                        *total_steps += 1;
+                        if p.present {
+                            *present_genome += 1;
+                        }
+                        if idx < 8 && o.world.on[idx] {
+                            *present_runtime += 1;
+                        }
+                    }
+                }
+                Kind::A => {
+                    sed_a.push(o.structured_energy_demand());
+                }
+                _ => {}
+            }
+        }
+        let _ = tag;
+    }
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    let start = [Kind::Gt, Kind::Gt, Kind::Gt, Kind::A, Kind::A, Kind::A];
+    // --- миксер ---
+    let mut cf0: Vec<f64> = Vec::new();
+    let mut esurplus: Vec<f64> = Vec::new();
+    let mut wenergy: Vec<f64> = Vec::new();
+    let mut sed_g: Vec<f64> = Vec::new();
+    let mut sed_a: Vec<f64> = Vec::new();
+    let mut present_genome = 0usize;
+    let mut present_runtime = 0usize;
+    let mut total_steps = 0usize;
+    let mut births = 0usize;
+    for k in 0..5u64 {
+        let mut h = Herd::new(&start, M_SYM, SEED + 9900 + k);
+        for _ in 0..1500usize {
+            h.step();
+            snapshot(&h, "MIXER", &mut cf0, &mut esurplus, &mut wenergy, &mut sed_g, &mut sed_a, &mut present_genome, &mut present_runtime, &mut total_steps);
+        }
+        births += h.births;
+    }
+    report("MIXER", "cf_product(p_g2 needs = cf[C_T])", &mut cf0);
+    report("MIXER", "e_surplus(Gt)", &mut esurplus);
+    report("MIXER", "world.energy(Gt)", &mut wenergy);
+    report("MIXER", "structured_energy_demand(Gt)", &mut sed_g);
+    report("MIXER", "structured_energy_demand(A)", &mut sed_a);
+    println!(
+        "N52 MIXER p_g2 present: genome {}/{} = {:.3}, runtime {}/{} = {:.3}; births total {}; Gt org-steps {}",
+        present_genome, total_steps, present_genome as f64 / total_steps.max(1) as f64,
+        present_runtime, total_steps, present_runtime as f64 / total_steps.max(1) as f64,
+        births, total_steps
+    );
+    assert!(total_steps > 100, "N52 mixer: слишком мало шагов с Gt-организмами");
+    // --- maint ---
+    let mut cf0m: Vec<f64> = Vec::new();
+    let mut esurplusm: Vec<f64> = Vec::new();
+    let mut wenergym: Vec<f64> = Vec::new();
+    let mut sed_gm: Vec<f64> = Vec::new();
+    let mut sed_am: Vec<f64> = Vec::new();
+    let mut present_genome_m = 0usize;
+    let mut present_runtime_m = 0usize;
+    let mut total_steps_m = 0usize;
+    let mut births_m = 0usize;
+    for k in 0..5u64 {
+        let mut h = maint_kinds(&start, SEED + 9900 + k);
+        h.mu_grow = 0.0;
+        h.cooldown = LIVE_PAUSE;
+        for _ in 0..12000usize {
+            h.step();
+            snapshot(&h, "MAINT", &mut cf0m, &mut esurplusm, &mut wenergym, &mut sed_gm, &mut sed_am, &mut present_genome_m, &mut present_runtime_m, &mut total_steps_m);
+        }
+        births_m += h.births;
+        println!("N52 MAINT seed+{} done: births total {}", k, births_m);
+    }
+    report("MAINT", "cf_product(p_g2 needs = cf[C_T])", &mut cf0m);
+    report("MAINT", "e_surplus(Gt)", &mut esurplusm);
+    report("MAINT", "world.energy(Gt)", &mut wenergym);
+    report("MAINT", "structured_energy_demand(Gt)", &mut sed_gm);
+    report("MAINT", "structured_energy_demand(A)", &mut sed_am);
+    println!(
+        "N52 MAINT p_g2 present: genome {}/{} = {:.3}, runtime {}/{} = {:.3}; births total {}; Gt org-steps {}",
+        present_genome_m, total_steps_m, present_genome_m as f64 / total_steps_m.max(1) as f64,
+        present_runtime_m, total_steps_m, present_runtime_m as f64 / total_steps_m.max(1) as f64,
+        births_m, total_steps_m
+    );
 }
