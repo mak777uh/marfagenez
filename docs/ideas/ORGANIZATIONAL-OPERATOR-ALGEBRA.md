@@ -1253,16 +1253,16 @@ Lean формализует только те свойства, для кото�
 
 ## Ссылки на текущие якоря репозитория
 
-- [`GOAL.md`](../GOAL.md) — лестница L1–L4 и гейт достижения уровня.
-- [`FINDING-2215.md`](FINDING-2215.md) — рост алфавита организации.
-- [`FINDING-2216.md`](FINDING-2216.md) — первый тест персистирования новизны.
-- [`FINDING-2217.md`](FINDING-2217.md) — репликация и конкуренция.
-- [`FINDING-2218.md`](FINDING-2218.md) — null по каскаду и режимные инварианты книг.
-- [`FINDING-2220.md`](FINDING-2220.md) — аудит цикла 1411 и текущий фронт.
-- [`PREREG-ENDOGROWTH-001.md`](prereg/PREREG-ENDOGROWTH-001.md) — Q-131.
-- [`PREREG-SELFPAY-001.md`](prereg/PREREG-SELFPAY-001.md) — Q-133.
-- [`genome.rs`](../core/src/genome.rs) — наследуемое описание и G1/G3/G4.
-- [`Novelty.lean`](../laws/Medium/Novelty.lean) — свойства вариации.
-- [`Reproduction.lean`](../laws/Medium/Reproduction.lean) — стоимость копирования и ограничения сборки.
-- [`CONTINUOUS-FORMALIZATION.md`](../lab/CONTINUOUS-FORMALIZATION.md) — существующий контур интеграции науки и формализации.
-- [`KG-STUDY-2026-11-20.md`](KG-STUDY-2026-11-20.md) — структура научного графа и принципы доказательности.
+- [`GOAL.md`](../../GOAL.md) — лестница L1–L4 и гейт достижения уровня.
+- [`FINDING-2215.md`](../FINDING-2215.md) — рост алфавита организации.
+- [`FINDING-2216.md`](../FINDING-2216.md) — первый тест персистирования новизны.
+- [`FINDING-2217.md`](../FINDING-2217.md) — репликация и конкуренция.
+- [`FINDING-2218.md`](../FINDING-2218.md) — null по каскаду и режимные инварианты книг.
+- [`FINDING-2220.md`](../FINDING-2220.md) — аудит цикла 1411 и текущий фронт.
+- [`PREREG-ENDOGROWTH-001.md`](../prereg/PREREG-ENDOGROWTH-001.md) — Q-131.
+- [`PREREG-SELFPAY-001.md`](../prereg/PREREG-SELFPAY-001.md) — Q-133.
+- [`genome.rs`](../../core/src/genome.rs) — наследуемое описание и G1/G3/G4.
+- [`Novelty.lean`](../../laws/Medium/Novelty.lean) — свойства вариации.
+- [`Reproduction.lean`](../../laws/Medium/Reproduction.lean) — стоимость копирования и ограничения сборки.
+- [`CONTINUOUS-FORMALIZATION.md`](../../lab/CONTINUOUS-FORMALIZATION.md) — существующий контур интеграции науки и формализации.
+- [`KG-STUDY-2026-11-20.md`](../KG-STUDY-2026-11-20.md) — структура научного графа и принципы доказательности.

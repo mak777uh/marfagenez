@@ -1495,22 +1495,22 @@ OperatorCandidate:
 
 Перед работой читать актуальные версии:
 
-- [`GOAL.md`](../GOAL.md) — цель и гейт L4.
-- [`docs/QUEUE.md`](QUEUE.md) — текущая очередь и статусы Q-131/Q-132/Q-133.
-- [`docs/FINDING-2215.md`](FINDING-2215.md) — рост алфавита описания.
-- [`docs/FINDING-2216.md`](FINDING-2216.md) — исходный результат персистирования новизны.
-- [`docs/FINDING-2217.md`](FINDING-2217.md) — репликация и конкуренция.
-- [`docs/FINDING-2218.md`](FINDING-2218.md) — подтверждающие результаты, null каскада и приборные errata.
-- [`docs/FINDING-2220.md`](FINDING-2220.md) — аудит цикла 1411.
-- [`docs/prereg/PREREG-ENDOGROWTH-001.md`](prereg/PREREG-ENDOGROWTH-001.md) — исходный скелет Q-131.
-- [`docs/prereg/PREREG-ENDOGROWTH-001-rev1.md`](prereg/PREREG-ENDOGROWTH-001-rev1.md) — актуальные замороженные параметры Q-131 после probe n45 (цикл 1412).
-- [`docs/prereg/PREREG-SELFPAY-001.md`](prereg/PREREG-SELFPAY-001.md) — Q-133.
-- [`core/src/genome.rs`](../core/src/genome.rs) — наследуемое описание и текущие операторы роста.
-- [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) — физически/стехиометрически ограниченная динамика.
-- [`laws/Medium/Novelty.lean`](../laws/Medium/Novelty.lean) — текущие результаты о вариации и ограничении разнообразия.
-- [`laws/Medium/Reproduction.lean`](../laws/Medium/Reproduction.lean) — границы формализации цены копирования и поглощающей пустой машинерии.
-- [`lab/CONTINUOUS-FORMALIZATION.md`](../lab/CONTINUOUS-FORMALIZATION.md) — существующий контур формализации.
-- [`docs/KG-STUDY-2026-11-20.md`](KG-STUDY-2026-11-20.md) — структура научного KG и принципы provenance.
+- [`GOAL.md`](../../GOAL.md) — цель и гейт L4.
+- [`docs/QUEUE.md`](../QUEUE.md) — текущая очередь и статусы Q-131/Q-132/Q-133.
+- [`docs/FINDING-2215.md`](../FINDING-2215.md) — рост алфавита описания.
+- [`docs/FINDING-2216.md`](../FINDING-2216.md) — исходный результат персистирования новизны.
+- [`docs/FINDING-2217.md`](../FINDING-2217.md) — репликация и конкуренция.
+- [`docs/FINDING-2218.md`](../FINDING-2218.md) — подтверждающие результаты, null каскада и приборные errata.
+- [`docs/FINDING-2220.md`](../FINDING-2220.md) — аудит цикла 1411.
+- [`docs/prereg/PREREG-ENDOGROWTH-001.md`](../prereg/PREREG-ENDOGROWTH-001.md) — исходный скелет Q-131.
+- [`docs/prereg/PREREG-ENDOGROWTH-001-rev1.md`](../prereg/PREREG-ENDOGROWTH-001-rev1.md) — актуальные замороженные параметры Q-131 после probe n45 (цикл 1412).
+- [`docs/prereg/PREREG-SELFPAY-001.md`](../prereg/PREREG-SELFPAY-001.md) — Q-133.
+- [`core/src/genome.rs`](../../core/src/genome.rs) — наследуемое описание и текущие операторы роста.
+- [`core/src/constraint_dynamics.rs`](../../core/src/constraint_dynamics.rs) — физически/стехиометрически ограниченная динамика.
+- [`laws/Medium/Novelty.lean`](../../laws/Medium/Novelty.lean) — текущие результаты о вариации и ограничении разнообразия.
+- [`laws/Medium/Reproduction.lean`](../../laws/Medium/Reproduction.lean) — границы формализации цены копирования и поглощающей пустой машинерии.
+- [`lab/CONTINUOUS-FORMALIZATION.md`](../../lab/CONTINUOUS-FORMALIZATION.md) — существующий контур формализации.
+- [`docs/KG-STUDY-2026-11-20.md`](../KG-STUDY-2026-11-20.md) — структура научного KG и принципы provenance.
 
 Пути — ориентиры для чтения, не разрешение на их изменение. Если путь перемещён или политика обновлена, доверять актуальному дереву и инструкции владельца.
 
