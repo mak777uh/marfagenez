@@ -237,6 +237,8 @@ struct Herd {
     mu_edge: f64,
     /// Частота порчи зависимостей (`needs`).
     mu_needs: f64,
+    /// Частота операторов роста алфавита (`Q-106`, PREREG-ALPHABET-001-rev1; `0` — рост выключен).
+    mu_grow: f64,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
     /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
@@ -441,6 +443,7 @@ impl Herd {
             mu_proc: 0.02,
             mu_edge: 0.02,
             mu_needs: 0.0,
+            mu_grow: 0.0,
             throughput_ration: false,
             normalise_ration: false,
             energy_bound_steps: 0,
@@ -877,12 +880,16 @@ impl Herd {
             if born_now {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (child_genome, notes) = if self.admissible {
-                    o.genome.copy_with_rates(self.mu_proc, self.mu_edge, self.mu_needs, &mut self.rng)
+                    o.genome.copy_with_growth(self.mu_proc, self.mu_edge, self.mu_needs, self.mu_grow, &mut self.rng)
                 } else {
                     o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
                 };
                 for n in &notes {
-                    self.log.push(format!("{}: порча — {}", o.kind.tag(), n));
+                    if n.starts_with("рост:") {
+                        self.log.push(format!("{}: {}", o.kind.tag(), n));
+                    } else {
+                        self.log.push(format!("{}: порча — {}", o.kind.tag(), n));
+                    }
                 }
                 self.pool -= charge;
                 self.charged += charge;
@@ -7264,6 +7271,137 @@ fn n38_price_window() {
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "цена не должна рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-106`: приборный прогон операторов роста алфавита (G1, G3, G4; G2 отложен rev1).
+// Предсказания заморожены в `docs/prereg/PREREG-ALPHABET-001.md` (+rev1, +rev2) ДО кода.
+// ---------------------------------------------------------------------------
+
+/// `Q-106`: прогон режима `n21` плечо `B` с частотой роста `mu_grow` и выборкой метрики алфавита
+/// каждые 100 шагов (rev2 R5: на шаге выборки — максимум по живым организмам суммы
+/// «present-процессы генома + ограничения мира»; возвращает максимум по прогону и итог).
+fn run_grow(seed: u64, mu_grow: f64) -> (Herd, usize, usize) {
+    let mut h = maint_setup(seed, 0.02, true, 0.02, J_AFFORD);
+    h.mu_grow = mu_grow;
+    h.cooldown = LIVE_PAUSE;
+    let mut max_alpha = 0usize;
+    let mut final_alpha = 0usize;
+    for step in 1..=12000usize {
+        h.step();
+        if step % 100 == 0 {
+            let mut alpha = 0usize;
+            for o in &h.orgs {
+                let present = o.genome.procs.iter().filter(|p| p.present).count();
+                let cons = o.world.net.constraints.len();
+                alpha = alpha.max(present + cons);
+            }
+            max_alpha = max_alpha.max(alpha);
+            final_alpha = alpha;
+        }
+    }
+    (h, max_alpha, final_alpha)
+}
+
+#[test]
+fn n39_alphabet_growth() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // Плечо A: mu_grow = 0, контроль (P1 — байт-в-байт с историческим плечом B прогона n21).
+    let hist_needs = ["1.188", "0.706", "1.059", "0.000", "0.706"];
+    let hist_orgs = [16usize, 17, 17, 16, 17];
+    let mut a_needs = Vec::new();
+    let mut a_orgs = Vec::new();
+    let mut a_max = Vec::new();
+    let mut a_logs = 0usize;
+    for k in 0..5u64 {
+        let (h, max_alpha, _fin) = run_grow(SEED + k, 0.0);
+        a_needs.push(mean_needs(&h));
+        a_orgs.push(h.orgs.len());
+        a_max.push(max_alpha);
+        a_logs += h.log.iter().filter(|l| l.contains("рост:")).count();
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    // Плечо B: mu_grow = 0.02, операторы роста включены.
+    let mut b_needs = Vec::new();
+    let mut b_max = Vec::new();
+    let mut b_fin = Vec::new();
+    let mut b_logs = 0usize;
+    for k in 0..5u64 {
+        let (h, max_alpha, fin) = run_grow(SEED + k, 0.02);
+        b_needs.push(mean_needs(&h));
+        b_max.push(max_alpha);
+        b_fin.push(fin);
+        b_logs += h.log.iter().filter(|l| l.contains("рост:")).count();
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    println!(
+        "N39 плечо A (mu_grow 0): нужды {:?} (среднее {:.3}), организмы {:?}, max alpha {:?}, строк роста {}",
+        a_needs.iter().map(|m| format!("{:.3}", m)).collect::<Vec<String>>(),
+        mean(&a_needs),
+        a_orgs,
+        a_max,
+        a_logs
+    );
+    println!(
+        "N39 плечо B (mu_grow 0.02): нужды {:?} (среднее {:.3}), max alpha {:?}, итог alpha {:?}, строк роста {}",
+        b_needs.iter().map(|m| format!("{:.3}", m)).collect::<Vec<String>>(),
+        mean(&b_needs),
+        b_max,
+        b_fin,
+        b_logs
+    );
+    // P1: контроль байт-в-байт (в точности записи FINDING-2193, округление {:.3}).
+    let p1_needs = a_needs
+        .iter()
+        .map(|m| format!("{:.3}", m))
+        .collect::<Vec<String>>()
+        == hist_needs.iter().map(|s| s.to_string()).collect::<Vec<String>>();
+    let p1_orgs = a_orgs == hist_orgs.to_vec();
+    let p1_alive = a_orgs.iter().all(|&n| n > 0);
+    println!(
+        "N39 ВЕРДИКТ P1 (плечо A воспроизводит историческое плечо B n21: нужды {:?}, организмы {:?}, живы 5/5): {}",
+        hist_needs,
+        hist_orgs,
+        p1_needs && p1_orgs && p1_alive
+    );
+    // P2: прибор — книги целы во всех 10 прогонах.
+    let p2 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!(
+        "N39 ВЕРДИКТ P2 (дефект < 1e-9 и книга < 1e-6 во всех {} прогонах): {}",
+        defects.len(),
+        p2
+    );
+    // P3: выразимость L4 — алфавит растёт в плече B и никогда в плече A (старт 11, rev1 R1).
+    let p3_b = b_max.iter().any(|&m| m > 11);
+    let p3_a = a_max.iter().all(|&m| m <= 11);
+    println!(
+        "N39 ВЕРДИКТ P3 (в плече B max alpha > 11 хотя бы в одном seed'е: {}; в плече A никогда > 11: {}): {}",
+        p3_b,
+        p3_a,
+        p3_b && p3_a
+    );
+    // P4: лог — каждое событие роста оставляет строку с маркером «рост:».
+    let p4 = b_logs >= 1 && a_logs == 0;
+    println!(
+        "N39 ВЕРДИКТ P4 (в плече B есть строки «рост:» ({}), в плече A их нет ({})): {}",
+        b_logs,
+        a_logs,
+        p4
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "рост не должен рвать описание: {:?}",
         defects
     );
     assert!(

@@ -20,7 +20,7 @@ pub struct Mol {
 /// Процесс преобразования вещества.
 #[derive(Clone, Debug)]
 pub struct Process {
-    pub id: &'static str,
+    pub id: String,
     /// Входные вещества с количеством (целые единицы).
     pub inputs: Vec<(usize, i64)>,
     /// Выходные вещества с количеством.
@@ -64,13 +64,13 @@ pub struct Net {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Defect {
     /// Процесс производит вещество, которого нет на входе и не названа потеря — «из ничего».
-    CreatesFromNothing(&'static str),
+    CreatesFromNothing(String),
     /// Процесс ссылается на несуществующее вещество.
-    UnknownMol(&'static str),
+    UnknownMol(String),
     /// Ограничение ссылается на несуществующий процесс-производитель или зависимость.
-    UnknownRef(&'static str),
+    UnknownRef(String),
     /// Масса не сходится и потеря не названа.
-    MassNotBalanced(&'static str),
+    MassNotBalanced(String),
 }
 
 impl Net {
@@ -80,36 +80,36 @@ impl Net {
         for p in &self.processes {
             for (m, _) in p.inputs.iter().chain(p.outputs.iter()) {
                 if *m >= self.mols {
-                    out.push(Defect::UnknownMol(p.id));
+                    out.push(Defect::UnknownMol(p.id.clone()));
                 }
             }
             for j in &p.needs {
                 if *j >= self.constraints.len() {
-                    out.push(Defect::UnknownRef(p.id));
+                    out.push(Defect::UnknownRef(p.id.clone()));
                 }
             }
             let ins: i64 = p.inputs.iter().map(|(_, q)| *q).sum();
             let outs: i64 = p.outputs.iter().map(|(_, q)| *q).sum();
             if outs + p.loss != ins {
-                out.push(Defect::MassNotBalanced(p.id));
+                out.push(Defect::MassNotBalanced(p.id.clone()));
             }
             if !p.vmax.is_finite() || p.vmax <= 0.0 {
-                out.push(Defect::MassNotBalanced(p.id));
+                out.push(Defect::MassNotBalanced(p.id.clone()));
             }
         }
         for c in &self.constraints {
             for (i, _) in &c.producers {
                 if *i >= self.processes.len() {
-                    out.push(Defect::UnknownRef(c.id));
+                    out.push(Defect::UnknownRef(c.id.to_string()));
                 }
             }
             for j in &c.requires {
                 if *j >= self.constraints.len() {
-                    out.push(Defect::UnknownRef(c.id));
+                    out.push(Defect::UnknownRef(c.id.to_string()));
                 }
             }
             if !c.degrade.is_finite() || c.degrade < 0.0 || !c.maint.is_finite() || c.maint < 0.0 {
-                out.push(Defect::UnknownRef(c.id));
+                out.push(Defect::UnknownRef(c.id.to_string()));
             }
         }
         out
@@ -182,9 +182,9 @@ impl Net {
 mod tests {
     use super::*;
 
-    fn p(id: &'static str, inputs: &[(usize, i64)], outputs: &[(usize, i64)], needs: &[usize],
+    fn p(id: &str, inputs: &[(usize, i64)], outputs: &[(usize, i64)], needs: &[usize],
          loss: i64, vmax: f64) -> Process {
-        Process { id, inputs: inputs.to_vec(), outputs: outputs.to_vec(), needs: needs.to_vec(),
+        Process { id: id.to_string(), inputs: inputs.to_vec(), outputs: outputs.to_vec(), needs: needs.to_vec(),
                   loss, vmax, enabled: true }
     }
 
@@ -280,6 +280,6 @@ mod tests {
             processes: vec![p("cheat", &[], &[(1, 1)], &[], 0, 1.0)],
             constraints: vec![],
         };
-        assert_eq!(net.validate(), vec![Defect::MassNotBalanced("cheat")]);
+        assert_eq!(net.validate(), vec![Defect::MassNotBalanced("cheat".to_string())]);
     }
 }

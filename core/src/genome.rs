@@ -51,7 +51,7 @@ pub const SYM_VMAX: usize = 5;
 /// рёбра «кто производит основу» не сдвигались, а в сеть процесс попадает выключенным.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProcSpec {
-    pub id: &'static str,
+    pub id: String,
     pub inputs: Vec<(usize, i64)>,
     pub outputs: Vec<(usize, i64)>,
     pub needs: Vec<usize>,
@@ -64,7 +64,7 @@ impl ProcSpec {
     /// Описание процесса из сети (все поля сохраняются, присутствие — из `enabled`).
     pub fn of(p: &Process) -> Self {
         Self {
-            id: p.id,
+            id: p.id.clone(),
             inputs: p.inputs.clone(),
             outputs: p.outputs.clone(),
             needs: p.needs.clone(),
@@ -77,7 +77,7 @@ impl ProcSpec {
     /// Процесс для сети. Индекс сохраняется всегда; потерянный процесс попадает выключенным.
     pub fn to_process(&self) -> Process {
         Process {
-            id: self.id,
+            id: self.id.clone(),
             inputs: self.inputs.clone(),
             outputs: self.outputs.clone(),
             needs: self.needs.clone(),
@@ -116,7 +116,7 @@ impl Genome {
         Self {
             procs: vec![
                 ProcSpec {
-                    id: "p_food",
+                    id: "p_food".to_string(),
                     inputs: vec![(FOOD, 1)],
                     outputs: vec![(MOL_A, 1)],
                     needs: Vec::new(),
@@ -125,7 +125,7 @@ impl Genome {
                     present: true,
                 },
                 ProcSpec {
-                    id: "p_seed",
+                    id: "p_seed".to_string(),
                     inputs: vec![(MOL_A, 1)],
                     outputs: Vec::new(),
                     needs: Vec::new(),
@@ -134,7 +134,7 @@ impl Genome {
                     present: true,
                 },
                 ProcSpec {
-                    id: "p_T",
+                    id: "p_T".to_string(),
                     inputs: vec![(MOL_A, 1)],
                     outputs: Vec::new(),
                     needs: vec![C_R],
@@ -143,7 +143,7 @@ impl Genome {
                     present: true,
                 },
                 ProcSpec {
-                    id: "p_K",
+                    id: "p_K".to_string(),
                     inputs: vec![(MOL_A, 1)],
                     outputs: Vec::new(),
                     needs: vec![C_T],
@@ -152,7 +152,7 @@ impl Genome {
                     present: true,
                 },
                 ProcSpec {
-                    id: "p_R",
+                    id: "p_R".to_string(),
                     inputs: vec![(MOL_A, 2)],
                     outputs: Vec::new(),
                     needs: vec![C_K],
@@ -161,7 +161,7 @@ impl Genome {
                     present: true,
                 },
                 ProcSpec {
-                    id: "p_BD",
+                    id: "p_BD".to_string(),
                     inputs: vec![(MOL_A, 2)],
                     outputs: vec![(MOL_BD, 1)],
                     needs: vec![C_R],
@@ -513,6 +513,93 @@ impl Genome {
                     }
                 }
                 k += 1;
+            }
+        }
+        (g, log)
+    }
+
+    /// `Q-106` (PREREG-ALPHABET-001 + rev1 + rev2): то же копирование плюс операторы роста
+    /// алфавита — G1 (дупликация present-процесса с новым id и дивергенцией копии), G3 (восстановление
+    /// потерянного `present`), G4 (рост `vmax` в границах, кап 4.0). G2 (рождение ограничения)
+    /// отложен ревизией rev1: массивы мира фиксированного размера.
+    ///
+    /// При `mu_grow = 0` блок роста НЕ обращается к `rng` вовсе (rev1 R3): поток случайных чисел
+    /// совпадает с `copy_with_rates`, контроль P1 байт-в-байт возможен по построению.
+    /// Порядок бросков заморожен (rev2 R6): G1, затем G3, затем G4.
+    pub fn copy_with_growth(
+        &self,
+        mu_proc: f64,
+        mu_edge: f64,
+        mu_needs: f64,
+        mu_grow: f64,
+        rng: &mut Rng2,
+    ) -> (Self, Vec<String>) {
+        let (mut g, mut log) = self.copy_with_rates(mu_proc, mu_edge, mu_needs, rng);
+        if mu_grow <= 0.0 {
+            return (g, log);
+        }
+        // G1: дупликация равномерно выбранного present-процесса с новым id `p_g{k}`.
+        // rev4 R9: структурный потолок 8 процессов (массивы динамики мира фиксированного размера);
+        // при достигнутом потолке бросок не производится вовсе (поток rng не потребляется).
+        if g.procs.len() < 8 && rng.uniform() < mu_grow {
+            let present: Vec<usize> = (0..g.procs.len()).filter(|&i| g.procs[i].present).collect();
+            if !present.is_empty() {
+                let t = present[(rng.next_u64() as usize) % present.len()];
+                let k = 1 + g.procs.iter().filter(|p| p.id.starts_with("p_g")).count();
+                let mut dup = g.procs[t].clone();
+                dup.id = format!("p_g{}", k);
+                let u = 0.5 + rng.uniform() * 1.5; // Uniform[0.5, 2.0], заморожено
+                dup.vmax *= u;
+                let mut needs = Vec::new();
+                for n in &dup.needs {
+                    if rng.uniform() < 0.5 {
+                        needs.push(*n);
+                    }
+                }
+                if rng.uniform() < 0.5 {
+                    // rev3 R8: индексное пространство как у Established-порчи needs (% 5, включая c_C).
+                    needs.push((rng.next_u64() as usize) % 5);
+                }
+                dup.needs = needs;
+                let new_idx = g.procs.len();
+                // rev3 R7: дупликат зеркалит роль производства основы оригинала, иначе его
+                // declared_mass_defect = inputs - outputs - loss - 0 > 0 и книга массы рвётся.
+                for j in 0..g.producers.len() {
+                    let mirror: Vec<(usize, i64)> = g.producers[j]
+                        .iter()
+                        .filter(|(pi, _)| *pi == t)
+                        .map(|(_, q)| (new_idx, *q))
+                        .collect();
+                    g.producers[j].extend(mirror);
+                }
+                log.push(format!(
+                    "рост: G1 дупликация {} -> {} (vmax x{:.3})",
+                    g.procs[t].id, dup.id, u
+                ));
+                g.procs.push(dup);
+            }
+        }
+        // G3: восстановление равномерно выбранного потерянного процесса (если есть).
+        if rng.uniform() < mu_grow {
+            let lost: Vec<usize> = (0..g.procs.len()).filter(|&i| !g.procs[i].present).collect();
+            if !lost.is_empty() {
+                let t = lost[(rng.next_u64() as usize) % lost.len()];
+                g.procs[t].present = true;
+                log.push(format!("рост: G3 восстановлен {}", g.procs[t].id));
+            }
+        }
+        // G4: рост vmax равномерно выбранного present-процесса, кап 4.0 (заморожено).
+        if rng.uniform() < mu_grow {
+            let present: Vec<usize> = (0..g.procs.len()).filter(|&i| g.procs[i].present).collect();
+            if !present.is_empty() {
+                let t = present[(rng.next_u64() as usize) % present.len()];
+                let u = 1.0 + rng.uniform() * 0.5; // Uniform[1.0, 1.5], заморожено
+                let was = g.procs[t].vmax;
+                g.procs[t].vmax = (was * u).min(4.0);
+                log.push(format!(
+                    "рост: G4 vmax {} {:.3} -> {:.3}",
+                    g.procs[t].id, was, g.procs[t].vmax
+                ));
             }
         }
         (g, log)
