@@ -1,6 +1,6 @@
 # kg/INDEX.md — карта графа (генерируется)
 
-узлов: **1632**, рёбер: **1602**
+узлов: **1638**, рёбер: **1608**
 
 | kind | сколько |
 |---|---|
@@ -8,8 +8,8 @@
 | claim | 267 |
 | correspondence | 2 |
 | definition | 11 |
-| evidence | 711 |
-| experiment | 597 |
+| evidence | 714 |
+| experiment | 600 |
 | formula | 36 |
 | gap | 3 |
 
