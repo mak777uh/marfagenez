@@ -7898,3 +7898,218 @@ fn n41_cascade_probe() {
     print_arm("B", 0.02, false);
     print_arm("S", 0.02, true);
 }
+
+/// `Q-129` ПОДТВЕРЖДАЮЩИЙ прогон по замороженному PREREG-NOVELTY-002-rev2 (цикл 1410).
+/// rev0/rev1 прогоны на SEED+2000+k объявлены void-by-instrument по ячейке C5 (прибор,
+/// не мир); rev2 — свежие seed'ы SEED+4000+k, все ячейки C1-C5 измеряются заново.
+/// Ячейки заморожены в docs/prereg/PREREG-NOVELTY-002-rev2.md:
+/// C1 null Gn vs Gn2 в [0.35, 0.65]; C2 G vs A <= 0.25; C3 Gn vs A <= 0.25;
+/// C4 G vs Gn <= 0.40; C5 per-seed |defect+residual| < 1e-6 (инвариант режима миксера).
+/// Assert только на C1 (валидность прибора) и C5 (книги);
+/// научные ячейки C2-C4 печатаются с вердиктами.
+#[test]
+fn s6c_novelty_competition_confirmatory() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len().max(1) as f64;
+    let mix = |x: Kind, y: Kind, steps: usize| -> (Vec<f64>, usize, usize, f64) {
+        let start = [x, x, x, y, y, y];
+        let mut shares = Vec::new();
+        let mut fixed = 0usize;
+        let mut total = 0usize;
+        let mut max_ost = 0.0f64;
+        for k in 0..20u64 {
+            let h = run(&start, M_SYM, steps, SEED + 4000 + k);
+            let nx = h.count(x);
+            let ny = h.count(y);
+            let n = nx + ny;
+            if n > 0 {
+                shares.push(nx as f64 / n as f64);
+                if ny == 0 {
+                    fixed += 1;
+                }
+                total += 1;
+            }
+            max_ost = max_ost.max((h.defect + h.residual).abs());
+        }
+        (shares, fixed, total, max_ost)
+    };
+    let (sh, fx, tot, o1) = mix(Kind::Gn, Kind::Gn2, 1500);
+    let m_null = mean(&sh);
+    let c1 = (m_null - 0.5).abs() <= 0.15;
+    println!("S6C C1 null (Gn vs Gn2): средняя доля {:.3}, фиксаций {} из {} -> {}", m_null, fx, tot, c1);
+    let (sh, fx, tot, o2) = mix(Kind::G, Kind::A, 1500);
+    let m_ga = mean(&sh);
+    let c2 = m_ga <= 0.25;
+    println!("S6C C2 advantage (G vs A): средняя доля G {:.3}, фиксаций {} из {} -> {} (провал > 0.40)", m_ga, fx, tot, c2);
+    let (sh, fx, tot, o3) = mix(Kind::Gn, Kind::A, 1500);
+    let m_gn = mean(&sh);
+    let c3 = m_gn <= 0.25;
+    println!("S6C C3 presence (Gn vs A): средняя доля Gn {:.3}, фиксаций {} из {} -> {} (провал > 0.40)", m_gn, fx, tot, c3);
+    let (sh, fx, tot, o4) = mix(Kind::G, Kind::Gn, 1500);
+    let m_g = mean(&sh);
+    let c4 = m_g <= 0.40;
+    println!("S6C C4 phenotype (G vs Gn): средняя доля G {:.3}, фиксаций {} из {} -> {} (провал > 0.60)", m_g, fx, tot, c4);
+    // PREREG-NOVELTY-002-rev2: инвариант режима миксера — per-seed |defect + residual| < 1e-6
+    // (дефект описаний — именованная строка книги, сокращаемая невязкой; диагностика n44:
+    // на аномальных seed'ах defect = -X, residual = +X, сумма ~1e-10). rev1 ошибочно
+    // складывал уже взятые по модулю максимумы: |max|d|| + |max|r|| вместо max per-seed |d+r|.
+    let max_ost = o1.max(o2).max(o3).max(o4);
+    let c5 = max_ost < 1e-6;
+    println!("S6C C5 книги (rev2: per-seed |defect+residual|): max остаток {:.3e} -> {}", max_ost, c5);
+    println!("S6C СВОДКА: C1 {} | C2 {} | C3 {} | C4 {} | C5 {}", c1, c2, c3, c4, c5);
+    assert!(c1, "null-контроль обязан быть около половины: {:.3}", m_null);
+    assert!(c5, "книги обязаны сойтись (rev2): остаток {:.3e}", max_ost);
+}
+
+/// `Q-130` ПОДТВЕРЖДАЮЩИЙ прогон каскада по замороженному PREREG-NOVELTY-CASCADE-001
+/// (skel заморожен в 1409 ДО этого запуска). Seed'ы SEED+3000+k (не использовались ранее).
+/// Ячейки K1-K5 заморожены в docs/prereg/PREREG-NOVELTY-CASCADE-001.md:
+/// K1 плечо A — 0 событий роста; K2 R0(B) в [0.00, 0.30]; K3/K4 описательные (печать);
+/// K5 книги целы. Assert только на K1 и K5; K2-K4 печатаются с вердиктами.
+#[test]
+fn n42_cascade_confirmatory() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    let mut run_arm = |mu: f64, sham: bool| -> (usize, usize, usize, usize, usize, usize, usize) {
+        let mut g1_total = 0usize;
+        let mut g1_pg_template = 0usize;
+        let mut g1_created_pg = 0usize;
+        let mut g4_on_pg = 0usize;
+        let mut g4_total = 0usize;
+        let mut g3_on_pg = 0usize;
+        let mut max_depth = 0usize;
+        let mut defects = 0.0f64;
+        let mut resids = 0.0f64;
+        for k in 0..5u64 {
+            let (h, _ma, _hs, _share, _reached) = run_n40(SEED + 3000 + k, mu, sham);
+            defects = defects.max(h.defect.abs());
+            resids = resids.max(h.residual.abs());
+            let mut parent: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+            for line in &h.log {
+                if line.contains("рост: G1 дупликация ") {
+                    g1_total += 1;
+                    if let Some((src, dst)) = parse_g1(line) {
+                        if dst.starts_with("p_g") {
+                            g1_created_pg += 1;
+                            parent.insert(dst.clone(), src.clone());
+                        }
+                        if src.starts_with("p_g") {
+                            g1_pg_template += 1;
+                        }
+                    }
+                } else if line.contains("рост: G4 vmax ") {
+                    g4_total += 1;
+                    let i = line.find("рост: G4 vmax ").unwrap();
+                    let rest = &line[i + "рост: G4 vmax ".len()..];
+                    let id = rest.split_whitespace().next().unwrap_or("");
+                    if id.starts_with("p_g") {
+                        g4_on_pg += 1;
+                    }
+                } else if line.contains("рост: G3 восстановлен ") {
+                    let i = line.find("рост: G3 восстановлен ").unwrap();
+                    let id = line[i + "рост: G3 восстановлен ".len()..].trim();
+                    if id.starts_with("p_g") {
+                        g3_on_pg += 1;
+                    }
+                }
+            }
+            for dst in parent.keys() {
+                let mut depth = 1usize;
+                let mut cur = dst.clone();
+                while let Some(p) = parent.get(&cur) {
+                    if !p.starts_with("p_g") {
+                        break;
+                    }
+                    depth += 1;
+                    cur = p.clone();
+                    if depth > 16 {
+                        break;
+                    }
+                }
+                max_depth = max_depth.max(depth);
+            }
+        }
+        (g1_total, g1_pg_template, g1_created_pg, g4_on_pg, g4_total, g3_on_pg, max_depth)
+    };
+    // K1: плечо A — ноль событий роста.
+    let (a_g1, a_pgt, a_created, a_g4pg, a_g4, a_g3pg, a_depth) = run_arm(0.0, false);
+    let k1 = a_g1 == 0 && a_created == 0;
+    println!("N42 K1 (плечо A: 0 событий роста, 0 созданных p_g): G1={} создано={} -> {}", a_g1, a_created, k1);
+    // K2: R0(B) в [0.00, 0.30].
+    let (b_g1, b_pgt, b_created, b_g4pg, b_g4, b_g3pg, b_depth) = run_arm(0.02, false);
+    let r0b = if b_g1 > 0 { b_pgt as f64 / b_g1 as f64 } else { 0.0 };
+    let k2 = r0b >= 0.0 && r0b <= 0.30;
+    println!("N42 K2 (R0(B) в [0.00,0.30]): G1={} шаблон-p_g={} R0={:.3} создано={} G4 на p_g {}/{} G3 p_g={} глубина={} -> {}",
+        b_g1, b_pgt, r0b, b_created, b_g4pg, b_g4, b_g3pg, b_depth, k2);
+    // K3/K4: описательные — sham и глубина печатаются.
+    let (s_g1, s_pgt, s_created, s_g4pg, s_g4, s_g3pg, s_depth) = run_arm(0.02, true);
+    let r0s = if s_g1 > 0 { s_pgt as f64 / s_g1 as f64 } else { 0.0 };
+    println!("N42 K3/K4 (описательные): sham G1={} шаблон-p_g={} R0(S)={:.3} создано={} G4 на p_g {}/{} G3 p_g={} глубина={}",
+        s_g1, s_pgt, r0s, s_created, s_g4pg, s_g4, s_g3pg, s_depth);
+    println!("N42 СВОДКА: K1 {} | K2 {} (R0(B)={:.3}) | R0(S)={:.3} | глубина B={} S={}", k1, k2, r0b, r0s, b_depth, s_depth);
+    // K5: книги — собираем из прогонов выше через повторный прогон не нужен: дефекты уже посчитаны внутри run_arm,
+    // но для assert нужны значения; пересчитываем максимально просто.
+    let mut max_d = 0.0f64;
+    let mut max_r = 0.0f64;
+    for k in 0..5u64 {
+        let (h, _ma, _hs, _s, _r) = run_n40(SEED + 3000 + k, 0.02, false);
+        max_d = max_d.max(h.defect.abs());
+        max_r = max_r.max(h.residual.abs());
+    }
+    let k5 = max_d < 1e-9 && max_r < 1e-6;
+    println!("N42 K5 (книги): max дефект {:.3e}, max невязка {:.3e} -> {}", max_d, max_r, k5);
+    assert!(k1, "контроль A обязан быть чистым: G1={}", a_g1);
+    assert!(k5, "книги обязаны сойтись: {:.3e} {:.3e}", max_d, max_r);
+}
+
+/// Диагностика C5 (историческая, цикл 1410): одиночные kind-миры. Вывод исправлен после
+/// n44: книга НЕ рвётся — defect есть именованная строка книги (дефект описаний),
+/// сокращаемая невязкой residual = -defect; инвариант режима миксера |defect+residual| ~ 0.
+/// Оставлен как документирующий зонд режима.
+#[test]
+fn n43_book_probe() {
+    for kind in [Kind::A, Kind::G, Kind::Gn, Kind::Gn2] {
+        for k in 0..3u64 {
+            let h = run(&[kind], M_SYM, 1500, SEED + 2000 + k);
+            // defect на старте: пересоздаём herd и смотрим до шагов
+            let h0 = run(&[kind], M_SYM, 0, SEED + 2000 + k);
+            println!(
+                "N43 {:?} seed+{}: defect старт {:.6e} -> финиш {:.6e}; residual финиш {:.6e}; организмов {}",
+                kind, k, h0.defect, h.defect, h.residual, h.orgs.len()
+            );
+        }
+    }
+}
+
+/// Диагностика (exploratory, не confirmatory): знаки defect/residual в СМЕШАННЫХ мирах
+/// плеч s6c. Нужна перед rev2 ячейки C5: n43 показал residual = -defect только для
+/// одноkind-миров; смешанные миры [x,x,x,y,y,y] могли бы дать другой знак.
+#[test]
+fn n44_mixed_book_probe() {
+    let arms: [(&str, Kind, Kind); 4] = [
+        ("Gn-Gn2", Kind::Gn, Kind::Gn2),
+        ("G-A", Kind::G, Kind::A),
+        ("Gn-A", Kind::Gn, Kind::A),
+        ("G-Gn", Kind::G, Kind::Gn),
+    ];
+    for (name, x, y) in arms {
+        let start = [x, x, x, y, y, y];
+        for k in 0..20u64 {
+            let h = run(&start, M_SYM, 1500, SEED + 2000 + k);
+            if h.defect.abs() > 1e-6 || h.residual.abs() > 1e-6 {
+                println!(
+                    "N44 {} seed+{}: defect {:.6e} residual {:.6e} sum {:.6e} orgs {} ANOMALY",
+                    name, k, h.defect, h.residual, h.defect + h.residual, h.orgs.len()
+                );
+            }
+        }
+        println!("N44 {} done (only anomalies printed above)", name);
+    }
+}
