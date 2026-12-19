@@ -6422,6 +6422,52 @@
       "kind": "claim"
     },
     {
+      "id": "C-137",
+      "text": "«Цена — рычаг» (C-100) НЕ переносится на всё живое окно: в замороженной сетке 30 точек (cooldown 30-80 x J 1.8-3.0, нечётные fit / чётные held-out, плечи 0/0.02/0.04 x 5 seed'ов, горизонт 12000) знак B<A соблюдается на 17 из 20 сравнимых точек, но переворачивается при cooldown=80, J 2.1-2.7 (точки 27 fit, 28 held-out, 29 fit: B 1.700/1.950/1.699 против A 1.215/1.345/1.281) — на held-out точке 28 переворот подтверждён; шаг C<=B соблюдается на 19 из 20, единственный переворот на fit-точке 9 (40, 2.7): C 0.300 > B 0.233. Опорная точка (50, 2.4) воспроизвела n21 байт-в-байт (A 1.288, B 0.732, C 0.280, 5/5), прибор чист (дефект <1e-9, книга <1e-6 во всех 450 прогонах). Вывод по предрегистрации: окно описывается кусками, единый знак не заявляется; C-100 локален к окрестности точки (50, 2.4) и области cooldown 30-70.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n38_price_window, run_grid_point: cooldown и J параметризованы)",
+        "parameters": "живой режим как n21: содержание base*(1+0.5*refs_j) при base>0, J параметризован, cooldown параметризован, порча needs 0.02, горизонт 12000, пять seed'ов на точку и плечо; плечи A=0, B=0.02, C=0.04; плата за предусловия выключена",
+        "conditions": "30 точек сетки cooldown {30..80} x J {1.8..3.0}, порядок обхода заморожен, нечётные fit / чётные held-out; prereg PREREG-PRICE-WINDOW-001 заморожена до кода и прогона; 10 точек исключены из сравнения знаков по правилу живости <3/5 самой предрегистрации"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-100",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2212",
+          "type": "supports"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2212",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2212",
+          "locator": "проверки P1-P4, все 30 точек сетки",
+          "strength": "P1a опора (50,2.4) байт-в-байт как n21 (A 1.288/B 0.732/C 0.280, 5/5); P1c/P4: дефект <1e-9, книга <1e-6 во всех 450 прогонах, сетка 30 точек 15/15 как заморожено; P2 опровергнут на fit-точках 9/27/29; P3 опровергнут на held-out точке 28",
+          "note": "Альтернативный исход P3 (знак сохраняется на всех held-out) был бы тоже результатом и усилил бы C-100 до свойства режима — он не реализовался; flip-точки названы поимённо"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2214.md",
+          "locator": "§4, что измерено",
+          "quote": "[знак «цена снижает структуру» переворачивается при cooldown=80: на точках 27/28/29 плечо B ВЫШЕ A (1.700>1.215, 1.950>1.345, 1.699>1.281), включая held-out точку 28 — C-100 локален к своей точке и области cooldown 30–70]",
+          "quote_line": 81,
+          "source": "docs/FINDING-2214.md",
+          "source_sha256": "7ec660f8b5c1e4fab567152d2e8d49fd96df853715aabb44b1ad0eb71b1dfd09",
+          "strength": "переворот знака при cooldown=80 на точках 27/28/29, включая held-out 28"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37801,6 +37847,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2212",
+      "kind": "experiment",
+      "text": "Q-104 held-out живого окна: рычаг цены (содержание 0/0.02/0.04) по замороженной сетке cooldown {30,40,50,60,70,80} x J {1.8,2.1,2.4,2.7,3.0} (30 точек, нечётные fit / чётные held-out, 5 seed'ов на точку и плечо, горизонт 12000, prereg PREREG-PRICE-WINDOW-001). Опорная точка (50, 2.4) воспроизвела n21 байт-в-байт: A 1.288, B 0.732, C 0.280, 5/5. На 20 сравнимых точках знак B<A соблюдается на 17 и переворачивается при cooldown=80, J 2.1-2.7 (fit 27: B 1.700>A 1.215; held-out 28: B 1.950>A 1.345; fit 29: B 1.699>A 1.281); шаг C<=B на 19 из 20, flip на fit-точке 9 (40, 2.7): C 0.300>B 0.233. P1b не подтверждён: 10 точек с плечом живости <3/5 названы и исключены. P1a/P1c/P4 подтверждены (дефект <1e-9, книга <1e-6 во всех 450 прогонах). Вывод: C-100 локален к точке и области cooldown 30-70, знак НЕ переносится на всё окно.",
+      "test": "n38_price_window",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2214.md",
+      "relations": [
+        {
+          "target": "C-137",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2214.md",
+          "locator": "§4, что измерено",
+          "quote": "[опорная точка (cooldown=50, J=2.4) воспроизвела n21 байт-в-байт: A 1.288, B 0.732, C 0.280, все плечи 5/5 — режим не смещён со времён C-100]",
+          "quote_line": 77,
+          "source": "docs/FINDING-2214.md",
+          "source_sha256": "7ec660f8b5c1e4fab567152d2e8d49fd96df853715aabb44b1ad0eb71b1dfd09",
+          "strength": "опора (50, 2.4) байт-в-байт как n21: A 1.288, B 0.732, C 0.280, 5/5"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "30 точек сетки cooldown x J, три плеча цены по пять seed'ов, горизонт 12000, prereg PREREG-PRICE-WINDOW-001 (заморожена до кода)",
+        "data": "вывод cargo test --release --test shared_lineage n38_price_window -- --nocapture (1 passed, 76 filtered, 57.04s)"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57712,17 +57794,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -57812,17 +57894,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -57857,13 +57939,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -57932,13 +58014,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -58007,13 +58089,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -58697,12 +58779,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -58712,12 +58794,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -59591,6 +59673,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-137",
+      "to": "C-100",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-137",
+      "to": "EXP-CARGO-2212",
+      "type": "supports"
+    },
+    {
+      "from": "C-137",
+      "to": "EXP-CARGO-2212",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-137",
+      "to": "EXP-CARGO-2212",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59632,17 +59734,17 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -62422,17 +62524,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -63348,6 +63450,11 @@
     {
       "from": "EXP-CARGO-2211",
       "to": "C-136",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2212",
+      "to": "C-137",
       "type": "supports"
     },
     {
