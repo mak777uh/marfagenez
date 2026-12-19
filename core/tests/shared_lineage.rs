@@ -73,6 +73,17 @@ enum Kind {
     /// две единицы основы за оборот. Это тот же класс, что порча рёбер, но посажен вручную —
     /// нужен, чтобы проверить механизм, а не ждать, пока он возникнет.
     Double,
+    /// `Q-129` / PREREG-NOVELTY-002: основатель с **выросшим** процессом — G1-подобный дупликат
+    /// производителя основы `p_seed` (proc 1) с новым id `p_g1`, vmax x1.5 (внутри замороженного
+    /// диапазона G1 [0.5, 2.0]), зеркалом записей producers и подвыборкой needs. Новизна
+    /// наследуется через обычное копирование генома.
+    G,
+    /// То же, что `G`, но фенотип дупликата нейтральный: vmax x1.0 и needs скопированы полностью.
+    /// Различие `G` vs `Gn` — только множитель vmax новизны при равной длине генома.
+    Gn,
+    /// Та же сеть, что `Gn`, но отдельная метка: нулевой контроль, где описания обязаны быть
+    /// **одинаковыми** (аналог `A2` для оси новизны).
+    Gn2,
 }
 
 impl Kind {
@@ -92,6 +103,34 @@ impl Kind {
                 // T <- {p_seed ×2}; число рёбер то же, кратность удвоена
                 g.producers[0] = vec![(1, 2)];
             }
+            Kind::G | Kind::Gn | Kind::Gn2 => {
+                // G1-подобный дупликат производителя основы (proc 1, p_seed): новый id p_g1,
+                // зеркало записей producers (rev3 R7 из n39), needs — подвыборка у G и полная
+                // копия у Gn/Gn2. Множитель vmax: 1.5 у G, 1.0 у Gn/Gn2.
+                let mult = if matches!(self, Kind::G) { 1.5 } else { 1.0 };
+                let mut dup = g.procs[1].clone();
+                dup.id = "p_g1".to_string();
+                dup.vmax *= mult;
+                if matches!(self, Kind::G) {
+                    let mut needs = Vec::new();
+                    for (i, n) in dup.needs.iter().enumerate() {
+                        if i % 2 == 0 {
+                            needs.push(*n);
+                        }
+                    }
+                    dup.needs = needs;
+                }
+                let new_idx = g.procs.len();
+                for j in 0..g.producers.len() {
+                    let mirror: Vec<(usize, i64)> = g.producers[j]
+                        .iter()
+                        .filter(|(pi, _)| *pi == 1)
+                        .map(|(_, q)| (new_idx, *q))
+                        .collect();
+                    g.producers[j].extend(mirror);
+                }
+                g.procs.push(dup);
+            }
         }
         g
     }
@@ -104,6 +143,9 @@ impl Kind {
             Kind::Surplus => "S",
             Kind::Bottle => "Bt",
             Kind::Double => "Dbl",
+            Kind::G => "G",
+            Kind::Gn => "Gn",
+            Kind::Gn2 => "Gn2",
         }
     }
 }
@@ -7632,4 +7674,137 @@ fn n40_novelty_selection() {
         "книга мира обязана сойтись: {:?}",
         residuals
     );
+}
+
+/// `Q-128` репликация на СВЕЖИХ seed'ах (FINDING-2216 §4.4: усиление held-out).
+/// Те же плечи A/B/S и та же метрика, что в n40, но seed'ы SEED+1000+k (не использовались
+/// ни в n39, ни в n40). P1 исторического байт-в-байт здесь неприменим (другие seed'ы) —
+/// контрольная ячейка: при mu_grow=0 max alpha ровно 11 и строк роста 0 в любом seed'е.
+#[test]
+fn n40f_novelty_selection_fresh_seeds() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut a_max = Vec::new();
+    let mut a_logs = 0usize;
+    for k in 0..5u64 {
+        let (h, max_alpha, _hs, _share, _reached) = run_n40(SEED + 1000 + k, 0.0, false);
+        a_max.push(max_alpha);
+        a_logs += h.log.iter().filter(|l| l.contains("рост:")).count();
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    let mut b_share = Vec::new();
+    let mut b_reached = Vec::new();
+    for k in 0..5u64 {
+        let (h, _ma, _hs, share, reached) = run_n40(SEED + 1000 + k, 0.02, false);
+        b_share.push(share);
+        b_reached.push(reached);
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    let mut s_share = Vec::new();
+    let mut s_reached = Vec::new();
+    for k in 0..5u64 {
+        let (h, _ma, _hs, share, reached) = run_n40(SEED + 1000 + k, 0.02, true);
+        s_share.push(share);
+        s_reached.push(reached);
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    println!(
+        "N40F плечо A (свежие seed'ы): max alpha {:?}, строк роста {}",
+        a_max, a_logs
+    );
+    println!(
+        "N40F плечо B: доля alpha>11 {:?} (достигнут {:?}), среднее {:.3}",
+        b_share.iter().map(|s| format!("{:.3}", s)).collect::<Vec<String>>(),
+        b_reached,
+        mean(&b_share)
+    );
+    println!(
+        "N40F плечо S (sham): доля alpha>11 {:?} (достигнут {:?}), среднее {:.3}",
+        s_share.iter().map(|s| format!("{:.3}", s)).collect::<Vec<String>>(),
+        s_reached,
+        mean(&s_share)
+    );
+    let p1f = a_max.iter().all(|&m| m == 11) && a_logs == 0;
+    println!("N40F ВЕРДИКТ P1f (при mu_grow=0 max alpha ровно 11 и 0 строк роста в свежих seed'ах): {}", p1f);
+    let b_ok = b_share.iter().filter(|&&s| s >= 0.5).count();
+    println!("N40F ВЕРДИКТ P2f (доля >= 0.5 в {}/5 seed'ов B, нужно >= 3): {}", b_ok, b_ok >= 3);
+    let mb = mean(&b_share);
+    let ms = mean(&s_share);
+    println!(
+        "N40F ВЕРДИКТ P3f (среднее S {:.3} <= B {:.3} - 0.2): {}",
+        ms, mb, ms <= mb - 0.2
+    );
+    let p4 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!("N40F ВЕРДИКТ P4f (книги целы во всех 15 прогонах): {}", p4);
+    assert!(defects.iter().all(|d| *d < 1e-9), "дефект: {:?}", defects);
+    assert!(residuals.iter().all(|r| *r < 1e-6), "книга: {:?}", residuals);
+}
+
+/// `Q-129` / PREREG-NOVELTY-002: конкурентное преимущество выросших типов на инструменте
+/// миксера (как S3/S5). Факториал: presence-эффект (Gn vs A), phenotype-эффект при равной
+/// длине (G vs Gn), null-контроль (Gn vs Gn2). 20 независимых прогонов на смесь, метрика —
+/// средняя доля и число фиксаций, как в S3. Режим — дефолтный `run` (тот же, что S3).
+#[test]
+fn s6_grown_novelty_competition() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len().max(1) as f64;
+    let mix = |x: Kind, y: Kind, steps: usize| -> (Vec<f64>, usize, usize) {
+        let start = [x, x, x, y, y, y];
+        let mut shares = Vec::new();
+        let mut fixed = 0usize;
+        let mut total = 0usize;
+        for k in 0..20u64 {
+            let h = run(&start, M_SYM, steps, SEED + k);
+            let nx = h.count(x);
+            let ny = h.count(y);
+            let n = nx + ny;
+            if n > 0 {
+                shares.push(nx as f64 / n as f64);
+                if ny == 0 {
+                    fixed += 1;
+                }
+                total += 1;
+            }
+        }
+        (shares, fixed, total)
+    };
+    // P5 (null): Gn vs Gn2 — идентичные описания, разные метки.
+    let (sh, fx, tot) = mix(Kind::Gn, Kind::Gn2, 1500);
+    let m_null = mean(&sh);
+    println!(
+        "S6 P5 null (Gn vs Gn2): средняя доля Gn {:.3}, фиксаций {} из {}",
+        m_null, fx, tot
+    );
+    let p5 = (m_null - 0.5).abs() <= 0.15;
+    println!("S6 ВЕРДИКТ P5 (null около половины, |среднее-0.5| <= 0.15): {}", p5);
+    // P2 (presence): Gn vs A — есть ли эффект самого факта выросшего процесса.
+    let (sh, fx, tot) = mix(Kind::Gn, Kind::A, 1500);
+    let m_gn = mean(&sh);
+    println!(
+        "S6 P2 presence (Gn vs A): средняя доля Gn {:.3}, фиксаций Gn {} из {}",
+        m_gn, fx, tot
+    );
+    // P3 (phenotype при равной длине): G vs Gn — различие только в множителе vmax новизны.
+    let (sh, fx, tot) = mix(Kind::G, Kind::Gn, 1500);
+    let m_g = mean(&sh);
+    println!(
+        "S6 P3 phenotype (G vs Gn, равная длина): средняя доля G {:.3}, фиксаций G {} из {}",
+        m_g, fx, tot
+    );
+    // P4 (advantage vs standard): G vs A.
+    let (sh, fx, tot) = mix(Kind::G, Kind::A, 1500);
+    let m_ga = mean(&sh);
+    println!(
+        "S6 P4 advantage (G vs A): средняя доля G {:.3}, фиксаций G {} из {}",
+        m_ga, fx, tot
+    );
+    println!(
+        "S6 СВОДКА: null {:.3} | Gn vs A {:.3} | G vs Gn {:.3} | G vs A {:.3}",
+        m_null, m_gn, m_g, m_ga
+    );
+    //Assert только на null (прибор валиден); научные ячейки печатаются, не утверждаются.
+    assert!(p5, "нулевой контроль обязан стоять около половины: {:.3}", m_null);
 }
