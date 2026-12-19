@@ -6104,6 +6104,52 @@
       "kind": "claim"
     },
     {
+      "id": "C-130",
+      "text": "Преимущество организации causally связано с СОБСТВЕННЫМ продуктом, а не только с правилом дележа: при цене 0.01 и ε 0.1 плата за собственный Δ base_made даёт 3.786 зависимости и 1809.6 рождений (5/5), а тот же показатель, переставленный между организмами, — 3.338 и 433.8 (5/5) при том же распределении и бюджете. Перераспределение само по себе тоже даёт преимущество (sham 3.338 против контроля 2.132), то есть работают оба механизма, и они разделены sham-контролем. Граница посильности награды измерена: при a = 2.0 вымирают оба плеча (0/5), независимо от связи с продуктом.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, cooldown 50, цена 0.01, ε 0.1, горизонт 12000, пять seed'ов на плечо; s_i = clip(Δbase_made/среднее, 0, 4) за предыдущий шаг",
+        "conditions": "плечи A/B/C1/C2/D1/D2, sham — циклический сдвиг показателей на 1"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-109",
+          "type": "extends"
+        },
+        {
+          "target": "C-112",
+          "type": "extends"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2206",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2206",
+          "locator": "вердикты P1–P5",
+          "strength": "P3 подтверждено (C1 − D1 = 0.448, рождения в 4.2 раза больше), P4 опровергнуто",
+          "note": "Снят только вариант «преимущество объясняется одним правилом дележа» (P4); утверждение о двух разделённых механизмах стоит и подкреплено sham-контролем"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2204.md",
+          "locator": "§3, что измерено",
+          "quote": "[плата за собственный продукт даёт 3.786 зависимости и 1809.6 рождений против 3.338 и 433.8 у переставленного показателя]",
+          "quote_line": 32,
+          "source": "docs/FINDING-2204.md",
+          "source_sha256": "27c5ffedfb5f3d9bb8b2c668bd0d3a4c91a1daafdb60be60416a115088e84903",
+          "strength": "3.786 против 3.338; 1809.6 против 433.8"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37267,6 +37313,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2206",
+      "kind": "experiment",
+      "text": "Плата за собственный продукт против перестановки: при цене 0.01 и ε 0.1 контроль даёт 2.132 зависимости и 904.4 рождений (5/5), плата за предусловия 3.155 (662.4, 4/5), плата за свой Δ base_made 3.786 (1809.6, 5/5), тот же показатель переставленный 3.338 (433.8, 5/5); при a=2.0 вымирают оба плеча (0/5). Книги сходятся во всех плечах.",
+      "test": "n32_product_payoff_vs_sham",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2204.md",
+      "relations": [
+        {
+          "target": "C-130",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2204.md",
+          "locator": "§3, что измерено",
+          "quote": "[плата за собственный продукт даёт 3.786 зависимости и 1809.6 рождений против 3.338 и 433.8 у переставленного показателя]",
+          "quote_line": 32,
+          "source": "docs/FINDING-2204.md",
+          "source_sha256": "27c5ffedfb5f3d9bb8b2c668bd0d3a4c91a1daafdb60be60416a115088e84903",
+          "strength": "3.786 против 3.338 по структуре; 1809.6 против 433.8 по рождениям"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "шесть плеч по пять seed'ов, цена 0.01, ε 0.1, горизонт 12000"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57178,11 +57259,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -57190,6 +57266,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57228,17 +57309,17 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -57283,13 +57364,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -57398,13 +57479,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -57473,13 +57554,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -57653,13 +57734,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -57693,13 +57774,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -57733,13 +57814,13 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -58123,18 +58204,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -58142,11 +58228,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -58163,12 +58244,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58178,12 +58259,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58318,22 +58399,22 @@
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2189",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2188",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-080",
       "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
       "from": "C-080",
       "to": "EXP-CARGO-2188",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
@@ -58917,6 +58998,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-130",
+      "to": "C-109",
+      "type": "extends"
+    },
+    {
+      "from": "C-130",
+      "to": "C-112",
+      "type": "extends"
+    },
+    {
+      "from": "C-130",
+      "to": "EXP-CARGO-2206",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-130",
+      "to": "EXP-CARGO-2206",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -58963,17 +59064,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -58984,6 +59080,11 @@
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -61748,11 +61849,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -61760,6 +61856,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -61783,17 +61884,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -62639,6 +62740,11 @@
     {
       "from": "EXP-CARGO-2205",
       "to": "C-129",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2206",
+      "to": "C-130",
       "type": "supports"
     },
     {

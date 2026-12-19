@@ -123,6 +123,9 @@ struct Org {
     surplus: f64,
     /// Накопленный энергетический избыток: `Σ (доля из пула − расход)` (`Q-87`).
     e_surplus: f64,
+    /// `Q-122`: произведённая основа за ПРЕДЫДУЩИЙ шаг (`Δ base_made`). Задержка обязательна:
+    /// вес дележа читается в начале шага, а продукт считается в конце.
+    last_made: f64,
 }
 
 impl Org {
@@ -144,6 +147,7 @@ impl Org {
             last_division: 0,
             surplus: 0.0,
             e_surplus: 0.0,
+            last_made: 0.0,
         }
     }
 
@@ -277,6 +281,10 @@ struct Herd {
     min_lam: f64,
     /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
     needs_payoff: f64,
+    /// `Q-122`: интенсивность платы за произведённую основу (`0` — выключена).
+    product_payoff: f64,
+    /// `Q-122`: переставить показатели продукта между организмами (sham-плечо `D`).
+    product_sham: bool,
     /// `Q-109`: номер окна времени (шесть окон по `2000` шагов) — для кучности смертей.
     steps: usize,
     /// `Q-109`: смерти после сборки по окнам времени.
@@ -427,6 +435,8 @@ impl Herd {
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
             needs_payoff: 0.0,
+            product_payoff: 0.0,
+            product_sham: false,
             steps: 0,
             deaths_after_win: [0; 6],
             lam_sum_sub: [0.0; 24],
@@ -522,6 +532,31 @@ impl Herd {
             if self.needs_payoff > 0.0 {
                 for i in 0..self.orgs.len() {
                     want[i] *= 1.0 + self.needs_payoff * needs_sat(&self.orgs[i]);
+                }
+            }
+            // `Q-122`: плата за произведённую основу. Показатель прошлого шага, нормированный на
+            // среднее по живым и обрезанный сверху — ровно как заморожено в предрегистрации.
+            if self.product_payoff > 0.0 && !self.orgs.is_empty() {
+                let mean_made: f64 =
+                    self.orgs.iter().map(|o| o.last_made).sum::<f64>() / self.orgs.len() as f64;
+                let mut scores: Vec<f64> = self
+                    .orgs
+                    .iter()
+                    .map(|o| {
+                        if mean_made > 0.0 {
+                            (o.last_made / mean_made).clamp(0.0, 4.0)
+                        } else {
+                            0.0
+                        }
+                    })
+                    .collect();
+                if self.product_sham {
+                    // Перестановка задана заранее: циклический сдвиг на 1. Распределение показателей
+                    // и бюджет сохранены, связь «свой продукт → своя награда» разорвана.
+                    scores.rotate_left(1);
+                }
+                for i in 0..self.orgs.len() {
+                    want[i] *= 1.0 + self.product_payoff * scores[i];
                 }
             }
             let total_want: f64 = want.iter().sum();
@@ -627,6 +662,8 @@ impl Herd {
                     self.defect += o.world.mass_defect(i) * row.rates[i];
                 }
             }
+            // `Q-122`: продукт шага запоминается для веса дележа СЛЕДУЮЩЕГО шага.
+            o.last_made = o.world.base_made - made_before;
             self.made += o.world.base_made - made_before;
             self.paid_base += o.world.base_paid - paid_before;
             // `Q-85`: избыток работы за шаг — произведённое минус обязательное содержание.
@@ -5844,4 +5881,93 @@ fn n31_death_vs_lambda() {
     assert!(v4, "известное обязано воспроизвестись: {:.3} и {:.3}, выжило {} и {}", m_a, m_b, alive_a, alive_b);
     assert!(v5, "книги обязаны сойтись");
     let _ = (v1, v2, share_a, share_b);
+}
+
+
+/// Плечо `Q-122`: плата за произведённую основу (`PREREG-PAYOFF-PRODUCT-001`).
+fn run_product_arm(seed: u64, needs_payoff: f64, product_payoff: f64, sham: bool) -> Herd {
+    let mut h = maint_setup(seed, 0.01, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.needs_payoff = needs_payoff;
+    h.cat_gain = 0.0;
+    h.cat_in_demand = false;
+    h.cat_cost = true;
+    h.cat_leak = 0.1;
+    h.product_payoff = product_payoff;
+    h.product_sham = sham;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+/// `Q-122` (`PREREG-PAYOFF-PRODUCT-001`): производит ли организация, или мир иначе делит?
+///
+/// Плечи `A` (контроль), `B` (плата за предусловия), `C1`/`C2` (плата за `Δ base_made` прошлого шага),
+/// `D1`/`D2` (те же показатели, переставленные между организмами). Предсказания `P2`–`P4` — результат,
+/// а не гейт; гейт — воспроизводимость контроля (`P1`) и книги (`P5`).
+#[test]
+fn n32_product_payoff_vs_sham() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let arms: [(&str, f64, f64, bool); 6] = [
+        ("A", 0.0, 0.0, false),
+        ("B", 0.5, 0.0, false),
+        ("C1", 0.0, 0.5, false),
+        ("C2", 0.0, 2.0, false),
+        ("D1", 0.0, 0.5, true),
+        ("D2", 0.0, 2.0, true),
+    ];
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(f64, f64, usize)> = Vec::new();
+    for (tag, np, pp, sham) in arms {
+        let mut needs = Vec::new();
+        let mut births = Vec::new();
+        let mut alive = 0usize;
+        for k in 0..5u64 {
+            let h = run_product_arm(SEED + k, np, pp, sham);
+            needs.push(mean_needs(&h));
+            births.push(h.births as f64);
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "плечо {}: энергии выдано больше притока: {:.6} против {:.6}",
+                tag,
+                h.granted,
+                h.j_in * 12000.0
+            );
+        }
+        let m = mean(&needs);
+        let b = mean(&births);
+        println!(
+            "N32 плечо {} (needs_payoff {:.1}, product_payoff {:.1}, sham {}): нужд {:.3}, рождений {:.1}, выжило {}/5",
+            tag, np, pp, sham, m, b, alive
+        );
+        out.push((m, b, alive));
+    }
+    let (m_a, _b_a, alive_a) = out[0];
+    let (m_b, _b_b, _a_b) = out[1];
+    let (m_c1, b_c1, _a_c1) = out[2];
+    let (m_c2, b_c2, _a_c2) = out[3];
+    let (m_d1, b_d1, _a_d1) = out[4];
+    let (m_d2, b_d2, _a_d2) = out[5];
+    let p1 = alive_a == 5 && (m_a - 2.132).abs() < 0.01;
+    let p2 = m_b - m_a >= 0.3;
+    let p3 = (m_c1 - m_d1) >= 0.3 && b_c1 > b_d1;
+    let p4 = (m_c1 - m_d1).abs() < 0.1;
+    let p5 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!("N32 ВЕРДИКТ P1 (контроль воспроизводится: 2.132, 5/5): {} (структура {:.3}, выжило {})", p1, m_a, alive_a);
+    println!("N32 ВЕРДИКТ P2 (плата за предусловия даёт преимущество: B − A ≥ 0.3): {} (разница {:.3})", p2, m_b - m_a);
+    println!("N32 ВЕРДИКТ P3 (свой продукт → своя награда причинно: C1 − D1 ≥ 0.3 и рождений больше): {} (структура {:.3} против {:.3}, рождения {:.1} против {:.1})", p3, m_c1, m_d1, b_c1, b_d1);
+    println!("N32 ВЕРДИКТ P4 (преимущество — правило дележа: |C1 − D1| < 0.1): {} (разница {:.3})", p4, (m_c1 - m_d1).abs());
+    println!("N32 ВЕРДИКТ P5 (книги и бюджет): {}", p5);
+    println!("N32 справочно: C2 нужд {:.3} против D2 {:.3} (рождения {:.1} против {:.1})", m_c2, m_d2, b_c2, b_d2);
+    // Гейт — только прибор и книги; судьба P2–P4 является результатом предрегистрации.
+    assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
+    assert!(p5, "книги обязаны сойтись во всех плечах");
+    let _ = (p2, p3, p4, m_c2, m_d2);
 }
