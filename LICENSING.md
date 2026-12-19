@@ -20,12 +20,12 @@ copyright-строка).
 ## Что под MITNC-1.0 (научные результаты)
 
 - `GOAL.md` (цель исследования)
-- `docs/FINDING-*.md` — все находки (598 файлов на момент решения)
+- `docs/FINDING-*.md` — все находки (число растёт каждый цикл; живые числа здесь не держим, чтобы карта не дрейфовала)
 - `docs/prereg/**` — предрегистрации экспериментов
 - `docs/ideas/**` — идеи и гипотезы (включая NEILL-KRISHNAMURTI-L4*.md)
 - `docs/CLAIMS.md`, `docs/LAWS.md`, `docs/ELEPHANT-LITERATURE.md`
 - `kg/claims.jsonl`, `kg/lit-refs.json`, `kg/lit/**` — корпусы клеймов и литературы
-- `results/**` — данные прогонов (EXP-*, ~239 МБ)
+- `results/**` — данные прогонов (EXP-*)
 - `laws/**` — формальные теоремы Lean (математический граф)
 - `verus/**` — формальные теоремы Verus
 - `research/**`, `papers/**`, `literature/**`
