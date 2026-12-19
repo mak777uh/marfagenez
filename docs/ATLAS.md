@@ -46,7 +46,7 @@
 | `closure` | `closure` | [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) | C-036, C-037, C-038, C-044, C-045 | — |
 | `improvement` | `improvement` | [`core/src/lineage.rs`](../core/src/lineage.rs) | C-039, C-046, C-047 | — |
 | `reproduction` | `reproduction` | [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) | C-057, C-058, C-059, C-060, C-061, C-062, C-063, C-064, C-065, C-066, C-067, C-068, C-069, C-070, C-071, C-072, C-073, C-074, C-075, C-076, C-077, C-078, C-079, C-080, C-081, C-082, C-083, C-084, C-085, C-086, C-087, C-088, C-089, C-090, C-091, C-092, C-093, C-094, C-095, C-096, C-097, C-098, C-099, C-100, C-101, C-102, C-103, C-104, C-105, C-106, C-107, C-108, C-109, C-110, C-111, C-112, C-113, C-114, C-115, C-116, C-117, C-118, C-119, C-120, C-121, C-122, C-123, C-124 | [`laws/Medium/Reproduction.lean`](../laws/Medium/Reproduction.lean) |
-| `open_evolution` | `open_evolution` | [`core/src/genome.rs`](../core/src/genome.rs) | C-138, C-139 | — |
+| `open_evolution` | `open_evolution` | [`core/src/genome.rs`](../core/src/genome.rs) | C-138, C-139, C-140, C-141, C-142 | — |
 
 «Следующий шаг» по каждой компоненте — дословно из карты:
 
