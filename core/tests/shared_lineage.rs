@@ -9722,3 +9722,95 @@ fn n51_n7_proprioception_probe() {
         assert!(h.defect.abs() < 1e-9, "N51: maint-инвариант книг нарушен");
     }
 }
+
+/// Probe n57 (диагностика из FINDING-2228): какая cf-компонента блокирует сборку G/Gt в maint?
+/// Раннее окно 1–300 шагов, maint (конфиг n49), три arms founders: [A×6], [G×3,A×3], [Gt×3,A×3].
+/// Каждые 10 шагов печать по фокальной породе: n alive, n assembled, mean cf[0..4] по живым,
+/// min компонента. 3 seed’а SEED+11600+k. Read-only: rng не трогается.
+/// Цель: выявить компоненту, которая у G/Gt не достигает THETA=0.5, пока у A достигает.
+#[test]
+fn n57_cf_assembly_diagnostic() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn run_arm(name: &str, founders: &[Kind], focal: Kind, seed0: u64) {
+        for k in 0..3u64 {
+            let mut h = maint_kinds(founders, seed0 + k);
+            h.mu_grow = 0.0;
+            h.cooldown = LIVE_PAUSE;
+            for step in 1..=300usize {
+                h.step();
+                if step % 10 == 0 {
+                    let mut n = 0usize;
+                    let mut nasm = 0usize;
+                    let mut sum = [0.0f64; 5];
+                    let mut minc = [1.0f64; 5];
+                    for o in h.orgs.iter() {
+                        if o.kind == focal {
+                            n += 1;
+                            if o.assembled_at.is_some() {
+                                nasm += 1;
+                            }
+                            let cf = o.world.cf();
+                            for j in 0..5 {
+                                sum[j] += cf[j];
+                                if cf[j] < minc[j] {
+                                    minc[j] = cf[j];
+                                }
+                            }
+                        }
+                    }
+                    if n > 0 {
+                        println!(
+                            "N57 {} seed+{} step {}: n {} asm {} mean_cf [{:.3} {:.3} {:.3} {:.3} {:.3}] min_cf [{:.3} {:.3} {:.3} {:.3} {:.3}]",
+                            name, k, step, n, nasm,
+                            sum[0] / n as f64, sum[1] / n as f64, sum[2] / n as f64, sum[3] / n as f64, sum[4] / n as f64,
+                            minc[0], minc[1], minc[2], minc[3], minc[4]
+                        );
+                    } else {
+                        println!("N57 {} seed+{} step {}: n 0 (фокальная порода вымерла)", name, k, step);
+                    }
+                }
+            }
+            let deaths_unasm = h.deaths_unassembled;
+            let deaths_after = h.deaths_after;
+            println!("N57 {} seed+{} DONE: deaths_unassembled {} deaths_after {} births {} pop {}", name, k, deaths_unasm, deaths_after, h.births, h.orgs.len());
+            assert!(h.defect.abs() < 1e-9, "N57 {}: maint-инвариант", name);
+        }
+    }
+    let seed0 = SEED + 11600;
+    let founders_a = [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A];
+    let founders_g = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let founders_gt = [Kind::Gt, Kind::Gt, Kind::Gt, Kind::A, Kind::A, Kind::A];
+    run_arm("A", &founders_a, Kind::A, seed0);
+    run_arm("G", &founders_g, Kind::G, seed0);
+    run_arm("Gt", &founders_gt, Kind::Gt, seed0);
+}
