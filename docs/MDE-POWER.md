@@ -105,6 +105,23 @@ not close the formal power requirement. Confirmatory follow-up should use
 predeclared independent seeds per environment, estimate sigma between those seeds,
 then calculate MDE with the checks/result.py:arms_needed contract before running.
 
+## Парный дизайн — другой счёт (цикл 1393, `C-126`)
+
+Когда плечи идут на ОДНИХ И ТЕХ ЖЕ сидах (а мы сравниваем именно так), единица сравнения —
+разность внутри пары `D_i = Y_{B,i} − Y_{A,i}`, и нужен другой счёт:
+
+    n_pairs = (z_{α/2} + z_β)²·σ_D² / Δ²      (`checks/result.py:arms_needed_paired`)
+
+Множителя `2` нет: пара уже есть сравнение. Тождество проверяется числом
+(`python3 checks/mde.py --selftest`): при `σ_D = σ√2` (независимые плечи) обе формулы дают одно
+и то же, при `σ_D = σ` парный счёт равен половине независимого — `126` против `252` при
+`σ = 0.20` и `Δ = 5 %`.
+
+Условие применимости измеряется, а не предполагается: `σ_D > σ√2` означает, что розыгрыши
+внутри пары разошлись (правка мира сдвинула порядок расходования случайных потоков), и тогда
+честен независимый счёт. Поле записи называет дизайн (`mde.design = "paired"`), чтобы парный
+счёт нельзя было принять за независимый.
+
 Reproduce with:
 
     python3 tools/mde_power.py --selftest

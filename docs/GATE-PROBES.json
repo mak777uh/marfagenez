@@ -899,6 +899,13 @@
    "expected": "red",
    "clean_command": "python3 tools/two_level_check.py",
    "defect_command": "sed -i 's|{\"name\": \"raf1\", \"inputs\": [\"food\"], \"outputs\": [\"a\"], \"catalysts\": [\"a\"]}|{\"name\": \"raf1\", \"inputs\": [\"food\"], \"outputs\": [\"a\"], \"catalysts\": []}|' checks/organization.py && echo PROBE_PLANTED && python3 tools/two_level_check.py"
+  },
+  {
+   "check": "tools/perf_baseline.py",
+   "defect": "в леджер lab/perf-ledger.jsonl дописана одна подложная запись: строгий --check обязан покраснеть и назвать отставание числом",
+   "expected": "red",
+   "clean_command": "python3 tools/perf_baseline.py --check --lag 5000 --ttl-hours 48",
+   "defect_command": "printf \"%s\n\" '{\"ts\":\"2026-12-19T00:00:00Z\",\"commit\":\"probe\",\"section\":\"exp\",\"label\":\"probe.py\",\"seconds\":1.0,\"rc\":0}' >> lab/perf-ledger.jsonl && echo PROBE_PLANTED && python3 tools/perf_baseline.py --check"
   }
  ],
  "debt_limit": 0,
