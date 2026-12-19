@@ -286,7 +286,8 @@
 | не размечено | `FINDING-2224` | — | FINDING-2224 — Q-133 (N2) exploratory n50 + диагностика n50d: прогон VOID-BY-INSTRUMENT (treatment не дифференцировался — гейт ни разу не закрылся … |
 | не размечено | `FINDING-2225` | — | FINDING-2225 — Q-133 (N2) demand-side: exploratory n53 + confirmatory n54 (свежие SEED+10000+k) — ФАЛЬСИФИКАТОР сработал ДВАЖДЫ (GsA vs A = 0.0050 … |
 | не размечено | `FINDING-2226` | — | FINDING-2226 — Q-135 (Track 2) probe n52: каталитический канал cf[C_T] для Kind::Gt ЖИВОЙ в обоих режимах (миксер: бимодальный {0; 1.0}, p5=0.000/p… |
+| не размечено | `FINDING-2227` | — | FINDING-2227 — Q-135 (Track 2) exploratory n55: VOID-BY-INSTRUMENT (treatment отсутствовал — Gts ≡ Gt ≡ S точно; канал cf[C_T] в миксере НАСЫЩАЕТСЯ… |
 
-Срезов: 23, находок: 126; не размечено: 66.
+Срезов: 23, находок: 127; не размечено: 67.
 
 <!-- /elephant:slices -->

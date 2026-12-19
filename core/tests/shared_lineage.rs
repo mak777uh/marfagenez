@@ -9495,3 +9495,137 @@ fn n55_gt_price_side_exploratory() {
     // Санность: always-on Gt обязан реплицировать disadvantage (иначе конструкция/режим не те).
     assert!(s_gt < 0.25, "N55: база Gt не реплицирует disadvantage — прибор не тот");
 }
+
+/// Exploratory n56 (Q-135, PREREG-SELFPAY-002-rev2): price-side гейт в MAINT, раннее окно.
+/// Гипотеза (объявлена в rev2 ДО прогона): Gt-founders в maint умирают НЕсобравшимися
+/// (ASSEMBLY_LIMIT=200, THETA=0.5; cf[C_T] med 0.454 < 0.5 по probe n52 блокирует сборку),
+/// потому что p_g2 дренирует субстрат в фазе, когда его оборот дорог. Гейт «спать, пока
+/// cf[C_T] < φ=0.4» (φ от p25 probe n52 maint = 0.408) может убрать дренаж в заблокированной
+/// фазе и спасти сборку. Метрики раннего окна: max одновременно живых Gt, max собранных Gt,
+/// Gt org-steps, Gt births (birth_log), финальная популяция Gt. 5 seed’ов SEED+11500+k × 12000.
+/// Фальсификатор (объявлен): нет улучшения сборки/rождения у Gts против Gt → price-side форма закрыта.
+/// Книги: maint-инвариант defect < 1e-9 per run.
+#[test]
+fn n56_gt_price_side_maint_early() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn run_arm(name: &str, gated: &[bool], theta: Option<f64>, sham: bool, seed0: u64) -> (f64, f64, f64, f64, f64) {
+        let founders = [Kind::Gt, Kind::Gt, Kind::Gt, Kind::A, Kind::A, Kind::A];
+        let mut max_alive = 0usize;
+        let mut max_assembled = 0usize;
+        let mut org_steps = 0usize;
+        let mut births_gt = 0usize;
+        let mut final_gt = 0usize;
+        let mut gc_sum = 0.0f64;
+        let mut gc_n = 0usize;
+        for k in 0..5u64 {
+            let mut h = maint_kinds(&founders, seed0 + k);
+            h.mu_grow = 0.0;
+            h.cooldown = LIVE_PAUSE;
+            h.selfpay_theta = theta;
+            h.selfpay_sham = sham;
+            h.selfpay_signal_cf = true;
+            h.selfpay_use_energy = false;
+            for (i, o) in h.orgs.iter_mut().enumerate() {
+                o.selfpay_gated = gated[i];
+            }
+            for step in 1..=12000usize {
+                h.step();
+                let mut alive = 0usize;
+                let mut assembled = 0usize;
+                for o in h.orgs.iter() {
+                    if o.kind == Kind::Gt {
+                        alive += 1;
+                        org_steps += 1;
+                        if o.assembled_at.is_some() {
+                            assembled += 1;
+                        }
+                        if o.selfpay_gated && step % 50 == 0 {
+                            if let Some(idx) = o.genome.procs.iter().position(|p| p.id.starts_with("p_g")) {
+                                if idx < 8 {
+                                    gc_sum += if o.world.on[idx] { 0.0 } else { 1.0 };
+                                    gc_n += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                if alive > max_alive {
+                    max_alive = alive;
+                }
+                if assembled > max_assembled {
+                    max_assembled = assembled;
+                }
+            }
+            for t in h.birth_log.iter() {
+                if *t == "Gt" {
+                    births_gt += 1;
+                }
+            }
+            final_gt += h.orgs.iter().filter(|o| o.kind == Kind::Gt).count();
+            assert!(h.defect.abs() < 1e-9, "N56 {}: maint-инвариант книг нарушен", name);
+        }
+        let mean = |v: usize| v as f64 / 5.0;
+        println!(
+            "N56 {}: max_alive_Gt {:.1} max_assembled_Gt {:.1} org_steps_Gt {} births_Gt {} final_Gt {:.1} gate_closed {:.3}",
+            name,
+            mean(max_alive),
+            mean(max_assembled),
+            org_steps,
+            births_gt,
+            mean(final_gt),
+            if gc_n > 0 { gc_sum / gc_n as f64 } else { 0.0 }
+        );
+        (
+            mean(max_alive),
+            mean(max_assembled),
+            org_steps as f64,
+            births_gt as f64,
+            if gc_n > 0 { gc_sum / gc_n as f64 } else { 0.0 },
+        )
+    }
+    let gated_all_gt = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    let seed0 = SEED + 11500;
+    let (a1, a2, a3, a4, a5) = run_arm("Gt", &gated_none, None, false, seed0);
+    let (b1, b2, b3, b4, b5) = run_arm("Gts", &gated_all_gt, Some(0.4), false, seed0);
+    let (c1, c2, c3, c4, c5) = run_arm("S", &gated_all_gt, Some(0.4), true, seed0);
+    println!(
+        "N56 SUMMARY: Gt assembled {:.1} births {:.0} | Gts assembled {:.1} births {:.0} gate_closed {:.3} | S assembled {:.1} births {:.0}",
+        a2, a4, b2, b4, b5, c2, c4
+    );
+    println!(
+        "N56 SUMMARY org_steps: Gt {:.0} Gts {:.0} S {:.0}; max_alive: Gt {:.1} Gts {:.1} S {:.1}",
+        a3, b3, c3, a1, b1, c1
+    );
+    println!("N56 FROZEN (rev2): Gts assembled > Gt и/или births_Gts > 0 при births_Gt = 0 поддерживает гипотезу спасения сборки; отсутствие улучшения → price-side форма закрыта");
+}
