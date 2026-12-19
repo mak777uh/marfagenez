@@ -6372,6 +6372,56 @@
       "kind": "claim"
     },
     {
+      "id": "C-136",
+      "text": "Преимущество платы causally связано с СОБСТВЕННОЙ удовлетворённостью организма, а не с «любой наследуемой конструкцией»: в interior-режиме при плате a=2.0 свой sat удерживает структуру 3.959 из 4.000 (5/5, рождений 913.6, доля без зависимостей 0.000), молчание даёт 0.732, а тот же бюджет за ПЕРЕМЕШАННЫЙ sat (циклический сдвиг на 1, распределение показателей и бюджет сохранены, связь «свой sat → своя награда» разорвана) даёт 0.346 (5/5, доля без зависимостей 0.779) — sham почти равен молчанию по структуре. Гипотеза «плата за любую наследуемую конструкцию» для оси sat опровергнута; вместе с C-130 (ось продукта) это второй sham-подтверждённый канал, через который плата поддерживает именно организацию. Наблюдение (не замороженное предсказание): в sham рождений больше (1239.6 против 913.6) при почти нулевой структуре — размножение и удержание организации развязаны.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n37_needs_sham, needs_sham + rotate_left(1) в блоке платы)",
+        "parameters": "interior-режим: содержание 0.02·(1+0.5·refs_j), плата a=2.0, J=2.4, cooldown=50, порча needs 0.02, горизонт 12000, пять seed'ов на плечо; sham — rotate_left(1) вектора sat",
+        "conditions": "плечи S (плата 0) / B (плата 2.0, свой sat) / C (плата 2.0, перемешанный sat); prereg PREREG-NEEDS-SHAM-001 заморожена до кода и прогона"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-109",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-130",
+          "type": "analogous_to"
+        },
+        {
+          "target": "EXP-CARGO-2211",
+          "type": "supports"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2211",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2211",
+          "locator": "вердикты P1–P4, плечи S/B/C",
+          "strength": "P1 контроль 3.959 ± 0.01 (5/5) воспроизведён байт-в-байт; P2: S 0.732 < B − 0.3; P3: C 0.346 < B − 0.3 (разница 3.613); P4: defect 0, residual < 1e-6 во всех плечах",
+          "note": "Sham меняет только строку платы (rotate_left(1) вектора sat); альтернативный исход P3 (C не ниже B − 0.3) был бы тоже результатом и ослабил бы чтение C-109 — он не реализовался"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2213.md",
+          "locator": "§4, что измерено",
+          "quote": "[тот же бюджет за ПЕРЕМЕШАННЫЙ sat даёт 0.346 против 3.959 — sham разрушает удержание, связь «свой sat → своя награда» причинна]",
+          "quote_line": 52,
+          "source": "docs/FINDING-2213.md",
+          "source_sha256": "2c39a098e675dbdf6529e6eb1444b19d04f5de425a9b2f6f4bf7f060b4edff4e",
+          "strength": "sham 0.346 против 3.959 при сохранённых распределении и бюджете"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -37715,6 +37765,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2211",
+      "kind": "experiment",
+      "text": "Q-103 sham-плата на оси sat, interior-режим (прогон n23, контроль 3.959). S молчание (плата 0): нужды 0.732, рождений 1199.8, 5/5; B свой sat (плата 2.0): нужды 3.959 байт-в-байт исторический контроль, рождений 913.6, 5/5, доля без нужд 0.000; C перемешанный sat (плата 2.0, rotate_left(1), распределение и бюджет сохранены): нужды 0.346, рождений 1239.6, 5/5, доля без нужд 0.779. Вердикты P1-P4 все true: sham разрушает удержание (3.959 -> 0.346, разница 3.613), плата работает за СВОЙ sat; в sham рождений больше при почти нулевой структуре (наблюдение, не предсказание).",
+      "test": "n37_needs_sham",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2213.md",
+      "relations": [
+        {
+          "target": "C-136",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2213.md",
+          "locator": "§4, что измерено",
+          "quote": "[плата за СВОЙ sat удерживает структуру 3.959 из 4.000 (5/5, рождений 913.6), молчание даёт 0.732 (рождений 1199.8)]",
+          "quote_line": 47,
+          "source": "docs/FINDING-2213.md",
+          "source_sha256": "2c39a098e675dbdf6529e6eb1444b19d04f5de425a9b2f6f4bf7f060b4edff4e",
+          "strength": "свой sat 3.959 против молчания 0.732; sham 0.346 при том же бюджете"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "три плеча по пять seed'ов, горизонт 12000, prereg PREREG-NEEDS-SHAM-001 (заморожена до кода)",
+        "data": "вывод cargo test --release --test shared_lineage n37_needs_sham -- --nocapture (1 passed, 75 filtered)"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -57626,8 +57712,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57636,8 +57722,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -57676,8 +57762,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -57686,8 +57772,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -57726,8 +57812,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -57736,8 +57822,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -57771,13 +57857,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -57921,13 +58007,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -58101,13 +58187,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -58141,13 +58227,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -58186,15 +58272,15 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -58611,12 +58697,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58626,12 +58712,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -58716,12 +58802,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
@@ -59480,6 +59566,31 @@
       "type": "uses"
     },
     {
+      "from": "C-136",
+      "to": "C-109",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-136",
+      "to": "C-130",
+      "type": "analogous_to"
+    },
+    {
+      "from": "C-136",
+      "to": "EXP-CARGO-2211",
+      "type": "supports"
+    },
+    {
+      "from": "C-136",
+      "to": "EXP-CARGO-2211",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-136",
+      "to": "EXP-CARGO-2211",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59521,8 +59632,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -59531,13 +59642,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -59546,8 +59657,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -62311,8 +62422,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -62321,8 +62432,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -62346,7 +62457,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -62356,7 +62467,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -63233,6 +63344,11 @@
       "from": "EXP-CARGO-2210",
       "to": "C-132",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2211",
+      "to": "C-136",
+      "type": "supports"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
