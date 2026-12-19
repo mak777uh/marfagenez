@@ -5381,7 +5381,7 @@
           "quote": "[`PREREG-PAYOFF-001` обещал бюджет процесса, код умножает спрос организма] обещанное",
           "quote_line": 18,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "множитель на want[i], а не на бюджет процесса"
         },
         {
@@ -5391,7 +5391,7 @@
           "quote": "[`C-105` в записи 1385 назван отбором организации, но это удержание при экзогенной плате] структура",
           "quote_line": 25,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "снята интерпретация, числа остаются",
           "note": "снята формулировка «организация стала предметом отбора»; живут замеры 3.753, 3.959 и 0.732 и вывод о правиле распределения энергии"
         }
@@ -5430,7 +5430,7 @@
           "quote": "[копирование только удаляет и переписывает `needs`, новых не добавляет] `copy_with_rates` в `genome.rs`",
           "quote_line": 33,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "нет добавления записей и восстановления present"
         },
         {
@@ -5440,7 +5440,7 @@
           "quote": "[`L4` требует роста алфавита, а не роста значений] открытая эволюция по определению `GOAL.md` — появление",
           "quote_line": 40,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "открытая эволюция требует новой топологии"
         }
       ],
@@ -5478,7 +5478,7 @@
           "quote": "[знак катализа в онтологии перевёрнут: зависимость только тормозит] в `rates` скорость равна",
           "quote_line": 47,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "f = Π cᶠ_j ≤ 1 и слепота energy_demand к needs"
         },
         {
@@ -5488,7 +5488,7 @@
           "quote": "[`C-066`…`C-105` — один инвариант, измеренный много раз] это меняет статус всей отрицательной серии: не",
           "quote_line": 56,
           "source": "docs/FINDING-2196.md",
-          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
           "strength": "сорок замеров одного свойства онтологии"
         }
       ],
@@ -6333,6 +6333,40 @@
           "source": "docs/FINDING-2210.md",
           "source_sha256": "2a4d3a4245c85e8d44379af534835ab333ef04655fc4d9b092f742d489f07f9f",
           "strength": "C/E 3/5 с ~780 рождениями против B 0/5; D 0/5 при материале cm[C_K]=1.0 и cf=0"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-135",
+      "text": "При закрытом алфавите рост пространства признаков без новизны невозможен: при фиксированных шести процессах и четырёх ограничениях и покоординатной порче новое не представимо — copy_with_rates только снимает и переписывает needs, новых записей не добавляет; дублирования процессов и рождения новых ограничений нет, present не восстанавливается, vmax только уменьшается. Открытая эволюция в смысле L4 (появление новых способов организации) в этой онтологии не выразима; рост значений не заменяет роста алфавита. Формализует ранее висячую ссылку «C-1345» из FINDING-2196 §3 и очереди Q-106 (эрратум цикла 1403: документы цитировали незарегистрированный клейм; ссылка исправлена на C-135).",
+      "context": {
+        "scope": "core/src/genome.rs (copy_with_rates, ProcSpec) + docs/FINDING-2196.md §3",
+        "parameters": "фиксированные шесть процессов и четыре ограничения; порча mu_proc/mu_edge/mu_needs только удаляет и переписывает",
+        "conditions": "чтение кода copy_with_rates (genome.rs:459): needs.remove(k) или переписывание номера, перенос рёбер между производителями с сохранением кратностей; добавления записей нет"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-110",
+          "type": "extends"
+        },
+        {
+          "target": "EXP-CARGO-2198",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§3, конструктивной вариации нет",
+          "quote": "[копирование только удаляет и переписывает `needs`, новых не добавляет] `copy_with_rates` в `genome.rs`",
+          "quote_line": 33,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "a11a4749636f7999b79a48983f2c9b35a1ca9d200fab8780112cacafe27cafc6",
+          "strength": "алфавит закрыт: копирование только удаляет и переписывает needs, новых не добавляет; при фиксированных процессах и ограничениях новое не представимо"
         }
       ],
       "kind": "claim"
@@ -57597,13 +57631,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -57642,6 +57676,11 @@
     },
     {
       "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -57649,11 +57688,6 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -57692,11 +57726,6 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -57704,6 +57733,11 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -57887,13 +57921,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -58067,13 +58101,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -58107,13 +58141,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -58147,11 +58181,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -58161,6 +58190,11 @@
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -58537,12 +58571,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -58552,12 +58586,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -59436,6 +59470,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-135",
+      "to": "C-110",
+      "type": "extends"
+    },
+    {
+      "from": "C-135",
+      "to": "EXP-CARGO-2198",
+      "type": "uses"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -59477,11 +59521,6 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -59489,6 +59528,16 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -59499,11 +59548,6 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -62272,13 +62316,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -62302,17 +62346,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
