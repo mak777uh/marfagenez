@@ -7080,3 +7080,195 @@ fn n37_needs_sham() {
         residuals
     );
 }
+
+// ---------------------------------------------------------------------------
+// `Q-104`: held-out живого окна — рычаг цены по сетке `cooldown × J`.
+// Предсказания заморожены в `docs/prereg/PREREG-PRICE-WINDOW-001.md` до кода и прогона.
+// ---------------------------------------------------------------------------
+
+/// `Q-104`: одна точка сетки (cooldown, J) с плечом цены `base`; режим — как `n21`
+/// (`run_live_price` есть частный случай: cooldown = 50, J = 2.4).
+fn run_grid_point(seed: u64, cooldown: usize, j: f64, base: f64) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, 0.02, j);
+    h.cooldown = cooldown;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n38_price_window() {
+    #[derive(Clone, Copy)]
+    struct Pt {
+        idx: usize,
+        cd: usize,
+        j: f64,
+        fit: bool,
+        ma: f64,
+        aa: usize,
+        mb: f64,
+        ab: usize,
+        mc: f64,
+        ac: usize,
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let cooldowns = [30usize, 40, 50, 60, 70, 80];
+    let js = [1.8_f64, 2.1, 2.4, 2.7, 3.0];
+    let arms = [("A", 0.0_f64), ("B", MAINT_SYM), ("C", 2.0 * MAINT_SYM)];
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut points: Vec<Pt> = Vec::new();
+    let mut idx = 0usize;
+    for &cd in cooldowns.iter() {
+        for &j in js.iter() {
+            idx += 1;
+            let fit = idx % 2 == 1;
+            let mut m = [0.0_f64; 3];
+            let mut a = [0usize; 3];
+            for (ai, &(_tag, base)) in arms.iter().enumerate() {
+                let mut needs = Vec::new();
+                let mut pops = Vec::new();
+                for k in 0..5u64 {
+                    let h = run_grid_point(SEED + k, cd, j, base);
+                    needs.push(mean_needs(&h));
+                    pops.push(h.orgs.len());
+                    defects.push(h.defect.abs());
+                    residuals.push(h.residual.abs());
+                }
+                m[ai] = mean(&needs);
+                a[ai] = pops.iter().filter(|p| **p > 0).count();
+            }
+            println!(
+                "N38 точка {} (cooldown {}, J {:.1}, {}): A {:.3} (живы {}/5), B {:.3} (живы {}/5), C {:.3} (живы {}/5), знаки B<A {} C<=B {}",
+                idx,
+                cd,
+                j,
+                if fit { "fit" } else { "held-out" },
+                m[0],
+                a[0],
+                m[1],
+                a[1],
+                m[2],
+                a[2],
+                m[1] < m[0],
+                m[2] <= m[1]
+            );
+            points.push(Pt {
+                idx,
+                cd,
+                j,
+                fit,
+                ma: m[0],
+                aa: a[0],
+                mb: m[1],
+                ab: a[1],
+                mc: m[2],
+                ac: a[2],
+            });
+        }
+    }
+    // P1: опорная точка (cooldown 50, J 2.4) — 13-я в замороженном порядке обхода.
+    let refp = points[12];
+    println!(
+        "N38 опора: точка {} = (cooldown {}, J {:.1}, {})",
+        refp.idx,
+        refp.cd,
+        refp.j,
+        if refp.fit { "fit" } else { "held-out" }
+    );
+    let p1_numbers = (refp.ma - 1.288).abs() <= 0.05
+        && (refp.mb - 0.732).abs() <= 0.05
+        && (refp.mc - 0.280).abs() <= 0.05;
+    println!(
+        "N38 ВЕРДИКТ P1a (опорная точка воспроизводит n21: A 1.288, B 0.732, C 0.280, допуск ±0.05): {}",
+        p1_numbers
+    );
+    let mut low: Vec<String> = Vec::new();
+    let mut fit_bad: Vec<String> = Vec::new();
+    let mut held_bad: Vec<String> = Vec::new();
+    let mut n_fit = 0usize;
+    for p in points.iter() {
+        if p.fit {
+            n_fit += 1;
+        }
+        let comparable = p.aa >= 3 && p.ab >= 3 && p.ac >= 3;
+        let sign_ok = p.mb < p.ma && p.mc <= p.mb;
+        let nm = format!("{} (cooldown {}, J {:.1})", p.idx, p.cd, p.j);
+        if !comparable {
+            low.push(nm.clone());
+        }
+        if comparable && !sign_ok {
+            if p.fit {
+                fit_bad.push(nm);
+            } else {
+                held_bad.push(nm);
+            }
+        }
+    }
+    let n_held = points.len() - n_fit;
+    println!(
+        "N38 точки с живостью ниже 3/5 в плече (исключены из сравнения знаков и названы): {:?}",
+        low
+    );
+    let p1_alive = low.is_empty();
+    println!(
+        "N38 ВЕРДИКТ P1b (во всех точках и плечах живы не менее 3 seed'ов из 5): {}",
+        p1_alive
+    );
+    let p1_instr = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!(
+        "N38 ВЕРДИКТ P1c (дефект < 1e-9 и книга < 1e-6 во всех {} прогонах): {}",
+        defects.len(),
+        p1_instr
+    );
+    println!(
+        "N38 ВЕРДИКТ P1 (контроль и прибор, гейт: P1a и P1b и P1c): {}",
+        p1_numbers && p1_alive && p1_instr
+    );
+    println!(
+        "N38 fit-точки с другим знаком (провал P2, названы поимённо): {:?}",
+        fit_bad
+    );
+    let p2 = fit_bad.is_empty();
+    println!(
+        "N38 ВЕРДИКТ P2 (на ВСЕХ нечётных fit-точках знак отрицательный: B < A и C <= B): {}",
+        p2
+    );
+    println!(
+        "N38 held-out точки с переворотом знака (flip, провал P3, названы поимённо): {:?}",
+        held_bad
+    );
+    let p3 = held_bad.is_empty();
+    println!(
+        "N38 ВЕРДИКТ P3 (на ВСЕХ чётных held-out точках знаки те же, что на fit): {}",
+        p3
+    );
+    println!(
+        "N38 сетка реализована: {} точек (fit {}, held-out {}), порядок обхода — cooldown внешний по возрастанию, J внутренний по возрастанию",
+        points.len(),
+        n_fit,
+        n_held
+    );
+    let p4 = p1_instr
+        && points.len() == 30
+        && n_fit == 15
+        && n_held == 15
+        && refp.idx == 13
+        && refp.cd == 50
+        && (refp.j - 2.4).abs() < 1e-12;
+    println!(
+        "N38 ВЕРДИКТ P4 (прибор: дефект и книга как в P1; сетка 30 точек, 15 fit / 15 held-out, опора — 13-я точка (50, 2.4), порядок как заморожено): {}",
+        p4
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "цена не должна рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
