@@ -270,6 +270,10 @@ struct Herd {
     /// maint_setup — defect < 1e-9. Импорт инварианта одного режима в другой — именно так
     /// родился void-by-instrument ячейки C5 (s6c, цикл 1410).
     defect: f64,
+    /// `Q-131` rev1 probe (PREREG-ENDOGROWTH-001): снапшот состояния при КАЖДОМ рождении —
+    /// (world.energy, e_surplus, cf_product по needs present-процессов, число present-процессов).
+    /// Только чтение: rng-поток не трогается, контроль остаётся байт-в-байт.
+    birth_states: Vec<(f64, f64, f64, usize)>,
     /// Частота порчи при копировании описания (`0` — точное копирование).
     mu: f64,
     /// Сколько копий описания делается при рождении.
@@ -488,6 +492,7 @@ impl Herd {
             made: 0.0,
             paid_base: 0.0,
             defect: 0.0,
+            birth_states: Vec::new(),
             mu: 0.02,
             copies: 3,
             r_repair: 1.0,
@@ -931,6 +936,26 @@ impl Herd {
                 let _ = energy_ok;
             }
             if born_now {
+                // `Q-131` rev1 probe: снапшот состояния родителя при рождении (только чтение,
+                // rng не трогается). cf_product — произведение cf[j] по дедуп-набору needs
+                // present-процессов генома (образец structured_energy_demand, :222-231).
+                {
+                    let cf = o.world.cf();
+                    let mut needs_set: Vec<usize> = Vec::new();
+                    for p in o.genome.procs.iter().filter(|p| p.present) {
+                        for &j in &p.needs {
+                            if !needs_set.contains(&j) {
+                                needs_set.push(j);
+                            }
+                        }
+                    }
+                    let mut cfprod = 1.0f64;
+                    for &j in &needs_set {
+                        cfprod *= cf[j];
+                    }
+                    let n_present = o.genome.procs.iter().filter(|p| p.present).count();
+                    self.birth_states.push((o.world.energy, o.e_surplus, cfprod, n_present));
+                }
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (mut child_genome, notes) = if self.admissible {
                     o.genome.copy_with_growth(self.mu_proc, self.mu_edge, self.mu_needs, self.mu_grow, &mut self.rng)
@@ -8114,5 +8139,72 @@ fn n44_mixed_book_probe() {
             }
         }
         println!("N44 {} done (only anomalies printed above)", name);
+    }
+}
+
+/// `Q-131` rev1 PROBE (PREREG-ENDOGROWTH-001 rev1, цикл 1412): распределения состояния при
+/// рождении в живом режиме (C-097: cooldown=LIVE_PAUSE=50, J_AFFORD=2.4), mu_grow=0 — ДО любого
+/// роста. Цель — заморозить θ/φ/δ на данных, а не наугад. Диагностика (exploratory), НЕ
+/// confirmatory. Снапшот в step() только читает состояние — rng-поток не меняется, контроль
+/// остаётся байт-в-байт. Seed'ы SEED+5000+k (свежие, не использовались ранее).
+#[test]
+fn n45_birth_state_probe() {
+    fn pct(v: &mut Vec<f64>, q: f64) -> f64 {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        let i = ((v.len() - 1) as f64 * q).round() as usize;
+        v[i.min(v.len() - 1)]
+    }
+    let mut energies: Vec<f64> = Vec::new();
+    let mut esurplus: Vec<f64> = Vec::new();
+    let mut cfprods: Vec<f64> = Vec::new();
+    let mut npresents: Vec<f64> = Vec::new();
+    let mut total = 0usize;
+    let mut counter = 0usize;
+    for k in 0..8u64 {
+        let (h, _max_alpha, _final_alpha) = run_grow(SEED + 5000 + k, 0.0);
+        let n = h.birth_states.len();
+        total += n;
+        counter += h.births;
+        let mut local_e: Vec<f64> = h.birth_states.iter().map(|s| s.0).collect();
+        let mut local_c: Vec<f64> = h.birth_states.iter().map(|s| s.2).collect();
+        println!(
+            "N45 seed+{}: рождений {} (счётчик {}), energy med {:.3}, cf_product med {:.4}",
+            k,
+            n,
+            h.births,
+            pct(&mut local_e, 0.5),
+            pct(&mut local_c, 0.5)
+        );
+        for &(we, es, cp, np) in &h.birth_states {
+            energies.push(we);
+            esurplus.push(es);
+            cfprods.push(cp);
+            npresents.push(np as f64);
+        }
+    }
+    println!("N45 ИТОГО снапшотов {} (сумма счётчиков births {})", total, counter);
+    assert!(total > 100, "probe: слишком мало рождений для распределений");
+    assert_eq!(total, counter, "снапшоты должны совпадать со счётчиком births");
+    for (name, mut v) in [
+        ("world.energy", energies),
+        ("e_surplus", esurplus),
+        ("cf_product", cfprods),
+        ("n_present", npresents),
+    ] {
+        println!(
+            "N45 {}: n {} min {:.4} p5 {:.4} p25 {:.4} med {:.4} p75 {:.4} p95 {:.4} max {:.4}",
+            name,
+            v.len(),
+            pct(&mut v, 0.0),
+            pct(&mut v, 0.05),
+            pct(&mut v, 0.25),
+            pct(&mut v, 0.5),
+            pct(&mut v, 0.75),
+            pct(&mut v, 0.95),
+            pct(&mut v, 1.0)
+        );
     }
 }
