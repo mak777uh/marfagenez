@@ -30582,7 +30582,6 @@ rate и demand независимо (ограничение `C-131` из цик�
 чувствительности (planted-дефект по-прежнему краснеет).
 
 Коммит записи: 05d60f3b (журнал — 05cd10b0; фикс preflight — 7ea24e33: allowlist + PROTOCOL.md +
-пересборка atlas/elephant/embeddings, 4 чека rc=0 по отдельности; повторный гейт на 7ea24e33:
-preflight GREEN 285, но секция agents красная — состояние отстало от правки
-checks/results_allowlist.py; этот коммит синхронизирует docs/agent/AGENT_STATE.md;
+пересборка atlas/elephant/embeddings; синхронизация состояния — bf631682 и bb975402: AGENT_STATE.md
+обновлён в том же коммите, что и правка checks/results_allowlist.py, правило drift выполнено;
 повторный полный гейт и записи gate_section — следующие коммиты цикла)
