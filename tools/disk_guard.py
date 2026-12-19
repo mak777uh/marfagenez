@@ -52,6 +52,10 @@ failed`) — это выглядело как сломанный репозит�
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import json
+import os
 import pathlib
 import shutil
 import time
@@ -60,6 +64,15 @@ import sys
 import tempfile
 
 MIN_FREE_GB = 5.0
+
+#: Q-115 (docs/QUEUE.md): двухступенчатый --check. Отчёт полного скана, который
+#: пишет watcher (задача Windows marfa-disk-guard -> --clean каждые 30 минут;
+#: период измерен по C:\Users\Admin\disk-guard-cron.log 19.12: 5:48, 6:18, ...).
+#: TTL чуть выше периода watcher'а: пока отчёт свеж, гейт не делает du-обход;
+#: протух или отсутствует — гейт сканирует сам (fail-closed, самовосстановление).
+#: Пути и TTL переопределяются env только для тестов.
+REPORT = pathlib.Path(os.environ.get("DISK_GUARD_REPORT", "/tmp/disk-guard-report.json"))
+REPORT_TTL_S = float(os.environ.get("DISK_GUARD_REPORT_TTL_S", str(40 * 60)))
 
 #: Безопасные к удалению шаблоны (glob от корня).
 SAFE_PATTERNS = (
@@ -147,6 +160,33 @@ def verdict(free_gb: float | None, n_candidates: int) -> int:
     if free_gb is None:
         return 0  # хост не виден (чужой раннер) — не выдумываем число
     return 1 if free_gb < MIN_FREE_GB else 0
+
+
+def write_report(free_gb, cands, heavy) -> None:
+    """Полный скан → отчёт для стадии 1 (Q-115). Отчёт — удобство, не условие
+    вердикта: его отсутствие никогда не делает проверку зелёной."""
+    try:
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"ts": time.time(), "free_gb": free_gb,
+                   "candidates": [[str(p), sz] for p, sz in cands],
+                   "heavy": [[str(p), mb] for p, mb in heavy]}
+        tmp = REPORT.with_name(REPORT.name + ".tmp")
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp, REPORT)
+    except OSError:
+        pass
+
+
+def read_report():
+    """Свежий отчёт или None. Протухший/битый — None: гейт сканирует сам."""
+    try:
+        data = json.loads(REPORT.read_text(encoding="utf-8"))
+        age = time.time() - float(data["ts"])
+        if age < 0 or age > REPORT_TTL_S:
+            return None
+        return data
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return None
 
 
 CORE_PATTERN = "/proc/sys/kernel/core_pattern"
@@ -410,11 +450,59 @@ def selftest() -> int:
         case("подложенный дамп найден и посчитан", len(found) == 1 and found[0][0] == planted)
         case("каталог без дампов даёт пустой список", dump_files(str(pathlib.Path(tmp) / "nope")) == [])
 
+    # Q-115: двухступенчатый --check (стадия 1 без du-обхода, fail-closed).
+    global REPORT
+    saved = {"REPORT": REPORT, "candidates": candidates,
+             "heavy_worktrees": heavy_worktrees, "enforce_core_pattern": enforce_core_pattern}
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            REPORT = pathlib.Path(td) / "report.json"
+            calls = {"n": 0}
+
+            def fake_candidates(root_override=None):
+                calls["n"] += 1
+                return [(pathlib.Path("/tmp/planted-scratch"), 1.5)]
+
+            globals()["candidates"] = fake_candidates
+            globals()["heavy_worktrees"] = lambda *a, **k: []
+            globals()["enforce_core_pattern"] = lambda: (False, "test")
+
+            def run_main(args):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = main(args)
+                return rc, buf.getvalue()
+
+            rc, out = run_main(["--check", "--free-gb", "100"])
+            case("первый прогон сканирует и пишет отчёт",
+                 rc == 0 and calls["n"] == 1 and REPORT.exists())
+            case("скан помечен в выводе", "[скан: полный" in out)
+            rc, out = run_main(["--check", "--free-gb", "100"])
+            case("свежий отчёт пропускает скан", rc == 0 and calls["n"] == 1)
+            case("пропуск помечен в выводе", "пропущен" in out)
+            case("список кандидатов читается из отчёта", "planted-scratch" in out)
+            rc, out = run_main(["--check", "--free-gb", "3.0"])
+            case("мало места при свежем отчёте -> красный", rc == 1 and "МАЛО МЕСТА" in out)
+            case("красный сканирует, чтобы показать что чистить", calls["n"] == 2)
+            data = json.loads(REPORT.read_text(encoding="utf-8"))
+            data["ts"] = time.time() - REPORT_TTL_S - 60
+            REPORT.write_text(json.dumps(data), encoding="utf-8")
+            rc, out = run_main(["--check", "--free-gb", "100"])
+            case("протухший отчёт -> гейт сканирует сам", rc == 0 and calls["n"] == 3)
+            REPORT.write_text("не json", encoding="utf-8")
+            rc, out = run_main(["--check", "--free-gb", "100"])
+            case("битый отчёт -> гейт сканирует сам", rc == 0 and calls["n"] == 4)
+    finally:
+        REPORT = saved["REPORT"]
+        globals()["candidates"] = saved["candidates"]
+        globals()["heavy_worktrees"] = saved["heavy_worktrees"]
+        globals()["enforce_core_pattern"] = saved["enforce_core_pattern"]
+
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--clean", action="store_true")
@@ -429,7 +517,7 @@ def main() -> int:
                     help="искать дампы здесь, а не в %%TEMP%% (для проб)")
     ap.add_argument("--quiet", action="store_true",
                     help="для планировщика: молчать, если чистить нечего и место есть")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     force_pins = a.force_pins
     global WORKTREES_CLEANABLE
@@ -444,9 +532,28 @@ def main() -> int:
     if changed_pattern or not a.quiet:
         print(f"  {pattern_msg}")
     free = a.free_gb if a.free_gb is not None else host_free_gb()
-    cands = candidates(a.dump_root)
+    rc = verdict(free, 0)
+
+    # Q-115: двухступенчатый --check. Вердикт зависит ТОЛЬКО от свободного
+    # места (verdict), поэтому стадия 1 — host_free_gb за секунды. Полный
+    # du-обход нужен лишь для списка «что чистить»: при красном вердикте,
+    # при --clean (это watcher) или когда свежего отчёта нет — тогда гейт
+    # сканирует сам (fail-closed).
+    need_scan = bool(a.clean) or rc == 1 or free is None
+    report = None if need_scan else read_report()
+    if report is not None:
+        cands = [(pathlib.Path(p), float(sz)) for p, sz in report.get("candidates", [])]
+        heavy = [(pathlib.Path(p), float(mb)) for p, mb in report.get("heavy", [])]
+        if not a.quiet:
+            print(f"  [скан: пропущен — свежий отчёт watcher'а, возраст "
+                  f"{int(time.time() - float(report['ts']))} с]")
+    else:
+        if not a.quiet and not need_scan:
+            print("  [скан: полный du-обход — свежего отчёта watcher'а нет]")
+        cands = candidates(a.dump_root)
+        heavy = heavy_worktrees() if not a.quiet else []
+        write_report(free, cands, heavy)
     total = sum(sz for _, sz in cands)
-    rc = verdict(free, len(cands))
 
     if not a.quiet:
         print("=== disk_guard ===")
@@ -463,19 +570,19 @@ def main() -> int:
     elif not a.quiet:
         print("  безопасно удалить: нечего — причина занятого места вне известных шаблонов")
 
-    if not a.quiet:
-        heavy = heavy_worktrees()
-        if heavy:
-            print("  тяжёлые worktree (только отчёт; прибор их не удаляет):")
-            for d, mb in heavy[:6]:
-                print(f"    {mb / 1024:5.1f} ГБ  {d}")
+    if not a.quiet and heavy:
+        print("  тяжёлые worktree (только отчёт; прибор их не удаляет):")
+        for d, mb in heavy[:6]:
+            print(f"    {mb / 1024:5.1f} ГБ  {d}")
 
     if a.clean:
         removed = 0.0
+        remaining = []
         for p, sz in cands:
             live, why = pin_is_live(p)
             if live and not force_pins:
                 print(f"    ПРОПУЩЕН {p}: {why} — идёт прогон; --force-pins чтобы снести")
+                remaining.append((p, sz))
                 continue
             try:
                 if p.is_file():
@@ -485,10 +592,14 @@ def main() -> int:
                 removed += sz
             except OSError as e:
                 print(f"    НЕ УДАЛЕНО {p}: {e}")
+                remaining.append((p, sz))
         print(f"\n  удалено: {removed:.1f} ГБ")
         f2 = host_free_gb()
         if f2 is not None:
             print(f"  C: свободно {f2:.1f} ГБ")
+        # Отчёт после чистки: в нём только то, что осталось (живые пины,
+        # неудалённое) — гейт не должен показывать уже снесённое.
+        write_report(f2 if f2 is not None else free, remaining, [])
         return 0
 
     if rc == 1:
