@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-09",
+ "updated": "2026-12-19",
  "why": "Гейт живёт и в WSL на ноутбуке, и на хостед-раннере без /root-склада, /mnt/c и иногда без .git. Здесь записано каждое место, где проверка трогает машину, а не дерево, — вместе с тем, что произойдёт там, где этого места нет. Прибор: checks/machine_agnostic.py.",
  "paths": [
   {
@@ -167,7 +167,7 @@
   }
  ],
  "git": {
-  "reason": "Дерево — git-репозиторий, и это часть контракта: история, ls-files, pin. Но копия дерева без .git существует (gate_probes, lean_cleanroom, gate_recall_exam делают её сами), и P-209 был именно про это. Список ведётся целиком по ОБОИМ каталогам (checks/ и tools/): tools/gen_status.py зовёт git без защиты и падает на копии без репозитория, tools/disk_guard.py справляется сам. checks/lean_index_carry.py зовёт git намеренно: она строит СВОЁ одноразовое дерево (tempfile + git init) и проверяет правило carry на настоящем индексаторе; без git её фикстуру собрать нечем, и это единственный честный способ проверить прибор прибором.",
+  "reason": "Дерево — git-репозиторий, и это часть контракта: история, ls-files, pin. Но копия дерева без .git существует (gate_probes, lean_cleanroom, gate_recall_exam делают её сами), и P-209 был именно про это. Список ведётся целиком по ОБОИМ каталогам (checks/ и tools/): tools/gen_status.py зовёт git без защиты и падает на копии без репозитория, tools/disk_guard.py справляется сам. checks/lean_index_carry.py зовёт git намеренно: она строит СВОЁ одноразовое дерево (tempfile + git init) и проверяет правило carry на настоящем индексаторе; без git её фикстуру собрать нечем, и это единственный честный способ проверить прибор прибором. checks/tree_contract.py зовёт git ls-files намеренно: ключ кэша Q-120 обязан считаться по ОТСЛЕЖИВАЕМЫМ файлам (в gate-пине игнорируемых core/results нет, F11), а на копии дерева без .git (tmp-фикстуры селфтестов) git недоступен — там включается fallback на обход дерева, и селфтесты зелёные без git.",
   "files": [
    "checks/accepted_tools_wired.py",
    "checks/audit_append_only.py",
@@ -196,6 +196,7 @@
    "checks/result.py",
    "checks/theorem_count.py",
    "checks/tool_artifacts.py",
+   "checks/tree_contract.py",
    "tools/apply_patch.py",
    "tools/disk_guard.py",
    "tools/experiment_metrics.py",
