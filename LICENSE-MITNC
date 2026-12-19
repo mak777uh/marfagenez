@@ -1,5 +1,5 @@
 MIT + NO CLAUDE License (MITNC-1.0)
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.0-marfagenez
 
 Copyright (c) 2026 marfagenez contributors
 
@@ -86,3 +86,43 @@ is furnished to do so, subject to the following conditions:
    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
    OR THE USE OR OTHER DEALINGS IN THE WORK.
+
+----
+
+ADDENDUM A — EXTENDED EXCLUSION (marfagenez contributors, 2026-12-19)
+
+This Addendum is part of the license grant for the SCIENTIFIC RESULTS of the
+marfagenez project (scope map: see LICENSING.md) and supplements Section 2 of
+the base MITNC-1.0 text above (source: https://github.com/the-shop/mitnc).
+Where this Addendum is broader than Section 2(a), this Addendum prevails for
+the scientific results. The contour (code, tools, process) remains under the
+plain MIT License in the root LICENSE file and is NOT affected by this Addendum.
+
+A1. "Restricting Party" means any laboratory, company, organization,
+    institution, or natural person that restricts access to its own products,
+    services, models, or research outputs by geographic, political, or similar
+    discriminatory criteria — including but not limited to region-based
+    availability blocks, politically motivated access restrictions, and denial
+    of public research use while retaining unrestricted internal use.
+
+A2. No license, permission, or right of any kind is granted to any Restricting
+    Party with respect to the scientific results of this project, for any
+    purpose whatsoever — including accessing, copying, crawling, scraping,
+    indexing, ingesting, training on, pretraining on, post-training on,
+    fine-tuning on, reinforcing on, distilling from, evaluating on,
+    benchmarking on, generating synthetic data from, modifying, distributing,
+    or otherwise using them, in whole or in part.
+
+A3. Section 2(c) (no pass-through) applies equally to Restricting Parties: no
+    licensee may sublicense, transfer, sell, or knowingly provide the
+    scientific results (or derivatives) to any Restricting Party.
+
+A4. Restricting-Party status is determined by the copyright holders of this
+    project based on the public product policies of the party in question. A
+    party that believes it was classified in error may contact the copyright
+    holders; classification may be revised at their discretion.
+
+A5. Severability: if any part of this Addendum is held unenforceable, no
+    license or right is granted to the affected Restricting Party to the
+    maximum extent permitted by law, and all remaining provisions remain in
+    full effect.
