@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "pin": "stub-links-verdict-cache/v1",
- "key": "205629ed6a27f89c2d78488da183dc3f9f28fe0b714f92e664750814b3c83bdd",
+ "key": "f10e2e9e0d9bcf50190651297c3ab6a12924bb64161fb9a1b96509971ccbe162",
  "rc": 0,
  "created": "2026-12-20",
  "stdout": "=== stub_links.sh ===\n--- silent: the healthy stub builds, and the bridge reports itself absent ---\n  ok   the crate builds with the stub\n  ok   build.rs took the stub branch\n  ok   bridge::available() is false on the stub\n\n--- fires: a stub that does not link makes the build fail ---\ninjected at 1 site(s)\n  ok   an empty stub archive fails the link, as it must\n\n--- specific: the neighbouring defect (a missing symbol) is not this check's ---\n  ok   stub_covers_bridge.py is green on the healthy tree (it owns the list)\n\nВердикт: passed\n"

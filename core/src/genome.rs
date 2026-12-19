@@ -103,7 +103,39 @@ pub struct Genome {
     pub producers: Vec<Vec<(usize, i64)>>,
     pub degrade: f64,
     pub theta: f64,
+    /// `Q-131` rev1 (PREREG-ENDOGROWTH-001-rev1): наследуемый ростовой disposition.
+    /// `false` везде по умолчанию — контрольные плечи A/D байт-в-байт с историей.
+    /// Наследуется копированием (все пути копирования clone-based); события роста
+    /// логируются строкой «рост: ENDO ...» и входят в hash трассировки через log.
+    pub growth_disp: bool,
 }
+
+/// `Q-131` rev1 (PREREG-ENDOGROWTH-001-rev1): вход эндогенного пути роста.
+/// `trigger` посчитан снаружи по состоянию РОДИТЕЛЯ при рождении (те же величины,
+/// что probe n45: e_surplus и cf_product по needs present-процессов); `cf` — вектор
+/// cᶠ мира для детерминированного выбора j; `sham` — плечо S (пере-брос disposition
+/// ребёнка независимо от родителя, до эндогенного блока).
+pub struct EndoInput {
+    pub trigger: bool,
+    pub cf: Vec<f64>,
+    pub sham: bool,
+}
+
+impl EndoInput {
+    /// Нейтральный вход: эндогенный путь выключен, бросков rng нет.
+    pub fn none() -> Self {
+        Self {
+            trigger: false,
+            cf: vec![1.0; 5],
+            sham: false,
+        }
+    }
+}
+
+/// `Q-131` rev1: замороженные пороги триггера — p25 распределений probe n45
+/// (8762 рождения, 8 seed'ов SEED+5000+k): e_surplus p25=5.24, cf_product p25=0.71.
+pub const ENDO_THETA: f64 = 5.24;
+pub const ENDO_PHI: f64 = 0.71;
 
 impl Genome {
     /// Описание мира `C-054` плюс процесс `p_seed`: основа `T` заводится без катализатора.
@@ -178,6 +210,7 @@ impl Genome {
             ],
             degrade: 0.10,
             theta: 0.5,
+            growth_disp: false,
         }
     }
 
@@ -534,7 +567,90 @@ impl Genome {
         mu_grow: f64,
         rng: &mut Rng2,
     ) -> (Self, Vec<String>) {
+        self.copy_with_growth_endo(mu_proc, mu_edge, mu_needs, mu_grow, rng, &EndoInput::none())
+    }
+
+    /// `Q-131` rev1: то же копирование плюс ЭНДОГЕННЫЙ наследуемый disposition ПЕРЕД
+    /// экзогенным блоком (порядок плеча C заморожен: sham-переброс -> эндогенный путь ->
+    /// G1 -> G3 -> G4). При `growth_disp = false` или `trigger = false` эндогенный путь
+    /// НЕ обращается к `rng` вовсе: контроли A/D байт-в-байт с историей (rev1 R3 сохранён).
+    pub fn copy_with_growth_endo(
+        &self,
+        mu_proc: f64,
+        mu_edge: f64,
+        mu_needs: f64,
+        mu_grow: f64,
+        rng: &mut Rng2,
+        endo: &EndoInput,
+    ) -> (Self, Vec<String>) {
         let (mut g, mut log) = self.copy_with_rates(mu_proc, mu_edge, mu_needs, rng);
+        // `Q-131` rev1 плечо S: disposition ребёнка пере-брошен независимо от родителя
+        // (наследуемость генератора разрушена; rev1.1: Bernoulli(0.5), доза честно названа).
+        // Бросок только в плече S, ДО эндогенного блока — действие использует новое значение.
+        if endo.sham {
+            g.growth_disp = rng.uniform() < 0.5;
+        }
+        // `Q-131` rev1 эндогенный путь: триггер e_surplus>θ ∧ cf_product>φ (посчитан снаружи
+        // по состоянию родителя), действие — дупликация процесса j с perturbation δ.
+        // j — детерминированный argmin собственного cf-дефицита: present-процесс с наименьшим
+        // Π cᶠ по своим needs (разорванное каталитическое звено; пустой needs даёт Π=1;
+        // при равенстве — наименьший индекс). Бросков rng для выбора j НЕТ.
+        // Потолок 8 процессов (rev4 R9): при потолке броски не производятся, rng не трогается.
+        // Порядок бросков как G1 (genome.rs:553-570): u -> needs-подвыборка -> новый need.
+        if g.growth_disp && endo.trigger && g.procs.len() < 8 {
+            let mut best_i = 0usize;
+            let mut best_p = f64::INFINITY;
+            let mut any = false;
+            for (i, p) in g.procs.iter().enumerate() {
+                if !p.present {
+                    continue;
+                }
+                let mut prod = 1.0f64;
+                for &j in &p.needs {
+                    prod *= endo.cf[j];
+                }
+                if !any || prod < best_p {
+                    any = true;
+                    best_i = i;
+                    best_p = prod;
+                }
+            }
+            if any {
+                let t = best_i;
+                let k = 1 + g.procs.iter().filter(|p| p.id.starts_with("p_g")).count();
+                let mut dup = g.procs[t].clone();
+                dup.id = format!("p_g{}", k);
+                let u = 0.5 + rng.uniform() * 1.5; // Uniform[0.5, 2.0], заморожено (диапазон G1)
+                dup.vmax *= u;
+                let mut needs = Vec::new();
+                for n in &dup.needs {
+                    if rng.uniform() < 0.5 {
+                        needs.push(*n);
+                    }
+                }
+                if rng.uniform() < 0.5 {
+                    // rev3 R8: индексное пространство как у Established-порчи needs (% 5).
+                    needs.push((rng.next_u64() as usize) % 5);
+                }
+                dup.needs = needs;
+                let new_idx = g.procs.len();
+                // rev3 R7: дупликат зеркалит роль производства основы оригинала, иначе
+                // declared_mass_defect > 0 и книга массы рвётся (как G1).
+                for j in 0..g.producers.len() {
+                    let mirror: Vec<(usize, i64)> = g.producers[j]
+                        .iter()
+                        .filter(|(pi, _)| *pi == t)
+                        .map(|(_, q)| (new_idx, *q))
+                        .collect();
+                    g.producers[j].extend(mirror);
+                }
+                log.push(format!(
+                    "рост: ENDO дупликация {} -> {} (vmax x{:.3})",
+                    g.procs[t].id, dup.id, u
+                ));
+                g.procs.push(dup);
+            }
+        }
         if mu_grow <= 0.0 {
             return (g, log);
         }

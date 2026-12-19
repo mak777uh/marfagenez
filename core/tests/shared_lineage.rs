@@ -12,7 +12,7 @@
 //! Никакой функции приспособленности нет: никто не выбирает победителя. Различие в числе потомков —
 //! следствие того, что записано в описании.
 use medium_core::constraint_dynamics::{Env, Rationing, World, FOOD};
-use medium_core::genome::Genome;
+use medium_core::genome::{EndoInput, Genome, ENDO_PHI, ENDO_THETA};
 use medium_core::Rng2;
 
 const SEED: u64 = 20261217;
@@ -295,6 +295,12 @@ struct Herd {
     /// получают заново брошенный фенотип из тех же распределений G1 (наследование фенотипа
     /// новизны разрушено, распределение ростов сохранено).
     sham_grow: bool,
+    /// `Q-131` rev1: плечи B/C/S — founders несут `growth_disp = true`, триггер
+    /// disposition считается при каждом рождении по состоянию родителя.
+    growth_disp_arm: bool,
+    /// `Q-131` rev1: плечо S — disposition ребёнка пере-брошен при рождении
+    /// (sham наследуемости генератора, rev1.1: независимый Bernoulli(0.5)).
+    growth_disp_sham: bool,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
     /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
@@ -502,6 +508,8 @@ impl Herd {
             mu_needs: 0.0,
             mu_grow: 0.0,
             sham_grow: false,
+            growth_disp_arm: false,
+            growth_disp_sham: false,
             throughput_ration: false,
             normalise_ration: false,
             energy_bound_steps: 0,
@@ -936,32 +944,44 @@ impl Herd {
                 let _ = energy_ok;
             }
             if born_now {
-                // `Q-131` rev1 probe: снапшот состояния родителя при рождении (только чтение,
-                // rng не трогается). cf_product — произведение cf[j] по дедуп-набору needs
-                // present-процессов генома (образец structured_energy_demand, :222-231).
-                {
-                    let cf = o.world.cf();
-                    let mut needs_set: Vec<usize> = Vec::new();
-                    for p in o.genome.procs.iter().filter(|p| p.present) {
-                        for &j in &p.needs {
-                            if !needs_set.contains(&j) {
-                                needs_set.push(j);
-                            }
+                // `Q-131` rev1 probe + триггер disposition: ОДНИ И ТЕ ЖЕ величины состояния
+                // родителя при рождении (только чтение, rng не трогается). cf_product —
+                // произведение cf[j] по дедуп-набору needs present-процессов генома
+                // (образец structured_energy_demand, :222-231).
+                let cf = o.world.cf();
+                let mut needs_set: Vec<usize> = Vec::new();
+                for p in o.genome.procs.iter().filter(|p| p.present) {
+                    for &j in &p.needs {
+                        if !needs_set.contains(&j) {
+                            needs_set.push(j);
                         }
                     }
-                    let mut cfprod = 1.0f64;
-                    for &j in &needs_set {
-                        cfprod *= cf[j];
-                    }
-                    let n_present = o.genome.procs.iter().filter(|p| p.present).count();
-                    self.birth_states.push((o.world.energy, o.e_surplus, cfprod, n_present));
                 }
+                let mut cfprod = 1.0f64;
+                for &j in &needs_set {
+                    cfprod *= cf[j];
+                }
+                let n_present = o.genome.procs.iter().filter(|p| p.present).count();
+                self.birth_states.push((o.world.energy, o.e_surplus, cfprod, n_present));
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (mut child_genome, notes) = if self.admissible {
-                    o.genome.copy_with_growth(self.mu_proc, self.mu_edge, self.mu_needs, self.mu_grow, &mut self.rng)
+                    // `Q-131` rev1: триггер disposition считается по состоянию РОДИТЕЛЯ при
+                    // рождении (те же величины, что probe n45; пороги заморожены в
+                    // PREREG-ENDOGROWTH-001-rev1: ENDO_THETA=5.24, ENDO_PHI=0.71).
+                    let endo = if self.growth_disp_arm {
+                        EndoInput {
+                            trigger: o.e_surplus > ENDO_THETA && cfprod > ENDO_PHI,
+                            cf: cf.to_vec(),
+                            sham: self.growth_disp_sham,
+                        }
+                    } else {
+                        EndoInput::none()
+                    };
+                    o.genome.copy_with_growth_endo(self.mu_proc, self.mu_edge, self.mu_needs, self.mu_grow, &mut self.rng, &endo)
                 } else {
                     o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
                 };
+
                 for n in &notes {
                     if n.starts_with("рост:") {
                         self.log.push(format!("{}: {}", o.kind.tag(), n));
@@ -8206,5 +8226,91 @@ fn n45_birth_state_probe() {
             pct(&mut v, 0.95),
             pct(&mut v, 1.0)
         );
+    }
+}
+
+
+/// `Q-131` rev1 (PREREG-ENDOGROWTH-001-rev1): прогон плеча disposition.
+/// arm: "A" экзогенные G (mu_grow>0, disposition выключен), "B" disposition (mu_grow=0),
+/// "C" оба, "D" ни одного (негативный контроль, ожидаем C-110), "S" sham disposition.
+/// Founders в B/C/S получают growth_disp=true; далее признак наследуется копированием.
+fn run_grow_endo(seed: u64, mu_grow: f64, arm: &str) -> (Herd, usize, usize) {
+    let mut h = maint_setup(seed, 0.02, true, 0.02, J_AFFORD);
+    h.mu_grow = mu_grow;
+    h.cooldown = LIVE_PAUSE;
+    match arm {
+        "B" | "C" => h.growth_disp_arm = true,
+        "S" => {
+            h.growth_disp_arm = true;
+            h.growth_disp_sham = true;
+        }
+        _ => {}
+    }
+    if h.growth_disp_arm {
+        for o in h.orgs.iter_mut() {
+            o.genome.growth_disp = true;
+        }
+    }
+    let mut max_alpha = 0usize;
+    let mut final_alpha = 0usize;
+    for step in 1..=12000usize {
+        h.step();
+        if step % 100 == 0 {
+            let mut alpha = 0usize;
+            for o in &h.orgs {
+                let present = o.genome.procs.iter().filter(|p| p.present).count();
+                let cons = o.world.net.constraints.len();
+                alpha = alpha.max(present + cons);
+            }
+            max_alpha = max_alpha.max(alpha);
+            final_alpha = alpha;
+        }
+    }
+    (h, max_alpha, final_alpha)
+}
+
+/// `Q-131` rev1 EXPLORATORY (не confirmatory): появляется ли конструктивная новизна
+/// БЕЗ экзогенных G, если описание несёт наследуемый growth disposition.
+/// Плечи A/B/C/D/S x 5 свежих seed'ов (SEED+6000+k). Confirmatory — отдельно, на других
+/// свежих seed'ах, после заморозки порога M2 по этим exploratory-данным.
+/// Фальсификатор (rev1): B не отличается от D -> эндогенной генерации нет, S2 закрыть.
+#[test]
+fn n46_endogrowth_exploratory() {
+    let arms = [("A", 0.02f64), ("B", 0.0), ("C", 0.02), ("D", 0.0), ("S", 0.0)];
+    for (arm, mu_grow) in arms {
+        let mut endo_logs = 0usize;
+        let mut growth_logs = 0usize;
+        let mut max_alphas = Vec::new();
+        let mut finals = Vec::new();
+        let mut defect_max = 0.0f64;
+        for k in 0..5u64 {
+            let (h, max_alpha, final_alpha) = run_grow_endo(SEED + 6000 + k, mu_grow, arm);
+            let e = h.log.iter().filter(|l| l.contains("рост: ENDO")).count();
+            let gr = h.log.iter().filter(|l| l.contains("рост:")).count();
+            endo_logs += e;
+            growth_logs += gr;
+            max_alphas.push(max_alpha);
+            finals.push(final_alpha);
+            defect_max = defect_max.max(h.defect);
+            println!(
+                "N46 arm {} seed+{}: max_alpha {} final {} ENDO {} growth {} births {} defect {:.2e}",
+                arm, k, max_alpha, final_alpha, e, gr, h.births, h.defect
+            );
+        }
+        println!(
+            "N46 ARM {}: max_alpha {:?} final {:?} ENDO_total {} growth_total {} defect_max {:.2e}",
+            arm, max_alphas, finals, endo_logs, growth_logs, defect_max
+        );
+        if arm == "D" {
+            // Негативный контроль: ни эндогенных, ни экзогенных ростов (C-110).
+            assert_eq!(growth_logs, 0, "плечо D обязано быть чистым (C-110)");
+            assert!(
+                max_alphas.iter().all(|&a| a <= 11),
+                "плечо D: alpha <= 11 (C-110)"
+            );
+        }
+        if arm == "A" {
+            assert_eq!(endo_logs, 0, "плечо A: эндогенный путь выключен");
+        }
     }
 }
