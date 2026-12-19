@@ -48,6 +48,12 @@ ALLOW = [
     (r"closed-raf/survey\.json$",
      "кэш вердикта closed_raf_organization (Q-113: ключ sha256 по входам, "
      "носитель checks/closed_raf_organization.py, красные прогоны не кэшируются)"),
+    (r"tree-contract/cache\.json$",
+     "кэш вердикта tree_contract (Q-120: ключ sha256 по run.sh + checks/ + probes/ + пин, "
+     "носитель checks/tree_contract.py, аудит k=5% на хите, красные прогоны не кэшируются)"),
+    (r"stub-links/cache\.json$",
+     "кэш вердикта stub_links (Q-120: ключ sha256 по core/** без core/target + FFI.lean + чеки + пин, "
+     "носитель checks/stub_links.sh, аудит одной подпроверки по ротации даты, красные не кэшируются)"),
     (r"assembly-knockout/seeds\.jsonl$",
      "JSONL по seed плеч E4 (Q-114: строки {arm, seed, ...} с привязкой model_sha/prereg_sha; "
      "пишется тестом n36 только при MARFA_SEED_JSONL=1, реанализ tools/seed_jsonl.py)"),
