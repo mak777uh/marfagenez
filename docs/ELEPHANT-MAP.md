@@ -301,7 +301,10 @@
 | не размечено | `FINDING-2239` | — | FINDING-2239 — diagnostic n71 (Addendum A_k к PREREG-CASCADE-002 §7, цикл 1419): A_k НЕ равен нулю структурно — присоединённая новизна возникает и … |
 | не размечено | `FINDING-2240` | 20.12.2026 | FINDING-2240 — confirmatory n70 (PREREG-CASCADE-002 rev1 §1+§3, цикл 1420): клетка A на свежих SEED+12900+0..4 (K=5) — замороженный порог PA1 (≥3/5… |
 | не размечено | `FINDING-2241` | 20.12.2026 | FINDING-2241 — изолированный 4-плечевой тест reproduce (n72, PREREG-CASCADE-002 rev2 §1–2, цикл 1420): root-cause defect ПОДТВЕРЖДЁН изолированным … |
+| не размечено | `FINDING-2242` | 20.12.2026 | FINDING-2242 — n73 diagnostic (PREREG-CASCADE-002 rev2 §3, цикл 1420): mixer clean-path — PB1-rev2 PASS на уровне стада (defect 0.000e0 во всех 6 п… |
+| не размечено | `FINDING-2243` | 20.12.2026 | FINDING-2243 — n74 sweep (PREREG-CASCADE-002 rev3 §1, цикл 1420): арм M (mixer) НЕ проходит sizing ни при одном charge_scale (births=6 везде — пул … |
+| не размечено | `FINDING-2244` | 20.12.2026 | FINDING-2244 — n75 confirmatory (PREREG-CASCADE-002 rev3 addendum, цикл 1420): fully-clean maint, K=5, SEED+13700+0..4 — PB1 PASS (15/15 чистых кни… |
 
-Срезов: 23, находок: 141; не размечено: 81.
+Срезов: 23, находок: 144; не размечено: 84.
 
 <!-- /elephant:slices -->
