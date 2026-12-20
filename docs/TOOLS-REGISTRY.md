@@ -259,3 +259,4 @@ StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
 | `tools/gen_status.py` | `--check`: STATUS.md не протух относительно HEAD (AUD-T1); write-режим пинннт к HEAD | preflight |
 | `tools/gate_sections.py` | `AUD-T5`: дрейф секций гейта — do_* против all/gate_wait_all, храповик EXCEPTIONS | `--selftest` (ghost_section ловится), preflight |
 | `checks/q_aging.py` | `AUD-T9`/Q-045: старение очереди Q — вопрос возрастом ≥10 циклов без ответа называет свой дефолт; окно вето 3 цикла | `--selftest` (planted overdue ловится), preflight |
+| `checks/power.py` | Q-142, аудит E1/T6: пороги мощности confirmatory (sign-test, rule-of-three, ветвление Poisson) + power-contract gate: новый prereg обязан нести поля MDE/min_events/seed_rule, замороженные ДО прогона (или явный exempt); frozen prereg в GRANDFATHERED не правятся | `--selftest` (таблицы + judge + живой gate), `--tables`, preflight (`--gate`) |
