@@ -31551,3 +31551,24 @@ void-by-instrument — ремонт прибора, а не научный null.
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1442
 
 - **Post-closure acceptance cycle 1442:** полный `bash run.sh quick` на committed HEAD `e066f2ae` дал rc=0, `PREFLIGHT_GREEN: 294`, ноль `PREFLIGHT_FAIL` и финальное `ВСЁ ЗЕЛЁНОЕ` (`/tmp/gate1442-quick.log/.rc`, persistent scratch copies; новый предикат strategic_review исполнен в preflight — «P-222 semantics» в логе). Post-commit re-measure на `e066f2ae`: 218 записей/35 открытых, open-set'ы идентичны, named==20 ровно (потолок не менялся), stale==0. Fresh probe `python3 checks/gate_probes.py --run --only checks/strategic_review.py` на committed HEAD `e066f2ae`: clean rc=0 (0.1с), defect rc=1 (0.25с), метка PROBE_PLANTED; observed записан в `docs/GATE-PROBES.json` (diff — только поля observed пробы strategic_review: at/commit/observed_seconds). Hosted run `50688834413` на предыдущем HEAD `7d835b44` завершён success (job `156411082954`); hosted для `e066f2ae` на момент записи не запускался и не заявляется. Push pending. P-222 остаётся fixed locally до hosted-подтверждения; Q-132 DESIGN BLOCKED, open_evolution 2.
+
+### Цикл 1443 [harness] — 20.12, P-202: закрытие устаревшей карточки и храповик named по факту
+- **target:** open_evolution
+- **clause:** G8 — Q-132 прочитан как top moving row, но остаётся DESIGN BLOCKED; текущая работа — реестр PROBLEMS (status hygiene P-202 + ratchet), не Q-132 run
+- **signature:** 1443k01
+- **read:** docs/PROBLEMS.md P-202/P-195, tools/apply_patch.py, checks/patch_receipts.py, checks/problems_closure.py, run.sh, lab/state/mutations.jsonl, ci-reviewer turn 20
+- **predicted_delta:** open_evolution 2→2 честно: очередь реестра стала честнее на одну запись; resolved run или новый научный уровень не predicted
+- **artifact:** none — реестр/status-migration только; научного прогона и клейма нет
+- **outcome:** not_applicable
+- **decision:** P-202 закрыт как fixed с verbatim-историей и evidence-цепочкой (adoption-коммит `0e526000`, preflight-проводка run.sh:946/1079-1080, 7036 квитанций, hosted preflight на четырёх HEAD); `NAMED_LIMIT` понижен 20 → 19 в том же коммите — judge() обязан был потребовать это при named 19 < 20; дизайн endorsed ci-reviewer turn 20 ДО правок; записи цикла явно фиксируют named=19 и потолок 20→19.
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- **Strategic Review / Стратегический обзор (§26.1):**
+  1. **Новое:** карточка P-202 оказалась устаревшей — прибор приёмки существует с 08.12 и enforced в preflight, а запись оставалась open; закрыта с полным evidence.
+  2. **Изменившийся вывод:** закрытие named-записи механически обязывает опустить потолок named в том же коммите — это не «изменение порога», а обязательная буккипинг-запись храповика, подтверждённая эмпирически reviewer'ом (20 → RED, 19 → GREEN, 18 → RED).
+  3. **главное неизвестное:** пройдёт ли коммит закрытия полный quick на committed HEAD и даст ли hosted запуск зелёный preflight с patch_receipts на новом HEAD.
+  4. **различающих действий:** (а) закрыть P-202 с evidence; (б) опустить NAMED_LIMIT 20→19 по факту; (в) design review до правок; (г) full quick + post-commit re-measure; (д) push после завершения предыдущего hosted; (е) отложить P-195/P-226/P-227 их владельцам и отдельным инкрементам.
+  5. **Выбор и цена:** закрытие с понижением храповика дороже молчаливого оставления устаревшей карточки, но единственное честное — прибор сам краснеет при неопущенном потолке, а поднятие потолка запрещено и не требуется.
+  6. **stopping rule / правило остановки:** инкремент останавливается и эскалируется, если evidence-цепочка P-202 не полная, reviewer нашёл blocker, post-commit named≠19 или full quick красный; freeze/seed/run без acceptance запрещены.
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2/G7 прочитаны и не решались; Q-134/Q-139/REALDATA parked; текущий инкремент — реестр PROBLEMS (P-202 + ratchet), не Q-132 design polishing)
+- брифинг: docs/agent/briefings/B-20261220T233001Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1443

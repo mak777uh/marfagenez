@@ -1369,3 +1369,52 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | worker | реестр | — | — | молчал (нет событий в окне) |
 
 - **Post-closure acceptance:** команда `bash run.sh quick` на committed HEAD `e066f2ae` дала rc=0, `PREFLIGHT_GREEN: 294` и финальное `ВСЁ ЗЕЛЁНОЕ`; post-commit re-measure дал named==20 (потолок не менялся), stale==0 и идентичные open-set'ы (35) у обоих парсеров. Fresh probe strategic_review на `e066f2ae`: clean rc=0, defect rc=1, метка PROBE_PLANTED; observed обновлён в `docs/GATE-PROBES.json` (diff только observed-поля). Hosted `50688834413` на предыдущем `7d835b44` — success; hosted для `e066f2ae` на момент записи не запускался и не заявляется; push pending. Persistent copies логов и JSON в Windows scratch.
+
+# Дайджест владельцу — цикл 1443
+
+брифинг: docs/agent/briefings/B-20261220T233001Z.json · head: c11c3980 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T23:30:01+00:00
+
+## 1. Что нового узнали
+
+- Закрыта устаревшая карточка P-202: прибор целостности патчей существует с 08.12 (adoption-коммит `0e526000` «P-202-ADOPT»), проводка в preflight (run.sh:946/1079-1080) зелёная в gate-логах трёх HEAD, живой журнал `lab/state/mutations.jsonl` — 7036 строк, hosted-прогон preflight зелёный на четырёх HEAD. Свидетели: `python3 tools/apply_patch.py --selftest` (OK), `python3 checks/patch_receipts.py` (OK), `git show 0e526000`.
+- Храповик очереди отработал по проекту: закрытие P-202 (названа 5 коммитами) опустило named с 20 до 19, и `NAMED_LIMIT` понижен 20 → 19 в ТОМ ЖЕ коммите — прибор краснел бы при неопущенном потолке. Свидетели: `python3 checks/problems_closure.py` (34 открытых, named 19, потолок 19, stale 0), design review ci-reviewer turn 20.
+- Открытых записей теперь 34 (было 35); stale остаётся 0. Свидетели: `python3 checks/problems_owner.py`, `python3 checks/problems_closure.py`.
+
+## 2. Что починили
+
+- Карточка P-202 переведена open → fixed с verbatim-историей и evidence-строкой (adoption-коммиты `0e526000`/`ab2032fd`, проводка run.sh, 7036 квитанций, hosted preflight на `b1e9377d`/`4c1070e5`/`30a2407f`/`7d835b44`; hosted для `c11c3980` и коммита закрытия не заявляется). Свидетели: `docs/PROBLEMS.md`, `git diff HEAD`.
+- `NAMED_LIMIT` 20 → 19 в `checks/problems_closure.py` с комментарием истории (прецеденты: циклы 1004/1005, 878/879, 957/960) — понижение по факту закрытия, направление только вниз. Свидетели: `git diff HEAD checks/problems_closure.py`, `python3 checks/problems_closure.py --selftest` (зелёный).
+- Дизайн endorsed независимым reviewer ДО правок (turn 20): двусторонность judge() доказана эмпирически (limit=20 → RED, 19 → GREEN, 18 → RED), blast radius проверен дифференциальной батареей. Свидетели: ci-reviewer turn 20.
+
+## 3. Есть ли толк
+
+Частично — очередь PROBLEMS стала на одну честно закрытую запись короче, а храповик named опущен по факту, а не «пройден мимо»; но это обслуживание реестра, а не движение оси слона: `open_evolution` остаётся 2, Q-132 DESIGN BLOCKED — свидетели: `docs/QUEUE.md`, `python3 tools/next_step.py`. Коммит и full quick ещё pending — свидетели: NOT-CLAIMED строки в `docs/agent/AGENT_LOG.md`.
+
+## 4. Что не работает
+
+- Коммит цикла 1443, полный `bash run.sh quick` на нём и push ещё не выполнены; hosted run `50693561955` на `c11c3980` на момент записи in_progress и не заявляется.
+- P-226/P-227 остаются за владельцами (code/experiments); P-195 частично устарела (GC-1 и GC-3 файлы существуют, GC-2 `lab/gate-protects.json` отсутствует) — кандидат на статус-уточнение отдельным инкрементом.
+- Pre-existing косметика, названная reviewer: selftest problems_closure печатает «OK (5 случаев)» при 8 ok-строках — чинить отдельным циклом.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Независимый review фактического diff (ci-reviewer turn 21), коммит с subject без P-id и fix-слов, полный `bash run.sh quick` на committed HEAD, post-commit re-measure (named==19, потолок 19, stale==0, open==34 identical).
+2. Push только после завершения hosted `50693561955` и зелёного local gate; затем проверить собственный hosted run нового HEAD.
+3. Отдельными инкрементами: статус-уточнение P-195 (GC-2 отсутствует), косметика selftest-счётчика problems_closure, работа по P-226/P-227 их владельцами.
+
+## 6. Про всех агентов
+
+# Про всех агентов за окно 2026-12-20T00:00:00Z .. 2026-12-20T23:30:01+00:00
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| coder | реестр | — | — | молчал (нет событий в окне) |
+| exper | реестр | claim S7-targeted-literature-20261129T1806-main-04 | — | активен |
+| exper-3 | субагент | передача H-2026-12-06T115955+0000-1: EXP-2026-4114 | — | молчал (нет событий в окне) |
+| fast | реестр | — | — | молчал (нет событий в окне) |
+| lit | реестр | claim S3-formulas-lean | — | активен |
+| main | реестр | — | — | молчал (нет событий в окне) |
+| probe | реестр | — | — | молчал (нет событий в окне) |
+| ver | реестр | — | — | молчал (нет событий в окне) |
+| worker | реестр | — | — | молчал (нет событий в окне) |
