@@ -11152,3 +11152,265 @@ fn n66_declare_confirmatory() {
         }
     }
 }
+
+/// `Q-138` (PREREG-CASCADE-002 rev1, diagnostic n69, EXPLORATORY): две непроверенные клетки
+/// возобновлённого каскад-фронта (решение владельца 20.12, цикл 1419; prereg заморожен коммитом
+/// e052707e ДО прогона). Клетка A (herd-context, maint 12000 шагов): A-pure [A×6] / A+Gn
+/// [A×3,Gn×3] / A+Gf [A×3,Gf×3] (порядок основателей — как заморожено в prereg §1), mu_grow=0.02,
+/// K=3, SEED+12800+0..2; первичная метрика — R0_created СРЕДИ A-ОРГАНИЗМОВ (тег линии лога == "A";
+/// урок n63: классификация по тегу, не по arm). Клетка B (mixer, чистый путь, 3000 шагов):
+/// admissible=true + mu_grow=0.02 после Herd::new (prereg §4, остальные дефолты сохранены),
+/// фоны — arm-композиции n63/n64: "A" = [A×6], "Gf" = [Gf×3,A×3] (интерпретация «фоны A vs Gf»
+/// prereg §2 как arms каскад-фронта; записано в FINDING-2238, владелец может переопределить
+/// ДО confirmatory n70). PB1: defect≈0 (прибор); PB2: темп G1 на рождение >0 и Gf>A;
+/// void-by-power при births<20 на прогон объявлен ДО интерпретации (prereg §2).
+#[test]
+fn n69_cascade2_diagnostic() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        // формат: «TAG: рост: G1 дупликация SRC -> DST (vmax xU)» (паттерн n64)
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    fn maint_kinds69(kinds: &[Kind], seed: u64) -> Herd {
+        // точь-в-точь maint_kinds из n64 (база C-143/n64)
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    #[derive(Default, Clone)]
+    struct TagStats {
+        g1_total: usize,
+        g1_created: usize,
+        r0_num: usize,
+        m1b: usize,
+        founder_src: usize,
+        max_depth: usize,
+    }
+    fn absorb_tagged(h: &Herd, stats: &mut std::collections::HashMap<String, TagStats>) {
+        let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+            std::collections::HashMap::new();
+        for line in &h.log {
+            if line.contains("рост: G1 дупликация ") {
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                let st = stats.entry(tag.clone()).or_default();
+                st.g1_total += 1;
+                if let Some((src, dst)) = parse_g1(line) {
+                    if is_g1_created(&dst, fdup) {
+                        st.g1_created += 1;
+                        parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                    }
+                    if is_g1_created(&src, fdup) {
+                        st.r0_num += 1;
+                    }
+                    if Some(src.as_str()) == fdup {
+                        st.m1b += 1;
+                    }
+                    if !src.starts_with("p_g") {
+                        st.founder_src += 1;
+                    }
+                }
+            }
+        }
+        let keys: Vec<(String, String)> = parent.keys().cloned().collect();
+        for (tag, dst) in keys {
+            let mut depth = 1usize;
+            let mut cur = (tag.clone(), dst.clone());
+            while let Some(p) = parent.get(&cur) {
+                if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                    break;
+                }
+                depth += 1;
+                cur = p.clone();
+                if depth > 16 {
+                    break;
+                }
+            }
+            let st = stats.entry(tag).or_default();
+            st.max_depth = st.max_depth.max(depth);
+        }
+    }
+    fn r0_tpl(st: &TagStats) -> f64 {
+        if st.g1_total > 0 {
+            st.r0_num as f64 / st.g1_total as f64
+        } else {
+            0.0
+        }
+    }
+
+    let seed0 = SEED + 12800;
+    let nseeds = 3u64;
+
+    // ---- Клетка A: herd-context модуляция (maint 12000 шагов, mu_grow=0.02) ----
+    let mixes_a: [(&str, [Kind; 6]); 3] = [
+        ("A-pure", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("A+Gn", [Kind::A, Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gn]),
+        ("A+Gf", [Kind::A, Kind::A, Kind::A, Kind::Gf, Kind::Gf, Kind::Gf]),
+    ];
+    for (name, founders) in mixes_a.iter() {
+        let mut agg: std::collections::HashMap<String, TagStats> = std::collections::HashMap::new();
+        let mut defect_max = 0.0f64;
+        for k in 0..nseeds {
+            let mut h = maint_kinds69(founders, seed0 + k);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            assert!(h.defect.abs() < 1e-9, "N69 maint {}: maint-инвариант", name);
+            defect_max = defect_max.max(h.defect.abs());
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            for (tg, st) in stats.iter() {
+                let a = agg.entry(tg.clone()).or_default();
+                a.g1_total += st.g1_total;
+                a.g1_created += st.g1_created;
+                a.r0_num += st.r0_num;
+                a.m1b += st.m1b;
+                a.founder_src += st.founder_src;
+                a.max_depth = a.max_depth.max(st.max_depth);
+            }
+            let empty = TagStats::default();
+            let sa = stats.get("A").unwrap_or(&empty);
+            let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+            let births_a = h.birth_log.iter().filter(|t| **t == "A").count();
+            let pers_a = h
+                .orgs
+                .iter()
+                .filter(|o| {
+                    o.kind == Kind::A
+                        && o.genome
+                            .procs
+                            .iter()
+                            .any(|p| p.present && is_g1_created(&p.id, None))
+                })
+                .count();
+            println!(
+                "N69A {} seed+{} tagA: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {} aliveA {} aliveAll {} birthsA {} persA {}",
+                name, k, sa.g1_total, sa.g1_created, sa.r0_num, r0_tpl(sa), sa.m1b,
+                sa.max_depth, alive_a, h.orgs.len(), births_a, pers_a
+            );
+            for (tg, st) in stats.iter() {
+                if tg != "A" {
+                    println!(
+                        "N69A {} seed+{} othertag={}: G1_total {} R0_num {} M1b {} depth {}",
+                        name, k, tg, st.g1_total, st.r0_num, st.m1b, st.max_depth
+                    );
+                }
+            }
+        }
+        let empty = TagStats::default();
+        let sa = agg.get("A").unwrap_or(&empty);
+        println!(
+            "N69A {} SUMMARY tagA: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} founder_src {} depth {} defect_max {:.3e}",
+            name, sa.g1_total, sa.g1_created, sa.r0_num, r0_tpl(sa), sa.m1b, sa.founder_src,
+            sa.max_depth, defect_max
+        );
+    }
+
+    // ---- Клетка B: миксер с чистым путём роста (admissible=true, mu_grow=0.02) ----
+    let mixes_b: [(&str, [Kind; 6]); 2] = [
+        ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A]),
+    ];
+    for (name, founders) in mixes_b.iter() {
+        let mut defect_max = 0.0f64;
+        let mut power_void = false;
+        for k in 0..nseeds {
+            let mut h = Herd::new(founders, M_SYM, seed0 + k);
+            h.admissible = true;
+            h.mu_grow = 0.02;
+            for _ in 0..3000usize {
+                h.step();
+            }
+            assert!(
+                (h.residual + h.defect).abs() < 1e-6,
+                "N69 mixer {}: книга миксера обязана сойтись",
+                name
+            );
+            defect_max = defect_max.max(h.defect.abs());
+            if h.births < 20 {
+                power_void = true;
+            }
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            let g1_total: usize = stats.values().map(|s| s.g1_total).sum();
+            let r0_total: usize = stats.values().map(|s| s.r0_num).sum();
+            let rate = if h.births > 0 {
+                g1_total as f64 / h.births as f64
+            } else {
+                0.0
+            };
+            println!(
+                "N69B {} seed+{}: births {} G1_total {} R0_num {} rate_per_birth {:.4} defect {:.3e} alive {}",
+                name, k, h.births, g1_total, r0_total, rate, h.defect.abs(), h.orgs.len()
+            );
+            for (tg, st) in stats.iter() {
+                println!(
+                    "N69B {} seed+{} tag={}: G1_total {} R0_num {} M1b {} founder_src {} depth {}",
+                    name, k, tg, st.g1_total, st.r0_num, st.m1b, st.founder_src, st.max_depth
+                );
+            }
+        }
+        println!(
+            "N69B {} SUMMARY: defect_max {:.3e} POWER_VOID {}",
+            name, defect_max, power_void
+        );
+    }
+}
