@@ -1103,3 +1103,42 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый read-only reviewer | turn 3 ATLAS P-217 diff и regression | **NO_BLOCKERS_FOUND**; hosted confirmation остаётся pending | turn 3 завершён |
 | proprio-reviewer | независимый subagent | Q-132 design turns 6–7 | turn 6 NO-GO/M1–M12; turn 7 NO-GO/B1 within-plant sham + R2–R7 | DESIGN BLOCKED; run не разрешён |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+# Дайджест владельцу — цикл 1437
+
+брифинг: docs/agent/briefings/B-20261220T175138Z.json · head: c2e53414 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T17:51:38+00:00
+
+## 1. Что нового узнали
+
+- Quick gate1436 на `c2e53414` завершился **exit 1** с единственным red `next_step`: цикл 1436 не назвал клаузу из топа G2/G7/G8. ATLAS и остальные preflight checks были зелёные; claims/audit не достигнуты — свидетель: `/tmp/gate1436-quick.log`.
+- В GOAL-CLAUSES G8 описывает воспроизводство организации из наследуемого описания, а Q-132 в QUEUE относится к G8. Поэтому отсутствовала содержательная clause-ссылка в journal, а не научный или ATLAS regression.
+
+## 2. Что починили
+
+- Добавлен новый цикл 1437 без amend; override не используется. В queue указано `Q-132 (G8)`, read содержит G2/G7/G8 с явной границей, что G2/G7 не решались. Код, модель, пороги и научный target не менялись — свидетель: `docs/agent/AGENT_LOG.md`.
+- Gate1436 RED и предыдущие commits `eaff0bd3`/`c2e53414` сохранены без переписывания истории.
+
+## 3. Есть ли толк
+
+Ограниченный: исправляется документальная причина красного gate и сохраняется честный post-closure след. Научного результата нет: `open_evolution` остаётся level `2`, Q-132 DESIGN BLOCKED, herd/REALDATA не запускались.
+
+## 4. Что не работает
+
+- Повторный quick gate на новом HEAD ещё pending; push и hosted confirmation для ATLAS fix ещё не выполнены.
+- Q-132 требует cross-plant sham и реализуемых instruments; автоматическая полировка не возобновляется.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Проверить `next_step --check`, cycle contract, receipts и briefing; закоммитить цикл 1437 и запустить quick gate на новом committed HEAD.
+2. Push только при exit `0` и финальном `ВСЁ ЗЕЛЁНОЕ`, затем один hosted check. При новом RED снова разбирать по имени, не скрывая предыдущий.
+3. Не stage service inbox и exempt `lab/perf-ledger.jsonl`.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | разбор gate1436 RED, чтение G2/G7/G8, post-closure journal | единственный red `next_step`; новый G8/Q-132 record; повторный gate pending | активен |
+| worker | registry active | свежая доска | ACTION REQUIRED нет (`B-20261220T175138Z.json`) | активен |
+| ci-reviewer | независимый reviewer | turn 3 ATLAS NO_BLOCKERS; turn 4 final range запрошен | turn 4 на момент digest pending | main не выдаёт pending за review |
+| proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |

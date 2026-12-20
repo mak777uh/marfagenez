@@ -31425,3 +31425,18 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Границы.** Нет amend, force-push, herd/REALDATA прогона, seed activation, threshold/model change, override или переписывания старой истории. Service inbox и exempt `lab/perf-ledger.jsonl` не staged. Предыдущий push bypass warning и hosted failure сохранены; final journal HEAD, quick gate, push и новый hosted result на момент этой записи **pending**. `open_evolution` остаётся level 2.
 - брифинг: docs/agent/briefings/B-20261220T174346Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1436
+### Цикл 1437 [harness] — 20.12, post-closure gate1436: next_step RED сохранён, G8/Q-132 назван явно
+- **target:** open_evolution
+- **signature:** 1437k01
+- **read:** docs/GOAL-CLAUSES.md (G2 machinery_gates_chain, G7 uptake_gated_by_integrity, G8 reproduction of organization), docs/QUEUE.md (Q-132 belongs to G8), docs/agent/AGENT_LOG.md, /tmp/gate1436-quick.log
+- **predicted_delta:** open_evolution 2→2 честно: это post-closure запись о документальной причине красного gate, не resolved run, формальный класс или научный уровень
+- **artifact:** none — scientific run/claim отсутствует; изменяется только новый journal cycle и его evidence
+- **outcome:** not_applicable
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2 и G7 прочитаны, но в этом harness-цикле не решались; Q-143 и Q-134 остаются parked)
+- **decision:** quick gate1436 на c2e53414 честно завершён exit 1 с единственным red `next_step`: цикл 1436 не назвал клаузу из топа G2/G7/G8. Новый цикл 1437 без amend и без override явно называет G8, потому что Q-132 действительно относится к G8; G2/G7 не выдаются за выполненные. Код, модель, пороги и научный target не менялись
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- Цикл 1437 (предыдущий HEAD `c2e534141894ae3ee6eba4b286005cb15aa65b43`): **gate1436 RED сохранён, не переписан и не скрыт.** `/tmp/gate1436-quick.rc` = 1; единственный nonzero preflight — `next_step`, финал `PREFLIGHT_RED: провалились: next_step`; ATLAS fresh/selftest, cycle_contract, goal_queue, goal_vector и остальные preflight checks были rc=0, claims/audit не достигнуты, push не выполнялся.
+- **Содержательная причина и минимальное документальное исправление.** `python3 tools/next_step.py` даёт топ G2/G7/G8. В `docs/GOAL-CLAUSES.md` G8 — организация воспроизводит свою организацию из наследуемого описания; в `docs/QUEUE.md` Q-132 имеет clause G8. Поэтому новый cycle record называет `Q-132` с clause `G8` в queue и перечисляет G2/G7/G8 в read с явной границей: G2/G7 не решались, G8 используется только как реальная научная принадлежность остановленного Q-132 design. Это не override, не смена target и не утверждение о научном прогрессе.
+- **Границы.** Предыдущие fix commit `eaff0bd38176b188f8f8a1d5b59db861861e6749` и journal `c2e53414` остаются неизменными. Нет amend, force-push, herd/REALDATA прогона, seed activation, threshold/model change или переписывания истории. Service inbox и exempt `lab/perf-ledger.jsonl` не staged. Повторный quick gate на новом HEAD и push на момент записи **pending**. `open_evolution` остаётся level 2; Q-132 остаётся DESIGN BLOCKED после turn 6/7 NO-GO.
+- брифинг: docs/agent/briefings/B-20261220T175138Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1437
