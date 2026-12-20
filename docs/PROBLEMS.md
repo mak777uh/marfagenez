@@ -4271,3 +4271,15 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Проверка:** сохранить planted stale-matrix fixture и clean matrix через ВЫБРАННЫЙ фактический workflow; обе стороны обязательны. Если выбран preflight wiring — изменить run.sh/PROTOCOL/TOOLS-REGISTRY, снова регенерировать matrix из-за нового run_sh_sha256, получить independent review и full quick gate. Текущий отдельный `--check` зелёный, но недостаточен для закрытия P-224.
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026, targeted freshness check и независимым ci-reviewer turn 8.
+
+
+### P-225. Derived GATE-COVERAGE не был обновлён после selftest wiring
+
+- **Где:** `docs/GATE-COVERAGE.json`, `tools/gate_coverage.py`, `checks/gate_coverage_fresh.py`, `run.sh`, `/tmp/gate1439-quick.log`.
+- **Что:** финальный `bash run.sh quick` на committed HEAD `3fafbb4b` завершился rc=1 с единственным провалом `gate_coverage_fresh`: artifact ещё имел `gate_lines=292` и run.sh sha `f03fcd6c…`, тогда как после additive `strategic_review_selftest` факт стал `gate_lines=293` и sha `88cb6f55…`. Мой targeted-набор из 29 проверок не включал этот freshness check; полный gate правильно поймал пропуск. Повторная штатная генерация `python3 tools/gate_coverage.py --write` изменила ровно эти два поля; baseline и orphan=0 не менялись.
+- **Цена:** один полный quick gate rc=1, claims/audit/push не достигнуты; RED log/rc сохранены. Это дефект моего precommit-набора, а не скрытая поломка прибора — `gate_coverage_fresh` сработал по назначению.
+- **Статус:** fixed locally (цикл 1439 post-closure: artifact регенерирован, `python3 checks/gate_coverage_fresh.py` зелёный; повторный полный quick gate pending).
+- **Проверка:** `python3 tools/gate_coverage.py --write` → 207 instruments/orphan 0; `python3 checks/gate_coverage_fresh.py` → fresh/ratchet green; `git diff` обязан содержать только `gate_lines` и `inputs_sha256.run.sh`; финальный `bash run.sh quick` на новом committed HEAD обязателен перед push.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, по единственному `PREFLIGHT_FAIL gate_coverage_fresh` в сохранённом gate1439 log.
+- **Локально исправил:** main, 20.12.2026, штатной регенерацией derived artifact; targeted checklist дополнен `gate_coverage_fresh` и его selftest.
