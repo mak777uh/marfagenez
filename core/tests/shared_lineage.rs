@@ -12390,3 +12390,239 @@ fn n73_mixer_cleanpath_diagnostic() {
         }
     );
 }
+
+/// `Q-141` (PREREG-CASCADE-002 rev3 §1, цикл 1420): диагностический sweep мощности clean-path
+/// (exploratory). Два арма (заморожены в rev3 ДО прогона):
+///  - Арм M (mixer, ремонт экономики рождении): charge_scale ∈ {0.25, 0.1}, ставки порчи НУЛЕВЫЕ
+///    (admissible=true, mu_proc=mu_edge=mu_needs=0, mu_grow=0.02), фоны «A»=[A×6], «Gf»=[Gf×3,A×3],
+///    12000 шагов; cs=0.25 → SEED+13600+0..2, cs=0.1 → SEED+13600+10..12.
+///  - Арм Maint (fully-clean maint): геометрия maint_kinds клетки A с ПОЛНЫМ обнулением ставок
+///    (mu_proc=mu_edge=mu_needs=0) + mu_grow=0.02, cooldown=LIVE_PAUSE; mixes A-pure/A+Gn/A+Gf
+///    (порядок rev1 §1), 12000 шагов, SEED+13600+20..22.
+/// Метрики как n73/n70: births, valve-декомпозиция, G1/R0/M1b/depth по тегу линии, defect_max,
+/// книга режима, aliveA/aliveAll. Sizing-правило (заморожено): арм проходит ⟺ медиана births/seed
+/// ≥59 И пул G1_total ≥1; seed с births<59 — void-by-power ДО интерпретации. Прогон — СЛЕДУЮЩИМ
+/// коммитом после фриза (паттерн 1418); confirmatory-конфигурация фиксируется rev3-addendum ДО
+/// confirmatory прогонов (SEED+13700+k).
+#[test]
+fn n74_rev3_power_sweep() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    #[derive(Default, Clone)]
+    struct TagStats {
+        g1_total: usize,
+        g1_created: usize,
+        r0_num: usize,
+        m1b: usize,
+        max_depth: usize,
+    }
+    fn absorb_tagged(h: &Herd, stats: &mut std::collections::HashMap<String, TagStats>) {
+        let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+            std::collections::HashMap::new();
+        for line in &h.log {
+            if line.contains("рост: G1 дупликация ") {
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                let st = stats.entry(tag.clone()).or_default();
+                st.g1_total += 1;
+                if let Some((src, dst)) = parse_g1(line) {
+                    if is_g1_created(&dst, fdup) {
+                        st.g1_created += 1;
+                        parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                    }
+                    if is_g1_created(&src, fdup) {
+                        st.r0_num += 1;
+                    }
+                    if Some(src.as_str()) == fdup {
+                        st.m1b += 1;
+                    }
+                }
+            }
+        }
+        let keys: Vec<(String, String)> = parent.keys().cloned().collect();
+        for (tag, dst) in keys {
+            let mut depth = 1usize;
+            let mut cur = (tag.clone(), dst.clone());
+            while let Some(p) = parent.get(&cur) {
+                if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                    break;
+                }
+                depth += 1;
+                cur = p.clone();
+                if depth > 16 {
+                    break;
+                }
+            }
+            let st = stats.entry(tag).or_default();
+            st.max_depth = st.max_depth.max(depth);
+        }
+    }
+    fn r0_tpl(st: &TagStats) -> f64 {
+        if st.g1_total > 0 {
+            st.r0_num as f64 / st.g1_total as f64
+        } else {
+            0.0
+        }
+    }
+    fn maint_kinds74(kinds: &[Kind], seed: u64) -> Herd {
+        // maint_kinds из n64/n70, НО mu_needs=0.0 (fully-clean: rev3 арм Maint)
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.0;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn report_run(prefix: &str, name: &str, k: u64, h: &Herd, book: f64, mixer: bool) {
+        let mut stats: std::collections::HashMap<String, TagStats> =
+            std::collections::HashMap::new();
+        absorb_tagged(h, &mut stats);
+        let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+        let power_void = h.births < 59;
+        println!(
+            "{} {} seed+{}: births {} POWER_VOID {} valves(cap {} cool {} pool {} food {} energy {}) defect {:.3e} book {:.3e} aliveA {} aliveAll {}",
+            prefix, name, k, h.births, power_void, h.birth_cap, h.birth_cooldown, h.birth_pool,
+            h.birth_food, h.birth_energy, h.defect.abs(), book, alive_a, h.orgs.len()
+        );
+        for (tg, st) in stats.iter() {
+            println!(
+                "{} {} seed+{} tag={}: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {}",
+                prefix, name, k, tg, st.g1_total, st.g1_created, st.r0_num, r0_tpl(st), st.m1b,
+                st.max_depth
+            );
+        }
+        let _ = mixer;
+    }
+
+    // ---- Арм M: mixer, charge_scale sweep ----
+    let mixes_m: [(&str, [Kind; 6]); 2] = [
+        ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A]),
+    ];
+    for (cs, seed_off) in [(0.25f64, 0u64), (0.1f64, 10u64)] {
+        for (name, founders) in mixes_m.iter() {
+            let mut births_vec: Vec<usize> = Vec::new();
+            let mut g1_pool = 0usize;
+            let mut defect_max = 0.0f64;
+            let mut book_ok = true;
+            for k in 0..3u64 {
+                let mut h = Herd::new(founders, M_SYM, SEED + 13600 + seed_off + k);
+                h.admissible = true;
+                h.mu_proc = 0.0;
+                h.mu_edge = 0.0;
+                h.mu_needs = 0.0;
+                h.mu_grow = 0.02;
+                h.charge_scale = cs;
+                for _ in 0..12000usize {
+                    h.step();
+                }
+                let book = (h.residual + h.defect).abs();
+                if book >= 1e-6 {
+                    book_ok = false;
+                }
+                defect_max = defect_max.max(h.defect.abs());
+                births_vec.push(h.births);
+                let mut stats: std::collections::HashMap<String, TagStats> =
+                    std::collections::HashMap::new();
+                absorb_tagged(&h, &mut stats);
+                g1_pool += stats.values().map(|s| s.g1_total).sum::<usize>();
+                report_run("N74M", &format!("{}_cs{}", name, cs), k, &h, book, true);
+            }
+            births_vec.sort();
+            let median = births_vec[1];
+            let sizing_pass = median >= 59 && g1_pool >= 1;
+            println!(
+                "N74M {}_cs{} SUMMARY: births {:?} median {} g1_pool {} defect_max {:.3e} book_ok {} SIZING_PASS {}",
+                name, cs, births_vec, median, g1_pool, defect_max, book_ok, sizing_pass
+            );
+        }
+    }
+
+    // ---- Арм Maint: fully-clean maint (mu_needs=0 тоже) ----
+    let mixes_a: [(&str, [Kind; 6]); 3] = [
+        ("A-pure", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("A+Gn", [Kind::A, Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gn]),
+        ("A+Gf", [Kind::A, Kind::A, Kind::A, Kind::Gf, Kind::Gf, Kind::Gf]),
+    ];
+    for (name, founders) in mixes_a.iter() {
+        let mut births_vec: Vec<usize> = Vec::new();
+        let mut g1_pool = 0usize;
+        let mut defect_max = 0.0f64;
+        for k in 0..3u64 {
+            let mut h = maint_kinds74(founders, SEED + 13600 + 20 + k);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            assert!(h.defect.abs() < 1e-9, "N74 maint {}: maint-инвариант", name);
+            defect_max = defect_max.max(h.defect.abs());
+            births_vec.push(h.births);
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            g1_pool += stats.values().map(|s| s.g1_total).sum::<usize>();
+            report_run("N74A", name, k, &h, h.defect.abs(), false);
+        }
+        births_vec.sort();
+        let median = births_vec[1];
+        let sizing_pass = median >= 59 && g1_pool >= 1;
+        println!(
+            "N74A {} SUMMARY: births {:?} median {} g1_pool {} defect_max {:.3e} SIZING_PASS {}",
+            name, births_vec, median, g1_pool, defect_max, sizing_pass
+        );
+    }
+}
