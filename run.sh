@@ -782,6 +782,8 @@ run_preflight() {
   # MDE/min_events/seed_rule (power-contract); frozen-prereg перечислены в GRANDFATHERED прибора.
   preflight_check power_contract python3 checks/power.py --gate
   preflight_check power_contract_selftest python3 checks/power.py --selftest
+  preflight_check readout_lock python3 checks/readout_lock.py
+  preflight_check readout_lock_selftest python3 checks/readout_lock.py --selftest
   preflight_check doc_numbers python3 checks/doc_numbers.py
   # FINDING-2139: у испытания (assay) есть закрытая форма ⌈1/(wear − repair·intake·g)⌉.
   # Константы берутся из core/src/lineage.rs, пять замеров FINDING-2136 обязаны сойтись:

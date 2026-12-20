@@ -12922,13 +12922,26 @@ fn s2f_maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
     h
 }
 
+/// rev1 §6 seed blocks (frozen at test-freeze, cycle 1427): diagnostic +13000 (K=3) fits the
+/// readout weights and measures generation time g; confirmatory +13100 (K=5) runs only after
+/// the readout-lock addendum (checks/readout_lock.py), with NO refit and NO formula edits.
+/// Selected by MARFA_S2F_BLOCK: unset/"diag" -> diagnostic, "conf" -> confirmatory; any other
+/// value fails closed (panic) — an unknown block must never silently run.
+fn s2f_seed_block() -> (u64, u64) {
+    match std::env::var("MARFA_S2F_BLOCK").ok().as_deref() {
+        None | Some("diag") => (13000, 3),
+        Some("conf") => (13100, 5),
+        Some(other) => panic!("S2F: unknown MARFA_S2F_BLOCK={other:?}; expected diag|conf (rev1 §6)"),
+    }
+}
+
 #[test]
 fn s2f_instrument_cell_harness() {
     // Fail-closed run guard: slice 1 is compile-checked only until slices 2-3 are frozen
     // (rev1 §4: diagnostic runs only after the FULL test-freeze). Precedent: MARFA_SEED_JSONL.
     if std::env::var("MARFA_S2F_RUN").ok().as_deref() != Some("1") {
         eprintln!(
-            "S2F slice-1 harness: compile-only until full test-freeze (slices 2-3); set MARFA_S2F_RUN=1 only after the freeze commit names this test"
+            "S2F slice-1 harness: runs only with MARFA_S2F_RUN=1 (rev1 §4); seed block via MARFA_S2F_BLOCK=diag|conf (default diag, rev1 §6)"
         );
         return;
     }
@@ -12947,10 +12960,13 @@ fn s2f_instrument_cell_harness() {
         ("phi1", 1.0, 0.1, None),
         ("switch", 0.95, (1.0f64 - 0.9025f64).sqrt(), Some((T / 2, 0.2))),
     ];
+    let (block, k_max) = s2f_seed_block();
     for (cell, phi, sigma_eps, switch) in cells.iter() {
-        for k in 0..3u64 {
-            // rev1 §6: diagnostic SEED+13000+0..2 (K=3), frozen.
-            let seed = SEED + 13000 + k;
+        for k in 0..k_max {
+            // rev1 §6 seed block (frozen): diagnostic +13000 (K=3) fits the readout
+            // weights and measures g; confirmatory +13100 (K=5) only after the
+            // readout-lock addendum, no refit, no formula edits.
+            let seed = SEED + block + k;
             // 1) deterministic series (dedicated rng stream, herd rng untouched).
             let mut s = S2fSeries::new(*phi, *sigma_eps, seed);
             if let Some((at, phi2)) = switch {
@@ -13005,6 +13021,198 @@ fn s2f_instrument_cell_harness() {
                 "S2F cell={} seed+{} END: births={} g1={} alive={} defect={:.3e} BOOK_OK",
                 cell, k, h.births, g1_cum, h.orgs.len(), h.defect.abs()
             );
+        }
+    }
+}
+
+// ===== PREREG-REALDATA-001-rev1 (Q-143) — test-freeze SLICE 3: reality / sham / confound / grain cells =====
+// Slice plan (AGENT_LOG cycles 1425-1426, QUEUE Q-143): slice 1 = instrument-cell harness (db444af5),
+// slice 2 = readout/nulls tooling (3583b6fb), slice 3 = THIS commit: reality cell (pinned CSV replay),
+// sham series (deterministic shuffle, marginals preserved) + 4 inflow-confound arms, grain family
+// completion (phi 0.5 / 0.99 with matched unit stationary variance) + raw-vs-smoothed reality.
+// Runs ONLY with MARFA_S2F_RUN=1; seed block via MARFA_S2F_BLOCK (diag +13000 K=3 default / conf +13100 K=5, rev1 §6).
+// Log format note: x/z columns always carry the TARGET series; jin reveals the DRIVER series
+// (z_drive = (jin/BASE - 1)/KAPPA when unclipped), so the 4 confound arms need no format change.
+// Extra `S2F_META` lines (driver mu/sigma, content fingerprint) do not match the slice-2 parser
+// regexes (^S2F t= / ^S2F cell= ... mu_train / ^S2F cell= ... END:) and are parsed in slice 3b.
+
+/// Load the pinned reality series (rev1 §6 provenance): results/realdata/cpu-load-2026-12-20.csv.
+/// The evaluation-layer tool (tools/s2f_readout.py, slice 3b) verifies the file sha256 against the
+/// rev1-pinned value 1643088022f1e6a8a53dae02fc8edacdd13cb5fff9e35f0bad53f048fe3d3d3e before scoring
+/// reality-cell logs (fail-closed provenance); this test prints a content fingerprint in S2F_META
+/// (n, sum, first, last) so the tool can cross-check that the loaded series is the pinned one.
+fn s2f_load_reality_csv() -> Vec<f64> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../results/realdata/cpu-load-2026-12-20.csv"
+    );
+    let text = std::fs::read_to_string(path).expect("S2F reality CSV missing (rev1 §6 provenance)");
+    let mut xs: Vec<f64> = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        if i == 0 {
+            continue; // header: t,cpu_util_pct
+        }
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let mut parts = line.split(',');
+        let _t = parts.next();
+        let v = parts
+            .next()
+            .expect("S2F CSV row without value")
+            .trim()
+            .parse::<f64>()
+            .expect("S2F CSV bad float");
+        xs.push(v);
+    }
+    xs
+}
+
+/// Deterministic Fisher-Yates shuffle with a dedicated Rng2 stream — sham series with preserved
+/// marginals (rev1 certificate sham-kill; skel §3 sham). Seed derived from the run seed.
+fn s2f_shuffle(xs: &[f64], seed: u64) -> Vec<f64> {
+    let mut out = xs.to_vec();
+    let mut rng = Rng2::new(seed ^ 0x5A17_5A17_5A17_5A17);
+    for i in (1..out.len()).rev() {
+        let j = ((rng.uniform() * (i + 1) as f64) as usize).min(i);
+        out.swap(i, j);
+    }
+    out
+}
+
+/// Moving-average smoothing with a frozen window (rev1 grain cell raw-vs-smoothed comparison).
+fn s2f_smooth(xs: &[f64], window: usize) -> Vec<f64> {
+    let w = window.max(1);
+    let mut out = Vec::with_capacity(xs.len());
+    for i in 0..xs.len() {
+        let lo = i.saturating_sub(w / 2);
+        let hi = (i + w / 2 + 1).min(xs.len());
+        let sum: f64 = xs[lo..hi].iter().sum();
+        out.push(sum / (hi - lo) as f64);
+    }
+    out
+}
+
+/// Training-split moments (rev1: mu/sigma from the first TRAIN=210 samples only).
+fn s2f_train_moments(xs: &[f64], train: usize) -> (f64, f64) {
+    let n = train.min(xs.len());
+    let mu = xs[..n].iter().sum::<f64>() / n as f64;
+    let var = xs[..n].iter().map(|x| (x - mu) * (x - mu)).sum::<f64>() / n as f64;
+    (mu, var.sqrt().max(1e-9))
+}
+
+/// Run one S2F cell: the herd is DRIVEN by `drive` (inflow mapping rev1 §1) and the readout
+/// TARGET is `target` (x/z columns). Prints the frozen-format S2F lines plus an S2F_META line
+/// (driver moments + content fingerprints for provenance cross-checking). Asserts the maint
+/// book invariant at the end (rev1 F3 void-by-instrument).
+#[allow(clippy::too_many_arguments)]
+fn s2f_run_cell(
+    cell: &str,
+    k: u64,
+    seed: u64,
+    target: &[f64],
+    drive: &[f64],
+    founders: &[Kind; 6],
+    t_total: usize,
+    train: usize,
+    kappa: f64,
+    base: f64,
+) {
+    let (mu_t, sigma_t) = s2f_train_moments(target, train);
+    let (mu_d, sigma_d) = s2f_train_moments(drive, train);
+    let t_sum: f64 = target.iter().sum();
+    let d_sum: f64 = drive.iter().sum();
+    let mut h = s2f_maint_kinds(founders, seed);
+    h.mu_grow = 0.02;
+    h.cooldown = LIVE_PAUSE;
+    let mut g1_cum = 0usize;
+    let mut log_mark = h.log.len();
+    println!(
+        "S2F_META cell={} seed+{} target_n={} target_sum={:.6} target_first={:.6} target_last={:.6} drive_n={} drive_sum={:.6} driver_mu={:.6} driver_sigma={:.6}",
+        cell, k, target.len(), t_sum, target[0], target[target.len() - 1], drive.len(), d_sum, mu_d, sigma_d
+    );
+    println!("S2F cell={} seed+{} mu_train {:.6} sigma_train {:.6}", cell, k, mu_t, sigma_t);
+    for t in 0..t_total.min(target.len()).min(drive.len()) {
+        let z_target = (target[t] - mu_t) / sigma_t;
+        let z_drive = (drive[t] - mu_d) / sigma_d;
+        let jin = (base * (1.0 + kappa * z_drive)).clamp(0.5 * base, 2.0 * base);
+        h.inflow = jin;
+        h.step();
+        for line in &h.log[log_mark..] {
+            if line.contains("рост: G1 дупликация ") {
+                g1_cum += 1;
+            }
+        }
+        log_mark = h.log.len();
+        let n = h.orgs.len();
+        let na = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+        let ngn = h.orgs.iter().filter(|o| o.kind == Kind::Gn).count();
+        let ngf = h.orgs.iter().filter(|o| o.kind == Kind::Gf).count();
+        let age_mean = if n > 0 {
+            h.orgs.iter().map(|o| o.age).sum::<usize>() as f64 / n as f64
+        } else {
+            0.0
+        };
+        println!(
+            "S2F t={} cell={} seed+{} x={:.6} z={:.6} jin={:.6} alive={} A={} Gn={} Gf={} other={} births={} g1={} age={:.3} pool={:.4} defect={:.3e}",
+            t, cell, k, target[t], z_target, jin, n, na, ngn, ngf, n - na - ngn - ngf, h.births,
+            g1_cum, age_mean, h.pool, h.defect.abs()
+        );
+    }
+    assert!(h.defect.abs() < 1e-9, "S2F {} seed+{}: maint book invariant", cell, k);
+    println!(
+        "S2F cell={} seed+{} END: births={} g1={} alive={} defect={:.3e} BOOK_OK",
+        cell, k, h.births, g1_cum, h.orgs.len(), h.defect.abs()
+    );
+}
+
+#[test]
+fn s2f_reality_grain_confound_cells() {
+    // Fail-closed run guard (same as slice 1): compile-only until the full test-freeze is committed.
+    if std::env::var("MARFA_S2F_RUN").ok().as_deref() != Some("1") {
+        eprintln!(
+            "S2F slice-3 cells: runs only with MARFA_S2F_RUN=1 (rev1 §4); seed block via MARFA_S2F_BLOCK=diag|conf (default diag, rev1 §6)"
+        );
+        return;
+    }
+    const T: usize = 300; // rev1 power-contract series length (CSV has exactly 300 samples)
+    const TRAIN: usize = 210; // rev1 held-out 70/30
+    const KAPPA: f64 = 0.5;
+    const BASE: f64 = 8.0;
+    const G_SMOOTH: usize = 10; // rev1 grain raw-vs-smoothed window (frozen)
+    let founders: [Kind; 6] = [Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gf, Kind::Gf];
+
+    // 1) pinned reality series + deterministic sham (marginals preserved) + smoothed variant.
+    let reality = s2f_load_reality_csv();
+    assert_eq!(reality.len(), T, "S2F reality CSV must have exactly T=300 samples (rev1)");
+    let reality_smooth = s2f_smooth(&reality, G_SMOOTH);
+
+    let (block, k_max) = s2f_seed_block();
+    for k in 0..k_max {
+        let seed = SEED + block + k; // rev1 §6 seed block (frozen: diag +13000 K=3 / conf +13100 K=5)
+        let sham_k = s2f_shuffle(&reality, seed ^ 0x5A17_0000_0000_0000);
+        // 4 inflow-confound arms (rev1 §0): {structural, surrogate driver} x {real, sham target}.
+        // "reality"          = structural driver (real)   x real target   (both real)
+        // "reality_shamdrive"= surrogate driver (sham)    x real target
+        // "sham_realdrive"   = structural driver (real)   x sham target
+        // "sham_sham"        = surrogate driver (sham)   x sham target
+        s2f_run_cell("reality", k, seed, &reality, &reality, &founders, T, TRAIN, KAPPA, BASE);
+        s2f_run_cell("reality_shamdrive", k, seed, &reality, &sham_k, &founders, T, TRAIN, KAPPA, BASE);
+        s2f_run_cell("sham_realdrive", k, seed, &sham_k, &reality, &founders, T, TRAIN, KAPPA, BASE);
+        s2f_run_cell("sham_sham", k, seed, &sham_k, &sham_k, &founders, T, TRAIN, KAPPA, BASE);
+        // grain raw-vs-smoothed (rev1 skel P3): smoothed target and driver.
+        s2f_run_cell("reality_smooth", k, seed, &reality_smooth, &reality_smooth, &founders, T, TRAIN, KAPPA, BASE);
+        // grain family completion (matched unit stationary variance, sigma_eps=sqrt(1-phi^2)):
+        // slice-1 cells phi0/phi08/phi095 already belong to the family; add phi=0.5 and phi=0.99.
+        for (cell, phi) in [("grain_phi05", 0.5f64), ("grain_phi099", 0.99f64)] {
+            let sigma_eps = (1.0f64 - phi * phi).sqrt();
+            let mut s = S2fSeries::new(phi, sigma_eps, seed);
+            let mut xs: Vec<f64> = Vec::with_capacity(T);
+            for _ in 0..T {
+                xs.push(s.next());
+            }
+            s2f_run_cell(cell, k, seed, &xs, &xs, &founders, T, TRAIN, KAPPA, BASE);
         }
     }
 }

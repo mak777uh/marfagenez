@@ -40,10 +40,14 @@
   "agent_canary.py": "main",
   "build_embeddings.py": "main",
   "cycle_close.py": "main",
-  "seed_jsonl.py": "main"
+  "seed_jsonl.py": "main",
+  "s2f_readout.py": "main",
+  "s2f_grain.py": "main"
  },
  "agent_canary.py": "канарейка целостности хода (P-201), а не проверка дерева: она ставится в начало длинного хода агента и сверяет 809-байтную нагрузку, которую набирает код, а не модель. В preflight она бессмысленна (гейт не «ходит»), а в run.sh её запрещает задание CODE-2026-0020: подключение — зона main, а вердикт относится к конкретному ходу, не к коммиту",
  "build_embeddings.py": "сборка индекса эмбеддингов: пишет kg/embeddings.bin и kg/embeddings.meta.json, поэтому в гейте не запускается — иначе каждый прогон менял бы артефакт. Свежесть индекса в гейте проверяет checks/embeddings_fresh.py, а сам инструмент гоняется вручную после пересборки графа (HF_HUB_OFFLINE=1 python3 tools/build_embeddings.py --out kg, цикл 1250)",
  "cycle_close.py": "Инструмент закрытия цикла: делает коммит и правит журнал, поэтому в гейте вызываться не может — гейт обязан быть читающим. Его работа проверяется самим циклом (log_check и audit_append_only сразу после закрытия), а не прогоном гейта.",
- "seed_jsonl.py": "реанализ JSONL по seed вне гейта: инструмент вызывается main при закрытии цикла для приёмки Q-114 (вердикты P4/P5 выводятся из файла без запуска Rust), вердиктом гейта не является и красным быть не может; целостность артефакта проверяют checks/results_allowlist.py и checks/finding_artifacts.py. Владелец: main."
+ "seed_jsonl.py": "реанализ JSONL по seed вне гейта: инструмент вызывается main при закрытии цикла для приёмки Q-114 (вердикты P4/P5 выводятся из файла без запуска Rust), вердиктом гейта не является и красным быть не может; целостность артефакта проверяют checks/results_allowlist.py и checks/finding_artifacts.py. Владелец: main.",
+ "s2f_readout.py": "экспериментальный инструмент REALDATA-001 (PREREG-REALDATA-001-rev1, test-freeze слайс 2): вызывается вручную main на diagnostic/confirmatory прогонах по prereg-контуру (fit/score/selftest); readout_lock фиксирует sha256 кода и весов до confirmatory; в run.sh не вшит осознанно — гейт не должен зависеть от наличия логов прогонов. Владелец: main.",
+ "s2f_grain.py": "экспериментальный инструмент REALDATA-001 (rev1, test-freeze слайс 3b): prove/grain/shamkill/arms — вызывается вручную main при разборе diagnostic-прогонов; в run.sh не вшит по той же причине, что s2f_readout.py (гейт не зависит от логов прогонов); целостность кода подтверждает checks/readout_lock.py по addendum. Владелец: main."
 }

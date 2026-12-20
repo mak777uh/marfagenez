@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 205,
+    "gate": 206,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 289,
+  "gate_lines": 291,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "93f72a34f1bd587029b5987d81bd520b2995a93b9534a665b7f067f5f3583b1b",
-    "run.sh": "b6b945e03928fd90a8023e2e736a9696c1b6da9059f19837da186e98970df340",
+    "checks_listing": "b655d13f08843a6cde2e60ae92de154c81999fec8286e7b2d65abe72e192de87",
+    "run.sh": "2147d19472989bf39079c859290c17a49cc6c6adf43b70a9a30aeaf489444504",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 205,
+  "instruments": 206,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -358,6 +358,7 @@
     "checks/raf_threshold.py": "gate",
     "checks/reach.py": "gate",
     "checks/readme_features.py": "gate",
+    "checks/readout_lock.py": "gate",
     "checks/repair_polynomials.py": "gate",
     "checks/reproduce_pin.py": "gate",
     "checks/reproduction_hashes.py": "gate",

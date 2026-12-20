@@ -57,10 +57,12 @@ ALLOW = [
     (r"assembly-knockout/seeds\.jsonl$",
      "JSONL по seed плеч E4 (Q-114: строки {arm, seed, ...} с привязкой model_sha/prereg_sha; "
      "пишется тестом n36 только при MARFA_SEED_JSONL=1, реанализ tools/seed_jsonl.py)"),
-    (r"realdata/[^/]+\.(csv|json|py)$",
+    (r"realdata/[^/]+\.(csv|json|py|log)$",
      "provenance-данные REALDATA-001 (Q-143, PREREG-REALDATA-001-rev1 §6: CSV записанного ряда "
      "со sha256, зафиксированным в rev1, + PROV-манифест + скрипт одноразовой записи; "
-     "данные наблюдения, не результат прогона модели)"),
+     ".log — S2F-логи diagnostic/confirmatory прогонов стада (класс зарегистрирован циклом 1427 "
+     "ДО появления файлов, урок цикла 1425); .json — фитированные readout-веса и PROV-манифесты; "
+     "данные наблюдения и артефакты prereg-контура, не результат прогона модели)"),
 ]
 
 
@@ -140,6 +142,7 @@ def selftest() -> int:
             "realdata/series.csv": None,
             "realdata/series.meta.json": {},
             "realdata/record.py": None,
+            "realdata/s2f-diag-k0.log": None,
         }
         bad = ["litsearch/run.json", "budget/openalex.jsonl", "EXP-X/notes.md",
                "EXP-X/run-unknown-schema.json", "EXP-X/foreign.csv"]
