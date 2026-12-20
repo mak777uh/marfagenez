@@ -88,6 +88,10 @@ enum Kind {
     /// и producer-mirror рёбер p_K (c_K ← p_g2). Founder-сеть имеет каталитический 3-цикл,
     /// поэтому активность p_g2 катализирует собственное предусловие c_T (price-side канал C-112 жив).
     Gt,
+    /// `Q-136` шаг 2 (FINDING-2231, гипотеза H′): дупликат p_food (procs[0]) — добавка ПОСТАВКИ
+    /// MOL_A, а не спроса. Контраст с Gn: тот же класс «геном +1 процесс», противоположный знак
+    /// потока (Gn — ekstra потребитель MOL_A, Gf — ekstra производитель). vmax ×1.0 (нейтральный).
+    Gf,
 }
 
 impl Kind {
@@ -122,6 +126,14 @@ impl Kind {
                         .collect();
                     g.producers[j].extend(mirror);
                 }
+                g.procs.push(dup);
+            }
+            Kind::Gf => {
+                // `Q-136` шаг 2 (FINDING-2231, H′): дупликат p_food (procs[0]), id p_gf, vmax ×1.0.
+                // p_food производит МОЛЕКУЛУ MOL_A (outputs), а не основу constraints, поэтому
+                // producer-rёбер у него нет и mirror нечего; needs пустые наследуются clone-ом.
+                let mut dup = g.procs[0].clone();
+                dup.id = "p_gf".to_string();
                 g.procs.push(dup);
             }
             Kind::G | Kind::Gn | Kind::Gn2 => {
@@ -168,6 +180,7 @@ impl Kind {
             Kind::Gn => "Gn",
             Kind::Gn2 => "Gn2",
             Kind::Gt => "Gt",
+            Kind::Gf => "Gf",
         }
     }
 }
@@ -10155,4 +10168,121 @@ fn n60_flow_trajectories() {
     run_arm("mixer", "G", &founders_g, Kind::G, seed0, true);
     run_arm("maint", "A", &founders_a, Kind::A, seed0, false);
     run_arm("maint", "G", &founders_g, Kind::G, seed0, false);
+}
+
+/// Probe n61 (Q-136 шаг 2, FINDING-2231, гипотеза H′): Kind::Gf — дупликат p_food, добавка
+/// ПОСТАВКИ MOL_A вместо спроса. Предсказание заморожено ДО прогона (diagnostic, не confirmatory):
+/// H′ — в maint founders Gf СОБИРАЮТСЯ (asm>0 к шагу 200, в отличие от G/Gn/Gt) и линия
+/// персистирует (focal_alive>0 на шаге 300, births>0); в миксере линия персистирует
+/// (focal_alive>0 на 300). Фальсификатор: Gf ведёт себя как Gn/G (нет сборки в maint /
+/// вымирание в миксере) → H′ закрывается null в этом классе конструкций.
+/// Контраст Gn (ekstra спрос) vs Gf (ekstra поставка) — sham-пара для будущего PREREG-SELFPAY-003.
+/// Arms: maint A/Gf/G, mixer A/Gf/G; 3 seed’а SEED+12100+k × 300 шагов; печать как n58
+/// (каждые 10 шагов n/asm/mean+min cf) + DONE + autopsy-дамп. Read-only диагностика.
+#[test]
+fn n61_flow_paying_novelty() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn run_arm(regime: &str, name: &str, founders: &[Kind], focal: Kind, seed0: u64, mixer: bool) {
+        for k in 0..3u64 {
+            let mut h = if mixer {
+                Herd::new(founders, M_SYM, seed0 + k)
+            } else {
+                maint_kinds(founders, seed0 + k)
+            };
+            if !mixer {
+                h.mu_grow = 0.0;
+                h.cooldown = LIVE_PAUSE;
+            }
+            for step in 1..=300usize {
+                h.step();
+                if step % 10 == 0 {
+                    let mut n = 0usize;
+                    let mut nasm = 0usize;
+                    let mut sum = [0.0f64; 5];
+                    let mut minc = [1.0f64; 5];
+                    for o in h.orgs.iter() {
+                        if o.kind == focal {
+                            n += 1;
+                            if o.assembled_at.is_some() {
+                                nasm += 1;
+                            }
+                            let cf = o.world.cf();
+                            for j in 0..5 {
+                                sum[j] += cf[j];
+                                if cf[j] < minc[j] {
+                                    minc[j] = cf[j];
+                                }
+                            }
+                        }
+                    }
+                    if n > 0 {
+                        println!(
+                            "N61 {} {} seed+{} step {}: n {} asm {} mean_cf [{:.3} {:.3} {:.3} {:.3} {:.3}] min_cf [{:.3} {:.3} {:.3} {:.3} {:.3}]",
+                            regime, name, k, step, n, nasm,
+                            sum[0] / n as f64, sum[1] / n as f64, sum[2] / n as f64, sum[3] / n as f64, sum[4] / n as f64,
+                            minc[0], minc[1], minc[2], minc[3], minc[4]
+                        );
+                    } else {
+                        println!("N61 {} {} seed+{} step {}: n 0 (фокальная порода вымерла)", regime, name, k, step);
+                    }
+                }
+            }
+            let focal_alive = h.orgs.iter().filter(|o| o.kind == focal).count();
+            println!(
+                "N61 {} {} seed+{} DONE: deaths_unassembled {} deaths_after {} births {} pop {} focal_alive {} defect {:.2e} residual {:.2e} autopsy {}",
+                regime, name, k, h.deaths_unassembled, h.deaths_after, h.births, h.orgs.len(), focal_alive, h.defect, h.residual, h.autopsy.len()
+            );
+            for (age, cf, energy, rates_any) in h.autopsy.iter() {
+                println!(
+                    "N61 {} {} seed+{} DEATH age {} cf [{:.3} {:.3} {:.3} {:.3} {:.3}] E {:.3} rates_any {}",
+                    regime, name, k, age, cf[0], cf[1], cf[2], cf[3], cf[4], energy, rates_any
+                );
+            }
+            if mixer {
+                assert!((h.residual + h.defect).abs() < 1e-6, "N61 mixer {}: книга", name);
+            } else {
+                assert!(h.defect.abs() < 1e-9, "N61 maint {}: maint-инвариант", name);
+            }
+        }
+    }
+    let seed0 = SEED + 12100;
+    let founders_a = [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A];
+    let founders_gf = [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A];
+    let founders_g = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    run_arm("maint", "A", &founders_a, Kind::A, seed0, false);
+    run_arm("maint", "Gf", &founders_gf, Kind::Gf, seed0, false);
+    run_arm("maint", "G", &founders_g, Kind::G, seed0, false);
+    run_arm("mixer", "A", &founders_a, Kind::A, seed0, true);
+    run_arm("mixer", "Gf", &founders_gf, Kind::Gf, seed0, true);
+    run_arm("mixer", "G", &founders_g, Kind::G, seed0, true);
 }
