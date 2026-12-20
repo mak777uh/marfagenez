@@ -1316,3 +1316,5 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | probe | реестр | — | — | молчал (нет событий в окне) |
 | ver | реестр | — | — | молчал (нет событий в окне) |
 | worker | реестр | — | — | молчал (нет событий в окне) |
+
+- **Post-closure acceptance:** команда `bash run.sh quick` на committed HEAD `30a2407f` дала rc=0, `PREFLIGHT_GREEN: 294` и финальное `ВСЁ ЗЕЛЁНОЕ`; post-commit re-measure дал named==20 (потолок не менялся), stale==0 и идентичные open-set'ы (36) у обоих парсеров. Push `4c1070e5..30a2407f` верифицирован. P-225 переведён в fixed с evidence трёх локальных HEAD и hosted success на `b1e9377d`/`4c1070e5`; прежний статус сохранён verbatim. Hosted run `50686924793` на `30a2407f` на момент записи in_progress и не заявляется; persistent copies логов и JSON в Windows scratch.
