@@ -31314,3 +31314,12 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Следующий импакт:** Q-132 реактивирован как единственный активный научный фронт при standing delegation владельца; Q-134 остаётся parked. До прогона Q-132 нужны отдельный prereg, read_cost в hash, Sensed vs blind, sham cf, plant-and-recover, MDE/min_events/seed_rule и stopping rule. NOT-CLAIMED: нет herd outcome, P1/P3, доказательства отсутствия обучения или универсального size/power; open_evolution уровень 2. Далее: targeted checks/regeneration/adopt → explicit add → commit → quick gate на clean committed HEAD → push только при green → prereg Q-132.
 - брифинг: docs/agent/briefings/B-20261220T135534Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1429
+### Цикл 1430 [harness] — 20.12, пост-клоуз фикс gate1429: явно названа клауза G8 для Q-132, без override и без переписывания истории
+- **target:** open_evolution
+- **signature:** 1430k01
+- **read:** docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20.md, /tmp/gate1429.log
+- **predicted_delta:** open_evolution 2→2 честно: это только метаданные gate/цикла, научный артефакт и уровень не меняются
+- **artifact:** none — пост-клоуз gate metadata; научный artifact цикла 1429 остаётся docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20.md
+- **outcome:** not_applicable
+- **queue:** Q-132 (клауза G8; Q-143 остаётся parked, Q-134 parked по WIP)
+- Цикл 1430 (пост-клоуз фикс; предыдущий HEAD `c5d7e5770558eb243a21d21496586ab4a1c63ee1`): quick gate1429 на нём завершился с кодом 1 и финальным `PREFLIGHT_RED: провалились: next_step` — единственный live failure. Root cause по `tools/next_step.py`: проверка ищет клаузы топа `G2, G7, G8` в первом фрагменте последней записи; цикл 1429 назвал Q-132, но явно не назвал **G8**. Это дефект метаданных записи, не научного дизайна и не прибора. Честный фикс — новая append-only запись, которая называет **клаузу G8** для Q-132; `override` не используется, старая запись не редактируется, проверка не ослабляется. NO-GO REALDATA, seed-блоки +13000/+13100 и все научные thresholds прежние; herd-прогонов quick gate не делает. Следующий ход: targeted next_step/goal_queue/cycle_contract/append-only/log_check → adopt → commit → quick gate на новом clean HEAD → push диапазона только при `ВСЁ ЗЕЛЁНОЕ`.
