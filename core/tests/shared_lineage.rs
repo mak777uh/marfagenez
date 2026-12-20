@@ -11777,3 +11777,238 @@ fn n71_attachment_diagnostic() {
         }
     }
 }
+
+/// `Q-138` (PREREG-CASCADE-002 rev1 §1+§3, confirmatory n70, CONFIRMATORY): клетка A herd-context
+/// модуляция — запуск РАЗРЕШЁН решением координатора по делегированию владельца (цикл 1420,
+/// QL-ak-gate отвечен; короткое правило владельца «A_k>0 → n70» выполнено измерением n71,
+/// FINDING-2239; PA-4 записан как не решённый, не проваленный). Клетка B исключена до rev2
+/// (решение владельца 4750908c, Q-141). Дизайн БЕЗ правок формул после диагностики: mixes
+/// A-pure [A×6] / A+Gn [A×3,Gn×3] / A+Gf [A×3,Gf×3] в порядке prereg §1, maint 12000 шагов,
+/// mu_grow=0.02, cooldown=LIVE_PAUSE, K=5, SEED+12900+0..4; первичная метрика — R0_created
+/// СРЕДИ A-ОРГАНИЗМОВ (тег линии лога == "A"; урок n63: по тегу, не по arm) — инструмент
+/// n63/n64, от деградированного role-walk н71 НЕ зависит. PA1 (заморожено): R0_created(A в
+/// A+Gn) > R0_created(A в A-pure); порог confirmatory: >0 в ≥3/5 seed-ах против 0/5 в A-pure.
+/// FA (заморожен): в K=5 разницы нет (смешанные ≈ чистые ≈ 0) → herd-context опровергнут,
+/// фронт закрывается второй раз. Книги: assert defect<1e-9 на каждом прогоне (prereg §4).
+#[test]
+fn n70_cascade2_confirmatory() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        // формат: «TAG: рост: G1 дупликация SRC -> DST (vmax xU)» (паттерн n64)
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    fn maint_kinds70(kinds: &[Kind], seed: u64) -> Herd {
+        // точь-в-точь maint_kinds из n64/n69 (база C-143/n64, инструмент primary-метрики n70)
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    #[derive(Default, Clone)]
+    struct TagStats {
+        g1_total: usize,
+        g1_created: usize,
+        r0_num: usize,
+        m1b: usize,
+        founder_src: usize,
+        max_depth: usize,
+    }
+    fn absorb_tagged(h: &Herd, stats: &mut std::collections::HashMap<String, TagStats>) {
+        let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+            std::collections::HashMap::new();
+        for line in &h.log {
+            if line.contains("рост: G1 дупликация ") {
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                let st = stats.entry(tag.clone()).or_default();
+                st.g1_total += 1;
+                if let Some((src, dst)) = parse_g1(line) {
+                    if is_g1_created(&dst, fdup) {
+                        st.g1_created += 1;
+                        parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                    }
+                    if is_g1_created(&src, fdup) {
+                        st.r0_num += 1;
+                    }
+                    if Some(src.as_str()) == fdup {
+                        st.m1b += 1;
+                    }
+                    if !src.starts_with("p_g") {
+                        st.founder_src += 1;
+                    }
+                }
+            }
+        }
+        let keys: Vec<(String, String)> = parent.keys().cloned().collect();
+        for (tag, dst) in keys {
+            let mut depth = 1usize;
+            let mut cur = (tag.clone(), dst.clone());
+            while let Some(p) = parent.get(&cur) {
+                if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                    break;
+                }
+                depth += 1;
+                cur = p.clone();
+                if depth > 16 {
+                    break;
+                }
+            }
+            let st = stats.entry(tag).or_default();
+            st.max_depth = st.max_depth.max(depth);
+        }
+    }
+    fn r0_tpl(st: &TagStats) -> f64 {
+        if st.g1_total > 0 {
+            st.r0_num as f64 / st.g1_total as f64
+        } else {
+            0.0
+        }
+    }
+
+    let seed0 = SEED + 12900;
+    let nseeds = 5u64;
+
+    // ---- Клетка A (единственная в n70): herd-context модуляция, maint 12000 шагов ----
+    let mixes_a: [(&str, [Kind; 6]); 3] = [
+        ("A-pure", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("A+Gn", [Kind::A, Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gn]),
+        ("A+Gf", [Kind::A, Kind::A, Kind::A, Kind::Gf, Kind::Gf, Kind::Gf]),
+    ];
+    let mut pos_of: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for (name, founders) in mixes_a.iter() {
+        let mut agg: std::collections::HashMap<String, TagStats> = std::collections::HashMap::new();
+        let mut defect_max = 0.0f64;
+        let mut pos: usize = 0;
+        for k in 0..nseeds {
+            let mut h = maint_kinds70(founders, seed0 + k);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            assert!(h.defect.abs() < 1e-9, "N70 maint {}: maint-инвариант", name);
+            defect_max = defect_max.max(h.defect.abs());
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            for (tg, st) in stats.iter() {
+                let a = agg.entry(tg.clone()).or_default();
+                a.g1_total += st.g1_total;
+                a.g1_created += st.g1_created;
+                a.r0_num += st.r0_num;
+                a.m1b += st.m1b;
+                a.founder_src += st.founder_src;
+                a.max_depth = a.max_depth.max(st.max_depth);
+            }
+            let empty = TagStats::default();
+            let sa = stats.get("A").unwrap_or(&empty);
+            if sa.r0_num > 0 {
+                pos += 1;
+            }
+            let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+            let births_a = h.birth_log.iter().filter(|t| **t == "A").count();
+            let pers_a = h
+                .orgs
+                .iter()
+                .filter(|o| {
+                    o.kind == Kind::A
+                        && o.genome
+                            .procs
+                            .iter()
+                            .any(|p| p.present && is_g1_created(&p.id, None))
+                })
+                .count();
+            println!(
+                "N70A {} seed+{} tagA: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {} aliveA {} aliveAll {} birthsA {} persA {} POS{}",
+                name, k, sa.g1_total, sa.g1_created, sa.r0_num, r0_tpl(sa), sa.m1b,
+                sa.max_depth, alive_a, h.orgs.len(), births_a, pers_a, if sa.r0_num > 0 { 1 } else { 0 }
+            );
+            for (tg, st) in stats.iter() {
+                if tg != "A" {
+                    println!(
+                        "N70A {} seed+{} othertag={}: G1_total {} R0_num {} M1b {} depth {}",
+                        name, k, tg, st.g1_total, st.r0_num, st.m1b, st.max_depth
+                    );
+                }
+            }
+        }
+        pos_of.insert(name.to_string(), pos);
+        let empty = TagStats::default();
+        let sa = agg.get("A").unwrap_or(&empty);
+        println!(
+            "N70A {} SUMMARY tagA: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} founder_src {} depth {} defect_max {:.3e} POS {}/{}",
+            name, sa.g1_total, sa.g1_created, sa.r0_num, r0_tpl(sa), sa.m1b, sa.founder_src,
+            sa.max_depth, defect_max, pos, nseeds
+        );
+    }
+
+    // ---- Замороженные критерии PA1 / FA (prereg §1), механический отчёт ДО интерпретации ----
+    let zero = 0usize;
+    let pos_pure = *pos_of.get("A-pure").unwrap_or(&zero);
+    let pos_gn = *pos_of.get("A+Gn").unwrap_or(&zero);
+    let pos_gf = *pos_of.get("A+Gf").unwrap_or(&zero);
+    println!(
+        "N70 PA1 COUNTS: posA-pure {}/{} posA+Gn {}/{} posA+Gf {}/{}",
+        pos_pure, nseeds, pos_gn, nseeds, pos_gf, nseeds
+    );
+    if pos_gn >= 3 && pos_pure == 0 {
+        println!("N70 PA1 VERDICT: CONFIRMED (frozen criterion: >0 in >=3/5 A+Gn seeds vs 0/5 A-pure)");
+    } else if pos_gn == 0 && pos_pure == 0 && pos_gf == 0 {
+        println!("N70 FA VERDICT: FIRES (frozen: no difference in K=5, all ~0) — herd-context refuted, front closes second time per prereg §1");
+    } else {
+        println!("N70 PA1 VERDICT: NOT CONFIRMED (mixed counts) — frozen-rule assignment in FINDING-2240, criterion not rewritten post-factum");
+    }
+}
