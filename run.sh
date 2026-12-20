@@ -1134,10 +1134,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check lean_impact_selftest python3 tools/lean_impact.py --selftest
   preflight_check live_numbers_selftest python3 tools/live_numbers.py --selftest
   preflight_check reg_artifact_audit_selftest python3 tools/reg_artifact_audit.py --selftest
-  # PR-04 (M-91): каталог неисправностей канала. В preflight — только
-  # `--selftest` (обе стороны и мутанты, доли секунды); сама матрица — секция
-  # `gatefault`. Гейт обязан оставаться быстрым, а прибор — уметь краснеть.
+  # PR-04 (M-91): каталог неисправностей канала. В preflight — selftest и
+  # freshness --check (P-224); полная матрица — отдельная секция `gatefault`.
+  # Гейт обязан оставаться быстрым, а прибор — уметь краснеть.
   preflight_check gatefault_selftest python3 checks/gate_fault_injection.py --selftest
+  preflight_check gatefault_matrix_fresh python3 checks/gate_fault_injection.py --check
   # P-141/P-142: артефакт не имеет права утверждать больше, чем проверено
   # (provisional=false при review_matches_current_design=false — пропуск,
   # купленный именем approved). Проверка читает только сами артефакты.

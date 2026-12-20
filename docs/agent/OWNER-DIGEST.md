@@ -1227,3 +1227,42 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 - **Post-closure probe evidence:** по команде `python3 checks/gate_probes.py --run --only checks/strategic_review.py` на committed HEAD `bcd4a631` получены clean rc=0, defect rc=1 и метка `PROBE_PLANTED`; наблюдение записано в `docs/GATE-PROBES.json`. Предыдущие pending-формулировки выше — исторический snapshot до этого прогона; финальный quick gate, hosted result и push по-прежнему pending.
 
 - **Post-closure gate1439 RED:** команда `bash run.sh quick` на `3fafbb4b` дала rc=1 только с `gate_coverage_fresh`; после штатной `python3 tools/gate_coverage.py --write` команда `python3 checks/gate_coverage_fresh.py` зелёная. Изменены только `gate_lines` и hash `run.sh`; P-225 registered fixed locally. Повторный полный quick gate на новом HEAD и push по-прежнему pending; предыдущий RED сохранён.
+
+# Дайджест владельцу — цикл 1440
+
+брифинг: docs/agent/briefings/B-20261220T193745Z.json · head: b1e9377d · окно: 2026-12-20T00:00:00Z .. 2026-12-20T19:37:45+00:00
+
+## 1. Что нового узнали
+
+- Hosted run `50662983493` на `2f5eb411` завершён success; job `156329692944` `Rust + Lean + Verus + local gate` тоже success. Это подтверждает ATLAS fix на предыдущем HEAD, но не на новых коммитах.
+- Текущий hosted `50670195574` на `b1e9377d` при последней проверке in_progress. Локально P-224 подтверждён: quick не исполнял gate-fault matrix freshness `--check`.
+
+## 2. Что починили
+
+- Cycle 1440 добавляет `gatefault_matrix_fresh` в preflight/quick, обновляет PROTOCOL/TOOLS-REGISTRY и регенерирует derived matrix/coverage штатными writer. P-224 пока остаётся open: нужны planted stale quick RED и clean quick GREEN на одном committed HEAD. Свидетели: `run.sh`, `checks/gate_fault_injection.py`, `lab/gate-fault-matrix.json`, `docs/GATE-COVERAGE.json`.
+- Hosted-статусы записаны append-only в cycle records; старая карточка P-217 и RED history не переписываются. Правки tracked-файлов получат `tools/apply_patch.py` receipts.
+
+## 3. Есть ли толк
+
+Частично — слепое пятно quick устранено в коде workflow, но closure P-224 ещё не доказана двухсторонним quick-тестом и полным gate. P-217 hosted-confirmed только на `2f5eb411`; `open_evolution` остаётся 2, Q-132 DESIGN BLOCKED — свидетели: `run.sh`, `docs/QUEUE.md`, `ci-50662983493-status-windows.json`.
+
+## 4. Что не работает
+
+- Planted stale/clean quick, independent review и полный quick gate на новом HEAD pending. Текущий hosted `50670195574` ещё не дал conclusion; push cycle 1440 запрещён до неактивного previous hosted и зелёного local gate.
+- P-222 semantic Strategic Review и P-223 status parser остаются open. Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Регенерировать derived artifacts, прогнать targeted checks и independent review; закоммитить intended files без service inbox/perf-ledger.
+2. На committed HEAD исполнить planted stale `bash run.sh quick` в disposable worktree (ожидается именно `gatefault_matrix_fresh` RED) и чистый full quick (ожидается `ВСЁ ЗЕЛЁНОЕ`). Только после обеих сторон обновить P-224 статус append-only/post-closure.
+3. Перепроверить hosted `50670195574`; push только при его завершении и local rc=0. Не возобновлять Q-132/herd/REALDATA.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | P-224 wiring, cycle 1440, hosted evidence | derived regeneration/targeted/stale-clean quick pending | активен |
+| worker | registry active | свежая доска | ACTION REQUIRED нет (`B-20261220T193745Z.json`) | активен |
+| ci-reviewer | независимый reviewer | turns 8–10 NO_BLOCKERS; review cycle 1440 запрошен | результат pending | ожидание |
+| proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
