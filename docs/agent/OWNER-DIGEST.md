@@ -933,3 +933,48 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | power-sim | независимый subagent, предыдущий цикл | REALDATA stress/provenance | result-consistent addendum, accepted_lag=null | завершил; REALDATA parked |
 | coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле 1432 не выдано | — | revoked |
 | legacy workers | старые subagents | до текущего цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |
+
+# Дайджест владельцу — цикл 1433
+
+брифинг: docs/agent/briefings/B-20261220T153209Z.json · head: b448f1ce · окно: 2026-12-20T00:00:00Z .. 2026-12-20T15:32:09+00:00
+
+## 1. Что нового узнали
+
+- На одном HEAD `b448f1ce` живой quick gate занял 655 s, повторный с теми же source/helper bytes — 274 s; оба exit 0, `PREFLIGHT_GREEN: 292`, финал `ВСЁ ЗЕЛЁНОЕ` — свидетели: `/tmp/gate1432-live.log`, `/tmp/gate1432-hit.log`, `/tmp/gate1432-results.json`.
+- Повторный прогон дал настоящие HIT для claims key `e64e927f2732569b` и audit key `997f936d9d189cfc`, без повторных STORE; claims 437→0 s, audit 265→0 s — свидетели: строки HIT в `/tmp/gate1432-hit.log`, `lab/perf-ledger.jsonl`.
+- Cache переживает gate-pin worktree: записи остались в общем root target после удаления pin, а независимая проверка дала 2/2 schema-2 records с совпадающими source/helper/output hashes — свидетель: `python3 /mnt/c/Users/Admin/.vibe/scratch/63f4b9d9-8de2-4fe8-8012-eaafe8e73a5c/summarize_node_cache.py`.
+
+## 2. Что починили
+
+- Подтверждён и задокументирован практический fix дорогих повторов: wall time 655→274 s, −381 s (−58.2%); параллельные section seconds не выданы за wall savings — свидетель: `python3 /mnt/c/Users/Admin/.vibe/scratch/63f4b9d9-8de2-4fe8-8012-eaafe8e73a5c/verify_gate1432_results.py` → `GATE1432_RESULTS_GREEN`.
+- Предыдущий red `goal_vector_stall` не скрыт: он сохранён в `/tmp/gate1431-live.log`, а цикл 1432 содержит message-only fix и named stall-accepted; текущий cycle 1433 — только post-closure harness evidence, без изменения научной карты.
+- Добавлены append-only journal/state/question записи с точными ключами, длительностями и границами claim — свидетели: `docs/agent/AGENT_LOG.md`, `docs/agent/AGENT_STATE.md`, `lab/questions.jsonl` signature `1433k01`.
+
+## 3. Есть ли толк
+
+Частично — для повторной проверки harness эффект большой и измеренный: −58.2% wall time на одной паре прогонов (`/tmp/gate1432-results.json`). Для науки нового результата нет: `open_evolution` остаётся 2, Q-132 не прогонялся, REALDATA не размораживался. Cache не заменяет forced-live CI, независимый audit или зелёный confirmation gate на финальном HEAD.
+
+## 4. Что не работает
+
+- Hit-прогон всё ещё занимает 274 s: preflight и остальные секции теперь доминируют, поэтому следующие оптимизации должны идти по ledger, а не вслепую — свидетель: `lab/perf-ledger.jsonl`.
+- Остаются LOW cache follow-up от independent reviewer: widen JS lint patterns, ms-scale TOCTOU и clean OSError handling; они не закрываются этой записью — свидетель: `docs/agent/OWNER-DIGEST.md` цикл 1431 и scratch `cache-reviewer-turn2-go.md`.
+- Q-132 по-прежнему требует независимого redesign до seed/freeze/run; REALDATA остаётся parked/design-blocked. Внешняя Windows CPU contention не доказана единственной причиной общих тормозов — свидетели: `docs/QUEUE.md`, `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20.md`.
+- Push ещё не выполнен: сначала нужен confirmation gate на HEAD с этой пост-клоуз записью.
+
+## 5. Что дальше
+
+1. Провести регенерацию и targeted checks, закоммитить цикл 1433 с реальным hash в journal.
+2. Запустить confirmation quick gate на новом HEAD; JS/helper не менялись, ожидаются те же HIT, но требуются фактические exit 0 и `ВСЁ ЗЕЛЁНОЕ`. Только затем push диапазона и сверка `HEAD == origin/master` — будущие свидетели `/tmp/gate1433-confirm.log`, `git rev-parse HEAD origin/master`.
+3. После push перейти к независимому redesign Q-132 по десяти условиям NO-FREEZE review и отдельно оформить LOW cache follow-up; herd/REALDATA runs не запускать без нового явного разрешения и валидного prereg.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | два gate на одном HEAD, independent result/cache verification, post-closure records | live 655 s → hit 274 s; оба rc=0; 2/2 cache records green (`/tmp/gate1432-results.json`) | активен, перед confirmation commit/gate/push |
+| worker | registry active | свежая доска перед briefing | ACTION REQUIRED нет (`python3 tools/main_briefing.py --check docs/agent/briefings/B-20261220T153209Z.json`) | активен, новых задач не выдано |
+| cache-reviewer | независимый subagent | schema-2 review в цикле 1431 | turn 1 NO-GO → turn 2 GO; теперь real STORE+HIT подтверждены main | завершил; LOW notes открыты |
+| proprio-reviewer | независимый subagent | Q-132 design review | NO-FREEZE и десять условий redesign | завершил; прогон не разрешён |
+| power-sim | независимый subagent | REALDATA stress/provenance | result-consistent addendum, accepted_lag=null | завершил; REALDATA parked |
+| coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле 1433 не выдано | — | revoked |
+| legacy workers | старые subagents | до текущего цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |
