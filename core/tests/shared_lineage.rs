@@ -10286,3 +10286,128 @@ fn n61_flow_paying_novelty() {
     run_arm("mixer", "Gf", &founders_gf, Kind::Gf, seed0, true);
     run_arm("mixer", "G", &founders_g, Kind::G, seed0, true);
 }
+
+/// Confirmatory n62 по ЗАМОРОЖЕННОМУ PREREG-SELFPAY-003 (docs/prereg/PREREG-SELFPAY-003.md,
+/// коммит c686e0d1 ДО этого прогона). Гипотеза H′: Kind::Gf (дупликат p_food, добавка поставки
+/// MOL_A) проходит фильтр сборки и персистирует, а Kind::Gn (ekstra спрос) погибает — sham-пара.
+/// Плечи: maint A/Gf/Gn/G (300 шагов, метрики: сборка founders к шагу 200, focal_alive, births
+/// focal, autopsy) и mixer A/Gf/Gn/G (1500 шагов, горизонт C-141: final share focal по seed’ам,
+/// focal org-steps frac, focal_alive, births, deaths, autopsy). Свежие seed’ы SEED+12200+k, 5 на плечо.
+/// Замороженные вердикты: M1 (maint) — Gf собирается к 200 в >=4/5 seed’ов, Gn <=1/5;
+/// M2 (mixer) — mean final share Gf >= 2x Gn И focal_alive Gf >=1 в >=4/5 seed’ов, Gn =0 в >=4/5.
+/// Фальсификатор (rev PREREG §3): Gf ~ Gn по сборке и персистенции -> H′ null, записать один раз.
+/// Книги: maint defect<1e-9; mixer |residual+defect|<1e-6 (asserts). Аномалии магнитуды defect
+/// фиксируются отдельно (класс n58/n61 mixer G-семья).
+#[test]
+fn n62_selfpay003_confirmatory() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn birth_tag_count(h: &Herd, tag: &str) -> usize {
+        let mut n = 0usize;
+        for t in h.birth_log.iter() {
+            if *t == tag {
+                n += 1;
+            }
+        }
+        n
+    }
+    for regime in 0..2 {
+        let mixer = regime == 1;
+        let steps = if mixer { 1500usize } else { 300usize };
+        let seed0 = SEED + 12200;
+        let arms: [(&str, [Kind; 6], Kind); 4] = [
+            ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A], Kind::A),
+            ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A], Kind::Gf),
+            ("Gn", [Kind::Gn, Kind::Gn, Kind::Gn, Kind::A, Kind::A, Kind::A], Kind::Gn),
+            ("G", [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A], Kind::G),
+        ];
+        for (name, founders, focal) in arms.iter() {
+            let mut shares: Vec<f64> = Vec::new();
+            let mut alive_fin: Vec<usize> = Vec::new();
+            let mut asm_by_200: Vec<bool> = Vec::new();
+            let mut births_focal: Vec<usize> = Vec::new();
+            let mut focal_steps = 0usize;
+            let mut total_steps = 0usize;
+            let mut deaths_after = 0usize;
+            let mut deaths_unasm = 0usize;
+            let mut autopsy_n = 0usize;
+            for k in 0..5u64 {
+                let mut h = if mixer {
+                    Herd::new(founders, M_SYM, seed0 + k)
+                } else {
+                    maint_kinds(founders, seed0 + k)
+                };
+                if !mixer {
+                    h.mu_grow = 0.0;
+                    h.cooldown = LIVE_PAUSE;
+                }
+                let mut asm200 = false;
+                for step in 1..=steps {
+                    h.step();
+                    for o in h.orgs.iter() {
+                        total_steps += 1;
+                        if o.kind == *focal {
+                            focal_steps += 1;
+                        }
+                    }
+                    if step == 200 {
+                        asm200 = h.orgs.iter().any(|o| o.kind == *focal && o.assembled_at.is_some());
+                    }
+                }
+                let nx = h.orgs.iter().filter(|o| o.kind == *focal).count();
+                let total = h.orgs.len();
+                shares.push(if total > 0 { nx as f64 / total as f64 } else { 0.0 });
+                alive_fin.push(nx);
+                asm_by_200.push(asm200);
+                births_focal.push(birth_tag_count(&h, name));
+                deaths_after += h.deaths_after;
+                deaths_unasm += h.deaths_unassembled;
+                autopsy_n += h.autopsy.len();
+                if mixer {
+                    assert!((h.residual + h.defect).abs() < 1e-6, "N62 mixer {}: книга", name);
+                } else {
+                    assert!(h.defect.abs() < 1e-9, "N62 maint {}: maint-инвариант", name);
+                }
+            }
+            let mean_share = shares.iter().sum::<f64>() / 5.0;
+            let asm_n = asm_by_200.iter().filter(|b| **b).count();
+            let n_alive_pos = alive_fin.iter().filter(|n| **n > 0).count();
+            let frac = focal_steps as f64 / total_steps.max(1) as f64;
+            let regime_s = if mixer { "mixer" } else { "maint" };
+            println!(
+                "N62 {} {} SUMMARY: mean_share {:.4} asm_by_200 {}/5 focal_alive_pos {}/5 alive {:?} births_focal {:?} org-steps_frac {:.4} deaths_unasm {} deaths_after {} autopsy {} defect_anomaly_note {}",
+                regime_s, name, mean_share, asm_n, n_alive_pos, alive_fin, births_focal, frac, deaths_unasm, deaths_after, autopsy_n,
+                if mixer && deaths_after == 0 { "clean" } else { "check" }
+            );
+        }
+    }
+}
