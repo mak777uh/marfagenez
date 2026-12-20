@@ -11414,3 +11414,366 @@ fn n69_cascade2_diagnostic() {
         );
     }
 }
+
+/// `Q-140` (PREREG-CASCADE-002 Addendum A_k §7, diagnostic n71, EXPLORATORY): attachment-метрика
+/// A_k — решающий замер ПЕРЕД n70 (решение владельца 20.12, коммит 4750908c). Те же клетки, что n69
+/// (репликация на свежих seed-ах), K=3, SEED+13200+0..2. Read-only: метрики пост-хок из h.log и
+/// финальных геномов; код генома не меняется, поток rng не трогается.
+/// Структурная лемма L-att (addendum §7.1): статус присоединения (producers-ссылка) устанавливается
+/// при рождении (founder или G1/ENDO-mirror источника) и не меняется; лист рождает только листьев.
+/// Предсказания PA-1…PA-5 и фальсификатор FA-k — addendum §7.3–7.4; вердикт пишется в FINDING-2239.
+#[test]
+fn n71_attachment_diagnostic() {
+    fn parse_growth(line: &str) -> Option<(String, String, String)> {
+        // форматы: «TAG: рост: G1 дупликация SRC -> DST (vmax xU)» и «рост: ENDO дупликация ...»
+        let i = line.find(" дупликация ")?;
+        let kind = if line[..i].ends_with("рост: G1") {
+            "G1".to_string()
+        } else if line[..i].ends_with("рост: ENDO") {
+            "ENDO".to_string()
+        } else {
+            return None;
+        };
+        let rest = &line[i + " дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((kind, src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    // Роль founder-id статична по Kind::genome() (addendum §7.1): p_food/p_gf — лист,
+    // p_seed/p_T/p_K/p_R/p_BD — attached; p_g1 у tag Gn — founder-dup С mirror (attached),
+    // p_g1 у tag A — созданный (роль по родословной). Возвращает None, если id — created.
+    fn founder_role(tag: &str, id: &str) -> Option<bool> {
+        match id {
+            "p_food" => Some(false),
+            "p_gf" if tag == "Gf" => Some(false),
+            "p_seed" | "p_T" | "p_K" | "p_R" | "p_BD" => Some(true),
+            "p_g1" if tag == "Gn" || tag == "G" || tag == "Gn2" => Some(true),
+            "p_g2" if tag == "Gt" => Some(true),
+            _ => None,
+        }
+    }
+    fn maint_kinds71(kinds: &[Kind], seed: u64) -> Herd {
+        // точь-в-точь maint_kinds69 из n69 (база C-143/n64)
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Role {
+        Attached,
+        Leaf,
+        Ambiguous,
+        Unknown,
+    }
+    struct Absorb {
+        parent: std::collections::HashMap<(String, String), (String, String)>,
+        dst_count: std::collections::HashMap<(String, String), usize>,
+        // события по роли источника: (attached, leaf, created_resolved_attached,
+        // created_resolved_leaf, ambiguous, unknown)
+        ev_src: [usize; 6],
+        // R0-события (src — created) по роли DST-линии: (attached, leaf, ambiguous, unknown)
+        r0_role: [usize; 4],
+        g1_total: usize,
+        endo_total: usize,
+        r0_num: usize,
+    }
+    impl Absorb {
+        fn new() -> Self {
+            Absorb {
+                parent: std::collections::HashMap::new(),
+                dst_count: std::collections::HashMap::new(),
+                ev_src: [0; 6],
+                r0_role: [0; 4],
+                g1_total: 0,
+                endo_total: 0,
+                r0_num: 0,
+            }
+        }
+        fn absorb(&mut self, h: &Herd) {
+            for line in &h.log {
+                if !line.contains(" дупликация ") {
+                    continue;
+                }
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                if let Some((kind, src, dst)) = parse_growth(line) {
+                    if kind == "G1" {
+                        self.g1_total += 1;
+                    } else {
+                        self.endo_total += 1;
+                    }
+                    let key = (tag.clone(), dst.clone());
+                    *self.dst_count.entry(key.clone()).or_insert(0) += 1;
+                    let src_created = is_g1_created(&src, fdup);
+                    let dst_created = is_g1_created(&dst, fdup);
+                    if dst_created {
+                        self.parent.insert(key, (tag.clone(), src.clone()));
+                    }
+                    if src_created && kind == "G1" {
+                        self.r0_num += 1;
+                    }
+                    // роль источника на момент события нереконструируема пост-хок для created-id
+                    // (коллизии Across организмов); founder-id роль статична.
+                    match founder_role(&tag, &src) {
+                        Some(true) => self.ev_src[0] += 1,
+                        Some(false) => self.ev_src[1] += 1,
+                        None => {
+                            if src_created {
+                                self.ev_src[5] += 1; // created-источник: роль пост-хок неоднозначна
+                            } else {
+                                self.ev_src[5] += 1;
+                            }
+                        }
+                    }
+                    let _ = dst_created;
+                }
+            }
+        }
+        fn ambiguous(&self) -> std::collections::HashSet<(String, String)> {
+            self.dst_count
+                .iter()
+                .filter(|(_, c)| **c >= 2)
+                .map(|(k, _)| k.clone())
+                .collect()
+        }
+        // роль линии по родословной: обход parent map до founder-id; ambiguous ключи -> Ambiguous
+        fn role_of(
+            &self,
+            tag: &str,
+            id: &str,
+            amb: &std::collections::HashSet<(String, String)>,
+        ) -> Role {
+            let mut cur = (tag.to_string(), id.to_string());
+            for _ in 0..16 {
+                if amb.contains(&cur) {
+                    return Role::Ambiguous;
+                }
+                match founder_role(&cur.0, &cur.1) {
+                    Some(true) => return Role::Attached,
+                    Some(false) => return Role::Leaf,
+                    None => {}
+                }
+                match self.parent.get(&cur) {
+                    Some(p) => cur = p.clone(),
+                    None => return Role::Unknown,
+                }
+            }
+            Role::Unknown
+        }
+        // R0 по роли DST-линии (заполняется после absorb, когда parent map полон); только G1,
+        // для сравнимости с R0_num инструментом n69
+        fn finish_r0_roles(&mut self, h: &Herd, amb: &std::collections::HashSet<(String, String)>) {
+            for line in &h.log {
+                if !line.contains(" дупликация ") {
+                    continue;
+                }
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                if let Some((kind, src, dst)) = parse_growth(line) {
+                    if kind == "G1" && is_g1_created(&src, fdup) {
+                        match self.role_of(&tag, &dst, amb) {
+                            Role::Attached => self.r0_role[0] += 1,
+                            Role::Leaf => self.r0_role[1] += 1,
+                            Role::Ambiguous => self.r0_role[2] += 1,
+                            Role::Unknown => self.r0_role[3] += 1,
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // финальный геном: A_k_alive + lemma cross-check. Возвращает
+    // (created_present_attached, created_present_leaf, created_absent_attached, created_absent_leaf,
+    //  xcheck_match, xcheck_mismatch, xcheck_ambiguous, xcheck_unknown)
+    fn genome_attachment(h: &Herd, ab: &Absorb, amb: &std::collections::HashSet<(String, String)>) -> [usize; 8] {
+        let mut out = [0usize; 8];
+        for o in &h.orgs {
+            let tag = o.kind.tag();
+            let fdup = founder_dup(tag);
+            let mut attached_idx: std::collections::HashSet<usize> = std::collections::HashSet::new();
+            for j in 0..o.genome.producers.len() {
+                for (pi, _) in &o.genome.producers[j] {
+                    attached_idx.insert(*pi);
+                }
+            }
+            for (idx, p) in o.genome.procs.iter().enumerate() {
+                if !is_g1_created(&p.id, fdup) {
+                    continue;
+                }
+                let by_prod = attached_idx.contains(&idx);
+                if p.present {
+                    if by_prod {
+                        out[0] += 1;
+                    } else {
+                        out[1] += 1;
+                    }
+                } else if by_prod {
+                    out[2] += 1;
+                } else {
+                    out[3] += 1;
+                }
+                // lemma cross-check только для present (absent — сеть выключена, роль формальна)
+                if p.present {
+                    match ab.role_of(tag, &p.id, amb) {
+                        Role::Attached => {
+                            if by_prod {
+                                out[4] += 1;
+                            } else {
+                                out[5] += 1;
+                            }
+                        }
+                        Role::Leaf => {
+                            if by_prod {
+                                out[5] += 1;
+                            } else {
+                                out[4] += 1;
+                            }
+                        }
+                        Role::Ambiguous => out[6] += 1,
+                        Role::Unknown => out[7] += 1,
+                    }
+                }
+            }
+        }
+        out
+    }
+    fn report_cell(
+        prefix: &str,
+        name: &str,
+        k: u64,
+        h: &Herd,
+        ab: &Absorb,
+        ga: [usize; 8],
+        amb_n: usize,
+        defect: f64,
+    ) {
+        let created_present = ga[0] + ga[1];
+        let a_k = if created_present > 0 {
+            ga[0] as f64 / created_present as f64
+        } else {
+            0.0
+        };
+        let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+        let births_a = h.birth_log.iter().filter(|t| **t == "A").count();
+        println!(
+            "{} {} seed+{}: A_k_alive {:.4} (att {} / leaf {} / absent_att {} / absent_leaf {}) xcheck(match {} mismatch {} amb {} unk {}) amb_keys {} | ev_src(att {} leaf {} created_unresolved {}) G1_total {} ENDO_total {} R0_num {} R0_by_role(att {} leaf {} amb {} unk {}) | aliveA {} birthsA {} aliveAll {} defect {:.3e}",
+            prefix, name, k, a_k, ga[0], ga[1], ga[2], ga[3], ga[4], ga[5], ga[6], ga[7], amb_n,
+            ab.ev_src[0], ab.ev_src[1], ab.ev_src[5], ab.g1_total, ab.endo_total, ab.r0_num, ab.r0_role[0],
+            ab.r0_role[1], ab.r0_role[2], ab.r0_role[3], alive_a, births_a, h.orgs.len(), defect
+        );
+    }
+
+    let seed0 = SEED + 13200;
+    let nseeds = 3u64;
+
+    // ---- Клетка A: maint 12000 (те же mixes, что n69) ----
+    let mixes_a: [(&str, [Kind; 6]); 3] = [
+        ("A-pure", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("A+Gn", [Kind::A, Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gn]),
+        ("A+Gf", [Kind::A, Kind::A, Kind::A, Kind::Gf, Kind::Gf, Kind::Gf]),
+    ];
+    for (name, founders) in mixes_a.iter() {
+        for k in 0..nseeds {
+            let mut h = maint_kinds71(founders, seed0 + k);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            assert!(h.defect.abs() < 1e-9, "N71 maint {}: maint-инвариант", name);
+            let mut ab = Absorb::new();
+            ab.absorb(&h);
+            let amb = ab.ambiguous();
+            let amb_n = amb.len();
+            ab.finish_r0_roles(&h, &amb);
+            let ga = genome_attachment(&h, &ab, &amb);
+            report_cell("N71A", name, k, &h, &ab, ga, amb_n, h.defect.abs());
+        }
+    }
+
+    // ---- Клетка B: mixer 3000 (те же фоны, что n69) ----
+    let mixes_b: [(&str, [Kind; 6]); 2] = [
+        ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A]),
+    ];
+    for (name, founders) in mixes_b.iter() {
+        for k in 0..nseeds {
+            let mut h = Herd::new(founders, M_SYM, seed0 + k);
+            h.admissible = true;
+            h.mu_grow = 0.02;
+            for _ in 0..3000usize {
+                h.step();
+            }
+            assert!(
+                (h.residual + h.defect).abs() < 1e-6,
+                "N71 mixer {}: книга миксера обязана сойтись",
+                name
+            );
+            let mut ab = Absorb::new();
+            ab.absorb(&h);
+            let amb = ab.ambiguous();
+            let amb_n = amb.len();
+            ab.finish_r0_roles(&h, &amb);
+            let ga = genome_attachment(&h, &ab, &amb);
+            report_cell("N71B", name, k, &h, &ab, ga, amb_n, h.defect.abs());
+            println!(
+                "N71B {} seed+{}: births {} POWER_VOID {}",
+                name,
+                k,
+                h.births,
+                h.births < 20
+            );
+        }
+    }
+}
