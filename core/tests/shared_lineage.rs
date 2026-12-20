@@ -12012,3 +12012,192 @@ fn n70_cascade2_confirmatory() {
         println!("N70 PA1 VERDICT: NOT CONFIRMED (mixed counts) — frozen-rule assignment in FINDING-2240, criterion not rewritten post-factum");
     }
 }
+
+/// `Q-141` (PREREG-CASCADE-002 rev2 §1–2, цикл 1420): изолированный 4-плечевой тест reproduce +
+/// planted-violations. Genome-level, изолирован от динамики стада: N=500 триалов на плечо,
+/// seed триала = SEED+13300+t (блок свободен, проверен grep при фризе). Измерение книги — тот же
+/// прибор, что herd (shared_lineage.rs:1013): Org::new строит World из genoma.to_net(), метрика —
+/// Σ_i |world.mass_defect(i)| (abs-сумма, разрывы разных процессов не сокращаются знаками);
+/// book_delta = abs_sum(ребёнок) − abs_sum(родитель); book_broken ⟺ book_delta > 1e-9.
+/// Плечи и предсказания P1–P5 заморожены в PREREG-CASCADE-002 rev2 ДО прогона; механические
+/// verdict-строки печатаются ниже ДО интерпретации. Прогон — СЛЕДУЮЩИМ коммитом после фриза.
+#[test]
+fn n72_reproduce_4arm_isolated() {
+    fn abs_book(g: &Genome) -> f64 {
+        let org = Org::new(g.clone(), Kind::A, 4.0, false);
+        let n = org.world.net.processes.len();
+        let mut s = 0.0f64;
+        for i in 0..n {
+            s += org.world.mass_defect(i).abs();
+        }
+        s
+    }
+    fn new_pg(g: &Genome) -> (usize, usize) {
+        // (всего новых id p_g* у ребёнка, из них present); у founder A id p_g* нет
+        let mut tot = 0usize;
+        let mut pres = 0usize;
+        for p in &g.procs {
+            if let Some(rest) = p.id.strip_prefix("p_g") {
+                if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+                    tot += 1;
+                    if p.present {
+                        pres += 1;
+                    }
+                }
+            }
+        }
+        (tot, pres)
+    }
+
+    let parent = Kind::A.genome();
+    let parent_abs = abs_book(&parent);
+    let parent_ids: Vec<String> = parent.procs.iter().map(|p| p.id.clone()).collect();
+    println!("N72 parent_abs {:.3e} parent_procs {:?}", parent_abs, parent_ids);
+
+    const N: u64 = 500;
+    let names = [
+        "A1_old_reproduce",
+        "A2_admissible_defaults",
+        "A2b_edges_only",
+        "A3_clean_growth",
+        "A4_control",
+    ];
+    let mut broken = [0usize; 5];
+    let mut novelty_trials = [0usize; 5]; // триалов с ≥1 новым PRESENT p_g*
+    let mut created_tot = [0usize; 5]; // новых id p_g* всего (present или absent)
+    let mut created_pres = [0usize; 5]; // из них present
+    let mut dmin = [f64::MAX; 5];
+    let mut dmax = [f64::MIN; 5];
+    let mut children_a3: Vec<Genome> = Vec::new();
+
+    for t in 0..N {
+        let seed = SEED + 13300 + t;
+        for arm in 0..5usize {
+            let mut rng = Rng2::new(seed);
+            let child = match arm {
+                0 => parent.reproduce(0.02, 3, 1.0, &mut rng).0,
+                1 => parent
+                    .copy_with_growth_endo(0.02, 0.02, 0.0, 0.0, &mut rng, &EndoInput::none())
+                    .0,
+                2 => parent
+                    .copy_with_growth_endo(0.0, 0.02, 0.0, 0.0, &mut rng, &EndoInput::none())
+                    .0,
+                3 => parent
+                    .copy_with_growth_endo(0.0, 0.0, 0.0, 0.02, &mut rng, &EndoInput::none())
+                    .0,
+                _ => parent.clone(),
+            };
+            let d = abs_book(&child) - parent_abs;
+            if d > 1e-9 {
+                broken[arm] += 1;
+            }
+            if d < dmin[arm] {
+                dmin[arm] = d;
+            }
+            if d > dmax[arm] {
+                dmax[arm] = d;
+            }
+            let (tot, pres) = new_pg(&child);
+            created_tot[arm] += tot;
+            created_pres[arm] += pres;
+            if pres > 0 {
+                novelty_trials[arm] += 1;
+            }
+            if arm == 3 {
+                children_a3.push(child);
+            }
+        }
+    }
+
+    for arm in 0..5usize {
+        println!(
+            "N72 {} : N {} book_broken {} ({:.4}) novelty_present_trials {} created_tot {} created_pres {} delta_min {:.3e} delta_max {:.3e}",
+            names[arm],
+            N,
+            broken[arm],
+            broken[arm] as f64 / N as f64,
+            novelty_trials[arm],
+            created_tot[arm],
+            created_pres[arm],
+            dmin[arm],
+            dmax[arm]
+        );
+    }
+
+    // ---- Planted-violations (rev2 §2): зубы прибора книг (на копиях детей A3, динамику не меняют) ----
+    let mut recall_mass = 0usize;
+    let mut recall_base = 0usize;
+    let n_planted = 20usize;
+    for child in children_a3.iter().take(n_planted) {
+        let clean = abs_book(child);
+        // книга массы: inputs+1 в первый процесс (у founder p_food inputs непусты)
+        let mut m = child.clone();
+        m.procs[0].inputs[0].1 += 1;
+        if (abs_book(&m) - clean).abs() > 1e-9 {
+            recall_mass += 1;
+        }
+        // книга основы: кратность записи producers +1 (нарушение сохранения суммы)
+        let mut b = child.clone();
+        b.producers[0][0].1 += 1;
+        if (abs_book(&b) - clean).abs() > 1e-9 {
+            recall_base += 1;
+        }
+    }
+    println!(
+        "N72 PLANTED: mass_recall {}/{} base_recall {}/{}",
+        recall_mass, n_planted, recall_base, n_planted
+    );
+
+    // ---- Механические verdict-строки по замороженным P1–P5 (ДО интерпретации) ----
+    println!(
+        "N72 P1 VERDICT: {}",
+        if broken[0] > 0 {
+            "PASS (A1 old reproduce tears the book)"
+        } else {
+            "VOID-BY-INSTRUMENT (A1 does not tear the book in 500 trials)"
+        }
+    );
+    println!(
+        "N72 P2 VERDICT: {}",
+        if broken[1] > 0 && broken[2] == 0 {
+            "PASS (A2 tears via mu_proc; A2b edges-only preserves)".to_string()
+        } else {
+            format!(
+                "VOID-BY-INSTRUMENT (root-cause not confirmed: A2 broken={}, A2b broken={})",
+                broken[1], broken[2]
+            )
+        }
+    );
+    println!(
+        "N72 P3 VERDICT: {}",
+        if broken[3] == 0 {
+            "PASS (A3 clean growth preserves the book, 0/500)"
+        } else {
+            "VOID-BY-INSTRUMENT (clean growth tears the book)"
+        }
+    );
+    println!(
+        "N72 P4 VERDICT: {}",
+        if broken[4] == 0 && created_tot[4] == 0 {
+            "PASS (A4 control: no tearing, no novelty)"
+        } else {
+            "VOID-BY-INSTRUMENT (control arm not clean)"
+        }
+    );
+    println!(
+        "N72 P5 VERDICT: {}",
+        if novelty_trials[3] > 0 {
+            "PASS (A3 clean growth produces heritable novelty)"
+        } else {
+            "VOID-BY-DESIGN (clean growth produces no novelty in 500 trials)"
+        }
+    );
+    println!(
+        "N72 PLANTED VERDICT: {}",
+        if recall_mass == n_planted && recall_base == n_planted {
+            "PASS (book instrument has teeth: recall 20/20 both books)"
+        } else {
+            "VOID-BY-INSTRUMENT (planted violations not all detected)"
+        }
+    );
+}
