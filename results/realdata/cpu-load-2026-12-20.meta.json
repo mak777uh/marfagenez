@@ -1,0 +1,11 @@
+{
+ "entity": "cpu-load-2026-12-20.csv",
+ "activity": "one-time CPU-load recording for REALDATA-001 reality cell (skel §0, owner choice 20.12)",
+ "source": "/proc/stat aggregate cpu line (WSL2 distro on the owner Windows host)",
+ "procedure": "sample every 1.0 s, 300 samples; util = 100*(dtotal-didle)/dtotal, idle = idle+iowait",
+ "samples": 300,
+ "start_utc": "2026-12-20T09:39:29.103420+00:00",
+ "end_utc": "2026-12-20T09:44:30.052159+00:00",
+ "recorder": "record-cpu-load.py",
+ "agent": "main coordinator (marfagenez lab), cycle 1423"
+}
