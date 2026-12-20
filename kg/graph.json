@@ -6843,6 +6843,61 @@
       "kind": "claim"
     },
     {
+      "id": "C-145",
+      "text": "Знак отбора на честности объявленного спроса задаётся масштабной инвариантностью правила дележа — ПОДТВЕРЖДЕНО confirmatory n66 на свежих seed'ах 5/5 по замороженному PREREG-DECLARE-001 rev1.1 (θ=0.15, замороженному ДО прогона). При пропорциональном правиле (масштабно-инвариантном) инфляция отбирается: честные вымирают во всех 5 seed'ах (0/8, 0/7, 0/15, 0/16, 0/7 живых), 0% честных рождений во всех окнах, инфляторы 100% (min_lam 0.205–0.323 ≫ κ=0.10 — ветка λ>κ знакового анализа). При абсолютном пороге θ=0.15 честность фиксируется: все живые честные в 5/5 (7/7, 7/7, 8/8, 9/9, 8/8), последние окна 100% (24/24, 27/27, 33/33, 25/25, 24/24), инфляторы вымирают. P3 (нейтральность sham) как заморожено НЕ подтверждено: sham-реверс реплицирован (P-sham за честность выше полосы 5/5; A-sham против 3/5, в полосе 2/5) — записано как наблюдение с гипотезами механизма (FINDING-2237 §3), не как опровержение ядра и не входит в текст клейма. Фальсификаторы Ф1–Ф3 не сработали; книги целы во всех 21 прогоне (max |residual+defect| 1.96e-10 < 1e-6). СКОПИРОВАННОСТЬ: клейм о правиле дележа и отборе на точности декларации при фиксированных типах bias (мутации b в rev1 нет); НЕ о возникновении языка или коммуникации de novo; НЕ об окупаемости самопознания (Q-132/S3); open_evolution уровень не меняется (остаётся 2).",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n66_declare_confirmatory; harness DECLARE: Genome.decl_bias, блок деклараций в дележе энергии с ценой-переносом в e_pool, sham rotate_left(1))",
+        "parameters": "5 клеток N/P/A/As/Ps x K=5 свежих seed'ов SEED+12700..12704; founders 6 = 3 честных b=1.0 + 3 инфлятора b=1.5 (паттерн s6); энерго-пул миксер j_in=J_LOW=0.6, INFLOW=8.0, N_MAX_ENERGY=96; 3000 шагов; θ=0.15 константа (медиана d_true основателей шага 1 в N-control diagnostic n65 = 0.150000); κ=0.10; метрики и пороги заморожены в PREREG-DECLARE-001 rev1 §4–5",
+        "conditions": "confirmatory по prereg rev1.1, замороженному коммитом 332dc5df ДО прогона (rev1 — 21f16714, harness — 13e4acd7, θ — по объявленному правилу §3 после diagnostic n65/FINDING-2236); diagnostic n65 (SEED+12600+0..2) не переиспользовался; книги: assert |residual+defect|<1e-6 в каждом из 21 прогона (test ok)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "EXP-CARGO-2221",
+          "type": "supports"
+        },
+        {
+          "target": "C-069",
+          "type": "qualifies"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2221",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2221",
+          "locator": "N65-строки вывода n66 (5 клеток x 5 seed'ов, 3000 шагов)",
+          "strength": "P1: честные 0% рождений во всех окнах 5/5 seed'ов правила P; P2: все живые честные 5/5, последние окна 100% правила A; книги целы 21/21 (max 1.96e-10)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2237.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N65 A seed+12700: alive_honest 7/7, births 152, deaths 151, bound 3000, min_lam 0.367, book 5.07e-12, net_honest 6.869 net_infl NaN, windows(honest/total) 21/24,27/27,21/21,24/24,32/32,24/24",
+          "quote_line": 7,
+          "source": "docs/FINDING-2237.md",
+          "source_sha256": "efd45a5599de0996fecdd1cbb65f7b9929a3f6df98cdd0d3e7ba694af4cb3286",
+          "strength": "confirmatory на свежих seed'ах по prereg, замороженному ДО прогона; критерии не менялись после результатов"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/prereg/PREREG-DECLARE-001.md",
+          "locator": "§1, строка 53",
+          "quote": "знак отбора на честности задаётся масштабной инвариантностью правила дележа",
+          "quote_line": 53,
+          "source": "docs/prereg/PREREG-DECLARE-001.md",
+          "source_sha256": "47f7fe34297a500696667e8adcfdf314c9b0c101dbaf7179b3525658e167899f",
+          "strength": "предсказание заморожено ДО любых прогонов (коммит 21f16714); подтверждено без пост-хок правок"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -38668,6 +38723,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2221",
+      "kind": "experiment",
+      "text": "Q-134 шаг 2 CONFIRMATORY игры деклараций (n66; prereg PREREG-DECLARE-001 rev1.1 заморожен в 332dc5df ДО прогона, θ=0.15 по объявленному правилу §3). Свежие seed'ы SEED+12700..12704, K=5 на клетку, 5 клеток N/P/A/As/Ps, founders 6=3+3 (честные b=1.0 / инфляторы b=1.5), энерго-пул миксер j_in=J_LOW, 3000 шагов. Результат: ЯДРО ПОДТВЕРЖДЕНО 5/5 — правило P (масштабно-инвариантное): честные вымирают во всех 5 seed'ах, 0% честных рождений во всех окнах, инфляторы 100%; правило A (θ=0.15): все живые честные в 5/5, последние окна 100%, инфляторы вымирают. P3 как заморожено НЕ подтверждено: sham-реверс реплицирован (P-sham за честность 5/5 выше полосы; A-sham против 3/5, в полосе 2/5) — наблюдение с гипотезами механизма. Фальсификаторы Ф1–Ф3 не сработали; книги целы во всех 21 прогоне (max |residual+defect| 1.96e-10).",
+      "test": "n66_declare_confirmatory",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2237.md",
+      "relations": [
+        {
+          "target": "C-145",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2237.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N65 A seed+12700: alive_honest 7/7, births 152, deaths 151, bound 3000, min_lam 0.367, book 5.07e-12, net_honest 6.869 net_infl NaN, windows(honest/total) 21/24,27/27,21/21,24/24,32/32,24/24",
+          "quote_line": 7,
+          "source": "docs/FINDING-2237.md",
+          "source_sha256": "efd45a5599de0996fecdd1cbb65f7b9929a3f6df98cdd0d3e7ba694af4cb3286",
+          "strength": "P1 5/5 (0% честных рождений во всех окнах правила P) и P2 5/5 (все живые честные, последние окна 100% правила A); книги целы 21/21"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "5 клеток (N/P/A/As/Ps) x 5 свежих seed'ов SEED+12700..12704; 3000 шагов; confirmatory по PREREG-DECLARE-001 rev1.1, замороженному в 332dc5df ДО прогона",
+        "data": "вывод cargo test --release --test shared_lineage n66_declare_confirmatory -- --nocapture (1 passed, 109 filtered, 0.32s, rc=0); сырой вывод /tmp/n66_raw.txt"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -58719,13 +58810,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -58769,8 +58860,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -58779,8 +58870,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -59144,13 +59235,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -59184,13 +59275,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -59229,15 +59320,15 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -59614,12 +59705,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -59629,12 +59720,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -59759,12 +59850,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
@@ -60758,6 +60849,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-145",
+      "to": "EXP-CARGO-2221",
+      "type": "supports"
+    },
+    {
+      "from": "C-145",
+      "to": "C-069",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-145",
+      "to": "EXP-CARGO-2221",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-145",
+      "to": "EXP-CARGO-2221",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -60799,8 +60910,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -60809,18 +60920,18 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -63639,12 +63750,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -64600,6 +64711,11 @@
     {
       "from": "EXP-CARGO-2220",
       "to": "C-144",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2221",
+      "to": "C-145",
       "type": "supports"
     },
     {
