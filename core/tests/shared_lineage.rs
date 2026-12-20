@@ -12626,3 +12626,213 @@ fn n74_rev3_power_sweep() {
         );
     }
 }
+
+/// `Q-141` (PREREG-CASCADE-002 rev3 ADDENDUM, цикл 1420): confirmatory fully-clean maint.
+/// Конфигурация и операционализация критериев заморожены в rev3-addendum ДО данных (тот же фриз):
+/// maint_kinds-геометрия с mu_proc=mu_edge=mu_needs=0, mu_grow=0.02, cooldown=LIVE_PAUSE;
+/// mixes A-pure/A+Gn/A+Gf (порядок rev1 §1); K=5, SEED+13700+0..4; 12000 шагов.
+/// Метрики: births, valve-декомпозиция, G1/R0/M1b/depth по тегу линии (инструмент n63/n64),
+/// defect (assert <1e-9), aliveA/aliveAll; pooled SUMMARY per mix per tag для Fisher-тестов
+/// T1/T2/secondary из addendum §2 (считаются в FINDING-2244 по замороженным счётчикам).
+/// Gate мощности: births<59 → POWER_VOID на seed (ДО интерпретации). Прогон — СЛЕДУЮЩИМ
+/// коммитом после этого фриза (паттерн 1418).
+#[test]
+fn n75_rev3_confirmatory() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    #[derive(Default, Clone)]
+    struct TagStats {
+        g1_total: usize,
+        g1_created: usize,
+        r0_num: usize,
+        m1b: usize,
+        max_depth: usize,
+    }
+    fn absorb_tagged(h: &Herd, stats: &mut std::collections::HashMap<String, TagStats>) {
+        let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+            std::collections::HashMap::new();
+        for line in &h.log {
+            if line.contains("рост: G1 дупликация ") {
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                let st = stats.entry(tag.clone()).or_default();
+                st.g1_total += 1;
+                if let Some((src, dst)) = parse_g1(line) {
+                    if is_g1_created(&dst, fdup) {
+                        st.g1_created += 1;
+                        parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                    }
+                    if is_g1_created(&src, fdup) {
+                        st.r0_num += 1;
+                    }
+                    if Some(src.as_str()) == fdup {
+                        st.m1b += 1;
+                    }
+                }
+            }
+        }
+        let keys: Vec<(String, String)> = parent.keys().cloned().collect();
+        for (tag, dst) in keys {
+            let mut depth = 1usize;
+            let mut cur = (tag.clone(), dst.clone());
+            while let Some(p) = parent.get(&cur) {
+                if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                    break;
+                }
+                depth += 1;
+                cur = p.clone();
+                if depth > 16 {
+                    break;
+                }
+            }
+            let st = stats.entry(tag).or_default();
+            st.max_depth = st.max_depth.max(depth);
+        }
+    }
+    fn r0_tpl(st: &TagStats) -> f64 {
+        if st.g1_total > 0 {
+            st.r0_num as f64 / st.g1_total as f64
+        } else {
+            0.0
+        }
+    }
+    fn maint_kinds75(kinds: &[Kind], seed: u64) -> Herd {
+        // fully-clean maint (rev3 addendum): mu_proc=mu_edge=mu_needs=0
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.0;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+
+    let mixes_a: [(&str, [Kind; 6]); 3] = [
+        ("A-pure", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("A+Gn", [Kind::A, Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gn]),
+        ("A+Gf", [Kind::A, Kind::A, Kind::A, Kind::Gf, Kind::Gf, Kind::Gf]),
+    ];
+    let mut all_defect_max = 0.0f64;
+
+    for (name, founders) in mixes_a.iter() {
+        let mut agg: std::collections::HashMap<String, TagStats> = std::collections::HashMap::new();
+        let mut births_pool = 0usize;
+        let mut births_vec: Vec<usize> = Vec::new();
+        let mut power_void_seeds = 0usize;
+        let mut defect_max = 0.0f64;
+        for k in 0..5u64 {
+            let mut h = maint_kinds75(founders, SEED + 13700 + k);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            assert!(h.defect.abs() < 1e-9, "N75 maint {}: maint-инвариант", name);
+            defect_max = defect_max.max(h.defect.abs());
+            all_defect_max = all_defect_max.max(h.defect.abs());
+            let power_void = h.births < 59;
+            if power_void {
+                power_void_seeds += 1;
+            }
+            births_pool += h.births;
+            births_vec.push(h.births);
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            for (tg, st) in stats.iter() {
+                let a = agg.entry(tg.clone()).or_default();
+                a.g1_total += st.g1_total;
+                a.g1_created += st.g1_created;
+                a.r0_num += st.r0_num;
+                a.m1b += st.m1b;
+                a.max_depth = a.max_depth.max(st.max_depth);
+            }
+            let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+            println!(
+                "N75 {} seed+{}: births {} POWER_VOID {} valves(cap {} cool {} pool {} food {} energy {}) defect {:.3e} aliveA {} aliveAll {}",
+                name, k, h.births, power_void, h.birth_cap, h.birth_cooldown, h.birth_pool,
+                h.birth_food, h.birth_energy, h.defect.abs(), alive_a, h.orgs.len()
+            );
+            for (tg, st) in stats.iter() {
+                println!(
+                    "N75 {} seed+{} tag={}: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {}",
+                    name, k, tg, st.g1_total, st.g1_created, st.r0_num, r0_tpl(st), st.m1b,
+                    st.max_depth
+                );
+            }
+        }
+        births_vec.sort();
+        println!(
+            "N75 {} SUMMARY: births {:?} median {} births_pool {} power_void_seeds {}/5 defect_max {:.3e}",
+            name, births_vec, births_vec[2], births_pool, power_void_seeds, defect_max
+        );
+        for (tg, st) in agg.iter() {
+            println!(
+                "N75 {} POOL tag={}: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {} births_pool {}",
+                name, tg, st.g1_total, st.g1_created, st.r0_num, r0_tpl(st), st.m1b, st.max_depth,
+                births_pool
+            );
+        }
+    }
+
+    println!(
+        "N75 PB1 VERDICT: {}",
+        if all_defect_max < 1e-9 {
+            "PASS (defect < 1e-9 in all 15 confirmatory runs; maint book invariant held)"
+        } else {
+            "VOID-BY-INSTRUMENT (defect returned in fully-clean confirmatory)"
+        }
+    );
+}
