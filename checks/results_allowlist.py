@@ -57,6 +57,10 @@ ALLOW = [
     (r"assembly-knockout/seeds\.jsonl$",
      "JSONL по seed плеч E4 (Q-114: строки {arm, seed, ...} с привязкой model_sha/prereg_sha; "
      "пишется тестом n36 только при MARFA_SEED_JSONL=1, реанализ tools/seed_jsonl.py)"),
+    (r"realdata/[^/]+\.(csv|json|py)$",
+     "provenance-данные REALDATA-001 (Q-143, PREREG-REALDATA-001-rev1 §6: CSV записанного ряда "
+     "со sha256, зафиксированным в rev1, + PROV-манифест + скрипт одноразовой записи; "
+     "данные наблюдения, не результат прогона модели)"),
 ]
 
 
@@ -133,9 +137,12 @@ def selftest() -> int:
             "capacity/exp99-rows.json": {},
             "capacity/rows.json": {},
             "fig/map.png": None,
+            "realdata/series.csv": None,
+            "realdata/series.meta.json": {},
+            "realdata/record.py": None,
         }
         bad = ["litsearch/run.json", "budget/openalex.jsonl", "EXP-X/notes.md",
-               "EXP-X/run-unknown-schema.json"]
+               "EXP-X/run-unknown-schema.json", "EXP-X/foreign.csv"]
         for rel, payload in allowed.items():
             path = results / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -149,6 +156,7 @@ def selftest() -> int:
             path = results / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("{}", encoding="utf-8")
+        (results / "EXP-X/foreign.csv").write_text("t,x\n0,1.0\n", encoding="utf-8")
         archived = results / "_archive" / "old" / "run-v1.json"
         archived.parent.mkdir(parents=True, exist_ok=True)
         archived.write_text(json.dumps({"schema": "marfagenez.experiment-result.v1"}), encoding="utf-8")
