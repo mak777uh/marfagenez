@@ -1223,3 +1223,5 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый reviewer | turn 7 residual по strategic_review | weak substring/window отмечен; review нового diff запрошен | ожидание |
 | proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+
+- **Post-closure probe evidence:** по команде `python3 checks/gate_probes.py --run --only checks/strategic_review.py` на committed HEAD `bcd4a631` получены clean rc=0, defect rc=1 и метка `PROBE_PLANTED`; наблюдение записано в `docs/GATE-PROBES.json`. Предыдущие pending-формулировки выше — исторический snapshot до этого прогона; финальный quick gate, hosted result и push по-прежнему pending.
