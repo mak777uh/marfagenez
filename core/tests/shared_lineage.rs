@@ -11134,3 +11134,21 @@ fn n65_declare_diagnostic() {
         }
     }
 }
+
+/// `Q-134` шаг 2 (PREREG-DECLARE-001 rev1.1, CONFIRMATORY n66): θ=0.15 заморожен из диагностики
+/// n65 по объявленному ДО неё правилу rev1 §3 (медиана d_true основателей шага 1 в N-control =
+/// 0.150000, FINDING-2236). Свежие SEED+12700+k, K=5, формулы rev1 без правок. Предсказания
+/// P1-P3 и фальсификаторы Ф1-Ф3 — rev1 §5; вердикт записывается в FINDING-2237.
+#[test]
+fn n66_declare_confirmatory() {
+    const THETA: f64 = 0.15;
+    let hN = n65_run_cell("N", SEED + 12700, THETA);
+    n65_report(&hN, "N", SEED + 12700);
+    for k in 0..5u64 {
+        let seed = SEED + 12700 + k;
+        for cell in ["P", "A", "As", "Ps"] {
+            let h = n65_run_cell(cell, seed, THETA);
+            n65_report(&h, cell, seed);
+        }
+    }
+}
