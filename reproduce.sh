@@ -6,6 +6,8 @@
 # между запусками — аудит F5; числа детерминированы, порядок печати нет). Полный вывод — в /tmp.
 # Ожидаемый sha для n75 на пине 253cef8d/2b20e0b1: см. docs/REPRO-KIT.md §4.
 set -euo pipefail
+# External reproduction never consumes a local green cache.
+export MARFA_NODE_CACHE_LIVE=1
 NAME="${1:?usage: bash reproduce.sh <test_name, например n75>}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT/core"

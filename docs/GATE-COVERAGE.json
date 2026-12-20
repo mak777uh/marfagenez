@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 206,
+    "gate": 207,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 291,
+  "gate_lines": 292,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "b655d13f08843a6cde2e60ae92de154c81999fec8286e7b2d65abe72e192de87",
-    "run.sh": "2147d19472989bf39079c859290c17a49cc6c6adf43b70a9a30aeaf489444504",
+    "checks_listing": "7d97a382fde047398228fac57de65a6d5429560706f81d51869c182a973a07b8",
+    "run.sh": "f03fcd6c6ff3bb3d292c825186a2fbfb3842dacf012fff95a1def8fe802c906a",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 206,
+  "instruments": 207,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -317,6 +317,7 @@
     "checks/net_diff.py": "gate",
     "checks/no_conflict_markers.py": "gate",
     "checks/no_unseeded_random.py": "gate",
+    "checks/node_verdict_cache.py": "gate",
     "checks/numeric_env_pin.py": "gate",
     "checks/observe_vs_act.py": "legacy",
     "checks/one_vs_population.py": "legacy",

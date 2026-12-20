@@ -173,6 +173,7 @@ jobs:
           # (ядро/uname/git) только на записавшей машине, а портативную часть
           # (минор python) — везде. Иначе замок краснел на раннере всегда.
           GATE_ENV: hosted
+          MARFA_NODE_CACHE_LIVE: "1"
         run: |
           set -o pipefail
           status=0

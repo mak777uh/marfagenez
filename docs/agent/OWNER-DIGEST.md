@@ -844,3 +844,48 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | lit | registry role | событий в окне нет | — | revoked |
 | probe | registry role | событий в окне нет | — | revoked |
 | ver | registry role | событий в окне нет | — | revoked |
+
+# Дайджест владельцу — цикл 1431
+
+брифинг: docs/agent/briefings/B-20261220T143459Z.json · head: ae625c22 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T14:34:59+00:00
+
+## 1. Что нового узнали
+
+- Q-132 в исходной форме нельзя честно замораживать: независимый review и код показали, что `cf` уже бесплатно входит в физику, а его clamp превращает `argmin(cf)` при нескольких повреждениях в выбор по индексу. Это дефект прибора, не биологический null — свидетель: `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20.md`, `core/src/constraint_dynamics.rs:220-229`, `docs/FINDING-2209.md`.
+- У независимого REALDATA-отчёта обнаружена provenance-оговорка: report создан на один edit раньше финальной модели, поэтому pair code→report теперь называется result-consistent, не byte-identical-code. Main заново пересчитал 80 Wilson cells и 20 acceptance checks: discrepancies=0, accepted_lag=null — свидетель: `python3 /mnt/c/Users/Admin/.vibe/scratch/63f4b9d9-8de2-4fe8-8012-eaafe8e73a5c/verify_realdata_provenance.py`, `/tmp/verify-realdata-provenance-cycle1431.log`.
+- Предыдущий quick gate завершён зелёным, оба коммита запушены; дорогие секции заняли claims=463 s и audit=279 s — свидетели: `/tmp/gate1430.log`, `git rev-parse HEAD origin/master`, `lab/perf-ledger.jsonl`.
+
+## 2. Что починили
+
+- Добавлены отдельные append-only design review и provenance addendum; старый FINAL и история циклов не переписаны — свидетели: `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20.md`, `docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20-provenance-addendum.md`, `docs/agent/AGENT_LOG.md`.
+- Для повторных тяжёлых Node-проверок добавлен GREEN-only content-addressed cache с red refusal, corruption fallback, forced live и TTL 7 дней; сами симуляции и пороги не изменены. Selftest 38/38 и isolated run.sh integration 9/9 — свидетели: `python3 checks/node_verdict_cache.py --selftest`, `/tmp/cache-integration-selftest-cycle1431.log`.
+- Повторный независимый `cache-reviewer` turn 2 дал **GO**: все B1–B4 блокера подтверждены исправленными, восемь дополнительных probes не нашли remaining concrete fail-open path. Все targeted suites зелёные, включая cycle contract/closure, append-only, `python3 checks/power.py --gate` (115 prereg), protocol/CI, accepted-tools/receipts, ATLAS/METRICS/coverage, machine-agnostic и payload charset.
+- Временной compile worktree удалён только после сохранения scratch evidence; bundle v2 sha256 `86f705188450941fc16cfa35b2d62896ef23352a804753494a3641be8ed150fc` — свидетель: `sha256sum /tmp/marfagenez-rev2-scratch-evidence-38c312f8-v2.tar.gz`, `git worktree list`.
+
+## 3. Есть ли толк
+
+Частично — предотвращены запуск известного degenerated Q-132 прибора и сокрытие provenance-оговорки; практическое ускорение ещё не доказано на полном gate. Подтверждены: independent cache GO, selftest 38/38 + isolated integration 9/9, зелёные targeted suites и независимый recompute 80+20 cells с нулём discrepancies (`/tmp/verify-realdata-provenance-cycle1431.log`). Два полных quick gate на новом HEAD — live store и повторный cache hit — на момент digest не запускались; скорость и end-to-end HIT **не проверены**.
+
+## 4. Что не работает
+
+- Q-132 prereg по-прежнему не готов: нужны cm-deficit signal, donor-cm sham, plant на всех producers, counterfactual rescue и полный energy ledger; seed-блок не выделен, прогона нет — свидетель: design review §5.
+- REALDATA остаётся parked; byte-identical code→report pair для full10000 не восстановлена, авторский before/after rerun не выдан за независимое доказательство — свидетель: provenance addendum §1–4.
+- Cache получил independent **GO** после NO-GO, но полный quick gate на новом HEAD и измеренный HIT ещё pending; эффективность **не проверена**. Рецензент оставил три LOW follow-up: неполные lint-шаблоны для будущих JS-изменений, ms-scale TOCTOU окна и шумный OSError tracebacks; сейчас они fail-closed/не блокируют интеграцию и не скрываются. Внешние Devin/Vibe/Chrome процессы создавали CPU contention, но я их не останавливал и не объявляю единственной причиной тормозов — свидетели: live PowerShell sample в сессии, устойчивость причины **не проверено**.
+
+## 5. Что дальше
+
+1. Повторить финальную регенерацию и checks после обновления записей, затем commit одобренного schema 2; LOW cache follow-up оформить отдельно после gate, без post-hoc правки одобренных байтов.
+2. Прогнать quick gate на clean committed HEAD для live store, затем повторный quick gate для измеренного hit; push только если оба финала `ВСЁ ЗЕЛЁНОЕ` — свидетели будут `/tmp/gate1431*.log` и `lab/perf-ledger.jsonl`.
+3. Q-132 продолжать только как design по десяти условиям review, без прогона; REALDATA переоткрывать только с новым frozen hash-consistent code+report bundle и всеми прежними критериями.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | code review, independent recompute, design records, cache integration, briefing, targeted suites | design NO-FREEZE; 80+20 cells discrepancies=0; cache 38/38 + 9/9; targeted failures=0 | активен, перед final regeneration/commit/gate |
+| worker | registry active | доска проверена перед briefing | ready/claimed/leases отсутствуют (`python3 lab/cli/main.py status`) | активен, без lease |
+| proprio-reviewer | независимый subagent | три read-only Q-132 reviews | turn 1 non-identifiability; turn 2 actuator hazards; turn 3 clamp-degeneracy и NO-FREEZE (`docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20.md` §7) | завершил |
+| power-sim | независимый subagent | stress model и provenance follow-up | full10000 hash подтверждён; обнаружен one-edit provenance gap; durable report сохранён (`docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20-provenance-addendum.md`) | завершил |
+| cache-reviewer | независимый subagent | два read-only review cache helper и applied integration | turn 1 NO-GO: B1–B4/R1–R5/I1–I5; turn 2 **GO**: fixes verified, 38/38 + 9/9 independently rerun, 8 residual probes, no remaining concrete fail-open path; LOW lint/TOCTOU/OSError notes | завершил, GO; real double quick gate ещё нужен |
+| coder, exper, fast, lit, probe, ver | registry roles | новых задач в этом цикле не выдано | — | revoked |
+| legacy workers: code-worker, knowledge-worker, experiments-worker-2, gatefault-worker, code-envpin, exp-kld, code-driverpin, ver-cwlin, fix-gate, lit-role, nosana-scout, code-queue | старые subagents | до этого цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |

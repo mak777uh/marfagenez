@@ -41,7 +41,7 @@
 | `docs/agent/AGENT_LOG.md`, `AGENT_STATE.md` | журнал циклов и состояние |
 | `kg/`, `docs/CLAIMS.md`, `docs/LAWS.md` | граф клеймов, реестр клеймов, теоремы |
 | `lab/` | questions.jsonl (ledger вопросов с signature), goal-vector.json, control.db |
-| `run.sh` | полный гейт (`bash run.sh all`, ~30–40 мин) |
+| `run.sh` | полный гейт; внешний аудитор запускает `MARFA_NODE_CACHE_LIVE=1 bash run.sh all`, без чтения локального GREEN-кэша |
 
 ## 5. Лицензия и статус carve-out
 

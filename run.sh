@@ -25,6 +25,9 @@
 
 set -uo pipefail
 
+# Time overrides exist only inside helper selftests; never inherit them in gates.
+unset MARFA_NODE_CACHE_NOW MARFA_NODE_CACHE_SELFTEST
+
 export PATH="$PATH:/root/.elan/bin:/root/.cargo/bin"
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 cd "$ROOT" || { echo "нет каталога скрипта: $ROOT"; exit 1; }
@@ -529,35 +532,59 @@ do_kg() {
 
 do_claims() {
   section "Проверки утверждений (verify_all.js)"
-  # Без seed проверка была разным экспериментом при каждом запуске:
-  # одно и то же утверждение проходило и падало без изменения кода.
-  # Теперь seed фиксирован, повтор прогона обязан дать тот же результат.
-  # node есть и в Windows, и в WSL; вызываем через powershell.exe, потому что
-  # так исторически работает и это проверено.
-  local out rc
-  # `| tail` вернул бы код tail, а не node -- провал проверки стал бы
-  # невидимым. Поэтому сначала пишем в файл, потом печатаем хвост.
+  # Schema-2 GREEN-kэш: execution-start source sha, exit-0, raw seed, Node/platform,
+  # regex и helper bytes связаны в ключ. Red/nonzero/corrupt/expired никогда не hit’ят.
+  # TTL 7 дней; MARFA_NODE_CACHE_LIVE=1 и любое изменение source дают живой прогон.
+  local out rc node_rc verdict_ok seed success_re failure_re lookup_sha src_sha
+  seed=20250101
+  success_re='ALL CLAIMS VERIFIED'
+  failure_re='^FAIL'
   out=$(mktemp)
-  # Node есть и в WSL, и в Windows. Раньше вызов шёл только через
-  # powershell.exe: без него (или из окружения без Windows в PATH) проверка
-  # не запускалась вовсе, а код возврата терялся. Теперь сначала пробуем
-  # node из самого WSL и только потом powershell.exe.
+  verdict_ok=1
   if command -v node >/dev/null 2>&1; then
-    node "$PWD/checks/verify_all.js" >"$out" 2>&1
+    lookup_sha=$(sha256sum "$PWD/checks/verify_all.js" | cut -d' ' -f1)
+    if python3 checks/node_verdict_cache.py lookup \
+      --check claims --source "$PWD/checks/verify_all.js" --source-sha256 "$lookup_sha" \
+      --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+      --cache-dir "$ROOT/core/target/node-verdict-cache" >"$out"; then
+      tail -4 "$out"
+      rm -f "$out"
+      return 0
+    fi
+    # Hash именно начала execution; mid-run edit делает следующий lookup miss.
+    src_sha=$(sha256sum "$PWD/checks/verify_all.js" | cut -d' ' -f1)
+    env -u NODE_OPTIONS node "$PWD/checks/verify_all.js" --seed "$seed" >"$out" 2>&1
     rc=$?
+    node_rc=$rc
+    if [ "$node_rc" -ne 0 ]; then verdict_ok=0; fi
   else
     local win
     win=$(wslpath -w "$PWD/checks/verify_all.js")
-    powershell.exe -NoProfile -Command "node '$win'" >"$out" 2>&1
+    powershell.exe -NoProfile -Command "Remove-Item Env:NODE_OPTIONS -ErrorAction SilentlyContinue; node '$win' --seed '$seed'" >"$out" 2>&1
     rc=$?
+    node_rc=$rc
+    # rc powershell meaningless; fallback остаётся grep-only и никогда не store’ится.
   fi
   tail -4 "$out"
-  # Код возврата powershell.exe ничего не значит: он 0 и когда node упал.
-  # Единственный признак успеха -- строка вердикта в выводе.
-  if grep -q 'ALL CLAIMS VERIFIED' "$out"; then
+  if [ "$verdict_ok" -eq 1 ] && grep -q "$success_re" "$out" && ! grep -q "$failure_re" "$out"; then
     rc=0
+    if command -v node >/dev/null 2>&1; then
+      python3 checks/node_verdict_cache.py store \
+        --check claims --source "$PWD/checks/verify_all.js" --source-sha256 "$src_sha" \
+        --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+        --cache-dir "$ROOT/core/target/node-verdict-cache" \
+        --output "$out" --node-rc "$node_rc" || \
+        echo "NODE_VERDICT_CACHE_WARN claims store failed; live verdict remains green"
+    fi
   else
     rc=1
+    if command -v node >/dev/null 2>&1; then
+      python3 checks/node_verdict_cache.py invalidate \
+        --check claims --source "$PWD/checks/verify_all.js" --source-sha256 "$src_sha" \
+        --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+        --cache-dir "$ROOT/core/target/node-verdict-cache" || \
+        echo "NODE_VERDICT_CACHE_WARN claims invalidate failed"
+    fi
   fi
   rm -f "$out"
   return $rc
@@ -565,31 +592,55 @@ do_claims() {
 
 do_audit() {
   section "Аудит численных утверждений (audit.js)"
-  # audit.js проверял те же численные утверждения, что и verify_all.js, но
-  # не запускался ниоткуда: проверка была, а гейта не было. Красный аудит
-  # ничего не останавливал.
-  #
-  # Заодно закрыт seed: до этого в файле стоял Math.random, и одно и то же
-  # утверждение проходило и падало без изменения кода, а провал нельзя было
-  # воспроизвести. Теперь seed печатается и принимается через --seed N.
-  local out rc
+  # Тот же schema-2 contract; audit.js печатает explicit ALL CLAIMS VERIFIED только при all-pass.
+  local out rc node_rc verdict_ok seed success_re failure_re lookup_sha src_sha
+  seed=20250101
+  success_re='ALL CLAIMS VERIFIED'
+  failure_re='^FAIL'
   out=$(mktemp)
+  verdict_ok=1
   if command -v node >/dev/null 2>&1; then
-    node "$PWD/checks/audit.js" >"$out" 2>&1
+    lookup_sha=$(sha256sum "$PWD/checks/audit.js" | cut -d' ' -f1)
+    if python3 checks/node_verdict_cache.py lookup \
+      --check audit --source "$PWD/checks/audit.js" --source-sha256 "$lookup_sha" \
+      --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+      --cache-dir "$ROOT/core/target/node-verdict-cache" >"$out"; then
+      tail -4 "$out"
+      rm -f "$out"
+      return 0
+    fi
+    src_sha=$(sha256sum "$PWD/checks/audit.js" | cut -d' ' -f1)
+    env -u NODE_OPTIONS node "$PWD/checks/audit.js" --seed "$seed" >"$out" 2>&1
     rc=$?
+    node_rc=$rc
+    if [ "$node_rc" -ne 0 ]; then verdict_ok=0; fi
   else
     local win
     win=$(wslpath -w "$PWD/checks/audit.js")
-    powershell.exe -NoProfile -Command "node '$win'" >"$out" 2>&1
+    powershell.exe -NoProfile -Command "Remove-Item Env:NODE_OPTIONS -ErrorAction SilentlyContinue; node '$win' --seed '$seed'" >"$out" 2>&1
     rc=$?
+    node_rc=$rc
   fi
   tail -4 "$out"
-  # Код возврата powershell.exe ничего не значит, а `| tail` вернул бы код
-  # tail. Единственный признак успеха -- строка вердикта в выводе.
-  if grep -q 'claims verified' "$out" && ! grep -q '^FAIL' "$out"; then
+  if [ "$verdict_ok" -eq 1 ] && grep -q "$success_re" "$out" && ! grep -q "$failure_re" "$out"; then
     rc=0
+    if command -v node >/dev/null 2>&1; then
+      python3 checks/node_verdict_cache.py store \
+        --check audit --source "$PWD/checks/audit.js" --source-sha256 "$src_sha" \
+        --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+        --cache-dir "$ROOT/core/target/node-verdict-cache" \
+        --output "$out" --node-rc "$node_rc" || \
+        echo "NODE_VERDICT_CACHE_WARN audit store failed; live verdict remains green"
+    fi
   else
     rc=1
+    if command -v node >/dev/null 2>&1; then
+      python3 checks/node_verdict_cache.py invalidate \
+        --check audit --source "$PWD/checks/audit.js" --source-sha256 "$src_sha" \
+        --seed "$seed" --success-regex "$success_re" --failure-regex "$failure_re" \
+        --cache-dir "$ROOT/core/target/node-verdict-cache" || \
+        echo "NODE_VERDICT_CACHE_WARN audit invalidate failed"
+    fi
   fi
   rm -f "$out"
   return $rc
@@ -872,6 +923,7 @@ preflight_check gen_status_fresh python3 tools/gen_status.py --check
 # `--ttl-hours`) - это срок годности, а не ослабление: отставший сильнее отчёт
 # по-прежнему краснеет и называет отставание числом.
 preflight_check perf_baseline_fresh python3 tools/perf_baseline.py --check --lag 5000 --ttl-hours 48
+preflight_check node_verdict_cache_selftest python3 checks/node_verdict_cache.py --selftest
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest
 preflight_check log_tags python3 checks/log_tags.py
