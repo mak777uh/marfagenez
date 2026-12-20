@@ -31528,3 +31528,24 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Прозрачность арифметики (требование независимого design review):** open-set closure растёт 35→36 (остатки раньше не виделись вовсе), owner после миграции 36 (37 − 3 переведённых в fixed + 2 новых); named остаётся 20, потому что новые записи genuinely new и не названы коммитами. Контраргумент: остаток P-031 был назван коммитом `88b1275d`, и свежий id сбрасывает его named-ность — смягчено тем, что тот коммит был волновым уведомлением, остаток был невидим closure (сам дефект P-223), а будущие коммиты по P-226/P-227 назовут их, после чего храповик сработает честно.
 
 - **Post-closure acceptance cycle 1441:** полный `bash run.sh quick` на committed HEAD `30a2407f` дал rc=0, `PREFLIGHT_GREEN: 294`, ноль `PREFLIGHT_FAIL` и финальное `ВСЁ ЗЕЛЁНОЕ` (`/tmp/gate1441-quick.log/.rc`, persistent scratch copies). Post-commit re-measure на том же HEAD: оба парсера 218 записей/36 открытых с идентичными open-set, named==20 ровно (потолок 20 не менялся), stale==0, P-226/P-227 не названы ни одним коммитом. Push `4c1070e5..30a2407f` верифицирован (origin/master == `30a2407f`). Hosted run `50686924793` на `30a2407f` на момент записи in_progress — успех не заявляется. P-225 переведён в fixed: повторный quick gate зелёный на `43f7bc67`/`4c1070e5`/`30a2407f`, hosted success на `b1e9377d` (run `50670195574`, job `156352267007`) и `4c1070e5` (run `50678554167`, job `156378675660`); прежний статус сохранён verbatim в `История статусов`. Открытые записи P-226/P-227 остаются за их владельцами (code/experiments); Q-132 DESIGN BLOCKED, open_evolution 2.
+
+### Цикл 1442 [harness] — 20.12, P-222: содержательный Strategic Review в последней main-записи
+- **target:** open_evolution
+- **clause:** G8 — Q-132 прочитан как top moving row, но остаётся DESIGN BLOCKED; текущая работа — instrument integrity P-222 (семантика Strategic Review), не Q-132 run
+- **signature:** 1442k01
+- **read:** docs/PROBLEMS.md P-222, checks/strategic_review.py, lab/MAIN-REFERENCE.md §26.1, docs/GATE-PROBES.json, PROTOCOL.md, docs/TOOLS-REGISTRY.md, scratch p222_prototype.py/p222_fixture.py
+- **predicted_delta:** open_evolution 2→2 честно: закрывается stuffing-вектор прибора обзора; resolved run или новый научный уровень не predicted
+- **artifact:** none — instrument/migration только; научного прогона и клейма нет
+- **outcome:** not_applicable
+- **decision:** live-предикат заменён на содержательную проверку последней main-записи (шесть нумерованных ответов §26.1, явные правила в docstring); migration fixture зафиксирован ДО правки предиката и прогнан (14 случаев); PROTOCOL/TOOLS-REGISTRY обновлены, gate-fault matrix регенерирована; карточка P-222 → fixed locally с verbatim-историей; дизайн эндорсен ci-reviewer turn 17 ДО правок; K≥2 отложен (conformance 3/12).
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- **Strategic Review / Стратегический обзор (§26.1):**
+  1. **Новое:** прибор обзора теперь судит содержание последней main-записи, а не подстроки в char-window; fixture миграции зафиксирован и зелёный до изменения live-предиката.
+  2. **Изменившийся вывод:** legacy-предикат «2 из 6 подстрок» признан недостаточным и заменён; вывод о соответствии §26.1 теперь опирается на шесть содержательных ответов, а не на наличие ключевых слов.
+  3. **главное неизвестное:** останется ли предикат зелёным на committed HEAD после входа коммита в историю и не появится ли ретроактивный RED на исторических записях.
+  4. **различающих действий:** (а) содержательный предикат последней main-записи; (б) fixture до правки; (в) независимый design review; (г) full quick на committed HEAD; (д) fresh probe post-commit; (е) отложить K≥2 до роста conformance.
+  5. **Выбор и цена:** K=1 дешевле и честнее немедленного K≥2 — измеренная conformance 3/12 дала бы ретроактивный RED, а карточка P-222 прямо запрещает усиление без миграции истории.
+  6. **stopping rule / правило остановки:** инкремент останавливается и эскалируется, если real log даёт RED, fixture красный, reviewer нашёл blocker, full quick красный или предлагаются freeze/seed/run без acceptance.
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2/G7 прочитаны и не решались; Q-134/Q-139/REALDATA parked; текущий инкремент — P-222 instrument integrity, не Q-132 design polishing)
+- брифинг: docs/agent/briefings/B-20261220T224503Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1442

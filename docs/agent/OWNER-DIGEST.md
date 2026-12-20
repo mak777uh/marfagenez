@@ -1318,3 +1318,52 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | worker | реестр | — | — | молчал (нет событий в окне) |
 
 - **Post-closure acceptance:** команда `bash run.sh quick` на committed HEAD `30a2407f` дала rc=0, `PREFLIGHT_GREEN: 294` и финальное `ВСЁ ЗЕЛЁНОЕ`; post-commit re-measure дал named==20 (потолок не менялся), stale==0 и идентичные open-set'ы (36) у обоих парсеров. Push `4c1070e5..30a2407f` верифицирован. P-225 переведён в fixed с evidence трёх локальных HEAD и hosted success на `b1e9377d`/`4c1070e5`; прежний статус сохранён verbatim. Hosted run `50686924793` на `30a2407f` на момент записи in_progress и не заявляется; persistent copies логов и JSON в Windows scratch.
+
+# Дайджест владельцу — цикл 1442
+
+брифинг: docs/agent/briefings/B-20261220T224503Z.json · head: 7d835b44 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T22:45:03+00:00
+
+## 1. Что нового узнали
+
+- Прибор Strategic Review теперь проверяет СОДЕРЖАНИЕ, а не подстроки: предикат судит последнюю main-запись (cycle-запись с полем `target`) и требует шесть нумерованных ответов §26.1 с каноническими метками; все правила явные и закреплены fixture'ом. Свидетели: `python3 checks/strategic_review.py --selftest` (14 ok), `python3 checks/strategic_review.py` (зелено, группы [1..6]).
+- Keyword stuffing больше не проходит: две подстроки без содержания, повторы меток, fenced-примеры, отрицания и stuffing в поздней agent-записи дают RED — свидетели: fixture в `--selftest` (13 migration cases + missing file).
+- Ретроактивного RED нет по конструкции: судится только последняя main-запись, история не пересуживается; conformance последних 12 main-записей измерена независимым reviewer как 3/12, поэтому применение к K≥2 отложено отдельным инкрементом — свидетели: `docs/PROBLEMS.md` P-222, ci-reviewer turn 17.
+
+## 2. Что починили
+
+- P-222 migrated: `checks/strategic_review.py` переписан (новый evaluate + fixture), PROTOCOL row 1053 и TOOLS-REGISTRY row 56 обновлены, gate-fault matrix регенерирована (`--matrix --write`, protocol_sha256 изменился), карточка P-222 переведена в fixed locally с verbatim-историей. Свидетели: `git diff HEAD`, `python3 checks/gate_fault_injection.py --check` (153/153).
+- Дизайн эндорсен независимым reviewer ДО правок (turn 17): K=1 подтверждён замерами, target-поле как признак main-записи признан sound, blast radius проверен по пунктам. Свидетели: scratch p222_prototype.py/p222_fixture.py, ci-reviewer turn 17.
+- Первая строка docstring прибора оставлена байт-идентичной, поэтому строка TOOLS-TABLE не изменилась — свидетели: `python3 tools/readme_regen.py --check` (зелено).
+
+## 3. Есть ли толк
+
+Частично — прибор теперь не может зеленеть на keyword stuffing и судит содержательные ответы последнего main-цикла, но это снова обслуживание инструмента, а не движение оси: `open_evolution` остаётся 2, Q-132 DESIGN BLOCKED — свидетели: `docs/QUEUE.md`, `python3 tools/next_step.py`. Полный quick на committed HEAD и hosted ещё pending — свидетели: `docs/agent/AGENT_LOG.md` (NOT-CLAIMED строки).
+
+## 4. Что не работает
+
+- Коммит цикла 1442, полный `bash run.sh quick` на нём, fresh probe и push ещё не выполнены; hosted run `50688834413` на `7d835b44` на момент записи in_progress.
+- Применение предиката к последним K main-записям (K≥2) отложено: conformance 3/12, немедленный ретроактивный RED.
+- Residual vectors, названные reviewer (не blockers): substring-метки («не новое» матчится на «новое»), первое совпадение строки обзора сдвигает начало секции, структурированно-поддельные ответы проходят — смягчается cycle_contract и независимым review.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Независимый review фактического diff (ci-reviewer turn 18), коммит, полный `bash run.sh quick` на committed HEAD, fresh `gate_probes.py --run --only checks/strategic_review.py` (обновление observed реестра отдельным post-closure коммитом, без amend).
+2. Push только после завершения hosted `50688834413` и зелёного local gate; затем проверить собственный hosted run нового HEAD.
+3. Отдельным инкрементом при росте conformance: применение предиката к последним K main-записям; word-boundary метки как future tightening.
+
+## 6. Про всех агентов
+
+# Про всех агентов за окно 2026-12-20T00:00:00Z .. 2026-12-20T22:45:03+00:00
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| coder | реестр | — | — | молчал (нет событий в окне) |
+| exper | реестр | claim S7-targeted-literature-20261129T1806-main-04 | — | активен |
+| exper-3 | субагент | передача H-2026-12-06T115955+0000-1: EXP-2026-4114 | — | молчал (нет событий в окне) |
+| fast | реестр | — | — | молчал (нет событий в окне) |
+| lit | реестр | claim S3-formulas-lean | — | активен |
+| main | реестр | — | — | молчал (нет событий в окне) |
+| probe | реестр | — | — | молчал (нет событий в окне) |
+| ver | реестр | — | — | молчал (нет событий в окне) |
+| worker | реестр | — | — | молчал (нет событий в окне) |
