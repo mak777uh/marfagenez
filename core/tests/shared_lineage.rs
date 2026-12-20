@@ -12836,3 +12836,175 @@ fn n75_rev3_confirmatory() {
         }
     );
 }
+
+// ===== PREREG-REALDATA-001-rev1 (Q-143) — test-freeze SLICE 1: S2F instrument-cell harness =====
+// Slice plan (AGENT_LOG cycle 1425, QUEUE Q-143): slice 1 = deterministic AR(1) series + per-step
+// inflow modulation + per-step S2F readout log line + maint book invariant (THIS commit,
+// compile-check only, NO RUNS). Slice 2 = readout/nulls tooling (L1 persistence+mean /
+// L2 AR(1)+sham-kill / L3 Fixed-Share, Diebold-Mariano). Slice 3 = reality cell (CSV replay) +
+// grain cell (matched-marginal AR + IAAFT surrogates). Diagnostic runs (SEED+13000+0..2, K=3)
+// happen ONLY after all slices are frozen, and only with MARFA_S2F_RUN=1 (fail-closed guard,
+// precedent MARFA_SEED_JSONL). rev1 §4 freeze order preserved: no data before full test-freeze.
+
+/// Deterministic AR(1) driver for S2F cells (rev1 §2 instrument cell).
+/// x(0)=0; x(t+1)=phi*x(t)+sigma_eps*eps, eps~N(0,1) from a DEDICATED Rng2 stream
+/// (seed mixed with a fixed constant; the herd rng stream is untouched — byte-byte control).
+struct S2fSeries {
+    phi: f64,
+    phi2: f64,
+    switch_at: Option<usize>,
+    sigma_eps: f64,
+    x: f64,
+    t: usize,
+    rng: Rng2,
+}
+
+impl S2fSeries {
+    fn new(phi: f64, sigma_eps: f64, seed: u64) -> Self {
+        Self {
+            phi,
+            phi2: phi,
+            switch_at: None,
+            sigma_eps,
+            x: 0.0,
+            t: 0,
+            rng: Rng2::new(seed ^ 0x5EED_5EED_5EED_5EED),
+        }
+    }
+    fn with_regime_switch(mut self, at: usize, phi2: f64) -> Self {
+        self.switch_at = Some(at);
+        self.phi2 = phi2;
+        self
+    }
+    /// x(t+1); the regime switch applies from step `switch_at` on (rev1: 0.95 -> 0.2 at t=T/2).
+    fn next(&mut self) -> f64 {
+        let phi = match self.switch_at {
+            Some(at) if self.t >= at => self.phi2,
+            _ => self.phi,
+        };
+        self.x = phi * self.x + self.sigma_eps * self.rng.normal();
+        self.t += 1;
+        self.x
+    }
+}
+
+/// fully-clean maint config for S2F (copy of the n75 rev3-addendum config; self-contained
+/// helper per lab pattern). Inflow is modulated per step by the caller (rev1 §1 mapping).
+fn s2f_maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+    let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = 0.0;
+    h.birth_by_energy = true;
+    h.structure_energy = true;
+    h.normalise_energy = true;
+    h.cooldown = 1;
+    h.structure_maint = true;
+    h.maint_base = [0.02; 4];
+    for i in 0..h.orgs.len() {
+        for j in 0..4 {
+            let mut refs = 0usize;
+            for p in &h.orgs[i].genome.procs {
+                refs += p.needs.iter().filter(|n| **n == j).count();
+            }
+            let f = 1.0 + 0.5 * refs as f64;
+            h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+        }
+    }
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    h
+}
+
+#[test]
+fn s2f_instrument_cell_harness() {
+    // Fail-closed run guard: slice 1 is compile-checked only until slices 2-3 are frozen
+    // (rev1 §4: diagnostic runs only after the FULL test-freeze). Precedent: MARFA_SEED_JSONL.
+    if std::env::var("MARFA_S2F_RUN").ok().as_deref() != Some("1") {
+        eprintln!(
+            "S2F slice-1 harness: compile-only until full test-freeze (slices 2-3); set MARFA_S2F_RUN=1 only after the freeze commit names this test"
+        );
+        return;
+    }
+    const T: usize = 300; // rev1 power-contract: series length frozen
+    const TRAIN: usize = 210; // rev1: held-out temporal split 70/30 (mu,sigma from training only)
+    const KAPPA: f64 = 0.5; // rev1 §1 inflow mapping constant (frozen)
+    const BASE: f64 = 8.0; // INFLOW_BASE (frozen)
+    let founders: [Kind; 6] = [Kind::A, Kind::A, Kind::Gn, Kind::Gn, Kind::Gf, Kind::Gf];
+    // rev1 §2 instrument cells: phi in {0, 0.8, 0.95, 1} + regime-switch sub-cell (0.95->0.2 at T/2).
+    // sigma_eps gives unit stationary variance when phi<1 (sigma_eps=sqrt(1-phi^2));
+    // phi=1 is a slow walk (sigma_eps=0.1, frozen).
+    let cells: [(&str, f64, f64, Option<(usize, f64)>); 5] = [
+        ("phi0", 0.0, 1.0, None),
+        ("phi08", 0.8, (1.0f64 - 0.64f64).sqrt(), None),
+        ("phi095", 0.95, (1.0f64 - 0.9025f64).sqrt(), None),
+        ("phi1", 1.0, 0.1, None),
+        ("switch", 0.95, (1.0f64 - 0.9025f64).sqrt(), Some((T / 2, 0.2))),
+    ];
+    for (cell, phi, sigma_eps, switch) in cells.iter() {
+        for k in 0..3u64 {
+            // rev1 §6: diagnostic SEED+13000+0..2 (K=3), frozen.
+            let seed = SEED + 13000 + k;
+            // 1) deterministic series (dedicated rng stream, herd rng untouched).
+            let mut s = S2fSeries::new(*phi, *sigma_eps, seed);
+            if let Some((at, phi2)) = switch {
+                s = s.with_regime_switch(*at, *phi2);
+            }
+            let mut xs: Vec<f64> = Vec::with_capacity(T);
+            for _ in 0..T {
+                xs.push(s.next());
+            }
+            // 2) mu,sigma from the TRAINING split only (rev1: the held-out tail never touches fitting).
+            let mu = xs[..TRAIN].iter().sum::<f64>() / TRAIN as f64;
+            let var = xs[..TRAIN].iter().map(|x| (x - mu) * (x - mu)).sum::<f64>() / TRAIN as f64;
+            let sigma = var.sqrt().max(1e-9);
+            // 3) herd run with per-step inflow modulation (rev1 §1 mapping, clip [0.5,2.0]*BASE).
+            let mut h = s2f_maint_kinds(&founders, seed);
+            h.mu_grow = 0.02;
+            h.cooldown = LIVE_PAUSE;
+            let mut g1_cum = 0usize;
+            let mut log_mark = h.log.len();
+            println!("S2F cell={} seed+{} mu_train {:.6} sigma_train {:.6}", cell, k, mu, sigma);
+            for t in 0..T {
+                let z = (xs[t] - mu) / sigma;
+                let jin = (BASE * (1.0 + KAPPA * z)).clamp(0.5 * BASE, 2.0 * BASE);
+                h.inflow = jin;
+                h.step();
+                // new G1 events since the previous step (log-line classification, lesson n63).
+                for line in &h.log[log_mark..] {
+                    if line.contains("рост: G1 дупликация ") {
+                        g1_cum += 1;
+                    }
+                }
+                log_mark = h.log.len();
+                // per-step readout line (frozen format; slice-2 tooling parses exactly this).
+                let n = h.orgs.len();
+                let na = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+                let ngn = h.orgs.iter().filter(|o| o.kind == Kind::Gn).count();
+                let ngf = h.orgs.iter().filter(|o| o.kind == Kind::Gf).count();
+                let age_mean = if n > 0 {
+                    h.orgs.iter().map(|o| o.age).sum::<usize>() as f64 / n as f64
+                } else {
+                    0.0
+                };
+                println!(
+                    "S2F t={} cell={} seed+{} x={:.6} z={:.6} jin={:.6} alive={} A={} Gn={} Gf={} other={} births={} g1={} age={:.3} pool={:.4} defect={:.3e}",
+                    t, cell, k, xs[t], z, jin, n, na, ngn, ngf, n - na - ngn - ngf, h.births,
+                    g1_cum, age_mean, h.pool, h.defect.abs()
+                );
+            }
+            // rev1 §1/F3: maint book invariant (fully-clean) — void-by-instrument if broken.
+            assert!(h.defect.abs() < 1e-9, "S2F {} seed+{}: maint book invariant", cell, k);
+            println!(
+                "S2F cell={} seed+{} END: births={} g1={} alive={} defect={:.3e} BOOK_OK",
+                cell, k, h.births, g1_cum, h.orgs.len(), h.defect.abs()
+            );
+        }
+    }
+}
