@@ -630,13 +630,13 @@
         "clean_rc": 0,
         "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-20T19:03:41Z",
+        "at": "2026-12-20T23:01:20Z",
         "copy": "git worktree",
-        "commit": "bcd4a631"
+        "commit": "e066f2ae"
       },
       "observed_seconds": {
-        "clean": 0.08,
-        "defect": 0.18
+        "clean": 0.1,
+        "defect": 0.25
       }
     },
     {

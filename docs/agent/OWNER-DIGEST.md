@@ -1367,3 +1367,5 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | probe | реестр | — | — | молчал (нет событий в окне) |
 | ver | реестр | — | — | молчал (нет событий в окне) |
 | worker | реестр | — | — | молчал (нет событий в окне) |
+
+- **Post-closure acceptance:** команда `bash run.sh quick` на committed HEAD `e066f2ae` дала rc=0, `PREFLIGHT_GREEN: 294` и финальное `ВСЁ ЗЕЛЁНОЕ`; post-commit re-measure дал named==20 (потолок не менялся), stale==0 и идентичные open-set'ы (35) у обоих парсеров. Fresh probe strategic_review на `e066f2ae`: clean rc=0, defect rc=1, метка PROBE_PLANTED; observed обновлён в `docs/GATE-PROBES.json` (diff только observed-поля). Hosted `50688834413` на предыдущем `7d835b44` — success; hosted для `e066f2ae` на момент записи не запускался и не заявляется; push pending. Persistent copies логов и JSON в Windows scratch.
