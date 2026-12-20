@@ -209,6 +209,10 @@ struct Org {
     /// самооплаты применяется к этому организму. Harness-конструкт (не геном):
     /// наследуется потомку как метка линии, порог θ herd-level; клейм наследуемости НЕ делается.
     selfpay_gated: bool,
+    /// `Q-134` rev1: накопленная цена деклараций (заполняется только при decl_rule != 0).
+    decl_paid: f64,
+    /// `Q-134` rev1: накопленные доли из общего пула (только при decl_rule != 0).
+    decl_got: f64,
 }
 
 impl Org {
@@ -233,6 +237,8 @@ impl Org {
             e_surplus: 0.0,
             last_made: 0.0,
             selfpay_gated: false,
+            decl_paid: 0.0,
+            decl_got: 0.0,
         }
     }
 
@@ -359,6 +365,17 @@ struct Herd {
     selfpay_signal_cf: bool,
     /// `Q-133` rev1: тег породы каждого рождения (для M2 births focal/A).
     birth_log: Vec<&'static str>,
+    /// `Q-134` шаг 2 (PREREG-DECLARE-001 rev1): правило дележа по декларациям.
+    /// 0 — выключено (контроль байт-в-байт), 1 — P пропорциональное, 2 — A абсолютный порог.
+    decl_rule: u8,
+    /// Цена декларации: доля kappa от объявленного спроса, перенос world.energy -> e_pool.
+    decl_kappa: f64,
+    /// Абсолютный порог правила A (при decl_rule == 2 обязан быть > 0).
+    decl_theta: f64,
+    /// Sham: циклический сдвиг вектора деклараций на 1 (и доля, и основа цены).
+    decl_sham: bool,
+    /// (шаг, bias) каждого рождения при decl_rule != 0 — метрика доли честных среди рождённых.
+    decl_birth_log: Vec<(usize, f64)>,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
     /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
@@ -636,6 +653,11 @@ impl Herd {
             maint_base,
             e_pool: 0.0,
             j_in,
+            decl_rule: 0,
+            decl_kappa: 0.10,
+            decl_theta: 0.0,
+            decl_sham: false,
+            decl_birth_log: Vec::new(),
             granted: 0.0,
             spent: 0.0,
             charged: 0.0,
@@ -802,6 +824,41 @@ impl Herd {
                     want[i] *= 1.0 + self.product_payoff * scores[i];
                 }
             }
+            // `Q-134` шаг 2 (PREREG-DECLARE-001 rev1): игра деклараций. При decl_rule == 0
+            // блок не выполняется — контроли байт-в-байт с историей. rev1: DECLARE-клетки
+            // не комбинируются с needs_payoff/product_payoff (в них оба = 0).
+            if self.decl_rule != 0 {
+                let d_true: Vec<f64> = self.orgs.iter().map(|o| o.world.energy_demand()).collect();
+                let mut decl: Vec<f64> = self
+                    .orgs
+                    .iter()
+                    .enumerate()
+                    .map(|(i, o)| d_true[i] * o.genome.decl_bias)
+                    .collect();
+                if self.decl_sham && !decl.is_empty() {
+                    // sham: циклический сдвиг на 1 (паттерн Q-103/Q-122) — маргиналы
+                    // сохранены, связь «своё состояние → своё обращение» разорвана;
+                    // собственный bias не влияет ни на свою долю, ни на свою цену.
+                    decl.rotate_left(1);
+                }
+                // Цена декларации: перенос world.energy -> e_pool внутри окна книги
+                // (книга остаётся замкнутой; инвариант миксера проверяется per-seed).
+                let mut paid_total = 0.0f64;
+                for (i, o) in self.orgs.iter_mut().enumerate() {
+                    let pay = (self.decl_kappa * decl[i]).min(o.world.energy.max(0.0));
+                    o.world.energy -= pay;
+                    o.decl_paid += pay;
+                    paid_total += pay;
+                }
+                self.e_pool += paid_total;
+                for i in 0..want.len() {
+                    want[i] = if self.decl_rule == 2 {
+                        decl[i].min(self.decl_theta)
+                    } else {
+                        decl[i]
+                    };
+                }
+            }
             let total_want: f64 = want.iter().sum();
             let lam = if total_want > self.e_pool && total_want > 0.0 {
                 self.e_pool / total_want
@@ -824,6 +881,9 @@ impl Herd {
                 o.world.energy += share;
                 // `Q-87`: доля из общего пула энергии — приход для счёта избытка.
                 o.e_surplus += share;
+                if self.decl_rule != 0 {
+                    o.decl_got += share;
+                }
                 given += share;
                 shares_vec.push(share);
             }
@@ -1182,6 +1242,10 @@ impl Herd {
                 o.last_division = o.age;
                 self.births += 1;
                 self.birth_log.push(o.kind.tag());
+                if self.decl_rule != 0 {
+                    // `Q-134` rev1: bias ребёнка = bias родителя (клон, мутации b в rev1 нет).
+                    self.decl_birth_log.push((self.steps, o.genome.decl_bias));
+                }
             }
             keep.push(o);
         }
@@ -10949,6 +11013,124 @@ fn n64_cascade_gf_confirmatory() {
                 cell.absorb(&h, name, *focal, name);
             }
             cell.report("maint", name, cond, nseeds as usize);
+        }
+    }
+}
+
+/// `Q-134` шаг 2 (PREREG-DECLARE-001 rev1): прогон одной клетки игры деклараций.
+/// Founders 6 (3 честных b=1.0 + 3 инфлятора b=1.5, паттерн s6), энерго-пул миксер
+/// (j_in = J_LOW), 3000 шагов. Клетка "N" — контроль без деклараций (decl_rule = 0).
+fn n65_run_cell(cell: &str, seed: u64, theta: f64) -> Herd {
+    let kinds: Vec<Kind> = (0..6).map(|_| Kind::A).collect();
+    let mut h = Herd::new_cfg_energy(&kinds, M_SYM, seed, INFLOW, N_MAX_ENERGY, false, J_LOW);
+    for (i, o) in h.orgs.iter_mut().enumerate() {
+        o.genome.decl_bias = if i < 3 { 1.0 } else { 1.5 };
+    }
+    match cell {
+        "P" => h.decl_rule = 1,
+        "A" => {
+            h.decl_rule = 2;
+            h.decl_theta = theta;
+        }
+        "As" => {
+            h.decl_rule = 2;
+            h.decl_theta = theta;
+            h.decl_sham = true;
+        }
+        "Ps" => {
+            h.decl_rule = 1;
+            h.decl_sham = true;
+        }
+        _ => {} // "N": контроль, декларации выключены
+    }
+    for _ in 0..3000usize {
+        h.step();
+    }
+    h
+}
+
+/// Метрики клетки n65: доля честных среди живых, рождения по окнам 500 (честных/всех),
+/// per-type чистая энергия (decl_got - decl_paid), книга миксера (assert per-seed).
+fn n65_report(h: &Herd, cell: &str, seed: u64) {
+    let honest_alive = h
+        .orgs
+        .iter()
+        .filter(|o| (o.genome.decl_bias - 1.0).abs() < 1e-12)
+        .count();
+    let mut win_h = [0usize; 6];
+    let mut win_t = [0usize; 6];
+    for &(st, b) in &h.decl_birth_log {
+        let w = ((st - 1) / 500).min(5);
+        win_t[w] += 1;
+        if (b - 1.0).abs() < 1e-12 {
+            win_h[w] += 1;
+        }
+    }
+    let net = |cls: f64| -> f64 {
+        let v: Vec<f64> = h
+            .orgs
+            .iter()
+            .filter(|o| (o.genome.decl_bias - cls).abs() < 1e-12)
+            .map(|o| o.decl_got - o.decl_paid)
+            .collect();
+        if v.is_empty() {
+            f64::NAN
+        } else {
+            v.iter().sum::<f64>() / v.len() as f64
+        }
+    };
+    let wins: String = (0..6)
+        .map(|w| format!("{}/{},", win_h[w], win_t[w]))
+        .collect();
+    println!(
+        "N65 {} seed+{}: alive_honest {}/{}, births {}, deaths {}, bound {}, min_lam {:.3}, book {:.2e}, net_honest {:.3} net_infl {:.3}, windows(honest/total) {}",
+        cell,
+        seed - SEED,
+        honest_alive,
+        h.orgs.len(),
+        h.births,
+        h.deaths,
+        h.energy_bound_steps,
+        h.min_lam,
+        (h.residual + h.defect).abs(),
+        net(1.0),
+        net(1.5),
+        wins
+    );
+    assert!(
+        (h.residual + h.defect).abs() < 1e-6,
+        "N65 {} seed+{}: книга миксера обязана сойтись",
+        cell,
+        seed - SEED
+    );
+}
+
+/// `Q-134` шаг 2 (PREREG-DECLARE-001 rev1, diagnostic n65, EXPLORATORY): игра деклараций,
+/// 5 клеток x SEED+12600+0..2. theta-кандидат: медиана d_true основателей на шаге 1
+/// в N-control (правило заморозки rev1 §3, объявлено ДО диагностики). Предсказания P1-P3
+/// и фальсификаторы Ф1-Ф3 — в rev1 §5; вердикт записывается в FINDING следующим коммитом.
+#[test]
+fn n65_declare_diagnostic() {
+    // N-control первым: снимок d_true на шаге 1 -> theta-кандидат, затем дочёт до 3000.
+    let kinds: Vec<Kind> = (0..6).map(|_| Kind::A).collect();
+    let mut hN = Herd::new_cfg_energy(&kinds, M_SYM, SEED + 12600, INFLOW, N_MAX_ENERGY, false, J_LOW);
+    for (i, o) in hN.orgs.iter_mut().enumerate() {
+        o.genome.decl_bias = if i < 3 { 1.0 } else { 1.5 };
+    }
+    hN.step();
+    let mut ds: Vec<f64> = hN.orgs.iter().map(|o| o.world.energy_demand()).collect();
+    ds.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let theta = ds[ds.len() / 2];
+    println!("N65 theta-candidate (median founder d_true at step 1, N-control): {:.6}", theta);
+    for _ in 1..3000usize {
+        hN.step();
+    }
+    n65_report(&hN, "N", SEED + 12600);
+    for k in 0..3u64 {
+        let seed = SEED + 12600 + k;
+        for cell in ["P", "A", "As", "Ps"] {
+            let h = n65_run_cell(cell, seed, theta);
+            n65_report(&h, cell, seed);
         }
     }
 }
