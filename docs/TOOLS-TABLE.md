@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-20, коммит `2481e14f`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-20, коммит `2f5eb411`._
 
 | инструмент | что делает |
 |---|---|
@@ -581,7 +581,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/spectral_boundary.py` | checks/spectral_boundary.py — прибор спектральной границы поддержания. |
 | `checks/statement_lint.py` | checks/statement_lint.py - CODE-2026-0010 (T-P1-1). Close 'верное число по неверной причине'. |
 | `checks/stitch_coverage_floor.py` | Пол: строгая литературная опора не должна уменьшаться. |
-| `checks/strategic_review.py` | T2.5: strategic_review — проверка, что Strategic Review есть в журнале. |
+| `checks/strategic_review.py` | T2.5: strategic_review — проверка наличия Strategic Review в журнале. |
 | `checks/structure_arithmetic.py` | Arithmetic before code: what shapes can pay for themselves, and how big can they get? |
 | `checks/stub_covers_bridge.py` | Every symbol `bridge.rs` declares must be defined by the stub in `build.rs`. |
 | `checks/support_sources.py` | Опора записи — это сумма четырёх источников, а не один. |

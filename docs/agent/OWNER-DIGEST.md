@@ -1181,3 +1181,45 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый reviewer | turns 3–4 NO_BLOCKERS; turn 5 для 4f69d90f запрошен | turn 5 на момент digest pending | main не выдаёт pending за review |
 | proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+
+# Дайджест владельцу — цикл 1439
+
+брифинг: docs/agent/briefings/B-20261220T183409Z.json · head: 2f5eb411 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T18:34:09+00:00
+
+## 1. Что нового узнали
+
+- Команды `python3 checks/strategic_review.py --selftest` и `python3 checks/strategic_review.py --definitely-invalid-argument` на `2f5eb411` обе дали rc=0 и зелёный живой журнал: прежний selftest не был synthetic-пробой.
+- PROTOCOL объявлял 3/6 в последних 10 циклах, код принимал 2/6 в последних 20000 символов. Сравнение status-парсеров дало 35 против 33 open и точно назвало P-031/P-073.
+- Targeted gate-fault freshness check нашёл stale matrix: committed run/PROTOCOL sha не совпадали даже с HEAD `2f5eb411`; `quick` не исполняет `do_gatefault`. Ci-reviewer turn 8 независимо подтвердил pre-existing drift.
+
+## 2. Что починили
+
+- Cycle 1439 добавляет argparse, `--journal`, настоящий synthetic selftest (8 cases), отдельный `strategic_review_selftest` в preflight и исправленные PROTOCOL/TOOLS-REGISTRY. P-221 registered fixed locally; P-222/P-223 открыты с migration-проверками. Свидетели: `checks/strategic_review.py`, `run.sh`, `PROTOCOL.md`, `docs/PROBLEMS.md`.
+- Записи AGENT_LOG/PROBLEMS/OWNER-DIGEST/AGENT_STATE/questions только append-only; tracked-правки получают `tools/apply_patch.py` receipts. Научный код, модель, readout и live threshold 2/6 не менялись.
+- `lab/gate-fault-matrix.json` регенерирован штатным `--matrix --write`; текущий `--check` зелёный 153/153. P-224 открыт: освежение JSON не закрывает отсутствие freshness-check в quick.
+
+## 3. Есть ли толк
+
+Частично — теперь selftest может честно доказать fires/silent/specific, а документация называет реальный legacy predicate. Но содержательный Strategic Review ещё не проверяется машинно, fresh planted probe и final quick gate pending; `open_evolution` остаётся 2, Q-132 DESIGN BLOCKED — свидетели: `python3 checks/strategic_review.py --selftest`, `python3 checks/problems_owner.py`, `docs/QUEUE.md`.
+
+## 4. Что не работает
+
+- Fresh `gate_probes.py --run --only checks/strategic_review.py`, независимый review и финальный quick gate на новом HEAD ещё pending; push не выполнялся.
+- P-222: 2 подстроки в char-window всё ещё могут заменить содержательные ответы. P-223: P-031/P-073 невидимы closure-парсеру. P-224: matrix освежена, но quick по-прежнему не проверяет её freshness. Hosted run `50662983493` на предыдущем HEAD требует отдельного фактического результата; последняя public API попытка дала TLS error, `gh` требует auth.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Прогнать targeted checks и patch receipts; закоммитить цикл 1439 без service inbox/perf-ledger, исполнить fresh probe на committed HEAD и независимый review.
+2. Запустить только `bash run.sh quick` на финальном committed HEAD; push только при rc=0, `ВСЁ ЗЕЛЁНОЕ` и неактивном предыдущем hosted CI.
+3. Не возобновлять Q-132 polishing/freeze/seed/run; семантику Strategic Review, status parser и gate-fault freshness wiring менять отдельными reviewed migration-инкрементами с planted stale/clean fixture.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | CLI root cause, cycle 1439, selftest/wiring/docs, P-221–P-224 | synthetic selftest реализован; fresh probe/final gate pending | активен |
+| worker | registry active | свежая доска | ACTION REQUIRED нет (`B-20261220T183409Z.json`) | активен |
+| ci-reviewer | независимый reviewer | turn 7 residual по strategic_review | weak substring/window отмечен; review нового diff запрошен | ожидание |
+| proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |

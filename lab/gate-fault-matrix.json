@@ -292,6 +292,11 @@
     },
     {
       "klass": "red_text_rc0",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
       "section": "export",
       "why": "слеп"
     },
@@ -668,8 +673,8 @@
   ],
   "cells": {
     "contract_red_with_section_name": 153,
-    "gate_alone_red": 20,
-    "gate_blind": 133,
+    "gate_alone_red": 19,
+    "gate_blind": 134,
     "total": 153
   },
   "classes": [
@@ -722,7 +727,7 @@
       "title": "return 0 перед проверками"
     },
     {
-      "cells_gate_alone_red": 2,
+      "cells_gate_alone_red": 1,
       "cells_red_with_section_name": 17,
       "gate_alone_why": [
         "в теле секции есть свой судья grep FAIL/RED"
@@ -785,8 +790,8 @@
   },
   "generated_by": "checks/gate_fault_injection.py --matrix --write",
   "problems": [],
-  "protocol_sha256": "e97bb69041172f511734931c33e09fb55dd0e283eb816ed04082e3f4c871acda",
-  "run_sh_sha256": "dbdc45a40641d528f477350f560879f77e52b9fc3b0ebcf3ea0aff11c758a01c",
+  "protocol_sha256": "a912c5d92a1b0b7a4b73a5456a84b87bf44ccbe18a01190d1600a7aa86c7cbb7",
+  "run_sh_sha256": "88cb6f5531c21718bf47c0793899b038ef1ac987f7f231799b08068622280a32",
   "sections": [
     {
       "in_all": true,
@@ -836,7 +841,7 @@
     {
       "in_all": true,
       "name": "audit",
-      "text_judge": true
+      "text_judge": false
     },
     {
       "in_all": true,

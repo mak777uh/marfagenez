@@ -31457,3 +31457,26 @@ void-by-instrument — ремонт прибора, а не научный null.
 - брифинг: docs/agent/briefings/B-20261220T180140Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1438
 - **Strategic Review / Стратегический обзор (§26.1):** главное неизвестное — существует ли идентифицируемый причинный канал self-monitoring, окупающий свою цену, и остаётся ли Q-132 DESIGN BLOCKED до валидного cross-plant sham; различающих действий — не запускать невалидный instrument, а после нового cross-plant design и planted evidence сравнить own-cm policy с donor sham и fixed-target arm на cloned-Herd counterfactual; stopping rule / правило остановки — любой freeze/seed/run запрещён, пока независимый review не примет design и P1–P7/books/T5 не зелёные; при повторном NO-GO автоматическая полировка не продолжается, а блокер эскалируется владельцу.
+
+### Цикл 1439 [harness] — 20.12, P-221: настоящий strategic_review selftest и честный реестр прибора
+- **target:** open_evolution
+- **clause:** G8 — Q-132 прочитан как top moving row, но остаётся DESIGN BLOCKED; текущая работа относится к instrument integrity P-221, не к Q-132 run
+- **signature:** 1439k01
+- **read:** docs/GOAL-CLAUSES.md, docs/QUEUE.md, lab/MAIN-REFERENCE.md §26.1, checks/strategic_review.py, checks/problems_owner.py, checks/problems_closure.py, docs/GATE-PROBES.json, checks/gate_fault_injection.py, lab/gate-fault-matrix.json, PROTOCOL.md, docs/TOOLS-REGISTRY.md
+- **predicted_delta:** open_evolution 2→2 честно: ремонтируется доказательство instrument selftest и регистрируются остаточные дефекты; resolved run, новый научный класс или уровень не predicted
+- **artifact:** none — научного прогона и клейма нет; изменяются check/run.sh/PROTOCOL/registry и новые cycle records
+- **outcome:** not_applicable
+- **decision:** на `2f5eb411` `--selftest` и `--definitely-invalid-argument` оба дали rc=0 на живом журнале; PROTOCOL при этом объявлял 3/6 и 10 циклов против code 2/6 и 20000 символов. Cycle 1439 добавляет реальный synthetic selftest, `--journal`, отдельный preflight selftest и честные docs. P-221 fixed locally pending fresh probe/final gate; P-222, P-223 и P-224 открыты; gate-fault matrix освежена, но quick coverage gap сохраняется. Live threshold/model/readout не менялись, amend/override отсутствуют.
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- **Strategic Review / Стратегический обзор (§26.1):**
+  1. **Новое с прошлого обзора:** прямая CLI-проба доказала, что `--selftest` и неизвестный аргумент игнорировались; старое «probe executed» для этого инструмента отозвано до свежего исполнения. Сверка парсеров также локализовала open-count mismatch ровно на P-031/P-073.
+  2. **Изменившийся вывод:** локальный зелёный и старая наблюдённая probe больше не считаются доказательством содержательного Strategic Review; утверждение ослаблено до legacy substring-presence. Научный вывод Q-132 не меняется: он остаётся DESIGN BLOCKED, не опровергнутым биологически.
+  3. **Главное неизвестное:** можно ли восстановить доверие к доказательствам прибора без ретроактивного переписывания истории; для научной линии неизвестное прежнее — существует ли идентифицируемый cross-plant причинный канал self-monitoring, окупающий цену.
+  4. **Различающих действий — пять классов:** (а) synthetic selftest и preflight wiring; (б) fresh planted probe на одноразовом committed worktree; (в) независимый review; (г) отдельная migration spec для содержательного cycle-based review; (д) общий status parser после impact-анализа named-limit. Q-132 polish и любой herd/REALDATA run сознательно не входят в шорт-лист.
+  5. **Выбор и цена:** выбран самый дешёвый fail-closed ремонт, который восстанавливает истинность selftest-доказательства, не меняет научный readout/threshold и не создаёт ретроактивный RED. Семантическое ужесточение отложено до migration fixtures; повторная полировка Q-132 после двух NO-GO имеет худшее отношение различающей силы к риску.
+  6. **Stopping rule / правило остановки:** линия instrument-fix останавливается и эскалируется, если synthetic clean/defect стороны не обе зелёные, fresh probe не исполнена, независимый reviewer нашёл blocker или предлагаются freeze/seed/run до независимого acceptance cross-plant design и зелёных P1–P7/books/T5. Рост `open_evolution` без resolved run запрещён.
+- **Gate-fault freshness (P-224):** targeted `--check` нашёл stale matrix; committed HEAD hashes уже не совпадали с его run.sh/PROTOCOL, а `quick` не вызывает `do_gatefault`. Артефакт регенерирован и текущий `--check` зелёный 153/153, но запись остаётся open до выбора и двухсторонней проверки обязательного workflow.
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2/G7 прочитаны и не решались; Q-134/Q-139/REALDATA остаются parked; текущий инкремент — P-221 instrument integrity, не Q-132 design polishing и не run)
+- брифинг: docs/agent/briefings/B-20261220T183409Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1439
+- **Preflight correction (ещё не закоммиченный цикл 1439):** первый targeted `next_step --check` был RED: G8 находилась за первыми 2500 символами записи. Добавлена явная clause-строка рядом с target внутри новой записи; committed HEAD byte-prefix не изменён, override не использован. Повторная проверка обязательна.

@@ -4228,3 +4228,46 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026, по `/tmp/gate1438-quick.log` и прямому `checks/strategic_review.py`.
 - **Локально исправил:** main, 20.12.2026, append-only строкой Strategic Review в записи 1438 без изменения старого текста.
+
+
+### P-221. `strategic_review --selftest` не был selftest, а PROTOCOL расходился с кодом
+
+- **Где:** `checks/strategic_review.py`, `run.sh`, `PROTOCOL.md`, `docs/GATE-PROBES.json`, `docs/TOOLS-REGISTRY.md`.
+- **Что:** на HEAD `2f5eb411` команды `python3 checks/strategic_review.py --selftest` и `python3 checks/strategic_review.py --definitely-invalid-argument` обе печатали зелёный результат живого журнала и возвращали rc=0: argparse отсутствовал, `--selftest` игнорировался. Поэтому `clean_command` в GATE-PROBES не исполнял synthetic-пробу. Одновременно PROTOCOL объявлял «3 из 6 в последних 10 циклах», код принимал «≥2 из 6 в последних 20000 символов», а вывод снова говорил «10 циклах». Независимый ci-reviewer turn 7 отметил слабый substring-инструмент; прямая CLI-проба доказала более конкретный дефект доказательства.
+- **Цена:** ложное свидетельство «probe executed», риск принять keyword-presence за содержательный Strategic Review и повторные displacement-RED без исправимой причины.
+- **Статус:** fixed locally (цикл 1439: argparse, `--journal`, synthetic fires/silent/specific/window/missing-file selftest, отдельный `strategic_review_selftest` в preflight, честные PROTOCOL/TOOLS-REGISTRY; fresh gate probe и финальный quick gate pending).
+- **Проверка:** `python3 checks/strategic_review.py --selftest` → 8 ok/0 bad; `python3 checks/strategic_review.py --definitely-invalid-argument` → rc=2; `python3 checks/protocol_checks.py`; fresh `python3 checks/gate_probes.py --run --only checks/strategic_review.py` на committed HEAD **pending**; ожидаются clean rc=0, defect rc≠0 и метка `PROBE_PLANTED`, но результат до исполнения не заявляется.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, прямым CLI-наблюдением и сверкой PROTOCOL/code/GATE-PROBES.
+- **Локально исправил:** main, 20.12.2026; live-порог 2/6 и char-window сознательно не менялись, свежее исполнение probe и final gate ещё pending.
+
+### P-222. Live Strategic Review измеряет подстроки в char-window, а не шесть содержательных ответов
+
+- **Где:** `checks/strategic_review.py::evaluate`, `lab/MAIN-REFERENCE.md` §26.1, `docs/agent/AGENT_LOG.md`.
+- **Что:** после честного исправления P-221 live-предикат по-прежнему принимает любые 2 из 6 подстрок в последних 20000 символов. Это не «последние 10 циклов», не обязательность обзора в каждом main-цикле и не проверка шести вопросов §26.1. Обзор цикла 1438 добавлен внутрь harness-записи, что хуже читается будущими парсерами; канонического заголовка `§26.1` в документах нет — требование живёт в MAIN-REFERENCE и docstring.
+- **Цена:** keyword stuffing может дать зелёный без выбора действия и stopping rule; длинные записи вытесняют обзор из окна. Усиление без миграции даст ретроактивный RED на исторических записях.
+- **Статус:** open
+- **Проверка:** сначала зафиксировать migration fixture: две подстроки без содержания → RED; шесть нумерованных ответов в последней main-записи → GREEN; agent-запись после main не маскирует отсутствие обзора; case-variant labels («Главное неизвестное», «Stopping rule»), повторы, fenced-примеры и негации не считаются содержательным ответом без явного правила; старая история не переписывается. Только затем менять live-предикат и PROTOCOL одним reviewed коммитом.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, по ci-reviewer turn 7 residual и прямому чтению `evaluate`.
+
+### P-223. `problems_owner` и `problems_closure` по-разному читают открытые статусы
+
+- **Где:** `checks/problems_owner.py::is_open`, `checks/problems_closure.py::OPEN_RE`, записи P-031 и P-073 в `docs/PROBLEMS.md`.
+- **Что:** на HEAD `2f5eb411` `problems_owner` сообщает 211 записей/35 открытых, `problems_closure` — 211/33. Побайтовое сравнение парсеров локализовало ровно два расхождения: P-031 имеет статус `частично open: …`, P-073 — `измерение — fixed 03.12, вопрос о приборе — open. …`. Owner находит отдельное слово `open`, closure требует `**Статус:**` сразу followed by `open`, поэтому оба остатка невидимы closure/named/stale-логике.
+- **Цена:** две открытые записи не участвуют в контроле просрочки и очереди чтения; зелёный closure не означает тот же набор open, что у owner.
+- **Статус:** open
+- **Проверка:** `python3 checks/problems_owner.py` и `python3 checks/problems_closure.py` обязаны после миграции называть одинаковый open-set; selftest обязан покрыть `частично open`, смешанный `fixed … open` и `_close_open_submissions` как не-статус. До impact-анализа named-limit парсер не менялся.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, скриптом сравнения двух парсеров; mismatch IDs: P-031, P-073.
+
+
+### P-224. Freshness gate-fault matrix не покрыта `run.sh quick`
+
+- **Где:** `run.sh` (`quick` и `do_gatefault`), `checks/gate_fault_injection.py`, `lab/gate-fault-matrix.json`.
+- **Что:** targeted `python3 checks/gate_fault_injection.py --check` в цикле 1439 дал rc=1 на stale matrix. Коммитный артефакт HEAD `2f5eb411` уже имел `run_sh_sha256=dbdc45a40641d528f477350f560879f77e52b9fc3b0ebcf3ea0aff11c758a01c` при фактическом HEAD run.sh `f03fcd6c6ff3bb3d292c825186a2fbfb3842dacf012fff95a1def8fe802c906a` и `protocol_sha256=e97bb69041172f511734931c33e09fb55dd0e283eb816ed04082e3f4c871acda` при фактическом PROTOCOL `578dd289ee64777ef318ab3f7ab3224653a9fa329f848fc9a9e039d0a341adb7`. Значит drift предшествовал этому diff; ci-reviewer turn 8 независимо подтвердил его и flip `audit.text_judge` из более раннего run.sh drift. `quick` исполняет preflight и reach/dispatcher/claims/audit/kg/export/agents/lab/inbox/maininbox, но не `do_gatefault`; preflight имеет только `gatefault_selftest`, а `--check` живёт в отдельной секции `gatefault`.
+- **Цена:** предыдущий зелёный quick мог сосуществовать со стale артефактом покрытия неисправностей; матрица описывала другой run.sh/PROTOCOL. В цикле 1439 артефакт пересобран (`--matrix --write`) и текущий `--check` зелёный: 153 клетки, контракт 153/153, но это не закрывает coverage-gap самого quick.
+- **Статус:** open (артефакт освежён в цикле 1439; выбор обязательного quick/nightly/gatefault wiring и его цена pending).
+- **Проверка:** сохранить planted stale-matrix fixture и clean matrix через ВЫБРАННЫЙ фактический workflow; обе стороны обязательны. Если выбран preflight wiring — изменить run.sh/PROTOCOL/TOOLS-REGISTRY, снова регенерировать matrix из-за нового run_sh_sha256, получить independent review и full quick gate. Текущий отдельный `--check` зелёный, но недостаточен для закрытия P-224.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, targeted freshness check и независимым ci-reviewer turn 8.
