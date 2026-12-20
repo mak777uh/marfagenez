@@ -1061,3 +1061,45 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый read-only reviewer | fail-open review diff цикла 1434 | результат на момент digest ещё не получен | работает; main ждёт уведомление |
 | proprio-reviewer | независимый subagent | Q-132 design review turns 1–5 | turn `5`: GO только draft; NO-GO freeze/seed/run | завершил; прогон не разрешён |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+# Дайджест владельцу — цикл 1436
+
+брифинг: docs/agent/briefings/B-20261220T174346Z.json · head: eaff0bd3 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T17:43:46+00:00
+
+## 1. Что нового узнали
+
+- Hosted run `50654431772` на `eb7e31d2` завершён **failure**; public annotations дали единственный substantive diff `atlas_fresh` на `docs/ATLAS.md:1546`: committed surplus/tank versus generated 77-default — свидетель: `docs/PROBLEMS.md` P-217.
+- Root cause точно воспроизведён: legacy сортировка только по `_num` оставляла unnumbered findings в filesystem-зависимом `glob`-порядке. Controlled 77-first на HEAD-источнике совпал с hosted annotation **byte-exact**; reverse order дал другой diff.
+- Q-132 получил два подряд независимых NO-GO (turn 6 и turn 7). Главный оставшийся blocker — within-plant donor pairing/null сохраняет lesion-связь; нужен cross-plant design и instrument prototype — свидетель: `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20-turn7-addendum.md`.
+
+## 2. Что починили
+
+- В fix commit `eaff0bd38176b188f8f8a1d5b59db861861e6749` добавлены deterministic key `(numeric id, filename)`, отдельный collector и reversed-input/legacy-fixture selftest. ATLAS regenerated: 2307 строк, все 622 finding-строки сохранены как multiset, вне §7 byte-identical — свидетель: `tools/atlas_build.py`, `docs/ATLAS.md`.
+- P-217 переведён в **fixed locally / hosted confirmation pending**. Independent `ci-reviewer` turn 3 вернул **NO_BLOCKERS_FOUND** после собственной char-exact reproduction и проверки regression на legacy.
+- Q-132 в QUEUE и новом exempt addendum записан как **DESIGN BLOCKED**; старый turn-5 текст не переписан. Targeted receipts/problems/power/README/live-number checks зелёные.
+
+## 3. Есть ли толк
+
+Да для воспроизводимости прибора: hosted-only «мистика» превратилась в детерминированный и regression-покрытый generator, а локальный green больше не может скрывать чужой filesystem order. Для науки нового результата нет: `open_evolution` остаётся level `2`, herd/REALDATA не запускались — свидетель: `docs/QUEUE.md`, `lab/goal-vector.json`.
+
+## 4. Что не работает
+
+- Final journal HEAD и quick gate на нём ещё pending; push этого цикла не выполнен. Новый hosted result для ATLAS fix ещё не получен — P-217 намеренно не называет hosted fixed.
+- Предыдущий push `eb7e31d2` имел required-check bypass warning, а последующий hosted run завершился failure; это не hosted validation.
+- Q-132 остаётся DESIGN BLOCKED: within-plant sham невалиден, stable-key/cloned-Herd/debit-restore instruments тяжёлые и не реализованы. Автоматическая полировка документа прекращена.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`; они не перезапускались.
+
+## 5. Что дальше
+
+1. Закоммитить этот journal с реальным fix SHA и запустить **только quick gate** на финальном committed HEAD. Push — только при exit `0` и финальном `ВСЁ ЗЕЛЁНОЕ`; затем один hosted check.
+2. Не начинать очередной Q-132 draft автоматически. Нужен новый cross-plant sham plan плюс реализуемый instrument prototype/planted evidence либо явное решение владельца.
+3. Не stage service inbox и exempt `lab/perf-ledger.jsonl`; сохранить предыдущие RED/bypass records без amend.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | exact hosted reproduction, deterministic fix, regeneration, targeted checks, records | two-sided/order/content fixtures green; fix commit `eaff0bd3`; final gate pending | активен, перед journal commit/gate |
+| worker | registry active | свежая доска перед briefing | ACTION REQUIRED нет (`B-20261220T174346Z.json`) | активен, новых задач не выдано |
+| ci-reviewer | независимый read-only reviewer | turn 3 ATLAS P-217 diff и regression | **NO_BLOCKERS_FOUND**; hosted confirmation остаётся pending | turn 3 завершён |
+| proprio-reviewer | независимый subagent | Q-132 design turns 6–7 | turn 6 NO-GO/M1–M12; turn 7 NO-GO/B1 within-plant sham + R2–R7 | DESIGN BLOCKED; run не разрешён |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
