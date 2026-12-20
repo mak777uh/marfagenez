@@ -23,6 +23,12 @@
 `--selftest` проверяет обе стороны: чистое зелёное, три подложенных дефекта
 (нет владельца, роль вне словаря, повтор id), закрытая без владельца и
 комбинация ролей через `+`.
+
+Чтение статуса с цикла 1441 (P-223) общее с `problems_closure.py`: модуль
+`checks/problems_status.py` — первая ЯКОРЁННАЯ строка `- **Статус:**` и отдельное
+слово `open` в её тексте. Собственных регулярных выражений для статуса здесь
+больше нет: одинаковый open-set у обоих приборов — машинно проверяемое
+свойство (кросс-парсерный selftest), а не договорённость.
 """
 from __future__ import annotations
 
@@ -32,12 +38,14 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import problems_status  # noqa: E402  общее чтение статуса записи (P-223)
+
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROBLEMS = pathlib.Path("docs") / "PROBLEMS.md"
 
 ROLES = ("main", "code", "experiments", "lit", "owner")
 ID_RE = re.compile(r"^### (P-\d{3})\.")
-STATUS_RE = re.compile(r"\*\*Статус:\*\*\s*([^\n]*)")
 OWNER_RE = re.compile(r"^-\s+\*\*Владелец:\*\*\s*(.+?)\s*$")
 
 
@@ -60,11 +68,8 @@ def entries(text: str) -> list[dict]:
 
 
 def _status(body: list[str]) -> str:
-    for line in body:
-        match = STATUS_RE.search(line)
-        if match:
-            return match.group(1).strip()
-    return ""
+    """Статус записи — по общему модулю (P-223): первая якорённая строка маркера."""
+    return problems_status.extract_status(body)
 
 
 def _owner(body: list[str]) -> str:
@@ -75,14 +80,9 @@ def _owner(body: list[str]) -> str:
     return ""
 
 
-OPEN_RE = re.compile(r"(?<![A-Za-z_])open(?![A-Za-z_])")
-
-
 def is_open(status: str) -> bool:
-    """Слово `open`, а не подстрока: `_close_open_submissions` — не статус."""
-    if not status:
-        return False
-    return bool(OPEN_RE.search(status.lower()))
+    """Открытость — по общему модулю (P-223), чтобы open-set совпал с closure."""
+    return problems_status.is_open(status)
 
 
 def check_text(text: str) -> list[str]:
@@ -195,6 +195,36 @@ def selftest() -> int:
 
         chk("комбинация ролей через плюс — зелено",
             run("### P-001. одна\n- **Статус:** open.\n- **Владелец:** main + code\n") == 0)
+
+        chk("частично open с владельцем — зелено (запись открыта)",
+            run("### P-001. одна\n- **Статус:** частично open: остаток — ждёт артефакта.\n- **Владелец:** main\n") == 0)
+
+        chk("смешанный fixed … open с владельцем — зелено (открытая часть доминирует)",
+            run("### P-001. одна\n- **Статус:** измерение — fixed 03.12, вопрос о приборе — open.\n- **Владелец:** main\n") == 0)
+
+        chk("маркер в середине строки «Что:» — не статус (якорение, P-223)",
+            run("### P-001. одна\n- **Что:** closure требует `**Статус:**` сразу followed by `open`.\n- **Статус:** fixed 04.12.\n"
+                "### P-002. открытая\n- **Статус:** open.\n- **Владелец:** main\n") == 0)
+
+        chk("строка истории с литералом маркера — не статус",
+            run("### P-001. одна\n- **История статусов:** ранее: «**Статус:** open (snapshot)».\n"
+                "### P-002. открытая\n- **Статус:** open.\n- **Владелец:** main\n") == 0)
+
+        # Кросс-парсерная эквивалентность (P-223): один fixture обязан давать
+        # одинаковый open-set у owner и closure.
+        import problems_closure as _pc  # лениво: только selftest
+        fixture = (
+            "### P-001. обычная\n- **Статус:** open. План.\n- **Владелец:** main\n"
+            "### P-002. частично\n- **Статус:** частично open: остаток.\n- **Владелец:** main\n"
+            "### P-003. смешанный\n- **Статус:** измерение — fixed, вопрос — open.\n- **Владелец:** main\n"
+            "### P-004. не-статус\n- **Статус:** fixed 04.12. Добавлен `_close_open_submissions`.\n"
+            "### P-005. mid-line\n- **Что:** маркер `**Статус:**` в середине, слово open.\n- **Статус:** fixed 05.12.\n"
+            "### P-006. история\n- **Статус:** fixed 06.12.\n- **История статусов:** ранее: «**Статус:** open».\n"
+        )
+        owner_set = {e["id"] for e in entries(fixture) if is_open(e["status"])}
+        closure_set = {pid for pid, r in _pc.parse_problems(fixture).items() if r["open"]}
+        chk("open-set owner == open-set closure на fixture с edge-cases",
+            owner_set == closure_set == {"P-001", "P-002", "P-003"})
 
         (root / PROBLEMS).unlink()
         chk("файла нет — красное", check(root) == 1)

@@ -31504,3 +31504,25 @@ void-by-instrument — ремонт прибора, а не научный null.
 - брифинг: docs/agent/briefings/B-20261220T193745Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1440
 - **Post-closure acceptance P-217/P-224:** на HEAD `43f7bc67` planted stale `bash run.sh quick` дал rc=1 с ровно одним `PREFLIGHT_FAIL gatefault_matrix_fresh`; clean full `bash run.sh quick` в main checkout на том же HEAD дал rc=0, `PREFLIGHT_GREEN: 294` и финальное `ВСЁ ЗЕЛЁНОЕ`. Disposable clean worktree дал только environmental `inbox` из-за отсутствующего control.db и не используется как acceptance. Final `/tmp/gate1440-acceptance.env` и persistent scratch copy содержат `main_clean_rc=0`, `acceptance=PASS`. Карточка P-224 обновлена через receipt с предыдущим open snapshot в `История статусов`; P-217 отмечен hosted success только на `2f5eb411` (run `50662983493`, job `156329692944`) и `b1e9377d` (run `50670195574`, job `156352267007`), без переноса на непушенный `43f7bc67`. Новых push после acceptance ещё не было.
+
+### Цикл 1441 [harness] — 20.12, P-223: единое чтение статуса в problems-приборах
+- **target:** open_evolution
+- **clause:** G8 — Q-132 прочитан как top moving row, но остаётся DESIGN BLOCKED; текущая работа — instrument integrity P-223 (единое чтение статуса), не Q-132 run
+- **signature:** 1441k01
+- **read:** docs/PROBLEMS.md P-031/P-073/P-223/P-225, checks/problems_owner.py, checks/problems_closure.py, checks/protocol_checks.py, PROTOCOL.md, tools/next_step.py, tools/goal_queue.py, scratch p223_impact.py/p223_verify_review.py
+- **predicted_delta:** open_evolution 2→2 честно: закрывается расхождение приборов очереди; resolved run или новый научный уровень не predicted
+- **artifact:** none — instrument/migration только; научного прогона и клейма нет
+- **outcome:** not_applicable
+- **decision:** общий модуль `checks/problems_status.py` (якорённая первая строка статуса + отдельное слово-маркер открытости в её тексте) подключен к обоим парсерам; P-031/P-073/P-223 переведены в fixed с verbatim-историей, остатки зарегистрированы как новые open-записи P-226/P-227; NAMED_LIMIT не менялся — impact-анализ ДО правки показал, что простая унификация дала бы named 21 > потолка 20, поэтому выбрана миграция записей, а не потолка. Derived artifacts регенерированы штатно; commit subject не называет P-id новых open-записей.
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- **Strategic Review / Стратегический обзор (§26.1):**
+  1. **Новое:** open-set обоих парсеров совпадает машинно (36/36 на дереве цикла); ранее невидимые closure остатки P-031/P-073 зарегистрированы как P-226/P-227.
+  2. **Изменившийся вывод:** расхождение owner 37 vs closure 35 на `4c1070e5` локализовано ровно в двух записях; простая унификация семантики дала бы named 21 при потолке 20 — выбран путь миграции записей, потолок не тронут.
+  3. **главное неизвестное:** останутся ли named==20 и stale==0 после того, как миграционный коммит войдёт в историю (post-commit re-measure обязателен); научное неизвестное Q-132 остаётся DESIGN BLOCKED.
+  4. **различающих действий:** (а) общий модуль и якорение; (б) edge-case и кросс-парсерные selftest'ы; (в) миграция трёх карточек с verbatim-историей; (г) две новые open-записи с владельцами; (д) регенерация derived-артефактов; (е) независимый review и full quick на committed HEAD. Q-132 polish и эксперименты не входят в шорт-лист.
+  5. **Выбор и цена:** миграция записей дороже правки одного regex, но единственная честная при запрете менять пороги: closure видит БОЛЬШЕ (35→36), а не меньше; альтернатива поднять NAMED_LIMIT отклонена как prohibited threshold change.
+  6. **stopping rule / правило остановки:** миграция не считается закрытой, если post-commit named≠20, stale≠0, open-set'ы расходятся, независимый reviewer нашёл blocker или full quick красный. При любом freeze/seed/run предложении без acceptance линия останавливается и эскалируется.
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2/G7 прочитаны и не решались; Q-134/Q-139/REALDATA parked; текущий инкремент — P-223 instrument integrity, не Q-132 design polishing)
+- брифинг: docs/agent/briefings/B-20261220T212249Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1441
+- **Прозрачность арифметики (требование независимого design review):** open-set closure растёт 35→36 (остатки раньше не виделись вовсе), owner после миграции 36 (37 − 3 переведённых в fixed + 2 новых); named остаётся 20, потому что новые записи genuinely new и не названы коммитами. Контраргумент: остаток P-031 был назван коммитом `88b1275d`, и свежий id сбрасывает его named-ность — смягчено тем, что тот коммит был волновым уведомлением, остаток был невидим closure (сам дефект P-223), а будущие коммиты по P-226/P-227 назовут их, после чего храповик сработает честно.

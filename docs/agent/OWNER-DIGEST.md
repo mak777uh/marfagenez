@@ -1268,3 +1268,51 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
 
 - **Post-closure acceptance:** команда `bash run.sh quick` со stale matrix на `43f7bc67` дала rc=1 только с `gatefault_matrix_fresh`; команда `bash run.sh quick` в main checkout на том же HEAD дала rc=0 и `ВСЁ ЗЕЛЁНОЕ`. Итоговый `/tmp/gate1440-acceptance.env` содержит `main_clean_rc=0` и `acceptance=PASS`; persistent copies сохранены в Windows scratch. P-224 и P-217 обновлены через receipts с прежними статусами в explicit history; hosted success относится только к `2f5eb411` и `b1e9377d`, push `43f7bc67`/post-closure pending.
+
+# Дайджест владельцу — цикл 1441
+
+брифинг: docs/agent/briefings/B-20261220T212249Z.json · head: 4c1070e5 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T21:22:49+00:00
+
+## 1. Что нового узнали
+
+- Оба прибора очереди теперь читают статус записи одинаково: общий модуль `checks/problems_status.py` — первая якорённая строка `- **Статус:**` и отдельное слово-маркер открытости в её тексте; прежний поиск closure по всему блоку и неякорённый поиск owner удалены. Свидетели: `python3 checks/problems_status.py --selftest` (13 ok), `python3 checks/problems_owner.py --selftest` (13 ok), `python3 checks/problems_closure.py --selftest`.
+- Открытых записей теперь 36 у ОБОИХ парсеров (на HEAD `4c1070e5` было 37 у owner и 35 у closure); расхождение локализовалось ровно в двух записях — P-031 и P-073, их остатки выделены в новые P-226/P-227. Свидетели: `python3 checks/problems_owner.py`, `python3 checks/problems_closure.py`.
+- named (открытых, названных коммитами) остался 20 при потолке 20, stale (с меткой исправления) — 0; потолок NAMED_LIMIT не менялся. Свидетели: `python3 checks/problems_closure.py`, `checks/problems_closure.py` (константа).
+
+## 2. Что починили
+
+- P-223 закрыт миграцией: общий модуль подключен к обоим парсерам, добавлены edge-case и кросс-парсерные selftest'ы (mid-line маркер, строка истории с литералом маркера, `частично open`, смешанный `fixed … open`, `_close_open_submissions`); карточки P-031/P-073/P-223 переведены в fixed с verbatim-историей, остатки зарегистрированы как open-записи P-226 (владелец code + experiments) и P-227 (владелец code). Свидетели: `docs/PROBLEMS.md`, `git diff HEAD`.
+- PROTOCOL.md обновлён (selftest 8→13 ok, описание общего модуля), `checks/protocol_checks.py` пополнен LIBRARIES; derived-артефакты регенерированы штатными инструментами: `docs/GATE-COVERAGE.json` (207 приборов, orphan 0), `docs/TOOLS-TABLE.md`, `README.md`, `lab/gate-fault-matrix.json` (клеток 153, контракт 153/153). Свидетели: `python3 checks/gate_coverage_fresh.py`, `python3 checks/gate_fault_injection.py --check`, `python3 tools/readme_regen.py --check`, `python3 checks/protocol_checks.py`.
+
+## 3. Есть ли толк
+
+Частично — прибор очереди теперь машинно не может расходиться с самим собой (одинаковый open-set у обоих парсеров, кросс-парсерный selftest в каждом), и ранее невидимые closure остатки стали видимы (open-set closure вырос с 35 до 36 — свидетели: `python3 checks/problems_closure.py` до и после миграции). Но это обслуживание инструмента, а не движение оси слона: `open_evolution` остаётся 2, Q-132 DESIGN BLOCKED — свидетели: `docs/QUEUE.md`, `python3 tools/next_step.py`.
+
+## 4. Что не работает
+
+- Push цикла 1441 ещё не выполнен: независимый review diff, коммит и полный `bash run.sh quick` на committed HEAD pending; hosted run `50678554167` на `4c1070e5` на момент записи in_progress.
+- P-222 (семантика Strategic Review) остаётся open; P-225 формально «fixed locally … pending», хотя quick gate на `43f7bc67` и `4c1070e5` уже зелёный — кандидат на следующую status-миграцию.
+- У 50 записей PROBLEMS.md нет строки статуса вообще — задокументированная слепая зона общего модуля; поведение в этом инкременте не менялось.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Независимый review diff (ci-reviewer), коммит с subject без P-id новых open-записей, полный `bash run.sh quick` на committed HEAD и post-commit re-measure (named==20, stale==0, open-set'ы идентичны).
+2. Push только после завершения hosted `50678554167` и зелёного local gate; затем проверить собственный hosted run нового HEAD.
+3. Отдельными reviewed-инкрементами: P-222 semantic Strategic Review, status-миграция P-225, работа по P-226/P-227 их владельцами.
+
+## 6. Про всех агентов
+
+# Про всех агентов за окно 2026-12-20T00:00:00Z .. 2026-12-20T21:22:49+00:00
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| coder | реестр | — | — | молчал (нет событий в окне) |
+| exper | реестр | claim S7-targeted-literature-20261129T1806-main-04 | — | активен |
+| exper-3 | субагент | передача H-2026-12-06T115955+0000-1: EXP-2026-4114 | — | молчал (нет событий в окне) |
+| fast | реестр | — | — | молчал (нет событий в окне) |
+| lit | реестр | claim S3-formulas-lean | — | активен |
+| main | реестр | — | — | молчал (нет событий в окне) |
+| probe | реестр | — | — | молчал (нет событий в окне) |
+| ver | реестр | — | — | молчал (нет событий в окне) |
+| worker | реестр | — | — | молчал (нет событий в окне) |

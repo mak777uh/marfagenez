@@ -13,6 +13,12 @@
     R3  число «названных» записей сверяется с потолком `NAMED_LIMIT`, который опускается только
         вниз: очередь не должна расти молча
 
+Чтение статуса с цикла 1441 (P-223) общее с `problems_owner.py`: модуль
+`checks/problems_status.py` — первая ЯКОРЁННАЯ строка `- **Статус:**` и отдельное
+слово `open` в её тексте. Прежний поиск по ВСЕМУ блоку удалён: строки истории
+и маркеры в середине строки статусом больше не являются, поэтому open-set
+обоих приборов совпадает машинно (кросс-парсерный selftest ниже).
+
 Коды возврата: 0 — зелено; 1 — красное; 3 — проверять нечего (нет файла или истории).
 
 Usage:
@@ -26,6 +32,9 @@ import pathlib
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import problems_status  # noqa: E402  общее чтение статуса записи (P-223)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROBLEMS = ROOT / "docs" / "PROBLEMS.md"
@@ -47,7 +56,6 @@ STALE_LIMIT = 0  # измерено 06.12.2026: 2; цикл 878: 1 — закр�
 HISTORY = 600
 
 ID_RE = re.compile(r"^###\s+(P-\d+)\.", re.MULTILINE)
-OPEN_RE = re.compile(r"\*\*Статус:\*\*\s*open")
 FIX_MARK = re.compile(r"(?i)\b(fixed|fix|закрыт[оаы]?|исправлен[оаы]?|closed|решён[оаы]?)\b")
 MAX_NAMED = 8
 
@@ -60,9 +68,11 @@ def parse_problems(text: str) -> dict[str, dict]:
         start = match.start()
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
         block = text[start:end]
+        status = problems_status.extract_status(block.splitlines())
         out[match.group(1)] = {
             "title": block.splitlines()[0][:90],
-            "open": bool(OPEN_RE.search(block)),
+            "open": problems_status.is_open(status),
+            "status": status,
             "body": block,
         }
     return out
@@ -215,8 +225,31 @@ def selftest() -> int:
     if not ok:
         failures.append(f"окно: named={stats['named']}, errors={errors}")
 
+    # P-223: единое чтение статуса — edge-cases и совпадение с owner.
+    edge = (
+        "### P-001. обычная\n\n- **Статус:** open.\n"
+        "### P-002. частично\n\n- **Статус:** частично open: остаток.\n"
+        "### P-003. смешанный\n\n- **Статус:** измерение — fixed 03.12, вопрос — open.\n"
+        "### P-004. не-статус\n\n- **Статус:** fixed 04.12. Добавлен `_close_open_submissions`.\n"
+        "### P-005. mid-line\n\n- **Что:** маркер `**Статус:**` в середине, слово open.\n- **Статус:** fixed 05.12.\n"
+        "### P-006. история\n\n- **Статус:** fixed 06.12.\n- **История статусов:** ранее: «**Статус:** open».\n"
+    )
+    got_edge = {pid for pid, r in parse_problems(edge).items() if r["open"]}
+    want_edge = {"P-001", "P-002", "P-003"}
+    ok = got_edge == want_edge
+    print(f"  {'ok' if ok else 'ПРОВАЛ':12s} edge-cases статуса (частично/смешанный/mid-line/история)")
+    if not ok:
+        failures.append(f"edge: got={sorted(got_edge)}")
+
+    import problems_owner as _po  # лениво: только selftest
+    owner_edge = {e["id"] for e in _po.entries(edge) if _po.is_open(e["status"])}
+    ok = owner_edge == got_edge
+    print(f"  {'ok' if ok else 'ПРОВАЛ':12s} open-set closure == open-set owner на том же fixture")
+    if not ok:
+        failures.append(f"equivalence: owner={sorted(owner_edge)} closure={sorted(got_edge)}")
+
     if failures:
-        print(f"selftest: ПРОВАЛ {len(failures)} из {len(cases)}: {failures}")
+        print(f"selftest: ПРОВАЛ {len(failures)}: {failures}")
         return 1
     print(f"selftest: OK ({len(cases)} случаев)")
     return 0

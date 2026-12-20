@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-20, коммит `b1e9377d`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `4c1070e5`._
 
 | инструмент | что делает |
 |---|---|
@@ -550,6 +550,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/probe_boundary.py` | Why does checkerboard_split report on_poor = 19 and never 20? |
 | `checks/problems_closure.py` | Открытая запись, у которой уже есть коммит «fixed», — это не долг, а забытая запись. |
 | `checks/problems_owner.py` | Открытая запись `PROBLEMS.md` обязана иметь владельца, а id — быть уникальным. |
+| `checks/problems_status.py` | Единое чтение статуса записи `docs/PROBLEMS.md` для всех приборов очереди. |
 | `checks/proposals_applied.py` | checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено». |
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
 | `checks/q_aging.py` | Старение очереди Q (AUD-T9, решение Q-045 07.12). |

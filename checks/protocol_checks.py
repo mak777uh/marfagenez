@@ -40,7 +40,7 @@ JUDGES = [
 ]
 
 # Named but never invoked directly: they are imported by other checks.
-LIBRARIES = {"experiment.py", "result.py"}
+LIBRARIES = {"experiment.py", "result.py", "problems_status.py"}
 
 NAME_RE = re.compile(r"`checks/([a-z_0-9]+\.(?:py|sh|js))`")
 CALL_RE = re.compile(r"(?:python3|python|bash|node)\s+(\S*checks/[a-z_0-9]+\.(?:py|sh|js))")
