@@ -788,3 +788,59 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | probe | реестр | — | — | молчал (нет событий в окне) |
 | ver | реестр | — | — | молчал (нет событий в окне) |
 | worker | реестр | claim CODE-2026-0019 | — | активен |
+
+# Дайджест владельцу — цикл 1429
+
+брифинг: docs/agent/briefings/B-20261220T135534Z.json · head: 38c312f8 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T13:55:34+00:00
+
+## 1. Что нового узнали
+
+**REALDATA-001 не допущен к прогону.** Два независимых stylized Monte Carlo контура дали `accepted_lag=null`: lag10 не прошёл `ar05_shuffle_subset:primary` с Wilson upper `0.0620687`, lag4 не прошёл `ar09_tie` с upper `0.0862168` и `0.0857044` при пределе `0.06`. Свидетели: `docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20.md`, `python3 /tmp/verify_stress_report.py` и sha256 отчётов в нём.
+
+**Precondition полезен, но весь certificate сейчас неинформативен.** В `regime_l3_lag` primary/full остались `0`, хотя сырой DM fires с rate `0.9824/0.9945`; одновременно canary pass=`0` и full-gate fire=`0` во всех восьми cells независимого отчёта. Full alternative power не demonstrated. Свидетель: `rev2work/full10000.json` и независимый пересчёт `64` rate/Wilson-ячейки без расхождений.
+
+**Прогонов стада не было.** Непосредственная проверка дала `S2F .log = 0`; в `results/realdata/` остались только CPU CSV, metadata и recorder. Seed-блоки `+13000/+13100` не использованы. Свидетель: `find results/realdata -maxdepth 1 -type f` и `ps -eo pid,cmd`.
+
+## 2. Что починили
+
+**Остановлен рискованный one-shot запуск.** Q-143 помечен `PARKED / DESIGN-BLOCKED — НЕ НАУЧНЫЙ ОТВЕТ`; rev1 и история не переписаны, scratch rev2-инструменты не добавлены в repo. Свидетели: `python3 checks/cycle_contract.py --last 1` → `0 red`, `python3 checks/audit_append_only.py` → `APPEND_ONLY_GREEN`.
+
+**Очищена устаревшая доска без дублирования работы.** CODE-2026-0019/0020 и EXP-2026-4123 закрыты только после сверки с уже существующими коммитами `ab2032fd`, `0e526000`, `df300837`, `70db42ed`, `2e9a5f63`, `b7e3b553`; штатный `reap` убрал последний expired lease. Итог `python3 lab/cli/main.py status`: ready/claimed=`0`, leases_active=`0`, unacked=`0`.
+
+**Записи прошли инструментальную проверку.** Итоговый targeted suite: `TARGETED_FAILURES=0`; power contract=`113` prereg-файлов, readout lock=`9/9`, grain=`6/6`, readout=`5/5`, ATLAS/METRICS свежие. Свидетель: `/tmp/check_cycle1429.log`, `python3 checks/patch_receipts.py` → `PATCH_RECEIPTS_OK`.
+
+## 3. Есть ли толк
+
+Частично. Практическая польза есть: сохранены оба one-shot seed-блока и предотвращён сертификат, который собственный frozen acceptance gate не проходит. Но научного подтверждения S2F нет; `open_evolution` остаётся `2→2`, а stylized MC не доказывает size/power реального стада. Свидетель: `docs/prereg/PREREG-REALDATA-001-design-review-2026-12-20.md` §3.3 и §7.
+
+## 4. Что не работает
+
+Текущий REALDATA-дизайн не работает как confirmatory-прибор: negative controls почти гарантированно void при `n=89`, ни один HAC lag не калиброван на всех frozen scenarios, full-gate power отсутствует. Это причина парка, а не доказательство отсутствия обучения.
+
+Полный независимый `10000`-trial прогон выполнил subagent power-sim; main не повторял его на тормозящем host, а проверил код, selftest `9/9` и независимо пересчитал все `64` ячейки сохранённого JSON. Это ограничение проверки явно сохранено в design review.
+
+Остаётся старый организационный долг: `AGENT_STATE.md` содержит `2963` строки при правиле ≤`250`; в этом цикле история не сокращалась. Свидетель: `python3 tools/lab_metrics.py --check` и секция «Здоровье» в `docs/agent/METRICS.md`.
+
+## 5. Что дальше
+
+1. Закоммитить только файлы цикла 1429, прогнать `bash run.sh quick` на clean committed HEAD и push сделать только при зелёном gate.
+2. Начать Q-132 как единственный активный научный фронт: до прогона заморозить prereg Sensed vs blind, `read_cost`, sham cf, plant-and-recover, MDE/min_events/seed_rule и stopping rule. Q-134 остаётся parked по WIP.
+3. REALDATA повторно открывать только по всем критериям §5 design review; для temporal claims приобрести новый пост-lock независимый поток, не подбирать thresholds после diagnostic.
+
+## 6. Про всех агентов
+
+Сверка с текущим registry и фактическими результатами, а не только с историческим roundup: active — `main`, `worker`; остальные registry-роли revoked. Свидетели: `docs/agent/briefings/B-20261220T135534Z.json`, `python3 lab/cli/main.py status`.
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | NO-GO review, park/records, очистка доски, targeted checks | design review; `TARGETED_FAILURES=0` | активен, перед commit/gate |
+| worker | registry active | старый claim CODE-2026-0019 сверён с интегрированным кодом | дубликат не создан; lease после reap=`0` | активен в registry, без lease |
+| protocol-reviewer | независимый subagent | четыре read-only protocol/go-no-go review | FINAL NO-GO и критерии reopen | завершил |
+| power-sim | независимый subagent | отдельный stress model и отчёты | selftest `9/9`; full10000 → `accepted_lag=null` | завершил |
+| coder | registry role | новых задач не выдано | CODE-2026-0019 уже был интегрирован ранее | revoked |
+| exper | registry role | новых задач не выдано | EXP-2026-4123 уже имеет FINDING/results | revoked |
+| exper-3 | старый executor | старый lease EXP-2026-4123 истёк | повторный прогон не запускался | нет активного lease |
+| fast | registry role | событий в окне нет | — | revoked |
+| lit | registry role | событий в окне нет | — | revoked |
+| probe | registry role | событий в окне нет | — | revoked |
+| ver | registry role | событий в окне нет | — | revoked |
