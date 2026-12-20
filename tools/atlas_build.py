@@ -86,16 +86,25 @@ for f in lean_files:
     lean_rows.append((rel, n, title))
 
 # находки
-findings = []
 def _num(path):
     m = re.search(r'FINDING-(\d+)', pathlib.Path(path).name)
     return int(m.group(1)) if m else 0
 
-for f in sorted(glob.glob(str(REPO / 'docs/FINDING-*.md')), key=_num):
-    head = io.open(f, encoding='utf-8', errors='replace').readline().strip()
-    num = _num(f)
-    title = re.sub(r'^#\s*FINDING-\d+\.\s*', '', head)
-    findings.append((num, 'docs/' + pathlib.Path(f).name, title))
+def _finding_key(path):
+    # Numeric IDs sort numerically; unnumbered findings need a deterministic
+    # tie-break because glob order is filesystem-dependent (hosted P-217).
+    return (_num(path), pathlib.Path(path).name)
+
+def _collect_findings(paths):
+    rows = []
+    for f in sorted(paths, key=_finding_key):
+        head = io.open(f, encoding='utf-8', errors='replace').readline().strip()
+        num = _num(f)
+        title = re.sub(r'^#\s*FINDING-\d+\.\s*', '', head)
+        rows.append((num, 'docs/' + pathlib.Path(f).name, title))
+    return rows
+
+findings = _collect_findings(glob.glob(str(REPO / 'docs/FINDING-*.md')))
 
 # очереди
 queue = read('docs/QUEUE.md')
@@ -281,8 +290,8 @@ for c in claims:
 # §7 находки
 A('## 7. Что измерено: индекс находок (%d)' % len(findings))
 A('')
-A('Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто. Читать по')
-A('номерам: сверху старые линии, снизу — текущие. Полные тексты — в файлах по ссылкам.')
+A('Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто.')
+A('Нумерованные находки идут по номеру, остальные — по имени файла детерминированно. Полные тексты — в файлах по ссылкам.')
 A('')
 A('| # | находка | о чём |')
 A('|---|---|---|')
@@ -417,6 +426,17 @@ def main(argv):
         return 0
     if '--selftest' in argv:
         # Два случая: текст строится детерминированно, и проверка замечает расхождение.
+        finding_paths = glob.glob(str(REPO / 'docs/FINDING-*.md'))
+        forward_findings = _collect_findings(finding_paths)
+        reverse_findings = _collect_findings(list(reversed(finding_paths)))
+        assert forward_findings == reverse_findings, 'finding order depends on input order'
+        assert forward_findings == findings, 'finding collector differs from module data'
+        zero_paths = [p for p in finding_paths if _num(p) == 0][:2]
+        assert len(zero_paths) == 2, 'order fixture needs two unnumbered findings'
+        legacy_forward = sorted(zero_paths, key=_num)
+        legacy_reverse = sorted(list(reversed(zero_paths)), key=_num)
+        assert legacy_forward != legacy_reverse, 'legacy order fixture has no teeth'
+        print('ATLAS_ORDER_SELFTEST: reversed input identical; legacy fixture detected')
         one = build_text()
         two = build_text()
         assert one == two, 'сборка не детерминирована'

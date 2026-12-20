@@ -1538,180 +1538,180 @@
 
 ## 7. Что измерено: индекс находок (622)
 
-Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто. Читать по
-номерам: сверху старые линии, снизу — текущие. Полные тексты — в файлах по ссылкам.
+Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто.
+Нумерованные находки идут по номеру, остальные — по имени файла детерминированно. Полные тексты — в файлах по ссылкам.
 
 | # | находка | о чём |
 |---|---|---|
-| 0 | [`FINDING-0`](FINDING-the-surplus-is-gated-by-the-tank.md) | # The surplus is gated by the energy ceiling, and the gate is derivable |
-| 0 | [`FINDING-0`](FINDING-COT-PRICE-EXPORT.md) | # FINDING-COT-PRICE-EXPORT — можно ли записать цену в структуру, и что это доказывает |
-| 0 | [`FINDING-0`](FINDING-kmax-does-not-depend-on-r.md) | # `k_max` не зависит от `r` — и предсказание EXP-20 было неверным |
-| 0 | [`FINDING-0`](FINDING-field-law.md) | # Находка: зрение выравнивает поле — 7 теорем |
-| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V2.md) | # FINDING-S3-FORMULAS-V2 — точный порог ремонтной способности и два режима смерти |
-| 0 | [`FINDING-0`](FINDING-correct-equilibrium.md) | # Находка: правильная формула равновесия — аномалия решена |
-| 0 | [`FINDING-0`](FINDING-the-surplus-was-a-field-built-at-the-wrong-level.md) | # FINDING: the surplus above the bound was a field built at the wrong level |
-| 0 | [`FINDING-0`](FINDING-CW2-BOUNDARY-THRESHOLD.md) | # Цена границы: порог ровно там, где заморожено, а смерть выше порога — мгновенная |
-| 0 | [`FINDING-0`](FINDING-brake-knee.md) | # Находка: тормоз имеет плато, потом обрыв |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4112.md) | # FINDING — EXP-2026-4112 (D-Q7r-PIPE): governed reproduction D-Q7r, третья сетка h=1.5625e-5 при gb={0.4,0.8} |
-| 0 | [`FINDING-0`](FINDING-empty-is-not-rich.md) | # FINDING: an empty cell is not a richer cell |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4110.md) | # FINDING — EXP-2026-4110 (D-Q7s): третья сетка h=1.5625e-5 при gb=0.2 |
-| 0 | [`FINDING-0`](FINDING-tilt-formalized.md) | # Находка: `Std` кончается на делении рациональных |
-| 0 | [`FINDING-0`](FINDING-k-max-is-a-count.md) | # Ёмкость клетки: `k_max` — это число, а не запас |
-| 0 | [`FINDING-0`](FINDING-a-rich-cell-feeds-one.md) | # FINDING: a rich cell feeds one organism, and the reason is the feeding rule |
-| 0 | [`FINDING-0`](FINDING-checkerboard-freeze.md) | # Sighted organisms freeze into a checkerboard, and that is why it holds the most |
-| 0 | [`FINDING-0`](FINDING-two-equilibria.md) | # A cell has two equilibria, and the second seat rotates |
-| 0 | [`FINDING-0`](FINDING-crowding-two-vs-ten.md) | # FINDING: crowding is 2, and `k_max = 10` was never a count |
-| 0 | [`FINDING-0`](FINDING-PROD-NET-2.md) | # FINDING-PROD-NET-2 — смерть от платы за целость: порог `d·q_min` подтверждён, катализатор больше не вымывается |
-| 0 | [`FINDING-0`](FINDING-CW2-VITALITY.md) | # FINDING-CW2-VITALITY |
-| 0 | [`FINDING-0`](FINDING-two-death-mechanisms.md) | # Находка: смерти разбросаны — два механизма |
-| 0 | [`FINDING-0`](FINDING-memory-sees-for-free.md) | # FINDING: `memory` sees its neighbours for free, and that is the whole of its movement |
-| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1-VERIFY.md) | # S3-formulas-v3-r1 (v7): проверка раунда формализации 24 записей без прогона |
-| 0 | [`FINDING-0`](FINDING-CW2-ARMS.md) | # FINDING-CW2-ARMS — плечо C (разомкнутая цепь) и мир починки без переплаты |
-| 0 | [`FINDING-0`](FINDING-capacity-is-a-cliff.md) | > **SUPERSEDED 2026-11-12.** The formula in this note was swept only along `maintenance`, which exercises the numerator. Sweeping `income` (EXP-52) shows the divisor was wrong and the predicted capacity is a ceiling, not a reached value. See `docs/FINDING-the-capacity-law-measured-the-wrong-ceiling.md`. The measurements below are real; the interpretation is not. |
-| 0 | [`FINDING-0`](FINDING-CW2-REPAIRFLOOR.md) | # FINDING-CW2-REPAIRFLOOR |
-| 0 | [`FINDING-0`](FINDING-sample-bias.md) | # Находка: выборочный `sd` смещён при малом `n` |
-| 0 | [`FINDING-0`](FINDING-capacity-proved.md) | # Находка: ёмкость — 7 теорем, формула доказана |
-| 0 | [`FINDING-0`](FINDING-two-capacities.md) | # FINDING — две ёмкости, и почему их нельзя путать |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4116.md) | # FINDING — EXP-2026-4116 (DQ7U): порядок Ричардсона для c_eig и предел на мелкой сетке |
-| 0 | [`FINDING-0`](FINDING-the-77-was-a-default.md) | # FINDING: the 77 was a default value |
-| 0 | [`FINDING-0`](FINDING-the-field-was-never-uniform.md) | # FINDING: the field was never uniform — 0.88 is `M·r`, the starved fixed point |
-| 0 | [`FINDING-0`](FINDING-the-cap-is-applied-after-the-spend.md) | # The cap is applied after the spend, so the spend is free when the organism is rich |
-| 0 | [`FINDING-0`](FINDING-excess-dies-fast.md) | # Находка: все лишние гибнут на шаге 10 — и поле выше равновесия |
-| 0 | [`FINDING-0`](FINDING-tilt-holds.md) | # Находка: формула наклона держится в новом коде |
-| 0 | [`FINDING-0`](FINDING-saturation-proved.md) | # Находка: закон насыщения доказан |
-| 0 | [`FINDING-0`](FINDING-capacity-is-47.md) | # The capacity is 47, and food is not what limits it |
-| 0 | [`FINDING-0`](FINDING-deaths-not-on-poor.md) | # Находка: потери не от бедных клеток — организмы уходят раньше |
-| 0 | [`FINDING-0`](FINDING-transition-wrong.md) | # Находка: формула насыщения неверна в начале |
-| 0 | [`FINDING-0`](FINDING-crowding-law.md) | # FINDING: сколько организмов кормит одна клетка |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4114.md) | # FINDING — EXP-2026-4114 (DQ7L-PIPE v2): держится ли ε_res-замыкание при смене размера ящика L? |
-| 0 | [`FINDING-0`](FINDING-field-above-equilibrium.md) | # Находка: поле стабилизируется — правильная метрика подтвердила |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4119.md) | # FINDING — EXP-2026-4119: законы сохранения и минимальные сечения на трёх сетях closure-world |
-| 0 | [`FINDING-0`](FINDING-standing-is-not-free.md) | # FINDING — в однородном поле движение окупается |
-| 0 | [`FINDING-0`](FINDING-two-dead-crowding-laws.md) | # FINDING: два кандидата на закон тесноты умерли, третий выжил |
-| 0 | [`FINDING-0`](FINDING-capacity-exact.md) | # Находка: формула ёмкости подтверждена точно на двух значениях |
-| 0 | [`FINDING-0`](FINDING-income-is-the-readout-not-the-field.md) | # FINDING: доход 0.30 — это не закон поля, а насыщение счётчика энергии |
-| 0 | [`FINDING-0`](FINDING-two-regimes.md) | # Находка: два режима — почему формула работает |
-| 0 | [`FINDING-0`](FINDING-MATH-TC-CAP-dense.md) | # MATH-TC / DQ-CAP20: провал закона на CAP=200 — граница применимости (переходный режим), не дефект формы и не шум |
-| 0 | [`FINDING-0`](FINDING-no-push-limit.md) | # Находка: `spread = B/√3` — это предел без толчка |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4122.md) | # `FINDING-EXP-2026-4122`: формула ремонта точна при независимом ρ и ломается, когда ρ конкурирует за ту же пропускную способность |
-| 0 | [`FINDING-0`](FINDING-percent-on-real-is-zero.md) | # FINDING: `%` on `ℝ` is zero, and the "fold" never folded anything |
-| 0 | [`FINDING-0`](FINDING-static-count-is-a-ceiling.md) | # The static count is a ceiling, not a forecast |
-| 0 | [`FINDING-0`](FINDING-overcrowding.md) | # Находка: ёмкость — жёсткий предел при перенаселении |
-| 0 | [`FINDING-0`](FINDING-capacity-law.md) | # FINDING: ёмкость клетки — закон найден |
-| 0 | [`FINDING-0`](FINDING-common-reaction.md) | # Находка: общая реакция сдвигает, но стена сужает |
-| 0 | [`FINDING-0`](FINDING-CW2-DC02-DISCRIMINATORS.md) | # На минимальном мире CW2 самоподдержание держится не балансом, а взаимным восстановлением: три различителя DC-02 дали названные числа |
-| 0 | [`FINDING-0`](FINDING-reaction-law.md) | # Находка: закон реакции — почему любая реакция уводит от закона |
-| 0 | [`FINDING-0`](FINDING-checkerboard-is-the-rule.md) | # The sighted rule freezes into a checkerboard, and that is a property of the rule |
-| 0 | [`FINDING-0`](FINDING-noise-creates-not-preserves.md) | # Находка: шум создаёт различие, но не сохраняет его |
-| 0 | [`FINDING-0`](FINDING-transient-is-one-step.md) | # FINDING: транзиент — один шаг, а не десять |
-| 0 | [`FINDING-0`](FINDING-two-orders-of-the-step.md) | # FINDING: два порядка в шаге клетки — take-then-regrow vs regrow-then-take |
-| 0 | [`FINDING-0`](FINDING-optimum-answer.md) | # Находка: оптимальное время ответа — это время заполнения |
-| 0 | [`FINDING-0`](FINDING-trace-inconsistent.md) | # Находка: `direction` в трассировке снят до шага, поле — после |
-| 0 | [`FINDING-0`](FINDING-saturation.md) | # Находка: нет оптимума — есть насыщение |
-| 0 | [`FINDING-0`](FINDING-ffi.md) | # Находка: Rust вызывает Lean |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4113.md) | # FINDING — EXP-2026-4113 (DQ7T): робастность Aitken-экстраполяции c_R на 4-й сетке h=7.8125e-6 |
-| 0 | [`FINDING-0`](FINDING-memory-hurts.md) | # Находка: память вредит, если ресурс кончается |
-| 0 | [`FINDING-0`](FINDING-answering-room.md) | # Находка: отвечающая комната — и почему ограниченный ответ держит |
-| 0 | [`FINDING-0`](FINDING-memory-without-action.md) | # Находка: память без действия ничего не стоит |
-| 0 | [`FINDING-0`](FINDING-the-default-level-was-a-condition-nobody-wrote.md) | # The default level was a condition nobody wrote |
-| 0 | [`FINDING-0`](FINDING-equiv.md) | # Находка: эквивалентность `FFI.saturation` и `Saturation.spread` доказана |
-| 0 | [`FINDING-0`](FINDING-CW2-ARM-A.md) | # FINDING-CW2-ARM-A — плечо A: внешнее содержание отменяет порог полностью |
-| 0 | [`FINDING-0`](FINDING-observe-vs-act.md) | # Находка: наблюдение безвредно, вред от воздействия |
-| 0 | [`FINDING-0`](FINDING-CW4-KNOCKOUT.md) | # FINDING-CW4-KNOCKOUT — прогноз против движка: точка нокаута и цена спасения |
-| 0 | [`FINDING-0`](FINDING-self-maintenance.md) | # Находка: у самоподдержания есть цена |
-| 0 | [`FINDING-0`](FINDING-the-sighted-organism-eats-its-own-cell.md) | # FINDING: the sighted organism moves because it eats its own cell |
-| 0 | [`FINDING-0`](FINDING-third-threshold-failed.md) | # Находка: третий порог не подтвердился в реальном прогоне |
-| 0 | [`FINDING-0`](FINDING-field-stable.md) | # Находка: поле стабилизируется, организмы движутся |
-| 0 | [`FINDING-0`](FINDING-alternating-field-collapses.md) | # FINDING: `alternating` — не перемежающееся поле. Оно выравнивается за 6 шагов |
-| 0 | [`FINDING-0`](FINDING-reading-is-not-eating.md) | # FINDING — reading is not eating (EXP-30) |
-| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-queued-starvation.md) | # The late deaths are starvation in a queue, and the queue is longer than any stretch |
-| 0 | [`FINDING-0`](FINDING-frozen-ceiling.md) | # Находка: 9.37 — это потолок, а не равновесие |
 | 0 | [`FINDING-0`](FINDING-CHANNEL-INTEGRITY.md) | # FINDING-CHANNEL-INTEGRITY — канал не портит длинную ASCII-строку: порча приходит из генерации |
-| 0 | [`FINDING-0`](FINDING-memory-weak.md) | # Находка: память бесполезна, если организм видит только свою клетку |
-| 0 | [`FINDING-0`](FINDING-the-loss-is-a-line-not-a-constant.md) | # The loss is a line in the share taken, not a constant |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4102.md) | # FINDING-EXP-2026-4102. Показатель скорости на градуированном исходе |
-| 0 | [`FINDING-0`](FINDING-random-plateau-failed.md) | # Эксперимент EXP-06: провал контроля |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4108.md) | # FINDING — EXP-2026-4108 v2: две границы F-032 подтверждены раздельно (коллапс способности vs голод от upkeep способности) |
-| 0 | [`FINDING-0`](FINDING-readout-is-one-step-ahead.md) | # FINDING: the readout is one step ahead of the energy it explains |
-| 0 | [`FINDING-0`](FINDING-wide-room.md) | # Находка: широкая комната — не широкая жизнь |
-| 0 | [`FINDING-0`](FINDING-field-segregates.md) | # Поле не рушится — оно расслаивается |
-| 0 | [`FINDING-0`](FINDING-narrow-period.md) | # Находка: узкий период не оставляет следа — если дать время |
-| 0 | [`FINDING-0`](FINDING-movement-pays-only-when-cheap.md) | # FINDING — движение окупается только когда оно дёшево |
-| 0 | [`FINDING-0`](FINDING-repair-limit.md) | # Находка: ограничение ремонта вредит — и почему три раза не получалось |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4123.md) | # FINDING-EXP-2026-4123 — D3: внутренний ремонт необратим, внешний rescue возвращает, но контроль `t_cross = 1283` не воспроизводится |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4121.md) | # `FINDING-EXP-2026-4121`: пара (замкнутость, самоподдержание) с рациональным сертификатом различает сети, а F-022 — нет |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4106.md) | # FINDING-EXP-2026-4106. Стирание износа: фактический исход `passed` |
-| 0 | [`FINDING-0`](FINDING-boundary.md) | # Находка: принцип, который нельзя нарушить незаметно |
-| 0 | [`FINDING-0`](FINDING-the-corrected-law-predicts-the-measured-capacity.md) | # FINDING: the corrected equilibrium predicts the measured capacity exactly |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4103.md) | # FINDING-EXP-2026-4103. Численная проверка полюса death-reset |
-| 0 | [`FINDING-0`](FINDING-standing-is-a-third.md) | # FINDING: standing still is 1/3, and EXP-41 was a sample of 24 |
-| 0 | [`FINDING-0`](FINDING-p-is-artifact.md) | # Находка: `p = 0.2` — артефакт подгонки, не физическая величина |
-| 0 | [`FINDING-0`](FINDING-the-latecomer-walks-a-full-field.md) | # The latecomer walks a full field |
-| 0 | [`FINDING-0`](FINDING-self-measuring.md) | # Находка: ребёнок, который смотрит на себя |
-| 0 | [`FINDING-0`](FINDING-one-per-cell-was-a-strategy.md) | # FINDING: «одна клетка — один организм» — это следствие стратегии, не закон поля |
-| 0 | [`FINDING-0`](FINDING-time-formalized.md) | # Находка: время до стены — формализовано |
-| 0 | [`FINDING-0`](FINDING-alpha-converges.md) | # Находка: `α = 2μ/σ²` верна в непрерывном пределе |
-| 0 | [`FINDING-0`](FINDING-COT-BRIDGE.md) | # FINDING-COT-BRIDGE |
-| 0 | [`FINDING-0`](FINDING-standing-is-the-policy-branch.md) | # FINDING: standing still is the policy's own branch, not the density |
-| 0 | [`FINDING-0`](FINDING-crowding-is-two.md) | # FINDING: почему скученность 2, а не 10 |
-| 0 | [`FINDING-0`](FINDING-need-is-maintenance-not-cost.md) | # FINDING: `need` — что именно должен забрать организм, чтобы остаться живым |
-| 0 | [`FINDING-0`](FINDING-two-branches-of-cell-level.md) | # FINDING: две ветви уровня клетки, и почему `0.88` — не `cStar` |
-| 0 | [`FINDING-0`](FINDING-behavior-fixed.md) | # Находка: поведение после исправления трассировки |
-| 0 | [`FINDING-0`](FINDING-convergence.md) | # Находка: сходимость к равновесию — 7 теорем, и одна ложная гипотеза |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4107.md) | # FINDING-EXP-2026-4107. Детерминированный B pilot: все предрегистрированные проверки выполнены |
-| 0 | [`FINDING-0`](FINDING-above-the-ceiling.md) | # Above the ceiling: the energy buffer pays for the second organism |
-| 0 | [`FINDING-0`](FINDING-POLICY-SELECT.md) | # FINDING-POLICY-SELECT. `sustains` механизмом не стал и стать не может; отбор политики по энергии есть, но в частоту не накапливается |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4109.md) | # FINDING — EXP-2026-4109 v1 (D-Q5 closeout): скорость не измеряется отдельно от дозы; двухосевой порог не поддержан этой постановкой |
-| 0 | [`FINDING-0`](FINDING-third-threshold.md) | # Находка: третий порог — устойчивость `k < 1 − r` |
-| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1.md) | # S3-formulas-v3-r1: формализация 24 записей без прогона |
-| 0 | [`FINDING-0`](FINDING-ask-lean.md) | # Находка: программа спрашивает Lean |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4120.md) | # FINDING — EXP-2026-4120 (CWVIA): ядро жизнеспособности редуцированной модели (E,q) |
-| 0 | [`FINDING-0`](FINDING-pairs-not-queues.md) | # FINDING — на общей клетке платится ремонт, а не очередь |
-| 0 | [`FINDING-0`](FINDING-damping-threshold.md) | # Находка: порог, а не склон |
-| 0 | [`FINDING-0`](FINDING-the-capacity-law-measured-the-wrong-ceiling.md) | # The capacity law was measuring the wrong ceiling |
-| 0 | [`FINDING-0`](FINDING-transition-is-not-at-income.md) | # FINDING: точка перехода — не `poor = income`, а `poor·(1+r) = income` |
-| 0 | [`FINDING-0`](FINDING-the-surplus-has-a-price.md) | # The surplus above the bound is bought with movement, and it has a price |
-| 0 | [`FINDING-0`](FINDING-sighted-depletes.md) | # Находка: зрение выравнивает поле, а не истощает его |
-| 0 | [`FINDING-0`](FINDING-time-to-narrow.md) | # Находка: комната тратится быстрее, чем `B/μ` — и шум входит во время |
-| 0 | [`FINDING-0`](FINDING-the-capacity-is-a-line-not-a-number.md) | > **WITHDRAWN IN ITS CENTRAL CLAIM, 2026-11-12.** The table below is real data |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4115.md) | # FINDING — EXP-2026-4115 (DQ7X): независимая проверка c_eig методом Чебышёв-коллокации |
-| 0 | [`FINDING-0`](FINDING-CW5-DIVISION.md) | # FINDING-CW5-DIVISION — деление по массе с наследуемым повреждением: деление не переводит часы границы |
-| 0 | [`FINDING-0`](FINDING-cycle.md) | # Находка: среда работает |
-| 0 | [`FINDING-0`](FINDING-the-sitter-threshold-is-the-movers-and-the-offset-is-the-window.md) | # FINDING: the sitter's threshold is the mover's, and the offset is the window |
-| 0 | [`FINDING-0`](FINDING-hole-closed.md) | # Находка: дыра закрыта — `set_position` теперь приватный |
-| 0 | [`FINDING-0`](FINDING-ffi-works.md) | # Находка: мост работает — и что было не так |
-| 0 | [`FINDING-0`](FINDING-CLAIMS-WAVE.md) | # FINDING-CLAIMS-WAVE — мост «прогон → утверждение» для законов цены замыкания |
-| 0 | [`FINDING-0`](FINDING-capacity-is-about-48.md) | # The capacity of the field is about 48, not 80 |
-| 0 | [`FINDING-0`](FINDING-oscillation-costs.md) | # Находка: колебание дороже пути |
-| 0 | [`FINDING-0`](FINDING-crossing-does-not-scale.md) | # FINDING — точка безразличия не масштабируется с доходом |
-| 0 | [`FINDING-0`](FINDING-verus.md) | # Находка: Verus доказал реальный Rust-код |
-| 0 | [`FINDING-0`](FINDING-two-orders-two-equilibria.md) | # FINDING: два порядка операций — два равновесия |
-| 0 | [`FINDING-0`](FINDING-DQ7-CHAIN.md) | # FINDING — D-Q7: спектральная цепочка в Lean одним утверждением |
-| 0 | [`FINDING-0`](FINDING-capacity.md) | # Находка: ёмкость среды — число клеток, а не формула |
-| 0 | [`FINDING-0`](FINDING-the-nominal-levels-are-ceilings.md) | # The nominal levels are ceilings, not the levels organisms meet |
-| 0 | [`FINDING-0`](FINDING-the-move-cost-is-charged-but-the-population-has-two-regimes.md) | # The move cost is charged, and the population has two regimes, not one |
-| 0 | [`FINDING-0`](FINDING-remember-is-choice.md) | # Находка: `remember` — не память, а однократный выбор |
-| 0 | [`FINDING-0`](FINDING-growing-room.md) | # Находка: растущая комната — три неверных предсказания |
-| 0 | [`FINDING-0`](FINDING-formula-confirmed.md) | # Находка: формула ёмкости подтверждена решающим тестом |
-| 0 | [`FINDING-0`](FINDING-action-helps.md) | # Находка: действие помогает — и пять провалов до этого |
-| 0 | [`FINDING-0`](FINDING-EXP-2026-4117.md) | # FINDING — EXP-2026-4117 (DQ7V): пол решателя floor(Pe, N) для коллокации DQ7 |
-| 0 | [`FINDING-0`](FINDING-capacity-is-seating.md) | # FINDING: ёмкость задаётся посадкой, а не полем |
-| 0 | [`FINDING-0`](FINDING-PROD-NET.md) | # FINDING-PROD-NET — организация есть, мир гибнет; граница как продукт на этой сети не держится |
-| 0 | [`FINDING-0`](FINDING-verus-41.md) | # Находка: 41 verified — все 16 функций доказаны |
-| 0 | [`FINDING-0`](FINDING-blind-memory-never-rests.md) | # FINDING: a blind `memory` organism never stands still |
-| 0 | [`FINDING-0`](FINDING-the-field-argument-did-not-reach-the-binary.md) | # The field argument did not reach the binary |
-| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-latecomers.md) | # The late deaths are latecomers, not a queue |
-| 0 | [`FINDING-0`](FINDING-measuring-medium.md) | # Находка: измеряющая среда — три способа испортить |
-| 0 | [`FINDING-0`](FINDING-capacity-is-the-number-of-feeding-cells.md) | # Ёмкость поля — это число клеток, которые могут кормить |
-| 0 | [`FINDING-0`](FINDING-DQ7-SYNTHESIS.md) | # FINDING — EXP-2026-4111: синтез D-Q7, кросс-gb замыкание ε_res |
-| 0 | [`FINDING-0`](FINDING-capacity-formula.md) | # Находка: ёмкость среды — точная формула |
-| 0 | [`FINDING-0`](FINDING-motion-doubles.md) | # Находка: движение удваивает ёмкость среды |
-| 0 | [`FINDING-0`](FINDING-gradient-is-transient.md) | # FINDING: a gradient is transient, and any take makes one |
-| 0 | [`FINDING-0`](FINDING-RNG-INSTRUMENT.md) | # RNG instrument battery: LCG v1 vs xoshiro256++ v1 |
 | 0 | [`FINDING-0`](FINDING-CLAIM-PSTAR.md) | # FINDING-CLAIM-PSTAR — порог цены замыкания `P* = I/w`: прогноз, прогон, вердикт |
-| 0 | [`FINDING-0`](FINDING-the-death-threshold-is-the-movers.md) | # FINDING: the death threshold is `income − damage·repair`, and it is the mover's |
+| 0 | [`FINDING-0`](FINDING-CLAIMS-WAVE.md) | # FINDING-CLAIMS-WAVE — мост «прогон → утверждение» для законов цены замыкания |
+| 0 | [`FINDING-0`](FINDING-COT-BRIDGE.md) | # FINDING-COT-BRIDGE |
+| 0 | [`FINDING-0`](FINDING-COT-PRICE-EXPORT.md) | # FINDING-COT-PRICE-EXPORT — можно ли записать цену в структуру, и что это доказывает |
+| 0 | [`FINDING-0`](FINDING-CW2-ARM-A.md) | # FINDING-CW2-ARM-A — плечо A: внешнее содержание отменяет порог полностью |
+| 0 | [`FINDING-0`](FINDING-CW2-ARMS.md) | # FINDING-CW2-ARMS — плечо C (разомкнутая цепь) и мир починки без переплаты |
+| 0 | [`FINDING-0`](FINDING-CW2-BOUNDARY-THRESHOLD.md) | # Цена границы: порог ровно там, где заморожено, а смерть выше порога — мгновенная |
+| 0 | [`FINDING-0`](FINDING-CW2-DC02-DISCRIMINATORS.md) | # На минимальном мире CW2 самоподдержание держится не балансом, а взаимным восстановлением: три различителя DC-02 дали названные числа |
+| 0 | [`FINDING-0`](FINDING-CW2-REPAIRFLOOR.md) | # FINDING-CW2-REPAIRFLOOR |
+| 0 | [`FINDING-0`](FINDING-CW2-VITALITY.md) | # FINDING-CW2-VITALITY |
+| 0 | [`FINDING-0`](FINDING-CW4-KNOCKOUT.md) | # FINDING-CW4-KNOCKOUT — прогноз против движка: точка нокаута и цена спасения |
+| 0 | [`FINDING-0`](FINDING-CW5-DIVISION.md) | # FINDING-CW5-DIVISION — деление по массе с наследуемым повреждением: деление не переводит часы границы |
+| 0 | [`FINDING-0`](FINDING-DQ7-CHAIN.md) | # FINDING — D-Q7: спектральная цепочка в Lean одним утверждением |
+| 0 | [`FINDING-0`](FINDING-DQ7-SYNTHESIS.md) | # FINDING — EXP-2026-4111: синтез D-Q7, кросс-gb замыкание ε_res |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4102.md) | # FINDING-EXP-2026-4102. Показатель скорости на градуированном исходе |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4103.md) | # FINDING-EXP-2026-4103. Численная проверка полюса death-reset |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4106.md) | # FINDING-EXP-2026-4106. Стирание износа: фактический исход `passed` |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4107.md) | # FINDING-EXP-2026-4107. Детерминированный B pilot: все предрегистрированные проверки выполнены |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4108.md) | # FINDING — EXP-2026-4108 v2: две границы F-032 подтверждены раздельно (коллапс способности vs голод от upkeep способности) |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4109.md) | # FINDING — EXP-2026-4109 v1 (D-Q5 closeout): скорость не измеряется отдельно от дозы; двухосевой порог не поддержан этой постановкой |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4110.md) | # FINDING — EXP-2026-4110 (D-Q7s): третья сетка h=1.5625e-5 при gb=0.2 |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4112.md) | # FINDING — EXP-2026-4112 (D-Q7r-PIPE): governed reproduction D-Q7r, третья сетка h=1.5625e-5 при gb={0.4,0.8} |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4113.md) | # FINDING — EXP-2026-4113 (DQ7T): робастность Aitken-экстраполяции c_R на 4-й сетке h=7.8125e-6 |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4114.md) | # FINDING — EXP-2026-4114 (DQ7L-PIPE v2): держится ли ε_res-замыкание при смене размера ящика L? |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4115.md) | # FINDING — EXP-2026-4115 (DQ7X): независимая проверка c_eig методом Чебышёв-коллокации |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4116.md) | # FINDING — EXP-2026-4116 (DQ7U): порядок Ричардсона для c_eig и предел на мелкой сетке |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4117.md) | # FINDING — EXP-2026-4117 (DQ7V): пол решателя floor(Pe, N) для коллокации DQ7 |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4119.md) | # FINDING — EXP-2026-4119: законы сохранения и минимальные сечения на трёх сетях closure-world |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4120.md) | # FINDING — EXP-2026-4120 (CWVIA): ядро жизнеспособности редуцированной модели (E,q) |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4121.md) | # `FINDING-EXP-2026-4121`: пара (замкнутость, самоподдержание) с рациональным сертификатом различает сети, а F-022 — нет |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4122.md) | # `FINDING-EXP-2026-4122`: формула ремонта точна при независимом ρ и ломается, когда ρ конкурирует за ту же пропускную способность |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4123.md) | # FINDING-EXP-2026-4123 — D3: внутренний ремонт необратим, внешний rescue возвращает, но контроль `t_cross = 1283` не воспроизводится |
+| 0 | [`FINDING-0`](FINDING-MATH-TC-CAP-dense.md) | # MATH-TC / DQ-CAP20: провал закона на CAP=200 — граница применимости (переходный режим), не дефект формы и не шум |
+| 0 | [`FINDING-0`](FINDING-POLICY-SELECT.md) | # FINDING-POLICY-SELECT. `sustains` механизмом не стал и стать не может; отбор политики по энергии есть, но в частоту не накапливается |
+| 0 | [`FINDING-0`](FINDING-PROD-NET-2.md) | # FINDING-PROD-NET-2 — смерть от платы за целость: порог `d·q_min` подтверждён, катализатор больше не вымывается |
+| 0 | [`FINDING-0`](FINDING-PROD-NET.md) | # FINDING-PROD-NET — организация есть, мир гибнет; граница как продукт на этой сети не держится |
+| 0 | [`FINDING-0`](FINDING-RNG-INSTRUMENT.md) | # RNG instrument battery: LCG v1 vs xoshiro256++ v1 |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V2.md) | # FINDING-S3-FORMULAS-V2 — точный порог ремонтной способности и два режима смерти |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1-VERIFY.md) | # S3-formulas-v3-r1 (v7): проверка раунда формализации 24 записей без прогона |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1.md) | # S3-formulas-v3-r1: формализация 24 записей без прогона |
+| 0 | [`FINDING-0`](FINDING-a-rich-cell-feeds-one.md) | # FINDING: a rich cell feeds one organism, and the reason is the feeding rule |
+| 0 | [`FINDING-0`](FINDING-above-the-ceiling.md) | # Above the ceiling: the energy buffer pays for the second organism |
+| 0 | [`FINDING-0`](FINDING-action-helps.md) | # Находка: действие помогает — и пять провалов до этого |
+| 0 | [`FINDING-0`](FINDING-alpha-converges.md) | # Находка: `α = 2μ/σ²` верна в непрерывном пределе |
+| 0 | [`FINDING-0`](FINDING-alternating-field-collapses.md) | # FINDING: `alternating` — не перемежающееся поле. Оно выравнивается за 6 шагов |
+| 0 | [`FINDING-0`](FINDING-answering-room.md) | # Находка: отвечающая комната — и почему ограниченный ответ держит |
+| 0 | [`FINDING-0`](FINDING-ask-lean.md) | # Находка: программа спрашивает Lean |
+| 0 | [`FINDING-0`](FINDING-behavior-fixed.md) | # Находка: поведение после исправления трассировки |
+| 0 | [`FINDING-0`](FINDING-blind-memory-never-rests.md) | # FINDING: a blind `memory` organism never stands still |
+| 0 | [`FINDING-0`](FINDING-boundary.md) | # Находка: принцип, который нельзя нарушить незаметно |
+| 0 | [`FINDING-0`](FINDING-brake-knee.md) | # Находка: тормоз имеет плато, потом обрыв |
+| 0 | [`FINDING-0`](FINDING-capacity-exact.md) | # Находка: формула ёмкости подтверждена точно на двух значениях |
+| 0 | [`FINDING-0`](FINDING-capacity-formula.md) | # Находка: ёмкость среды — точная формула |
+| 0 | [`FINDING-0`](FINDING-capacity-is-47.md) | # The capacity is 47, and food is not what limits it |
+| 0 | [`FINDING-0`](FINDING-capacity-is-a-cliff.md) | > **SUPERSEDED 2026-11-12.** The formula in this note was swept only along `maintenance`, which exercises the numerator. Sweeping `income` (EXP-52) shows the divisor was wrong and the predicted capacity is a ceiling, not a reached value. See `docs/FINDING-the-capacity-law-measured-the-wrong-ceiling.md`. The measurements below are real; the interpretation is not. |
+| 0 | [`FINDING-0`](FINDING-capacity-is-about-48.md) | # The capacity of the field is about 48, not 80 |
+| 0 | [`FINDING-0`](FINDING-capacity-is-seating.md) | # FINDING: ёмкость задаётся посадкой, а не полем |
+| 0 | [`FINDING-0`](FINDING-capacity-is-the-number-of-feeding-cells.md) | # Ёмкость поля — это число клеток, которые могут кормить |
+| 0 | [`FINDING-0`](FINDING-capacity-law.md) | # FINDING: ёмкость клетки — закон найден |
+| 0 | [`FINDING-0`](FINDING-capacity-proved.md) | # Находка: ёмкость — 7 теорем, формула доказана |
+| 0 | [`FINDING-0`](FINDING-capacity.md) | # Находка: ёмкость среды — число клеток, а не формула |
+| 0 | [`FINDING-0`](FINDING-checkerboard-freeze.md) | # Sighted organisms freeze into a checkerboard, and that is why it holds the most |
+| 0 | [`FINDING-0`](FINDING-checkerboard-is-the-rule.md) | # The sighted rule freezes into a checkerboard, and that is a property of the rule |
+| 0 | [`FINDING-0`](FINDING-common-reaction.md) | # Находка: общая реакция сдвигает, но стена сужает |
+| 0 | [`FINDING-0`](FINDING-convergence.md) | # Находка: сходимость к равновесию — 7 теорем, и одна ложная гипотеза |
+| 0 | [`FINDING-0`](FINDING-correct-equilibrium.md) | # Находка: правильная формула равновесия — аномалия решена |
+| 0 | [`FINDING-0`](FINDING-crossing-does-not-scale.md) | # FINDING — точка безразличия не масштабируется с доходом |
+| 0 | [`FINDING-0`](FINDING-crowding-is-two.md) | # FINDING: почему скученность 2, а не 10 |
+| 0 | [`FINDING-0`](FINDING-crowding-law.md) | # FINDING: сколько организмов кормит одна клетка |
+| 0 | [`FINDING-0`](FINDING-crowding-two-vs-ten.md) | # FINDING: crowding is 2, and `k_max = 10` was never a count |
+| 0 | [`FINDING-0`](FINDING-cycle.md) | # Находка: среда работает |
+| 0 | [`FINDING-0`](FINDING-damping-threshold.md) | # Находка: порог, а не склон |
+| 0 | [`FINDING-0`](FINDING-deaths-not-on-poor.md) | # Находка: потери не от бедных клеток — организмы уходят раньше |
+| 0 | [`FINDING-0`](FINDING-empty-is-not-rich.md) | # FINDING: an empty cell is not a richer cell |
+| 0 | [`FINDING-0`](FINDING-equiv.md) | # Находка: эквивалентность `FFI.saturation` и `Saturation.spread` доказана |
+| 0 | [`FINDING-0`](FINDING-excess-dies-fast.md) | # Находка: все лишние гибнут на шаге 10 — и поле выше равновесия |
+| 0 | [`FINDING-0`](FINDING-ffi-works.md) | # Находка: мост работает — и что было не так |
+| 0 | [`FINDING-0`](FINDING-ffi.md) | # Находка: Rust вызывает Lean |
+| 0 | [`FINDING-0`](FINDING-field-above-equilibrium.md) | # Находка: поле стабилизируется — правильная метрика подтвердила |
+| 0 | [`FINDING-0`](FINDING-field-law.md) | # Находка: зрение выравнивает поле — 7 теорем |
+| 0 | [`FINDING-0`](FINDING-field-segregates.md) | # Поле не рушится — оно расслаивается |
+| 0 | [`FINDING-0`](FINDING-field-stable.md) | # Находка: поле стабилизируется, организмы движутся |
+| 0 | [`FINDING-0`](FINDING-formula-confirmed.md) | # Находка: формула ёмкости подтверждена решающим тестом |
+| 0 | [`FINDING-0`](FINDING-frozen-ceiling.md) | # Находка: 9.37 — это потолок, а не равновесие |
+| 0 | [`FINDING-0`](FINDING-gradient-is-transient.md) | # FINDING: a gradient is transient, and any take makes one |
+| 0 | [`FINDING-0`](FINDING-growing-room.md) | # Находка: растущая комната — три неверных предсказания |
+| 0 | [`FINDING-0`](FINDING-hole-closed.md) | # Находка: дыра закрыта — `set_position` теперь приватный |
+| 0 | [`FINDING-0`](FINDING-income-is-the-readout-not-the-field.md) | # FINDING: доход 0.30 — это не закон поля, а насыщение счётчика энергии |
+| 0 | [`FINDING-0`](FINDING-k-max-is-a-count.md) | # Ёмкость клетки: `k_max` — это число, а не запас |
+| 0 | [`FINDING-0`](FINDING-kmax-does-not-depend-on-r.md) | # `k_max` не зависит от `r` — и предсказание EXP-20 было неверным |
+| 0 | [`FINDING-0`](FINDING-measuring-medium.md) | # Находка: измеряющая среда — три способа испортить |
+| 0 | [`FINDING-0`](FINDING-memory-hurts.md) | # Находка: память вредит, если ресурс кончается |
+| 0 | [`FINDING-0`](FINDING-memory-sees-for-free.md) | # FINDING: `memory` sees its neighbours for free, and that is the whole of its movement |
+| 0 | [`FINDING-0`](FINDING-memory-weak.md) | # Находка: память бесполезна, если организм видит только свою клетку |
+| 0 | [`FINDING-0`](FINDING-memory-without-action.md) | # Находка: память без действия ничего не стоит |
+| 0 | [`FINDING-0`](FINDING-motion-doubles.md) | # Находка: движение удваивает ёмкость среды |
+| 0 | [`FINDING-0`](FINDING-movement-pays-only-when-cheap.md) | # FINDING — движение окупается только когда оно дёшево |
+| 0 | [`FINDING-0`](FINDING-narrow-period.md) | # Находка: узкий период не оставляет следа — если дать время |
+| 0 | [`FINDING-0`](FINDING-need-is-maintenance-not-cost.md) | # FINDING: `need` — что именно должен забрать организм, чтобы остаться живым |
+| 0 | [`FINDING-0`](FINDING-no-push-limit.md) | # Находка: `spread = B/√3` — это предел без толчка |
+| 0 | [`FINDING-0`](FINDING-noise-creates-not-preserves.md) | # Находка: шум создаёт различие, но не сохраняет его |
+| 0 | [`FINDING-0`](FINDING-observe-vs-act.md) | # Находка: наблюдение безвредно, вред от воздействия |
+| 0 | [`FINDING-0`](FINDING-one-per-cell-was-a-strategy.md) | # FINDING: «одна клетка — один организм» — это следствие стратегии, не закон поля |
+| 0 | [`FINDING-0`](FINDING-optimum-answer.md) | # Находка: оптимальное время ответа — это время заполнения |
+| 0 | [`FINDING-0`](FINDING-oscillation-costs.md) | # Находка: колебание дороже пути |
+| 0 | [`FINDING-0`](FINDING-overcrowding.md) | # Находка: ёмкость — жёсткий предел при перенаселении |
+| 0 | [`FINDING-0`](FINDING-p-is-artifact.md) | # Находка: `p = 0.2` — артефакт подгонки, не физическая величина |
+| 0 | [`FINDING-0`](FINDING-pairs-not-queues.md) | # FINDING — на общей клетке платится ремонт, а не очередь |
+| 0 | [`FINDING-0`](FINDING-percent-on-real-is-zero.md) | # FINDING: `%` on `ℝ` is zero, and the "fold" never folded anything |
+| 0 | [`FINDING-0`](FINDING-random-plateau-failed.md) | # Эксперимент EXP-06: провал контроля |
+| 0 | [`FINDING-0`](FINDING-reaction-law.md) | # Находка: закон реакции — почему любая реакция уводит от закона |
+| 0 | [`FINDING-0`](FINDING-reading-is-not-eating.md) | # FINDING — reading is not eating (EXP-30) |
+| 0 | [`FINDING-0`](FINDING-readout-is-one-step-ahead.md) | # FINDING: the readout is one step ahead of the energy it explains |
+| 0 | [`FINDING-0`](FINDING-remember-is-choice.md) | # Находка: `remember` — не память, а однократный выбор |
+| 0 | [`FINDING-0`](FINDING-repair-limit.md) | # Находка: ограничение ремонта вредит — и почему три раза не получалось |
+| 0 | [`FINDING-0`](FINDING-sample-bias.md) | # Находка: выборочный `sd` смещён при малом `n` |
+| 0 | [`FINDING-0`](FINDING-saturation-proved.md) | # Находка: закон насыщения доказан |
+| 0 | [`FINDING-0`](FINDING-saturation.md) | # Находка: нет оптимума — есть насыщение |
+| 0 | [`FINDING-0`](FINDING-self-maintenance.md) | # Находка: у самоподдержания есть цена |
+| 0 | [`FINDING-0`](FINDING-self-measuring.md) | # Находка: ребёнок, который смотрит на себя |
+| 0 | [`FINDING-0`](FINDING-sighted-depletes.md) | # Находка: зрение выравнивает поле, а не истощает его |
+| 0 | [`FINDING-0`](FINDING-standing-is-a-third.md) | # FINDING: standing still is 1/3, and EXP-41 was a sample of 24 |
+| 0 | [`FINDING-0`](FINDING-standing-is-not-free.md) | # FINDING — в однородном поле движение окупается |
+| 0 | [`FINDING-0`](FINDING-standing-is-the-policy-branch.md) | # FINDING: standing still is the policy's own branch, not the density |
+| 0 | [`FINDING-0`](FINDING-static-count-is-a-ceiling.md) | # The static count is a ceiling, not a forecast |
+| 0 | [`FINDING-0`](FINDING-the-77-was-a-default.md) | # FINDING: the 77 was a default value |
+| 0 | [`FINDING-0`](FINDING-the-cap-is-applied-after-the-spend.md) | # The cap is applied after the spend, so the spend is free when the organism is rich |
 | 0 | [`FINDING-0`](FINDING-the-capacity-finding-was-reading-its-own-input.md) | # FINDING: the capacity finding was reading its own input |
+| 0 | [`FINDING-0`](FINDING-the-capacity-is-a-line-not-a-number.md) | > **WITHDRAWN IN ITS CENTRAL CLAIM, 2026-11-12.** The table below is real data |
+| 0 | [`FINDING-0`](FINDING-the-capacity-law-measured-the-wrong-ceiling.md) | # The capacity law was measuring the wrong ceiling |
+| 0 | [`FINDING-0`](FINDING-the-corrected-law-predicts-the-measured-capacity.md) | # FINDING: the corrected equilibrium predicts the measured capacity exactly |
+| 0 | [`FINDING-0`](FINDING-the-death-threshold-is-the-movers.md) | # FINDING: the death threshold is `income − damage·repair`, and it is the mover's |
+| 0 | [`FINDING-0`](FINDING-the-default-level-was-a-condition-nobody-wrote.md) | # The default level was a condition nobody wrote |
+| 0 | [`FINDING-0`](FINDING-the-field-argument-did-not-reach-the-binary.md) | # The field argument did not reach the binary |
+| 0 | [`FINDING-0`](FINDING-the-field-was-never-uniform.md) | # FINDING: the field was never uniform — 0.88 is `M·r`, the starved fixed point |
+| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-latecomers.md) | # The late deaths are latecomers, not a queue |
+| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-queued-starvation.md) | # The late deaths are starvation in a queue, and the queue is longer than any stretch |
+| 0 | [`FINDING-0`](FINDING-the-latecomer-walks-a-full-field.md) | # The latecomer walks a full field |
+| 0 | [`FINDING-0`](FINDING-the-loss-is-a-line-not-a-constant.md) | # The loss is a line in the share taken, not a constant |
+| 0 | [`FINDING-0`](FINDING-the-move-cost-is-charged-but-the-population-has-two-regimes.md) | # The move cost is charged, and the population has two regimes, not one |
+| 0 | [`FINDING-0`](FINDING-the-nominal-levels-are-ceilings.md) | # The nominal levels are ceilings, not the levels organisms meet |
+| 0 | [`FINDING-0`](FINDING-the-sighted-organism-eats-its-own-cell.md) | # FINDING: the sighted organism moves because it eats its own cell |
+| 0 | [`FINDING-0`](FINDING-the-sitter-threshold-is-the-movers-and-the-offset-is-the-window.md) | # FINDING: the sitter's threshold is the mover's, and the offset is the window |
+| 0 | [`FINDING-0`](FINDING-the-surplus-has-a-price.md) | # The surplus above the bound is bought with movement, and it has a price |
+| 0 | [`FINDING-0`](FINDING-the-surplus-is-gated-by-the-tank.md) | # The surplus is gated by the energy ceiling, and the gate is derivable |
+| 0 | [`FINDING-0`](FINDING-the-surplus-was-a-field-built-at-the-wrong-level.md) | # FINDING: the surplus above the bound was a field built at the wrong level |
 | 0 | [`FINDING-0`](FINDING-the-tank-explanation-is-wrong.md) | # FINDING: the tank explanation is wrong, and the surplus decays |
+| 0 | [`FINDING-0`](FINDING-third-threshold-failed.md) | # Находка: третий порог не подтвердился в реальном прогоне |
+| 0 | [`FINDING-0`](FINDING-third-threshold.md) | # Находка: третий порог — устойчивость `k < 1 − r` |
+| 0 | [`FINDING-0`](FINDING-tilt-formalized.md) | # Находка: `Std` кончается на делении рациональных |
+| 0 | [`FINDING-0`](FINDING-tilt-holds.md) | # Находка: формула наклона держится в новом коде |
+| 0 | [`FINDING-0`](FINDING-time-formalized.md) | # Находка: время до стены — формализовано |
+| 0 | [`FINDING-0`](FINDING-time-to-narrow.md) | # Находка: комната тратится быстрее, чем `B/μ` — и шум входит во время |
+| 0 | [`FINDING-0`](FINDING-trace-inconsistent.md) | # Находка: `direction` в трассировке снят до шага, поле — после |
+| 0 | [`FINDING-0`](FINDING-transient-is-one-step.md) | # FINDING: транзиент — один шаг, а не десять |
+| 0 | [`FINDING-0`](FINDING-transition-is-not-at-income.md) | # FINDING: точка перехода — не `poor = income`, а `poor·(1+r) = income` |
+| 0 | [`FINDING-0`](FINDING-transition-wrong.md) | # Находка: формула насыщения неверна в начале |
+| 0 | [`FINDING-0`](FINDING-two-branches-of-cell-level.md) | # FINDING: две ветви уровня клетки, и почему `0.88` — не `cStar` |
+| 0 | [`FINDING-0`](FINDING-two-capacities.md) | # FINDING — две ёмкости, и почему их нельзя путать |
+| 0 | [`FINDING-0`](FINDING-two-dead-crowding-laws.md) | # FINDING: два кандидата на закон тесноты умерли, третий выжил |
+| 0 | [`FINDING-0`](FINDING-two-death-mechanisms.md) | # Находка: смерти разбросаны — два механизма |
+| 0 | [`FINDING-0`](FINDING-two-equilibria.md) | # A cell has two equilibria, and the second seat rotates |
+| 0 | [`FINDING-0`](FINDING-two-orders-of-the-step.md) | # FINDING: два порядка в шаге клетки — take-then-regrow vs regrow-then-take |
+| 0 | [`FINDING-0`](FINDING-two-orders-two-equilibria.md) | # FINDING: два порядка операций — два равновесия |
+| 0 | [`FINDING-0`](FINDING-two-regimes.md) | # Находка: два режима — почему формула работает |
+| 0 | [`FINDING-0`](FINDING-verus-41.md) | # Находка: 41 verified — все 16 функций доказаны |
+| 0 | [`FINDING-0`](FINDING-verus.md) | # Находка: Verus доказал реальный Rust-код |
+| 0 | [`FINDING-0`](FINDING-wide-room.md) | # Находка: широкая комната — не широкая жизнь |
 | 80 | [`FINDING-80`](FINDING-80-was-real-and-the-gradient-is-where-sighting-loses.md) | # FINDING: 80 was real, and the gradient is where sighting loses |
 | 84 | [`FINDING-84`](FINDING-084-the-trace-cannot-place-an-organism.md) | # FINDING-084 — `trace` cannot place an organism, so three arms in a row were one arm |
 | 85 | [`FINDING-85`](FINDING-085-a-fed-on-cell-settles-below-its-ceiling.md) | # FINDING-085 — a fed-on cell settles at `M − income·(1−r)/r`, not at `M` |

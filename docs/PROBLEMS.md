@@ -4187,12 +4187,13 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026, при разделении hosted root causes.
 
-### P-217. `atlas_fresh` красный только hosted; root cause ещё не воспроизведён
+### P-217. `atlas_fresh` красный только hosted: filesystem-порядок находок без numeric ID
 
-- **Где:** `tools/atlas_build.py`, `docs/ATLAS.md`, hosted job `156275160601`.
-- **Что:** public annotation называет `atlas_fresh`, но independent clean worktree и clean clone на `2481e14f` дают green и byte-identical rebuild (2307 строк). API log=403, HTML требует sign in; точный hosted diff недоступен. Нельзя честно отнести этот failure к SciPy/PDF/Node/perf.
-- **Цена:** один нерешённый hosted failure; следующие push без diff-диагностики снова дали бы только имя check.
-- **Статус:** open (цикл 1434 добавил первую differing line в `--check`; planted mismatch даёт rc=1 и `docs/ATLAS.md:1 committed=... generated=...`; нужен hosted evidence после следующего gate).
-- **Проверка:** `python3 tools/atlas_build.py --selftest`; cleanroom planted ATLAS → rc=1 с точной строкой; clean ATLAS rebuild byte-identical.
+- **Где:** `tools/atlas_build.py` (`_finding_key`, `_collect_findings`, `--selftest`), `docs/ATLAS.md` §7, hosted job `156303008980` на `eb7e31d2`.
+- **Что:** hosted run `50654431772` завершён failure; public annotation дала единственный substantive diff на `docs/ATLAS.md:1546`: committed `FINDING-0` surplus/tank, generated `FINDING-0` 77-default. Root cause воспроизведён: сортировка `sorted(glob.glob(...), key=_num)` оставляла все unnumbered findings с ключом 0 в filesystem-зависимом порядке `glob`. Локальный green означал только совпадение с локальным порядком. Controlled `77first` на HEAD-источнике воспроизвёл hosted annotation **exact**, reverse order дал другой diff.
+- **Цена:** один hosted failure и 148 переупорядоченных строк индекса; все 622 finding-строки сохранены как multiset, вне §7 изменения отсутствуют, научные claims не менялись.
+- **Статус:** fixed locally (цикл 1436: детерминированный ключ `(numeric id, filename)`, отдельный collector, reversed-input + legacy-fixture selftest, ATLAS regenerated; **hosted confirmation pending**).
+- **Проверка:** `python3 tools/atlas_build.py --check` и `--selftest` → green, включая `ATLAS_ORDER_SELFTEST`; scratch `verify_atlas_order_fix.py` → `ATLAS_ORDER_FIX_TWO_SIDED_GREEN: True` (HEAD воспроизводит hosted, current normal=reverse=77first); `verify_atlas_regen.py` → `ATLAS_REGEN_CONTENT_PRESERVED_GREEN: True` (2307 строк, 622 rows, outside §7 identical).
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026.
+- **Локально исправил:** main, 20.12.2026, по exact hosted annotation и two-sided order fixture; новый hosted result ещё не получен.
