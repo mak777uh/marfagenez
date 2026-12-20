@@ -46,7 +46,7 @@
 | `closure` | `closure` | [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) | C-036, C-037, C-038, C-044, C-045 | — |
 | `improvement` | `improvement` | [`core/src/lineage.rs`](../core/src/lineage.rs) | C-039, C-046, C-047 | — |
 | `reproduction` | `reproduction` | [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) | C-057, C-058, C-059, C-060, C-061, C-062, C-063, C-064, C-065, C-066, C-067, C-068, C-069, C-070, C-071, C-072, C-073, C-074, C-075, C-076, C-077, C-078, C-079, C-080, C-081, C-082, C-083, C-084, C-085, C-086, C-087, C-088, C-089, C-090, C-091, C-092, C-093, C-094, C-095, C-096, C-097, C-098, C-099, C-100, C-101, C-102, C-103, C-104, C-105, C-106, C-107, C-108, C-109, C-110, C-111, C-112, C-113, C-114, C-115, C-116, C-117, C-118, C-119, C-120, C-121, C-122, C-123, C-124 | [`laws/Medium/Reproduction.lean`](../laws/Medium/Reproduction.lean) |
-| `open_evolution` | `open_evolution` | [`core/src/genome.rs`](../core/src/genome.rs) | C-138, C-139, C-140, C-141, C-142, C-143 | — |
+| `open_evolution` | `open_evolution` | [`core/src/genome.rs`](../core/src/genome.rs) | C-138, C-139, C-140, C-141, C-142, C-143, C-144 | — |
 
 «Следующий шаг» по каждой компоненте — дословно из карты:
 
@@ -61,7 +61,7 @@
 - **closure**: Q-46 (формальный класс улучшения: полоса w/(ρI) ≤ g ≤ 1 − m/I и порог вымирания) — уровень оси improvement 2 → 3; затем Q-57 (иммунная память ≠ канализация) и Q-58 (порог ошибок с починкой описания)
 - **improvement**: Q-45 (растущее пространство признаков) и Q-58 (порог ошибок с починкой описания); остаток защиты — проба checks/canalization_edge.py ждёт объявленной модели lab/canalization-model.json
 - **reproduction**: формальный класс оси open_evolution (лемма, Q-129) и конкурентное преимущество выросших типов; held-out на свежих seed'ах
-- **open_evolution**: prereg каскада R₀ для Gf-линий (гейт L4 по GOAL.md: персистенция подтверждена C-143, каскад не измерен) + Q-132 (S3 проприоцепция, PREREG-PROPRIO-001) + Q-134 шаг 2 (DECLARE)
+- **open_evolution**: Q-137 закрыт partial (C-144, FINDING-2235): канал 1-го поколения подтверждён, каскада 2-го поколения нет, L4 не закрыт; следующие движущие — Q-132 (S3 проприоцепция, PREREG-PROPRIO-001 skel) + Q-134 шаг 2 (DECLARE); per-process видимость defect (N6 ledger_openness)
 
 ## 2. Как устроена работа (и почему этому можно верить)
 
@@ -1519,6 +1519,14 @@
 - **параметры:** maint 300 шагов (сборка founders к шагу 200, focal_alive, births focal) + mixer 1500 шагов (горизонт C-141, final share по seed’ам, org-steps frac); 5 свежих seed’ов SEED+12200+k на плечо; prereg PREREG-SELFPAY-003 заморожен коммитом c686e0d1 ДО прогона
 - **статус:** `established`; **опора:** doc, run
 - **свидетельства:** `EXP-CARGO-2219`, [`docs/FINDING-2233.md`](FINDING-2233.md), `docs/prereg/PREREG-SELFPAY-003.md`
+
+### C-144
+
+- **утверждение:** Канал первого поколения каскада новизны в фоне потоковой самооплаты ПОДТВЕРЖДЁН на confirmatory-уровне, каскад второго поколения НЕ подтверждён — частичный результат по замороженному PREREG-CASCADE-Gf-001 (ветка partial §3). n64 (SEED+12400+k, 5 seed’ов на клетку, maint 12000 шагов, 7 клеток): в клетке Gf grow founder-дупликат p_gf выбран шаблоном G1 в 3 из 10 событий (M1b=3) против 0/28 в A grow (репликация null n42, C-142) и 0/11 в Gf grow_sham; pers_orgs 21 vs 11 (sham), max_depth_incl_fdup 2 vs 1 — viability выращенных линий зависит от наследуемого фенотипа (ветка интерпретации sham-контраста объявлена ДО прогона). R0_created (шаблон — G1-созданный p_g*) = 0.0000 во всех клетках (0/10 Gf grow, 0/28 A grow, 0/11 sham): каскад второго поколения не подтверждён ни в одном фоне. Полный фальсификатор prereg §3 (R0=0 И M1b=0) НЕ сработал; применена ветка partial — клейм L4 НЕ делается, гейт L4 (GOAL.md) не закрыт, open_evolution остаётся уровнем 2, фронт Q-137 закрыт с формулировкой «механический канал без каскада», охота не возобновляется. Клейм формулирует наличие контраста (3/10 vs 0/28 vs 0/11), не величину эффекта. Побочное наблюдение без клейма: в Gn grow события G1 принадлежат A-организмам смешанного стада (focal Gn вымер во всех seed’ах) и дают R0_created=0.0698 (3/43), max_depth=2 — малые counts, кандидат в отдельный будущий prereg, не результат.
+- **охват:** core/tests/shared_lineage.rs (n64_cascade_gf_confirmatory; классификация rev1 по тегу линии лога, глубина по ключам (тег, id))
+- **параметры:** 7 клеток: arms {A, Gf, Gn} x mu_grow {0, 0.02} + Gf grow_sham; founders [X x3, A x3]; maint 12000 шагов (горизонт n41); K=5 свежих seed’ов SEED+12400+k на клетку; метрики M1b / R0_created / max_depth / pers_orgs заморожены в PREREG-CASCADE-Gf-001 §4
+- **статус:** `established`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2220`, [`docs/FINDING-2235.md`](FINDING-2235.md), `docs/prereg/PREREG-CASCADE-Gf-001.md`
 
 ## 7. Что измерено: индекс находок (613)
 

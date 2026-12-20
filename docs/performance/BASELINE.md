@@ -1,9 +1,9 @@
 # BASELINE — измеренные длительности гейта
 
 <!-- Сгенерировано tools/perf_baseline.py; руками не править: --write перезапишет. -->
-<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-20T03:46:28Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "b6eeb591638cb4f36d571e24fcc7835e08ff106640fe3ae577d395b01fc1d627", "records": 178196} -->
+<!-- perf-baseline: {"broken": 0, "hardware_sha256": "75004cb45ab4153abcc233b05a2f0e454d48fef71c57e61deb1d869e606ee3fa", "latest_ts": "2026-12-20T04:23:52Z", "ledger": "lab/perf-ledger.jsonl", "ledger_sha256": "0f45b7182950d033300c9a0c1cf47ba61778dc27522ef4f035ea9376cbfb138e", "records": 178483} -->
 
-Источник: `lab/perf-ledger.jsonl` — записей 178196, коммитов 518, последняя запись `2026-12-20T03:46:28Z`.
+Источник: `lab/perf-ledger.jsonl` — записей 178483, коммитов 519, последняя запись `2026-12-20T04:23:52Z`.
 Коммит последней записи: `ff7b2593`.
 
 Проверок в леджере: 361. Разделов: 5.
@@ -23,15 +23,15 @@
 
 | проверка | раздел | запусков | сумма, с | среднее, с | максимум, с | последний rc |
 |---|---|---|---|---|---|---|
-| `closed_raf_organization` | `preflight` | 484 | 82875.00 | 171.23 | 1127.00 | 0 |
-| `disk_free` | `preflight` | 605 | 30768.00 | 50.86 | 452.00 | 0 |
+| `closed_raf_organization` | `preflight` | 485 | 82875.00 | 170.88 | 1127.00 | 0 |
+| `disk_free` | `preflight` | 606 | 30768.00 | 50.77 | 452.00 | 0 |
 | `claims` | `gate_section` | 43 | 25844.00 | 601.02 | 3159.00 | 0 |
-| `closed_raf_organization_selftest` | `preflight` | 480 | 23103.00 | 48.13 | 296.00 | 0 |
-| `laws_registry` | `preflight` | 540 | 21702.00 | 40.19 | 496.00 | 0 |
+| `closed_raf_organization_selftest` | `preflight` | 481 | 23149.00 | 48.13 | 296.00 | 0 |
+| `laws_registry` | `preflight` | 541 | 21702.00 | 40.11 | 496.00 | 0 |
 | `test` | `gate_section` | 30 | 19039.00 | 634.63 | 2381.00 | 0 |
 | `audit` | `gate_section` | 43 | 18765.00 | 436.40 | 2267.00 | 0 |
 | `lean` | `gate_section` | 30 | 18002.00 | 600.07 | 2728.00 | 0 |
-| `gate_coverage_fresh` | `preflight` | 619 | 17472.00 | 28.23 | 141.00 | 0 |
+| `gate_coverage_fresh` | `preflight` | 620 | 17498.00 | 28.22 | 141.00 | 0 |
 | `stub_links.sh` | `exp` | 220 | 9837.00 | 44.71 | 380.00 | 0 |
 | `tree_contract.py` | `exp` | 220 | 9726.00 | 44.21 | 503.00 | 0 |
 | `build` | `gate_section` | 30 | 9082.00 | 302.73 | 1605.00 | 0 |
@@ -58,7 +58,7 @@
 
 | раздел | записей | проверок | сумма, с |
 |---|---|---|---|
-| `preflight` | 165728 | 287 | 227177.00 |
+| `preflight` | 166015 | 287 | 227340.00 |
 | `gate_section` | 578 | 15 | 102890.00 |
 | `exp` | 11877 | 54 | 53003.00 |
 | `models` | 3 | 3 | 656.00 |
