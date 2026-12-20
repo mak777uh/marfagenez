@@ -4218,3 +4218,13 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026, по `/tmp/gate1437-quick.log` и прямому owner_digest lint.
 - **Локально исправил:** main, 20.12.2026, новым append-only digest цикла 1438 без изменения старой записи.
+### P-220. В окне журнала исчез Strategic Review
+
+- **Где:** `docs/agent/AGENT_LOG.md` (запись цикла 1438 и окно последних циклов), `checks/strategic_review.py`, `/tmp/gate1438-quick.log`.
+- **Что:** quick gate1438 на `89c0d434` завершён exit 1 с единственным red `strategic_review`: в последних 20000 символах журнала найдено 0 из 6 признаков §26.1, потому что недавние harness-записи не содержали Strategic Review. При этом `cycleclose`, `next_step`, ATLAS и остальные preflight checks были rc=0. В конец записи 1438 append-only добавлена строка с главное неизвестное, различающих действий, stopping rule / правило остановки и обоими названиями секции; старый текст не изменён.
+- **Цена:** один quick gate exit 1 на preflight; claims/audit не достигнуты, push не выполнялся.
+- **Статус:** fixed locally (post-closure записи цикла 1438; commit и финальный quick gate pending).
+- **Проверка:** `python3 checks/strategic_review.py` → зелёный со всеми шестью признаками; `python3 checks/cycle_close.py`, `python3 tools/next_step.py --check` и `python3 tools/goal_queue.py --check` обязаны остаться зелёными перед commit.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, по `/tmp/gate1438-quick.log` и прямому `checks/strategic_review.py`.
+- **Локально исправил:** main, 20.12.2026, append-only строкой Strategic Review в записи 1438 без изменения старого текста.
