@@ -51,7 +51,8 @@ results/_verify_default.log
 
 # shared HTTP cache of the search runner: derived, rebuilt on demand
 literature/cache/
-literature/fulltext/
+literature/fulltext/*
+!literature/fulltext/hordijk12-inhibition.pdf
 
 # Одноразовые скрипты: кладём в scratch/, а не в корень.
 /_dip*

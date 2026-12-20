@@ -5,6 +5,8 @@
 **HEAD reviewed:** `2481e14f814d616d74765c60af5243755954f7e3`
 **Статус:** **GO только для будущего черновика prereg. NO-GO для freeze, seed reservation, запуска и научных claims.** Q-132 остаётся в статусе «дизайн»; `open_evolution` остаётся level 2.
 
+power-contract: exempt — независимый design review, не confirmatory protocol; нет исхода прогона, MDE для freeze, seed-блока и запуска
+
 Это append-only addendum к `PREREG-PROPRIO-001-design-review-2026-12-20.md`; исходный NO-FREEZE review не переписан. `proprio-reviewer` turn 5 признал правоту четырёх кодовых возражений main и исправил свои ошибки turn 4. Repo/model/seed/thresholds этим document не изменялись; прогонов не было.
 
 ## 1. Actuator scope: chosen variant (a)

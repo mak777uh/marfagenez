@@ -31391,3 +31391,20 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Границы.** Нет herd/REALDATA прогона, seed activation, threshold/model change, override или переписывания старой истории. Предыдущий hosted failure и remote required-check warning сохранены как evidence; push этого цикла требует локального quick gate на финальном committed HEAD. `open_evolution` остаётся level 2.
 - брифинг: docs/agent/briefings/B-20261220T161946Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1434
+
+### Цикл 1435 [harness] — 20.12, post-closure gate1434: форматные и packaging-ошибки исправлены без amend
+- **target:** open_evolution
+- **signature:** 1435k01
+- **read:** /tmp/gate1434-quick.log, docs/PROBLEMS.md, docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20-turn5-addendum.md, .gitignore, lab/laws-from-literature.json
+- **predicted_delta:** open_evolution 2→2 честно: это post-closure repair записей и размещения артефакта, не resolved run, формальный класс или научный уровень
+- **artifact:** none — scientific run/claim отсутствует; пост-клоуз исправления и evidence названы в decision и docs/PROBLEMS.md P-213..P-217
+- **outcome:** not_applicable
+- **queue:** Q-132 (клауза G8; только post-closure repair и future draft, Q-143 и Q-134 остаются parked)
+- **decision:** gate1434 на f23486c0 честно exit 1 до claims/audit: power_contract, power_contract_selftest, literature_contract, lit_coverage, problems_owner. Исправлены причины самого cycle 1434 — missing power-contract marker, orphan PDF в papers/, duplicate P-208/P-209 и missing owner; push не выполнялся, история не amended
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- Цикл 1435 (предыдущий HEAD `f23486c0cfd0f38ba7588aa1e368d1a526e3c94c`; коммит закрытия: PENDING): **post-closure разбор не скрывает gate1434 RED.** В `/tmp/gate1434-quick.log` финал `PREFLIGHT_RED: power_contract power_contract_selftest literature_contract lit_coverage problems_owner`; claims/audit не достигнуты. Добавлен формальный `power-contract: exempt` в независимый design addendum, без изменения GO-only-draft/NO-GO-run verdict. PDF возвращён из ошибочного `papers/` в исходный `literature/fulltext/hordijk12-inhibition.pdf` через single-file gitignore exception; R9 orphan и papers_files drift устранены удалением papers-копии, sha256 прежний.
+- **Problem registry исправлен прозрачно.** Старые P-208/P-209 уже существовали, поэтому новые записи получили свободные ID: SciPy P-213, Node env P-214, PDF P-215, perf hardware P-216, открытый ATLAS P-217; у всех добавлен `Владелец: main`. Ссылки в старой journal entry цикла 1434 сохранены как история; актуальная карта — этот цикл и текущий `docs/PROBLEMS.md`, без удаления старых записей.
+- **Проверки после fix.** `python3 checks/power.py --gate` → 116 prereg-файлов зелёные и selftest all cases; `literature_contract` + `tools/lit_coverage.py --check` зелёные; `problems_owner` → 208 записей, id не повторяются, selftest 8/8; `laws_registry` + selftest и `patch_receipts` зелёные. Другие fulltext остаются ignored, Hordijk PDF имеет sha256 `6944c0f67e776883710620bb33f637200103544fbbe64d50d9fca0822edf9fd7`.
+- **Границы.** Нет amend, force-push, herd/REALDATA прогона, seed activation, threshold/model change или override. ATLAS остаётся открытым P-217; `open_evolution` level 2. Следующий ход: digest/regeneration/targeted → новый commit с реальным journal hash → quick gate на финальном HEAD → независимый reviewer → push только при green.
+- брифинг: docs/agent/briefings/B-20261220T164114Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1435

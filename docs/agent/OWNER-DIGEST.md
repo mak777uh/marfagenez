@@ -1022,3 +1022,42 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | power-sim | независимый subagent | REALDATA stress/provenance | accepted_lag=null; park сохранён | завершил ранее; REALDATA parked |
 | coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле `1434` не выдано | — | revoked |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+
+# Дайджест владельцу — цикл 1435
+
+брифинг: docs/agent/briefings/B-20261220T164114Z.json · head: f23486c0 · окно: 2026-12-20T00:00:00Z .. 2026-12-20T16:41:14+00:00
+
+## 1. Что нового узнали
+
+- Quick gate на `f23486c0` завершился exit `1` до claims/audit: `power_contract`, `power_contract_selftest`, `literature_contract`, `lit_coverage`, `problems_owner`. Push не выполнялся — свидетель: `/tmp/gate1434-quick.log`.
+- Причины оказались локальными ошибками cycle 1434: отсутствовал power-contract marker, PDF попал в orphan-зону `papers/`, а P-208/P-209 были уже заняты старыми записями — свидетель: `docs/agent/AGENT_LOG.md`, цикл 1435.
+
+## 2. Что починили
+
+- Добавлен формальный `power-contract: exempt`; научный verdict Q-132 не изменён. PDF возвращён в `literature/fulltext/` через single-file exception, papers-копия удалена, sha256 сверена — свидетель: `.gitignore`, `lab/laws-from-literature.json`.
+- Новые problem IDs `P-213..P-217` уникальны, владельцы добавлены. Power, literature, coverage, problems owner, registry и receipts повторно зелёные — свидетель: `docs/PROBLEMS.md`, `checks/power.py`, `checks/problems_owner.py`.
+
+## 3. Есть ли толк
+
+Частично — пойман и исправлен плохой push-кандидат до публикации, а packaging теперь не ломает literature contract. Научного результата нет: `open_evolution` остаётся level `2`, herd/REALDATA не запускались — свидетель: `docs/QUEUE.md`, `lab/goal-vector.json`.
+
+## 4. Что не работает
+
+- ATLAS остаётся открытым `P-217`: hosted root cause ещё не получен. Предыдущий hosted required check остаётся failure до нового hosted run.
+- Quick gate на новом HEAD ещё не запускался; независимый `ci-reviewer` на момент digest ещё не вернул результат. Q-132 разрешён только как future draft, не как experiment.
+
+## 5. Что дальше
+
+1. Провести regeneration/targeted, закоммитить цикл 1435 с реальным journal hash и запустить quick gate на финальном HEAD.
+2. Получить и разобрать `ci-reviewer`; только после зелёного gate и отсутствия необработанных blockers сделать один push и одну hosted проверку.
+3. Для ATLAS использовать новую first-difference диагностику; для Q-132 писать draft по turn-5 addendum без freeze/seed/run.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | post-closure root cause, PDF/ID/marker fixes, targeted reverification | пять failed checks локально зелёные; gate повторный pending | активен, перед commit/gate |
+| worker | registry active | свежая доска перед briefing | ACTION REQUIRED нет (`python3 tools/main_briefing.py --check docs/agent/briefings/B-20261220T164114Z.json`) | активен, новых задач не выдано |
+| ci-reviewer | независимый read-only reviewer | fail-open review diff цикла 1434 | результат на момент digest ещё не получен | работает; main ждёт уведомление |
+| proprio-reviewer | независимый subagent | Q-132 design review turns 1–5 | turn `5`: GO только draft; NO-GO freeze/seed/run | завершил; прогон не разрешён |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
