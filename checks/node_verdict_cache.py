@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -68,6 +69,23 @@ def clean_node_env() -> dict[str, str]:
     env = dict(os.environ)
     env.pop("NODE_OPTIONS", None)
     return env
+
+
+@contextlib.contextmanager
+def isolated_selftest_env():
+    """Keep production cache controls out of direct in-process selftest calls."""
+    names = ("MARFA_NODE_CACHE_LIVE", "MARFA_NODE_CACHE_NOW", "MARFA_NODE_CACHE_SELFTEST")
+    saved = {name: os.environ.get(name) for name in names}
+    for name in names:
+        os.environ.pop(name, None)
+    try:
+        yield
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
 
 
 def now_epoch() -> int:
@@ -326,6 +344,14 @@ def selftest() -> int:
             failures.append(name)
             print(f"  FAIL {name}")
 
+    with mock.patch.dict(os.environ, {"MARFA_NODE_CACHE_LIVE": "1", "MARFA_NODE_CACHE_NOW": "1"}):
+        with isolated_selftest_env():
+            check(
+                "production cache controls cannot leak into in-process selftest (I5)",
+                all(os.environ.get(name) is None for name in (
+                    "MARFA_NODE_CACHE_LIVE", "MARFA_NODE_CACHE_NOW", "MARFA_NODE_CACHE_SELFTEST")),
+            )
+
     with tempfile.TemporaryDirectory(prefix="node-verdict-cache-") as raw:
         root = Path(raw)
         cache = root / "cache"
@@ -519,7 +545,8 @@ def selftest() -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv == ["--selftest"]:
-        return selftest()
+        with isolated_selftest_env():
+            return selftest()
     parser = build_parser()
     args = parser.parse_args(argv)
     validate_args(parser, args)

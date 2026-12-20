@@ -978,3 +978,47 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | power-sim | независимый subagent | REALDATA stress/provenance | result-consistent addendum, accepted_lag=null | завершил; REALDATA parked |
 | coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле 1433 не выдано | — | revoked |
 | legacy workers | старые subagents | до текущего цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |
+
+# Дайджест владельцу — цикл 1434
+
+брифинг: docs/agent/briefings/B-20261220T161946Z.json · head: 2481e14f · окно: 2026-12-20T00:00:00Z .. 2026-12-20T16:19:46+00:00
+
+## 1. Что нового узнали
+
+- Hosted run `50645532502` на `2481e14f` завершён failure: public annotations назвали десять preflight checks. Локальный зелёный quick gate не доказывал hosted-воспроизводимость — свидетель: `docs/agent/AGENT_LOG.md`, цикл 1434.
+- Controlled reproduction разделил причины: missing SciPy, ignored Hordijk PDF, production env в Node selftest и foreign hardware в perf baseline. ATLAS не подогнан под эти причины и остаётся открытым — свидетель: `docs/PROBLEMS.md` P-208–P-212.
+- `proprio-reviewer` turn 5 подтвердил четыре кодовых возражения main. Для Q-132 разрешён только будущий draft; freeze, seed, run и claims запрещены — свидетель: `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20-turn5-addendum.md`.
+
+## 2. Что починили
+
+- Добавлены pinned SciPy в hosted workflow, версионированный PDF с сверенным sha256, изоляция production env в Node selftest и hosted-only normalization hardware в perf baseline. Локальные strict-проверки не ослаблены — свидетель: `checks/ci_workflow.py`, `tools/perf_baseline.py`, `checks/node_verdict_cache.py`.
+- Финальный independent clean clone дал `VERIFY_CI_FIXES_GREEN`, включая `GATE_ENV=hosted` без CLI flag; planted ATLAS mismatch дал ожидаемый rc=1 с первой differing line — свидетель: `verify_ci_fixes_final.out`, `tools/atlas_build.py`.
+- README/TOOLS-TABLE штатно синхронизированы с деревом: публичные `869` теорем заменены фактическими `1120`, устаревший tools-table обновлён — свидетель: `README.md`, `docs/TOOLS-TABLE.md`, `python3 tools/readme_regen.py --check`.
+
+## 3. Есть ли толк
+
+Частично — эффект большой для воспроизводимости прибора и внешнего audit: clean clone теперь видит те же зависимости и литературный артефакт, а hosted-падения разделены по доказанным причинам. Для науки нового результата нет: `open_evolution` остаётся level `2`, Q-132 не запускался, REALDATA не размораживался — свидетель: `docs/QUEUE.md`, `lab/goal-vector.json`.
+
+## 4. Что не работает
+
+- ATLAS root cause не воспроизведён: hosted `atlas_fresh` был красным, а independent clean clone на старом HEAD — зелёным и byte-identical. Нужен hosted diff после нового gate; проблема открыта в `docs/PROBLEMS.md` P-212.
+- Предыдущий hosted required check остаётся failure до нового hosted run. Push текущего цикла ещё не выполнен; remote bypass warning предыдущего push не считается hosted validation — свидетель: `docs/agent/AGENT_LOG.md`.
+- Q-132 требует нового draft и planted instrument tests; REALDATA остаётся parked/design-blocked. Legacy workers ранее отваливались с `Server disconnected without sending a response`; они не перезапускались.
+
+## 5. Что дальше
+
+1. Обновить journal closing hash, закоммитить согласованные ledger/baseline и запустить quick gate на финальном committed HEAD; Push только при exit `0` и `ВСЁ ЗЕЛЁНОЕ`.
+2. Один раз проверить новый hosted HEAD через public API. Если останется только ATLAS, использовать новую diff-строку для root cause; не ослаблять check и не делать repeat push вслепую.
+3. Написать Q-132 draft по turn-5 addendum: global lesion + yoked replay, unique-max gap δ/NO-FIRE, frozen T5 nulls и NEW P1–P7 tests. Freeze/seed/run требуют отдельного последующего review.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | hosted root-cause reproduction, receipted fixes, cleanroom verification, records/regeneration | `VERIFY_CI_FIXES_GREEN`; ATLAS открыт; briefing ACTION REQUIRED нет | активен, перед commit/gate/push |
+| worker | registry active | свежая доска перед briefing | ACTION REQUIRED нет (`python3 tools/main_briefing.py --check docs/agent/briefings/B-20261220T161946Z.json`) | активен, новых задач не выдано |
+| proprio-reviewer | независимый subagent | Q-132 design review turns 1–5 | turn `5`: GO только для draft; NO-GO freeze/seed/run/claims | turn `5` завершён; прогон не разрешён |
+| cache-reviewer | независимый subagent | schema-2 cache review в цикле `1431` | turn `1` NO-GO → turn `2` GO; LOW notes сохранены | завершил ранее |
+| power-sim | независимый subagent | REALDATA stress/provenance | accepted_lag=null; park сохранён | завершил ранее; REALDATA parked |
+| coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле `1434` не выдано | — | revoked |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |

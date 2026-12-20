@@ -4145,3 +4145,48 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Проверка:** `python3 checks/kg_claim_coverage.py`; проба — добавить клейм с `formula`-опорой и
   увидеть «неопёртых 3 > потолка 2»
 - **Открыл:** main, 08.12.2026 (из работы ORG-KG)
+
+### P-208. Hosted gate не устанавливал SciPy: пять LP-проверок падали только на runner
+
+- **Где:** `.github/workflows/gate.yml`, `checks/slack_invariant.py`, `tools/slack_margin.py`, `checks/closed_raf_organization.py`.
+- **Что:** hosted workflow ставил `pyyaml numpy pymupdf==2.1`, но не SciPy. Controlled import block на чистом `2481e14f` воспроизвёл ровно пять hosted failures: `slack_invariant`, `slack_invariant_selftest`, `slack_bed`, `slack_margin_selftest` и `closed_raf_organization` (cache audit `flux_zero/flux_one`); `closed_raf_organization_selftest` при этом оставался зелёным, как и в hosted-списке.
+- **Цена:** hosted run `50645532502` дал десять красных preflight checks и не читабельный без token log; локальный зелёный gate скрывал missing dependency.
+- **Статус:** fixed (цикл 1434: pinned `scipy==1.16.3` + workflow contract; hosted confirmation ещё pending).
+- **Проверка:** `python3 checks/ci_workflow.py`; cleanroom `verify_ci_fixes.py` → clean-slack/clean-slack-selftest/clean-slack-bed/clean-slack-margin-selftest/clean-closed-raf все rc=0.
+- **Открыл:** main, 20.12.2026, при разборе public annotations job `156275160601`.
+
+### P-209. Node cache selftest наследовал production `MARFA_NODE_CACHE_LIVE=1`
+
+- **Где:** `checks/node_verdict_cache.py`, direct in-process R1 call в `selftest()`; hosted env в `.github/workflows/gate.yml`.
+- **Что:** без production env selftest давал 38/38; с `MARFA_NODE_CACHE_LIVE=1` воспроизвёлся hosted red 37/38 ровно на `lookup needs no second metadata read (R1)`. Subprocess fixture уже очищал env, но direct `cmd_lookup()` читал процессный `os.environ`.
+- **Цена:** один ложный hosted failure и риск ошибочно «чинить» правильный fail-closed cache вместо test isolation.
+- **Статус:** fixed (цикл 1434: `isolated_selftest_env()` вокруг всего selftest + planted I5; production forced-live semantics не ослаблены).
+- **Проверка:** обычный и `MARFA_NODE_CACHE_LIVE=1 MARFA_NODE_CACHE_NOW=1 python3 checks/node_verdict_cache.py --selftest` → оба 39/39, rc=0.
+- **Открыл:** main, 20.12.2026, controlled hosted-env reproduction.
+
+### P-210. Registry требовал ignored PDF, которого нет в clean clone
+
+- **Где:** `lab/laws-from-literature.json` (`L-INHIB-1`, `L-CONSUME-1`, `L-CONSUME-2`), `.gitignore:54` (`literature/fulltext/`).
+- **Что:** на чистом HEAD `laws_registry` и его selftest краснели: три ссылки на `literature/fulltext/hordijk12-inhibition.pdf`, а каталог ignored и в git истории файла нет. Локальный файл существовал только на основной машине.
+- **Цена:** hosted `laws_registry` + `laws_registry_selftest`; внешний clean clone не мог воспроизвести реестр.
+- **Статус:** fixed (цикл 1434: тот же PDF версионирован как `papers/hordijk12-inhibition.pdf`, три artifact path обновлены; hosted confirmation pending).
+- **Проверка:** sha256 `6944c0f67e776883710620bb33f637200103544fbbe64d50d9fca0822edf9fd7`; cleanroom registry и selftest rc=0.
+- **Открыл:** main, 20.12.2026, independent clean-worktree reproduction.
+
+### P-211. `perf_baseline_fresh` сравнивал machine-specific hardware на чужом runner
+
+- **Где:** `tools/perf_baseline.py` (`hardware_sha256`, секция `Железо`), `run.sh` (`perf_baseline_fresh`).
+- **Что:** отчёт обоснованно машинно-специфичен, но hosted gate требовал совпадения с hardware основной машины. На clean local clone check зелёный; на GitHub runner foreign hardware неизбежен. Простое `--write` на runner скрыло бы и staleness, поэтому выбран другой fix.
+- **Цена:** один гарантированный hosted red и риск плохого «лечения» регенерацией перед проверкой.
+- **Статус:** fixed (цикл 1434: один gate label в `run.sh`; hosted mode включается явным `GATE_ENV=hosted` в `perf_baseline.py`, optional CLI flag сохранён; маскируются только hardware hash/section, ledger/TTL/остальной текст остаются strict; локальный режим прежний).
+- **Проверка:** `python3 tools/perf_baseline.py --selftest` → 25/25, включая foreign-hardware green только в hosted mode и planted non-hardware tamper/stale ledger red.
+- **Открыл:** main, 20.12.2026, при разделении hosted root causes.
+
+### P-212. `atlas_fresh` красный только hosted; root cause ещё не воспроизведён
+
+- **Где:** `tools/atlas_build.py`, `docs/ATLAS.md`, hosted job `156275160601`.
+- **Что:** public annotation называет `atlas_fresh`, но independent clean worktree и clean clone на `2481e14f` дают green и byte-identical rebuild (2307 строк). API log=403, HTML требует sign in; точный hosted diff недоступен. Нельзя честно отнести этот failure к SciPy/PDF/Node/perf.
+- **Цена:** один нерешённый hosted failure; следующие push без diff-диагностики снова дали бы только имя check.
+- **Статус:** open (цикл 1434 добавил первую differing line в `--check`; planted mismatch даёт rc=1 и `docs/ATLAS.md:1 committed=... generated=...`; нужен hosted evidence после следующего gate).
+- **Проверка:** `python3 tools/atlas_build.py --selftest`; cleanroom planted ATLAS → rc=1 с точной строкой; clean ATLAS rebuild byte-identical.
+- **Открыл:** main, 20.12.2026.

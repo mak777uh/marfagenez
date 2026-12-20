@@ -389,6 +389,18 @@ def build_text() -> str:
     return '\n'.join(L) + '\n'
 
 
+def difference_line(committed: str, generated: str) -> str:
+    old_lines = committed.splitlines()
+    new_lines = generated.splitlines()
+    for index in range(max(len(old_lines), len(new_lines))):
+        old = old_lines[index] if index < len(old_lines) else "<missing>"
+        new = new_lines[index] if index < len(new_lines) else "<missing>"
+        if old != new:
+            return "docs/ATLAS.md:%d committed=%r generated=%r" % (
+                index + 1, old[:180], new[:180])
+    return "docs/ATLAS.md:0 no textual difference"
+
+
 def main(argv):
     text = build_text()
     if '--check' in argv:
@@ -399,6 +411,7 @@ def main(argv):
         if now != text:
             print('ATLAS: docs/ATLAS.md отстал от данных дерева — пересоберите '
                   '`python3 tools/atlas_build.py` (пересобирается без ревью, но диффа видна в коммите)')
+            print('  ' + difference_line(now, text))
             return 1
         print('ATLAS: docs/ATLAS.md совпадает с данными дерева (%d строк)' % len(text.splitlines()))
         return 0
@@ -409,6 +422,7 @@ def main(argv):
         assert one == two, 'сборка не детерминирована'
         sample = one.replace('ATLAS — карта целей', 'ATLAS — карта целей (сдвиг)', 1)
         assert sample != one, 'подмена не отличается от сборки'
+        assert difference_line(sample, one).startswith('docs/ATLAS.md:1 '), difference_line(sample, one)
         print('ATLAS_SELFTEST: детерминированная сборка, подмена замечена, строк %d' % len(one.splitlines()))
         return 0
     OUT.write_text(text, encoding='utf-8', newline='\n')

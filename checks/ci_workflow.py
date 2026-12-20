@@ -57,6 +57,8 @@ def main(argv: list[str]) -> int:
     rust_test_steps = [s for s in steps if "cargo test" in (s.get("run") or "")]
     lean_build_steps = [s for s in steps if "lake build" in (s.get("run") or "")]
     gate = (root / "run.sh").read_text(encoding="utf-8")
+    node_cache = (root / "checks" / "node_verdict_cache.py").read_text(encoding="utf-8")
+    perf_baseline = (root / "tools" / "perf_baseline.py").read_text(encoding="utf-8")
     checks = [
         ("the workflow is valid YAML with at least one job", bool(jobs)),
         ("the only direct Rust test step is the serialized lean-ffi suite",
@@ -90,6 +92,13 @@ def main(argv: list[str]) -> int:
          and "audit_append_only" in gate),
         ("preflight proves that pin cache cannot dirty tracked Lean files",
          "gate_pin_clean.py --selftest" in gate and "pin_assert_clean" in gate),
+        ("hosted installs the pinned SciPy solver required by LP checks",
+         "scipy==1.16.3" in runs),
+        ("Node cache selftest isolates the production controls forced by hosted gate",
+         'MARFA_NODE_CACHE_LIVE: "1"' in text and "with isolated_selftest_env():" in node_cache),
+        ("perf baseline keeps one gate label and enables foreign hardware only when hosted is explicit",
+         'GATE_ENV: hosted' in text and 'os.environ.get("GATE_ENV", "lab")' in perf_baseline
+         and gate.count("preflight_check perf_baseline_fresh") == 1),
     ]
     for label, ok in checks:
         print(f"  {'ok   ' if ok else 'WRONG'} {label}")

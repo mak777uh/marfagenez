@@ -31374,3 +31374,20 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Границы записи.** Нет нового научного прогона, prereg/seed-активации, threshold tuning, override или правки старой истории; gate1431 RED сохранён отдельно. Служебные `docs/MAIN-INBOX.md`, `docs/PROBE-TRIAGE.md`, `docs/agent/MAIL-INBOX.md`, `lab/perf-ledger.jsonl` не входят в commit. Следующий ход: digest/регенерации/targeted checks → commit цикла 1433 → confirmation quick gate на новом HEAD (JS/helper bytes прежние, ожидаются те же HIT) → push всего диапазона только при exit 0 и `ВСЁ ЗЕЛЁНОЕ` → сверка `HEAD == origin/master`. После push — независимый redesign Q-132 и LOW cache follow-up, не herd run.
 - брифинг: docs/agent/briefings/B-20261220T153209Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1433
+
+### Цикл 1434 [harness] — 20.12, hosted CI: девять failure воспроизведены и исправлены, ATLAS открыт
+- **target:** open_evolution
+- **signature:** 1434k01
+- **read:** .github/workflows/gate.yml, checks/node_verdict_cache.py, tools/perf_baseline.py, checks/laws_registry.py, docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20-turn5-addendum.md
+- **predicted_delta:** open_evolution 2→2 честно: это hosted/harness repair и независимый design review, не resolved run, формальный класс или научный уровень
+- **artifact:** none — scientific run/claim отсутствует; harness files и evidence перечислены в decision и docs/PROBLEMS.md P-208..P-212
+- **outcome:** not_applicable
+- **queue:** Q-132 (клауза G8; только future draft после turn-5; Q-143 и Q-134 остаются parked)
+- **decision:** hosted run 50645532502/job 156275160601 на 2481e14f завершён failure; не скрывать его за локальным green. Controlled reproduction разделил десять red checks: 5 missing SciPy, 2 ignored PDF, 1 Node selftest production env, 1 foreign-hardware perf baseline; ATLAS остаётся открытым. Исправления с adopt receipts прошли independent clean clone verification; Q-132 turn 5 разрешает только future draft, но не freeze/seed/run
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- Цикл 1434 (предыдущий HEAD `2481e14f814d616d74765c60af5243755954f7e3`; коммит закрытия: PENDING): **hosted CI разобран по причинам, а не по общему слову «окружение».** Missing SciPy воспроизвёл ровно `slack_invariant`, его selftest/bed, `slack_margin_selftest` и `closed_raf_organization`; ignored Hordijk PDF воспроизвёл оба registry red; `MARFA_NODE_CACHE_LIVE=1` воспроизвёл Node 37/38 на R1; machine-specific `hardware_sha256` объясняет perf baseline. Workflow получил pinned `scipy==1.16.3`, PDF версионирован в `papers/`, Node selftest изолирован от production env, hosted perf mode маскирует только hardware при сохранении ledger/TTL/prose checks.
+- **Cleanroom evidence.** `verify_ci_fixes.py` → `VERIFY_CI_FIXES_GREEN`: все ожидаемые rc=0 на independent clone, включая `GATE_ENV=hosted` без CLI flag; Node 39/39 в normal и hosted env; perf selftest 25/25; registry/selftest, slack family, closed RAF, workflow contract, bash/py syntax зелёные. Planted ATLAS mismatch дал ожидаемый rc=1 и строку `docs/ATLAS.md:1 committed=... generated=...`; `patch_receipts` → OK. ATLAS root cause не заявлен решённым: clean clone на старом HEAD был зелёным, hosted diff ещё нужен (P-212).
+- **Q-132 turn 5.** `proprio-reviewer` подтвердил четыре возражения main: `rate_zero` глобален; exact ties создаются кодом; randomization не доказывает donor exchangeability; debit/restore отсутствует. Addendum выбирает population-global lesion + cross-seed age-indexed yoked replay, unique-max gap δ + NO-FIRE/VOID, frozen T5 permutation-null checks и NEW instrument P1–P7. **GO только для draft; NO-GO freeze/seed/run/claims.**
+- **Границы.** Нет herd/REALDATA прогона, seed activation, threshold/model change, override или переписывания старой истории. Предыдущий hosted failure и remote required-check warning сохранены как evidence; push этого цикла требует локального quick gate на финальном committed HEAD. `open_evolution` остаётся level 2.
+- брифинг: docs/agent/briefings/B-20261220T161946Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1434
