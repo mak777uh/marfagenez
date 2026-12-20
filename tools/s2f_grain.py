@@ -9,6 +9,9 @@ raw-vs-smoothed, commit pending):
   * grain   — diversification metric D (Simpson diversity of tag-class composition over the last
               DIV_W=50 steps) per grain-family cell + the K-5 crossover check phi*=exp(-1/g)
               (argmax_phi D(phi) must equal argmin_phi |phi - phi*|);
+  * g       — fail-closed operational generation-time proxy, frozen before diagnostic runs:
+              pooled sum(alive over all 300 post-step records) / sum(final post-founding births)
+              over reality seeds 0,1,2, with per-seed values and explicit censoring caveat;
   * shamkill— rev1 certificate sham-kill: on the sham-series herd log the herd advantage over
               the L1 bar must disappear (S_herd_sham - S_L1bar_sham >= -EPS_SHAM * S_L1bar_sham,
               EPS_SHAM=0.02 frozen);
@@ -22,6 +25,7 @@ Registered in docs/TOOLS-REGISTRY.md (P-009). Reuses slice-2 machinery via `impo
 Usage:
   python3 tools/s2f_grain.py prove <csv> [--sha <pinned>]
   python3 tools/s2f_grain.py shamkill <real_log> <sham_log> --cell-real C1 --cell-sham C2 --seed K <w_real.json> <w_sham.json>
+  python3 tools/s2f_grain.py g <log> --cell reality --seeds 0,1,2
   python3 tools/s2f_grain.py grain <log> --seed K --cells phi0,phi08,phi095,grain_phi05,grain_phi099 --g <generation_time>
   python3 tools/s2f_grain.py arms <log> --seed K
   python3 tools/s2f_grain.py selftest
@@ -104,6 +108,95 @@ def simpson_diversity(records: list, last_w: int = DIV_W) -> float:
         shares = [r["A"] / n, r["Gn"] / n, r["Gf"] / n, r["other"] / n]
         total += 1.0 - sum(s * s for s in shares)
     return total / len(tail)
+
+
+def generation_time(groups: dict, cell: str = "reality", seeds=(0, 1, 2)) -> dict:
+    """Return the pre-diagnostic operational g proxy, or refuse with named errors.
+
+    Frozen in cycle 1428 BEFORE any MARFA_S2F_RUN=1 herd run. For each requested seed:
+    O_k = sum(alive_t) over exactly 300 post-step records t=0..299 and B_k = final
+    cumulative Herd.births. Herd.births starts at zero and counts post-founding births
+    only; the six founders are not included in B_k. The pooled estimate is the ratio of
+    sums sum(O_k)/sum(B_k), not the mean of per-seed ratios. It is an operational proxy
+    for mean population / mean birth rate, not a cohort-exact generation time: aggregate
+    logs do not resolve individual lifetimes, founder exposure and right censoring.
+
+    Fail closed on missing groups/END, wrong record count or t order, nonmonotone births,
+    END/record mismatch, any alive<=0, or zero pooled births. No numeric g is returned on
+    any error, so a broken diagnostic log cannot silently unlock confirmatory runs.
+    """
+    errors: list[str] = []
+    per_seed: list[dict] = []
+    total_organism_steps = 0
+    total_births = 0
+    expected_t = list(range(sr.T))
+    for seed in seeds:
+        key = (cell, seed)
+        if key not in groups:
+            errors.append("missing cell/seed %s+%s" % (cell, seed))
+            continue
+        group = groups[key]
+        records = group.get("records") or []
+        if len(records) != sr.T:
+            errors.append("%s+%s: need %d records, have %d" % (cell, seed, sr.T, len(records)))
+            continue
+        if [r.get("t") for r in records] != expected_t:
+            errors.append("%s+%s: record t values are not exactly 0..%d" % (cell, seed, sr.T - 1))
+            continue
+        end = group.get("end")
+        if not isinstance(end, dict):
+            errors.append("%s+%s: missing END record" % (cell, seed))
+            continue
+        births_seq = [r.get("births") for r in records]
+        if any(not isinstance(b, int) or isinstance(b, bool) or b < 0 for b in births_seq):
+            errors.append("%s+%s: invalid births counter" % (cell, seed))
+            continue
+        if any(b2 < b1 for b1, b2 in zip(births_seq, births_seq[1:])):
+            errors.append("%s+%s: nonmonotonic cumulative births" % (cell, seed))
+            continue
+        if any(not isinstance(r.get("alive"), int) or r.get("alive") <= 0 for r in records):
+            errors.append("%s+%s: alive<=0 or invalid; operational g is undefined" % (cell, seed))
+            continue
+        last = records[-1]
+        if end.get("births") != last.get("births") or end.get("alive") != last.get("alive"):
+            errors.append("%s+%s: END births/alive do not match final DATA record" % (cell, seed))
+            continue
+        organism_steps = sum(r["alive"] for r in records)
+        final_births = last["births"]
+        per_seed.append({
+            "seed": seed,
+            "organism_steps": organism_steps,
+            "final_post_founding_births": final_births,
+            "g": (organism_steps / final_births) if final_births > 0 else None,
+        })
+        total_organism_steps += organism_steps
+        total_births += final_births
+    if total_births <= 0:
+        errors.append("zero pooled post-founding births; operational g is undefined")
+    result = {
+        "ok": not errors,
+        "cell": cell,
+        "seeds": list(seeds),
+        "records_per_seed": sr.T,
+        "definition": "pooled sum(alive_t over t=0..299) / sum(final cumulative post-founding births)",
+        "aggregation": "ratio of sums across seeds, not mean of per-seed ratios",
+        "caveat": ("operational proxy for mean population / mean post-founding birth rate; "
+                   "not cohort-exact because aggregate logs do not resolve individual lifetimes, "
+                   "founder exposure, or right censoring"),
+        "per_seed": per_seed,
+        "organism_steps_total": total_organism_steps,
+        "post_founding_births_total": total_births,
+        "errors": errors,
+    }
+    if errors:
+        # Fail closed everywhere, not only at top level: partial per-seed ratios must not
+        # be reusable as a numeric g after any requested group failed validation.
+        for row in per_seed:
+            row["g"] = None
+    else:
+        result["g"] = total_organism_steps / total_births
+        result["phi_star"] = math.exp(-1.0 / result["g"])
+    return result
 
 
 def grain_table(groups: dict, cells: list, seed: int, g: float) -> dict:
@@ -319,21 +412,78 @@ def selftest() -> int:
         if not (at["mean_advantage_real_target"] > 0 and at["mean_advantage_sham_target"] <= 0):
             fails.append("arms_interpretation(%s)" % at.get("interpretation"))
 
+
+        # case 6: operational g — exact pooled ratio plus fail-closed negative cases
+        def make_g_group(alive: int, birth_fn) -> dict:
+            recs = []
+            for t in range(sr.T):
+                recs.append({"t": t, "x": 0.0, "z": 0.0, "jin": 8.0, "alive": alive,
+                             "A": alive // 3, "Gn": alive // 3, "Gf": alive - 2 * (alive // 3),
+                             "other": 0, "births": birth_fn(t), "g1": 0, "age": 5.0,
+                             "pool": 20.0, "defect": 0.0})
+            return {"header": None, "records": recs,
+                    "end": {"births": recs[-1]["births"], "g1": 0, "alive": alive, "defect": 0.0}}
+
+        g_groups = {
+            ("reality", 0): make_g_group(12, lambda t: t),
+            ("reality", 1): make_g_group(6, lambda t: 2 * t),
+            ("reality", 2): make_g_group(3, lambda t: t // 2),
+        }
+        gr = generation_time(g_groups, "reality", (0, 1, 2))
+        expected_g = 6300.0 / 1046.0
+        if not gr.get("ok") or not math.isclose(gr.get("g", -1.0), expected_g, rel_tol=1e-12):
+            fails.append("generation_time_pooled_ratio(%s)" % gr.get("errors"))
+        if not math.isclose(gr.get("phi_star", -1.0), math.exp(-1.0 / expected_g), rel_tol=1e-12):
+            fails.append("generation_time_phi_star")
+        gr_missing = generation_time(g_groups, "reality", (0, 1, 3))
+        if (gr_missing.get("ok") or "g" in gr_missing
+                or any(row.get("g") is not None for row in gr_missing.get("per_seed", []))):
+            fails.append("generation_time_missing_seed_accepted_or_partial_g_leaked")
+        short_groups = dict(g_groups)
+        short_groups[("reality", 0)] = {"records": g_groups[("reality", 0)]["records"][:-1],
+                                        "end": g_groups[("reality", 0)]["end"]}
+        if generation_time(short_groups, "reality", (0, 1, 2)).get("ok"):
+            fails.append("generation_time_short_log_accepted")
+        nonmono_groups = dict(g_groups)
+        nonmono_records = [dict(r) for r in g_groups[("reality", 0)]["records"]]
+        nonmono_records[10]["births"] = nonmono_records[9]["births"] - 1
+        nonmono_groups[("reality", 0)] = {"records": nonmono_records,
+                                          "end": g_groups[("reality", 0)]["end"]}
+        if generation_time(nonmono_groups, "reality", (0, 1, 2)).get("ok"):
+            fails.append("generation_time_nonmonotonic_accepted")
+        zero_groups = {("reality", k): make_g_group(6, lambda t: 0) for k in (0, 1, 2)}
+        if generation_time(zero_groups, "reality", (0, 1, 2)).get("ok"):
+            fails.append("generation_time_zero_births_accepted")
+        extinct_groups = dict(g_groups)
+        extinct_records = [dict(r) for r in g_groups[("reality", 0)]["records"]]
+        extinct_records[20]["alive"] = 0
+        extinct_groups[("reality", 0)] = {"records": extinct_records,
+                                          "end": g_groups[("reality", 0)]["end"]}
+        if generation_time(extinct_groups, "reality", (0, 1, 2)).get("ok"):
+            fails.append("generation_time_extinction_accepted")
+        mismatch_groups = dict(g_groups)
+        mismatch_groups[("reality", 0)] = {"records": g_groups[("reality", 0)]["records"],
+                                           "end": {"births": 1, "alive": 12, "g1": 0, "defect": 0.0}}
+        if generation_time(mismatch_groups, "reality", (0, 1, 2)).get("ok"):
+            fails.append("generation_time_end_mismatch_accepted")
+
     if fails:
         for f in fails:
             print("FAIL", f)
         print("S2F_GRAIN_SELFTEST: %d failures" % len(fails))
         return 1
-    print("S2F_GRAIN_SELFTEST: all 5 planted cases pass (prove both sides, simpson values, grain crossover both sides, shamkill both sides, arms table)")
+    print("S2F_GRAIN_SELFTEST: all 6 planted cases pass (prove, simpson, grain crossover, shamkill, arms, operational-g both sides)")
     return 0
 
 
 def main(argv: list[str]) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=["prove", "shamkill", "grain", "arms", "selftest"])
+    ap.add_argument("cmd", choices=["prove", "g", "shamkill", "grain", "arms", "selftest"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--sha", default=PINNED_REALITY_SHA256)
+    ap.add_argument("--cell", default="reality")
+    ap.add_argument("--seeds", default="0,1,2")
     ap.add_argument("--cell-real", default="reality")
     ap.add_argument("--cell-sham", default="sham_sham")
     ap.add_argument("--seed", type=int, default=0)
@@ -355,6 +505,25 @@ def main(argv: list[str]) -> int:
         print(json.dumps(res, indent=1, sort_keys=True))
         print("S2F_SHAMKILL %s" % ("OK (advantage gone on sham)" if res.get("shamkill_ok") else "REFUSED (advantage survives sham)"))
         return 0 if res.get("shamkill_ok") else 1
+    if args.cmd == "g":
+        if not args.paths:
+            ap.error("g needs <log>")
+        try:
+            seeds = tuple(int(x) for x in args.seeds.split(",") if x.strip())
+        except ValueError:
+            ap.error("--seeds must be a comma-separated integer list")
+        if not seeds:
+            ap.error("--seeds must not be empty")
+        groups = sr.parse_log(pathlib.Path(args.paths[0]))
+        res = generation_time(groups, args.cell, seeds)
+        print(json.dumps(res, indent=1, sort_keys=True))
+        if res.get("ok"):
+            print("S2F_G_OK g=%.12g phi_star=%.12g organism_steps=%d births=%d"
+                  % (res["g"], res["phi_star"], res["organism_steps_total"],
+                     res["post_founding_births_total"]))
+            return 0
+        print("S2F_G_REFUSE: " + "; ".join(res.get("errors") or ["unknown validation error"]))
+        return 1
     if args.cmd == "grain":
         if not args.paths or args.g is None:
             ap.error("grain needs <log> --seed K --cells ... --g <generation_time>")
