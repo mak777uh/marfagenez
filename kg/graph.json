@@ -6784,6 +6784,65 @@
       "kind": "claim"
     },
     {
+      "id": "C-144",
+      "text": "Канал первого поколения каскада новизны в фоне потоковой самооплаты ПОДТВЕРЖДЁН на confirmatory-уровне, каскад второго поколения НЕ подтверждён — частичный результат по замороженному PREREG-CASCADE-Gf-001 (ветка partial §3). n64 (SEED+12400+k, 5 seed’ов на клетку, maint 12000 шагов, 7 клеток): в клетке Gf grow founder-дупликат p_gf выбран шаблоном G1 в 3 из 10 событий (M1b=3) против 0/28 в A grow (репликация null n42, C-142) и 0/11 в Gf grow_sham; pers_orgs 21 vs 11 (sham), max_depth_incl_fdup 2 vs 1 — viability выращенных линий зависит от наследуемого фенотипа (ветка интерпретации sham-контраста объявлена ДО прогона). R0_created (шаблон — G1-созданный p_g*) = 0.0000 во всех клетках (0/10 Gf grow, 0/28 A grow, 0/11 sham): каскад второго поколения не подтверждён ни в одном фоне. Полный фальсификатор prereg §3 (R0=0 И M1b=0) НЕ сработал; применена ветка partial — клейм L4 НЕ делается, гейт L4 (GOAL.md) не закрыт, open_evolution остаётся уровнем 2, фронт Q-137 закрыт с формулировкой «механический канал без каскада», охота не возобновляется. Клейм формулирует наличие контраста (3/10 vs 0/28 vs 0/11), не величину эффекта. Побочное наблюдение без клейма: в Gn grow события G1 принадлежат A-организмам смешанного стада (focal Gn вымер во всех seed’ах) и дают R0_created=0.0698 (3/43), max_depth=2 — малые counts, кандидат в отдельный будущий prereg, не результат.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n64_cascade_gf_confirmatory; классификация rev1 по тегу линии лога, глубина по ключам (тег, id))",
+        "parameters": "7 клеток: arms {A, Gf, Gn} x mu_grow {0, 0.02} + Gf grow_sham; founders [X x3, A x3]; maint 12000 шагов (горизонт n41); K=5 свежих seed’ов SEED+12400+k на клетку; метрики M1b / R0_created / max_depth / pers_orgs заморожены в PREREG-CASCADE-Gf-001 §4",
+        "conditions": "confirmatory по prereg, замороженному коммитом 78125781 ДО прогона; diagnostic n63 (FINDING-2234, SEED+12300+0..2) не переиспользовался; книги: maint defect<1e-9 assert в каждом из 35 прогонов (test ok)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "EXP-CARGO-2220",
+          "type": "supports"
+        },
+        {
+          "target": "C-142",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-143",
+          "type": "qualifies"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2220",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2220",
+          "locator": "N64 SUMMARY-строки (7 клеток x 5 seed’ов, maint 12000 шагов)",
+          "strength": "M1b: Gf grow 3/10 vs A grow 0/28 vs sham 0/11; R0_created=0.0000 во всех клетках; контроли base чистые (0 событий); книги целы (asserts per run)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2235.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N64 maint Gf grow SUMMARY: seeds 5 G1_total 10 G1_created 10 M1b_fdup_tpl 3 R0_created_tpl 0.0000 max_depth 1 max_depth_incl_fdup 2 pers_orgs 21 alive [13, 11, 11, 11, 11] births [123, 133, 62, 93, 52] mean_share 1.0000 defect_max 0.000e0",
+          "quote_line": 7,
+          "source": "docs/FINDING-2235.md",
+          "source_sha256": "02edb863007ccf1490a507e7e891cf37a2bfc8987d12bd76562778958dc29e7d",
+          "strength": "confirmatory по замороженному prereg на свежих seed’ах; критерии не менялись после результатов; вердикт partial по prereg §3"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/prereg/PREREG-CASCADE-Gf-001.md",
+          "locator": "§3, строка 19",
+          "quote": "Если R0_created=0 везде, но M1b>0 — канала первого поколения есть, каскада второго нет: записать как частичный результат (механический канал без каскада), клейм L4 не делать, фронт закрыть с этой формулировкой.",
+          "quote_line": 19,
+          "source": "docs/prereg/PREREG-CASCADE-Gf-001.md",
+          "source_sha256": "b2aec8e67067c04d6a0c050e050001358c4563e4a4cd094f790715d85d57d8c7",
+          "strength": "ветка partial результата заморожена ДО прогона (коммит 78125781); применена без пост-хок правок"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -38573,6 +38632,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2220",
+      "kind": "experiment",
+      "text": "Q-137 CONFIRMATORY каскада R₀ в фоне Gf (n64; prereg PREREG-CASCADE-Gf-001 заморожен в 78125781 ДО прогона). Свежие seed’ы SEED+12400+k, K=5 на клетку, maint 12000 шагов (горизонт n41), 7 клеток: A/Gf/Gn x mu_grow {0,0.02} + Gf grow_sham. Результат: ЧАСТИЧНЫЙ — канал 1-го поколения подтверждён (M1b=3/10 в Gf grow vs 0/28 A grow vs 0/11 sham; pers_orgs 21 vs 11; depth_incl_fdup 2 vs 1 — фенотип-зависимо), каскад 2-го поколения не подтверждён (R0_created=0.0000 во всех клетках; A grow реплицирует null n42/C-142). Полный фальсификатор prereg §3 не сработал (M1b>0); применена ветка partial — клейм L4 не делается. Контроли base чистые (0 событий роста); книги целы (maint defect<1e-9, asserts в 35 прогонах, defect_max=0). Побочное наблюдение без клейма: Gn grow события от A-организмов смешанного стада, R0_created=0.0698 (3/43), depth=2 — малые counts.",
+      "test": "n64_cascade_gf_confirmatory",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2235.md",
+      "relations": [
+        {
+          "target": "C-144",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2235.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N64 maint Gf grow SUMMARY: seeds 5 G1_total 10 G1_created 10 M1b_fdup_tpl 3 R0_created_tpl 0.0000 max_depth 1 max_depth_incl_fdup 2 pers_orgs 21 alive [13, 11, 11, 11, 11] births [123, 133, 62, 93, 52] mean_share 1.0000 defect_max 0.000e0",
+          "quote_line": 7,
+          "source": "docs/FINDING-2235.md",
+          "source_sha256": "02edb863007ccf1490a507e7e891cf37a2bfc8987d12bd76562778958dc29e7d",
+          "strength": "M1b=3/10 (Gf grow) vs 0/28 (A grow) vs 0/11 (sham); R0_created=0.0000 везде; base-контроли чистые; книги целы (asserts per run)"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "7 клеток (A/Gf/Gn x mu_grow {0,0.02} + Gf grow_sham) x 5 свежих seed’ов SEED+12400+k; maint 12000 шагов; confirmatory по PREREG-CASCADE-Gf-001, замороженному в 78125781 ДО прогона",
+        "data": "вывод cargo test --release --test shared_lineage n64 -- --nocapture (1 passed, 107 filtered, 3.82s, rc=0); сырой вывод /tmp/n64_raw.txt"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -58624,7 +58719,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -58634,7 +58729,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -58719,13 +58814,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -58869,13 +58964,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -59129,7 +59224,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -59139,7 +59234,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -59559,12 +59654,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -59574,12 +59669,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -59664,12 +59759,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -60638,6 +60733,31 @@
       "type": "tested_in"
     },
     {
+      "from": "C-144",
+      "to": "EXP-CARGO-2220",
+      "type": "supports"
+    },
+    {
+      "from": "C-144",
+      "to": "C-142",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-144",
+      "to": "C-143",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-144",
+      "to": "EXP-CARGO-2220",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-144",
+      "to": "EXP-CARGO-2220",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -60694,7 +60814,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -60704,7 +60824,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -63519,7 +63639,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -63529,7 +63649,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -64475,6 +64595,11 @@
     {
       "from": "EXP-CARGO-2219",
       "to": "C-143",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2220",
+      "to": "C-144",
       "type": "supports"
     },
     {

@@ -10713,3 +10713,242 @@ fn n63_cascade_gf_diagnostic() {
         }
     }
 }
+
+/// `Q-137` CONFIRMATORY (цикл 1416, SEED+12400+k, K=5 на клетку): каскад R₀ в Gf-фоне —
+/// confirmatory условной гипотезы «каскад | flow-selfpay» по ЗАМОРОЖЕННОМУ
+/// docs/prereg/PREREG-CASCADE-Gf-001.md (заморожен коммитом 78125781 ДО этого прогона;
+/// diagnostic n63 = FINDING-2234, SEED+12300+0..2 НЕ переиспользуются).
+/// Режим: только maint, горизонт 12000 шагов (proven-инструмент n41/n42; diagnostic показал
+/// ~1–3 события G1/seed за 3000 шагов при mu_grow=0.02). Mixer вне scope prereg (мощность).
+/// Метрики и классификация — rev1 (по тегу линии лога, глубина по ключам (тег, id)), как в n63.
+/// Первичная метрика prereg: R0_created; вторичные: M1b, max_depth, max_depth_incl_fdup,
+/// pers_orgs, focal_alive, births, share. Фальсификатор prereg §3: R0_created=0 И M1b=0
+/// во всех 5 seed’ах клетки Gf grow → каскад закрыт и для flow-selfpay класса.
+/// Книги: maint defect<1e-9 per run (assert); defect_max печатается отдельно.
+#[test]
+fn n64_cascade_gf_confirmatory() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        // формат: «TAG: рост: G1 дупликация SRC -> DST (vmax xU)»
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(arm: &str) -> Option<&'static str> {
+        match arm {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    // rev1 (цикл 1415): классификация ПО ТЕГУ линии лога, а не по arm стада — в смешанном
+    // стаде A-организмы создают G1-id «p_g1», коллидирующий с founder-id arm Gn/G («p_g1»).
+    // Тег — префикс строки лога («TAG: рост: ...»), tag() родителя.
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        // точь-в-точь maint_kinds из n62 (база C-143)
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    fn birth_tag_count(h: &Herd, tag: &str) -> usize {
+        h.birth_log.iter().filter(|t| **t == tag).count()
+    }
+    struct Cell {
+        g1_total: usize,
+        g1_created: usize,
+        m1b_fdup_template: usize,
+        r0_num: usize,
+        max_depth: usize,
+        max_depth_incl_fdup: usize,
+        pers_orgs: usize,
+        alive_fin: Vec<usize>,
+        births_focal: Vec<usize>,
+        shares: Vec<f64>,
+        defect_max: f64,
+    }
+    impl Cell {
+        fn new() -> Self {
+            Cell {
+                g1_total: 0,
+                g1_created: 0,
+                m1b_fdup_template: 0,
+                r0_num: 0,
+                max_depth: 0,
+                max_depth_incl_fdup: 0,
+                pers_orgs: 0,
+                alive_fin: Vec::new(),
+                births_focal: Vec::new(),
+                shares: Vec::new(),
+                defect_max: 0.0,
+            }
+        }
+        fn absorb(&mut self, h: &Herd, _arm: &str, focal: Kind, name: &str) {
+            let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+                std::collections::HashMap::new();
+            for line in &h.log {
+                if line.contains("рост: G1 дупликация ") {
+                    self.g1_total += 1;
+                    let tag = tag_of_line(line).to_string();
+                    let fdup = founder_dup(&tag);
+                    if let Some((src, dst)) = parse_g1(line) {
+                        if is_g1_created(&dst, fdup) {
+                            self.g1_created += 1;
+                            parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                        }
+                        if is_g1_created(&src, fdup) {
+                            self.r0_num += 1;
+                        }
+                        if Some(src.as_str()) == fdup {
+                            self.m1b_fdup_template += 1;
+                        }
+                    }
+                }
+            }
+            for (tag, dst) in parent.keys() {
+                let fdup = founder_dup(tag);
+                let mut depth = 1usize;
+                let mut cur = (tag.clone(), dst.clone());
+                while let Some(p) = parent.get(&cur) {
+                    if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                        break;
+                    }
+                    depth += 1;
+                    cur = p.clone();
+                    if depth > 16 {
+                        break;
+                    }
+                }
+                self.max_depth = self.max_depth.max(depth);
+                let mut depth2 = 1usize;
+                let mut cur2 = (tag.clone(), dst.clone());
+                while let Some(p) = parent.get(&cur2) {
+                    if !p.1.starts_with("p_g") {
+                        break;
+                    }
+                    depth2 += 1;
+                    cur2 = p.clone();
+                    if depth2 > 16 {
+                        break;
+                    }
+                }
+                self.max_depth_incl_fdup = self.max_depth_incl_fdup.max(depth2);
+            }
+            let pers = h
+                .orgs
+                .iter()
+                .filter(|o| {
+                    let ofdup = founder_dup(o.kind.tag());
+                    o.genome
+                        .procs
+                        .iter()
+                        .any(|p| p.present && is_g1_created(&p.id, ofdup))
+                })
+                .count();
+            self.pers_orgs += pers;
+            let nx = h.orgs.iter().filter(|o| o.kind == focal).count();
+            let total = h.orgs.len();
+            self.alive_fin.push(nx);
+            self.shares.push(if total > 0 { nx as f64 / total as f64 } else { 0.0 });
+            self.births_focal.push(birth_tag_count(h, name));
+            self.defect_max = self.defect_max.max(h.defect.abs());
+        }
+        fn report(&self, regime: &str, arm: &str, cond: &str, seeds: usize) {
+            let mean_share = if seeds > 0 {
+                self.shares.iter().sum::<f64>() / seeds as f64
+            } else {
+                0.0
+            };
+            let r0 = if self.g1_total > 0 {
+                self.r0_num as f64 / self.g1_total as f64
+            } else {
+                0.0
+            };
+            println!(
+                "N64 {} {} {} SUMMARY: seeds {} G1_total {} G1_created {} M1b_fdup_tpl {} R0_created_tpl {:.4} max_depth {} max_depth_incl_fdup {} pers_orgs {} alive {:?} births {:?} mean_share {:.4} defect_max {:.3e}",
+                regime, arm, cond, seeds, self.g1_total, self.g1_created, self.m1b_fdup_template,
+                r0, self.max_depth, self.max_depth_incl_fdup, self.pers_orgs, self.alive_fin,
+                self.births_focal, mean_share, self.defect_max
+            );
+        }
+    }
+    let arms: [(&str, [Kind; 6], Kind); 3] = [
+        ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A], Kind::A),
+        ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A], Kind::Gf),
+        ("Gn", [Kind::Gn, Kind::Gn, Kind::Gn, Kind::A, Kind::A, Kind::A], Kind::Gn),
+    ];
+    let seed0 = SEED + 12400;
+    let nseeds = 5u64;
+    // ---- maint: 12000 шагов (горизонт prereg, proven-инструмент n41; клетка mu_grow=0 = контроль P1f) ----
+    for (name, founders, focal) in arms.iter() {
+        for (mu, sham) in [(0.0f64, false), (0.02f64, false), (0.02f64, true)] {
+            if sham && *name != "Gf" {
+                continue;
+            }
+            let cond = if sham {
+                "grow_sham"
+            } else if mu > 0.0 {
+                "grow"
+            } else {
+                "base"
+            };
+            let mut cell = Cell::new();
+            for k in 0..nseeds {
+                let mut h = maint_kinds(founders, seed0 + k);
+                h.mu_grow = mu;
+                h.sham_grow = sham;
+                h.cooldown = LIVE_PAUSE;
+                for _ in 0..12000usize {
+                    h.step();
+                }
+                assert!(h.defect.abs() < 1e-9, "N64 maint {} {}: maint-инвариант", name, cond);
+                cell.absorb(&h, name, *focal, name);
+            }
+            cell.report("maint", name, cond, nseeds as usize);
+        }
+    }
+}
