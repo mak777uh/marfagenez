@@ -31440,3 +31440,19 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **Границы.** Предыдущие fix commit `eaff0bd38176b188f8f8a1d5b59db861861e6749` и journal `c2e53414` остаются неизменными. Нет amend, force-push, herd/REALDATA прогона, seed activation, threshold/model change или переписывания истории. Service inbox и exempt `lab/perf-ledger.jsonl` не staged. Повторный quick gate на новом HEAD и push на момент записи **pending**. `open_evolution` остаётся level 2; Q-132 остаётся DESIGN BLOCKED после turn 6/7 NO-GO.
 - брифинг: docs/agent/briefings/B-20261220T175138Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1437
+### Цикл 1438 [harness] — 20.12, post-closure gate1436/1437: append-only digest и problem registry
+- **target:** open_evolution
+- **signature:** 1438k01
+- **read:** docs/GOAL-CLAUSES.md, docs/QUEUE.md, docs/agent/OWNER-DIGEST.md, docs/PROBLEMS.md, /tmp/gate1436-quick.log, /tmp/gate1437-quick.log
+- **predicted_delta:** open_evolution 2→2 честно: это append-only исправление протокольных записей после двух RED, не resolved run, формальный класс или научный уровень
+- **artifact:** none — scientific run/claim отсутствует; изменяются только новые journal/digest/problem records
+- **outcome:** not_applicable
+- **queue:** Q-132 (G8; DESIGN BLOCKED; G2 и G7 прочитаны ранее и не решались; Q-143 и Q-134 остаются parked)
+- **decision:** gate1436 на c2e53414 завершён exit 1 только с `next_step`; gate1437 на 4f69d90f завершён exit 1 только с `cycleclose` из-за owner_digest L2. Новый цикл 1438 без amend и без override сохраняет оба RED, добавляет P-218/P-219 и новый digest, часть 3 которого начинается с разрешённого слова «Частично». Код, модель, пороги и научный target не менялись
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же цикле
+- Цикл 1438 (предыдущий HEAD `4f69d90fe809a5d2d22b8b6ce09d123e9dbff4e6`): **оба gate RED сохранены поимённо и не переписаны.** `/tmp/gate1436-quick.rc` = 1, единственный nonzero `next_step`; `/tmp/gate1437-quick.rc` = 1, единственный nonzero `cycleclose`. В gate1437 `next_step` и `goal_queue` уже были зелёные, ATLAS и остальные preflight checks rc=0; claims/audit в обоих RED не достигнуты, push не выполнялся.
+- **P-218 — queue/clause record.** Цикл 1436 не назвал топ-клаузу G2/G7/G8; первая post-closure форма `G8 / Q-132` удовлетворила `next_step`, но не immediate-Q синтаксис `goal_queue`. Цикл 1437 записал `Q-132 (G8; …)` после чтения GOAL-CLAUSES и QUEUE: Q-132 действительно принадлежит G8, G2/G7 не решались. Оба checks зелёные в main и clean worktree.
+- **P-219 — digest verdict word.** Извлечённый digest цикла 1437 дал `WRONG L2: часть 3 начинается с «ограниченный:», а не да/частично/нет`. Поскольку OWNER-DIGEST append-only, старая запись не редактируется: новый digest цикла 1438 начинается части 3 с «Частично —» и сохраняет все шесть секций, briefing и agent table. `tools/owner_digest.py --check` и `checks/cycle_close.py` обязательны перед commit.
+- **Границы.** Предыдущие commits `eaff0bd38176b188f8f8a1d5b59db861861e6749`, `c2e534141894ae3ee6eba4b286005cb15aa65b43` и `4f69d90fe809a5d2d22b8b6ce09d123e9dbff4e6` остаются неизменными. Нет amend, force-push, herd/REALDATA прогона, seed activation, threshold/model change или переписывания истории. Service inbox и exempt `lab/perf-ledger.jsonl` не staged. Финальный quick gate, push и hosted confirmation на момент записи **pending**. `open_evolution` остаётся level 2; Q-132 остаётся DESIGN BLOCKED.
+- брифинг: docs/agent/briefings/B-20261220T180140Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-1438

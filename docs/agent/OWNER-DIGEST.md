@@ -1142,3 +1142,42 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый reviewer | turn 3 ATLAS NO_BLOCKERS; turn 4 final range запрошен | turn 4 на момент digest pending | main не выдаёт pending за review |
 | proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+# Дайджест владельцу — цикл 1438
+
+брифинг: docs/agent/briefings/B-20261220T180140Z.json · head: 4f69d90f · окно: 2026-12-20T00:00:00Z .. 2026-12-20T18:01:40+00:00
+
+## 1. Что нового узнали
+
+- Gate1436 на `c2e53414` завершился exit 1 только с `next_step`; gate1437 на `4f69d90f` — exit 1 только с `cycleclose`. Оба log/rc сохранены, claims/audit не достигнуты, push не было.
+- Во втором RED извлечённый digest дал точную ошибку `WRONG L2`: часть 3 начиналась с «Ограниченный:», тогда как `tools/owner_digest.py` разрешает только «да / частично / нет». В первом RED отсутствовала clause-ссылка G2/G7/G8, а queue требовал immediate Q-xx синтаксис.
+
+## 2. Что починили
+
+- Добавлен append-only цикл 1438 без amend и без override. Новый digest начинается части 3 с «Частично», queue остаётся `Q-132 (G8; …)`; старый digest и previous commits не редактировались — свидетель: `docs/agent/OWNER-DIGEST.md`, `docs/agent/AGENT_LOG.md`.
+- В `docs/PROBLEMS.md` добавлены P-218 для queue/clause record и P-219 для digest L2. Код, модель, пороги и научный target не менялись. Обязательные проверки перед commit: `tools/owner_digest.py --check`, `checks/cycle_close.py`, `tools/next_step.py --check`, `tools/goal_queue.py --check`.
+
+## 3. Есть ли толк
+
+Частично — протокол теперь фиксирует обе документальные причины RED без переписывания истории и с новыми registry-записями. Научного результата нет: `open_evolution` остаётся level `2`, Q-132 DESIGN BLOCKED, herd/REALDATA не запускались — свидетель: `docs/QUEUE.md`, `lab/goal-vector.json`.
+
+## 4. Что не работает
+
+- Финальный quick gate на новом HEAD ещё pending; push и hosted confirmation для ATLAS fix ещё не выполнены.
+- Q-132 требует cross-plant sham и реализуемых instruments; автоматическая полировка не возобновляется.
+- Legacy workers ранее отваливались с `Server disconnected without sending a response`.
+
+## 5. Что дальше
+
+1. Проверить owner_digest, cycle_close, next_step, goal_queue, cycle contract, problems owner и receipts; закоммитить цикл 1438 и запустить quick gate на новом committed HEAD.
+2. Push только при exit `0` и финальном `ВСЁ ЗЕЛЁНОЕ`, затем один hosted check. При новом RED разбирать по имени, не скрывая gate1436/gate1437.
+3. Не stage service inbox и exempt `lab/perf-ledger.jsonl`.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | разбор двух RED, append-only cycle 1438, P-218/P-219 | owner_digest L2 точно локализован; финальный gate pending | активен |
+| worker | registry active | свежая доска | ACTION REQUIRED нет (`B-20261220T180140Z.json`) | активен |
+| ci-reviewer | независимый reviewer | turns 3–4 NO_BLOCKERS; turn 5 для 4f69d90f запрошен | turn 5 на момент digest pending | main не выдаёт pending за review |
+| proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
+| legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |

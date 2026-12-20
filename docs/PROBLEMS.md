@@ -4197,3 +4197,24 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Владелец:** main
 - **Открыл:** main, 20.12.2026.
 - **Локально исправил:** main, 20.12.2026, по exact hosted annotation и two-sided order fixture; новый hosted result ещё не получен.
+### P-218. Цикл 1436 не назвал обязательную next_step-клаузу и синтаксис queue
+
+- **Где:** `docs/agent/AGENT_LOG.md` (циклы 1436–1438), `tools/next_step.py`, `tools/goal_queue.py`, `/tmp/gate1436-quick.log`.
+- **Что:** quick gate1436 на `c2e53414` завершён exit 1 с единственным red `next_step`: цикл 1436 не назвал топ-клаузу G2/G7/G8. Первая post-closure форма `G8 / Q-132` удовлетворила `next_step`, но не immediate-Q синтаксис `goal_queue`. После чтения GOAL-CLAUSES и QUEUE цикл 1437 записан как `Q-132 (G8; …)`: Q-132 действительно принадлежит G8, G2/G7 только прочитаны и не решались. Код, модель, пороги не менялись; override и amend не использовались.
+- **Цена:** один quick gate exit 1 на preflight; claims/audit не достигнуты, push не выполнялся. ATLAS и остальные preflight checks были rc=0.
+- **Статус:** fixed locally (цикл 1437, commit `4f69d90fe809a5d2d22b8b6ce09d123e9dbff4e6`; финальное подтверждение на новом docs HEAD pending).
+- **Проверка:** `python3 tools/next_step.py --check` → rc=0; `python3 tools/goal_queue.py --check` → Q-132 из топа Q-132/Q-134/Q-139; `python3 checks/cycle_contract.py` → 1 entry/0 red. Те же checks зелёные в clean worktree `/tmp/marfagenez-clean-4f69d90f`.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, по `/tmp/gate1436-quick.log` и повторному `goal_queue --check`.
+- **Локально исправил:** main, 20.12.2026, post-closure cycle 1437 без amend/override; запись зарегистрирована в цикле 1438.
+
+### P-219. Digest цикла 1437 не прошёл owner_digest L2 вердикт
+
+- **Где:** `docs/agent/OWNER-DIGEST.md` (цикл 1437, часть 3), `tools/owner_digest.py`, `checks/cycle_close.py`, `/tmp/gate1437-quick.log`.
+- **Что:** quick gate1437 на `4f69d90f` завершён exit 1 с единственным red `cycleclose`. Извлечённый digest дал `WRONG L2: часть 3 начинается с «ограниченный:», а не да/частично/нет`. В этом gate `next_step` и `goal_queue` уже были зелёные. Поскольку digest append-only, старая запись не редактируется: цикл 1438 добавляет новый digest, часть 3 которого начинается с «Частично».
+- **Цена:** один quick gate exit 1 на preflight; claims/audit не достигнуты, push не выполнялся.
+- **Статус:** fixed locally (цикл 1438, append-only digest; commit и финальный quick gate pending).
+- **Проверка:** извлечение digest цикла 1438 через `checks/cycle_close.py::digest_entry`, затем `python3 tools/owner_digest.py --check /tmp/digest1438.md` и `python3 checks/cycle_close.py`; оба обязательны перед commit.
+- **Владелец:** main
+- **Открыл:** main, 20.12.2026, по `/tmp/gate1437-quick.log` и прямому owner_digest lint.
+- **Локально исправил:** main, 20.12.2026, новым append-only digest цикла 1438 без изменения старой записи.
