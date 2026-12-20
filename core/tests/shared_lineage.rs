@@ -12201,3 +12201,192 @@ fn n72_reproduce_4arm_isolated() {
         }
     );
 }
+
+/// `Q-141` (PREREG-CASCADE-002 rev2 §3, цикл 1420): mixer clean-path клетки — научная клетка B rev2.
+/// Режим (заморожен): Herd::new + admissible=true + mu_proc=0 + mu_edge=0 + mu_needs=0 + mu_grow=0.02
+/// (ТОЛЬКО операторы роста; root-cause rev2 §0 и genome-level валидация n72/FINDING-2241: при нулевых
+/// ставках книга сохраняется, новизна через G1 есть). Фоны (как n69/n71): «A»=[A×6], «Gf»=[Gf×3,A×3].
+/// Горизонт 12000 шагов (4× n63; ремонт мощности). K=3 diagnostic, SEED+13400+0..2 (блок свободен);
+/// confirmatory K=5 SEED+13500+k — только без правок формул после диагностики.
+/// Метрики на seed: births; valve-декомпозиция P(attempt) (birth_cap/cooldown/pool/food/energy, Q-84);
+/// G1_total/R0_num/M1b/depth по тегу линии лога (инструмент n63/n64); defect_max; |residual+defect|;
+/// aliveA/aliveAll. Мощность (заморожена ДО прогона): births<59 на seed → void-by-power для этого seed,
+/// объявляется ДО интерпретации (rule-of-three: 59 чистых рождений исключают per-birth rate ≥0.05;
+/// цель ≥299 для ≥0.01). PB1-rev2 (прибор): defect_max < 1e-9 во ВСЕХ клетках (толерантность maint-книги,
+/// стандарт лаборатории) И |residual+defect| < 1e-6 на каждом seed — иначе void-by-instrument.
+/// PB2-rev2/FB-rev2 (Fisher p<0.05 на пуле R0_num/G1_total, Gf против A) считаются в FINDING по
+/// замороженным счётчикам из этого вывода. Прогон — СЛЕДУЮЩИМ коммитом после фриза (паттерн 1418).
+#[test]
+fn n73_mixer_cleanpath_diagnostic() {
+    fn parse_g1(line: &str) -> Option<(String, String)> {
+        let i = line.find("рост: G1 дупликация ")?;
+        let rest = &line[i + "рост: G1 дупликация ".len()..];
+        let j = rest.find(" -> ")?;
+        let src = rest[..j].to_string();
+        let rest2 = &rest[j + 4..];
+        let k = rest2.find(" (vmax")?;
+        let dst = rest2[..k].to_string();
+        Some((src, dst))
+    }
+    fn founder_dup(tag: &str) -> Option<&'static str> {
+        match tag {
+            "Gf" => Some("p_gf"),
+            "Gn" | "G" => Some("p_g1"),
+            _ => None,
+        }
+    }
+    fn tag_of_line(line: &str) -> &str {
+        match line.find(": рост:") {
+            Some(i) => &line[..i],
+            None => "",
+        }
+    }
+    fn is_g1_created(id: &str, fdup: Option<&str>) -> bool {
+        if Some(id) == fdup {
+            return false;
+        }
+        match id.strip_prefix("p_g") {
+            Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
+            None => false,
+        }
+    }
+    #[derive(Default, Clone)]
+    struct TagStats {
+        g1_total: usize,
+        g1_created: usize,
+        r0_num: usize,
+        m1b: usize,
+        max_depth: usize,
+    }
+    fn absorb_tagged(h: &Herd, stats: &mut std::collections::HashMap<String, TagStats>) {
+        let mut parent: std::collections::HashMap<(String, String), (String, String)> =
+            std::collections::HashMap::new();
+        for line in &h.log {
+            if line.contains("рост: G1 дупликация ") {
+                let tag = tag_of_line(line).to_string();
+                let fdup = founder_dup(&tag);
+                let st = stats.entry(tag.clone()).or_default();
+                st.g1_total += 1;
+                if let Some((src, dst)) = parse_g1(line) {
+                    if is_g1_created(&dst, fdup) {
+                        st.g1_created += 1;
+                        parent.insert((tag.clone(), dst.clone()), (tag.clone(), src.clone()));
+                    }
+                    if is_g1_created(&src, fdup) {
+                        st.r0_num += 1;
+                    }
+                    if Some(src.as_str()) == fdup {
+                        st.m1b += 1;
+                    }
+                }
+            }
+        }
+        let keys: Vec<(String, String)> = parent.keys().cloned().collect();
+        for (tag, dst) in keys {
+            let mut depth = 1usize;
+            let mut cur = (tag.clone(), dst.clone());
+            while let Some(p) = parent.get(&cur) {
+                if !is_g1_created(&p.1, founder_dup(&p.0)) {
+                    break;
+                }
+                depth += 1;
+                cur = p.clone();
+                if depth > 16 {
+                    break;
+                }
+            }
+            let st = stats.entry(tag).or_default();
+            st.max_depth = st.max_depth.max(depth);
+        }
+    }
+    fn r0_tpl(st: &TagStats) -> f64 {
+        if st.g1_total > 0 {
+            st.r0_num as f64 / st.g1_total as f64
+        } else {
+            0.0
+        }
+    }
+
+    let seed0 = SEED + 13400;
+    let nseeds = 3u64;
+    let mixes: [(&str, [Kind; 6]); 2] = [
+        ("A", [Kind::A, Kind::A, Kind::A, Kind::A, Kind::A, Kind::A]),
+        ("Gf", [Kind::Gf, Kind::Gf, Kind::Gf, Kind::A, Kind::A, Kind::A]),
+    ];
+
+    let mut all_defect_max = 0.0f64;
+    let mut all_book_ok = true;
+
+    for (name, founders) in mixes.iter() {
+        let mut agg: std::collections::HashMap<String, TagStats> = std::collections::HashMap::new();
+        let mut defect_max = 0.0f64;
+        let mut book_ok = true;
+        let mut births_total = 0usize;
+        let mut power_void_seeds = 0usize;
+        for k in 0..nseeds {
+            let mut h = Herd::new(founders, M_SYM, seed0 + k);
+            h.admissible = true;
+            h.mu_proc = 0.0;
+            h.mu_edge = 0.0;
+            h.mu_needs = 0.0;
+            h.mu_grow = 0.02;
+            for _ in 0..12000usize {
+                h.step();
+            }
+            let book = (h.residual + h.defect).abs();
+            if book >= 1e-6 {
+                book_ok = false;
+                all_book_ok = false;
+            }
+            defect_max = defect_max.max(h.defect.abs());
+            all_defect_max = all_defect_max.max(h.defect.abs());
+            let power_void = h.births < 59;
+            if power_void {
+                power_void_seeds += 1;
+            }
+            births_total += h.births;
+            let mut stats: std::collections::HashMap<String, TagStats> =
+                std::collections::HashMap::new();
+            absorb_tagged(&h, &mut stats);
+            for (tg, st) in stats.iter() {
+                let a = agg.entry(tg.clone()).or_default();
+                a.g1_total += st.g1_total;
+                a.g1_created += st.g1_created;
+                a.r0_num += st.r0_num;
+                a.m1b += st.m1b;
+                a.max_depth = a.max_depth.max(st.max_depth);
+            }
+            let alive_a = h.orgs.iter().filter(|o| o.kind == Kind::A).count();
+            println!(
+                "N73 {} seed+{}: births {} POWER_VOID {} valves(cap {} cool {} pool {} food {} energy {}) defect {:.3e} book {:.3e} aliveA {} aliveAll {}",
+                name, k, h.births, power_void, h.birth_cap, h.birth_cooldown, h.birth_pool,
+                h.birth_food, h.birth_energy, h.defect.abs(), book, alive_a, h.orgs.len()
+            );
+            for (tg, st) in stats.iter() {
+                println!(
+                    "N73 {} seed+{} tag={}: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {}",
+                    name, k, tg, st.g1_total, st.g1_created, st.r0_num, r0_tpl(st), st.m1b, st.max_depth
+                );
+            }
+        }
+        println!(
+            "N73 {} SUMMARY: births_total {} power_void_seeds {}/{} defect_max {:.3e} book_ok {}",
+            name, births_total, power_void_seeds, nseeds, defect_max, book_ok
+        );
+        for (tg, st) in agg.iter() {
+            println!(
+                "N73 {} SUMMARY tag={}: G1_total {} G1_created {} R0_num {} R0_tpl {:.4} M1b {} depth {}",
+                name, tg, st.g1_total, st.g1_created, st.r0_num, r0_tpl(st), st.m1b, st.max_depth
+            );
+        }
+    }
+
+    println!(
+        "N73 PB1 VERDICT: {}",
+        if all_defect_max < 1e-9 && all_book_ok {
+            "PASS (defect_max < 1e-9 in all clean-path cells; mixer book converges per seed)"
+        } else {
+            "VOID-BY-INSTRUMENT (defect returned in clean-path cells or mixer book did not converge)"
+        }
+    );
+}
