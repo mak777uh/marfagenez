@@ -889,3 +889,47 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | cache-reviewer | независимый subagent | два read-only review cache helper и applied integration | turn 1 NO-GO: B1–B4/R1–R5/I1–I5; turn 2 **GO**: fixes verified, 38/38 + 9/9 independently rerun, 8 residual probes, no remaining concrete fail-open path; LOW lint/TOCTOU/OSError notes | завершил, GO; real double quick gate ещё нужен |
 | coder, exper, fast, lit, probe, ver | registry roles | новых задач в этом цикле не выдано | — | revoked |
 | legacy workers: code-worker, knowledge-worker, experiments-worker-2, gatefault-worker, code-envpin, exp-kld, code-driverpin, ver-cwlin, fix-gate, lit-role, nosana-scout, code-queue | старые subagents | до этого цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |
+
+# Дайджест владельцу — цикл 1432
+
+брифинг: docs/agent/briefings/B-20261220T150845Z.json · head: 7c5f3d9c · окно: 2026-12-20T00:00:00Z .. 2026-12-20T15:08:45+00:00
+
+## 1. Что нового узнали
+
+- Gate1431 на `7c5f3d9c` честно завершён RED за 223 s: в ledger 292 preflight-записи, единственный live rc=1 — `goal_vector_stall`; `claims/audit` не достигнуты, Node cache directory absent, push не было — свидетели: `/tmp/gate1431-live.log`, `/tmp/gate1431-live.rc`, `lab/perf-ledger.jsonl`.
+- Фактический контракт stall отличается от старой подсказки: `stall_red` читает рост уровней и named `stall-accepted` из history, а `predicted_delta` в QUEUE сам якорь не двигает — свидетель: `tools/goal_vector.py`, `python3 tools/goal_vector.py --selftest` (19/19).
+- Named decision цикла 1432 оставляет `open_evolution` на уровне 2: последние циклы содержали реальные negative/partial results и остановку невалидных приборов, но не новый resolved open-evolution run — свидетель: последняя запись `lab/goal-vector-history.jsonl`, `lab/goal-vector-baseline.json`.
+
+## 2. Что починили
+
+- Исправлен только ошибочный текст ошибки `goal_vector`: теперь названы рост+history либо явный `--bless` с причиной; порог 20, stall-логика, карта и baseline levels не менялись — свидетели: `tools/goal_vector.py`, post-bless witness `python3 /mnt/c/Users/Admin/.vibe/scratch/63f4b9d9-8de2-4fe8-8012-eaafe8e73a5c/goal_cycle1432_bless.py post`.
+- Добавлены append-only записи цикла 1432, named stall-accepted и конкретный следующий redesign Q-132; повторный stall без нового resolved run или independent review теперь явно требует эскалации владельцу — свидетели: `docs/agent/AGENT_LOG.md`, `docs/QUEUE.md`, `lab/questions.jsonl` signature `1432k01`.
+- После blessing оба checks зелёные: `python3 tools/goal_vector.py --check --max-stall 20` и ordinary `--check` → `distance=3, red=0`; history cycle=1432, open_evolution level=2 — свидетели: `lab/goal-vector-history.jsonl`, `lab/goal-vector.json`.
+
+## 3. Есть ли толк
+
+Частично — диагностика стала честной, а красный gate не спрятан: named decision позволил продолжить проверку harness, но не дал научного роста и ещё не доказал ускорение cache. Подтверждены selftest 19/19 и post-bless `red=0` (`python3 tools/goal_vector.py --check --max-stall 20`); реальные live store/HIT и их длительность **не проверены**, потому что первый gate остановился до Node-секций (`/tmp/gate1431-live.log`).
+
+## 4. Что не работает
+
+- Cache эффективность остаётся unverified: на `7c5f3d9c` секции `claims/audit` не запускались и cache не записан — свидетель: `/tmp/gate1431-live.log`, отсутствующий `core/target/node-verdict-cache` на момент red.
+- Q-132 по-прежнему не имеет валидного frozen prereg, seed-блока или разрешённого прогона; REALDATA остаётся parked/design-blocked — свидетели: `docs/prereg/PREREG-PROPRIO-001-design-review-2026-12-20.md`, `docs/QUEUE.md`.
+- Stall не должен становиться автоматическим способом продлевать программу без результатов: следующее продление без новых доказательств эскалируется владельцу. Внешняя CPU contention на Windows не объявлена единственной причиной тормозов; процессы других приложений не останавливались.
+
+## 5. Что дальше
+
+1. Завершить регенерацию и targeted checks, закоммитить цикл 1432 с реальным hash в journal.
+2. На новом committed HEAD прогнать два quick gate последовательно: первый live store, второй на том же HEAD для claims/audit HIT; требовать exit 0 и финальное `ВСЁ ЗЕЛЁНОЕ`, сравнить длительности с gate1430, push только после зелёных финалов — будущие свидетели `/tmp/gate1432-*.log`, `lab/perf-ledger.jsonl`.
+3. Научный следующий ход — только независимый redesign Q-132 по десяти условиям NO-FREEZE review; seed/freeze/run требуют отдельной авторизации. LOW cache follow-up (lint patterns, TOCTOU, OSError) оформить после gate, не меняя пост-фактум одобренные байты.
+
+## 6. Про всех агентов
+
+| агент | роль | что делал | вернул | статус |
+|---|---|---|---|---|
+| main | координатор | root cause red gate, message-only fix, named stall, records и post-bless checks | pre red=1 → post red=0; levels unchanged; selftest 19/19 (`python3 tools/goal_vector.py --selftest`) | активен, перед regeneration/commit/gate |
+| worker | registry active | свежая доска перед briefing | ACTION REQUIRED нет (`python3 tools/main_briefing.py --check docs/agent/briefings/B-20261220T150845Z.json`) | активен, новых задач не выдано |
+| cache-reviewer | независимый subagent, предыдущий цикл | два read-only review Node cache | turn 1 NO-GO → turn 2 GO; real double gate ещё не выполнен | завершил; LOW notes сохранены |
+| proprio-reviewer | независимый subagent, предыдущий цикл | три read-only Q-132 reviews | NO-FREEZE, десять условий redesign | завершил; прогон не разрешён |
+| power-sim | независимый subagent, предыдущий цикл | REALDATA stress/provenance | result-consistent addendum, accepted_lag=null | завершил; REALDATA parked |
+| coder, exper, fast, lit, probe, ver | registry roles | новых задач в цикле 1432 не выдано | — | revoked |
+| legacy workers | старые subagents | до текущего цикла | `Server disconnected without sending a response` (`tools.agents.list`) | failed; не перезапускались |

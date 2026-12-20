@@ -182,8 +182,8 @@ def stall_red(root, n):
             "\u0440\u043e\u0441\u0442\u0430 \u0443\u0440\u043e\u0432\u043d\u0435\u0439 (\u043f"
             "\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u0440\u043e\u0441\u0442 \u0432 "
             "\u0446\u0438\u043a\u043b\u0435 %d \u043f\u0440\u0438 \u043f\u043e\u0440\u043e\u0433\u0435 %d): "
-            "\u043d\u0443\u0436\u0435\u043d \u0445\u043e\u0434 \u0441 predicted_delta \u0432 docs/QUEUE.md "
-            "\u0438\u043b\u0438 \u0437\u0430\u043f\u0438\u0441\u044c stall-accepted \u0441 \u043f\u0440\u0438\u0447\u0438\u043d\u043e\u0439"
+            "рост уровней и новая history-запись либо явный stall-accepted через goal_vector --bless "
+            "с причиной; predicted_delta в docs/QUEUE.md сам якорь не двигает"
             % (cur - anchor, anchor, n)]
 
 
