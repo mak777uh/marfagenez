@@ -778,6 +778,10 @@ run_preflight() {
   preflight_total=$(grep -cE '^[[:space:]]*preflight_check[[:space:]]' "$0")
   section "Preflight: дешёвые проверки до тяжёлого гейта"
   preflight_check log_check python3 checks/log_check.py --no-test-count
+  # 1422 (Q-142, аудит E1/T6): новый prereg обязан нести замороженные ДО прогона поля
+  # MDE/min_events/seed_rule (power-contract); frozen-prereg перечислены в GRANDFATHERED прибора.
+  preflight_check power_contract python3 checks/power.py --gate
+  preflight_check power_contract_selftest python3 checks/power.py --selftest
   preflight_check doc_numbers python3 checks/doc_numbers.py
   # FINDING-2139: у испытания (assay) есть закрытая форма ⌈1/(wear − repair·intake·g)⌉.
   # Константы берутся из core/src/lineage.rs, пять замеров FINDING-2136 обязаны сойтись:

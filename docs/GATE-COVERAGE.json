@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 204,
+    "gate": 205,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 287,
+  "gate_lines": 289,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "acc1a8139529d3d8139fa20ed0153412015150aaea1797b3e757d7528b853c63",
-    "run.sh": "0ef203ee5f9d45feb96e9450d3cf8002c60d66b28733f3294fe3d2de3b7db120",
+    "checks_listing": "93f72a34f1bd587029b5987d81bd520b2995a93b9534a665b7f067f5f3583b1b",
+    "run.sh": "b6b945e03928fd90a8023e2e736a9696c1b6da9059f19837da186e98970df340",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 204,
+  "instruments": 205,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -341,6 +341,7 @@
     "checks/plan_status.py": "gate",
     "checks/planted_defects.py": "imported",
     "checks/policy_check.py": "gate",
+    "checks/power.py": "gate",
     "checks/prereg_cells.py": "gate",
     "checks/probe_alternating.py": "legacy",
     "checks/probe_boundary.py": "legacy",

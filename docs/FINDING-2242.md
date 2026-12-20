@@ -1,6 +1,6 @@
 # FINDING-2242 — n73 diagnostic (PREREG-CASCADE-002 rev2 §3, цикл 1420): mixer clean-path — PB1-rev2 PASS на уровне стада (defect 0.000e0 во всех 6 прогонах, книга миксера сходится per seed: clean-path ремонт валиден в динамике), НО void-by-power 6/6 — births=6 на 12000 шагов в обоих фонах, binding constraint — клапан пула массы (142 728 отклонений против 234 cooldown), G1-событий 0; научный вопрос клетки B (PB2/FB) при этой конфигурации не оценивается; в миксере Gf-фон НЕ исключает A (aliveA=6/12) — в отличие от maint (O2, 11/11)
 
-**Дата:** 20.12.2026
+**Дата:** 2026-12-20
 **Слону:** open_evolution (клетка B rev2, mixer clean-path) — уровень остаётся 2; инструментальный PASS + void-by-power, научного вердикта PB2/FB нет
 **Предикат:** `cd core && cargo test --release --test shared_lineage n73_mixer_cleanpath_diagnostic -- --nocapture > /tmp/n73_raw.txt` → `test result: ok`, `N73_EXIT=0`. Тест заморожен ДО прогона коммитом `f55b7fa1`; прогон — следующим коммитом (паттерн 1418). Конфигурация заморожена в rev2 §3 (коммит `1628f6d6`).
 

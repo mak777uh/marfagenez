@@ -1,6 +1,6 @@
 # FINDING-2243 — n74 sweep (PREREG-CASCADE-002 rev3 §1, цикл 1420): арм M (mixer) НЕ проходит sizing ни при одном charge_scale (births=6 везде — пул съедается метаболизмом до ~0, цена копирования не binding), арм Maint (fully-clean, mu_needs=0 тоже) ПРОХОДИТ sizing во всех 3 миксах с чистыми книгами и новизной (A-pure: медиана 303 births, G1_pool 7; A+Gn: 498, G1_pool 24, одно R0-событие; A+Gf: 127, G1_pool 8); defect_max 0.000e0 везде; O2 (исключение A контекстом A+Gf) реплицировалось 3/3 — итого 14/14 по четырём блокам; confirmatory-конфигурация по замороженному правилу rev3 = арм Maint (rev3-addendum фиксирует её ДО confirmatory данных)
 
-**Дата:** 20.12.2026
+**Дата:** 2026-12-20
 **Слону:** open_evolution (клетка B rev3, sizing мощности) — уровень остаётся 2; diagnostic sweep, confirmatory конфигурация зафиксирована ДО её данных
 **Предикат:** `cd core && cargo test --release --test shared_lineage n74_rev3_power_sweep -- --nocapture > /tmp/n74_raw.txt` → `test result: ok`, `N74_EXIT=0`. Тест заморожен ДО прогона коммитом `abd3003e`; прогон — следующим коммитом (паттерн 1418). Sizing-правила заморожены в rev3 §1 (коммит `abd3003e`) ДО sweep.
 
