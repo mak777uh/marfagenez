@@ -6729,6 +6729,61 @@
       "kind": "claim"
     },
     {
+      "id": "C-143",
+      "text": "Потоковая самооплата новизны ПОДТВЕРЖДЕНА замороженным prereg (PREREG-SELFPAY-003, confirmatory n62, свежие seed’ы SEED+12200+k, 5 seed’ов на плечо): Kind::Gf (дупликат p_food — добавка ПОСТАВКИ лимитирующего субстрата MOL_A) в maint собирается в 5/5 seed’ов (focal_alive 15–18, births 21–27) и в миксере на горизонте C-141 (1500 шагов) персистирует с mean final share 0.5091 (focal_alive 6/6/6/6/6, org-steps frac 0.509, deaths_after 0 в 5/5) — сосуществование с A на паритете; Kind::Gn/G (добавка только СПРОСА, тот же класс «+1 процесс») дают share 0.0000 и вымирают (deaths_after 30/30). Фальсификатор Gf≡Gn не сработал. Механизм (FINDING-2231): все каскадные процессы consume MOL_A, единственный поставщик p_food ≤1.0/шаг; знак потока добавочного процесса (поставка против спроса) решает судьбу линии. NOT-CLAIMED: персистенция ≠ преимущество ≠ каскад — гейт L4 (каскад R₀ новизны для Gf-линий) НЕ измерен; share 0.51 — паритет с A, не вытеснение; нюанс capacity-vs-inflow (в позднем окне лимит — приток FOOD). Квалифицирует C-141: disadvantage новизны зависит от знака потока конструкции, а не от факта «+1 процесс». ID-заметка: планировавшийся в записях 1412→1413 ID «C-144» заменён на C-143 — реестр последовательный, максимум был C-142; неформальная заметка «C-143 pending (OOA A–B)» регистрации не было, OOA получит следующий ID при наличии confirmatory.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs (n62_selfpay003_confirmatory; Kinds Gf/Gn/G/A; maint_kinds + Herd::new)",
+        "parameters": "maint 300 шагов (сборка founders к шагу 200, focal_alive, births focal) + mixer 1500 шагов (горизонт C-141, final share по seed’ам, org-steps frac); 5 свежих seed’ов SEED+12200+k на плечо; prereg PREREG-SELFPAY-003 заморожен коммитом c686e0d1 ДО прогона",
+        "conditions": "confirmatory после diagnostic n61 (FINDING-2232, SEED+12100+k — seed’ы не переиспользованы); книги: maint defect<1e-9, mixer |residual+defect|<1e-6, asserts прошли в каждом прогоне (test ok)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-141",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2219",
+          "type": "supports"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2219",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2219",
+          "locator": "N62 SUMMARY-строки (maint/mixer × A/Gf/Gn/G)",
+          "strength": "M1: Gf сборка 5/5 vs Gn 0/5; M2: mean share 0.5091 vs 0.0000, focal_alive 5/5 vs 0/5; фальсификатор Gf≡Gn не сработал; книги целы (asserts per run)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2233.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N62 mixer Gf SUMMARY: mean_share 0.5091",
+          "quote_line": 7,
+          "source": "docs/FINDING-2233.md",
+          "source_sha256": "f159fa73c5808fb3b760834bed64f5c6d618f8790d0267e32e67c141f888d854",
+          "strength": "confirmatory по замороженному prereg на свежих seed’ах; критерии не менялись после результатов"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/prereg/PREREG-SELFPAY-003.md",
+          "locator": "§3, строка 12",
+          "quote": "Gf не отличается от Gn по сборке",
+          "quote_line": 12,
+          "source": "docs/prereg/PREREG-SELFPAY-003.md",
+          "source_sha256": "ac34f0a35f30cea4fd8361a6e6e1b7788a09cd5ee4a1d5bafdcd0bbd5f79ef34",
+          "strength": "гипотеза и фальсификатор заморожены ДО прогона (коммит c686e0d1)"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -38482,6 +38537,42 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2219",
+      "kind": "experiment",
+      "text": "Q-136 CONFIRMATORY потоковой самооплаты (n62; prereg PREREG-SELFPAY-003 заморожен в c686e0d1 ДО запуска). Свежие seed’ы SEED+12200+k, 5 seed’ов на плечо. maint (300 шагов): Gf — сборка founders 5/5, focal_alive [15,18,15,16,18], births 21–27; Gn — 0/5, все мертвы; G — 0/5; A — 5/5. mixer (1500 шагов, горизонт C-141): Gf — mean final share 0.5091, focal_alive [6,6,6,6,6], org-steps frac 0.5086, deaths_after 0 в 5/5; Gn — share 0.0000, deaths_after 30; G — share 0.0000, deaths_after 30 (репликация базы C-141); A — 1.0000. Фальсификатор PREREG §3 (Gf≡Gn) НЕ сработал. Книги: maint defect<1e-9, mixer |residual+defect|<1e-6, asserts в каждом прогоне. NOT-CLAIMED: персистенция ≠ преимущество ≠ каскад R₀ (гейт L4 не измерен).",
+      "test": "n62_selfpay003_confirmatory",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "80a8682b68c4542e58be5811e9069b6bf98cc0e8",
+      "finding": "docs/FINDING-2233.md",
+      "relations": [
+        {
+          "target": "C-143",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2233.md",
+          "locator": "Предикат, строка 7",
+          "quote": "N62 mixer Gf SUMMARY: mean_share 0.5091",
+          "quote_line": 7,
+          "source": "docs/FINDING-2233.md",
+          "source_sha256": "f159fa73c5808fb3b760834bed64f5c6d618f8790d0267e32e67c141f888d854",
+          "strength": "M1: Gf сборка 5/5 vs Gn 0/5; M2: mean share 0.5091 vs 0.0000, focal_alive 5/5 vs 0/5; фальсификатор Gf≡Gn не сработал; книги целы (asserts per run)"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "4 плеча (A/Gf/Gn/G) x 5 свежих seed’ов SEED+12200+k; maint 300 шагов + mixer 1500 шагов (горизонт C-141); confirmatory по PREREG-SELFPAY-003, замороженному в c686e0d1 ДО прогона",
+        "data": "вывод cargo test --release --test shared_lineage n62 -- --nocapture (1 passed, 105 filtered, 0.27s, rc=0)"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -58483,6 +58574,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -58490,11 +58586,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -58533,17 +58624,17 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -58588,13 +58679,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -58628,13 +58719,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -58703,13 +58794,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -59038,7 +59129,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -59048,7 +59139,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -60527,6 +60618,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-143",
+      "to": "C-141",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-143",
+      "to": "EXP-CARGO-2219",
+      "type": "supports"
+    },
+    {
+      "from": "C-143",
+      "to": "EXP-CARGO-2219",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-143",
+      "to": "EXP-CARGO-2219",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -60573,12 +60684,17 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -60589,11 +60705,6 @@
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -63373,6 +63484,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -63380,11 +63496,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -63408,17 +63519,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -64360,6 +64471,11 @@
       "from": "EXP-CARGO-2218",
       "to": "EXP-CARGO-2217",
       "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2219",
+      "to": "C-143",
+      "type": "supports"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
