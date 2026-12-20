@@ -1266,3 +1266,5 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | ci-reviewer | независимый reviewer | turns 8–10 NO_BLOCKERS; review cycle 1440 запрошен | результат pending | ожидание |
 | proprio-reviewer | независимый subagent | Q-132 turns 6–7 | два NO-GO | DESIGN BLOCKED |
 | legacy workers | старые subagents | предыдущие циклы | `Server disconnected without sending a response` | failed; не перезапускались |
+
+- **Post-closure acceptance:** команда `bash run.sh quick` со stale matrix на `43f7bc67` дала rc=1 только с `gatefault_matrix_fresh`; команда `bash run.sh quick` в main checkout на том же HEAD дала rc=0 и `ВСЁ ЗЕЛЁНОЕ`. Итоговый `/tmp/gate1440-acceptance.env` содержит `main_clean_rc=0` и `acceptance=PASS`; persistent copies сохранены в Windows scratch. P-224 и P-217 обновлены через receipts с прежними статусами в explicit history; hosted success относится только к `2f5eb411` и `b1e9377d`, push `43f7bc67`/post-closure pending.
