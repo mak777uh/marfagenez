@@ -99,8 +99,10 @@ def _finish_integration_with_math(cp, args, consumer_runner=None) -> dict:
             "message": str(exc),
             "retry_command": "python3 lab/formula_opportunity_detector.py",
         }
+    # Preserve the existing integration-finish JSON contract at top level;
+    # add post-processing metadata without nesting/removing status or id.
     return {
-        "integration": integration,
+        **integration,
         "event_consumer_registration": registration.get("status"),
         "math_postprocess": postprocess,
     }
