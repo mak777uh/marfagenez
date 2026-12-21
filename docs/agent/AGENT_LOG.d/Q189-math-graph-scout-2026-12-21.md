@@ -40,3 +40,5 @@
 ## NOT CLAIMED
 
 Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted Actions have not yet been verified for this branch. The branch/PR is a review candidate only; it is not merged.
+
+- fb87b8bbe7c357ce93a0ac2e8c4b3b1728977647 — exclude synthetic GitHub PR merge commits from journal backlog; authored branch commits remain covered.
