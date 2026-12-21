@@ -1,0 +1,261 @@
+{
+  "counters": {
+    "A_networks": 7806,
+    "A_reaction_types": 36,
+    "B_networks": 14196,
+    "B_reaction_types": 168,
+    "carrier_cases": 176016,
+    "closed_not_self": 11498,
+    "derived_implication_violations": 0,
+    "dual_mm": 176016,
+    "dynamic_cases": 39641,
+    "dynamic_fix_not_raf": 14603,
+    "dynamic_mass_not_org": 6017,
+    "dynamic_mass_not_org_empty_fix": 6017,
+    "dynamic_mass_not_org_nonempty_fix": 0,
+    "dynamic_min_0": 14708,
+    "dynamic_min_1": 7461,
+    "dynamic_min_2": 654,
+    "dynamic_min_never": 6985,
+    "dynamic_org_not_mass": 868,
+    "fix_not_closed": 0,
+    "mass_not_closed": 30478,
+    "mass_not_org": 30478,
+    "mass_not_org_empty_carrier": 4571,
+    "mass_not_self": 0,
+    "org_mass_raf_not_dynamic_fix": 2357,
+    "org_mass_raf_not_dynamic_fix_zero_enabled": 350,
+    "org_not_mass": 7305,
+    "pairs_without_nonempty_org": 0,
+    "raf_cases": 29808,
+    "raf_exists": 10927,
+    "solver_mismatches": 0,
+    "static_org_not_dynamic_fix": 6985,
+    "static_org_not_dynamic_fix_zero_enabled": 2152
+  },
+  "minimal_witnesses": {
+    "closed_not_self": {
+      "carrier": [
+        "A",
+        "F"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [
+            "F"
+          ],
+          "name": "r0",
+          "outputs": [
+            "A"
+          ]
+        }
+      ]
+    },
+    "dynamic_fix_not_raf": {
+      "carrier": [
+        "A"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [],
+          "name": "r0",
+          "outputs": [
+            "A"
+          ]
+        }
+      ],
+      "states": [
+        [],
+        [
+          "A"
+        ]
+      ]
+    },
+    "dynamic_org_not_mass": {
+      "carrier": [
+        "A",
+        "F"
+      ],
+      "food": [
+        "F"
+      ],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [
+            "F"
+          ],
+          "name": "r0",
+          "outputs": [
+            "F"
+          ]
+        },
+        {
+          "catalysts": [],
+          "inputs": [
+            "F"
+          ],
+          "name": "r1",
+          "outputs": [
+            "A"
+          ]
+        }
+      ],
+      "states": [
+        [
+          "F"
+        ],
+        [
+          "A",
+          "F"
+        ]
+      ]
+    },
+    "mass_not_closed": {
+      "carrier": [
+        "A"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [],
+          "name": "r0",
+          "outputs": [
+            "F"
+          ]
+        }
+      ]
+    },
+    "mass_not_org": {
+      "carrier": [
+        "A"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [],
+          "name": "r0",
+          "outputs": [
+            "F"
+          ]
+        }
+      ]
+    },
+    "org_mass_raf_not_dynamic_fix": {
+      "carrier": [
+        "A"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "raf": [
+        "r0"
+      ],
+      "reactions": [
+        {
+          "catalysts": [
+            "A"
+          ],
+          "inputs": [],
+          "name": "r0",
+          "outputs": [
+            "A"
+          ]
+        }
+      ],
+      "states": [
+        []
+      ]
+    },
+    "org_not_mass": {
+      "carrier": [
+        "A",
+        "F"
+      ],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [],
+          "inputs": [
+            "F"
+          ],
+          "name": "r0",
+          "outputs": [
+            "F"
+          ]
+        },
+        {
+          "catalysts": [],
+          "inputs": [
+            "F"
+          ],
+          "name": "r1",
+          "outputs": [
+            "A"
+          ]
+        }
+      ]
+    },
+    "static_org_not_dynamic_fix": {
+      "carrier": [],
+      "food": [],
+      "molecules": [
+        "F",
+        "A"
+      ],
+      "reactions": [
+        {
+          "catalysts": [
+            "F"
+          ],
+          "inputs": [],
+          "name": "r0",
+          "outputs": [
+            "F"
+          ]
+        }
+      ],
+      "states": [
+        []
+      ],
+      "static_carrier": [
+        "F"
+      ]
+    }
+  }
+}
+CLOSURE_SEPARATION_GREEN: networks=22002, carrier_cases=176016, dual_mm=176016, solver_mismatches=0, derived_implication_violations=0
+CLOSURE_CHECK_ELAPSED_SECONDS=10
+CLOSURE_CHECK_RC=0
