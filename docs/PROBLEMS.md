@@ -4321,3 +4321,14 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Проверка:** закрытие требует либо оформленного прибора с selftest'ом на нестандартных объявлениях, либо явного решения владельца оставить замер командой с причиной.
 - **Владелец:** code
 - **Открыл:** main, 20.12.2026, выделением остатка из P-073 при миграции единого чтения статуса (P-223).
+
+### P-228. Range-50 append-only вскрыл неоформленные замены PENDING→hash в циклах 1432–1435
+
+- **Где:** `docs/agent/AGENT_LOG.md` (циклы 1432–1435), `checks/audit_append_only.py`, `lab/policy/audit-append-only-allowlist.json`; preflight на `53a7f78bd5d0cf72f66eec0bf760e4217af76921`.
+- **Что:** после C1a-коммита окно range-50 сдвинулось к базе `9bb00db5` и обнаружило строку цикла 1432 с `коммит закрытия: PENDING`. Независимый scan N=40..65 показал, что при дальнейшем сдвиге окна аналогично обнажаются циклы 1433/1434/1435. Каждый соответствующий коммит штатно заменил только маркер на hash (1 insertion/1 deletion), но exact was/now-записей в allowlist не было; прибор честно дал RED, хотя полные записи сохранены.
+- **Цена:** один полный preflight exit 1 на procedural `audit_append_only`; научный код, пороги, очередь и результаты не менялись, wiring не применялся.
+- **Статус:** fixed locally (цикл 1445: четыре content-verified was/now-пары; повторный preflight/full quick на final HEAD pending).
+- **Проверка:** `python3 checks/audit_append_only.py` → без пар `APPEND_ONLY_RED`, с candidate allowlist в temp-симуляции `APPEND_ONLY_GREEN`; `q149_appendonly_multi_probe.py` дополнительно прогоняет real `MOD.report` на всех N=40..65 → rc=0. Hashes вычислены через `_line_hash` самого checker; simulation: `q149_allowlist_simulate.py` и multi-probe log.
+- **Владелец:** main
+- **Открыл:** main, 21.12.2026, по красному preflight на C1aSHA и скану sliding window.
+- **Локально исправил:** main, 21.12.2026, добавлением только четырёх exact was/now-пар (1432:da853699bf62…→8573541beaca…; 1433:b2ced533877a…→9b5cdeafe177…; 1434:7475a4d23c54…→54b9082cd475…; 1435:5bcd0ee0e037…→9ee8d7b7245a…); старая история не переписана, другие потери остаются красными.

@@ -680,6 +680,38 @@
    "now_sha256": "cb3b0a5a16e5b0b7dc965efe4c5147db7c7c8a12549d68a2fe81884d664f0e8c",
    "was_head": "- Цикл 1431 (предыдущий HEAD `ae625c220cdabfdec782f712288b9ee27501ed11`; коммит закрытия: PENDING): **gate1430 завершён exit 0 с PREFLIGHT_GREEN 291 и финальным",
    "now_head": "- Цикл 1431 (предыдущий HEAD `ae625c220cdabfdec782f712288b9ee27501ed11`; коммит закрытия: e75cffe3): **gate1430 завершён exit 0 с PREFLIGHT_GREEN 291 и финальны"
+  },
+  {
+   "commit": "b448f1ce87e40c902001ea499b8c6358a34fe441",
+   "reason": "21.12, цикл 1445, Q-149 C1a gate: range-50 window reaches the cycle-1432 base 9bb00db5 and exposes the routine amendment b448f1ce. Exact content probe q149_appendonly_multi_probe.py proves the only change is коммит закрытия: PENDING -> коммит закрытия: 9bb00db5 (one insertion/one deletion); reverse substitution is byte-identical and the complete record remains in HEAD 53a7f78b. Hashes use the checker normalization and _line_hash. This row excuses only this exact was/now pair while the now-line exists in HEAD; no other loss is masked.",
+   "was_sha256": "da853699bf6252ebdcb7c79ff0ab5c3df2283d05861b9a44b43c6ceec59ddc56",
+   "now_sha256": "8573541beaca32484f71aa9aeb4f30f9474fff65c8c8625f3832149ed486a48d",
+   "was_head": "- Цикл 1432 (предыдущий HEAD `7c5f3d9cec62319660c3c6536dc084d036c9bcaa`; коммит закрытия: PENDING): **gate1431-live на нём завершён exit 1 за 223 s. В ledger 29",
+   "now_head": "- Цикл 1432 (предыдущий HEAD `7c5f3d9cec62319660c3c6536dc084d036c9bcaa`; коммит закрытия: 9bb00db5): **gate1431-live на нём завершён exit 1 за 223 s. В ledger 2"
+  },
+  {
+   "commit": "2481e14f814d616d74765c60af5243755954f7e3",
+   "reason": "21.12, цикл 1445, Q-149 C1a gate: range-50 window reaches the cycle-1433 base 8dc5170e and exposes the routine amendment 2481e14f. Exact content probe q149_appendonly_multi_probe.py proves the only change is коммит закрытия: PENDING -> коммит закрытия: 8dc5170e (one insertion/one deletion); reverse substitution is byte-identical and the complete record remains in HEAD 53a7f78b. Hashes use the checker normalization and _line_hash. This row excuses only this exact was/now pair while the now-line exists in HEAD; no other loss is masked.",
+   "was_sha256": "b2ced533877af64318ca33698eea68d9f848199ba8da399bc7aaf8f3fee31c89",
+   "now_sha256": "9b5cdeafe177f74a1d234a11f808f8e0ec96003036c7f6b36aad35da6b17b647",
+   "was_head": "- Цикл 1433 (предыдущий HEAD `b448f1ce87e40c902001ea499b8c6358a34fe441`; коммит закрытия: PENDING): **gate1432-live exit 0 за 655 s, gate1432-hit на том же HEAD",
+   "now_head": "- Цикл 1433 (предыдущий HEAD `b448f1ce87e40c902001ea499b8c6358a34fe441`; коммит закрытия: 8dc5170e): **gate1432-live exit 0 за 655 s, gate1432-hit на том же HEA"
+  },
+  {
+   "commit": "f23486c0cfd0f38ba7588aa1e368d1a526e3c94c",
+   "reason": "21.12, цикл 1445, Q-149 C1a gate: range-50 window reaches the cycle-1434 base 95fc4aea and exposes the routine amendment f23486c0. Exact content probe q149_appendonly_multi_probe.py proves the only change is коммит закрытия: PENDING -> коммит закрытия: 95fc4aeaed96c5a5d1f44692dc60de088637c501 (one insertion/one deletion); reverse substitution is byte-identical and the complete record remains in HEAD 53a7f78b. Hashes use the checker normalization and _line_hash. This row excuses only this exact was/now pair while the now-line exists in HEAD; no other loss is masked.",
+   "was_sha256": "7475a4d23c54abe88a8db0b9a845911f1beec6f66b1dc25a134038eb8c146cc4",
+   "now_sha256": "54b9082cd47535b54b33bf4b8bb01f7dee7e308a16f50d9d91a697379985a3c8",
+   "was_head": "- Цикл 1434 (предыдущий HEAD `2481e14f814d616d74765c60af5243755954f7e3`; коммит закрытия: PENDING): **hosted CI разобран по причинам, а не по общему слову «окру",
+   "now_head": "- Цикл 1434 (предыдущий HEAD `2481e14f814d616d74765c60af5243755954f7e3`; коммит закрытия: 95fc4aeaed96c5a5d1f44692dc60de088637c501): **hosted CI разобран по при"
+  },
+  {
+   "commit": "eb7e31d2b527ee61eea921f3825d665929d78b18",
+   "reason": "21.12, цикл 1445, Q-149 C1a gate: range-50 window reaches the cycle-1435 base bafefea2 and exposes the routine amendment eb7e31d2. Exact content probe q149_appendonly_multi_probe.py proves the only change is коммит закрытия: PENDING -> коммит закрытия: bafefea2e300f42171b93d7f26dbde67f434bcf0 (one insertion/one deletion); reverse substitution is byte-identical and the complete record remains in HEAD 53a7f78b. Hashes use the checker normalization and _line_hash. This row excuses only this exact was/now pair while the now-line exists in HEAD; no other loss is masked.",
+   "was_sha256": "5bcd0ee0e037b712a0a555700c99b929ede04ea7d03c9da62421a55479c337ae",
+   "now_sha256": "9ee8d7b7245ae15e6cb282babd78d924939784c99a203917518be1187fca0a7f",
+   "was_head": "- Цикл 1435 (предыдущий HEAD `f23486c0cfd0f38ba7588aa1e368d1a526e3c94c`; коммит закрытия: PENDING): **post-closure разбор не скрывает gate1434 RED.** В `/tmp/ga",
+   "now_head": "- Цикл 1435 (предыдущий HEAD `f23486c0cfd0f38ba7588aa1e368d1a526e3c94c`; коммит закрытия: bafefea2e300f42171b93d7f26dbde67f434bcf0): **post-closure разбор не ск"
   }
  ],
  "allowed_line_patterns": [
