@@ -497,10 +497,11 @@ def main(argv: list[str] | None = None) -> int:
         ).strip()
         assert_full_git_sha(commit)
         kg_raw = pinned_blob(repo, commit, KG_PATH)
-        pilot_raw = pinned_blob(repo, commit, PILOT_PATH)
+        source_paths = (PILOT_PATH, PAPER_READING_PATH, PAPER_CHECKER_PATH, *THEOREM_FINDING_PATHS)
+        source_raw = {path: pinned_blob(repo, commit, path) for path in source_paths}
         nodes = parse_jsonl(kg_raw, KG_PATH)
-        pilot_text = pilot_raw.decode("utf-8")
-        report = build_report(commit, nodes, pilot_text, kg_raw, pilot_raw)
+        pilot_text = source_raw[PILOT_PATH].decode("utf-8")
+        report = build_report(commit, nodes, pilot_text, kg_raw, source_raw)
         payload = canonical_json(report) + b"\n"
         digest = sha256_bytes(payload)
         default_name = f"scout-{commit[:12]}-{digest[:12]}.json"
