@@ -31572,3 +31572,5 @@ void-by-instrument — ремонт прибора, а не научный null.
 - **queue:** Q-132 (G8; DESIGN BLOCKED; G2/G7 прочитаны и не решались; Q-134/Q-139/REALDATA parked; текущий инкремент — реестр PROBLEMS (P-202 + ratchet), не Q-132 design polishing)
 - брифинг: docs/agent/briefings/B-20261220T233001Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-1443
+
+- **Hosted confirmation P-222 (цикл 1443):** hosted run `50693561955` на `c11c3980` завершён success (job `156426108504`, «Rust + Lean + Verus + local gate»); дерево этого HEAD содержит реализацию P-222 (коммит `e066f2ae` — предок `c11c3980`), поэтому hosted preflight зелёный включает новый содержательный предикат strategic_review. Карточка P-222 переведена fixed locally → fixed с verbatim snapshot 3; локальные доказательства прежние (quick на `e066f2ae`/`c11c3980`, fresh probe clean rc=0/defect rc=1). Hosted для `8d4b824b` на момент записи не заявляется. Q-132 DESIGN BLOCKED, open_evolution 2.

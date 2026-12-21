@@ -1418,3 +1418,5 @@ DQ7 под ней зелёные. Свидетель: `.venv/bin/python tests/di
 | probe | реестр | — | — | молчал (нет событий в окне) |
 | ver | реестр | — | — | молчал (нет событий в окне) |
 | worker | реестр | — | — | молчал (нет событий в окне) |
+
+- **Hosted confirmation P-222:** hosted run `50693561955` на `c11c3980` завершён success (job `156426108504`); дерево этого HEAD содержит реализацию P-222 (`e066f2ae` — предок), поэтому карточка переведена из fixed locally в fixed с verbatim-историей (snapshot 3). Hosted для `8d4b824b` на момент записи не заявляется; persistent JSON в Windows scratch (`ci-50693561955-status3.json`, `ci-50693561955-jobs.json`).
