@@ -77,20 +77,25 @@ class MathGraphScoutTests(unittest.TestCase):
         )
         pilot_raw = pilot_text.encode("utf-8")
         kg_raw = b"fixture kg snapshot"
+        incomplete = {
+            "id": "F-INCOMPLETE",
+            "kind": "formula",
+            "math": {"latex": "H(T)=integral mu(t) dt", "structure": "", "units": {}},
+        }
         report = build_report(
             "1" * 40,
-            [literature],
+            [literature, incomplete],
             pilot_text,
             kg_raw,
             pilot_raw,
         )
         self.assertEqual(report["schema"], "math-graph-scout-report/v1")
         self.assertEqual(report["formula_inventory"]["exact_machine_ready"], 0)
-        self.assertEqual(report["formula_inventory"]["data_pending"], 0)
+        self.assertEqual(report["formula_inventory"]["data_pending"], 1)
         self.assertEqual(len(report["compositions"]), 1)
         self.assertEqual(report["compositions"][0]["status"], "candidate")
         self.assertEqual(report["compositions"][0]["reported_nonconverse_cases"], 14603)
-        self.assertIn("not identical", report["compositions"][0]["synthesis"])
+        self.assertIn("not a proof that", report["compositions"][0]["synthesis"])
         card = report["external_evidence_cards"][0]
         self.assertEqual(card["source"]["doi"], EXPECTED_DOI)
         self.assertEqual(card["source"]["quoted_fragment"], EXPECTED_QUOTE)
