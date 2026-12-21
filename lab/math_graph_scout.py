@@ -523,7 +523,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.dry_run:
             write_immutable(output, payload, repo)
         return 0
-    except (CFError, OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
+    except (CFError, OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as exc:
         print(f"math_graph_scout: {exc}", file=sys.stderr)
         return 2
 
