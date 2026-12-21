@@ -85,7 +85,7 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 
 Branch: `ext/Q-189-mainline`, based on master merge `256858bc3ead08109bc34c1f75993aa8c3dd40eb`.
 The following commits re-applied Q-189 changes on top of current master while retaining the Q-149 Lean preflight and journal implementation:
-```text`
+```text
 73c49735a8139328609fbfde7db82258e14e23b4
 7229bf56170ccbc641b2fe9850004811ce8bc787
 22aaa4b58b249e330ff8f06192f3f14097f09f85
