@@ -1,0 +1,18 @@
+{
+  "scope": "archive integrity and limited pattern scan only; not a scientific gate or secret-scanning guarantee",
+  "extra_file_count_including_readme_and_inventory": 64,
+  "extra_total_bytes_including_readme_and_inventory": 1770565,
+  "payload_file_count": 62,
+  "payload_bytes": 1733545,
+  "inventory_payload_rows": 62,
+  "inventory_mismatches": [],
+  "duplicate_groups": 13,
+  "json_files_parsed": 7,
+  "python_files_ast_parsed": 7,
+  "secret_pattern_hits": [],
+  "unicode_corruption_pattern_hits": [],
+  "ignored_inventory_file_count": 170,
+  "ignored_inventory_forbidden_paths": [],
+  "errors": [],
+  "result": "PASS"
+}

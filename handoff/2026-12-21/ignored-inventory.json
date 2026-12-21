@@ -1,0 +1,1029 @@
+{
+  "scope": "targeted ignored/untracked inventory only; no repo writes",
+  "cutoff_utc": "2026-12-20T00:00:00+00:00",
+  "file_count": 170,
+  "hashed_bytes": 3474075,
+  "truncated_at": 1000,
+  "files": [
+    {
+      "path": "lab/state/bridge-deploy.json",
+      "size_bytes": 810,
+      "mtime_utc": "2026-12-21T17:17:02.670633+00:00",
+      "sha256": "f3ac7adb24711e498acd790d2f8ce1a314cf90d947ae47640d4d15656d3bee31"
+    },
+    {
+      "path": "lab/state/patches/checks__gate_wiring.py.json",
+      "size_bytes": 365,
+      "mtime_utc": "2026-12-21T16:51:56.429686+00:00",
+      "sha256": "be1668aaedcf7d2c8c0b14db188c5de67ff0376300bc1261ca2cceae2225cf15"
+    },
+    {
+      "path": "lab/state/mutations.jsonl",
+      "size_bytes": 3265123,
+      "mtime_utc": "2026-12-21T16:51:56.425999+00:00",
+      "sha256": null
+    },
+    {
+      "path": "lab/state/patches/lab__gate-fault-matrix.json.json",
+      "size_bytes": 371,
+      "mtime_utc": "2026-12-21T16:21:52.516769+00:00",
+      "sha256": "4f22354c71ad282fd76b31842c19215ec4357c271e754edd9191d8f67ede121c"
+    },
+    {
+      "path": "lab/state/patches/PROTOCOL.md.json",
+      "size_bytes": 356,
+      "mtime_utc": "2026-12-21T16:21:52.420117+00:00",
+      "sha256": "96ac154dd23af98f39de51b6a026431ac928b28447e217014291cb03c3a94512"
+    },
+    {
+      "path": "PROTOCOL.md",
+      "size_bytes": 206537,
+      "mtime_utc": "2026-12-21T16:21:50.603253+00:00",
+      "sha256": "17b0c5940a11fbe2ac28b9357ef36cc0a9d8d91aa625e9d1b17cd9c9cdbbf9c9"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__AGENT_LOG.md.json",
+      "size_bytes": 362,
+      "mtime_utc": "2026-12-21T16:05:56.053936+00:00",
+      "sha256": "9fc7b6eb231b90113d6fba697a73fe0b0ecae30d9f5e1cab4817ab8fbde118ca"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__AGENT_STATE.md.json",
+      "size_bytes": 364,
+      "mtime_utc": "2026-12-21T16:05:55.918427+00:00",
+      "sha256": "72348135851e72477c0f7d1f90f452a62cd9e455454e4ccce7c1be47359b59ac"
+    },
+    {
+      "path": "lab/state/patches/docs__GATE-COVERAGE.json.json",
+      "size_bytes": 362,
+      "mtime_utc": "2026-12-21T16:05:55.834867+00:00",
+      "sha256": "fe59973eaf0b946c3d1f6d96ce7613db6e746e28057670e026b25db21cfe98b8"
+    },
+    {
+      "path": "lab/state/patches/docs__ATLAS.md.json",
+      "size_bytes": 352,
+      "mtime_utc": "2026-12-21T16:05:55.672857+00:00",
+      "sha256": "8e9c5d549680878b1324fcd570d99643749f89d76b3ae32ca07033a1d7843ac5"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-CONTOUR-001.md.json",
+      "size_bytes": 363,
+      "mtime_utc": "2026-12-21T16:05:55.587581+00:00",
+      "sha256": "62c99c3396180c8b318314c4f92c4498adeb03a6d14fee2f01cea9cbeb44e8e6"
+    },
+    {
+      "path": "lab/state/patches/docs__QUEUE.md.json",
+      "size_bytes": 352,
+      "mtime_utc": "2026-12-21T16:05:55.508743+00:00",
+      "sha256": "db9fafeb523b358985e14e32bd348ec6ec0ff8e3266a8505823c605e50570506"
+    },
+    {
+      "path": "lab/state/patches/docs__TOOLS-TABLE.md.json",
+      "size_bytes": 358,
+      "mtime_utc": "2026-12-21T16:05:55.430737+00:00",
+      "sha256": "1dfd3d1ce836c5c71bd093370a3aee9b38b74a48343c0d0094b0e0a3c2727a67"
+    },
+    {
+      "path": "lab/state/patches/docs__TOOLS-REGISTRY.md.json",
+      "size_bytes": 361,
+      "mtime_utc": "2026-12-21T16:05:55.348621+00:00",
+      "sha256": "5dc954827699e93a1bfdcab344347eabe8b3193ee62c7b15c3b0661f9ea9f673"
+    },
+    {
+      "path": "lab/state/patches/tools__lean_kg_bridge.py.json",
+      "size_bytes": 362,
+      "mtime_utc": "2026-12-21T16:05:55.187842+00:00",
+      "sha256": "bdc6183edd14b6ce6f04458ab93e217d48573d873f9608ba17105c34e510971a"
+    },
+    {
+      "path": "lab/state/patches/checks__gate_fault_injection.py.json",
+      "size_bytes": 369,
+      "mtime_utc": "2026-12-21T16:05:55.109321+00:00",
+      "sha256": "134e8aed83b095608add820be46a3809c8116ddfbdef3eefd015d66f8d01926d"
+    },
+    {
+      "path": "lab/state/patches/checks__lean_graph.py.json",
+      "size_bytes": 359,
+      "mtime_utc": "2026-12-21T16:05:54.954644+00:00",
+      "sha256": "2d9eb94ffb4701bb235182fb44729b563b14a78cf79e622a67513f98b2441560"
+    },
+    {
+      "path": "lab/state/patches/run.sh.json",
+      "size_bytes": 345,
+      "mtime_utc": "2026-12-21T16:05:54.872167+00:00",
+      "sha256": "d2a0f3bc1097e85fe80a29f5ffc8fc21e7b3cf79abea85fafd74e0b34a84d0ec"
+    },
+    {
+      "path": "lab/state/q149-r1-evidence.log",
+      "size_bytes": 1006,
+      "mtime_utc": "2026-12-21T16:03:37.713999+00:00",
+      "sha256": "f111d74c48195da82217af0b7e2588e396f0717030e8ea7eadf5baaab8c9cfa2"
+    },
+    {
+      "path": "lab/state/lean-kg/q149-r1-ca54af21a67d-20261221T160337Z-355908.json",
+      "size_bytes": 2538743,
+      "mtime_utc": "2026-12-21T16:03:37.583385+00:00",
+      "sha256": null
+    },
+    {
+      "path": "run.sh",
+      "size_bytes": 176983,
+      "mtime_utc": "2026-12-21T16:03:15.840943+00:00",
+      "sha256": "6e07c8082f8ad610d51ca3f69a0558bd7b2639f991100023a64ae0350fd1501a"
+    },
+    {
+      "path": "lab/state/lean-index/index-ca54af21a67d.json",
+      "size_bytes": 3048094,
+      "mtime_utc": "2026-12-21T15:10:12.884959+00:00",
+      "sha256": null
+    },
+    {
+      "path": "lab/state/patches/docs__PROBLEMS.md.json",
+      "size_bytes": 379,
+      "mtime_utc": "2026-12-21T15:01:50.952875+00:00",
+      "sha256": "3252d400819c87519dd66e6e67a6a1804168a7002950204509032031e721b883"
+    },
+    {
+      "path": "lab/state/patches/lab__policy__audit-append-only-allowlist.json.json",
+      "size_bytes": 401,
+      "mtime_utc": "2026-12-21T15:01:50.876728+00:00",
+      "sha256": "65c8e24333e48f92fa0a8d598d1d833ec4cd2bb8e19544260e50a5a5f460b3cf"
+    },
+    {
+      "path": "lab/state/lean-index/index-53a7f78bd5d0.json",
+      "size_bytes": 3048094,
+      "mtime_utc": "2026-12-21T14:40:20.009406+00:00",
+      "sha256": null
+    },
+    {
+      "path": "lab/state/patches/lab__lean-formula-links.json.json",
+      "size_bytes": 466,
+      "mtime_utc": "2026-12-21T14:30:45.820038+00:00",
+      "sha256": "63fecb8863dc68e3aeb8383ef838ceba2681c72a9abba802fa749a37dade2257"
+    },
+    {
+      "path": "lab/state/patches/results__closed-raf__survey.json.json",
+      "size_bytes": 440,
+      "mtime_utc": "2026-12-21T14:15:49.375364+00:00",
+      "sha256": "27a1e261b9d09ef48b5fcefb42fe88bcf05356d1958a45e5b58b03ed9fbd49da"
+    },
+    {
+      "path": "lab/state/patches/lab__goal-vector.json.json",
+      "size_bytes": 398,
+      "mtime_utc": "2026-12-21T13:56:13.345303+00:00",
+      "sha256": "9222c7aae69e5b075758b537ee5f8d850645a31aba7ebc8b8eaae455ab8033fa"
+    },
+    {
+      "path": "lab/state/patches/lab__goal-map.json.json",
+      "size_bytes": 395,
+      "mtime_utc": "2026-12-21T13:56:13.278050+00:00",
+      "sha256": "f4a6539ec3e1360c733bced22e5a9f3d5896512b01665df4fca99b4e06e69673"
+    },
+    {
+      "path": "lab/state/patches/lab__gate-protects.json.json",
+      "size_bytes": 400,
+      "mtime_utc": "2026-12-21T13:56:13.209378+00:00",
+      "sha256": "a851e32ecbfcf841fa97b03e10a94987fb573cc127575438aa012ff6b7eba110"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-PILOT-02-CLOSURE-SEPARATION.md.json",
+      "size_bytes": 417,
+      "mtime_utc": "2026-12-21T13:56:12.629311+00:00",
+      "sha256": "34fcbdfacf736ff6ea1de49d3090fa9e31058750a6d973dd111ff1c99683dae0"
+    },
+    {
+      "path": "lab/state/patches/docs__LAWS.md.json",
+      "size_bytes": 390,
+      "mtime_utc": "2026-12-21T13:56:12.476758+00:00",
+      "sha256": "e4822dbe430eb4f3b6deaaa8fa1dbc3fc9a52e9869620ed60105e2345ff5bd95"
+    },
+    {
+      "path": "lab/state/patches/docs__GATE-COVERAGE-BASELINE.json.json",
+      "size_bytes": 410,
+      "mtime_utc": "2026-12-21T13:56:12.183092+00:00",
+      "sha256": "6cd04c0c42a803593adf12ab13b01cda53bfe5a48d3682a59a075fbd2bb8f63a"
+    },
+    {
+      "path": "lab/state/patches/docs__BRIEF-for-models.md.json",
+      "size_bytes": 402,
+      "mtime_utc": "2026-12-21T13:56:12.072124+00:00",
+      "sha256": "98c018341c75c8a51e2cd66ec276775cbc4410fcec3fc8481499a93e99633d93"
+    },
+    {
+      "path": "lab/state/patches/checks__organization.py.json",
+      "size_bytes": 400,
+      "mtime_utc": "2026-12-21T13:56:11.926189+00:00",
+      "sha256": "2731ec4c4efc838725ffa960eb03d85c76ebedbeabe28b7879f27b1d59e75845"
+    },
+    {
+      "path": "lab/state/patches/checks__closure_separation.py.json",
+      "size_bytes": 405,
+      "mtime_utc": "2026-12-21T13:56:11.855229+00:00",
+      "sha256": "fc521dec04d2a13190876c159fe76f9c20333c219ced28b269d92f22e941a2bf"
+    },
+    {
+      "path": "lab/state/patches/README.md.json",
+      "size_bytes": 387,
+      "mtime_utc": "2026-12-21T13:56:11.752503+00:00",
+      "sha256": "c7a6fcb4ac73a3cc5aba7c9268bf9bab6e0e3018921215d6f6c191eed86da6b0"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 43232,
+      "mtime_utc": "2026-12-21T13:49:41.022642+00:00",
+      "sha256": "91a9f69439688a6a73934404d9fdee3e7365ee5b7c52a6b1f069728e0260a64a"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__RESEARCH-PICTURE.md.json",
+      "size_bytes": 421,
+      "mtime_utc": "2026-12-21T12:40:23.488549+00:00",
+      "sha256": "b5e490ceb8b06cb3ba80924e2c443cafcc661db8a180ac22399649805a6b4378"
+    },
+    {
+      "path": "lab/state/patches/docs__UNREPRODUCIBLE.md.json",
+      "size_bytes": 413,
+      "mtime_utc": "2026-12-21T12:40:23.167239+00:00",
+      "sha256": "402cffa9ecc137569c8ea4ac3c2a8861c5643a5a2dd7257904ba2a72760db722"
+    },
+    {
+      "path": "lab/state/patches/docs__MODEL.md.json",
+      "size_bytes": 404,
+      "mtime_utc": "2026-12-21T12:40:22.923013+00:00",
+      "sha256": "a041e3fe67cd82f2fac0a6aa0c3fbac175056191b2cff93554d1d8eb2284e108"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-PILOT-01-RUNTIME-BRIDGE.md.json",
+      "size_bytes": 426,
+      "mtime_utc": "2026-12-21T12:40:22.833246+00:00",
+      "sha256": "76db5befa3485eb5dd7f33fda1eb81f36017c157113761064f736303fcf73da2"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-PILOT-01-RESOURCE-MARGIN.md.json",
+      "size_bytes": 428,
+      "mtime_utc": "2026-12-21T12:40:22.731818+00:00",
+      "sha256": "e28f196347d3cefd58648f5170890ec1193ed91b30767e5a00cda7c593d433e8"
+    },
+    {
+      "path": "lab/state/patches/docs__CLAIMS.md.json",
+      "size_bytes": 405,
+      "mtime_utc": "2026-12-21T12:40:22.550849+00:00",
+      "sha256": "2cd5dedc4c7b90a5c20918ad26b60ec712147357ab8a46e2ba376f52f997e8ab"
+    },
+    {
+      "path": "lab/state/patches/core__tests__resource_margin.rs.json",
+      "size_bytes": 419,
+      "mtime_utc": "2026-12-21T12:40:22.296258+00:00",
+      "sha256": "f4b1e4a1da4ac8253eff72a87fbf6248e33260e3e8d37a07f69f97985e52136b"
+    },
+    {
+      "path": "lab/state/patches/NOT-CLAIMED.md.json",
+      "size_bytes": 405,
+      "mtime_utc": "2026-12-21T12:40:22.073846+00:00",
+      "sha256": "18638ec4a63d9c2df65c4194da6d3ff11337bfcbfcb9e6d65bd0fbe072d40ca3"
+    },
+    {
+      "path": "NOT-CLAIMED.md",
+      "size_bytes": 11502,
+      "mtime_utc": "2026-12-21T12:34:37.068293+00:00",
+      "sha256": "5849a8330ca83a40c41fd970abe878a3edb242ad7f6d22d1c11d3fe0825acdec"
+    },
+    {
+      "path": "lab/state/patches/checks__resource_margin.py.json",
+      "size_bytes": 429,
+      "mtime_utc": "2026-12-21T12:06:03.810348+00:00",
+      "sha256": "3391d23a8f024d2983c23184d6640d85ad49d423cb671332a4480b68c1bca045"
+    },
+    {
+      "path": "lab/state/patches/tools__goal_queue.py.json",
+      "size_bytes": 422,
+      "mtime_utc": "2026-12-21T11:46:20.140257+00:00",
+      "sha256": "248f75863045f199bdd97deada065f76f51229b7d6d74dc1777d0e7bd252c58e"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__OWNER-DECISIONS-2026-12-21.md.json",
+      "size_bytes": 535,
+      "mtime_utc": "2026-12-21T11:28:01.391094+00:00",
+      "sha256": "e3ee2898c13e0e0c1636c0d29e6f39d5f13a457f5d6085908b35fb3f721355f1"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__README.md.json",
+      "size_bytes": 524,
+      "mtime_utc": "2026-12-21T11:05:45.787696+00:00",
+      "sha256": "a913cc5edecdc3724a54481b2eaa10b4d67cc7a6508499f422b0ef4db76cf61f"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-PLAN-2026-12-21.md.json",
+      "size_bytes": 538,
+      "mtime_utc": "2026-12-21T11:05:45.722797+00:00",
+      "sha256": "b977d21a2d15c3884556e547bcfe0e4497ba4ab9556cf330c98e0174dfab1bca"
+    },
+    {
+      "path": "lab/state/patches/docs__performance__BASELINE.md.json",
+      "size_bytes": 497,
+      "mtime_utc": "2026-12-21T10:59:22.567747+00:00",
+      "sha256": "57d7f06ea09de968749ac7cd636c48dd694d78ae30cf2eec6d55c58a3481df77"
+    },
+    {
+      "path": "lab/state/patches/laws__README.md.json",
+      "size_bytes": 566,
+      "mtime_utc": "2026-12-21T10:30:07.410509+00:00",
+      "sha256": "60447575cb59dca13fb62216a5a342dbc12cbcd9a66d38ac86f40e59c412f466"
+    },
+    {
+      "path": "lab/state/patches/laws__Medium__CascadeCeiling.lean.json",
+      "size_bytes": 582,
+      "mtime_utc": "2026-12-21T10:30:07.341542+00:00",
+      "sha256": "c38d7a18c3ac74ada9f79538c247682de10668e8016146406b4e6d5fbdb10493"
+    },
+    {
+      "path": "lab/state/patches/laws__Medium.lean.json",
+      "size_bytes": 568,
+      "mtime_utc": "2026-12-21T10:30:07.236218+00:00",
+      "sha256": "afedeb75b3191a2d9b6b06936950e566de4355780d4f78a7a323e51a0e28a546"
+    },
+    {
+      "path": "lab/state/patches/lab__cascade-controls.json.json",
+      "size_bytes": 576,
+      "mtime_utc": "2026-12-21T10:30:07.099545+00:00",
+      "sha256": "8fbec3ca36650c7a5776bdde564bf9af05994119779efeb74feac499583a6df9"
+    },
+    {
+      "path": "lab/state/patches/lab__cascade-ceiling.json.json",
+      "size_bytes": 575,
+      "mtime_utc": "2026-12-21T10:30:07.033185+00:00",
+      "sha256": "ffd305868afc512dc0a8fd70687b55cbae0d15312b0db655709caf83d061c166"
+    },
+    {
+      "path": "lab/state/patches/docs__research__DYNAMIC-CLOSURE-BASELINE.md.json",
+      "size_bytes": 593,
+      "mtime_utc": "2026-12-21T10:30:06.966321+00:00",
+      "sha256": "bb10ab26f5c12605bfa0d088a61f1eb607756b498e179a4752eabaa51a31cb9b"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__PLAN-IMPACT.md.json",
+      "size_bytes": 577,
+      "mtime_utc": "2026-12-21T10:30:06.826930+00:00",
+      "sha256": "fb98896869a9ca736277cbb722ac5b6c9eef6a388f636e623478a2e933293f4b"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__HANDOVER-MAIN-20261202.md.json",
+      "size_bytes": 588,
+      "mtime_utc": "2026-12-21T10:30:06.752517+00:00",
+      "sha256": "19aa5225d69dc425be93c3e84f8aa976926ce2978565706e0b1f4f664225c03f"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__EXTERNAL-TASKPACK-001.md.json",
+      "size_bytes": 587,
+      "mtime_utc": "2026-12-21T10:30:06.679822+00:00",
+      "sha256": "288cbdf52f6d9eeaf90d1d5c6441347b069dad87c4994832d2c1b943b9f2ff2f"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__BRIEF-LAB-AGENT.md.json",
+      "size_bytes": 581,
+      "mtime_utc": "2026-12-21T10:30:06.607986+00:00",
+      "sha256": "20264e3f2f265dab98ac288b9799d42ec3f61eb709af91f6ea1fc5038b20e420"
+    },
+    {
+      "path": "lab/state/patches/docs__LEAN-RESEARCH.md.json",
+      "size_bytes": 573,
+      "mtime_utc": "2026-12-21T10:30:06.179668+00:00",
+      "sha256": "4925959a05e27e84bde256394a3a43227e04fbadc5bbd09f53cc8d6e6433e603"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-SCIENCE-SYNTHESIS-2026-12-20.md.json",
+      "size_bytes": 601,
+      "mtime_utc": "2026-12-21T10:30:05.820624+00:00",
+      "sha256": "4dbbd867271cd8e59f482ab46fc7718af5471039cfdc07860c912e7f097ad093"
+    },
+    {
+      "path": "lab/state/patches/checks__cascade_ceiling.py.json",
+      "size_bytes": 576,
+      "mtime_utc": "2026-12-21T10:30:05.672559+00:00",
+      "sha256": "217a498119f72199672f899ca5ac7d54e5094522e7959e2ab662c86a82da536f"
+    },
+    {
+      "path": "lab/state/patches/docs__STATUS.md.json",
+      "size_bytes": 499,
+      "mtime_utc": "2026-12-21T10:05:08.968206+00:00",
+      "sha256": "9f4a376fd6e53c09cf6109b084dc4dc04d1e88e8830590906eb0837a0dab217b"
+    },
+    {
+      "path": "lab/state/patches/docs__WHERE-WE-ARE.md.json",
+      "size_bytes": 505,
+      "mtime_utc": "2026-12-21T10:05:08.816700+00:00",
+      "sha256": "50411bce648103e2bcd19b21b10377fc2e70819cbf61a517adfb52f1b54597c9"
+    },
+    {
+      "path": "lab/state/patches/tools__gen_status.py.json",
+      "size_bytes": 504,
+      "mtime_utc": "2026-12-21T10:05:08.745737+00:00",
+      "sha256": "84c43bcee4ef8f0cb95476cfa0c5cfd0ba1e2031cdc086c0ccd56440925e93bc"
+    },
+    {
+      "path": "lab/state/patches/tools__atlas_build.py.json",
+      "size_bytes": 505,
+      "mtime_utc": "2026-12-21T10:05:08.674710+00:00",
+      "sha256": "a79f808344d3c9c2224d949e374d8d705772ecc3ed6574cf104d046daacd84bb"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-SYNTHESIS-COORDINATOR-2026-12-21.md.json",
+      "size_bytes": 537,
+      "mtime_utc": "2026-12-21T10:05:08.457774+00:00",
+      "sha256": "56e8f65cbd5eaa1cb01116afaef7de2857b72e8d28f8820635398a948afac00e"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-EXPERIMENTS-WEEK-2026-12-14--21.md.json",
+      "size_bytes": 536,
+      "mtime_utc": "2026-12-21T10:05:08.379550+00:00",
+      "sha256": "8026a14047e8394579553c5f93cd34d63959859a06131934b76ac1e5f593b9e0"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-NICHE-2026-12-21.md.json",
+      "size_bytes": 521,
+      "mtime_utc": "2026-12-21T10:05:08.306183+00:00",
+      "sha256": "43df147013c6d1644501690d9041dfc6082ba518505008aadf6d9aaec612332e"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-L3-STRUCT-001-SKELETON.md.json",
+      "size_bytes": 528,
+      "mtime_utc": "2026-12-21T10:05:08.234353+00:00",
+      "sha256": "8a1e3d27680827822df5413192c2e19be5407cb5e5c11bf423c3b76479cb0b2d"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__REVIEW-NOTES-2b.md.json",
+      "size_bytes": 513,
+      "mtime_utc": "2026-12-21T10:05:08.166876+00:00",
+      "sha256": "77f3d999e2c8478ff56a02dfa7937a5638034d2a225fd458358c23afea36972e"
+    },
+    {
+      "path": "lab/state/patches/docs__E0.1-CEILING-GATE-DESIGN.md.json",
+      "size_bytes": 516,
+      "mtime_utc": "2026-12-21T10:05:08.026859+00:00",
+      "sha256": "2ee4face4b3f76ea4c3846b682f147fd0868938f0bcc6929130c7c1905e860e2"
+    },
+    {
+      "path": "lab/state/patches/docs__LICENSE-MEMO-2026-12-21.md.json",
+      "size_bytes": 515,
+      "mtime_utc": "2026-12-21T10:05:07.960970+00:00",
+      "sha256": "16a7068c5dca2c4dbb56fb49f7d8b959aef8c5b454a368fe1a9e8634cd125c9d"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-VERIFICATION-2026-12-21.md.json",
+      "size_bytes": 520,
+      "mtime_utc": "2026-12-21T10:05:07.891359+00:00",
+      "sha256": "6238eb1a4dc4f98986e36c9c5fd9b00f74ad6bab1176fd7f1b6eb1981be97629"
+    },
+    {
+      "path": "lab/state/patches/docs__MATH-GRAPH-SUPPLEMENT-2026-12-21.md.json",
+      "size_bytes": 524,
+      "mtime_utc": "2026-12-21T10:05:07.816290+00:00",
+      "sha256": "9b4e8e81143bf56a3032d25f7387aae49d58b62aaf4fa15054a13adb8e2d298c"
+    },
+    {
+      "path": "lab/state/patches/docs__NEW-THEOREMS-2026-12-21.md.json",
+      "size_bytes": 515,
+      "mtime_utc": "2026-12-21T10:05:07.747982+00:00",
+      "sha256": "872e62c59e1e0912fc43fa4e97189e27d671f5be433b9c533d1702c2cf51f0d3"
+    },
+    {
+      "path": "lab/state/patches/docs__DESIGN-NEXT-2026-12-21.md.json",
+      "size_bytes": 514,
+      "mtime_utc": "2026-12-21T10:05:07.679952+00:00",
+      "sha256": "8a41b7a77c41e10402ff0734fbbcc61195451d9dfdd15b01936190ec869579e6"
+    },
+    {
+      "path": "lab/state/patches/docs__ELEPHANT-MAP.md.json",
+      "size_bytes": 468,
+      "mtime_utc": "2026-12-21T09:47:51.252866+00:00",
+      "sha256": "23b48596d7cfe7894a37736fb8fee52df85679b80d37d5109b77d4e4b3688a98"
+    },
+    {
+      "path": "lab/state/patches/results__q18-stage1__stdout-q18-stage1-sweep.txt.json",
+      "size_bytes": 493,
+      "mtime_utc": "2026-12-21T09:47:50.654452+00:00",
+      "sha256": "5ff09c3c1eb21b7795e3ec9b26ab07bb68cd5e5fe55e9e4eb82711cdbe9069b4"
+    },
+    {
+      "path": "lab/state/patches/results__q18-stage1__summary.json.json",
+      "size_bytes": 478,
+      "mtime_utc": "2026-12-21T09:47:50.573162+00:00",
+      "sha256": "6363f10448ac39c97d5f8d9df334e12c82b5d3376d13a9073b949dfc709ca272"
+    },
+    {
+      "path": "lab/state/patches/docs__FINDING-2245.md.json",
+      "size_bytes": 467,
+      "mtime_utc": "2026-12-21T09:47:50.494632+00:00",
+      "sha256": "319df5678c700ac9510a7e223ae0be8e2e93c8104582316a12c00a38d086bfa3"
+    },
+    {
+      "path": "lab/state/patches/core__examples__q18_sweep.rs.json",
+      "size_bytes": 427,
+      "mtime_utc": "2026-12-21T08:48:24.760962+00:00",
+      "sha256": "107055bc65c8327c94a2a8312a947ecdebdf2bf6cb7bd37cc41e6e611bc49e7c"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-Q18-machinery-carrier.md.json",
+      "size_bytes": 481,
+      "mtime_utc": "2026-12-21T07:19:38.276988+00:00",
+      "sha256": "e65a3e594150a623e004db9ba201a1eb649cef003389eb6ef2e0f25d24b38f9e"
+    },
+    {
+      "path": "lab/state/patches/lab__research-priority.json.json",
+      "size_bytes": 443,
+      "mtime_utc": "2026-12-21T06:03:32.504564+00:00",
+      "sha256": "bfb4764a635b1ca61e91d9d1d2dde607280bbc7c833a231e7d1fec2e0a97009b"
+    },
+    {
+      "path": "lab/state/patches/tools__research_priority.py.json",
+      "size_bytes": 552,
+      "mtime_utc": "2026-12-21T04:54:32.666437+00:00",
+      "sha256": "c710a02104a234ece56bd627406ba5c2e6f8e02affd8e38b382820eb0e6c84ec"
+    },
+    {
+      "path": "lab/state/patches/docs__GATE-PROBES.json.json",
+      "size_bytes": 436,
+      "mtime_utc": "2026-12-21T04:16:08.243454+00:00",
+      "sha256": "2e74eda9808108b704c6b6347400d863b7b4afb0b1e52b789e6ce29d29dc5257"
+    },
+    {
+      "path": "lab/state/patches/checks__gate_protects.py.json",
+      "size_bytes": 397,
+      "mtime_utc": "2026-12-21T04:09:41.221757+00:00",
+      "sha256": "6c7c172f32ff53714e805b1d55da93fb72b2b75fd58b56067cbe7327a043caea"
+    },
+    {
+      "path": "lab/state/patches/lab__questions.jsonl.json",
+      "size_bytes": 382,
+      "mtime_utc": "2026-12-21T03:51:12.380065+00:00",
+      "sha256": "4d0a443a95786fa3b71973774f090a8a5fb5500ef55f0fdb98ae4a8f84e160bc"
+    },
+    {
+      "path": "lab/state/patches/lab__machine-assumptions.json.json",
+      "size_bytes": 530,
+      "mtime_utc": "2026-12-21T01:18:09.045717+00:00",
+      "sha256": "596f4679389d34bbc90441a6914c2a7cff812921ed8a29f873cdafa803188275"
+    },
+    {
+      "path": "lab/state/patches/tools__disk_guard.py.json",
+      "size_bytes": 469,
+      "mtime_utc": "2026-12-21T01:03:36.079350+00:00",
+      "sha256": "8f4c10b19043134419d932e4bffc3c613223f694a45b108ca165ae41a913c8ed"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__OWNER-DIGEST.md.json",
+      "size_bytes": 364,
+      "mtime_utc": "2026-12-20T23:54:45.759667+00:00",
+      "sha256": "7df96012fce985ad8af145d6b332718bcdffe6d3157f5b9842ce221cada9fc70"
+    },
+    {
+      "path": "lab/state/patches/checks__problems_closure.py.json",
+      "size_bytes": 447,
+      "mtime_utc": "2026-12-20T23:30:58.679513+00:00",
+      "sha256": "ecaad0dafef6d020f237f2045860ed936e012878301889f8044b2113f2fdd745"
+    },
+    {
+      "path": "lab/state/digest-draft-1443.md",
+      "size_bytes": 5981,
+      "mtime_utc": "2026-12-20T23:30:45.986802+00:00",
+      "sha256": "6f72caa63bce12cfe51f439c05e5d2f4b50fd5411ba6cd004fb0feb3947197dc"
+    },
+    {
+      "path": "lab/state/patches/checks__strategic_review.py.json",
+      "size_bytes": 434,
+      "mtime_utc": "2026-12-20T22:45:48.502294+00:00",
+      "sha256": "fda145ae6e038ccb3a6f15b68eab4ccebf9dd8f7683dc67ca03137d2feff8d07"
+    },
+    {
+      "path": "lab/state/digest-draft-1442.md",
+      "size_bytes": 6090,
+      "mtime_utc": "2026-12-20T22:45:31.990539+00:00",
+      "sha256": "96b8ee9aee86f84f5dd3905a0a755275d1bf5ccafe92739b6b64835154a7ea03"
+    },
+    {
+      "path": "lab/state/patches/checks__problems_owner.py.json",
+      "size_bytes": 429,
+      "mtime_utc": "2026-12-20T21:39:39.567569+00:00",
+      "sha256": "c8b0d81cd5e920907d03944749cc81e12589aa1881ad0dc9b9e3b8524d96f471"
+    },
+    {
+      "path": "lab/state/digest-draft-1441.md",
+      "size_bytes": 6309,
+      "mtime_utc": "2026-12-20T21:24:23.915442+00:00",
+      "sha256": "e451416a9b4e98a914fbc193e3fbea36c617284f00d92de61ff5c9ecbe37be71"
+    },
+    {
+      "path": "lab/state/patches/checks__protocol_checks.py.json",
+      "size_bytes": 271,
+      "mtime_utc": "2026-12-20T21:15:33.668475+00:00",
+      "sha256": "eaf9e21f5e0924074aa1f816df6fdc393528de78b97abc717f0f7e1fd1de7619"
+    },
+    {
+      "path": "lab/state/p223_protocol_job.json",
+      "size_bytes": 211,
+      "mtime_utc": "2026-12-20T21:15:33.593154+00:00",
+      "sha256": "a22ad5f8663c97d6732ad16257fd6547aa95926be6691096a05322fb9310a467"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__METRICS.md.json",
+      "size_bytes": 393,
+      "mtime_utc": "2026-12-20T16:44:24.980472+00:00",
+      "sha256": "3cfb41f04d0ec28d3604fd3e23d291a7336b7cb0c2652206d17bb45135bd4a1e"
+    },
+    {
+      "path": "lab/state/digest-draft-1435.md",
+      "size_bytes": 4200,
+      "mtime_utc": "2026-12-20T16:42:09.624185+00:00",
+      "sha256": "e5279f4bdaada55158eeb753dacf4d4d5aa3e510b5e68565d7338f3ba545597b"
+    },
+    {
+      "path": "lab/state/patches/literature__fulltext__hordijk12-inhibition.pdf.json",
+      "size_bytes": 422,
+      "mtime_utc": "2026-12-20T16:40:31.540678+00:00",
+      "sha256": "b22fa083515998d2c11b605d72dd4ebfe3bb586ad9329cfe36f210843c856e45"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-PROPRIO-001-design-review-2026-12-20-turn5-addendum.md.json",
+      "size_bytes": 445,
+      "mtime_utc": "2026-12-20T16:40:31.248255+00:00",
+      "sha256": "f4c1f2845f90f0a0c7383f6495911164c9a81aca37da5672e95bd56e9256047d"
+    },
+    {
+      "path": "lab/state/patches/lab__laws-from-literature.json.json",
+      "size_bytes": 401,
+      "mtime_utc": "2026-12-20T16:40:31.127953+00:00",
+      "sha256": "d15dcb4d7aebd31d9b64daf672d90e2f0585534e1716a7209542d020d71236c1"
+    },
+    {
+      "path": "lab/state/patches/.gitignore.json",
+      "size_bytes": 382,
+      "mtime_utc": "2026-12-20T16:40:31.013342+00:00",
+      "sha256": "228e1796ffbc0c4c95cbe62ae630c9f452a14f51843e2caa0c4c60b93c01bc2a"
+    },
+    {
+      "path": "lab/state/digest-draft-1434.md",
+      "size_bytes": 6073,
+      "mtime_utc": "2026-12-20T16:22:31.449608+00:00",
+      "sha256": "689535ada9aa85452ab25bca5d8b8ba0ec9e520673e2ac2755428ed4ccb18e49"
+    },
+    {
+      "path": "lab/state/patches/checks__ci_workflow.py.json",
+      "size_bytes": 267,
+      "mtime_utc": "2026-12-20T16:17:38.613729+00:00",
+      "sha256": "8c698ac765a926d00a993188f9d5f5a1319caec78dbdf999c9ca68c807ca1b10"
+    },
+    {
+      "path": "lab/state/patches/tools__perf_baseline.py.json",
+      "size_bytes": 411,
+      "mtime_utc": "2026-12-20T16:15:57.716308+00:00",
+      "sha256": "a855aca55f9a338b274460338b0f3c0c498496346ce9233dfa7c00d95b2732f5"
+    },
+    {
+      "path": "lab/state/patches/.github__workflows__gate.yml.json",
+      "size_bytes": 411,
+      "mtime_utc": "2026-12-20T16:08:17.477873+00:00",
+      "sha256": "994eec485e18d4ff43e52dc2955ef635d94858a0c31282c0b5eb9bfce6978aff"
+    },
+    {
+      "path": "lab/state/patches/checks__node_verdict_cache.py.json",
+      "size_bytes": 413,
+      "mtime_utc": "2026-12-20T16:08:17.354958+00:00",
+      "sha256": "d0289a4c1b3815722dd8c12f1b39d1254f5e7f9b04b2b72fa4bb883276f42f2f"
+    },
+    {
+      "path": "lab/state/digest-draft-1433.md",
+      "size_bytes": 6469,
+      "mtime_utc": "2026-12-20T15:34:00.319434+00:00",
+      "sha256": "09376723af529b53ea637cc8e879c01acf8af1bd9043ee55fc2ddaf5b09862a4"
+    },
+    {
+      "path": "lab/state/digest-draft-1432.md",
+      "size_bytes": 7004,
+      "mtime_utc": "2026-12-20T15:13:42.238380+00:00",
+      "sha256": "ff2dc84b31f349f10c83a7114fe948e821155bb59fdfdde83c85215382cb8f90"
+    },
+    {
+      "path": "lab/state/digest-draft-1431.md",
+      "size_bytes": 8540,
+      "mtime_utc": "2026-12-20T15:00:21.289643+00:00",
+      "sha256": "e6eb5d7c8ed624cfcf1e4bed2f9f6aa32167b4b6e549da18d88e5845aef865d3"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "size_bytes": 6434,
+      "mtime_utc": "2026-12-20T14:46:05.216248+00:00",
+      "sha256": "5f3fa67e5e13ca6c6f9744e6e06263af654135a82e0eb450b7e9f4c99bdf0938"
+    },
+    {
+      "path": "reproduce.sh",
+      "size_bytes": 1809,
+      "mtime_utc": "2026-12-20T14:46:05.216094+00:00",
+      "sha256": "40c729ef501e1a1cf2b940ef6290bc411701284ccad10138b8f09a0a7d475d4b"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-REALDATA-001-design-review-2026-12-20.md.json",
+      "size_bytes": 543,
+      "mtime_utc": "2026-12-20T13:58:04.828364+00:00",
+      "sha256": "b3f6319c7038cf866d1c1fee2c67c8783acb2a25c89e3ad8d4d5c02ea3dc4b69"
+    },
+    {
+      "path": "lab/state/patches/docs__agent__briefings__B-20261220T135534Z.json.json",
+      "size_bytes": 545,
+      "mtime_utc": "2026-12-20T13:58:04.582947+00:00",
+      "sha256": "1024a70350842ce05684f667bb670b59408d3bd0a319dace56a17894b76a742a"
+    },
+    {
+      "path": "lab/state/digest-draft-1429.md",
+      "size_bytes": 7426,
+      "mtime_utc": "2026-12-20T13:56:06.734761+00:00",
+      "sha256": "7e18c4fd5fb7c1bcce96adc828ba84ddf7d028e2222c16ac275eaedc79ff5254"
+    },
+    {
+      "path": "lab/state/patches/tools__s2f_grain.py.json",
+      "size_bytes": 529,
+      "mtime_utc": "2026-12-20T12:34:36.605618+00:00",
+      "sha256": "132860045e812d81882406823d602144a7faff2aac89756609ebb83646defa46"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-REALDATA-001-rev1-prediagnostic-addendum.md.json",
+      "size_bytes": 572,
+      "mtime_utc": "2026-12-20T12:34:36.475900+00:00",
+      "sha256": "caf08ee92f03b1c95c699b98a930df363f3c24d2ac4e1e0d67ad2f1268dcda6d"
+    },
+    {
+      "path": "lab/state/patches/docs__WIRING-EXEMPTIONS.json.json",
+      "size_bytes": 538,
+      "mtime_utc": "2026-12-20T12:34:36.181753+00:00",
+      "sha256": "8ddc5fb0e08fb22ed93a2819a7db86824f137bf3421d31bd9d8b6863439bf51e"
+    },
+    {
+      "path": "lab/state/patches/checks__readout_lock.py.json",
+      "size_bytes": 538,
+      "mtime_utc": "2026-12-20T11:53:56.293728+00:00",
+      "sha256": "46bc9fed80b6af9fa92aeb2bb29f9e8417980f83b008279690779008280d74e4"
+    },
+    {
+      "path": "lab/state/patches/core__tests__shared_lineage.rs.json",
+      "size_bytes": 536,
+      "mtime_utc": "2026-12-20T11:46:48.359310+00:00",
+      "sha256": "8905e52ef4c384617249e803f000ba1b9f59326e0b70b00c36503efc2a3a3ab0"
+    },
+    {
+      "path": "lab/state/patches/checks__results_allowlist.py.json",
+      "size_bytes": 525,
+      "mtime_utc": "2026-12-20T11:46:48.207595+00:00",
+      "sha256": "26ddd8ca137ae94ac989448668ef3890adc5bccad8b9b1144b3eb557267d34e6"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-CASCADE-002.md.json",
+      "size_bytes": 479,
+      "mtime_utc": "2026-12-20T06:55:18.517692+00:00",
+      "sha256": "e0a389e21e72ec4b16ab6cdc896e3ab7d0e92d14b75e20a4b3ec82f282e7f1c7"
+    },
+    {
+      "path": "lab/state/patches/kg__nodes.jsonl.json",
+      "size_bytes": 436,
+      "mtime_utc": "2026-12-20T05:28:25.716021+00:00",
+      "sha256": "3986c09a833ed7e5b02a6d14f168a24389a6ab2b0444574eb0633dc671e35eba"
+    },
+    {
+      "path": "lab/state/patches/kg__meta.json.json",
+      "size_bytes": 434,
+      "mtime_utc": "2026-12-20T05:28:25.627269+00:00",
+      "sha256": "de9f4190135a1973f51d211da69b615e355df8a846499b28c3483c1f956ff0f1"
+    },
+    {
+      "path": "lab/state/patches/kg__graph.json.json",
+      "size_bytes": 435,
+      "mtime_utc": "2026-12-20T05:28:25.559874+00:00",
+      "sha256": "a20e2a2d7dd2e2064605ff9c9a520a03ab5da123cc619ba1ceac60b070158719"
+    },
+    {
+      "path": "lab/state/patches/kg__evidence_paths.json.json",
+      "size_bytes": 444,
+      "mtime_utc": "2026-12-20T05:28:25.464743+00:00",
+      "sha256": "af2749215d79f025f64bd40d5187fe599e2655bd19c76a96bfc227238a8cd865"
+    },
+    {
+      "path": "lab/state/patches/kg__embeddings.meta.json.json",
+      "size_bytes": 445,
+      "mtime_utc": "2026-12-20T05:28:25.396112+00:00",
+      "sha256": "4996b2c9035a19138d88a218e78b8e1355b12eb7f053ab0c8b82d2c229222af2"
+    },
+    {
+      "path": "lab/state/patches/kg__embeddings.bin.json",
+      "size_bytes": 439,
+      "mtime_utc": "2026-12-20T05:28:25.325257+00:00",
+      "sha256": "318b33c7f082ce2bbd82e9ac11a56751a2cd8b5f81dc3ba2683a3351732ab961"
+    },
+    {
+      "path": "lab/state/patches/kg__claims.jsonl.json",
+      "size_bytes": 437,
+      "mtime_utc": "2026-12-20T05:28:25.221323+00:00",
+      "sha256": "9c6ecad1f9136301868ee59188aff2cb9cd774e74879628df8f70ca8edb80d88"
+    },
+    {
+      "path": "lab/state/patches/kg__cargo-tests.jsonl.json",
+      "size_bytes": 442,
+      "mtime_utc": "2026-12-20T05:28:25.149676+00:00",
+      "sha256": "261963daa71099b4e19ad8da67cf4c32f381a4060723d062e84d8279ffc9c499"
+    },
+    {
+      "path": "lab/state/patches/kg__INDEX.md.json",
+      "size_bytes": 433,
+      "mtime_utc": "2026-12-20T05:28:25.078709+00:00",
+      "sha256": "29df71a089a046d052bcead06be2bca8349f9685881a4fc3108b8ffc352cf349"
+    },
+    {
+      "path": "lab/state/patches/docs__FINDING-2237.md.json",
+      "size_bytes": 441,
+      "mtime_utc": "2026-12-20T05:28:24.656604+00:00",
+      "sha256": "2aeadaed73388f196ff8f26f6edcfb80e9fb17701cf53327582202d6bcdfcadf"
+    },
+    {
+      "path": "lab/state/patches/docs__prereg__PREREG-DECLARE-001.md.json",
+      "size_bytes": 448,
+      "mtime_utc": "2026-12-20T05:22:21.092124+00:00",
+      "sha256": "5792b1cfe7c8a324a99be7f6aedd15705e2a4fe11ff9d6f94093a86dd15b4857"
+    },
+    {
+      "path": "lab/state/patches/docs__FINDING-2236.md.json",
+      "size_bytes": 434,
+      "mtime_utc": "2026-12-20T05:22:20.381653+00:00",
+      "sha256": "d0a2207fe2cd0ded064029f08a26b8a9bda11744d12e1575486ec886319f7394"
+    },
+    {
+      "path": "lab/state/patches/core__src__genome.rs.json",
+      "size_bytes": 466,
+      "mtime_utc": "2026-12-20T05:17:18.010346+00:00",
+      "sha256": "a56036db540b82db3d898a69a9edd2f65616dbc7a933068f0cc19c158df49171"
+    },
+    {
+      "path": "lab/state/patches/lab__goal-vector-history.jsonl.json",
+      "size_bytes": 602,
+      "mtime_utc": "2026-12-20T04:12:33.550607+00:00",
+      "sha256": "c2c440cf1449d5a28774e8909fa8842bcf86a05e241d283e30cfe596444fc8ae"
+    },
+    {
+      "path": "lab/state/patches/docs__FINDING-2233.md.json",
+      "size_bytes": 493,
+      "mtime_utc": "2026-12-20T01:52:45.861567+00:00",
+      "sha256": "bdedaecbd20542fe09ee606da13a812bba60ddeaf0153efbba8b983bea885e45"
+    },
+    {
+      "path": "lab/state/patches/results__stub-links__cache.json.json",
+      "size_bytes": 481,
+      "mtime_utc": "2026-12-20T01:20:22.332281+00:00",
+      "sha256": "d11816f768d6e19f4d87966386419c3a17b6b79d2ee79f206ad861eb4464458e"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDIT-IMPACT-SYNTHESIS.md.json",
+      "size_bytes": 404,
+      "mtime_utc": "2026-12-19T01:36:16.128802+00:00",
+      "sha256": "5a82d843c08ca8248750af5d5e567516498fcb46f45d6c257a1e74e0e8fe5ce2"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-CICADA-TRANSFER-2026-12-17.md.json",
+      "size_bytes": 519,
+      "mtime_utc": "2026-12-17T21:50:29.861249+00:00",
+      "sha256": "bf6c80a744858c9da63a59a65d9b13dbe7b2ee53bf0e7d2b3f2af8745bbe5241"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-CICADA-METHODS-2026-12-17.md.json",
+      "size_bytes": 518,
+      "mtime_utc": "2026-12-17T21:50:29.793207+00:00",
+      "sha256": "4d72a1bd1a9bd75760265c3cd7ac422de599d7e7a01ca57342a857ebe4b53536"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-ORG-EVO-2026-12-17.md.json",
+      "size_bytes": 512,
+      "mtime_utc": "2026-12-17T21:00:56.504804+00:00",
+      "sha256": "f0b3b748de57cfc90533674ac3989a7dc9c9c746504a61b73946321fe3d1c67f"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-TURNOVER-AND-COMPOSITION-2026-12-17.md.json",
+      "size_bytes": 528,
+      "mtime_utc": "2026-12-17T20:48:36.989870+00:00",
+      "sha256": "2e22dfdbe4ac00eeff1e0f92e0a9798e65ec01f87ae7d575040fb683470a1989"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-BIO-FIRST-PRINCIPLES-2026-12-17.md.json",
+      "size_bytes": 524,
+      "mtime_utc": "2026-12-17T20:48:36.840108+00:00",
+      "sha256": "cb77f50e1b526beacf65dd6b91d5863e27539576662e6131ebc274353a560d7a"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDITS__AUDIT-ATLAS-2026-12-17.md.json",
+      "size_bytes": 509,
+      "mtime_utc": "2026-12-17T20:48:36.767364+00:00",
+      "sha256": "b1442e7a1f51b5e45f5a77e02836b8127dad63eae5be6720b7a8365658b11e1d"
+    },
+    {
+      "path": "lab/state/patches/docs__AUDIT-PACKS-COVERAGE-1331.md.json",
+      "size_bytes": 472,
+      "mtime_utc": "2026-12-17T06:36:33.328476+00:00",
+      "sha256": "ca2c62e7de14fe8816c939078801a453c52758aedc8c98632b85440f4ba6619a"
+    },
+    {
+      "path": "lab/state/patches/checks__audit_append_only.py.json",
+      "size_bytes": 505,
+      "mtime_utc": "2026-12-14T20:24:10.515392+00:00",
+      "sha256": "865f5b4a0d8453b34abd744cc5a67be15953c53cffeaf29f1ad33f8c2e31bff8"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-11-GRACE7.md.json",
+      "size_bytes": 419,
+      "mtime_utc": "2026-12-11T12:53:04.952611+00:00",
+      "sha256": "f61cba27bd449a1c414c071202c0dc947a6d991d58dabe1b4debac1511c4de71"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-10-OUTCOME-FREEDOM.md.json",
+      "size_bytes": 439,
+      "mtime_utc": "2026-12-11T01:47:37.833030+00:00",
+      "sha256": "91caf125f6c1537ce34f5e30eff81818031dedc8c8e3b2d2d6ed107624eb3952"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-10-OPEN-FACTORY-SPEC.md.json",
+      "size_bytes": 465,
+      "mtime_utc": "2026-12-10T20:27:01.570002+00:00",
+      "sha256": "0a801336efabbe562d84d041699e5627925f0309d7b09051073756d0df658951"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-10-COGNITION-FIRST.md.json",
+      "size_bytes": 477,
+      "mtime_utc": "2026-12-10T18:53:31.600287+00:00",
+      "sha256": "7bbdbaef528c9b6c3ce787265178d0af5baea374aead6d9f67a394c0d4dd2493"
+    },
+    {
+      "path": "lab/state/patches/docs__REVIEW-CSLIB-AUDIT.md.json",
+      "size_bytes": 461,
+      "mtime_utc": "2026-12-09T15:32:33.494061+00:00",
+      "sha256": "1b982b6abfb8d608a7443e1f9d4b7845cd878e22e9e031def2926acacad25533"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-DRIVER-SHA-NORMALISATION.md.json",
+      "size_bytes": 429,
+      "mtime_utc": "2026-12-09T13:08:25.766390+00:00",
+      "sha256": "cd3c5958cca312785ae57c2aa9813a55365518bbce01960c7831c5690293d266"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-T7-INVENTORY.md.json",
+      "size_bytes": 407,
+      "mtime_utc": "2026-12-09T12:29:36.229319+00:00",
+      "sha256": "48c43f3b112aa5947e301b7d1349a8bc300a040ed29b7102f1256cd0bc64302a"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-ABIOGENESIS-PIECES.md.json",
+      "size_bytes": 413,
+      "mtime_utc": "2026-12-09T12:02:17.277056+00:00",
+      "sha256": "b78096b736c31348a7f1ce80aefbd5f7aa1bcf91025b9dda06bfa3f74c4bb343"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-MATHICS3-AUDIT.md.json",
+      "size_bytes": 400,
+      "mtime_utc": "2026-12-09T04:44:50.780771+00:00",
+      "sha256": "428a12cecf9a47e73a04b5cf933c107377d979c9f325bd2ceef0abbf0bef3f28"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-DQM-AUDIT.md.json",
+      "size_bytes": 413,
+      "mtime_utc": "2026-12-09T04:16:57.900753+00:00",
+      "sha256": "efb6336b5b15492e4334f19737bd0c81c759be93478f43e9167401b7daf68cd7"
+    },
+    {
+      "path": "lab/state/patches/docs__audit__2026-12-09-NCA-TRIAGE.md.json",
+      "size_bytes": 401,
+      "mtime_utc": "2026-12-09T02:29:45.748626+00:00",
+      "sha256": "f64d96e7fa760cef45aab21abd2828d43681cb200e4534ee3d08cca9c73da796"
+    },
+    {
+      "path": "lab/state/patches/tools__units_symbol_audit.py.json",
+      "size_bytes": 413,
+      "mtime_utc": "2026-12-08T23:31:26.841598+00:00",
+      "sha256": "817d20abe28c02d824f0fb185c802c2342ed49f86f55a6a3ede4b30e9bc34b8e"
+    },
+    {
+      "path": "lab/state/projections/snapshots/295e55d3ba0b7f9f8ff70952a28521b45dc3f6474df301dbb9616c7ab94f1900/audit_head.txt",
+      "size_bytes": 64,
+      "mtime_utc": "2026-12-04T00:55:53.724489+00:00",
+      "sha256": "11ddc2d5acf0eb4fbb13a22472df26f3c3e4c9b190759e5c52320dd2fd09b1d1"
+    },
+    {
+      "path": "lab/state/lean-handoff/handoff-latest.json",
+      "size_bytes": 8945,
+      "mtime_utc": "2026-12-02T21:50:48.314797+00:00",
+      "sha256": "d97324670282d2b0ec851dc25b0727735f6d50945606e347add76ab08a020a62"
+    },
+    {
+      "path": "lab/state/lean-kg/lean-kg-651246ef01bc.json",
+      "size_bytes": 1467075,
+      "mtime_utc": "2026-12-02T13:22:54.437650+00:00",
+      "sha256": "ef342caa9645b64702518b68155cdfde8c6ca91003d5cff2c68294022b99f7f1"
+    },
+    {
+      "path": "lab/state/lean-kg/lean-kg-cfe44600f9f5.json",
+      "size_bytes": 1425467,
+      "mtime_utc": "2026-12-02T11:40:04.254503+00:00",
+      "sha256": "a41424143bf9e7bc998cf23ef8da5d96defd883e173b3560d9dbe470b6204888"
+    }
+  ]
+}
