@@ -31,12 +31,40 @@ class DetectorError(RuntimeError):
 
 
 def run_pinned_math_scout(repo_root: Path, commit: str, dry_run: bool) -> dict[str, Any]:
-    """Build the deterministic math crosswalk on the exact accepted KG commit."""
-    sys.path.insert(0, str(repo_root))
-    from lab.math_graph_scout import scan_commit
+    """Build the math crosswalk on one exact commit, or explicitly skip pre-scout snapshots."""
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DetectorError(f"invalid pinned math scout commit: {commit!r}")
 
     try:
+        commit_check = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--verify", f"{commit}^{{commit}}"],
+            check=False, capture_output=True, timeout=30,
+        )
+        if commit_check.returncode != 0:
+            detail = commit_check.stderr.decode("utf-8", errors="replace").strip()
+            raise DetectorError(f"pinned integration commit is unavailable: {detail}")
+
+        source_check = subprocess.run(
+            ["git", "-C", str(repo_root), "cat-file", "-e", f"{commit}:lab/math_graph_scout.py"],
+            check=False, capture_output=True, timeout=30,
+        )
+        if source_check.returncode != 0:
+            # An already-registered consumer may still have pre-Q-189 events.
+            # Do not evaluate an old snapshot with today's code: receipt the
+            # event as an explicit historical skip, then let the cursor move.
+            return {
+                "schema": "math-graph-scout-skip/v1",
+                "status": "skipped_snapshot_predates_math_scout",
+                "base_commit": commit,
+                "reason": "lab/math_graph_scout.py is absent from the pinned integration commit",
+            }
+
+        sys.path.insert(0, str(repo_root))
+        from lab.math_graph_scout import scan_commit
+
         return scan_commit(repo_root, commit, dry_run=dry_run)
+    except DetectorError:
+        raise
     except Exception as exc:
         raise DetectorError(f"pinned math graph scout failed for {commit}: {exc}") from exc
 
@@ -749,11 +777,26 @@ def process_event(
             if not isinstance(scout, dict) or scout.get("base_commit") != details["head_after"]:
                 raise DetectorError("math graph scout returned an invalid or differently pinned result")
             receipt["math_scout"] = scout
-            receipt["derived_artifacts"] = [{
-                "kind": "math_graph_scout",
-                "path": scout.get("output"),
-                "sha256": scout.get("sha256"),
-            }]
+            if scout.get("status") == "skipped_snapshot_predates_math_scout":
+                if scout.get("schema") != "math-graph-scout-skip/v1":
+                    raise DetectorError("math graph scout returned an invalid historical-skip record")
+                receipt["derived_artifacts"] = []
+            else:
+                output = scout.get("output")
+                digest = scout.get("sha256")
+                if (
+                    scout.get("schema") != "math-graph-scout-report/v1"
+                    or not isinstance(output, str)
+                    or not output
+                    or not isinstance(digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                ):
+                    raise DetectorError("math graph scout did not return a valid immutable artifact receipt")
+                receipt["derived_artifacts"] = [{
+                    "kind": "math_graph_scout",
+                    "path": output,
+                    "sha256": digest,
+                }]
         else:
             receipt["math_scout"] = {
                 "status": "skipped_no_changed_kg_nodes",
