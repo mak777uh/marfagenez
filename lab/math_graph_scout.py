@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -200,6 +201,8 @@ def external_evidence_card(nodes: list[dict[str, Any]]) -> dict[str, Any]:
             "quote_word_count": len(EXPECTED_QUOTE.split()),
             "licence": "CC BY 3.0 (publisher record)",
             "project_registry_access_status": registry_level,
+            "project_registry_epistemic": node.get("epistemic"),
+            "project_registry_provenance": node.get("provenance"),
             "project_registry_artifact_sha256": (
                 data.get("artifact_sha256")
                 if isinstance(data.get("artifact_sha256"), str) else None
@@ -397,9 +400,9 @@ def main(argv: list[str] | None = None) -> int:
         return selftest()
     try:
         repo = args.repo.resolve()
-        commit = args.commit or str(__import__("subprocess").check_output(
+        commit = args.commit or subprocess.check_output(
             ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
-        )).strip()
+        ).strip()
         assert_full_git_sha(commit)
         kg_raw = pinned_blob(repo, commit, KG_PATH)
         pilot_raw = pinned_blob(repo, commit, PILOT_PATH)
