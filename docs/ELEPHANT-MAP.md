@@ -304,7 +304,8 @@
 | не размечено | `FINDING-2242` | — | FINDING-2242 — n73 diagnostic (PREREG-CASCADE-002 rev2 §3, цикл 1420): mixer clean-path — PB1-rev2 PASS на уровне стада (defect 0.000e0 во всех 6 п… |
 | не размечено | `FINDING-2243` | — | FINDING-2243 — n74 sweep (PREREG-CASCADE-002 rev3 §1, цикл 1420): арм M (mixer) НЕ проходит sizing ни при одном charge_scale (births=6 везде — пул … |
 | не размечено | `FINDING-2244` | — | FINDING-2244 — n75 confirmatory (PREREG-CASCADE-002 rev3 addendum, цикл 1420): fully-clean maint, K=5, SEED+13700+0..4 — PB1 PASS (15/15 чистых кни… |
+| не размечено | `FINDING-2245` | — | FINDING-2245 — Q-18 stage-1 exploratory sweep (PREREG-Q18-machinery-carrier, frozen `812dd49b`; harness `ece09d3d`): 36/36 прогонов погибли на шага… |
 
-Срезов: 23, находок: 144; не размечено: 84.
+Срезов: 23, находок: 145; не размечено: 85.
 
 <!-- /elephant:slices -->
