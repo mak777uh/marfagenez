@@ -1,0 +1,192 @@
+PASS | 1. actual HEAD == pin (no silent re-stamp) | actual=ca54af21a67df265666b7246b1fe279ad4feda7c pin=ca54af21a67df265666b7246b1fe279ad4feda7c
+PASS | 1b. evidence head == pin 
+PASS | 2. closure evidence quotes match git show | checked=262 mismatches=0
+PASS | 2b. closure quote count >= 252 | checked=262
+PASS | 3. preservation: validated v2 quotes re-verified | checked=252 mismatches=0 (expected 252)
+PASS | 13. no scratch file used as repo quote locator | []
+PASS | 4. protected files byte-identical (sha256) | files=9 mismatches=[]
+PASS | 4b. owner-decisions.md in protected set 
+PASS | 5. provenance: source-declared 14 | n=14
+PASS | 5b. owner-confirmed derived = {HC-κ, HC-σ} with O3 ref | ['HC-κ', 'HC-σ']
+PASS | 5c. remaining not declared = 11 of 27 | n=11
+PASS | 5d. aggregate 16/11 defined as source-declared + owner-confirmed | aggregate 16/11 = source-declared (14) + owner-confirmed derived (2) / remaining not declared (11); НЕ перезаписывает ис
+PASS | 5e. historical v2 source status NOT overwritten (HC-κ/HC-σ still «не объявлено» in v2) | {'HC-κ': 'не объявлено', 'HC-σ': 'не объявлено'}
+PASS | 5f. counts block matches recomputation | {"source_declared": 14, "owner_confirmed_derived": 2, "remaining_not_declared": 11, "aggregate_declared_plus_confirmed": 16, "aggregate_definition": "aggregate 16/11 = source-declared (14) + owner-confirmed derived (2) / remaining not declared (11); НЕ перезаписывает исторический source status validated v2 (там HC-κ/HC-σ остаются «не объявлено»)"}
+PASS | 6. decision register: 6 entries with owner-route statuses | {'O1': 'deferred', 'O2': 'deferred', 'O3': 'confirmed', 'O4': 'deferred', 'O5': 'deferred', 'O6': 'confirmed'}
+PASS | 6b. all residuals non-empty 
+PASS | 6c. O3 confirmed with quotes HC:64,73,139,140,141 | ['laws/Medium/HeredityCeiling.lean:139', 'laws/Medium/HeredityCeiling.lean:140', 'laws/Medium/HeredityCeiling.lean:141', 'laws/Medium/HeredityCeiling.lean:64', 'laws/Medium/HeredityCeiling.lean:73']
+PASS | 6d. owner choice marked as decision evidence (M1: structured ask_user_question channel, not repo quote / not scientific source / not closure approval) | structured ask_user_question главной сессии (опция „Подготовить closure с defer“), 2026-12-21
+PASS | 6e. owner_decision block contains no repo locator/quote 
+PASS | 6f. owner-decision-record.md exists with route + markers + M1 channel 
+PASS | 6g. register notes: P4/P6–P9 remain, name-rule, QUEUE:291, Q-189 held 
+PASS | 6h. M2: no duplicate locators in any decision_register evidence list | []
+PASS | 7. §5 heading/intro quoted in evidence 
+PASS | 7b. §5 has 10 mandatory fields at pin | 10
+PASS | 7c. all 10 §5 field names present in closure candidate | []
+PASS | 7d. §5 note (не сохранено / реконструкция запрещена) present in candidate 
+PASS | 7e. candidate has card sections A1..A10 
+PASS | 7f. §5 field evidence quotes match git show 
+PASS | 8. P1–P10 recomputed: 10 pairs, kind 5/5, verdicts 5/5, counts match | verdicts={'не отождествимо': 5, 'требуется решение': 5} kind={'same-name': 5, 'semantic': 5}
+PASS | 8b. P4/P6–P9 remain «требуется решение» | {'P4': 'требуется решение', 'P6': 'требуется решение', 'P7': 'требуется решение', 'P8': 'требуется решение', 'P9': 'требуется решение'}
+PASS | 8c. candidate holds Q-189 + name-rule + QUEUE:291 
+PASS | 9. registry coverage recomputed equals evidence | HeredityCeiling=1; RepairEconomy=0; LineageBand=0; PriceIdentity=3; RepairCapacity=1; SelfReference=0; MetabolicWorld=0
+PASS | 10. status words only in scale quotes or negations (both md) | []
+--- scan candidate: lines=139 classes={'UNCLASSIFIED': 111, 'QUOTE': 18, 'LOCATOR_PROSE': 1, 'TABLE': 9} broad_op=12 classified=28 classified_broad=5 unclassified=111 suppressed=0 locprose_cmp=0
+    UNCLASSIFIED line 1 (ops=[]): # Q-193 C1 — closure candidate (route: «Подготовить closure с defer»)
+    UNCLASSIFIED line 2 (ops=[]): 
+    UNCLASSIFIED line 3 (ops=[]): **Статус: closure candidate на independent review — ЭТО НЕ ЗАКРЫТИЕ Q-193 C1.**
+    UNCLASSIFIED line 4 (ops=[]): 
+    UNCLASSIFIED line 5 (ops=[]): - Repo: `/root/marfagenez` (WSL); HEAD пин `ca54af21a67df265666b7246b1fe279ad4feda7c`; actual HEAD проверен пе
+    UNCLASSIFIED line 6 (ops=[]): - Owner route: «Подготовить closure с defer» (decision evidence; НЕ repo quote, НЕ научный источник, НЕ approv
+    UNCLASSIFIED line 7 (ops=[]): - Evidence: `q193-closure-evidence.json`; verifier: `q193_closure_verify.py` + `q193_closure_verify.log`.
+    UNCLASSIFIED line 8 (ops=[]): - Validated v2 (`q193-parameter-map-draft-v2.md`, `q193-parameter-map-evidence-v2.json`, `q193-revision-log.md
+    UNCLASSIFIED line 9 (ops=['=']): - Repo writes = 0; writers/gates/stage/commit/push не запускались.
+    UNCLASSIFIED line 10 (ops=[]): - Научный статус результата остаётся **Candidate** (MATH-CONTOUR-001.md:44); owner decisions/defer статус НЕ п
+    UNCLASSIFIED line 11 (ops=[]): - Объединённых межзаконных неравенств нет (docs/QUEUE.md:291); связей по совпадению имён нет (MATH-CONTOUR-001
+    UNCLASSIFIED line 12 (ops=[]): 
+    UNCLASSIFIED line 13 (ops=[]): ## A. Полная карточка MATH-CONTOUR §5
+    UNCLASSIFIED line 14 (ops=[]): 
+    UNCLASSIFIED line 17 (ops=[]): 
+    UNCLASSIFIED line 18 (ops=[]): ### A1. вопрос и точная область действия
+    UNCLASSIFIED line 19 (ops=[]): 
+    UNCLASSIFIED line 21 (ops=[]): 
+    UNCLASSIFIED line 23 (ops=[]): Точная область: 27 параметров четырёх законов + decision/defer register O1–O6 + вердикты P1–P10; closure candi
+    UNCLASSIFIED line 24 (ops=[]): 
+    UNCLASSIFIED line 25 (ops=[]): ### A2. исходные источники с локаторами и provenance
+    UNCLASSIFIED line 26 (ops=[]): 
+    UNCLASSIFIED line 28 (ops=[]): 
+    UNCLASSIFIED line 29 (ops=['=']): Источники с локаторами и provenance — evidence-v2 `sources` (переполучены через `git show` на пине) + registry
+    UNCLASSIFIED line 30 (ops=[]): Provenance разделена: source-declared / owner-confirmed derived / not declared — см. §C.
+    UNCLASSIFIED line 31 (ops=[]): 
+    UNCLASSIFIED line 32 (ops=[]): ### A3. определения, переменные, размерности и предпосылки
+    UNCLASSIFIED line 33 (ops=[]): 
+    UNCLASSIFIED line 35 (ops=[]): 
+    UNCLASSIFIED line 36 (ops=[]): Определения, переменные, размерности и предпосылки — validated parameter map v2 §1 (27 параметров, локаторы и 
+    UNCLASSIFIED line 37 (ops=['=']): Provenance размерностей: source-declared **14**, owner-confirmed derived **2** (HC-κ, HC-σ по decision O3), re
+    UNCLASSIFIED line 38 (ops=[]): 
+    UNCLASSIFIED line 39 (ops=[]): ### A4. вывод и статус из §4
+    UNCLASSIFIED line 40 (ops=[]): 
+    UNCLASSIFIED line 42 (ops=[]): 
+    UNCLASSIFIED line 43 (ops=[]): Вывод: parameter-map Candidate; вердикты P1–P10 без изменений (split 5/5; P4/P6–P9 остаются **требуется решени
+    UNCLASSIFIED line 45 (ops=[]): 
+    UNCLASSIFIED line 46 (ops=[]): ### A5. исполняемая дешёвая проверка и её команда
+    UNCLASSIFIED line 47 (ops=[]): 
+    UNCLASSIFIED line 49 (ops=[]): 
+    UNCLASSIFIED line 50 (ops=['=']): F1 (исполнена независимо): механическая сверка evidence с файлами на HEAD через `git show` — 252/252 (review-v
+    UNCLASSIFIED line 51 (ops=['=']): Команды: `PYTHONDONTWRITEBYTECODE=1 python3 q193_verify_v2.py` ; `PYTHONDONTWRITEBYTECODE=1 python3 q193_closu
+    UNCLASSIFIED line 52 (ops=[]): 
+    UNCLASSIFIED line 53 (ops=[]): ### A6. runtime-соответствие и что именно в коде остаётся вне модели
+    UNCLASSIFIED line 54 (ops=[]): 
+    UNCLASSIFIED line 56 (ops=[]): 
+    UNCLASSIFIED line 57 (ops=[]): Runtime-соответствие: для LineageBand объявлено (`core/src/lineage.rs:28-37,132-136`); для HC/RE/PI — **defer 
+    UNCLASSIFIED line 59 (ops=[]): Проекция runtime-единиц LB на нормированную d-модель — **defer O1** (включая единицу `g·I`).
+    UNCLASSIFIED line 60 (ops=[]): 
+    UNCLASSIFIED line 61 (ops=[]): ### A7. эмпирические свидетели отдельно от математических
+    UNCLASSIFIED line 62 (ops=[]): 
+    UNCLASSIFIED line 64 (ops=[]): 
+    UNCLASSIFIED line 65 (ops=[]): Эмпирические свидетели: **не утверждаются** (decision O6). Исторические агрегаты n47 (`docs/FINDING-2222.md`) 
+    UNCLASSIFIED line 67 (ops=[]): 
+    UNCLASSIFIED line 68 (ops=[]): ### A8. фальсификатор и минимальный контрпример
+    UNCLASSIFIED line 69 (ops=[]): 
+    UNCLASSIFIED line 71 (ops=[]): 
+    UNCLASSIFIED line 72 (ops=[]): F1 — исполнена (см. A5). F2 — scoped search по κ: в цитируемом scope общее объявление единицы для HC-κ/RE-κ не
+    UNCLASSIFIED line 73 (ops=[]): F3 — **NOT executed, NOT-CLAIMED**: O1 deferred, составные LB-неравенства запрещены до отдельного решения; мин
+    UNCLASSIFIED line 74 (ops=[]): 
+    UNCLASSIFIED line 75 (ops=[]): ### A9. discovery/validation-разделение исторических данных
+    UNCLASSIFIED line 76 (ops=[]): 
+    UNCLASSIFIED line 78 (ops=[]): 
+    UNCLASSIFIED line 81 (ops=[]): 
+    UNCLASSIFIED line 82 (ops=[]): ### A10. следующий самый дешёвый различающий шаг
+    UNCLASSIFIED line 83 (ops=[]): 
+    UNCLASSIFIED line 85 (ops=[]): 
+    UNCLASSIFIED line 86 (ops=[]): Следующий самый дешёвый различающий шаг: **focused independent review этого closure candidate** (draft + evide
+    UNCLASSIFIED line 87 (ops=[]): После review — execution owner decisions в repo отдельным пакетом (если approved); Q-189 остаётся held до Q-14
+    UNCLASSIFIED line 88 (ops=[]): 
+    UNCLASSIFIED line 89 (ops=[]): ## B. Owner decision / defer register
+    UNCLASSIFIED line 90 (ops=[]): 
+    UNCLASSIFIED line 91 (ops=[]): Источник решений: выбор владельца «Подготовить closure с defer» (decision evidence; record: `q193-owner-decisi
+    UNCLASSIFIED line 92 (ops=[]): 
+    UNCLASSIFIED line 101 (ops=[]): 
+    UNCLASSIFIED line 102 (ops=[]): - P4/P6–P9 остаются со статусом «требуется решение» (verdicts не менялись).
+    UNCLASSIFIED line 103 (ops=[]): - связи по совпадению имён символов не заявляются (MATH-CONTOUR-001.md:19).
+    UNCLASSIFIED line 104 (ops=[]): - объединённые межзаконные неравенства не заявляются (docs/QUEUE.md:291).
+    UNCLASSIFIED line 105 (ops=[]): - Q-189 остаётся held до Q-149 wiring + C4/C5.
+    UNCLASSIFIED line 106 (ops=[]): 
+    UNCLASSIFIED line 107 (ops=[]): ## C. Provenance counts (честное разделение)
+    UNCLASSIFIED line 108 (ops=[]): 
+    UNCLASSIFIED line 109 (ops=[]): - source-declared dimensions: **14** (HC-mu, HC-L, HC-r, RE-n, LB-w, LB-ρ, LB-I, LB-m, LB-g, LB-d, PI-N, PI-w_
+    UNCLASSIFIED line 110 (ops=[]): - owner-confirmed derived (decision O3): **+2** (HC-κ, HC-σ) — НЕ явное объявление в исходных .lean/FORMULA; и
+    UNCLASSIFIED line 111 (ops=[]): - remaining not declared: **11** из 27 (RE-c0, RE-δ, RE-ρ, RE-E, RE-maint, RE-income, RE-κ, RE-payout, LB-e, L
+    UNCLASSIFIED line 112 (ops=['=']): - aggregate **16/11** = source-declared (14) + owner-confirmed (2) / remaining (11); определение: aggregate 16
+    UNCLASSIFIED line 113 (ops=[]): 
+    UNCLASSIFIED line 114 (ops=[]): ## D. Вердикты P1–P10 (без изменений)
+    UNCLASSIFIED line 115 (ops=[]): 
+    UNCLASSIFIED line 116 (ops=[]): split: **не отождествимо** — 5, **требуется решение** — 5; kind: same-name 5 / semantic 5. P4/P6–P9 остаются *
+    UNCLASSIFIED line 118 (ops=[]): 
+    UNCLASSIFIED line 119 (ops=[]): ## E. Чего этот candidate НЕ доказывает / NOT-CLAIMED
+    UNCLASSIFIED line 120 (ops=[]): 
+    UNCLASSIFIED line 121 (ops=[]): - **НЕ закрытие Q-193 C1** — статус closure candidate на independent review.
+    UNCLASSIFIED line 122 (ops=[]): - F3 **NOT executed, NOT-CLAIMED** (O1 deferred); составных LB-неравенств нет.
+    UNCLASSIFIED line 123 (ops=[]): - Никаких новых теорем, эмпирики, численных предсказаний; Empirically supported НЕ присваивается (O6).
+    UNCLASSIFIED line 124 (ops=[]): - Runtime-проекции HC/RE/PI не заявлены (O4 deferred); единицы RE не объявлены (O2 deferred).
+    UNCLASSIFIED line 125 (ops=[]): - Registry/FORMULA-покрытие не наращено (O5 deferred outside C1); Q-189 held.
+    UNCLASSIFIED line 126 (ops=[]): - Owner-confirmed derivation (O3) НЕ означает, что единицы были явно объявлены в исходных источниках.
+    UNCLASSIFIED line 127 (ops=[]): 
+    UNCLASSIFIED line 128 (ops=[]): ## F. Следующие шаги
+    UNCLASSIFIED line 129 (ops=[]): 
+    UNCLASSIFIED line 130 (ops=[]): 1. **Focused independent review этого closure candidate** (candidate md + closure-evidence.json + verifier log
+    UNCLASSIFIED line 131 (ops=[]): 2. При GO ревью — execution owner decisions в repo отдельным Approved-пакетом (вне этого scratch).
+    UNCLASSIFIED line 132 (ops=[]): 3. Q-189 — только после Q-149 wiring + C4/C5 (held).
+    UNCLASSIFIED line 133 (ops=[]): 
+    UNCLASSIFIED line 134 (ops=[]): ---
+    UNCLASSIFIED line 135 (ops=[]): Counts: параметров 27 (HC 5 / RE 9 / LB 9 / PI 4); размерности source-declared 14 + owner-confirmed 2 / remain
+    UNCLASSIFIED line 136 (ops=[]): 
+    UNCLASSIFIED line 137 (ops=[]): Protected files (byte-identical, sha256 в evidence `protected_files`): `q193-parameter-map-draft-v2.md`, `q193
+    UNCLASSIFIED line 138 (ops=['=']): Repo writes = 0.
+--- scan owner-record: lines=40 classes={'UNCLASSIFIED': 27, 'TABLE': 8, 'QUOTE': 5} broad_op=10 classified=13 classified_broad=9 unclassified=27 suppressed=0 locprose_cmp=0
+    UNCLASSIFIED line 1 (ops=[]): # Q-193 C1 — owner decision record (route: «Подготовить closure с defer»)
+    UNCLASSIFIED line 2 (ops=[]): 
+    UNCLASSIFIED line 3 (ops=[]): - **Тип записи:** decision evidence. Это НЕ repo quote, НЕ научный источник, НЕ approval closure.
+    UNCLASSIFIED line 4 (ops=[]): - **Источник решения:** выбор владельца «Подготовить closure с defer», канал: structured ask_user_question гла
+    UNCLASSIFIED line 5 (ops=[]): - **HEAD пин:** `ca54af21a67df265666b7246b1fe279ad4feda7c` (actual HEAD проверен перед записью и совпадает).
+    UNCLASSIFIED line 6 (ops=[]): - **Эффект:** фиксирует решения/defer владельца для closure candidate; Q-193 C1 этим записью НЕ закрывается — 
+    UNCLASSIFIED line 7 (ops=['=']): - Repo writes = 0; запись только в scratch.
+    UNCLASSIFIED line 8 (ops=[]): 
+    UNCLASSIFIED line 9 (ops=[]): ## Решения владельца (register)
+    UNCLASSIFIED line 10 (ops=[]): 
+    UNCLASSIFIED line 19 (ops=[]): 
+    UNCLASSIFIED line 20 (ops=[]): ### O3 — дословные цитаты (owner-confirmed derivation, НЕ явное объявление в исходниках)
+    UNCLASSIFIED line 21 (ops=[]): 
+    UNCLASSIFIED line 27 (ops=[]): 
+    UNCLASSIFIED line 28 (ops=[]): ## Register-level notes
+    UNCLASSIFIED line 29 (ops=[]): 
+    UNCLASSIFIED line 30 (ops=[]): - P4/P6–P9 остаются со статусом «требуется решение» (verdicts не менялись).
+    UNCLASSIFIED line 31 (ops=[]): - связи по совпадению имён символов не заявляются (MATH-CONTOUR-001.md:19).
+    UNCLASSIFIED line 32 (ops=[]): - объединённые межзаконные неравенства не заявляются (docs/QUEUE.md:291).
+    UNCLASSIFIED line 33 (ops=[]): - Q-189 остаётся held до Q-149 wiring + C4/C5.
+    UNCLASSIFIED line 34 (ops=[]): 
+    UNCLASSIFIED line 35 (ops=[]): ## Чего эта запись НЕ делает
+    UNCLASSIFIED line 36 (ops=[]): 
+    UNCLASSIFIED line 37 (ops=[]): - Не закрывает Q-193 C1 (статус: closure candidate на independent review).
+    UNCLASSIFIED line 38 (ops=[]): - Не является научным источником и не добавляет новых теорем/эмпирики.
+    UNCLASSIFIED line 39 (ops=[]): - Не заявляет объединённых межзаконных неравенств и связей по совпадению имён.
+    UNCLASSIFIED line 40 (ops=[]): - Не перезаписывает исторический source status validated v2 (HC-κ/HC-σ там остаются со статусом **не объявлено
+PASS | 10b. non-vacuous gate v3 (O-3): broad-op lines exist AND >=1 broad-op line explicitly classified per file (both md) | candidate broad=12 classified_broad=5 classified=28; owner-record broad=10 classified_broad=9 classified=13
+PASS | 10c. no FORBIDDEN pair/cross-law/chained hits anywhere (both md; distinct pairs on prose, tagged pairs on prose+TABLE, generic+chained on all lines) | []
+PASS | 10d. fail-closed (real check, no hardcoded True): UNCLASSIFIED-prose comparison-op violations == 0 AND NOT(broad-op>0 AND classified==0) per file | cmp_viol=0
+PASS | 10e. both md scanned; explicit QUOTE+TABLE classes nonempty for both | candidate={'UNCLASSIFIED': 111, 'QUOTE': 18, 'LOCATOR_PROSE': 1, 'TABLE': 9} locprose_cmp_logged=0; owner-record={'UNCLASSIFIED': 27, 'TABLE': 8, 'QUOTE': 5} locprose_cmp_logged=0
+PASS | 10f. O-1 audit: negation-suppressed hits on genuine bundle == 0 (any suppressed hit is logged above and fails here for human review) | suppressed=0
+PASS | 11. closure words only in negations/candidate/status lines | logged=13 bad=[]
+PASS | 11b. candidate carries explicit non-closure status line 
+PASS | 12. F1 executed with 252 scope 
+PASS | 12b. F2 scoped search — NOT universal proof of absence 
+PASS | 12c. F3 NOT executed + NOT-CLAIMED while O1 deferred 
+PASS | 12d. n47 per-event «не сохранено» present 
+
+=== SUMMARY ===
+closure quotes checked: 262, mismatches: 0
+v2 preservation quotes checked: 252, mismatches: 0
+scan candidate: classes={'UNCLASSIFIED': 111, 'QUOTE': 18, 'LOCATOR_PROSE': 1, 'TABLE': 9} broad_op=12 classified=28 classified_broad=5 suppressed=0 locprose_cmp=0 violations=0
+scan owner-record: classes={'UNCLASSIFIED': 27, 'TABLE': 8, 'QUOTE': 5} broad_op=10 classified=13 classified_broad=9 suppressed=0 locprose_cmp=0 violations=0
+checks total: 44, failed: 0
+RESULT: ALL_CHECKS_PASS
