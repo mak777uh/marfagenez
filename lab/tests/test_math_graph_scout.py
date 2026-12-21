@@ -81,7 +81,7 @@ class MathGraphScoutTests(unittest.TestCase):
             "docs/FINDING-2030.md": "10.1088/1367-2630/aa9fcd Theorem 2 papers/hordijk18-raf-cot.pdf fragment_read section §2.2 and §3",
             "checks/closed_raf_organization.py": "def closed_raf_cp def expand_to_rn org.raf_source flux_organization",
             "docs/FINDING-2032.md": "Theorem 2(ii) in RN",
-            "docs/FINDING-2033.md": "Sv ≥ 0 flow flux",
+            "docs/FINDING-2033.md": "S·v ≥ 0 flow flux",
             "docs/FINDING-2034.md": "spontaneous_nonfood Theorem 2(ii)",
             "docs/FINDING-2035.md": "RN из R' rprime_bad = 0 (800 сетей)",
         }
