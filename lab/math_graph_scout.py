@@ -265,36 +265,89 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
                  kg_raw: bytes, source_raw: dict[str, bytes]) -> dict[str, Any]:
     paper_reading_text = source_raw[PAPER_READING_PATH].decode("utf-8")
     checker_text = source_raw[PAPER_CHECKER_PATH].decode("utf-8")
-    history_texts = {path: raw.decode("utf-8") for path, raw in source_raw.items()
-                     if path in THEOREM_FINDING_PATHS}
+    history_texts = {
+        path: source_raw[path].decode("utf-8")
+        for path in THEOREM_FINDING_PATHS
+    }
     pilot_raw = source_raw[PILOT_PATH]
+
     formulas = [row for row in nodes if row.get("kind") == "formula"]
     if not formulas:
         raise CFError("pinned KG contains no formula nodes")
     readiness = [formula_readiness(row) for row in formulas]
     ready = sum(1 for row in readiness if row["ready_for_semantic_composition"])
 
-    # Pin the local witness rather than reconstructing it from a summary.
-    required_phrases = [
-        "22 002",
-        "176 016",
-        "DynamicOrg",
-        "RAF",
-        "14 603",
-        "2 357",
-        "350",
-        "raf_source",
+    # Pin all prior findings and the actual checker; do not reconstruct this history from memory.
+    required_pilot_markers = [
+        "22 002", "176 016", "DynamicOrg", "RAF", "14 603",
+        "2 357", "350", "raf_source",
     ]
-    absent = [phrase for phrase in required_phrases if phrase not in pilot_text]
+    absent = [phrase for phrase in required_pilot_markers if phrase not in pilot_text]
     if absent:
-        raise CFError("MATH-PILOT-02 no longer contains expected reviewed scope markers: " + ", ".join(absent))
+        raise CFError("MATH-PILOT-02 no longer contains reviewed scope markers: " + ", ".join(absent))
+
+    for marker in ("def closed_raf_cp", "def expand_to_rn", "org.raf_source", "flux_organization"):
+        if marker not in checker_text:
+            raise CFError("closed-RAF checker is missing expected implementation marker: " + marker)
+
+    required_history_markers = {
+        "docs/FINDING-2032.md": ("Theorem 2(ii)", "RN"),
+        "docs/FINDING-2033.md": ("Sv ≥ 0", "flux"),
+        "docs/FINDING-2034.md": ("spontaneous_nonfood", "Theorem 2(ii)"),
+        "docs/FINDING-2035.md": ("RN из R'", "rprime_bad = 0", "800 сетей"),
+    }
+    for source_path, markers in required_history_markers.items():
+        text = history_texts[source_path]
+        absent = [marker for marker in markers if marker not in text]
+        if absent:
+            raise CFError(f"{source_path} missing reviewed marker(s): " + ", ".join(absent))
 
     evidence = external_evidence_card(nodes, paper_reading_text)
+    source_hashes = {
+        path: sha256_bytes(raw)
+        for path, raw in sorted(source_raw.items())
+    }
+
+    theorem_check = {
+        "checker_path": PAPER_CHECKER_PATH,
+        "checker_sha256": source_hashes[PAPER_CHECKER_PATH],
+        "definition_links": {
+            "closed_raf_predicate": "closed_raf_cp",
+            "raf_predicate": "checks.organization.raf_source",
+            "organization_predicate": "COT Organization evaluated in the paper's RN projection",
+            "flux_predicate": "flux_organization / flux_self_maintaining",
+        },
+        "paper_projection": {
+            "reaction_network": "RN = (X, expanded R' reactions ∪ food inflow ρ_F ∪ species outflow ρ_X)",
+            "critical_detail": "The expanded reaction network is constructed from the selected RAF subset R', not from the entire source network.",
+            "closure": "CP: R' contains reactions whose reactants and at least one catalyst are available from the food set or products of R'.",
+        },
+        "prior_project_reading": {
+            "finding": "FINDING-2030",
+            "scope": "The source record states that §2.2 (CP) and §3 (Theorem 2 and opening proof) were read from the pinned 14-page PDF.",
+            "pdf_sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42",
+            "full_article_reviewed": False,
+        },
+        "prior_project_checks": {
+            "FINDING-2032": "Earlier whole-network RN reading produced a unionNet violation; this was not the final R'-projected interpretation.",
+            "FINDING-2033": "Flow-based self-maintenance S·v ≥ 0 was checked alongside the project's combinatorial predicate; two sets among 92 differed without changing the reported Theorem 2 verdicts.",
+            "FINDING-2034": "An intermediate theorem-domain classification was corrected; do not reuse it as the final theorem statement.",
+            "FINDING-2035": "Corrected RN construction from R' yielded zero Theorem 2(ii) violations across the reported 800 small random networks; the earlier whole-network RN comparison had 27 violations in the 4×3 sample.",
+        },
+        "status": "computationally_checked_on_declared_small_samples_not_a_Lean_proof",
+    }
+
     composition = {
         "composition_id": "MATH-CROSSWALK-COT-RAF-DYNAMIC-001",
         "kind": "cross_source_semantic_composition",
-        "status": "candidate",
-        "internal_source": {
+        "status": "bounded_computational_result_with_unresolved_projection",
+        "external_result": {
+            "evidence_id": evidence["evidence_id"],
+            "theorem_locator": evidence["source"]["exact_locator"],
+            "formal_relation": evidence["result"]["value"],
+        },
+        "prior_theorem_check": theorem_check,
+        "new_internal_result": {
             "path": PILOT_PATH,
             "sha256": sha256_bytes(pilot_raw),
             "scope": "exact finite classes A/B only",
@@ -304,40 +357,43 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
                 "independent_exact_solver_pairs": 176016,
                 "solver_mismatches": 0,
             },
-            "local_relation": "DynamicOrg does not imply the project's raf_source predicate in the declared finite classes",
-            "reported_nonconverse_cases": 14603,
-            "reported_static_org_mass_raf_not_dynamic_fix_cases": 2357,
+            "project_predicate": "raf_source",
+            "dynamic_predicate": "DynamicOrg: Organization on the full carrier reached by the project's step operator",
+            "dynamic_org_without_raf_cases": 14603,
+            "static_org_mass_raf_without_step_reachability_cases": 2357,
             "zero_enabled_boundary_cases_reported_separately": 350,
-            "positive_control": "The pilot's uncatalyzed ∅→A example is step-reachable as an Organization but is not accepted by raf_source.",
-            "nonbootstrap_witness": "The catalyzed ∅→A reaction with catalyst A is statically Organization/MassMaintaining/raf_source on carrier {A}, but the empty food set never enables it under step.",
-            "evidence_status": "computationally_verified_within_declared_classes",
-        },
-        "external_source": {
-            "evidence_id": evidence["evidence_id"],
-            "theorem_locator": evidence["source"]["exact_locator"],
-            "formal_relation": evidence["result"]["value"],
+            "bounded_conclusion": (
+                "Within classes A/B, the project's raf_source predicate is neither necessary nor "
+                "sufficient for DynamicOrg: there are DynamicOrg cases without raf_source, and "
+                "static Organization + MassMaintaining + raf_source cases that are not step-reachable."
+            ),
+            "minimal_dynamic_nonraf_witness": "The uncatalyzed reaction ∅→A is reached in one step and gives an Organization, but is not accepted by raf_source.",
+            "minimal_static_nonbootstrap_witness": "The catalyzed reaction ∅→A with catalyst A is a static Organization/MassMaintaining/raf_source carrier {A}; with empty food, step never enables it.",
+            "evidence_status": "computationally_verified_within_declared_finite_classes",
         },
         "synthesis": (
-            "The external theorem distinguishes closed RAF from chemical organization; "
-            "the project's finite pilot supplies in-project non-converse witnesses for its "
-            "own raf_source predicate and DynamicOrg reachability proxy, and separately finds "
-            "static Organization/MassMaintaining/raf_source carriers that do not bootstrap "
-            "from the empty food set. This is consistent with the paper's distinction but is "
-            "not a reproduction of its theorem or a proof that the definitions coincide."
+            "The paper's Theorem 2(ii) is a static relation in RN constructed from the chosen closed RAF R'. "
+            "The project's earlier CP/RN checker reproduces that projection on bounded small samples, "
+            "while MATH-PILOT-02 studies a different axis: reachability of the full carrier from a food set. "
+            "In its finite classes, raf_source is neither necessary nor sufficient for DynamicOrg. "
+            "Therefore chemical organization, RAF membership and step reachability must remain separate "
+            "predicates; a theorem connecting them needs an explicit common projection."
         ),
         "what_is_not_derived": [
-            "No implication between the paper's closed RAF and project DynamicOrg is asserted.",
-            "No equivalence between the paper's RAF and project raf_source is asserted.",
-            "No universal theorem outside the enumerated project classes is asserted.",
+            "The paper's closed-RAF theorem is not a theorem about the project's DynamicOrg step operator.",
+            "No equality between every paper definition and every project implementation is asserted.",
+            "The finite neither-necessary-nor-sufficient result is not generalized beyond classes A/B.",
+            "No implication to persistence, perturbation robustness, organismal viability or open-ended evolution is asserted.",
         ],
         "next_cheapest_falsifier": (
-            "Write an explicit symbol/predicate projection between the paper's CRS/RN definitions "
-            "and the project's raf_source, Organization and step operators; then run the exact "
-            "finite comparison on a shared reaction-network class with a named counterexample arm."
+            "Use the same finite reaction networks and food sets to evaluate (i) the paper's exact CP and RN from R', "
+            "(ii) the shared project raf_source predicate, (iii) COT Organization/flux maintenance, and "
+            "(iv) step reachability. Derive and plant a candidate extra condition for reachability, then search "
+            "the complete declared class for a counterexample before any Rust-scale run."
         ),
         "discovery_validation_split": {
-            "discovery": "The internal finite enumeration and external Theorem 2 are joined here as a candidate crosswalk.",
-            "validation": "No independent project implementation of the paper's exact definitions has yet been run; this comparison is not cross-domain validation.",
+            "discovery": "The external Theorem 2, the prior CP/RN implementation and the new A/B finite enumeration are composed as a bounded semantic crosswalk.",
+            "validation": "The CP/RN checker has finite computational checks, not a Lean reproduction of the paper's proof. The new RAF-to-DynamicOrg projection remains open and is not cross-domain validated.",
         },
     }
 
@@ -346,7 +402,7 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
         "base_commit": commit,
         "inputs": {
             KG_PATH: sha256_bytes(kg_raw),
-            PILOT_PATH: sha256_bytes(pilot_raw),
+            **source_hashes,
         },
         "formula_inventory": {
             "total": len(formulas),
@@ -362,6 +418,7 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
             "This scout is a deterministic one-shot read-only pass, not a daemon or task publisher.",
             "The external card is a theoretical comparator, not an empirical numerical measurement.",
             "Formula inventory readiness is computed from explicit machine-readable fields only.",
+            "Prior theorem checks and new finite enumeration are bounded; they are not Lean proofs of the paper or universal laws.",
             "No canonical KG nodes, formula records, Lean laws or epistemic statuses are changed.",
         ],
     }
