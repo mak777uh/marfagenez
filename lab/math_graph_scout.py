@@ -209,7 +209,7 @@ def external_evidence_card(nodes: list[dict[str, Any]], paper_reading_text: str)
             "published": "2018-01-29",
             "doi": EXPECTED_DOI,
             "url": "https://doi.org/" + EXPECTED_DOI,
-            "exact_locator": "Section 3.1, Theoretical results, Theorem 2(ii)-(iii); Discussion §4",
+            "exact_locator": "§3, Theorem 2(ii)-(iii); §2.2, closure property (CP)",
             "quoted_fragment": EXPECTED_QUOTE,
             "quote_word_count": len(EXPECTED_QUOTE.split()),
             "licence": "CC BY 3.0 (publisher record)",
@@ -292,7 +292,7 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
 
     required_history_markers = {
         "docs/FINDING-2032.md": ("Theorem 2(ii)", "RN"),
-        "docs/FINDING-2033.md": ("Sv ≥ 0", "flux"),
+        "docs/FINDING-2033.md": ("S·v ≥ 0", "flux"),
         "docs/FINDING-2034.md": ("spontaneous_nonfood", "Theorem 2(ii)"),
         "docs/FINDING-2035.md": ("RN из R'", "rprime_bad = 0", "800 сетей"),
     }
