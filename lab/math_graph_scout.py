@@ -81,6 +81,25 @@ def _typed_symbol(symbol: str, definition: Any) -> bool:
     )
 
 
+def _valid_expression(node: Any, symbols: dict[str, Any], depth: int = 0) -> bool:
+    """Accept only a small typed expression tree with declared symbol leaves."""
+    if depth > 64 or not isinstance(node, dict):
+        return False
+    if set(node) == {"symbol"}:
+        return isinstance(node["symbol"], str) and node["symbol"] in symbols
+    if set(node) == {"value"}:
+        return isinstance(node["value"], (int, float)) and not isinstance(node["value"], bool)
+    if set(node) == {"op", "args"}:
+        op = node["op"]
+        args = node["args"]
+        return (
+            isinstance(op, str) and bool(op.strip())
+            and isinstance(args, list) and bool(args)
+            and all(_valid_expression(arg, symbols, depth + 1) for arg in args)
+        )
+    return False
+
+
 def formula_readiness(node: dict[str, Any]) -> dict[str, Any]:
     """Require exact, typed formula objects; LaTeX and symbol-name overlap are insufficient."""
     math = node.get("math")
@@ -92,9 +111,6 @@ def formula_readiness(node: dict[str, Any]) -> dict[str, Any]:
         missing.append("math.statement")
 
     structure = math.get("structure")
-    if not isinstance(structure, dict) or not structure:
-        missing.append("typed math.structure AST")
-
     symbols = math.get("symbols")
     if not isinstance(symbols, dict) or not symbols:
         missing.append("typed math.symbols")
@@ -105,6 +121,12 @@ def formula_readiness(node: dict[str, Any]) -> dict[str, Any]:
         )
         if invalid:
             missing.append("symbol definitions/units: " + ", ".join(invalid[:8]))
+
+    if isinstance(symbols, dict) and symbols:
+        if not _valid_expression(structure, symbols):
+            missing.append("typed math.structure AST with declared symbol leaves")
+    else:
+        missing.append("typed math.structure AST with declared symbol leaves")
 
     units = math.get("units")
     if not isinstance(units, dict) or not units:
@@ -151,12 +173,12 @@ def discover_formula_pairs(formulas: list[dict[str, Any]]) -> list[dict[str, Any
             left = source["math"]["symbols"]
             right = target["math"]["symbols"]
             shared = sorted(set(left) & set(right))
-            compatible = [
-                name for name in shared
-                if left[name]["unit"] == right[name]["unit"]
-            ]
-            if not compatible:
+            # Fail closed on any shared-name unit disagreement. A single
+            # matching symbol is not enough to license a relation between
+            # formulas whose other shared symbols have incompatible dimensions.
+            if not shared or any(left[name]["unit"] != right[name]["unit"] for name in shared):
                 continue
+            compatible = shared
             key = (source["id"], target_id, str(relation))
             found[key] = {
                 "candidate_id": "MC-" + sha256_bytes(
