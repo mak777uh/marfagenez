@@ -552,7 +552,7 @@ def commits_since_log() -> list[tuple[str, str]]:
     ).stdout.strip()
     rng = "HEAD" if not last else f"{last}..HEAD"
     out = subprocess.run(
-        ["git", "log", "--format=%h %s", rng],
+        ["git", "log", "--no-merges", "--format=%h %s", rng],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     return [tuple(line.split(" ", 1)) for line in out.splitlines() if line.strip()]
