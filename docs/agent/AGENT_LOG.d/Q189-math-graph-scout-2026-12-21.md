@@ -45,3 +45,8 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 
 - 90319296b07d19608ab8a095930a386a0e3fc93a — require a recursively well-typed expression tree with declared symbol leaves; reject any shared-symbol unit conflict.
 - 820699fe3fed0e52d63a78a7e5fcc662e2ade5d4 — add a regression test for malformed expression trees with undeclared symbol leaves.
+
+- fb87b8bbe7c357ce93a0ac2e8c4b3b1728977647 — interim synthetic PR merge handling.
+- 90319296b07d19608ab8a095930a386a0e3fc93a — strict recursive typed AST and shared-symbol unit compatibility.
+- 820699fe3fed0e52d63a78a7e5fcc662e2ade5d4 — malformed AST regression test.
+- e18f7feb2bf5788e0b72b70f97cef8e53fec921c — precise GitHub synthetic PR merge filtering; ordinary merge commits remain in backlog.
