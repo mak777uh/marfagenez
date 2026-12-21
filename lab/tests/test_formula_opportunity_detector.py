@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ from lab.formula_opportunity_detector import (
     detect_opportunities,
     parse_nodes,
     process_event,
+    run_pinned_math_scout,
     validate_opportunity_shape,
 )
 
@@ -345,6 +347,53 @@ class TestEventProcessing(unittest.TestCase):
                 )
             self.assertEqual(cp.acks, [])
             self.assertFalse((out / "events" / "17-cccccccccccc.json").exists())
+
+    def test_pre_scout_commit_is_explicitly_skipped_and_event_is_acked(self):
+        with tempfile.TemporaryDirectory(prefix="formula-opportunity-old-snapshot-") as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.invalid"], check=True)
+            (repo / "README.md").write_text("pre-Q-189\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "README.md"], check=True)
+            subprocess.run(
+                ["git", "-C", str(repo), "commit", "-m", "pre-scout fixture"],
+                check=True, capture_output=True,
+            )
+            old_commit = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+            ).strip()
+
+            scout = run_pinned_math_scout(repo, old_commit, dry_run=True)
+            self.assertEqual(scout["status"], "skipped_snapshot_predates_math_scout")
+            self.assertEqual(scout["base_commit"], old_commit)
+            self.assertEqual(scout["schema"], "math-graph-scout-skip/v1")
+
+    def test_historical_scout_skip_has_no_fake_artifact_and_allows_cursor_progress(self):
+        with tempfile.TemporaryDirectory(prefix="formula-opportunity-skip-") as tmp:
+            out = Path(tmp)
+            cp = FakeControlPlane(out)
+
+            def reader(repo, commit, path):
+                return self.before if commit == "a" * 40 else self.after
+
+            def skipped_scout(repo_root, commit, dry_run):
+                return {
+                    "schema": "math-graph-scout-skip/v1",
+                    "status": "skipped_snapshot_predates_math_scout",
+                    "base_commit": commit,
+                    "reason": "historical pinned snapshot predates Q-189",
+                }
+
+            result = process_event(
+                cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
+                git_reader=reader, math_scout_runner=skipped_scout,
+            )
+            self.assertEqual(result["math_scout"]["status"], "skipped_snapshot_predates_math_scout")
+            self.assertEqual(result["derived_artifacts"], [])
+            self.assertEqual(result["ack"], "acked")
+            self.assertEqual(len(cp.acks), 1)
+            self.assertTrue((out / "events" / "17-cccccccccccc.json").is_file())
 
     def test_output_conflict_does_not_ack(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
