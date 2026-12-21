@@ -871,6 +871,9 @@ run_preflight() {
   # (k=2) он обязан быть красным (T1: R0 <= 1 всегда), а не свойством дерева.
   preflight_check cascade_ceiling python3 checks/cascade_ceiling.py --check
   preflight_check cascade_ceiling_selftest python3 checks/cascade_ceiling.py --selftest
+  # MATH-CONTOUR-001: точный ресурсный пилот; без Rust-симуляции и эмпирического клейма.
+  preflight_check resource_margin python3 checks/resource_margin.py --check
+  preflight_check resource_margin_selftest python3 checks/resource_margin.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest

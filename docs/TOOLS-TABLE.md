@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `6748a02a`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `b3600fa4`._
 
 | инструмент | что делает |
 |---|---|
@@ -260,6 +260,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/capacity_check.py` | Capacity: what does the corrected formula predict, and what is measured? |
 | `checks/capacity_law.py` | Binomial(n, 1/cells) pmf, in log space to avoid overflow. |
 | `checks/capacity_two_answers.py` | LAW-capacity's closed form against the code it claims to derive from. |
+| `checks/cascade_ceiling.py` | cascade_ceiling.py — потолочный гейт каскада (E0.1a; в репо с цикла 1445, 21.12). |
 | `checks/chemoton_knockout.py` | checks/chemoton_knockout.py — knockout подсистемы: один отказ, два формализма, вердикт назван заранее. |
 | `checks/ci_workflow.py` | Does the CI workflow describe a gate that can actually run? |
 | `checks/claim_evidence_quote.py` | Опора утверждения обязана нести ДОСЛОВНУЮ цитату и sha256 источника. |
@@ -566,6 +567,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/reproduce_pin.py` | REPRODUCE.md должен называть существующий пин и рабочую команду гейта. |
 | `checks/reproduction_hashes.py` | Хеши воспроизведения: `hashes_match: true` обязано быть числом, а не словом. |
 | `checks/research_state_fresh.py` | checks/research_state_fresh.py — T2.4: RESEARCH-STATE свеж и цитаты разрешаются. |
+| `checks/resource_margin.py` | checks/resource_margin.py — точная проверка запаса прочности общего пула (MATH-PILOT-01). |
 | `checks/result.py` | Единый формат результатов эксперимента. |
 | `checks/result_commit_test.py` | Focused regression tests for result model_commit pinning. |
 | `checks/results_allowlist.py` | `results/` holds run records of the model — and nothing else. |

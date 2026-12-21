@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 209,
+    "gate": 210,
     "imported": 20,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 298,
+  "gate_lines": 300,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "2f3a99f305dd9f24b188f99a0aa8e327d2daa2c09f14fb94282eb63b66f3b4d9",
-    "run.sh": "a210109f8418f4b5957d74545e52595d9436bb649d54fb0c0f92cb9e1534c92a",
+    "checks_listing": "916154831c25655e97eb41427f98a0e10c50f4cfcf97884c3c9af114baf17d09",
+    "run.sh": "8b94f3b6769a0e4a36c5a7c573a0810df63bcd8623749e4596c5012b8e428055",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 209,
+  "instruments": 210,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -367,6 +367,7 @@
     "checks/reproduce_pin.py": "gate",
     "checks/reproduction_hashes.py": "gate",
     "checks/research_state_fresh.py": "gate",
+    "checks/resource_margin.py": "gate",
     "checks/result.py": "imported",
     "checks/result_commit_test.py": "imported",
     "checks/results_allowlist.py": "gate",

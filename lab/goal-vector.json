@@ -119,7 +119,7 @@
    ],
    "weight": 3,
    "axis": "open_evolution",
-   "next": "Q-137 закрыт partial (C-144, FINDING-2235): канал 1-го поколения подтверждён, каскада 2-го поколения нет, L4 не закрыт; следующие движущие — Q-132 (S3 проприоцепция, PREREG-PROPRIO-001 skel) + Q-134 шаг 2 (DECLARE); per-process видимость defect (N6 ledger_openness)"
+   "next": "Q-137 закрыт partial (C-144, FINDING-2235): канал 1-го поколения подтверждён, каскада 2-го поколения нет, L4 не закрыт; следующие движущие — Q-132 (S3 проприоцепция, PREREG-PROPRIO-001 skel) + Q-134 шаг 2 (DECLARE) + Q-191 (MATH-PILOT-01: read-only ресурсные потоки A/G/Gn/Gf по MATH-CONTOUR-001); следующий ранг — Q-139 (S2F), Q-190 (Lean resource margin после Q-149), Q-192/Q-193; per-process видимость defect (N6 ledger_openness)"
   }
  },
  "distance": 3,
