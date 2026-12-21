@@ -790,7 +790,7 @@
   },
   "generated_by": "checks/gate_fault_injection.py --matrix --write",
   "problems": [],
-  "protocol_sha256": "6ea43f754381d868201f72ea353d955cded20ee26a96e93f0b870556ecc55851",
+  "protocol_sha256": "0cd7cf79ac7d43cf3ffcc9de1fe1ce52f954fea9fba76197d4485280548f5cbb",
   "run_sh_sha256": "8b94f3b6769a0e4a36c5a7c573a0810df63bcd8623749e4596c5012b8e428055",
   "sections": [
     {

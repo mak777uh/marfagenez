@@ -107,7 +107,7 @@ mean-field-версии — что ёмкость **растёт** с число
 Живые числа совпадают с деревом: <!-- live:lean_theorems -->1130<!-- /live --> теорем,
 <!-- live:lean_files -->160<!-- /live --> `.lean` на диске, из них
 <!-- live:lean_with_theorems -->157<!-- /live --> несут теоремы (два числа файлов —
-`PROTOCOL.md` §12.2), 889 тестов Rust, 0 живых `sorry`.
+`PROTOCOL.md` §12.2), 890 тестов Rust, 0 живых `sorry`.
 
 ---
 

@@ -564,8 +564,8 @@ marfagenez/
 
 | Показатель | Значение |
 |---|---:|
-| Rust `#[test]`-атрибуты | <!-- live:tests -->889<!-- /live --> |
-| Файлы Rust-тестов | <!-- live:test_files -->89<!-- /live --> |
+| Rust `#[test]`-атрибуты | <!-- live:tests -->890<!-- /live --> |
+| Файлы Rust-тестов | <!-- live:test_files -->90<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->34<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->21<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->150<!-- /live --> |
@@ -575,7 +575,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `b3600fa4`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `4d13ed78`._
 
 ### Дерево в цифрах
 
