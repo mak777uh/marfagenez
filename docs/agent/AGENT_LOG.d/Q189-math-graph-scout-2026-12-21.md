@@ -52,3 +52,6 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - e18f7feb2bf5788e0b72b70f97cef8e53fec921c — precise GitHub synthetic PR merge filtering; ordinary merge commits remain in backlog.
 
 - 1d3fb4ad9e896b04d33bc82c609bace30fa63b61 — align the unit-test pilot snapshot with all pinned count/status markers used by the report builder.
+
+- ab6458eb48c1b9fa2447e586722e57a7a0d0da0f — require formula-level unit maps to exactly match each typed symbol's unit declaration.
+- fa9db5f5ba4ad779d3c60ba41f345d70dc30b05b — add a regression test for conflicting formula-level and symbol-level units.
