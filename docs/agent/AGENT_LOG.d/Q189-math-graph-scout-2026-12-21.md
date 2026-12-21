@@ -50,3 +50,5 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - 90319296b07d19608ab8a095930a386a0e3fc93a — strict recursive typed AST and shared-symbol unit compatibility.
 - 820699fe3fed0e52d63a78a7e5fcc662e2ade5d4 — malformed AST regression test.
 - e18f7feb2bf5788e0b72b70f97cef8e53fec921c — precise GitHub synthetic PR merge filtering; ordinary merge commits remain in backlog.
+
+- 1d3fb4ad9e896b04d33bc82c609bace30fa63b61 — align the unit-test pilot snapshot with all pinned count/status markers used by the report builder.
