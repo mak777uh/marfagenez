@@ -68,3 +68,9 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - 50c877c8f36fec3f8008525cb435a92f632a33b5 — register the combined event-driven detector/scout in TOOLS-REGISTRY.
 
 - 9ad752dbe97a24411d478a35217dce05df7753e8 — append event-triggered P1 → Q-189 scout semantics to AGENT_STATE.
+
+- a46986012164f4cf754e3cb2efbe6116c76a3baa — main `integration-finish` now registers the one-shot consumer before the event, then performs bounded math event draining; failures retain the unacked event and return nonzero.
+- 043139cb4800aa985ac214a0bd25ea70075d6732 — add CLI dispatch tests for register → finish → drain order, fail-closed replay outcome, multi-batch drain, bounded backlog and malformed consumer summaries.
+- 0136bb61ddd70c047058d8bdde5d7777ac0a5227 — document the automatic CLI trigger and bounded replayable drain in Continuous Formalization.
+- a35e864339f9b5419b8fdbd60110fa236a32f157 — update TOOLS-REGISTRY with the main CLI → P1 consumer → Q-189 scout path.
+- 9de235067ebed230082efa7822f9ad306573bb81 — append the orchestration behavior to AGENT_STATE after the implementation.
