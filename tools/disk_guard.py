@@ -38,6 +38,10 @@ failed`) — это выглядело как сломанный репозит�
     --clean      удалить безопасное: gate-pin, тестовые worktree, брошенные .lake
     --selftest
 
+    --check также печатает строку vhdx: фактический размер виртуального диска
+    на хосте против занятого внутри — «диск раздут на N» (P-045). Строка
+    отчётная: на rc не влияет, сжатие vhdx — действие владельца машины.
+
 ## Что считается безопасным к удалению
 
 | путь | почему безопасно |
@@ -89,6 +93,12 @@ SAFE_PATTERNS = (
 #: Дампы падений WSL. Лежат на хосте, поэтому ищутся не `df`, а по пути `%TEMP%`.
 DUMP_ROOT_GLOB = "/mnt/c/Users/*/AppData/Local/Temp/wsl-crashes"
 
+#: VHDX виртуального диска WSL на хосте. P-045: прибор обязан мерить его
+#: фактический размер против занятого внутри и говорить «диск раздут на N».
+#: Переопределяется env только для тестов.
+VHDX_GLOB = os.environ.get("DISK_GUARD_VHDX_GLOB",
+                           "/mnt/c/Users/*/AppData/Local/wsl/*/ext4.vhdx")
+
 #: Worktree, у которого `.lake` НЕ удаляем: там идёт работа.
 KEEP_LAKE_IN = ("lit260", "marfagenez")
 
@@ -121,6 +131,44 @@ def host_free_gb() -> float | None:
         return float(r.stdout.strip().replace(",", "."))
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
+
+
+def used_inside_gb() -> float | None:
+    """Занято внутри WSL (GiB) по statvfs корня; None, если не измерить."""
+    try:
+        st = os.statvfs("/")
+        return (st.f_blocks - st.f_bfree) * st.f_frsize / 1024.0 ** 3
+    except OSError:
+        return None
+
+
+def vhdx_inflation(glob_override: str | None = None,
+                   used_gb: float | None = None) -> list[dict] | None:
+    """Фактический размер vhdx на хосте против занятого внутри (P-045).
+
+    Отчётные данные только: на rc прибор не влияет (сжатие vhdx — действие
+    владельца машины, не условие гейта). Нет совпадений — None (хост не виден,
+    чисел не выдумываем). Несколько vhdx или занято не измерено — атрибуции
+    нет: честно говорим только размер на хосте.
+    """
+    pattern = (glob_override or VHDX_GLOB).lstrip("/")
+    matches = [p for p in pathlib.Path("/").glob(pattern) if p.is_file()]
+    if not matches:
+        return None
+    single = len(matches) == 1
+    out = []
+    for p in sorted(matches):
+        try:
+            host_gb = p.stat().st_size / 1024.0 ** 3
+        except OSError:
+            continue
+        entry = {"path": str(p), "host_gb": host_gb,
+                 "used_gb": None, "inflated_gb": None}
+        if single and used_gb is not None:
+            entry["used_gb"] = used_gb
+            entry["inflated_gb"] = host_gb - used_gb
+        out.append(entry)
+    return out or None
 
 
 def du_gb(p: pathlib.Path) -> float:
@@ -450,10 +498,41 @@ def selftest() -> int:
         case("подложенный дамп найден и посчитан", len(found) == 1 and found[0][0] == planted)
         case("каталог без дампов даёт пустой список", dump_files(str(pathlib.Path(tmp) / "nope")) == [])
 
+    # P-045: замер инфляции vhdx — отчётный, rc не меняет.
+    with tempfile.TemporaryDirectory() as td:
+        vhdx_dir = pathlib.Path(td)
+        big = vhdx_dir / "ext4.vhdx"
+        with open(big, "wb") as f:
+            f.truncate(5 * 1024 ** 3)  # sparse 5 GiB
+        glob = str(vhdx_dir / "*.vhdx")
+        entries = vhdx_inflation(glob, used_gb=3.0)
+        case("один vhdx: инфляция считается точно",
+             entries is not None and len(entries) == 1
+             and abs(entries[0]["inflated_gb"] - 2.0) < 1e-6
+             and abs(entries[0]["host_gb"] - 5.0) < 1e-6)
+        single_no_used = vhdx_inflation(glob, used_gb=None)
+        case("один vhdx без used: атрибуции нет",
+             single_no_used is not None and len(single_no_used) == 1
+             and single_no_used[0]["inflated_gb"] is None)
+        neg = vhdx_inflation(glob, used_gb=99.0)
+        case("отрицательная инфляция считается честно",
+             neg is not None and len(neg) == 1
+             and neg[0]["inflated_gb"] is not None and neg[0]["inflated_gb"] < 0)
+        other = vhdx_dir / "second.vhdx"
+        with open(other, "wb") as f:
+            f.truncate(1024 ** 3)
+        multi = vhdx_inflation(glob, used_gb=3.0)
+        case("два vhdx: инфляция не заявляется",
+             multi is not None and len(multi) == 2
+             and all(e["inflated_gb"] is None for e in multi))
+        case("нет совпадений -> None",
+             vhdx_inflation(str(vhdx_dir / "nope" / "*.vhdx"), used_gb=3.0) is None)
+
     # Q-115: двухступенчатый --check (стадия 1 без du-обхода, fail-closed).
     global REPORT
     saved = {"REPORT": REPORT, "candidates": candidates,
-             "heavy_worktrees": heavy_worktrees, "enforce_core_pattern": enforce_core_pattern}
+             "heavy_worktrees": heavy_worktrees, "enforce_core_pattern": enforce_core_pattern,
+             "vhdx_inflation": vhdx_inflation, "used_inside_gb": used_inside_gb}
     try:
         with tempfile.TemporaryDirectory() as td:
             REPORT = pathlib.Path(td) / "report.json"
@@ -466,6 +545,10 @@ def selftest() -> int:
             globals()["candidates"] = fake_candidates
             globals()["heavy_worktrees"] = lambda *a, **k: []
             globals()["enforce_core_pattern"] = lambda: (False, "test")
+            globals()["used_inside_gb"] = lambda: 3.0
+            globals()["vhdx_inflation"] = lambda *a, **k: [
+                {"path": "/fake/ext4.vhdx", "host_gb": 5.0,
+                 "used_gb": 3.0, "inflated_gb": 2.0}]
 
             def run_main(args):
                 buf = io.StringIO()
@@ -481,8 +564,21 @@ def selftest() -> int:
             case("свежий отчёт пропускает скан", rc == 0 and calls["n"] == 1)
             case("пропуск помечен в выводе", "пропущен" in out)
             case("список кандидатов читается из отчёта", "planted-scratch" in out)
+            case("строка vhdx печатается в --check",
+                 "vhdx" in out and "раздут на 2.0" in out)
+            globals()["vhdx_inflation"] = lambda *a, **k: [
+                {"path": "/fake/ext4.vhdx", "host_gb": 5.0,
+                 "used_gb": 6.0, "inflated_gb": -1.0}]
+            rc, out = run_main(["--check", "--free-gb", "100"])
+            case("отрицательная инфляция печатается как аномалия",
+                 rc == 0 and "аномалия" in out)
+            globals()["vhdx_inflation"] = lambda *a, **k: [
+                {"path": "/fake/ext4.vhdx", "host_gb": 5.0,
+                 "used_gb": 3.0, "inflated_gb": 2.0}]
             rc, out = run_main(["--check", "--free-gb", "3.0"])
             case("мало места при свежем отчёте -> красный", rc == 1 and "МАЛО МЕСТА" in out)
+            case("инфляция vhdx не меняет красный вердикт",
+                 rc == 1 and "vhdx" in out)
             case("красный сканирует, чтобы показать что чистить", calls["n"] == 2)
             data = json.loads(REPORT.read_text(encoding="utf-8"))
             data["ts"] = time.time() - REPORT_TTL_S - 60
@@ -497,6 +593,8 @@ def selftest() -> int:
         globals()["candidates"] = saved["candidates"]
         globals()["heavy_worktrees"] = saved["heavy_worktrees"]
         globals()["enforce_core_pattern"] = saved["enforce_core_pattern"]
+        globals()["vhdx_inflation"] = saved["vhdx_inflation"]
+        globals()["used_inside_gb"] = saved["used_inside_gb"]
 
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
@@ -559,6 +657,24 @@ def main(argv=None) -> int:
         print("=== disk_guard ===")
     if free is not None:
         print(f"  C: свободно {free:.1f} ГБ (реальный индикатор; df в WSL врёт — P-023)")
+    for entry in vhdx_inflation(used_gb=used_inside_gb()) or []:
+        host_gb = entry["host_gb"]
+        used_gb = entry["used_gb"]
+        inflated_gb = entry["inflated_gb"]
+        if inflated_gb is None:
+            print(f"  C: vhdx {entry['path']}: {host_gb:.1f} ГБ на хосте "
+                  f"(занято внутри не атрибутировано)")
+        elif inflated_gb >= 0.5:
+            print(f"  C: vhdx {host_gb:.1f} ГБ на хосте, внутри занято {used_gb:.1f} ГБ — "
+                  f"диск раздут на {inflated_gb:.1f} ГБ (не возвращено хосту; "
+                  f"сжатие — владельцу машины, P-045)")
+        elif inflated_gb >= 0:
+            print(f"  C: vhdx {host_gb:.1f} ГБ на хосте, внутри {used_gb:.1f} ГБ — "
+                  f"раздутия нет (разница {inflated_gb:.1f} ГБ)")
+        else:
+            print(f"  C: vhdx {host_gb:.1f} ГБ на хосте, внутри занято {used_gb:.1f} ГБ — "
+                  f"отрицательная разница {inflated_gb:.1f} ГБ: аномалия замера "
+                  f"(sparse vhdx), не заявление")
     if cands:
         if not a.quiet:
             print(f"  безопасно удалить: {len(cands)} объектов, {total:.1f} ГБ")

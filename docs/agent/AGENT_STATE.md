@@ -2993,3 +2993,5 @@ AGENT_STATE.md не переписываются никогда — иначе c
 - **Hosted confirmation P-222:** run `50693561955` на `c11c3980` success (job `156426108504`); дерево HEAD содержит реализацию (`e066f2ae` — предок). Карточка P-222 → fixed с verbatim snapshot 3. Hosted для `8d4b824b` не заявляется; Q-132 DESIGN BLOCKED, open_evolution 2.
 
 - **RED gate1443-final-quick root-caused и исправлен:** единственный fail `PREFLIGHT_FAIL perf_baseline_fresh` — отчёт `BASELINE.md` отстал от леджера на 5099 записей (допуск 5000) после серии прогонов гейта; регенерирован штатным `--write` (190314 записей), check зелёный. RED лог `gate1443-final-quick` сохранён; push не был. Процессный урок: регенерировать BASELINE.md перед серией full quick.
+
+- **Инкремент P-045 (кодовый путь, буллет цикла 1443):** `disk_guard --check` печатает инфляцию vhdx report-only — живой замер 21.12: vhdx 48.4 ГБ на хосте против 31.3 ГБ внутри → «диск раздут на 17.1 ГБ»; rc не изменён (только свободное место на C:); selftest 36/36; дизайн endorsed ci-reviewer turn 24; карты P-045/P-023 дополнены фактами и открыты (сжатие vhdx — владельцу машины).
