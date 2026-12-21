@@ -66,3 +66,5 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - 789239a295cd2fecaf488f7caa8ff0a8ead0e5d3 — test durable-before-ack ordering, identical replay, dry-run no-write and no-ack on scout failure.
 - acfab0c800798dc66c437a824448f8f40bda85f9 — document the P1 → Q-189 event-triggered execution path and failure semantics.
 - 50c877c8f36fec3f8008525cb435a92f632a33b5 — register the combined event-driven detector/scout in TOOLS-REGISTRY.
+
+- 9ad752dbe97a24411d478a35217dce05df7753e8 — append event-triggered P1 → Q-189 scout semantics to AGENT_STATE.
