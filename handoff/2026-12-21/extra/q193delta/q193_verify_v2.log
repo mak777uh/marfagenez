@@ -1,0 +1,39 @@
+PASS | quotes: all locator/quote pairs match git show ca54af21a67d | checked=252 mismatches=0
+PASS | quotes: count >= 213 | checked=252
+PASS | counts: block equals recomputation | recomputed={"parameters": 27, "parameters_per_law": {"HeredityCeiling": 5, "RepairEconomy": 9, "LineageBand": 9, "PriceIdentity": 4}, "pairs_total": 10, "pairs_kind_split": {"same-name": 5, "semantic": 5}, "verdict_split": {"не отождествимо": 5, "требуется решение": 5}, "open_items": 6, "dimensions_declared": 14, "dimensions_not_declared": 13}
+PASS | counts: dimension_status values are exactly {объявлено, не объявлено} | ['не объявлено', 'объявлено']
+PASS | R4: verdict labels are clean singletons | ['не отождествимо', 'требуется решение']
+PASS | R4: kind labels are exactly {same-name, semantic} | ['same-name', 'semantic']
+PASS | R4: counts verdict_split matches raw verdicts | {'не отождествимо': 5, 'требуется решение': 5}
+PASS | R4: P2 and P5 basis names the role argument | P2: role (primary); после R1 дополнительно dimension (LB-ρ объявлена); P5: role (R4: названо явно)
+PASS | R4: verdict definitions present 
+PASS | registry: recomputed coverage (by file field) equals evidence block | HeredityCeiling=1; RepairEconomy=0; LineageBand=0; PriceIdentity=3; RepairCapacity=1; SelfReference=0; MetabolicWorld=0
+PASS | R5: SelfReference and MetabolicWorld have 0 registry records 
+PASS | R2: FORMULA-REPAIR-CAPACITY locators only inside r2_non_attribution | []
+PASS | R2: draft-v2 carries the non-attribution statement 
+PASS | R2: RepairCapacity.lean at HEAD declares collapse_threshold 
+PASS | R2: registry has F-032 -> RepairCapacity.lean 
+PASS | R2: superseded warning present in evidence and draft 
+PASS | R1: LB-I/LB-w/LB-m/LB-rho declared with lineage.rs:28/30/32/34 
+PASS | R1: O1 premise fixed (projection, g·I; no false 'nowhere declared') 
+PASS | R1: P2 argument clean (no false undeclared-LB-rho reference) 
+PASS | R1: r1_runtime_dimension_source block present with option a 
+PASS | R3: evidence head pinned to full SHA | ca54af21a67df265666b7246b1fe279ad4feda7c
+PASS | R3: historical head recorded 
+PASS | R3: F1 points at the actual full SHA 
+PASS | R3: rebase clean — no cited file changed between 53a7f78b and ca54af21 | changed=['docs/PROBLEMS.md', 'docs/agent/AGENT_LOG.md', 'docs/agent/AGENT_STATE.md', 'lab/policy/audit-append-only-allowlist.json'] intersection=[]
+PASS | R3: evidence rebase block records empty intersection 
+PASS | R5: inclusion rule block with boundary list 
+PASS | R5: LB-birth_threshold row added 
+PASS | R5: every parameter has role and definition evidence 
+PASS | overclaim: status labels appear only in §7 scale quotes | []
+PASS | overclaim: every inequality line classified (quote/table/locator-prose) | classes={'QUOTE': 22, 'TABLE': 9, 'LOCATOR_PROSE': 2, 'UNCLASSIFIED': 0} unclassified=[]
+PASS | overclaim: no cross-law chained-inequality patterns outside quotes | []
+PASS | overclaim: map labeled Candidate in draft 
+PASS | inequality-line audit logged | classes={'QUOTE': 22, 'TABLE': 9, 'LOCATOR_PROSE': 2, 'UNCLASSIFIED': 0}
+
+=== SUMMARY ===
+quotes checked: 252, mismatches: 0
+checks total: 33, failed: 0
+RESULT: ALL_CHECKS_PASS
+FINAL_RC=0
