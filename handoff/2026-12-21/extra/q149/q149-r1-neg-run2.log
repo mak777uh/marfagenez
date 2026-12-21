@@ -1,0 +1,41 @@
+=== q149 R1 bridge evidence ===
+repo:   /tmp/q149-r1-mock-neg
+HEAD:   9f98351ef919ff420303876475098a9c198f2d5b
+index:  /tmp/q149-r1-mock-neg/lab/state/lean-index/index-9f98351ef919.json
+evidence log: /tmp/q149-r1-mock-neg/lab/state/q149-r1-evidence.log
+C3 marker present: yes (count=1)
+index base_commit matches HEAD: yes
+
+running bridge (output -> gitignored lab/state/lean-kg/q149-r1-9f98351ef919.json) ...
+=== lean_kg_bridge ===
+  index:       lab/state/lean-index/index-9f98351ef919.json
+  declarations:1475
+  edges:       345 {'adjacent_model': 188, 'bogus_relation': 1, 'formalizes': 85, 'proves_under_assumptions': 20, 'weaker_case': 51}
+  problems:    {'error': 3, 'warning': 0}
+    ERROR link_relation_mismatch: links: relation='bogus_relation', expected one of ['formalizes', 'implements', 'proves_under_assumptions'] (Medium.twoLinearChannels_refute_count_law -> F-018)
+    ERROR link_bad_review_status: 'bogus_status' (Medium.twoLinearChannels_refute_count_law)
+    ERROR duplicate_link_across_sections: ('F-018', 'Medium.twoLinearChannels_refute_count_law') in ['links', 'links']
+  canonical KG written: False (must be False)
+  output:      /tmp/q149-r1-mock-neg/lab/state/lean-kg/q149-r1-9f98351ef919.json
+
+targeted counts: link_bad_review_status=1 link_relation_mismatch=1 (total errors=3)
+
+evidence log written: /tmp/q149-r1-mock-neg/lab/state/q149-r1-evidence.log
+# Q-149 R1 bridge evidence (integrated review R1 / coordinator addendum §3)
+# produced-by: q149-r1-bridge-evidence.sh
+# collected: 2026-12-21T15:33:28Z
+# repo HEAD: 9f98351ef919ff420303876475098a9c198f2d5b
+# command: cd /tmp/q149-r1-mock-neg && PYTHONDONTWRITEBYTECODE=1 python3 tools/lean_kg_bridge.py --index lab/state/lean-index/index-9f98351ef919.json --output lab/state/lean-kg/q149-r1-9f98351ef919.json
+# index: lab/state/lean-index/index-9f98351ef919.json sha256=0f23fe311530be92337d3796d79e4277d0ef8e1a9568d2c196ae7d57525ce6f1
+# bridge: tools/lean_kg_bridge.py sha256=0c7bea6a81adaa7ba7ba3e2d5f672eb943b0ab31c6d80ede6b50281d35ec79f4
+# output: lab/state/lean-kg/q149-r1-9f98351ef919.json sha256=41844419e059478031297799356d94cd6014c5c2819f5dadbafda4ef755b4315
+C3 marker present: yes
+link_bad_review_status=1
+link_relation_mismatch=1
+bridge total errors: 3
+tracked-tree unchanged: yes (git status --porcelain identical before/after)
+# rc=11
+
+RESULT: FAIL — a targeted count is non-zero. The log records the ACTUAL
+counts and rc=11, so q149-wiring-docs-apply.py precondition (c) keeps the
+docs apply HELD. Investigate before proceeding.

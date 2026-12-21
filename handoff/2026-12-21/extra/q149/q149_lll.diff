@@ -1,0 +1,178 @@
+16a17,18
+>     E5 provenance-храповик: записи без origin/source не должны расти,
+>        появляться или исчезать молча против docs/LEAN-LINK-PROVENANCE-BASELINE.json
+26a29,44
+> E5 (Q-149 C4, добавлено пакетом provenance/audit): запись СЧИТАЕТСЯ имеющей
+> provenance, если у неё непустое `origin` ИЛИ `source`. Базлайн фиксирует точное
+> состояние: потолок `without_provenance` и полный список `with_provenance`.
+> Любое отклонение — красное, пока базлайн не обновлён вручную (`--update`):
+>   * записей без provenance стало больше потолка — долг вырос;
+>   * provenance появилась у новой записи — долг уменьшился, опустите потолок
+>     (храповик ходит только вперёд, как gate_coverage_fresh F2);
+>   * provenance пропала у записанной записи — молчаливая потеря запрещена;
+>   * записей без provenance меньше потолка при неизменном списке — записи
+>     удалены, опустите потолок;
+>   * файла базлайна нет — красное (fail-closed; базлайн, бэкфилл и правка
+>     прибора обязаны лечь в ОДИН коммит).
+> Остаток: изменение ЗНАЧЕНИЯ origin/source у записи, provenance уже имеющей,
+> храповиком не ловится (опасный случай auto+accepted ловит E009 в
+> checks/lean_graph.py и auto_link_promoted в tools/lean_kg_bridge.py).
+> 
+34a53
+>     python3 checks/lean_link_review.py --update     # ручное обновление базлайна provenance
+38a58
+> import datetime
+53a74
+> PROVENANCE_BASELINE = ROOT / "docs" / "LEAN-LINK-PROVENANCE-BASELINE.json"
+180a202,277
+> # ---------------------------------------------------------------------------
+> # E5 — provenance-храповик (Q-149 C4). Аддитивно: run() выше не изменён.
+> # ---------------------------------------------------------------------------
+> def provenance_status(links_path: Path) -> tuple[int, list[str], int]:
+>     """(total, with_keys, without) — provenance есть, если непустые origin ИЛИ source."""
+>     data = json.loads(links_path.read_text(encoding="utf-8"))
+>     records = [e for s in SECTIONS for e in (data.get(s) or [])]
+>     with_keys = sorted(
+>         f"{e.get('formula_id')}|{e.get('declaration')}" for e in records
+>         if str(e.get("origin") or "").strip() or str(e.get("source") or "").strip())
+>     return len(records), with_keys, len(records) - len(with_keys)
+> 
+> 
+> def provenance_check(links_path: Path, baseline_path: Path) -> tuple[int, list[str], dict]:
+>     """E5: точное состояние (список with_provenance, потолок without) должно совпасть с базлайном.
+> 
+>     Любое отклонение — красное до ручного `--update`: рост долга, уменьшение долга,
+>     потеря provenance, удаление записей, отсутствие файла базлайна.
+>     """
+>     problems: list[str] = []
+>     total, with_keys, without = provenance_status(links_path)
+>     stats = {"total": total, "with_provenance": len(with_keys), "without_provenance": without}
+>     if not baseline_path.exists():
+>         return 1, [f"E5 provenance: нет файла базлайна {baseline_path}; "
+>                    f"создайте его через --update (базлайн, бэкфилл и прибор — в одном коммите)"], stats
+>     try:
+>         base = json.loads(baseline_path.read_text(encoding="utf-8"))
+>     except (OSError, ValueError) as exc:
+>         return 1, [f"E5 provenance: базлайн не читается: {exc}"], stats
+>     ceiling = int(base.get("without_provenance", 0))
+>     recorded = set(base.get("with_provenance") or [])
+>     current = set(with_keys)
+>     stats["ceiling"] = ceiling
+>     lost = sorted(recorded - current)
+>     gained = sorted(current - recorded)
+>     if lost:
+>         problems.append(f"E5 provenance: потеряна provenance у записанных в базлайне записей: {lost[:8]}")
+>     if gained:
+>         problems.append(f"E5 provenance: provenance появилась у {len(gained)} записей сверх базлайна — "
+>                         f"долг уменьшился; опустите потолок через --update: {gained[:8]}")
+>     if without > ceiling:
+>         problems.append(f"E5 provenance: записей без origin/source {without} > потолка {ceiling} — долг вырос")
+>     elif without < ceiling and not gained and not lost:
+>         problems.append(f"E5 provenance: записей без origin/source {without} < потолка {ceiling} "
+>                         f"при неизменном списке with_provenance — записи удалены; опустите потолок через --update")
+>     if not problems:
+>         print(f"provenance: без origin/source {without} из {total} (потолок {ceiling}) — долг не изменился")
+>     return (1 if problems else 0), problems, stats
+> 
+> 
+> def provenance_update(links_path: Path, baseline_path: Path) -> int:
+>     """Ручное обновление базлайна (аналог --update у checks/formula_units_ceiling.py)."""
+>     total, with_keys, without = provenance_status(links_path)
+>     prev: dict = {}
+>     if baseline_path.exists():
+>         try:
+>             prev = json.loads(baseline_path.read_text(encoding="utf-8"))
+>         except (OSError, ValueError):
+>             prev = {}
+>     data = {
+>         "without_provenance": without,
+>         "total": total,
+>         "with_provenance": with_keys,
+>         "date": datetime.date.today().isoformat(),
+>         "scope": "записи lab/lean-formula-links.json (sections links/adjacent/weaker) без непустых origin/source",
+>     }
+>     for k in ("note", "generated_by"):
+>         if k in prev:
+>             data[k] = prev[k]
+>     baseline_path.parent.mkdir(parents=True, exist_ok=True)
+>     baseline_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+>     print(f"provenance-базлайн обновлён: без origin/source {without} из {total}; "
+>           f"с provenance записано {len(with_keys)}")
+>     return 0
+> 
+> 
+265a363,423
+>     # --- E5 provenance-храповик: fixtures ТОЛЬКО во временных каталогах ---
+>     real_baseline = PROVENANCE_BASELINE
+>     real_before = real_baseline.read_bytes() if real_baseline.exists() else None
+> 
+>     def prov_case(title: str, records: list[dict], baseline: dict | None, expect_red: bool, expect_sub: str):
+>         nonlocal ok
+>         with tempfile.TemporaryDirectory(prefix="lean-link-review-prov-") as tmp:
+>             root = Path(tmp)
+>             reg = root / "links.json"
+>             reg.write_text(json.dumps(_registry(records), ensure_ascii=False), encoding="utf-8")
+>             bl = root / "baseline.json"
+>             if baseline is not None:
+>                 bl.write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
+>             rc, problems, _ = provenance_check(reg, bl)
+>             if expect_red:
+>                 good = rc == 1 and any(expect_sub in p for p in problems)
+>             else:
+>                 good = rc == 0 and not problems
+>         print(f"  {'ok  ' if good else 'FAIL'} {title}")
+>         ok = ok and good
+> 
+>     def prov_rec(decl, fid="F-001", provenance=True):
+>         rec = _link(decl, fid=fid)
+>         if provenance:
+>             rec["origin"] = "human"
+>             rec["source"] = "human"
+>         return rec
+> 
+>     prov_case("E5 fires: запись без provenance при потолке 0 краснеет",
+>               [prov_rec("Medium.survivor", provenance=False)],
+>               {"without_provenance": 0, "with_provenance": []}, True, "долг вырос")
+>     prov_case("E5 silent: все записи с provenance, базлайн совпадает — зелёный",
+>               [prov_rec("Medium.survivor"), prov_rec("Medium.other", fid="F-002")],
+>               {"without_provenance": 0, "with_provenance": ["F-001|Medium.survivor", "F-002|Medium.other"]},
+>               False, "")
+>     prov_case("E5 decrease: provenance у новой записи — красное до понижения потолка",
+>               [prov_rec("Medium.survivor"), prov_rec("Medium.other", fid="F-002")],
+>               {"without_provenance": 0, "with_provenance": ["F-001|Medium.survivor"]}, True, "опустите потолок")
+>     prov_case("E5 loss: пропавшая provenance у записанной записи — красное",
+>               [prov_rec("Medium.survivor", provenance=False)],
+>               {"without_provenance": 0, "with_provenance": ["F-001|Medium.survivor"]}, True, "потеряна provenance")
+>     prov_case("E5 growth: новая запись без provenance сверх потолка — красное",
+>               [prov_rec("Medium.survivor"), prov_rec("Medium.other", fid="F-002", provenance=False)],
+>               {"without_provenance": 0, "with_provenance": ["F-001|Medium.survivor"]}, True, "долг вырос")
+>     prov_case("E5 deletion: записей без provenance меньше потолка — красное",
+>               [],
+>               {"without_provenance": 1, "with_provenance": []}, True, "записи удалены")
+>     prov_case("E5 missing baseline: нет файла базлайна — красное (fail-closed)",
+>               [prov_rec("Medium.survivor")], None, True, "нет файла базлайна")
+>     prov_case("E5 specific: provenance-проверка молчит, когда provenance в порядке "
+>               "(дефекты другого класса — зона run(), E1-E4)",
+>               [prov_rec("Medium.survivor"), prov_rec("Medium.ghost", fid="F-002")],
+>               {"without_provenance": 0, "with_provenance": ["F-001|Medium.survivor", "F-002|Medium.ghost"]},
+>               False, "")
+> 
+>     # isolation: реальный базлайн не тронут selftest'ом
+>     real_after = real_baseline.read_bytes() if real_baseline.exists() else None
+>     good = real_before == real_after
+>     print(f"  {'ok  ' if good else 'FAIL'} E5 isolation: реальный базлайн не изменён selftest'ом")
+>     ok = ok and good
+> 
+272a431,432
+>     if "--update" in argv:
+>         return provenance_update(LINKS, PROVENANCE_BASELINE)
+273a434,436
+>     prc, pproblems, pstats = provenance_check(LINKS, PROVENANCE_BASELINE)
+>     for p in pproblems:
+>         print(f"FAIL {p}")
+275,276c438,439
+<         print(json.dumps(stats, ensure_ascii=False))
+<     return rc
+---
+>         print(json.dumps({**stats, "provenance": pstats}, ensure_ascii=False))
+>     return rc or prc

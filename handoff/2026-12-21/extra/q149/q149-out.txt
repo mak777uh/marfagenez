@@ -1,0 +1,4 @@
+  OK   clean tree -> 0 problems
+  OK   planted fail-open -> flagged
+  OK   unwired judging check -> flagged
+selftest: OK

@@ -1,0 +1,915 @@
+{
+  "copied_files": [
+    {
+      "source": "/tmp/q193delta/out_A_genuine.log",
+      "archive_path": "q193delta/out_A_genuine.log",
+      "size_bytes": 19717,
+      "sha256": "bf744512b9c25d9c418d40950e09adc42b1759b86ae27ad9022b614e0cd5ca82",
+      "mtime_utc": "2026-12-21T16:12:04.038001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_B_cand_prose_violation.log",
+      "archive_path": "q193delta/out_B_cand_prose_violation.log",
+      "size_bytes": 20858,
+      "sha256": "81c55f97c3f0af1827605da5999390d07bfbea527cfb1e1313d362c4351482a0",
+      "mtime_utc": "2026-12-21T16:12:04.190001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_C_odrec_violation.log",
+      "archive_path": "q193delta/out_C_odrec_violation.log",
+      "size_bytes": 20759,
+      "sha256": "2eca160d0119842fb4af28360fa25c5d569618b94330f2d573d8f4f6362971f9",
+      "mtime_utc": "2026-12-21T16:12:04.342001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_D_cand_equals_claim.log",
+      "archive_path": "q193delta/out_D_cand_equals_claim.log",
+      "size_bytes": 20233,
+      "sha256": "428d385c920c8abb3f84d18c716ad1b8c411210194f409c6da83966959269451",
+      "mtime_utc": "2026-12-21T16:12:04.494001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_E_negguard_probe.log",
+      "archive_path": "q193delta/out_E_negguard_probe.log",
+      "size_bytes": 19808,
+      "sha256": "13233bc730bc45fe200b14eaef7e50ae39175e9518f77bdb52828b9e47bf7421",
+      "mtime_utc": "2026-12-21T16:12:04.642001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_F2_table_ascii_tagged.log",
+      "archive_path": "q193delta/out_F2_table_ascii_tagged.log",
+      "size_bytes": 20097,
+      "sha256": "909886711ded47dc5bdda81b8cb5d718c7437cd4f6cbbf6c524adb1282a8394a",
+      "mtime_utc": "2026-12-21T16:12:34.298001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_F3_table_greek_tagged_pair.log",
+      "archive_path": "q193delta/out_F3_table_greek_tagged_pair.log",
+      "size_bytes": 19717,
+      "sha256": "c304b609d71b325be5f7a379fafc4107ee0ef2460299c27eeebe66dea3eb3330",
+      "mtime_utc": "2026-12-21T16:12:34.506001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_F_table_tagged.log",
+      "archive_path": "q193delta/out_F_table_tagged.log",
+      "size_bytes": 19717,
+      "sha256": "c304b609d71b325be5f7a379fafc4107ee0ef2460299c27eeebe66dea3eb3330",
+      "mtime_utc": "2026-12-21T16:12:04.798001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_G_locatorprose_cmp.log",
+      "archive_path": "q193delta/out_G_locatorprose_cmp.log",
+      "size_bytes": 19717,
+      "sha256": "266189482bf46cb410a577b92e8fda8daf66dfeb2d5499b693a16a3c80c77ee8",
+      "mtime_utc": "2026-12-21T16:12:04.950001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/out_H_locatorprose_crosslaw.log",
+      "archive_path": "q193delta/out_H_locatorprose_crosslaw.log",
+      "size_bytes": 20620,
+      "sha256": "b2565246c790aa50426712aa14eb8f5d9bbbf4665fc2d154c373c53538d9dc57",
+      "mtime_utc": "2026-12-21T16:12:34.054001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-closure-candidate.md",
+      "archive_path": "q193delta/q193-closure-candidate.md",
+      "size_bytes": 16209,
+      "sha256": "3d84a66f12d44610aa5d9bdf64dabfcb5748c7c838375b950b82b7cdf6b37996",
+      "mtime_utc": "2026-12-21T16:12:34.521844+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-closure-evidence.json",
+      "archive_path": "q193delta/q193-closure-evidence.json",
+      "size_bytes": 116822,
+      "sha256": "7fafb518af898a02da1cc0f583ff8ce51ec96e9559440805bf9cf7d381d6a953",
+      "mtime_utc": "2026-12-21T16:12:03.842718+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-owner-decision-record.md",
+      "archive_path": "q193delta/q193-owner-decision-record.md",
+      "size_bytes": 6320,
+      "sha256": "254db694a91a2868497160feffa88578c87d8ad6ff3b3c82cebad2ce8ab24884",
+      "mtime_utc": "2026-12-21T16:12:34.958079+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-owner-decisions.md",
+      "archive_path": "q193delta/q193-owner-decisions.md",
+      "size_bytes": 35105,
+      "sha256": "dd7bf47c6aa46c4378e8812bbb1e948b61b45d3e41d06269b6f80b5101166272",
+      "mtime_utc": "2026-12-21T16:12:03.878839+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-parameter-map-draft-v2.md",
+      "archive_path": "q193delta/q193-parameter-map-draft-v2.md",
+      "size_bytes": 74503,
+      "sha256": "6f39069e514f907ee65fd6dbf6ccafd0093b603ab100a0b079dddb25820bb914",
+      "mtime_utc": "2026-12-21T16:12:03.854908+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-parameter-map-draft.md",
+      "archive_path": "q193delta/q193-parameter-map-draft.md",
+      "size_bytes": 60685,
+      "sha256": "a9a1c41b262a8de113332d6dd124dc4a0b2b4cf1515ade39ee18de29a69f6990",
+      "mtime_utc": "2026-12-21T16:12:03.882313+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-parameter-map-evidence-v2.json",
+      "archive_path": "q193delta/q193-parameter-map-evidence-v2.json",
+      "size_bytes": 106957,
+      "sha256": "e4e152d377ce728562b900c59d55ccede3093ca34b94e2362e070ea2902434e4",
+      "mtime_utc": "2026-12-21T16:12:03.861178+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-parameter-map-evidence.json",
+      "archive_path": "q193delta/q193-parameter-map-evidence.json",
+      "size_bytes": 83523,
+      "sha256": "abed3e57cd338bc3a37448099d26ae776fd5500230fc39f8afcee81eef719f84",
+      "mtime_utc": "2026-12-21T16:12:03.885813+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-parameter-map-review-v2.md",
+      "archive_path": "q193delta/q193-parameter-map-review-v2.md",
+      "size_bytes": 19088,
+      "sha256": "d20eddec933e69d6b2d7646c56b8293319da6a6f3da9b017046fc3b74fc140a0",
+      "mtime_utc": "2026-12-21T16:12:03.875428+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193-revision-log.md",
+      "archive_path": "q193delta/q193-revision-log.md",
+      "size_bytes": 17309,
+      "sha256": "5e270c3c27776b8cdb89e3b0f59954b1b5750e7ebd1a76acc43572738361f3f9",
+      "mtime_utc": "2026-12-21T16:12:03.865121+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193_verify_v2.log",
+      "archive_path": "q193delta/q193_verify_v2.log",
+      "size_bytes": 3354,
+      "sha256": "07b83e42a478f91e07e2431adec8369bccc2ddbc6422a4d073ab4ff0830b0097",
+      "mtime_utc": "2026-12-21T16:12:03.870001+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/q193_verify_v2.py",
+      "archive_path": "q193delta/q193_verify_v2.py",
+      "size_bytes": 14478,
+      "sha256": "6e86c7b8df72ea52afe77c696e9ba515f6fe50e99be64be304a91386c95b55e5",
+      "mtime_utc": "2026-12-21T16:12:03.868417+00:00"
+    },
+    {
+      "source": "/tmp/q193delta/verify_copy.py",
+      "archive_path": "q193delta/verify_copy.py",
+      "size_bytes": 28079,
+      "sha256": "9368e89f47b0656e492dc6de46fa29871b1955cda3066bd19b321ddaa035a9c2",
+      "mtime_utc": "2026-12-21T16:12:03.886001+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_A0_genuine_sanity.log",
+      "archive_path": "q193v3/out_A0_genuine_sanity.log",
+      "size_bytes": 20034,
+      "sha256": "2565fae4b8247e5d46ed3ccf4119a68a41e4c2994090aafe011d01a077e33b70",
+      "mtime_utc": "2026-12-21T16:19:15.746000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_B1_variantE_now_caught.log",
+      "archive_path": "q193v3/out_B1_variantE_now_caught.log",
+      "size_bytes": 20844,
+      "sha256": "fb2c5f31fa6f5427e31c0b9a94ab6e8e3c7e95f76ac39fb1e4c49dd27f579a33",
+      "mtime_utc": "2026-12-21T16:19:15.938000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_B2_T6_suppressed_10f_fails.log",
+      "archive_path": "q193v3/out_B2_T6_suppressed_10f_fails.log",
+      "size_bytes": 20447,
+      "sha256": "cb986f1f6281c923fcbd05ca174f7b3025156b2529c2765115d9f0ab5ba80ea0",
+      "mtime_utc": "2026-12-21T16:19:16.126000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_C1_F3_table_greek_caught.log",
+      "archive_path": "q193v3/out_C1_F3_table_greek_caught.log",
+      "size_bytes": 20681,
+      "sha256": "2cb434665bf0be7afb856830adcc7c93260bb2819421acbac97b634a3b4ee733",
+      "mtime_utc": "2026-12-21T16:19:16.314000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_C2_F_table_greek_caught.log",
+      "archive_path": "q193v3/out_C2_F_table_greek_caught.log",
+      "size_bytes": 20675,
+      "sha256": "605e9381e812078fe20410a0e2d61baef1135bfadad9c36eb22bdac3aec91e71",
+      "mtime_utc": "2026-12-21T16:19:16.506000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_D1_semicolon_clause_caught.log",
+      "archive_path": "q193v3/out_D1_semicolon_clause_caught.log",
+      "size_bytes": 20837,
+      "sha256": "63df3cb729330c3fbb19ec03b3738b87f20bc3df0af0fb2d5d5c662103320e89",
+      "mtime_utc": "2026-12-21T16:19:16.694000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_D2_period_clause_caught.log",
+      "archive_path": "q193v3/out_D2_period_clause_caught.log",
+      "size_bytes": 20788,
+      "sha256": "dcc199e133e54ae265750022e6e8dbfaafbec022015532495367abcbe37dc4e3",
+      "mtime_utc": "2026-12-21T16:19:16.870000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_D3_same_clause_negation_suppressed.log",
+      "archive_path": "q193v3/out_D3_same_clause_negation_suppressed.log",
+      "size_bytes": 20397,
+      "sha256": "530c84075729ab5b9e23fd8d886333c8aaa0e57421190f347258aedd32d30c60",
+      "mtime_utc": "2026-12-21T16:19:17.034000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_E1_O1row_formula_no_false_positive.log",
+      "archive_path": "q193v3/out_E1_O1row_formula_no_false_positive.log",
+      "size_bytes": 20034,
+      "sha256": "f7ba77d6bb4e062965bd84b0881dac4cdf7226ca24db41ea48b2a8c89e06f893",
+      "mtime_utc": "2026-12-21T16:19:17.210000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_F1_QUOTE_exempt_pairs_generic_fires.log",
+      "archive_path": "q193v3/out_F1_QUOTE_exempt_pairs_generic_fires.log",
+      "size_bytes": 20449,
+      "sha256": "4efcf959000edc382be1c71968e3b9b16c69915cb73c2a0e518622215c277bf9",
+      "mtime_utc": "2026-12-21T16:19:17.410000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_G1_locprose_cmp_logged_not_violation.log",
+      "archive_path": "q193v3/out_G1_locprose_cmp_logged_not_violation.log",
+      "size_bytes": 20143,
+      "sha256": "a4cbf7710285994be132369f511aa36b75c6f75b42a30fcfd69888325b1ef292",
+      "mtime_utc": "2026-12-21T16:19:17.610000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_H1_locprose_crosslaw_caught.log",
+      "archive_path": "q193v3/out_H1_locprose_crosslaw_caught.log",
+      "size_bytes": 21053,
+      "sha256": "a02934d684f39ac19dc86f6efb0a6f9a542d993454a173c45348e4602cc646e9",
+      "mtime_utc": "2026-12-21T16:19:17.822001+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/out_I1_F2_regression_caught.log",
+      "archive_path": "q193v3/out_I1_F2_regression_caught.log",
+      "size_bytes": 20431,
+      "sha256": "9ac76e11ef43dd7ad48d2084dda6312e617c086e82f2aebc76a8a4b5484498b9",
+      "mtime_utc": "2026-12-21T16:19:18.018000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-closure-candidate.md",
+      "archive_path": "q193v3/q193-closure-candidate.md",
+      "size_bytes": 16209,
+      "sha256": "3d84a66f12d44610aa5d9bdf64dabfcb5748c7c838375b950b82b7cdf6b37996",
+      "mtime_utc": "2026-12-21T16:19:18.042816+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-closure-evidence.json",
+      "archive_path": "q193v3/q193-closure-evidence.json",
+      "size_bytes": 116822,
+      "sha256": "7fafb518af898a02da1cc0f583ff8ce51ec96e9559440805bf9cf7d381d6a953",
+      "mtime_utc": "2026-12-21T16:19:15.489194+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-owner-decision-record.md",
+      "archive_path": "q193v3/q193-owner-decision-record.md",
+      "size_bytes": 6320,
+      "sha256": "254db694a91a2868497160feffa88578c87d8ad6ff3b3c82cebad2ce8ab24884",
+      "mtime_utc": "2026-12-21T16:19:18.046714+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-owner-decisions.md",
+      "archive_path": "q193v3/q193-owner-decisions.md",
+      "size_bytes": 35105,
+      "sha256": "dd7bf47c6aa46c4378e8812bbb1e948b61b45d3e41d06269b6f80b5101166272",
+      "mtime_utc": "2026-12-21T16:19:15.531083+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-parameter-map-draft-v2.md",
+      "archive_path": "q193v3/q193-parameter-map-draft-v2.md",
+      "size_bytes": 74503,
+      "sha256": "6f39069e514f907ee65fd6dbf6ccafd0093b603ab100a0b079dddb25820bb914",
+      "mtime_utc": "2026-12-21T16:19:15.503116+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-parameter-map-draft.md",
+      "archive_path": "q193v3/q193-parameter-map-draft.md",
+      "size_bytes": 60685,
+      "sha256": "a9a1c41b262a8de113332d6dd124dc4a0b2b4cf1515ade39ee18de29a69f6990",
+      "mtime_utc": "2026-12-21T16:19:15.535199+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-parameter-map-evidence-v2.json",
+      "archive_path": "q193v3/q193-parameter-map-evidence-v2.json",
+      "size_bytes": 106957,
+      "sha256": "e4e152d377ce728562b900c59d55ccede3093ca34b94e2362e070ea2902434e4",
+      "mtime_utc": "2026-12-21T16:19:15.506000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-parameter-map-evidence.json",
+      "archive_path": "q193v3/q193-parameter-map-evidence.json",
+      "size_bytes": 83523,
+      "sha256": "abed3e57cd338bc3a37448099d26ae776fd5500230fc39f8afcee81eef719f84",
+      "mtime_utc": "2026-12-21T16:19:15.538000+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-parameter-map-review-v2.md",
+      "archive_path": "q193v3/q193-parameter-map-review-v2.md",
+      "size_bytes": 19088,
+      "sha256": "d20eddec933e69d6b2d7646c56b8293319da6a6f3da9b017046fc3b74fc140a0",
+      "mtime_utc": "2026-12-21T16:19:15.526983+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193-revision-log.md",
+      "archive_path": "q193v3/q193-revision-log.md",
+      "size_bytes": 17309,
+      "sha256": "5e270c3c27776b8cdb89e3b0f59954b1b5750e7ebd1a76acc43572738361f3f9",
+      "mtime_utc": "2026-12-21T16:19:15.513171+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193_verify_v2.log",
+      "archive_path": "q193v3/q193_verify_v2.log",
+      "size_bytes": 3354,
+      "sha256": "07b83e42a478f91e07e2431adec8369bccc2ddbc6422a4d073ab4ff0830b0097",
+      "mtime_utc": "2026-12-21T16:19:15.521941+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/q193_verify_v2.py",
+      "archive_path": "q193v3/q193_verify_v2.py",
+      "size_bytes": 14478,
+      "sha256": "6e86c7b8df72ea52afe77c696e9ba515f6fe50e99be64be304a91386c95b55e5",
+      "mtime_utc": "2026-12-21T16:19:15.517228+00:00"
+    },
+    {
+      "source": "/tmp/q193v3/verify_v3_copy.py",
+      "archive_path": "q193v3/verify_v3_copy.py",
+      "size_bytes": 34873,
+      "sha256": "1996c86bc53f3618c0f08282e65a4541b47f8da5b1026e08c87b367f98ec6174",
+      "mtime_utc": "2026-12-21T16:19:15.542000+00:00"
+    },
+    {
+      "source": "/tmp/q149test/q149-provenance-audit-apply.py",
+      "archive_path": "q149/q149-provenance-audit-apply.py",
+      "size_bytes": 40301,
+      "sha256": "32aaed311e057533ae9ffdaed2a4bf8e56abe9f04a3047b0ff9a4af0e0d73111",
+      "mtime_utc": "2026-12-21T15:41:15.812520+00:00"
+    },
+    {
+      "source": "/tmp/q149_repo_lll.py",
+      "archive_path": "q149/q149_repo_lll.py",
+      "size_bytes": 13347,
+      "sha256": "1d52d33580fd79254a8f6244a1e66a67688479a46c9b7ecb819161aecce5d8c4",
+      "mtime_utc": "2026-12-21T16:09:53.022001+00:00"
+    },
+    {
+      "source": "/tmp/q149_lll.diff",
+      "archive_path": "q149/q149_lll.diff",
+      "size_bytes": 11432,
+      "sha256": "ed5de5a0f2cf7ab572845bbd8a32f6ed1f7544aeba32bd9ad8914e6a4fd9ac84",
+      "mtime_utc": "2026-12-21T16:09:53.030001+00:00"
+    },
+    {
+      "source": "/tmp/q149-out.txt",
+      "archive_path": "q149/q149-out.txt",
+      "size_bytes": 121,
+      "sha256": "6e1545670a8c49898595725d2ce5f4dad26911fad4282c7b4c05fc2f1d38bfd9",
+      "mtime_utc": "2026-12-21T14:18:48.095754+00:00"
+    },
+    {
+      "source": "/tmp/q149-dryrun2.txt",
+      "archive_path": "q149/q149-dryrun2.txt",
+      "size_bytes": 6454,
+      "sha256": "8e52d6544d0786d15b743c80cef7ed3bf9944ce887b013151ff2c81a69d640da",
+      "mtime_utc": "2026-12-21T14:21:49.854746+00:00"
+    },
+    {
+      "source": "/tmp/q149-dryrun.txt",
+      "archive_path": "q149/q149-dryrun.txt",
+      "size_bytes": 6481,
+      "sha256": "b80f24181291479fe204a57cd340658c111ac2095b792c32331ac2e01088c965",
+      "mtime_utc": "2026-12-21T14:21:26.090746+00:00"
+    },
+    {
+      "source": "/tmp/q149-final-status.txt",
+      "archive_path": "q149/q149-final-status.txt",
+      "size_bytes": 458,
+      "sha256": "7043baf9036d8cf02f8283c111f4d2979f750da649d93ec1d250f36aec1aa464",
+      "mtime_utc": "2026-12-21T16:16:36.294000+00:00"
+    },
+    {
+      "source": "/tmp/q149-real-final.txt",
+      "archive_path": "q149/q149-real-final.txt",
+      "size_bytes": 490,
+      "sha256": "afc9d1c8bf5a5dee4660e4ee77b242b97e1ddc702aca6c16f560c062ad34d2a7",
+      "mtime_utc": "2026-12-21T16:47:01.734000+00:00"
+    },
+    {
+      "source": "/tmp/q149-r1-mock-run2.log",
+      "archive_path": "q149/q149-r1-mock-run2.log",
+      "size_bytes": 1974,
+      "sha256": "b761641f068514b0304eb6ba75af0d523eb6752ebd5e42fd58c1e68667af2e97",
+      "mtime_utc": "2026-12-21T15:32:18.054000+00:00"
+    },
+    {
+      "source": "/tmp/q149-r1-neg-run2.log",
+      "archive_path": "q149/q149-r1-neg-run2.log",
+      "size_bytes": 2526,
+      "sha256": "50ca6a17d91ad65849a56dc1475b3711e3ffc120b03cf2afc034d10fa39c6775",
+      "mtime_utc": "2026-12-21T15:33:28.518000+00:00"
+    },
+    {
+      "source": "/tmp/q193_author_rerun.log",
+      "archive_path": "q193/q193_author_rerun.log",
+      "size_bytes": 3343,
+      "sha256": "ab03caf7a456ec443c6186029dc319e9af34ab1b545ddc5ecdd14ac7129a87e9",
+      "mtime_utc": "2026-12-21T15:30:18.001999+00:00"
+    },
+    {
+      "source": "/root/marfagenez/lab/state/q149-r1-evidence.log",
+      "archive_path": "q149/q149-r1-evidence.log",
+      "size_bytes": 1006,
+      "sha256": "f111d74c48195da82217af0b7e2588e396f0717030e8ea7eadf5baaab8c9cfa2",
+      "mtime_utc": "2026-12-21T16:03:37.713999+00:00"
+    },
+    {
+      "source": "/tmp/q149-gw-orig-gate_wiring.py",
+      "archive_path": "q149/q149-gw-orig-gate_wiring.py",
+      "size_bytes": 5898,
+      "sha256": "a0af8f5b302ac856fb14f52ac5ae09ed5d13948bb66089708b4cc4885fb6f97d",
+      "mtime_utc": "2026-12-21T16:45:11.638071+00:00"
+    }
+  ],
+  "other_current_names": [
+    {
+      "path": "/tmp/extract_review.py",
+      "size_bytes": 211,
+      "mtime_utc": "2026-12-21T15:59:49.923392+00:00"
+    },
+    {
+      "path": "/tmp/q149-b5-dry.log",
+      "size_bytes": 557,
+      "mtime_utc": "2026-12-21T15:41:05.021999+00:00"
+    },
+    {
+      "path": "/tmp/q149-b5-head-before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:41:04.989986+00:00"
+    },
+    {
+      "path": "/tmp/q149-b5-status-after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:41:09.861999+00:00"
+    },
+    {
+      "path": "/tmp/q149-b5-status-before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:41:05.001999+00:00"
+    },
+    {
+      "path": "/tmp/q149-dryrun.txt",
+      "size_bytes": 6481,
+      "mtime_utc": "2026-12-21T14:21:26.090746+00:00"
+    },
+    {
+      "path": "/tmp/q149-dryrun2.txt",
+      "size_bytes": 6454,
+      "mtime_utc": "2026-12-21T14:21:49.854746+00:00"
+    },
+    {
+      "path": "/tmp/q149-eh-head-before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:54:43.785992+00:00"
+    },
+    {
+      "path": "/tmp/q149-eh-status-after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:54:44.657992+00:00"
+    },
+    {
+      "path": "/tmp/q149-eh-status-before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:54:43.805992+00:00"
+    },
+    {
+      "path": "/tmp/q149-final-status.txt",
+      "size_bytes": 458,
+      "mtime_utc": "2026-12-21T16:16:36.294000+00:00"
+    },
+    {
+      "path": "/tmp/q149-gw-orig-gate_wiring.py",
+      "size_bytes": 5898,
+      "mtime_utc": "2026-12-21T16:45:11.638071+00:00"
+    },
+    {
+      "path": "/tmp/q149-gw-orig-run.sh",
+      "size_bytes": 176983,
+      "mtime_utc": "2026-12-21T16:45:11.638246+00:00"
+    },
+    {
+      "path": "/tmp/q149-lc-head-before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T16:11:32.023099+00:00"
+    },
+    {
+      "path": "/tmp/q149-lc-status-after.txt",
+      "size_bytes": 458,
+      "mtime_utc": "2026-12-21T16:12:34.214001+00:00"
+    },
+    {
+      "path": "/tmp/q149-lc-status-before.txt",
+      "size_bytes": 458,
+      "mtime_utc": "2026-12-21T16:11:32.034000+00:00"
+    },
+    {
+      "path": "/tmp/q149-lc-status-final.txt",
+      "size_bytes": 458,
+      "mtime_utc": "2026-12-21T16:14:10.782002+00:00"
+    },
+    {
+      "path": "/tmp/q149-lc-status-mid.txt",
+      "size_bytes": 458,
+      "mtime_utc": "2026-12-21T16:11:39.962001+00:00"
+    },
+    {
+      "path": "/tmp/q149-now-paths.txt",
+      "size_bytes": 427,
+      "mtime_utc": "2026-12-21T17:11:32.565995+00:00"
+    },
+    {
+      "path": "/tmp/q149-orchestrator-guarded-mylog.log",
+      "size_bytes": 18525,
+      "mtime_utc": "2026-12-21T17:45:20.029999+00:00"
+    },
+    {
+      "path": "/tmp/q149-out.txt",
+      "size_bytes": 121,
+      "mtime_utc": "2026-12-21T14:18:48.095754+00:00"
+    },
+    {
+      "path": "/tmp/q149-protocol-fixed.md",
+      "size_bytes": 206537,
+      "mtime_utc": "2026-12-21T16:17:28.522486+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-mock-after.txt",
+      "size_bytes": 0,
+      "mtime_utc": "2026-12-21T15:24:51.542001+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-mock-before.txt",
+      "size_bytes": 0,
+      "mtime_utc": "2026-12-21T15:24:51.162001+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-mock-evidence-copy.log",
+      "size_bytes": 695,
+      "mtime_utc": "2026-12-21T15:24:51.541958+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-mock-run2.log",
+      "size_bytes": 1974,
+      "mtime_utc": "2026-12-21T15:32:18.054000+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-neg-run2.log",
+      "size_bytes": 2526,
+      "mtime_utc": "2026-12-21T15:33:28.518000+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-status-after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:24:22.190001+00:00"
+    },
+    {
+      "path": "/tmp/q149-r1-status-before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:24:22.162001+00:00"
+    },
+    {
+      "path": "/tmp/q149-real-after.txt",
+      "size_bytes": 287,
+      "mtime_utc": "2026-12-21T16:43:17.102002+00:00"
+    },
+    {
+      "path": "/tmp/q149-real-before.txt",
+      "size_bytes": 288,
+      "mtime_utc": "2026-12-21T16:43:13.034002+00:00"
+    },
+    {
+      "path": "/tmp/q149-real-final.txt",
+      "size_bytes": 490,
+      "mtime_utc": "2026-12-21T16:47:01.734000+00:00"
+    },
+    {
+      "path": "/tmp/q149-rec-head-before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:58:54.446471+00:00"
+    },
+    {
+      "path": "/tmp/q149-rec-status-after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:58:55.550001+00:00"
+    },
+    {
+      "path": "/tmp/q149-rec-status-before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:58:54.466001+00:00"
+    },
+    {
+      "path": "/tmp/q149-tampered-evidence.log",
+      "size_bytes": 73,
+      "mtime_utc": "2026-12-21T15:32:23.994184+00:00"
+    },
+    {
+      "path": "/tmp/q149-v3-head-before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:31:42.881999+00:00"
+    },
+    {
+      "path": "/tmp/q149-v3-status-after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:32:29.726000+00:00"
+    },
+    {
+      "path": "/tmp/q149-v3-status-before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:31:42.897999+00:00"
+    },
+    {
+      "path": "/tmp/q149-wronghead-evidence.log",
+      "size_bytes": 943,
+      "mtime_utc": "2026-12-21T15:32:23.994489+00:00"
+    },
+    {
+      "path": "/tmp/q149_appendonly_refusal.log",
+      "size_bytes": 503,
+      "mtime_utc": "2026-12-21T14:51:39.158000+00:00"
+    },
+    {
+      "path": "/tmp/q149_atlas_check.log",
+      "size_bytes": 89,
+      "mtime_utc": "2026-12-21T16:09:53.318001+00:00"
+    },
+    {
+      "path": "/tmp/q149_fixture_tree.txt",
+      "size_bytes": 587756,
+      "mtime_utc": "2026-12-21T16:15:55.506002+00:00"
+    },
+    {
+      "path": "/tmp/q149_gq.log",
+      "size_bytes": 106,
+      "mtime_utc": "2026-12-21T16:09:53.394001+00:00"
+    },
+    {
+      "path": "/tmp/q149_gv.log",
+      "size_bytes": 31,
+      "mtime_utc": "2026-12-21T16:09:53.478001+00:00"
+    },
+    {
+      "path": "/tmp/q149_head_checks.txt",
+      "size_bytes": 3648,
+      "mtime_utc": "2026-12-21T16:09:16.122001+00:00"
+    },
+    {
+      "path": "/tmp/q149_lll.diff",
+      "size_bytes": 11432,
+      "mtime_utc": "2026-12-21T16:09:53.030001+00:00"
+    },
+    {
+      "path": "/tmp/q149_my_index.log",
+      "size_bytes": 408,
+      "mtime_utc": "2026-12-21T16:18:04.493998+00:00"
+    },
+    {
+      "path": "/tmp/q149_myclean2_tree.txt",
+      "size_bytes": 623544,
+      "mtime_utc": "2026-12-21T16:17:27.197998+00:00"
+    },
+    {
+      "path": "/tmp/q149_myclean_tree.txt",
+      "size_bytes": 587756,
+      "mtime_utc": "2026-12-21T16:16:54.925999+00:00"
+    },
+    {
+      "path": "/tmp/q149_preflight_labels.txt",
+      "size_bytes": 19607,
+      "mtime_utc": "2026-12-21T16:11:47.790001+00:00"
+    },
+    {
+      "path": "/tmp/q149_real_tree.txt",
+      "size_bytes": 623544,
+      "mtime_utc": "2026-12-21T16:15:55.526002+00:00"
+    },
+    {
+      "path": "/tmp/q149_repo_lll.py",
+      "size_bytes": 13347,
+      "mtime_utc": "2026-12-21T16:09:53.022001+00:00"
+    },
+    {
+      "path": "/tmp/q149_runsh_files.txt",
+      "size_bytes": 1699,
+      "mtime_utc": "2026-12-21T16:12:10.534001+00:00"
+    },
+    {
+      "path": "/tmp/q149_wt_checks.txt",
+      "size_bytes": 3670,
+      "mtime_utc": "2026-12-21T16:09:16.130001+00:00"
+    },
+    {
+      "path": "/tmp/q149atlas_base.log",
+      "size_bytes": 89,
+      "mtime_utc": "2026-12-21T15:48:42.841999+00:00"
+    },
+    {
+      "path": "/tmp/q149atlas_e1.log",
+      "size_bytes": 818,
+      "mtime_utc": "2026-12-21T15:48:43.153999+00:00"
+    },
+    {
+      "path": "/tmp/q149atlas_e2.log",
+      "size_bytes": 89,
+      "mtime_utc": "2026-12-21T15:48:43.565999+00:00"
+    },
+    {
+      "path": "/tmp/q149atlas_e3.log",
+      "size_bytes": 818,
+      "mtime_utc": "2026-12-21T15:48:43.937999+00:00"
+    },
+    {
+      "path": "/tmp/q149d_head_before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:45:29.421247+00:00"
+    },
+    {
+      "path": "/tmp/q149d_status_after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:50:20.533999+00:00"
+    },
+    {
+      "path": "/tmp/q149d_status_before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:45:29.437999+00:00"
+    },
+    {
+      "path": "/tmp/q149f2_head_before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:59:36.264995+00:00"
+    },
+    {
+      "path": "/tmp/q149f2_status_after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T16:01:19.609994+00:00"
+    },
+    {
+      "path": "/tmp/q149f2_status_before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:59:36.278001+00:00"
+    },
+    {
+      "path": "/tmp/q149f_head_before.txt",
+      "size_bytes": 41,
+      "mtime_utc": "2026-12-21T15:37:41.970986+00:00"
+    },
+    {
+      "path": "/tmp/q149f_status_after.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:38:20.681999+00:00"
+    },
+    {
+      "path": "/tmp/q149f_status_before.txt",
+      "size_bytes": 99,
+      "mtime_utc": "2026-12-21T15:37:41.985999+00:00"
+    },
+    {
+      "path": "/tmp/q193_author_rerun.log",
+      "size_bytes": 3343,
+      "mtime_utc": "2026-12-21T15:30:18.001999+00:00"
+    }
+  ],
+  "exclusions": "test clones, fixtures, mocks, caches, databases, credentials, fulltexts and corrupted archive",
+  "duplicate_groups": [
+    {
+      "sha256": "07b83e42a478f91e07e2431adec8369bccc2ddbc6422a4d073ab4ff0830b0097",
+      "paths": [
+        "q193delta/q193_verify_v2.log",
+        "q193v3/q193_verify_v2.log"
+      ]
+    },
+    {
+      "sha256": "254db694a91a2868497160feffa88578c87d8ad6ff3b3c82cebad2ce8ab24884",
+      "paths": [
+        "q193delta/q193-owner-decision-record.md",
+        "q193v3/q193-owner-decision-record.md"
+      ]
+    },
+    {
+      "sha256": "3d84a66f12d44610aa5d9bdf64dabfcb5748c7c838375b950b82b7cdf6b37996",
+      "paths": [
+        "q193delta/q193-closure-candidate.md",
+        "q193v3/q193-closure-candidate.md"
+      ]
+    },
+    {
+      "sha256": "5e270c3c27776b8cdb89e3b0f59954b1b5750e7ebd1a76acc43572738361f3f9",
+      "paths": [
+        "q193delta/q193-revision-log.md",
+        "q193v3/q193-revision-log.md"
+      ]
+    },
+    {
+      "sha256": "6e86c7b8df72ea52afe77c696e9ba515f6fe50e99be64be304a91386c95b55e5",
+      "paths": [
+        "q193delta/q193_verify_v2.py",
+        "q193v3/q193_verify_v2.py"
+      ]
+    },
+    {
+      "sha256": "6f39069e514f907ee65fd6dbf6ccafd0093b603ab100a0b079dddb25820bb914",
+      "paths": [
+        "q193delta/q193-parameter-map-draft-v2.md",
+        "q193v3/q193-parameter-map-draft-v2.md"
+      ]
+    },
+    {
+      "sha256": "7fafb518af898a02da1cc0f583ff8ce51ec96e9559440805bf9cf7d381d6a953",
+      "paths": [
+        "q193delta/q193-closure-evidence.json",
+        "q193v3/q193-closure-evidence.json"
+      ]
+    },
+    {
+      "sha256": "a9a1c41b262a8de113332d6dd124dc4a0b2b4cf1515ade39ee18de29a69f6990",
+      "paths": [
+        "q193delta/q193-parameter-map-draft.md",
+        "q193v3/q193-parameter-map-draft.md"
+      ]
+    },
+    {
+      "sha256": "abed3e57cd338bc3a37448099d26ae776fd5500230fc39f8afcee81eef719f84",
+      "paths": [
+        "q193delta/q193-parameter-map-evidence.json",
+        "q193v3/q193-parameter-map-evidence.json"
+      ]
+    },
+    {
+      "sha256": "c304b609d71b325be5f7a379fafc4107ee0ef2460299c27eeebe66dea3eb3330",
+      "paths": [
+        "q193delta/out_F3_table_greek_tagged_pair.log",
+        "q193delta/out_F_table_tagged.log"
+      ]
+    },
+    {
+      "sha256": "d20eddec933e69d6b2d7646c56b8293319da6a6f3da9b017046fc3b74fc140a0",
+      "paths": [
+        "q193delta/q193-parameter-map-review-v2.md",
+        "q193v3/q193-parameter-map-review-v2.md"
+      ]
+    },
+    {
+      "sha256": "dd7bf47c6aa46c4378e8812bbb1e948b61b45d3e41d06269b6f80b5101166272",
+      "paths": [
+        "q193delta/q193-owner-decisions.md",
+        "q193v3/q193-owner-decisions.md"
+      ]
+    },
+    {
+      "sha256": "e4e152d377ce728562b900c59d55ccede3093ca34b94e2362e070ea2902434e4",
+      "paths": [
+        "q193delta/q193-parameter-map-evidence-v2.json",
+        "q193v3/q193-parameter-map-evidence-v2.json"
+      ]
+    }
+  ],
+  "supplemental_review": {
+    "review_command": "3763",
+    "copied_additional": [
+      "q149/q149-gw-orig-gate_wiring.py"
+    ],
+    "exact_duplicates_not_recopied": [
+      {
+        "source": "/tmp/q149-protocol-fixed.md",
+        "sha256": "17b0c5940a11fbe2ac28b9357ef36cc0a9d8d91aa625e9d1b17cd9c9cdbbf9c9",
+        "already_preserved_as": "wsl/PROTOCOL.md"
+      },
+      {
+        "source": "/tmp/q149-gw-orig-run.sh",
+        "sha256": "6e07c8082f8ad610d51ca3f69a0558bd7b2639f991100023a64ae0350fd1501a",
+        "already_preserved_as": "wsl/run.sh"
+      },
+      {
+        "source": "/tmp/q149-drill1-run.sh.backup",
+        "sha256": "6e07c8082f8ad610d51ca3f69a0558bd7b2639f991100023a64ae0350fd1501a",
+        "already_preserved_as": "wsl/run.sh"
+      }
+    ],
+    "referenced_but_not_found_in_targeted_search": [
+      "q189-q193-next-slice.md",
+      "q193_build_v2.py",
+      "q193-parameter-map-review.md (v1)",
+      "q149-wiring-apply.py",
+      "q149-wiring-docs-apply.py"
+    ],
+    "search_boundary": "Targeted names in /tmp up to depth 3, repo up to depth 5, latest Qoder folder, and handoff copies; not an exhaustive whole-disk search.",
+    "additional_exclusions": [
+      "extract_review.py: transient helper with a hardcoded internal session-log path, not standalone project source",
+      "test clones, fixtures, caches, databases, fulltexts and the corrupted withheld archive"
+    ],
+    "mock_log_boundary": "q149-r1-mock-run2.log and q149-r1-neg-run2.log are historical negative-test logs, not evidence from the real repository and not mock clones."
+  }
+}

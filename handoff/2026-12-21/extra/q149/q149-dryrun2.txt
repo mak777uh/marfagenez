@@ -1,0 +1,142 @@
+repo: /root/marfagenez
+mode: DRY RUN (no writes)
+scope: 9 edits in 5 files: checks/gate_fault_injection.py, checks/gate_wiring.py, checks/lean_graph.py, run.sh, tools/lean_kg_bridge.py
+excluded (coordinator steps, see q149-wiring-plan.md): lab/lean-formula-links.json (C1a record), derived artifacts, docs/registry, C4/C5, F-037, Q-190, KG kinds
+
+HEAD: 75f595bfe01a288a3f2381c7f715b34d9286bc35
+
+--- diff checks/gate_fault_injection.py ---
+--- a/checks/gate_fault_injection.py
++++ b/checks/gate_fault_injection.py
+@@ -384,7 +384,7 @@
+ SECTIONS = (
+     "test", "lean", "reach", "dispatcher", "verus", "build", "exp", "kg",
+     "claims", "audit", "export", "agents", "lab", "preflight", "gatefault",
+-    "inbox", "maininbox",
++    "inbox", "maininbox", "leangraph",
+ )
+ 
+ TEXT_JUDGE = re.compile(r"grep[^\n]*\b(?:FAIL|RED)\b")
+
+--- diff checks/gate_wiring.py ---
+--- a/checks/gate_wiring.py
++++ b/checks/gate_wiring.py
+@@ -29,6 +29,11 @@
+ JUDGING = (
+     "sorry_code", "statement_lint", "finding_lint", "map_coverage_fresh",
+     "inbox_gate", "policy_check", "audit_append_only", "units_typed",
++    # Q-149/C7: section name as it appears in gate_start lines — NOT the checker
++    # basename "lean_graph": docs/WIRING-EXEMPTIONS.json has a vestigial
++    # "lean_graph.py" key (for tools/lean_graph.py, M-TOOL-02) that _norm()
++    # collapses to "lean_graph", which would make this ratchet inert.
++    "leangraph",
+ )
+ 
+ FAIL_OPEN = re.compile(
+
+--- diff checks/lean_graph.py ---
+--- a/checks/lean_graph.py
++++ b/checks/lean_graph.py
+@@ -260,6 +260,21 @@
+     codes = {e["code"] for e in report["errors"]}
+     expected = {"E002", "E003", "E004", "E006", "E009", "E010", "E011", "E007", "E013", "W001"}
+     ok = expected <= codes
++    # Q-149/C1 (Option B; precedent F-033, 14.12): relation `derived` must NOT be
++    # accepted in section links — E006 stays red for it — while the reclassification
++    # target `proves_under_assumptions` must be accepted (no E006).
++    def relation_error_codes(relation: str) -> set[str]:
++        reg = {"links": [{"formula_id": "F-1", "declaration": "Medium.ok",
++                          "relation": relation, "assumptions": [],
++                          "review_status": "main_accepted", "review_note": "x"}]}
++        rep = validate(index, reg, {"F-1"}, {"formula"}, None, None, strict=False)
++        return {e["code"] for e in rep["errors"]}
++    if "E006" not in relation_error_codes("derived"):
++        ok = False
++    if "E006" in relation_error_codes("proves_under_assumptions"):
++        ok = False
++    if "derived" in SECTION_RELATIONS["links"]:
++        ok = False
+     if "W002" not in {w["code"] for w in report["warnings"]}:
+         ok = False
+     print(f"selftest: {'OK' if ok else 'FAIL'} codes={sorted(codes)}")
+
+--- diff run.sh ---
+--- a/run.sh
++++ b/run.sh
+@@ -1383,7 +1383,7 @@
+ # worktree-пин HEAD замораживает историю и файлы; mid-gate коммиты
+ # проверяет следующий гейт. Симлинки core/target и laws/.lake повторно используют
+ # release-артефакты и Mathlib cache, но все исходники читаются из pinned HEAD.
+-PINNED_SECTIONS="test lean reach dispatcher verus build exp kg claims audit export agents lab"
++PINNED_SECTIONS="test lean reach dispatcher verus build exp kg claims audit export agents lab leangraph"
+ GATE_PIN=""
+ 
+ pin_cd() {
+@@ -1578,7 +1578,7 @@
+ 
+ gate_wait_all() {
+   local n
+-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox; do
++  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox leangraph; do
+     [ -n "${GATE_PID[$n]:-}" ] && gate_wait "$n"
+   done
+ }
+@@ -1596,7 +1596,7 @@
+   # поздний код его не затирает.
+   gate_logs
+   local n lane_fail
+-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox; do
++  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox leangraph; do
+     [ -n "${GATE_RC[$n]:-}" ] || continue
+     keep "${GATE_RC[$n]}" "$n"
+     echo "    [секция $n: ${GATE_T[$n]}с]"
+@@ -2784,7 +2784,7 @@
+       exit 1
+     }
+     trap 'drop_pin' EXIT
+-    gate_start reach dispatcher claims audit kg export agents lab inbox maininbox
++    gate_start reach dispatcher claims audit kg export agents lab inbox maininbox leangraph
+     gate_wait_all
+     gate_report
+     ;;
+@@ -2856,7 +2856,7 @@
+ 
+     # DAG: reach начинается сразу после lean, exp после build.
+     # Другие независимые секции не ждут завершения этих зависимостей.
+-    gate_start test lean dispatcher verus claims audit kg export agents lab build inbox maininbox
++    gate_start test lean dispatcher verus claims audit kg export agents lab build inbox maininbox leangraph
+     gate_wait lean
+     gate_start reach
+     gate_wait build
+
+--- diff tools/lean_kg_bridge.py ---
+--- a/tools/lean_kg_bridge.py
++++ b/tools/lean_kg_bridge.py
+@@ -38,12 +38,13 @@
+ LINKS = ROOT / "lab" / "lean-formula-links.json"
+ NODES = ROOT / "kg" / "nodes.jsonl"
+ 
+-SECTION_RELATIONS = {
+-    "links": {"formalizes", "proves_under_assumptions", "implements"},
+-    "adjacent": {"adjacent_model"},
+-    "weaker": {"weaker_case"},
+-}
+-REVIEW_STATUSES = {"unreviewed", "main_accepted", "steward_reviewed", "accepted", "rejected"}
++# Словари отношений/статусов НЕ дублируются: единственный источник истины —
++# checks/lean_graph.py (паттерн lab/lean_formula_index.py:28-37; класс дефекта 14.12).
++# REVIEW_STATUSES теперь включает weaker/broken/revoked (LINK-REVIEW 08.12), которые
++# бридж раньше молча отбрасывал — закрывает Q-171 (docs/QUEUE.md:269).
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++from checks.lean_graph import REVIEW_STATUSES, SECTION_RELATIONS  # noqa: E402
+ 
+ 
+ def load_json(path: Path) -> Any:
+
+ambient dirty files (reported only, never touched):
+  docs/MAIN-INBOX.md
+  docs/PROBE-TRIAGE.md
+  docs/agent/MAIL-INBOX.md
+  lab/perf-ledger.jsonl
+DRY RUN complete: all anchors unique, all syntax pre-checks passed, no files written.
+Review the diffs above, then re-run with --apply to write.

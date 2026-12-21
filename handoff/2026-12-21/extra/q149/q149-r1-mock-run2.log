@@ -1,0 +1,36 @@
+=== q149 R1 bridge evidence ===
+repo:   /tmp/q149-r1-mock
+HEAD:   46eccb6daf09851ee5582c3a9b1174de1cf25d53
+index:  /tmp/q149-r1-mock/lab/state/lean-index/index-46eccb6daf09.json
+evidence log: /tmp/q149-r1-mock/lab/state/q149-r1-evidence.log
+C3 marker present: yes (count=1)
+index base_commit matches HEAD: yes
+
+running bridge (output -> gitignored lab/state/lean-kg/q149-r1-46eccb6daf09.json) ...
+=== lean_kg_bridge ===
+  index:       lab/state/lean-index/index-46eccb6daf09.json
+  declarations:1475
+  edges:       344 {'adjacent_model': 188, 'formalizes': 85, 'proves_under_assumptions': 20, 'weaker_case': 51}
+  problems:    {'error': 0, 'warning': 0}
+  canonical KG written: False (must be False)
+  output:      /tmp/q149-r1-mock/lab/state/lean-kg/q149-r1-46eccb6daf09.json
+
+targeted counts: link_bad_review_status=0 link_relation_mismatch=0 (total errors=0)
+
+evidence log written: /tmp/q149-r1-mock/lab/state/q149-r1-evidence.log
+# Q-149 R1 bridge evidence (integrated review R1 / coordinator addendum §3)
+# produced-by: q149-r1-bridge-evidence.sh
+# collected: 2026-12-21T15:32:18Z
+# repo HEAD: 46eccb6daf09851ee5582c3a9b1174de1cf25d53
+# command: cd /tmp/q149-r1-mock && PYTHONDONTWRITEBYTECODE=1 python3 tools/lean_kg_bridge.py --index lab/state/lean-index/index-46eccb6daf09.json --output lab/state/lean-kg/q149-r1-46eccb6daf09.json
+# index: lab/state/lean-index/index-46eccb6daf09.json sha256=6fe552302e9d6ec7762652149016e30ee89c0b9172ee44bc61dc0556b0b9f41c
+# bridge: tools/lean_kg_bridge.py sha256=0c7bea6a81adaa7ba7ba3e2d5f672eb943b0ab31c6d80ede6b50281d35ec79f4
+# output: lab/state/lean-kg/q149-r1-46eccb6daf09.json sha256=b21c0fb321269254290fddd3413f97f206b1bcfb486d2c818f160e932cb8798e
+C3 marker present: yes
+link_bad_review_status=0
+link_relation_mismatch=0
+bridge total errors: 0
+tracked-tree unchanged: yes (git status --porcelain identical before/after)
+# rc=0
+
+RESULT: OK — both targeted counts are 0, rc=0 recorded; docs-apply precondition (c) can pass.
