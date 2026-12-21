@@ -74,3 +74,8 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - 0136bb61ddd70c047058d8bdde5d7777ac0a5227 — document the automatic CLI trigger and bounded replayable drain in Continuous Formalization.
 - a35e864339f9b5419b8fdbd60110fa236a32f157 — update TOOLS-REGISTRY with the main CLI → P1 consumer → Q-189 scout path.
 - 9de235067ebed230082efa7822f9ad306573bb81 — append the orchestration behavior to AGENT_STATE after the implementation.
+
+- f92830336bb64f9abcb7f81b99516a839e2b8d75 — preserve the existing top-level integration-finish status/id fields when adding math post-processing metadata.
+- 10242661fbf622b4dbd674ddf2da74d41f75639e — test the additive response contract.
+- 3a62f47b6fe7875eb82d487d6214f7864d9410f0 — test CLI nonzero exit on post-processing failure while retaining `status=integrated`.
+- da27acc98feeffdc959de9f9e662186c28c7f2d5 — append the response-compatibility and CLI-failure semantics to AGENT_STATE.
