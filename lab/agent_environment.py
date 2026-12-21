@@ -28,16 +28,42 @@ ROLE_BY_DEPARTMENT = {
     "knowledge": "lab/workcells/knowledge/ROLE.md",
     "code": "lab/workcells/coder/ROLE.md",
 }
+# graph steward is a profile of the existing knowledge workcell, not a fifth role.
+GRAPH_PROFILE_MODES = {
+    "verify_value", "resolve_gap", "propose_edge", "verify_locator", "audit_contradiction",
+}
+
+
+def _select_role_profile(
+    agent_id: str, department: str, spec: dict[str, Any]
+) -> tuple[str, str]:
+    if agent_id == "main":
+        return "lab/MAIN.md", "coordinator"
+    if department == "knowledge" and spec.get("mode") in GRAPH_PROFILE_MODES:
+        return "lab/workcells/graph/ROLE.md", "specialist_profile"
+    role_path = ROLE_BY_DEPARTMENT.get(department)
+    if role_path is None:
+        raise EnvironmentError(f"no workcell role is registered for department {department!r}")
+    return role_path, "workcell"
 BASE_CONTEXT_SOURCES = (
     ("GOAL.md", "Научная цель и границы L1–L4"),
     ("NOT-CLAIMED.md", "Запрет на выводы, которые проект не подтверждает"),
     ("PROTOCOL.md", "Обязательные правила научной работы"),
+    ("AGENTS.md", "Корневой исполняемый контракт агента"),
+    ("AUTONOMY.md", "Рабочий цикл автономного исследователя"),
     ("lab/CHARTER.md", "Источник истины о лаборатории и Control Plane"),
     ("lab/MAIN.md", "Порядок координации, принятия и интеграции"),
+    ("lab/MAIN-REFERENCE.md", "Операционный справочник main; открывается по мере необходимости"),
     ("lab/policy/rights.json", "Машинная запись полномочий"),
     ("lab/schemas/v1/task.schema.json", "Контракт неизменяемой версии задачи"),
     ("lab/schemas/v1/common.schema.json", "Общие типы и допустимые статусы task/v1"),
     ("lab/service/control.py", "Исполняемая реализация Control Plane, используемая при проверке"),
+    ("lab/agent_environment.py", "Реализация текущего компилятора контекста"),
+    ("lab/cli/main.py", "Единая CLI-точка входа в Control Plane и agent context"),
+    ("tools/agent_enter.py", "Совместимый алиас единой CLI-точки входа"),
+    ("lab/workcells/graph/ROLE.md", "Профиль graph steward для режимов знания verify_value/resolve_gap/..."),
+    ("docs/COMMON-OBLIGATIONS.md", "Общие обязанности всех рабочих ролей"),
+    ("docs/TOOLS-REGISTRY.md", "Единый реестр инструментов и способ их добавления"),
     ("docs/ATLAS.md", "Навигация по состоянию научного знания"),
     ("docs/QUEUE.md", "Каноническая очередь исследовательских ходов"),
     ("kg/claims.jsonl", "Канонические записи клеймов графа знаний"),
@@ -47,9 +73,12 @@ BASE_CONTEXT_SOURCES = (
 OPERATING_FRAME_SECTIONS = {
     "GOAL.md": (
         "1. Вопрос",
+        "1a. Слон",
         "2. Что НЕ является критерием успеха",
         "3. Четыре принципа",
         "4. Три уровня, которые нельзя смешивать",
+        "5. Правило двух формулировок",
+        "6. Правило честного счёта",
         "7. Чего мы не утверждаем",
         "8. Что значит «получилось»",
     ),
@@ -58,6 +87,7 @@ OPERATING_FRAME_SECTIONS = {
         "О новизне и эмерджентности", "О коде", "Итог",
     ),
     "PROTOCOL.md": (
+        "0. Всё в WSL",
         "1. Арифметика до прогона", "2. Контроль проходит три теста",
         "3. Читай числа до вывода", "4. Пять исходов, не два",
         "5. Каждое плечо пишет хэш динамики",
@@ -65,19 +95,58 @@ OPERATING_FRAME_SECTIONS = {
         "7. Не заполнять пробел правдоподобным числом",
         "8. Невысказанное условие — неопределённость, а не допущение",
         "9. Readout — камера, не рука", "10. Ничего наружу без явного «да»",
+        "11. Проверь простое прежде сложного",
+        "12. Что считается проверкой",
+        "13. Не коммитить артефакты",
+        "14. Режимы отказа, против которых построен этот файл",
     ),
     "lab/CHARTER.md": (
         "1. Назначение", "2. Роли и права", "3. Контур доверия",
-        "4. PROTECTED-зоны", "6. Жизненный цикл задачи",
-        "7. Claim, lease и fencing", "9. Валидация и приёмка",
-        "10. Интеграция", "11. Аудит",
+        "4. PROTECTED-зоны", "5. Идентификаторы и время",
+        "6. Жизненный цикл задачи", "7. Claim, lease и fencing",
+        "8. Сообщения", "9. Валидация и приёмка",
+        "10. Интеграция", "11. Аудит", "12. Канонические схемы",
+        "13. Не цели", "14. Открытые параметры",
         "15. Continuous Formalization и событийная маршрутизация",
     ),
     "lab/MAIN.md": (
         "2. Решения", "3. Интеграция", "4. Публикация задач",
         "5. Сообщения", "6. Субагенты", "8. Неприкосновенные правила репозитория",
     ),
+    "AGENTS.md": (
+        "§1 Арифметика до прогона", "§2 Контроль проходит три теста",
+        "§3 Каждое плечо пишет хэш динамики", "§4 Пять исходов, не два",
+        "§5 Запись результата",
+        "§6 Каждый отчёт содержит «что это не доказывает»",
+        "Как это проверяется", "Квитанции на правки файлов (P-202)",
+        "Как запускать прогоны (не ловушка)", "Чего здесь нет",
+        "Обязанность: вести реестр проблем", "Субагенты и общие обязанности",
+        "Обязанность: сверять инструмент с реестром",
+        "Проверка в обе стороны: прибор обязан уметь краснеть",
+        "Очередь дизайнов можно менять после чтения Lean",
+    ),
+    "AUTONOMY.md": (
+        "0. Цикл работы", "1. Что делать каждый раунд",
+        "2. Когда не получается", "3. Отдаляйся иногда",
+        "4. Формулы", "5. Визуализация", "6. Память ноутбука",
+        "7. Что писать в чат", "8. Инструменты", "9. Что делать, если застрял",
+        "10. Чего не делать", "11. Что значит «работать автономно»",
+    ),
+    "docs/COMMON-OBLIGATIONS.md": (
+        "1. Субагенты: используй, если доступно",
+        "2. Обязанность: вести реестр проблем",
+        "3. Обязанность: сверять инструмент с реестром",
+        "4. Обязанность: суточный аудит своей работы",
+        "5. Обязанность: память машины",
+        "6. Обязанность: сообщать main о проблемах и предложениях",
+    ),
+    "docs/TOOLS-REGISTRY.md": (
+        "1. Как понять, что инструмент живой",
+        "3. Политика и доки",
+        "9. Как добавить инструмент",
+    ),
 }
+
 OPERATING_FRAME_TRUNCATIONS = {
     # The current-state table below this marker is large and changes frequently;
     # the scientific ladder and its evidence threshold are the stable bootstrap.
@@ -87,14 +156,10 @@ OPERATING_FRAME_TRUNCATIONS = {
 # Any new/unclassified heading blocks entry instead of silently vanishing from context.
 IGNORED_OPERATING_FRAME_SECTIONS = {
     "GOAL.md": {
-        "1a. Слон", "5. Правило двух формулировок", "6. Правило честного счёта",
         "9. Откуда это",
     },
-    "NOT-CLAIMED.md": {"О пилоте CSLib (`cslib-probe/`)", "О проекте"},
+    "NOT-CLAIMED.md": {"О пилоте CSLib (`cslib-probe/`)"},
     "PROTOCOL.md": {
-        "0. Всё в WSL", "11. Проверь простое прежде сложного",
-        "12. Что считается проверкой", "13. Не коммитить артефакты",
-        "14. Режимы отказа, против которых построен этот файл",
         "15. Из сессии 2026-11-11",
         "16. Из сессии 2026-11-12: измеренное число, равное входному",
         "17. Ошибки восьмого типа: измерение, которое несёт в себе прибор",
@@ -105,8 +170,6 @@ IGNORED_OPERATING_FRAME_SECTIONS = {
         "Ловушка среды: упавший тест пишет дамп на 2 ГБ",
     },
     "lab/CHARTER.md": {
-        "5. Идентификаторы и время", "8. Сообщения", "12. Канонические схемы",
-        "13. Не цели", "14. Открытые параметры",
         "16. P1 detector математических возможностей (пилот)",
     },
     "lab/MAIN.md": {
@@ -115,15 +178,26 @@ IGNORED_OPERATING_FRAME_SECTIONS = {
         "13. Отчёт владельцу простым языком (правило 2026-11-27)",
         "19. Гигиена машины и WSL (правило владельца 2026-12-01: «не забывай чистить после себя память машины и всл и добавь это в инструкции»)",
         "20. Приоритет: раздача задач и валидация (правило 2026-12-01)",
-        "25. Департамент без исполнителя: main берёт сам или спавнит субагента (правило владельца 2026-12-03)",
+        "25. Департамент без исполнителя: main берёт сам или спавнит субагента (правило 2026-12-03)",
         "26. Предел аренд и передача ролей сабагентам (решение владельца 04.12.2026; дополнение 06.12)",
         "Справочник — lab/MAIN-REFERENCE.md",
     },
+    "AGENTS.md": {"README обновляется сам раз в сутки"},
+    "AUTONOMY.md": set(),
+    "docs/COMMON-OBLIGATIONS.md": set(),
+    "docs/TOOLS-REGISTRY.md": {
+        "2. Проверки (checks/) — в гейте",
+        "4. Автоматика (работает из watcher, без вызова руками)",
+        "5. Lean и Mathlib", "6. Данные и метрики",
+        "7. Мост WSL ↔ Windows",
+        "8. Внешние источники — что взято и что НЕТ",
+    },
 }
+
 PATH_KEYS = {
-    "path", "file", "file_path", "source_path", "artifact_path",
-    "target_file", "source_file", "target_path",
+    "path", "file", "file_path", "source_path", "artifact_path", "source_file",
 }
+OUTPUT_PATH_KEYS = {"target_file", "target_path"}
 REFERENCE_KEYS = {
     "kg_nodes", "kg_node_ids", "node_ids", "claim_ids", "formula_ids",
     "literature_ids", "prior_results", "related_nodes", "knowledge_nodes",
@@ -133,11 +207,8 @@ STRICT_REFERENCE_KEYS = {
     "kg_nodes", "kg_node_ids", "node_ids", "claim_ids", "formula_ids",
     "literature_ids", "related_nodes", "knowledge_nodes",
 }
-ROLE_SECTION_TERMS = (
-    "назначение", "вход", "правила работы", "выход", "валидация",
-    "автономность", "continuous formalization", "проверка работы",
-    "обязанности перед main", "общие обязанности", "субагенты",
-)
+# Include all current role-card sections. Keyword filtering silently loses
+# specialist sections when a new role obligation is added.
 MAX_KG_NODES = 24
 MAX_KG_TEXT = 2400
 
@@ -204,6 +275,40 @@ def _collect_task_paths(value: Any, found: set[str]) -> None:
     elif isinstance(value, list):
         for child in value:
             _collect_task_paths(child, found)
+
+
+def _collect_task_output_paths(value: Any, found: set[str]) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in OUTPUT_PATH_KEYS and isinstance(child, str):
+                raw = child.strip()
+                if raw and "://" not in raw:
+                    found.add(raw)
+            _collect_task_output_paths(child, found)
+    elif isinstance(value, list):
+        for child in value:
+            _collect_task_output_paths(child, found)
+
+
+def _safe_repo_output(root: Path, relpath: str) -> Path:
+    """Validate an output destination without requiring the file to exist yet."""
+    candidate = Path(relpath)
+    if candidate.is_absolute() or ".." in candidate.parts or not relpath.strip():
+        raise EnvironmentError(f"unsafe output path in task: {relpath!r}")
+    lexical = root / candidate
+    cursor = root
+    for part in candidate.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise EnvironmentError(f"symlink component is not an allowed output path: {relpath}")
+    try:
+        resolved = lexical.resolve(strict=False)
+        resolved.relative_to(root.resolve())
+    except (OSError, ValueError) as exc:
+        raise EnvironmentError(f"output path escapes repository: {relpath}") from exc
+    if lexical.exists() and not lexical.is_file():
+        raise EnvironmentError(f"output target exists but is not a regular file: {relpath}")
+    return lexical
 
 
 def _collect_task_references(value: Any, found: list[tuple[str, bool]], key: str = "") -> None:
@@ -401,37 +506,12 @@ def _load_task_and_lease(
 
 
 def _role_context(role_text: str) -> tuple[list[str], str]:
-    """Keep the operative role sections; leave the full source addressable."""
+    """Include the complete role contract; do not guess which duties are relevant."""
     lines = role_text.splitlines()
-    sections: list[tuple[str, list[str]]] = []
-    title = lines[0] if lines and lines[0].startswith("# ") else ""
-    current_heading: str | None = None
-    current_lines: list[str] = []
-    for line in lines[1:] if title else lines:
-        if line.startswith("## "):
-            if current_heading is not None:
-                sections.append((current_heading, current_lines))
-            current_heading, current_lines = line[3:].strip(), [line]
-        elif current_heading is not None:
-            current_lines.append(line)
-    if current_heading is not None:
-        sections.append((current_heading, current_lines))
-
-    selected: list[str] = []
-    included: list[str] = []
-    for heading, body in sections:
-        low = heading.lower()
-        if any(term in low for term in ROLE_SECTION_TERMS):
-            included.append(heading)
-            selected.extend(body)
-            selected.append("")
-    content = "\n".join(([title] if title else []) + selected).strip()
-    if not content:
-        raise EnvironmentError(
-            "role card has no recognized operational sections; update the context compiler "
-            "rather than silently loading an unfiltered document"
-        )
-    return included, content
+    headings = [line[3:].strip() for line in lines if line.startswith("## ")]
+    if not headings:
+        raise EnvironmentError("role profile has no second-level sections")
+    return headings, role_text.strip()
 
 
 
@@ -667,9 +747,9 @@ def compile_context(
     task, lease, dependencies = _load_task_and_lease(db_path, task_id, agent_id)
     payload = task["payload"]
     department = str(task["department"])
-    role_path = ROLE_BY_DEPARTMENT.get(department)
-    if role_path is None:
-        raise EnvironmentError(f"no workcell role is registered for department {department!r}")
+    role_path, role_kind = _select_role_profile(
+        agent_id, department, payload.get("spec") or {}
+    )
 
     rights_path = root / "lab/policy/rights.json"
     rights = _read_json(rights_path)
@@ -702,19 +782,37 @@ def compile_context(
             "worktree is dirty; context cannot be pinned to base_commit until "
             "tracked and untracked changes are resolved"
         )
-    if git_head != payload["base_commit"]:
+    try:
+        resolved_base = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify",
+             f"{payload['base_commit']}^{{commit}}"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except Exception as exc:
+        raise EnvironmentError(
+            f"task base_commit does not resolve to a Git commit: {payload['base_commit']}"
+        ) from exc
+    if git_head != resolved_base:
         raise EnvironmentError(
             "checkout HEAD differs from task base_commit; build the task worktree at "
-            f"{payload['base_commit']} (current HEAD is {git_head})"
+            f"{resolved_base} (task reference {payload['base_commit']}, current HEAD {git_head})"
         )
 
     sources: dict[str, str] = {path: reason for path, reason in BASE_CONTEXT_SOURCES}
-    sources[role_path] = "Операционные разделы ролевой карты"
+    sources[role_path] = "Полная рабочая карта назначенного профиля"
     referenced_paths: set[str] = set()
     _collect_task_paths(payload.get("inputs", {}), referenced_paths)
     _collect_task_paths(payload.get("spec", {}), referenced_paths)
+    output_paths: set[str] = set()
+    _collect_task_output_paths(payload.get("spec", {}), output_paths)
+    validated_outputs = {
+        path: _safe_repo_output(root, path) for path in sorted(output_paths)
+    }
     for path in sorted(referenced_paths):
-        sources.setdefault(path, "Путь явно указан в immutable TaskVersion")
+        sources.setdefault(path, "Входной путь явно указан в immutable TaskVersion")
+    for path, absolute in validated_outputs.items():
+        if absolute.exists():
+            sources.setdefault(path, "Существующий output target; его исходное содержимое pinned в task base")
     source_pins = [
         _source_pin(root, path, reason)
         for path, reason in sorted(sources.items())
@@ -762,7 +860,8 @@ def compile_context(
         "workspace": {
             "repository_root": str(root),
             "git_head": git_head,
-            "required_base_commit": payload["base_commit"],
+            "required_base_commit": resolved_base,
+            "task_base_commit_reference": payload["base_commit"],
         },
         "agent": {
             "agent_id": agent_id,
@@ -770,6 +869,7 @@ def compile_context(
             "principal_sha256": principal_digest,
             "principal_binding": principal_binding,
             "workcell": {
+                "kind": role_kind,
                 "department": department,
                 "role_file": role_path,
                 "role_sha256": hashlib.sha256(role_file.read_bytes()).hexdigest(),
@@ -789,8 +889,9 @@ def compile_context(
             "department": department,
             "spec": payload["spec"],
             "inputs": payload.get("inputs", {}),
-            "base_commit": payload["base_commit"],
+            "base_commit": resolved_base,
             "write_scope": payload["write_scope"],
+            "expected_output_paths": sorted(validated_outputs),
             "validators": payload["validators"],
             "budget": payload["budget"],
             "network_profile": payload["network_profile"],
@@ -840,11 +941,358 @@ def compile_context(
     return context
 
 
+def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
+    """Compile the coordinator's current view from the canonical Control Plane.
+
+    This is not another queue or dashboard store. Every row below is queried
+    from the existing Control Plane database in a single read-only snapshot.
+    """
+    root = root.resolve(strict=True)
+    if not (root / ".git").exists():
+        raise EnvironmentError(f"repository root is not a git checkout: {root}")
+
+    conn = _connect_readonly(db_path)
+    try:
+        table_names = {
+            row[0] for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        required = {"tasks", "task_versions", "leases", "messages", "message_receipts"}
+        missing = sorted(required - table_names)
+        if missing:
+            raise EnvironmentError(
+                "Control Plane schema is incomplete for main entry; missing tables: "
+                + ", ".join(missing)
+            )
+
+        queue_rows = conn.execute(
+            "SELECT department, status, COUNT(*) AS n FROM tasks "
+            "GROUP BY department, status ORDER BY department, status"
+        ).fetchall()
+        queue = {
+            f"{row['department']}:{row['status']}": int(row["n"])
+            for row in queue_rows
+        }
+        ready_rows = conn.execute(
+            "SELECT t.id, t.department, t.priority, t.current_version, t.created_at, "
+            "tv.task_version_sha256, tv.payload_json FROM tasks t LEFT JOIN task_versions tv "
+            "ON tv.task_id=t.id AND tv.version=t.current_version "
+            "WHERE t.status='ready' ORDER BY t.priority DESC, t.created_at ASC LIMIT 50"
+        ).fetchall()
+        worker_rows = conn.execute(
+            "SELECT t.id, t.department, t.priority, t.current_version, t.claimed_by, "
+            "t.lease_epoch, tv.task_version_sha256, tv.payload_json "
+            "FROM tasks t LEFT JOIN task_versions tv "
+            "ON tv.task_id=t.id AND tv.version=t.current_version "
+            "WHERE t.status='claimed' AND t.claimed_by IS NOT NULL "
+            "AND TRIM(t.claimed_by)<>'' AND t.claimed_by NOT IN ('main','main-exec') "
+            "ORDER BY t.department, t.claimed_by, t.id LIMIT 100"
+        ).fetchall()
+        action_rows = conn.execute(
+            "SELECT t.id, t.department, t.status, t.priority, t.current_version, "
+            "t.claimed_by, t.lease_epoch, t.created_at, tv.task_version_sha256, tv.payload_json "
+            "FROM tasks t LEFT JOIN task_versions tv "
+            "ON tv.task_id=t.id AND tv.version=t.current_version "
+            "WHERE t.status IN ('submitted','validating','waiting_main','manual_review',"
+            "'integrating','integration_failed','cancellation_requested') "
+            "ORDER BY t.priority DESC, t.created_at ASC LIMIT 100"
+        ).fetchall()
+        lease_rows = conn.execute(
+            "SELECT lease_id, task_id, task_version, lease_epoch, agent_id, "
+            "expires_at, expires_at_mono, max_expires_at_mono, boot_id "
+            "FROM leases WHERE state='active' ORDER BY agent_id, task_id LIMIT 100"
+        ).fetchall()
+
+        now_mono = time.monotonic()
+        now_boot_id = current_boot_id()
+        def brief_lease(row: sqlite3.Row) -> dict[str, Any]:
+            item = dict(row)
+            if item.get("boot_id") is None:
+                health = "legacy_boot_unpinned"
+            elif item.get("boot_id") == "unknown" or now_boot_id == "unknown":
+                health = "unverifiable_boot"
+            elif item["boot_id"] != now_boot_id:
+                health = "stale_other_boot"
+            elif item.get("expires_at_mono") is None or item.get("max_expires_at_mono") is None:
+                health = "missing_expiry_bounds"
+            elif float(item["expires_at_mono"]) <= now_mono:
+                health = "expired_by_monotonic"
+            elif float(item["max_expires_at_mono"]) <= now_mono:
+                health = "maximum_lease_elapsed"
+            else:
+                health = "fresh_on_current_boot"
+            item["lease_health"] = health
+            return item
+
+        message_rows = conn.execute(
+            "SELECT m.id, m.sender, m.recipient, m.kind, m.severity, m.ref, m.body, "
+            "m.requires_read, m.requires_ack, m.halt, m.blocks_claim, m.blocks_submit, "
+            "m.created_at_iso "
+            "FROM messages m WHERE m.recipient IN ('main','all') "
+            "AND m.sender NOT IN ('main','main-exec') AND m.superseded_by IS NULL "
+            "AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?) "
+            "AND ((m.requires_read=1 AND NOT EXISTS ("
+            "SELECT 1 FROM message_receipts r WHERE r.message_id=m.id "
+            "AND r.agent_id IN ('main','main-exec') AND r.read_at IS NOT NULL)) "
+            "OR (m.requires_ack=1 AND NOT EXISTS ("
+            "SELECT 1 FROM message_receipts r WHERE r.message_id=m.id "
+            "AND r.agent_id IN ('main','main-exec') AND r.ack_at IS NOT NULL)) "
+            "OR m.halt=1 OR m.blocks_claim=1 OR m.blocks_submit=1) "
+            "ORDER BY m.created_at DESC LIMIT 50",
+            (now_mono,),
+        ).fetchall()
+
+        counts = {}
+        for table, where in (
+            ("submissions", "status IN ('received','validating')"),
+            ("proposals", "status='submitted'"),
+            ("integrations", "status='started'"),
+        ):
+            if table in table_names:
+                counts[table] = int(
+                    conn.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]
+                )
+            else:
+                counts[table] = None
+
+        audit_head = None
+        if "audit_events" in table_names:
+            row = conn.execute(
+                "SELECT seq, event_hash, created_at FROM audit_events ORDER BY seq DESC LIMIT 1"
+            ).fetchone()
+            if row is not None:
+                audit_head = dict(row)
+
+        user_version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+        def brief_task(row: sqlite3.Row) -> dict[str, Any]:
+            item = dict(row)
+            raw = item.pop("payload_json", None)
+            stored_hash = item.get("task_version_sha256")
+            item["task_version_integrity"] = "missing_current_version"
+            if raw:
+                try:
+                    payload = json.loads(raw)
+                except (TypeError, json.JSONDecodeError):
+                    payload = None
+                if isinstance(payload, dict):
+                    item["title"] = payload.get("title")
+                    spec = payload.get("spec") if isinstance(payload.get("spec"), dict) else {}
+                    item["spec_mode"] = spec.get("mode")
+                    questions = spec.get("questions")
+                    required_evidence = spec.get("required_evidence")
+                    summary = (
+                        spec.get("statement") or spec.get("hypothesis")
+                        or spec.get("question") or spec.get("goal")
+                        or ("; ".join(str(x) for x in questions) if isinstance(questions, list) and questions else None)
+                        or ("; ".join(str(x) for x in required_evidence)
+                            if isinstance(required_evidence, list) and required_evidence else None)
+                        or payload.get("title") or ""
+                    )
+                    item["task_summary"] = str(summary)[:500]
+                    item["summary_truncated"] = len(str(summary)) > 500
+                    if (
+                        payload.get("id") != item["id"]
+                        or payload.get("version") != item["current_version"]
+                        or payload.get("department") != item["department"]
+                    ):
+                        item["task_version_integrity"] = "identity_or_version_mismatch"
+                    elif payload.get("task_version_sha256") != stored_hash:
+                        item["task_version_integrity"] = "hash_field_mismatch"
+                    else:
+                        unsigned = dict(payload)
+                        unsigned.pop("task_version_sha256", None)
+                        if _sha(_canon(unsigned)) != stored_hash:
+                            item["task_version_integrity"] = "hash_digest_mismatch"
+                        else:
+                            try:
+                                _validate_task_schema(payload)
+                            except Exception as exc:
+                                item["task_version_integrity"] = "schema_invalid"
+                                item["task_version_validation_error"] = str(exc)[:300]
+                            else:
+                                item["task_version_integrity"] = "verified"
+                else:
+                    item["task_version_integrity"] = "invalid_payload_json"
+            return item
+
+        lease_items = [brief_lease(row) for row in lease_rows]
+        lease_health_counts: dict[str, int] = {}
+        for lease_item in lease_items:
+            health = lease_item["lease_health"]
+            lease_health_counts[health] = lease_health_counts.get(health, 0) + 1
+
+        main_rows = {
+            "queue_by_department_and_status": queue,
+            "ready_tasks": [brief_task(row) for row in ready_rows],
+            "claimed_worker_tasks": [brief_task(row) for row in worker_rows],
+            "tasks_requiring_main": [brief_task(row) for row in action_rows],
+            "active_leases": lease_items,
+            "lease_health_counts": lease_health_counts,
+            "actionable_messages": [
+                {
+                    **dict(row),
+                    "body": str(row["body"])[:2000],
+                    "body_truncated": len(str(row["body"])) > 2000,
+                }
+                for row in message_rows
+            ],
+            "pending_counts": counts,
+            "audit_head": audit_head,
+        }
+    except sqlite3.Error as exc:
+        raise EnvironmentError(f"main Control Plane read failed: {exc}") from exc
+    finally:
+        conn.close()
+
+    rights_path = _safe_repo_file(root, "lab/policy/rights.json")
+    rights = _read_json(rights_path)
+    principal = (rights.get("roles") or {}).get("main")
+    if not isinstance(principal, dict) or principal.get("agent_id") != "main":
+        raise EnvironmentError("main principal is missing or malformed in rights.json")
+
+    role_path = "lab/MAIN.md"
+    role_file = _safe_repo_file(root, role_path)
+    role_text = role_file.read_text(encoding="utf-8")
+    role_sections, role_excerpt = _role_context(role_text)
+    operating_frame = _extract_operating_frame(root)
+
+    try:
+        head = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+        branch = subprocess.run(
+            ["git", "-C", str(root), "branch", "--show-current"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+        dirty_paths = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.splitlines()
+    except Exception as exc:
+        raise EnvironmentError(f"cannot determine main workspace state: {exc}") from exc
+
+    sources = {path: reason for path, reason in BASE_CONTEXT_SOURCES}
+    sources[role_path] = "Полная рабочая инструкция координатора"
+    source_pins = [
+        _source_pin(root, path, reason)
+        for path, reason in sorted(sources.items())
+    ]
+    knowledge = _load_knowledge_context(root, [])
+    context: dict[str, Any] = {
+        "schema": SCHEMA,
+        "mode": "coordinator",
+        "state": "READY",
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "workspace": {
+            "repository_root": str(root),
+            "git_head": head,
+            "git_branch": branch,
+            "dirty": bool(dirty_paths),
+            "dirty_paths": dirty_paths[:100],
+        },
+        "agent": {
+            "agent_id": "main",
+            "principal": principal,
+            "principal_sha256": hashlib.sha256(_json_bytes(principal)).hexdigest(),
+            "principal_binding": "coordinator; per-operation rights and approvals remain authoritative",
+            "workcell": {
+                "kind": "coordinator",
+                "department": "main",
+                "role_file": role_path,
+                "role_sha256": hashlib.sha256(role_file.read_bytes()).hexdigest(),
+                "included_sections": role_sections,
+                "operational_context": role_excerpt,
+            },
+            "identity_note": (
+                "main — заявленная роль координатора; пакет не аутентифицирует процесс "
+                "и не выдаёт полномочий"
+            ),
+        },
+        "task": None,
+        "authorization": {
+            "granted_by_context_compiler": False,
+            "operation_authority": "existing Control Plane + trusted runtime + owner approval",
+            "note": (
+                "Снимок очереди и сообщений read-only. Он не claim-ит задачи, не пишет Decision, "
+                "не принимает submissions и не разрешает интеграцию или публикацию."
+            ),
+        },
+        "control_plane": {
+            "source": "canonical Control Plane SQLite read-only snapshot",
+            "database_user_version": user_version,
+            **main_rows,
+        },
+        "knowledge_graph": knowledge,
+        "operating_frame": operating_frame,
+        "sources": source_pins,
+        "refresh_conditions": [
+            "task, submission, validation, decision or integration state changes",
+            "new or acknowledged main-directed message",
+            "lease owner, epoch, state or expiry changes",
+            "rights.json, lab/MAIN.md or any pinned source digest changes",
+            "KG node index/meta stamp changes",
+            "Git HEAD or branch changes; dirty-path set changes",
+        ],
+    }
+    stable = dict(context)
+    stable.pop("generated_at", None)
+    stable_workspace = dict(stable["workspace"])
+    stable_workspace.pop("repository_root", None)
+    stable["workspace"] = stable_workspace
+    context["context_sha256"] = hashlib.sha256(_json_bytes(stable)).hexdigest()
+    return context
+
+
 def render_text(context: dict[str, Any]) -> str:
-    task = context["task"]
     agent = context["agent"]
-    lease = context["lease"]
     kg = context["knowledge_graph"]
+    if context.get("mode") == "coordinator":
+        cp = context["control_plane"]
+        tasks = cp["tasks_requiring_main"]
+        messages = cp["actionable_messages"]
+        lines = [
+            f"AGENT CONTEXT {context['schema']} — {context['state']} / COORDINATOR",
+            f"Agent: {agent['agent_id']} / profile={agent['workcell']['kind']}",
+            f"Git: {context['workspace']['git_branch']} @ {context['workspace']['git_head']}",
+            f"Dirty worktree: {context['workspace']['dirty']} ({len(context['workspace']['dirty_paths'])} paths)",
+            f"Ready tasks: {len(cp['ready_tasks'])} (list capped at 50)",
+            f"Tasks requiring main: {len(tasks)} (list capped at 100)",
+            f"Actionable main messages: {len(messages)} (list capped at 50)",
+            f"Active leases: {len(cp['active_leases'])} (list capped at 100)",
+            f"Lease health: {json.dumps(cp['lease_health_counts'], ensure_ascii=False, sort_keys=True)}",
+            f"Pending counts: {json.dumps(cp['pending_counts'], ensure_ascii=False, sort_keys=True)}",
+            f"KG index: {kg['status']}",
+            f"Pinned sources: {len(context['sources'])}",
+            f"Context SHA-256: {context['context_sha256']}",
+            "AUTHORIZATION: none granted by this compiler; all writes and decisions remain runtime/owner-gated.",
+        ]
+        for item in cp["ready_tasks"][:8]:
+            lines.append(
+                f"READY: {item['id']} {item.get('title') or '(title missing)'} "
+                f"[{item['department']}] priority={item['priority']} "
+                f"integrity={item['task_version_integrity']}"
+            )
+        for item in tasks[:12]:
+            lines.append(
+                f"MAIN-ACTION: {item['id']} [{item['status']}] {item['department']} "
+                f"v{item['current_version']} priority={item['priority']} owner={item['claimed_by']} "
+                f"integrity={item['task_version_integrity']}"
+            )
+            if item.get("title"):
+                lines.append(f"  {item['title']} / mode={item.get('spec_mode')}")
+            if item.get("task_summary"):
+                lines.append(f"  {item['task_summary']}")
+        for item in messages[:12]:
+            lines.append(
+                f"MAIN-MESSAGE: {item['id']} from={item['sender']} "
+                f"severity={item['severity']} ref={item['ref']}"
+            )
+        return "\n".join(lines)
+
+    task = context["task"]
+    lease = context["lease"]
     lines = [
         f"AGENT CONTEXT {context['schema']} — {context['state']}",
         f"Agent: {agent['agent_id']} / workcell={agent['workcell']['department']}",

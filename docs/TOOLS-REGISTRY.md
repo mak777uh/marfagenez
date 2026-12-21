@@ -120,7 +120,7 @@
 | `tools/policy_closure.py` | замыкание прав (P-13) | — | кодер impl-pack |
 | `lab/policy/rights.json` | **единый источник** прав 4 ролей + обязанности | — | кодер |
 | `lab/policy/audit-append-only-allowlist.json` | разрешённые перестановки в журнале | — | кодер |
-| `lab/agent_environment.py` + `tools/agent_enter.py` | read-only context compiler: verifies TaskVersion/hash/schema, one active boot-pinned lease, dependency rows, exact base and clean worktree; projects classified canonical rules and operative role sections, resolves task KG refs plus one-hop neighbours, pins sources. Unknown new rule headings fail closed; no capability grant or operation execution. | `run.sh lab`; `python3 tools/agent_enter.py --selftest` | main, Agent-Native Research Environment v1 |
+| `lab/cli/main.py enter` + `lab/agent_environment.py` (`tools/agent_enter.py` — compatibility alias) | single read-only entry for worker or coordinator: verifies immutable task/hash/schema, boot-pinned lease, dependencies and resolved Git base; coordinator recomputes TaskVersion digests/schema and classifies lease health; worker context separates pinned input files from validated expected output paths, loads the full role profile and classified scientific/autonomy/common rules, and resolves explicit KG refs plus one-hop context. Unknown rule headings fail closed; no capabilities granted. | `python3 lab/cli/main.py enter`; `run.sh lab`; wrapper `--selftest` | main, Agent-Native Research Environment v1 |
 
 ## 4. Автоматика (работает из watcher, без вызова руками)
 

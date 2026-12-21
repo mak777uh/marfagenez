@@ -3,7 +3,9 @@ import hashlib, json, sqlite3, subprocess, tempfile, time, unittest
 from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
-from lab.agent_environment import EnvironmentError, compile_context
+from lab.agent_environment import (
+    EnvironmentError, compile_context, compile_main_context, _select_role_profile
+)
 from lab.service.control import _canon, _sha, current_boot_id
 
 
@@ -31,9 +33,12 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / ".git").mkdir()
         files = [
-            "GOAL.md", "NOT-CLAIMED.md", "PROTOCOL.md", "lab/CHARTER.md",
-            "lab/MAIN.md", "lab/policy/rights.json", "lab/schemas/v1/task.schema.json",
+            "GOAL.md", "NOT-CLAIMED.md", "PROTOCOL.md", "AGENTS.md", "AUTONOMY.md",
+            "lab/CHARTER.md", "lab/MAIN.md", "lab/MAIN-REFERENCE.md",
+            "lab/workcells/graph/ROLE.md", "lab/policy/rights.json", "lab/schemas/v1/task.schema.json",
             "lab/schemas/v1/common.schema.json", "lab/service/control.py",
+            "lab/agent_environment.py", "lab/cli/main.py", "tools/agent_enter.py",
+            "docs/COMMON-OBLIGATIONS.md", "docs/TOOLS-REGISTRY.md",
             "docs/ATLAS.md", "docs/QUEUE.md", "lab/workcells/coder/ROLE.md",
             "tools/fixture.py", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
         ]
@@ -43,32 +48,71 @@ class AgentEnvironmentTests(unittest.TestCase):
             path.write_text("fixture\n")
         required = {
             "GOAL.md": [
-                "1. Вопрос", "2. Что НЕ является критерием успеха", "3. Четыре принципа",
-                "4. Три уровня, которые нельзя смешивать", "7. Чего мы не утверждаем",
-                "8. Что значит «получилось»",
+                "1. Вопрос", "1a. Слон", "2. Что НЕ является критерием успеха",
+                "3. Четыре принципа", "4. Три уровня, которые нельзя смешивать",
+                "5. Правило двух формулировок", "6. Правило честного счёта",
+                "7. Чего мы не утверждаем", "8. Что значит «получилось»",
             ],
             "NOT-CLAIMED.md": [
                 "О среде", "О математике", "О результатах про других",
-                "О новизне и эмерджентности", "О коде", "Итог",
+                "О новизне и эмерджентности", "О коде", "О проекте", "Итог",
             ],
             "PROTOCOL.md": [
-                "1. Арифметика до прогона", "2. Контроль проходит три теста",
-                "3. Читай числа до вывода", "4. Пять исходов, не два",
-                "5. Каждое плечо пишет хэш динамики",
+                "0. Всё в WSL", "1. Арифметика до прогона",
+                "2. Контроль проходит три теста", "3. Читай числа до вывода",
+                "4. Пять исходов, не два", "5. Каждое плечо пишет хэш динамики",
                 "6. Каждый отчёт содержит «что это не доказывает»",
                 "7. Не заполнять пробел правдоподобным числом",
                 "8. Невысказанное условие — неопределённость, а не допущение",
                 "9. Readout — камера, не рука", "10. Ничего наружу без явного «да»",
+                "11. Проверь простое прежде сложного", "12. Что считается проверкой",
+                "13. Не коммитить артефакты",
+                "14. Режимы отказа, против которых построен этот файл",
             ],
             "lab/CHARTER.md": [
                 "1. Назначение", "2. Роли и права", "3. Контур доверия", "4. PROTECTED-зоны",
-                "6. Жизненный цикл задачи", "7. Claim, lease и fencing",
+                "5. Идентификаторы и время", "6. Жизненный цикл задачи",
+                "7. Claim, lease и fencing", "8. Сообщения",
                 "9. Валидация и приёмка", "10. Интеграция", "11. Аудит",
+                "12. Канонические схемы", "13. Не цели", "14. Открытые параметры",
                 "15. Continuous Formalization и событийная маршрутизация",
             ],
             "lab/MAIN.md": [
+                "1. Рабочий цикл (порядок обязателен; пропуск шага = цикл не закрыт)",
                 "2. Решения", "3. Интеграция", "4. Публикация задач",
                 "5. Сообщения", "6. Субагенты", "8. Неприкосновенные правила репозитория",
+            ],
+            "AGENTS.md": [
+                "§1 Арифметика до прогона", "§2 Контроль проходит три теста",
+                "§3 Каждое плечо пишет хэш динамики", "§4 Пять исходов, не два",
+                "§5 Запись результата",
+                "§6 Каждый отчёт содержит «что это не доказывает»",
+                "Как это проверяется", "Квитанции на правки файлов (P-202)",
+                "Как запускать прогоны (не ловушка)", "Чего здесь нет",
+                "Обязанность: вести реестр проблем", "Субагенты и общие обязанности",
+                "Обязанность: сверять инструмент с реестром",
+                "Проверка в обе стороны: прибор обязан уметь краснеть",
+                "Очередь дизайнов можно менять после чтения Lean",
+            ],
+            "AUTONOMY.md": [
+                "0. Цикл работы", "1. Что делать каждый раунд",
+                "2. Когда не получается", "3. Отдаляйся иногда", "4. Формулы",
+                "5. Визуализация", "6. Память ноутбука", "7. Что писать в чат",
+                "8. Инструменты", "9. Что делать, если застрял",
+                "10. Чего не делать", "11. Что значит «работать автономно»",
+            ],
+            "docs/COMMON-OBLIGATIONS.md": [
+                "1. Субагенты: используй, если доступно",
+                "2. Обязанность: вести реестр проблем",
+                "3. Обязанность: сверять инструмент с реестром",
+                "4. Обязанность: суточный аудит своей работы",
+                "5. Обязанность: память машины",
+                "6. Обязанность: сообщать main о проблемах и предложениях",
+            ],
+            "docs/TOOLS-REGISTRY.md": [
+                "1. Как понять, что инструмент живой",
+                "3. Политика и доки",
+                "9. Как добавить инструмент",
             ],
         }
         (self.root / "GOAL.md").write_text(
@@ -76,14 +120,28 @@ class AgentEnvironmentTests(unittest.TestCase):
             "**Где мы на этой лестнице**\nDO_NOT_LOAD_HISTORY\n" +
             "".join(f"## {h}\nrule\n" for h in required["GOAL.md"][1:])
         )
+        ignored = {
+            "AGENTS.md": ["README обновляется сам раз в сутки"],
+            "docs/TOOLS-REGISTRY.md": [
+                "2. Проверки (checks/) — в гейте",
+                "4. Автоматика (работает из watcher, без вызова руками)",
+                "5. Lean и Mathlib", "6. Данные и метрики",
+                "7. Мост WSL ↔ Windows",
+                "8. Внешние источники — что взято и что НЕТ",
+            ],
+        }
         for rel, headings in required.items():
             if rel != "GOAL.md":
+                all_headings = headings + ignored.get(rel, [])
                 (self.root / rel).write_text(
-                    "".join(f"## {h}\nrule\n" for h in headings)
+                    "".join(f"## {h}\nrule\n" for h in all_headings)
                 )
         (self.root / "lab/policy/rights.json").write_text(json.dumps({
-            "roles": {"coder": {"agent_id": "coder", "department": "code",
-                                "write_scope_roots": ["tools/"]}}
+            "roles": {
+                "coder": {"agent_id": "coder", "department": "code",
+                          "write_scope_roots": ["tools/"]},
+                "main": {"agent_id": "main", "department": "main"},
+            }
         }))
         (self.root / "lab/workcells/coder/ROLE.md").write_text(
             "# Coder\n## Назначение\ncode\n## Правила работы\nscope\n"
@@ -143,15 +201,24 @@ class AgentEnvironmentTests(unittest.TestCase):
         p = self.payload()
         with self.dbx() as c:
             c.executescript("""
-                CREATE TABLE tasks(id, department, status, current_version, lease_epoch, claimed_by);
+                CREATE TABLE tasks(id, department, status, priority, current_version, lease_epoch, claimed_by, created_at);
                 CREATE TABLE task_versions(task_id, version, task_version_sha256, payload_json);
                 CREATE TABLE leases(lease_id, task_id, task_version, lease_epoch, agent_id,
                     state, expires_at, expires_at_mono, max_expires_at_mono, boot_id, issued_at);
                 CREATE TABLE dependencies(task_id, required_task_id, required_task_version,
                     required_state, required_artifact_sha256);
+                CREATE TABLE messages(
+                    id, sender, recipient, kind, severity, ref, body, requires_read,
+                    requires_ack, halt, blocks_claim, blocks_submit, created_at_iso,
+                    superseded_by, expires_at_mono, created_at);
+                CREATE TABLE message_receipts(message_id, agent_id, read_at, ack_at);
+                CREATE TABLE submissions(id, status);
+                CREATE TABLE proposals(id, status);
+                CREATE TABLE integrations(id, status);
+                CREATE TABLE audit_events(seq INTEGER PRIMARY KEY, event_hash, created_at);
             """)
-            c.execute("INSERT INTO tasks VALUES(?,?,?,?,?,?)",
-                      (p["id"], "code", "claimed", 1, 7, "coder"))
+            c.execute("INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?)",
+                      (p["id"], "code", "claimed", 50, 1, 7, "coder", "2026-12-22T00:00:00Z"))
             c.execute("INSERT INTO task_versions VALUES(?,?,?,?)",
                       (p["id"], 1, p["task_version_sha256"], json.dumps(p)))
             c.execute("INSERT INTO leases VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
@@ -191,6 +258,128 @@ class AgentEnvironmentTests(unittest.TestCase):
     def run_context(self):
         return compile_context(self.root, self.db, "CODE-2026-9999", "coder")
 
+    def test_main_entry_is_a_read_only_snapshot_of_existing_control_plane(self):
+        with self.dbx() as c:
+            c.execute(
+                "INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?)",
+                ("EXP-READY", "experiments", "ready", 90, 1, 0, None, "2026-12-22T00:00:01Z"),
+            )
+            c.execute(
+                "INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?)",
+                ("KG-REVIEW", "knowledge", "waiting_main", 80, 2, 1, "exper", "2026-12-22T00:00:02Z"),
+            )
+            review_payload = self.payload()
+            review_payload.update({
+                "id": "KG-REVIEW", "department": "knowledge", "version": 2,
+                "title": "Review a knowledge task", "write_scope": ["kg/"],
+                "spec": {
+                    "mode": "verify_value",
+                    "statement": "Check the measured quantity.",
+                    "required_evidence": ["source"],
+                },
+                "task_version_sha256": "0" * 64,
+            })
+            unsigned = dict(review_payload)
+            unsigned.pop("task_version_sha256")
+            review_payload["task_version_sha256"] = _sha(_canon(unsigned))
+            c.execute(
+                "INSERT INTO task_versions VALUES(?,?,?,?)",
+                ("KG-REVIEW", 2, review_payload["task_version_sha256"], json.dumps(review_payload)),
+            )
+            c.execute(
+                "INSERT INTO messages VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("MSG-1", "exper", "main", "question", "high", "KG-REVIEW",
+                 "Needs a decision.", 1, 1, 0, 0, 0,
+                 "2026-12-22T00:00:00Z", None, time.monotonic() + 300, 1000.0),
+            )
+            c.execute(
+                "INSERT INTO proposals VALUES(?,?)", ("PROP-1", "submitted")
+            )
+            c.execute(
+                "INSERT INTO integrations VALUES(?,?)", ("INT-1", "started")
+            )
+        with self.dbx() as c:
+            c.execute("UPDATE leases SET boot_id=? WHERE lease_id='L1'", ("test-boot",))
+            c.execute(
+                "INSERT INTO leases VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                ("L2", "EXP-READY", 1, 1, "exper", "active",
+                 "2099-12-22T00:05:00Z", time.monotonic() + 300,
+                 time.monotonic() + 600, "old-boot", "2026-12-22T00:00:01Z"),
+            )
+        before = hashlib.sha256(self.db.read_bytes()).hexdigest()
+        with patch("lab.agent_environment.current_boot_id", return_value="test-boot"):
+            x = compile_main_context(self.root, self.db)
+        after = hashlib.sha256(self.db.read_bytes()).hexdigest()
+        self.assertEqual(before, after)
+        self.assertEqual(x["mode"], "coordinator")
+        self.assertEqual(x["state"], "READY")
+        self.assertEqual(x["control_plane"]["queue_by_department_and_status"]["experiments:ready"], 1)
+        self.assertEqual(x["control_plane"]["tasks_requiring_main"][0]["id"], "KG-REVIEW")
+        self.assertEqual(x["control_plane"]["tasks_requiring_main"][0]["title"], "Review a knowledge task")
+        self.assertEqual(x["control_plane"]["tasks_requiring_main"][0]["spec_mode"], "verify_value")
+        self.assertEqual(
+            x["control_plane"]["tasks_requiring_main"][0]["task_summary"],
+            "Check the measured quantity.",
+        )
+        self.assertEqual(x["control_plane"]["tasks_requiring_main"][0]["task_version_integrity"], "verified")
+        self.assertEqual(x["control_plane"]["actionable_messages"][0]["id"], "MSG-1")
+        self.assertEqual(x["control_plane"]["pending_counts"]["proposals"], 1)
+        self.assertEqual(x["control_plane"]["pending_counts"]["integrations"], 1)
+        self.assertEqual(x["control_plane"]["lease_health_counts"]["fresh_on_current_boot"], 1)
+        self.assertEqual(x["control_plane"]["lease_health_counts"]["stale_other_boot"], 1)
+        self.assertFalse(x["authorization"]["granted_by_context_compiler"])
+        self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
+
+    def test_coordinator_does_not_trust_a_matching_but_stale_task_hash_field(self):
+        with self.dbx() as c:
+            raw = c.execute(
+                "SELECT payload_json FROM task_versions WHERE task_id=?",
+                ("CODE-2026-9999",),
+            ).fetchone()[0]
+            payload = json.loads(raw)
+            payload["spec"]["statement"] = "Payload changed without rehash."
+            c.execute(
+                "UPDATE task_versions SET payload_json=? WHERE task_id=?",
+                (json.dumps(payload), "CODE-2026-9999"),
+            )
+        x = compile_main_context(self.root, self.db)
+        worker = x["control_plane"]["claimed_worker_tasks"][0]
+        self.assertEqual(worker["task_version_integrity"], "hash_digest_mismatch")
+        self.assertEqual(worker["task_version_sha256"], self.payload()["task_version_sha256"])
+
+    def test_graph_steward_is_a_task_profile_not_a_new_agent(self):
+        path, kind = _select_role_profile(
+            "lit", "knowledge", {"mode": "verify_value"}
+        )
+        self.assertEqual(path, "lab/workcells/graph/ROLE.md")
+        self.assertEqual(kind, "specialist_profile")
+        path, kind = _select_role_profile(
+            "lit", "knowledge", {"mode": "expand_source"}
+        )
+        self.assertEqual(path, "lab/workcells/knowledge/ROLE.md")
+        self.assertEqual(kind, "workcell")
+        path, kind = _select_role_profile(
+            "main", "code", {"mode": "fix"}
+        )
+        self.assertEqual(path, "lab/MAIN.md")
+        self.assertEqual(kind, "coordinator")
+
+    def test_existing_lab_cli_has_a_read_only_enter_command(self):
+        from lab.cli.main import build_parser
+        args = build_parser().parse_args([
+            "enter", "--task", "CODE-2026-9999", "--agent", "coder", "--format", "text"
+        ])
+        self.assertEqual(args.cmd, "enter")
+        self.assertEqual(args.task, "CODE-2026-9999")
+        self.assertEqual(args.agent, "coder")
+        self.assertEqual(args.format, "text")
+        main_args = build_parser().parse_args(["enter", "--agent", "main"])
+        self.assertEqual(main_args.cmd, "enter")
+        self.assertIsNone(main_args.task)
+        main_args = build_parser().parse_args(["enter", "--agent", "main"])
+        self.assertEqual(main_args.cmd, "enter")
+        self.assertIsNone(main_args.task)
+
     def test_ready_context_is_pinned_and_read_only(self):
         before = hashlib.sha256(self.db.read_bytes()).hexdigest()
         x = self.run_context()
@@ -200,7 +389,8 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertEqual(x["workspace"]["git_head"], self.head)
         self.assertFalse(x["authorization"]["granted_by_context_compiler"])
         self.assertIn("tools/fixture.py", {s["path"] for s in x["sources"]})
-        self.assertNotIn("Old history", x["agent"]["workcell"]["operational_context"])
+        self.assertIn("tools/fixture.py", x["task"]["expected_output_paths"])
+        self.assertIn("Old history", x["agent"]["workcell"]["operational_context"])
         self.assertIn("L4", json.dumps(x["operating_frame"], ensure_ascii=False))
 
     def test_rejects_task_identity_hash_and_lease_failures(self):
@@ -231,21 +421,23 @@ class AgentEnvironmentTests(unittest.TestCase):
         with self.assertRaisesRegex(EnvironmentError, "hash field does not match"):
             self.run_context()
 
-    def test_rejects_multiple_active_leases_and_missing_boot_pin(self):
+    def test_accepts_schema_permitted_short_git_commit_reference(self):
+        self.mutate(lambda p: p.update(base_commit=self.head[:8]))
+        x = self.run_context()
+        self.assertEqual(x["workspace"]["git_head"], self.head)
+        self.assertEqual(x["workspace"]["required_base_commit"], self.head)
+        self.assertEqual(x["task"]["base_commit"], self.head)
+        self.assertEqual(x["workspace"]["task_base_commit_reference"], self.head[:8])
+
+    def test_main_principal_receives_main_profile_not_worker_role(self):
         with self.dbx() as c:
-            c.execute(
-                "INSERT INTO leases VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                ("L2", "CODE-2026-9999", 1, 7, "other", "active",
-                 "2099-12-22T00:05:00Z", time.monotonic() + 300,
-                 time.monotonic() + 600, current_boot_id(), "2026-12-22T00:00:01Z"),
-            )
-        with self.assertRaisesRegex(EnvironmentError, "exactly one active lease"):
-            self.run_context()
-        with self.dbx() as c:
-            c.execute("DELETE FROM leases WHERE lease_id='L2'")
-            c.execute("UPDATE leases SET boot_id=NULL")
-        with self.assertRaisesRegex(EnvironmentError, "has no boot_id"):
-            self.run_context()
+            c.execute("UPDATE tasks SET claimed_by='main'")
+            c.execute("UPDATE leases SET agent_id='main'")
+        x = compile_context(self.root, self.db, "CODE-2026-9999", "main")
+        self.assertEqual(x["agent"]["workcell"]["kind"], "coordinator")
+        self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
+        self.assertIn("Рабочий цикл", x["agent"]["workcell"]["operational_context"])
+        self.assertFalse(x["authorization"]["granted_by_context_compiler"])
 
     def test_rejects_multiple_active_leases_and_missing_boot_pin(self):
         with self.dbx() as c:
@@ -273,8 +465,18 @@ class AgentEnvironmentTests(unittest.TestCase):
             self.run_context()
         self.mutate(lambda p: p.update(base_commit=self.head))
         self.mutate(lambda p: p["spec"].update(target_file="../outside.py"))
-        with self.assertRaisesRegex(EnvironmentError, "unsafe repository path"):
+        with self.assertRaisesRegex(EnvironmentError, "unsafe output path in task"):
             self.run_context()
+
+    def test_new_output_target_does_not_need_to_exist(self):
+        self.mutate(lambda p: p["spec"].update(target_file="tools/new_tool.py"))
+        x = self.run_context()
+        self.assertIn("tools/new_tool.py", x["task"]["expected_output_paths"])
+        self.assertNotIn(
+            "tools/new_tool.py",
+            {source["path"] for source in x["sources"]},
+        )
+        self.assertFalse((self.root / "tools/new_tool.py").exists())
 
     def test_kg_exact_reference_neighbourhood_and_stale_fail_closed(self):
         self.write_kg([

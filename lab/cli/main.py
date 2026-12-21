@@ -173,6 +173,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("refinement-idle", help="read-only gate for main-owned idle-time refinement")
 
+    en = sub.add_parser("enter", help="read-only entry: compile a version-pinned context for a claimed task")
+    en.add_argument("--task", default=None, help="immutable task ID; omit only for the main coordinator snapshot")
+    en.add_argument("--agent", required=True)
+    en.add_argument("--format", choices=("json", "text"), default="json")
+
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
     pub.add_argument("file")
 
@@ -379,7 +384,39 @@ def run(args, cp) -> dict:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    repo_root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(repo_root))
+
+    # Context entry is deliberately handled BEFORE constructing ControlPlane2.
+    # Its compiler opens the canonical DB in SQLite read-only/query-only mode;
+    # invoking the ordinary writer service here would defeat that trust boundary.
+    if args.cmd == "enter":
+        from lab.agent_environment import (
+            EnvironmentError, compile_context, compile_main_context, render_text
+        )
+        db_path = Path(args.db)
+        if not db_path.is_absolute():
+            db_path = repo_root / db_path
+        try:
+            if args.task:
+                context = compile_context(repo_root, db_path.resolve(), args.task, args.agent)
+            elif args.agent == "main":
+                context = compile_main_context(repo_root, db_path.resolve())
+            else:
+                print("BLOCKED: --task is required for every non-main worker", file=sys.stderr)
+                return 2
+        except EnvironmentError as exc:
+            print(f"BLOCKED: {exc}", file=sys.stderr)
+            return 2
+        except Exception as exc:  # defensive boundary: never print a false READY
+            print(f"ERROR: context compilation failed: {exc}", file=sys.stderr)
+            return 1
+        if args.format == "text":
+            print(render_text(context))
+        else:
+            print(json.dumps(context, ensure_ascii=False, sort_keys=True, indent=2))
+        return 0
+
     from lab.service.control import CtlError
     from lab.service.v2_ops import ControlPlane2
     cp = ControlPlane2(Path(args.db))

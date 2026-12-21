@@ -36,20 +36,30 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
 4. Compile the task-specific agent context:
 
    ```bash
-   python3 tools/agent_enter.py --task <task-id> --agent <agent-id> --format text
+   python3 lab/cli/main.py enter --task <task-id> --agent <agent-id> --format text
    ```
 
-   JSON is the default output; omit `--format text` when a machine-readable package is needed. Add `--db <path>` only when the canonical Control Plane database is not at `lab/state/control.db` relative to this worktree.
+   JSON is the default output; omit `--format text` when a machine-readable package is needed. The global `--db <path>` option, when required, goes before `enter`: `python3 lab/cli/main.py --db <path> enter ...`. The old `tools/agent_enter.py` path remains only as a compatibility alias to this same CLI command.
 
-5. **Continue only after `READY`.** The entry tool checks the claimed task and immutable TaskVersion hash/schema, exactly one active lease for the agent, lease version/epoch/boot/expiry, dependency-row consistency, exact Git `base_commit`, clean worktree, registered rights principal, and KG node-index freshness. It returns:
-   - the task contract and relevant role-card sections;
-   - a compact operating frame projected from the existing scientific goal, evidence protocol, and lab charter (each source is SHA-256 pinned);
+   The coordinator enters the same environment without claiming a worker task:
+   ```bash
+   python3 lab/cli/main.py enter --agent main
+   ```
+   This returns a read-only snapshot of the existing Control Plane queue, tasks requiring main, active leases, and actionable main-directed messages. Task summaries are marked `verified` only after recomputing the TaskVersion digest and validating its schema. Active leases include a boot/monotonic-expiry health classification; it is diagnostic, not authorization. It does not create a second board or authorize decisions.
+
+5. **Continue only after `READY`.** The entry tool checks the claimed task and immutable TaskVersion hash/schema, exactly one active lease for the agent, lease version/epoch/boot/expiry, dependency-row consistency, resolved Git `base_commit` (including schema-permitted short SHA references), clean worktree, registered rights principal, and KG node-index freshness. It returns:
+   - the task contract and the complete assigned role card (new specialist duties cannot be filtered out by keywords);
+   - a compact operating frame projected from the existing scientific goal (including the L1–L4 target and “слон”), evidence/WSL protocol, autonomy rules, lab charter, and common obligations (each source is SHA-256 pinned);
    - explicitly referenced KG nodes plus their one-hop neighbourhood, preserving `epistemic` and `provenance`;
+   - existing input files pinned as sources, expected output paths listed separately (a new output file need not exist yet; traversal and symlink components are rejected);
    - source hashes, dependency pins, and conditions requiring context refresh.
 
    A missing required rule section, a new/unclassified heading in a canonical operating document, stale KG index with explicit KG references, unknown explicit node ID, expired lease, or any mismatch is `BLOCKED`, not a warning. Resolve it through the canonical source or Control Plane; do not bypass the check or substitute another database, task version, or graph snapshot.
 
 6. Open only additional pinned sources needed for the next operation. Re-enter before continuing after a task/version, lease, Git base, rights, role, pinned-source, dependency, or KG change. The context lists these refresh conditions; this first slice requires an explicit re-entry and does not yet invalidate a running agent's tools automatically.
+
+
+**Role selection.** The full role card is loaded, not keyword-filtered. For `department=knowledge`, `spec.mode` selects the existing graph-steward work profile for `verify_value`, `resolve_gap`, `propose_edge`, `verify_locator`, and `audit_contradiction`; `expand_source` remains on the regular knowledge profile. Graph steward is a task profile, not a new rights principal.
 
 **Trust boundary.** `agent_enter.py` is read-only. It does not claim tasks, authenticate the calling process, grant capabilities, authorize network/file/process operations, or accept/integrate results. Every operation must still pass through the existing Control Plane, runtime policy, and trusted validator path. The identity string is matched to recorded task/lease/rights data, not cryptographically authenticated. The bootstrap never promotes an extracted or hypothesis KG node into an established claim.
 
