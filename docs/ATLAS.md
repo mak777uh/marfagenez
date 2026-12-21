@@ -103,7 +103,7 @@
 | метаболический мир | учёт: вещество/энергия/машинерия/износ/починка | [`laws/Medium/MetabolicWorld.lean`](../laws/Medium/MetabolicWorld.lean) |
 | цена проверки | бюджет `maint + κδ + γc ≤ v·p` | [`laws/Medium/VerificationPrice.lean`](../laws/Medium/VerificationPrice.lean) |
 
-## 4. Каталог Lean: модулей — 159, теорем — 1120
+## 4. Каталог Lean: модулей — 160, теорем — 1123
 
 Аксиомы всех теорем под `#print axioms` ⊆ `{propext, Classical.choice, Quot.sound}` — проверяет
 [`checks/lean_axioms.py`](../checks/lean_axioms.py); `sorry` — 0, проверяет [`checks/sorry_code.py`](../checks/sorry_code.py) (в гейте: раздел `lean`).
@@ -128,6 +128,7 @@
 | [`laws/Medium/CapScale.lean`](../laws/Medium/CapScale.lean) | 11 | — |
 | [`laws/Medium/Capacity.lean`](../laws/Medium/Capacity.lean) | 51 | Carrying capacity: how many organisms a cell can hold |
 | [`laws/Medium/CapacityLaw.lean`](../laws/Medium/CapacityLaw.lean) | 10 | — |
+| [`laws/Medium/CascadeCeiling.lean`](../laws/Medium/CascadeCeiling.lean) | 3 | Потолок каскада: R₀ ≤ k−1 и depth ≤ k при ЛЮБОМ распределении шаблона |
 | [`laws/Medium/ChannelExponents.lean`](../laws/Medium/ChannelExponents.lean) | 4 | — |
 | [`laws/Medium/ChaoBranch.lean`](../laws/Medium/ChaoBranch.lean) | 1 | — |
 | [`laws/Medium/ChaoLine.lean`](../laws/Medium/ChaoLine.lean) | 5 | — |
@@ -2294,7 +2295,7 @@
 bash run.sh all            # 13 разделов, ~15 минут; ждём «ВСЁ ЗЕЛЁНОЕ»
 bash run.sh preflight      # быстрые приборы и селфтесты
 cd core && cargo test --release   # 889 тестов
-cd laws && lake build Medium Legacy  # 1120 теорем, 0 sorry
+cd laws && lake build Medium Legacy  # 1130 теорем, 0 sorry
 python3 kg/kg.py build && python3 tools/build_embeddings.py  # граф и индекс
 ```
 

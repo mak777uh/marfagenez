@@ -866,6 +866,11 @@ run_preflight() {
   preflight_check witness_gen python3 tools/gen_witness_lean.py --check
   preflight_check witness_lean python3 checks/witness_lean.py
   preflight_check witness_lean_selftest python3 checks/witness_lean.py --selftest
+  # E0.1a: потолок каскада (R0 <= k-1, depth <= k) — свежесть артефакта и selftest прибора.
+  # --gate осознанно НЕ в гейте: это легальность confirmatory-прогона, на текущем мире
+  # (k=2) он обязан быть красным (T1: R0 <= 1 всегда), а не свойством дерева.
+  preflight_check cascade_ceiling python3 checks/cascade_ceiling.py --check
+  preflight_check cascade_ceiling_selftest python3 checks/cascade_ceiling.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest

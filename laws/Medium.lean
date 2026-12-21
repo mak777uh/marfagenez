@@ -14,6 +14,7 @@ import Medium.Budget
 import Medium.CapScale
 import Medium.Capacity
 import Medium.CapacityLaw
+import Medium.CascadeCeiling
 import Medium.ChaoBranch
 import Medium.ChaoLine
 import Medium.ChannelExponents

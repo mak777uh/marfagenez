@@ -1,0 +1,9 @@
+{
+ "schema": "cascade-controls/v1",
+ "purpose": "Реестр planted-контролов, обязательных перед любым confirmatory-каскадом (проверяется checks/cascade_ceiling.py --gate, пункты b/c дизайна E0.1). Пустой слот (null) = контрол НЕ посажен; --gate остаётся fail-closed RED, пока слот не заполнен реальным артефактом.",
+ "planted_supercritical_k3": null,
+ "planted_beneficial_novelty": null,
+ "slot_contract": "Заполнение слота = объект с полями path (артефакт в репо) и sha256; прибор обязан проверять наличие файла и совпадение sha, а не только truthiness ключа.",
+ "required_when": "любой confirmatory-каскад в мире с k >= 3 (текущий мир: founder n0=6, cap=8, k=2 — confirmatory незаконен по T1: R0 <= 1 всегда)",
+ "null_test_E0.1b": "отдельный пункт --gate (d): fail-closed RED «данных нет» до решения о данных — in-repo raw per-event логи ИЛИ frozen-seed детерминированный регенератор, чей вывод sha совпадает с пином REPRO-KIT 839796f0...468d (см. docs/E0.1-CEILING-GATE-DESIGN.md)"
+}

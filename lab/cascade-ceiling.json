@@ -1,0 +1,18 @@
+{
+ "inputs": {
+  "core/src/genome.rs": "03f4445cb52cb545123e6e211ad330fa8948e730d70123b5e60e2577a39751fc"
+ },
+ "sites": [
+  25157,
+  27704
+ ],
+ "values": {
+  "cap": 8,
+  "e_gen2_over_gen1": 0.07692307692307693,
+  "e_share": 0.07142857142857142,
+  "k": 2,
+  "max_depth": 2,
+  "max_r0": 1,
+  "n0": 6
+ }
+}
