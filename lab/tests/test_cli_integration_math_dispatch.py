@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,6 +13,7 @@ from lab.cli.main import (
     MATH_CONSUMER_BATCH_LIMIT,
     MATH_CONSUMER_MAX_BATCHES,
     _drain_pending_math_events,
+    main,
     run,
 )
 
@@ -26,6 +29,9 @@ class FakeControlPlane:
     def finish_integration(self, integration_id, head_after, files, actor="main"):
         self.calls.append(("finish", integration_id, head_after, files, actor))
         return {"status": "integrated", "integration_id": integration_id}
+
+    def close(self):
+        self.calls.append(("close",))
 
 
 class CliIntegrationMathDispatchTests(unittest.TestCase):
@@ -85,6 +91,31 @@ class CliIntegrationMathDispatchTests(unittest.TestCase):
             self.assertEqual(result["math_postprocess"]["status"], "failed_pending_replay")
             self.assertEqual(result["math_postprocess"]["error_type"], "RuntimeError")
             self.assertIn("formula_opportunity_detector.py", result["math_postprocess"]["retry_command"])
+
+    def test_cli_returns_nonzero_when_postprocess_fails_but_keeps_integration_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self._args(tmp)
+            cp = FakeControlPlane()
+            stdout = io.StringIO()
+            argv = [
+                "--db", args.db,
+                "integration-finish",
+                "--integration", args.integration,
+                "--head-after", args.head_after,
+                "--files-json", args.files_json,
+            ]
+            with patch("lab.service.v2_ops.ControlPlane2", return_value=cp):
+                with patch(
+                    "lab.cli.main._drain_pending_math_events",
+                    side_effect=RuntimeError("pinned math artifact conflict"),
+                ):
+                    with redirect_stdout(stdout):
+                        exit_code = main(argv)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(exit_code, 2)
+            self.assertEqual(payload["status"], "integrated")
+            self.assertEqual(payload["math_postprocess"]["status"], "failed_pending_replay")
+            self.assertIn(("close",), cp.calls)
 
     def test_drain_processes_multiple_batches_until_cursor_is_caught_up(self):
         calls = []
