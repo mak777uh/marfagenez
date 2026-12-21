@@ -47,6 +47,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import lean_refs  # noqa: E402  — тот же обход laws/**, что у моста реестров
+import lean_graph  # noqa: E402 — семантический граф формула ↔ Lean
 
 ROOT = HERE.parent
 LINKS = ROOT / "lab" / "lean-formula-links.json"
@@ -157,11 +158,52 @@ def run(links_path: Path, laws_dir: Path) -> tuple[int, list[str], dict]:
                     except OSError:
                         problems.append(f"E1 {name}: файл {rel_file} не читается")
 
+    semantic_report = None
+    if links_path.resolve() == LINKS.resolve() and laws_dir.resolve() == LAWS.resolve():
+        # The existing preflight invokes this script in quick/all. Run the deeper
+        # semantic graph check here so it cannot remain a green, uncalled tool.
+        index_path, index_error = lean_graph.ensure_index()
+        if index_path is None:
+            detail = index_error or "unknown index build failure"
+            problems.append(f"E5 semantic Lean graph: pinned index unavailable: {detail}")
+            semantic_report = {"ok": False, "errors": [{"code": "E014", "detail": detail}], "warnings": []}
+        else:
+            try:
+                head = lean_graph.current_head()
+                semantic_report = lean_graph.validate(
+                    lean_graph.load_json(index_path),
+                    lean_graph.load_json(lean_graph.LINKS),
+                    lean_graph.load_formulas(lean_graph.NODES),
+                    lean_graph.registered_kinds(),
+                    head,
+                    head,
+                    strict=False,
+                )
+                for item in semantic_report.get("errors", []):
+                    problems.append(
+                        f"E5 semantic Lean graph {item.get('code', 'unknown')}: "
+                        f"{item.get('detail', 'no detail')}"
+                    )
+            except (OSError, ValueError, TypeError, RuntimeError) as exc:
+                problems.append(f"E5 semantic Lean graph: validator failed closed: {exc}")
+                semantic_report = {
+                    "ok": False,
+                    "errors": [{"code": "E015", "detail": str(exc)}],
+                    "warnings": [],
+                }
+
     review = data.get("review") if isinstance(data.get("review"), dict) else {}
     links = data.get("links") or []
     reviewed = sum(1 for r in links if r.get("review_status") != "unreviewed")
     print(f"связи: проверено {checked}, с полем file {with_file}, принятых проверено {accepted_checked}")
     print(f"декларации laws/**: имён {len(index)}; ревью основной секции: reviewed {reviewed}/{len(links)}")
+    if semantic_report is not None:
+        print(
+            "семантический граф Lean: "
+            f"ok={semantic_report.get('ok')}, "
+            f"errors={len(semantic_report.get('errors', []))}, "
+            f"warnings={len(semantic_report.get('warnings', []))}"
+        )
     for p in problems:
         print(f"FAIL {p}")
     stats = {
@@ -172,6 +214,15 @@ def run(links_path: Path, laws_dir: Path) -> tuple[int, list[str], dict]:
         "links_reviewed": reviewed,
         "problems": len(problems),
         "declarations": len(index),
+        "semantic_graph": (
+            {
+                "ok": bool(semantic_report.get("ok")),
+                "errors": len(semantic_report.get("errors", [])),
+                "warnings": len(semantic_report.get("warnings", [])),
+            }
+            if semantic_report is not None
+            else None
+        ),
     }
     if not problems:
         print("Реестр связей формула ↔ Lean: принятые декларации существуют, дубликатов нет, file на месте")
@@ -263,6 +314,10 @@ def selftest() -> int:
         print(f"  {'ok  ' if good else 'FAIL'} нечитаемый реестр — rc=2 (судить нельзя)")
         ok = ok and good
 
+    semantic_rc = lean_graph.selftest()
+    semantic_ok = semantic_rc == 0
+    print(f"  {'ok  ' if semantic_ok else 'FAIL'} semantic graph validator selftest")
+    ok = ok and semantic_ok
     print(f"selftest: {'ok' if ok else 'провал'}")
     return 0 if ok else 1
 
