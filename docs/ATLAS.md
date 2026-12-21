@@ -2235,7 +2235,7 @@
 
 - `Q-04` — контур здоровья: `AGENT_STATE` ≤ 250, TTL `METRICS`, `--science` с rc
 - `Q-06` — гигиена: `control.db`, `lab/lab.db`, `core/tests/_dbg3.rs`, `q-queue.json`
-- `Q-18` — смена носителя: полоса частичной целости в **машинерии** (`repair_nodes_cap`), а не в массе границы
+- `Q-18` — смена носителя: полоса частичной целости в **машинерии** (`repair_nodes_cap`), а не в массе границы. FROZEN циклом 1445 (freeze-коммит; дизайн v5 после ревью turn 4 A1–A9 → v4 и turn 6 R1–R5 → v5, все применены): prereg `docs/prereg/PREREG-Q18-machinery-carrier.md`. predicted_delta: instrument `uptake_machinery: f64` (default 0.0), гейт захвата на `repair_capability`, min-of-three (production.rs:1
 - `Q-10` — append-only: унаследованный долг вместо вечных пар в allowlist
 - `Q-26` — второй путь при `r0` **выше** порога: ускоряют ли детали уже живую машинерию и сдвигает ли их цена порог
 - `Q-34` — held-out вне `κ = 0.5`: сдвигается ли полоса `dr/d ≲ 4` с полунасыщением потерь
