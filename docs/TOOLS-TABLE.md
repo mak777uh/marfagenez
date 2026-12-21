@@ -613,4 +613,4 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/width.py` | Есть ли оптимум ширины комнаты? |
 | `checks/witness_lean.py` | checks/witness_lean.py — Lean-файл свидетеля из §3 не отстал от замера и не вырожден. |
 
-
+<!-- TOOLS-TABLE:auto:end -->
