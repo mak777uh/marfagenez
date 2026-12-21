@@ -1,0 +1,42 @@
+# Q-189 — mathematical graph scout and bounded crosswalk (2026-12-21)
+
+**Branch:** ext/Q-189  
+**Base:** ca54af21a67df265666b7246b1fe279ad4feda7c  
+**Scope:** first repeatable one-shot mathematical graph traversal; one literature evidence card; one bounded RAF/COT/DynamicOrg crosswalk. No canonical scientific state changes.
+
+## Commit receipts
+
+- 06c4f244a487a94b5b20f35b5f1345fa0fa00653 — add pinned math-graph scout
+- 6dcc1823273b40ed5819e00633327be059b35416 — add scout unit tests
+- ca755a7a2f1f2551724752366c9ebe94622ef8e7 — preserve literature node epistemic/provenance
+- 0bcd6fa6134cad6152181e96103df3db609f13aa — strengthen data-pending and dimensional tests
+- 31a1a0b7fac3bcc229f26cf36ee87249f174517f — include exact finite witnesses and counts
+- 0884e59954f2b4b97804560ceff0ca6ffb1ae67c — first crosswalk record
+- 2f0905d40380907b27c34d9cbed2ffbe82a97d73 — pin prior theorem-reading record
+- c8ca302cd7e43282e32631db76541bf5a1be3555 — compose earlier CP/RN check with MATH-PILOT-02
+- fae5fa296142832602b057f105f7aafdbc7956f1 — pin all source records from the requested commit
+- 76de2cab95d8a9b41af80bed7282713efb60d2fe — test source pinning and bounded crosswalk
+- 7f303c983e67d78921b78792bad483512e976bb6 — make source fixtures UTF-8 safe
+- aa0bb7e4775d178afd857ab658c91a6528296a19 — document corrected RN-from-R' projection and bounded reachability result
+- fa7aeb422268cb05885063b7b5c412519322fac4 — align theorem locator and source-text marker
+- 2a09e890c740b296cf48fb29d4186a34c3be61cb — assert the no-transfer boundary
+- 17617f4446f8e10c92ec7ebd4dc07e56e127d675 — register the scout
+- 3baf5413e0ebcf50780389dc06cd3289e6f8efe9 — record first Q-189 slice in MATH-CONTOUR
+- f85d99522fedfa07487a831598393de5d3b0cf62 — match source flux predicate exactly in tests
+- ad72253e64b2cb23511b7c0483e3fc4d84bd2a03 — report pinned Git subprocess failures cleanly
+- aa231780660faaf251c4631424186ad71e7a44a6 — support append-only journal sidecars
+- 3ea822ffbaa7c74abf1228f32336b0810d1e9e7d — append implementation state record
+
+## Scientific and engineering boundaries
+
+- FINDING-2035's correction is retained: the paper's RN is constructed from selected RAF subset R', not the whole source network.
+- The previous fragment_read access level for L-113 and the limited reading scope in FINDING-2030 are preserved.
+- MATH-PILOT-02 remains exact only in declared finite classes A/B. The scout does not upgrade it into a universal theorem.
+- Formula composition candidates require explicit statements, typed structure, symbol definitions, units and assumptions. LaTeX-only formula records remain data_pending.
+- The report is pinned to source SHA-256 values and is immutable under ignored lab/state/math-scout/.
+- No KG, literature register, Lean law, scientific epistemic status, preregistration, queue or goal vector is mutated.
+- No network retrieval, Lean execution, task publication or daemon is started.
+
+## NOT CLAIMED
+
+Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted Actions have not yet been verified for this branch. The branch/PR is a review candidate only; it is not merged.
