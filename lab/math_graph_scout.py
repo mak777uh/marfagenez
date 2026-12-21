@@ -537,6 +537,45 @@ def selftest() -> int:
     return 0
 
 
+def scan_commit(
+    repo: Path,
+    commit: str,
+    output: Path | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Build the scout artifact from one exact commit and optionally persist it."""
+    repo = repo.resolve()
+    assert_full_git_sha(commit)
+    kg_raw = pinned_blob(repo, commit, KG_PATH)
+    source_paths = (PILOT_PATH, PAPER_READING_PATH, PAPER_CHECKER_PATH, *THEOREM_FINDING_PATHS)
+    source_raw = {path: pinned_blob(repo, commit, path) for path in source_paths}
+    nodes = parse_jsonl(kg_raw, KG_PATH)
+    pilot_text = source_raw[PILOT_PATH].decode("utf-8")
+    report = build_report(commit, nodes, pilot_text, kg_raw, source_raw)
+    payload = canonical_json(report) + b"\n"
+    digest = sha256_bytes(payload)
+    default_name = f"scout-{commit[:12]}-{digest[:12]}.json"
+    target = output or (repo / "lab/state/math-scout" / default_name)
+    if not target.is_absolute():
+        target = repo / target
+    if not dry_run:
+        write_immutable(target, payload, repo)
+    return {
+        "schema": report["schema"],
+        "base_commit": commit,
+        "formula_count": report["formula_inventory"]["total"],
+        "machine_ready_formulas": report["formula_inventory"]["exact_machine_ready"],
+        "data_pending_formulas": report["formula_inventory"]["data_pending"],
+        "formula_composition_candidates": len(report["formula_inventory"]["composition_candidates"]),
+        "crosswalk_candidates": len(report["compositions"]),
+        "external_evidence_cards": len(report["external_evidence_cards"]),
+        "sha256": digest,
+        "output": target.relative_to(repo).as_posix(),
+        "dry_run": dry_run,
+        "trust_status": "candidate_only_no_canonical_mutations",
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=ROOT)
@@ -552,33 +591,8 @@ def main(argv: list[str] | None = None) -> int:
         commit = args.commit or subprocess.check_output(
             ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
         ).strip()
-        assert_full_git_sha(commit)
-        kg_raw = pinned_blob(repo, commit, KG_PATH)
-        source_paths = (PILOT_PATH, PAPER_READING_PATH, PAPER_CHECKER_PATH, *THEOREM_FINDING_PATHS)
-        source_raw = {path: pinned_blob(repo, commit, path) for path in source_paths}
-        nodes = parse_jsonl(kg_raw, KG_PATH)
-        pilot_text = source_raw[PILOT_PATH].decode("utf-8")
-        report = build_report(commit, nodes, pilot_text, kg_raw, source_raw)
-        payload = canonical_json(report) + b"\n"
-        digest = sha256_bytes(payload)
-        default_name = f"scout-{commit[:12]}-{digest[:12]}.json"
-        output = args.output or repo / "lab/state/math-scout" / default_name
-        if not output.is_absolute():
-            output = repo / output
-        print(json.dumps({
-            "schema": report["schema"],
-            "base_commit": commit,
-            "formula_count": report["formula_inventory"]["total"],
-            "machine_ready_formulas": report["formula_inventory"]["exact_machine_ready"],
-            "formula_composition_candidates": len(report["formula_inventory"]["composition_candidates"]),
-            "crosswalk_candidates": len(report["compositions"]),
-            "external_evidence_cards": len(report["external_evidence_cards"]),
-            "sha256": digest,
-            "output": str(output),
-            "trust_status": "candidate_only_no_canonical_mutations",
-        }, ensure_ascii=False, indent=2))
-        if not args.dry_run:
-            write_immutable(output, payload, repo)
+        result = scan_commit(repo, commit, output=args.output, dry_run=args.dry_run)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (CFError, OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as exc:
         print(f"math_graph_scout: {exc}", file=sys.stderr)
