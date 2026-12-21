@@ -1,0 +1,59 @@
+{
+  "package": "marfagenez math-contour handoff",
+  "created_utc": "2026-12-21T19:11:38Z",
+  "repository": "mak777uh/marfagenez",
+  "branch": "vibe/handoff-math-contour-2026-12-21",
+  "base_head": "ca54af21a67df265666b7246b1fe279ad4feda7c",
+  "source": {
+    "location": "WSL /root/marfagenez",
+    "bridge_command": "3757",
+    "snapshot_rc": 0,
+    "modified_files": 20,
+    "staged_files": 0,
+    "full_copy_bytes_all_modified_files": 33975698
+  },
+  "patch": {
+    "path": "worktree.patch",
+    "bytes": 727716,
+    "sha256": "71b0440a87373fc40e99ef89527e547b71dd1947b207e902ebb9d24f856caf5c",
+    "coverage": "all 20 unstaged modified files"
+  },
+  "index_patch": {
+    "path": "index.patch",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "large_generated_files": [
+    {
+      "path": "lab/perf-ledger.jsonl",
+      "bytes": 26821778,
+      "sha256": "be3f280b34636cb5e44574c9b24f4e0b2ad70e169baa95bbafc9a503a9ddc82e",
+      "full_copy_in_wsl_directory": false,
+      "preservation": "base version in master plus complete delta in worktree.patch"
+    },
+    {
+      "path": "docs/agent/AGENT_LOG.md",
+      "bytes": 5159149,
+      "sha256": "3da872bc638e734897327fdf66837250ff15bfa66a647cb39b0de63d8e803616",
+      "full_copy_in_wsl_directory": false,
+      "preservation": "base version in master plus complete delta in worktree.patch"
+    }
+  ],
+  "excluded": [
+    "entire withheld-audit-archive-2026-12-21 directory and its hashes",
+    "credentials, private keys, tokens and unrelated personal folders",
+    "full duplicate copies of the two large generated files listed above"
+  ],
+  "security_review": {
+    "local_pattern_scan": "no matches for tested private-key, token, password-like assignment and credentialed-URL patterns",
+    "github_advanced_security": "unavailable because the repository does not have GitHub Advanced Security enabled",
+    "guarantee": "none; review before any merge or wider redistribution"
+  },
+  "validation": {
+    "full_gate_on_dirty_snapshot": "not run",
+    "lean_rust_build_on_dirty_snapshot": "not run",
+    "previous_python_checks": "reproduction on committed copies only; see verification/README.md",
+    "master_changed": false,
+    "merge_or_pr_created": false
+  }
+}

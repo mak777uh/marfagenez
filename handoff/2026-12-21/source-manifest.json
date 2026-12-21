@@ -1,0 +1,209 @@
+{
+  "head": "ca54af21a67df265666b7246b1fe279ad4feda7c",
+  "head_rc": 0,
+  "status_rc": 0,
+  "worktree_diff_rc": 0,
+  "index_diff_rc": 0,
+  "entries": [
+    {
+      "xy": " M",
+      "path": "PROTOCOL.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 206537,
+      "sha256": "17b0c5940a11fbe2ac28b9357ef36cc0a9d8d91aa625e9d1b17cd9c9cdbbf9c9",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/PROTOCOL.md"
+    },
+    {
+      "xy": " M",
+      "path": "checks/gate_fault_injection.py",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 54674,
+      "sha256": "79b0077ce1ed25475d341382f4d073dc611599bcdd4bb1e6d80fb38ddaf6954c",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/checks/gate_fault_injection.py"
+    },
+    {
+      "xy": " M",
+      "path": "checks/gate_wiring.py",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 6664,
+      "sha256": "0eede267b806161330438d32ca41be63dc442566843678eff4bb7c58486498fe",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/checks/gate_wiring.py"
+    },
+    {
+      "xy": " M",
+      "path": "checks/lean_graph.py",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 15045,
+      "sha256": "764fecd99fe42088a2dfb5bddb323d3ce155bcb96b3e9f8f0ddd9a8b1c9847b4",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/checks/lean_graph.py"
+    },
+    {
+      "xy": " M",
+      "path": "docs/ATLAS.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 495258,
+      "sha256": "1d1d658b77f2f7ef9eeb9ad8767d99df7ba3cff7e570f16f561bce63272ab55e",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/ATLAS.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/GATE-COVERAGE.json",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 18271,
+      "sha256": "e4500dbce305b2bda63a894b7096785611a9e7250c181f6f71f7352a1bffc29d",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/GATE-COVERAGE.json"
+    },
+    {
+      "xy": " M",
+      "path": "docs/MAIN-INBOX.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 10292,
+      "sha256": "8bba46f876d64c81e2acd25df5cd82ea542f34404dcb240ae456470f80d76354",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/MAIN-INBOX.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/MATH-CONTOUR-001.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 16459,
+      "sha256": "38c370011901593d63424b875b5538e124c9eb24eacd396bf5d01b4ce98628f2",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/MATH-CONTOUR-001.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/PROBE-TRIAGE.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 22527,
+      "sha256": "755c821a0af0b08ac0f9d5483bc21e36df6861284cca1438511124960c35a9d4",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/PROBE-TRIAGE.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/QUEUE.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 239270,
+      "sha256": "621615a67dbdc9a7b5d6d8a10699cc2e2065cc8bb0aa4c4b7e5cd4e1fdf0bd53",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/QUEUE.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/TOOLS-REGISTRY.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 85491,
+      "sha256": "1871b227729d4691684d6e4d8c3c81090210325caad36c9fe75be3b8d686b09d",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/TOOLS-REGISTRY.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/TOOLS-TABLE.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 80363,
+      "sha256": "a4fb55e3a4109dd30c6a9595df966298c4fe9f5b0d99652b6ea4a1f5e1abca09",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/TOOLS-TABLE.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/agent/AGENT_LOG.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 5159149,
+      "sha256": "3da872bc638e734897327fdf66837250ff15bfa66a647cb39b0de63d8e803616",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/agent/AGENT_LOG.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/agent/AGENT_STATE.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 526818,
+      "sha256": "22f09ee4fce8bdd6ff4b6e22c0bf511b3cfca1d5d165a134636a7a36c5cc726a",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/agent/AGENT_STATE.md"
+    },
+    {
+      "xy": " M",
+      "path": "docs/agent/MAIL-INBOX.md",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 3795,
+      "sha256": "861fc83d3dab4e10dad340baa45c36ad070c1dea0cc489762a187743655514e9",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/docs/agent/MAIL-INBOX.md"
+    },
+    {
+      "xy": " M",
+      "path": "lab/gate-fault-matrix.json",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 19684,
+      "sha256": "bdd359f93e6a25a67e837cb1e958aef07cfd3e1b789346e686a1247115f517ae",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/lab/gate-fault-matrix.json"
+    },
+    {
+      "xy": " M",
+      "path": "lab/laws-rerun-cache.json",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 2329,
+      "sha256": "de0c99c0335835b4531a133fa515fa3798a0afedda3062c21441e17ee3dbac64",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/lab/laws-rerun-cache.json"
+    },
+    {
+      "xy": " M",
+      "path": "lab/perf-ledger.jsonl",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 26821778,
+      "sha256": "be3f280b34636cb5e44574c9b24f4e0b2ad70e169baa95bbafc9a503a9ddc82e",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/lab/perf-ledger.jsonl"
+    },
+    {
+      "xy": " M",
+      "path": "run.sh",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 176983,
+      "sha256": "6e07c8082f8ad610d51ca3f69a0558bd7b2639f991100023a64ae0350fd1501a",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/run.sh"
+    },
+    {
+      "xy": " M",
+      "path": "tools/lean_kg_bridge.py",
+      "original_path": null,
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 14311,
+      "sha256": "0c7bea6a81adaa7ba7ba3e2d5f672eb943b0ab31c6d80ede6b50281d35ec79f4",
+      "snapshot_path": "/mnt/c/111/wsl-bridge/handoff-20261221/wsl/tools/lean_kg_bridge.py"
+    }
+  ]
+}

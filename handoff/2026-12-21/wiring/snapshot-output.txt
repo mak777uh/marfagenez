@@ -1,0 +1,8 @@
+HEAD ca54af21a67df265666b7246b1fe279ad4feda7c
+ENTRIES 20
+FILES 20
+BYTES 33975698
+OUT /mnt/c/111/wsl-bridge/handoff-20261221
+SNAPSHOT_RC=0
+=== 3757 DONE ===
+[exit=0]
