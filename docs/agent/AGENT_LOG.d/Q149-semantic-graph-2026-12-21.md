@@ -20,3 +20,6 @@
 `8b22f081316cc3bcf5dc764e0cc5b7e7f2e31412`
 `a3cfc10780354b82d27d7999dd8022fe9ef4ab8b`
 `9168ab401ee92afb900bc57da83578b7e9a294e5`
+
+- 42bd1346e0863f7c8ea19d825272ae7c48c50e2d — revert optional PROTOCOL wording so gate_fault_matrix freshness remains unchanged; the tool registry remains the documentation source for this partial preflight wiring.
+- 41106e7ba21598f0db840651e9faef1e1d90e0b5 — exclude synthetic GitHub PR merge commits from journal backlog; all non-merge branch commits remain covered by journal receipts.
