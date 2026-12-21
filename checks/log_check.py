@@ -478,7 +478,7 @@ CYCLE_RE = re.compile(r"^###\s+Цикл\s+(\d+)\b", re.MULTILINE)
 
 def combine_journal_text(primary: str, supplements: list[str]) -> str:
     """Read commit receipts from the main journal and append-only sidecars."""
-    return "\\n".join([primary, *supplements])
+    return "\n".join([primary, *supplements])
 
 
 def journal_text_from_worktree() -> str:
