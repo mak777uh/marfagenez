@@ -121,3 +121,9 @@ The previous journal receipt already names Q-149 master merge `256858bc3ead08109
 `1d8fceaffc46e4929e99d2a0a0f1819d8b9fba01` tests a historical commit whose runtime scout source has changed.
 AGENT_STATE update: 32115a1697276055188a83a8293e61e944b6fe34.
 This sidecar append is the final branch commit, keeping the journal coverage anchor at HEAD.
+
+## CLI JSON contract test correction receipt (2026-12-22)
+
+`53f74228b9ba841c378067dc3ce54d8fca2ad25c` changes the postprocess-failure test to assert the preserved top-level `status == integrated`; production CLI behavior is unchanged.
+AGENT_STATE update: deb96c7b830f90250edba0d80b25ce720d044334.
+Run 50903593871 failed in `lab/tests` after all preparation/Lean/Verus/FFI steps succeeded. The changed test path is covered by a new full-gate run on the next branch head.
