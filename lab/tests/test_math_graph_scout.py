@@ -75,8 +75,16 @@ class MathGraphScoutTests(unittest.TestCase):
             "22 002 networks, 176 016 carrier cases; "
             "DynamicOrg ⇏ RAF in 14 603 cases. "
         )
-        pilot_raw = pilot_text.encode("utf-8")
         kg_raw = b"fixture kg snapshot"
+        source_raw = {
+            "docs/MATH-PILOT-02-CLOSURE-SEPARATION.md": pilot_text.encode("utf-8") + b"2 357; 350; raf_source",
+            "docs/FINDING-2030.md": b"10.1088/1367-2630/aa9fcd Theorem 2 papers/hordijk18-raf-cot.pdf fragment_read section Â§2.2 and Â§3",
+            "checks/closed_raf_organization.py": b"def closed_raf_cp def expand_to_rn org.raf_source flux_organization",
+            "docs/FINDING-2032.md": b"Theorem 2(ii) in RN",
+            "docs/FINDING-2033.md": b"Sv â¥ 0 flow flux",
+            "docs/FINDING-2034.md": b"spontaneous_nonfood Theorem 2(ii)",
+            "docs/FINDING-2035.md": b"RN Ð¸Ð· R' rprime_bad = 0 (800 ÑÐµÑÐµÐ¹)",
+        }
         incomplete = {
             "id": "F-INCOMPLETE",
             "kind": "formula",
@@ -87,15 +95,16 @@ class MathGraphScoutTests(unittest.TestCase):
             [literature, incomplete],
             pilot_text,
             kg_raw,
-            pilot_raw,
+            source_raw,
         )
         self.assertEqual(report["schema"], "math-graph-scout-report/v1")
         self.assertEqual(report["formula_inventory"]["exact_machine_ready"], 0)
         self.assertEqual(report["formula_inventory"]["data_pending"], 1)
         self.assertEqual(len(report["compositions"]), 1)
-        self.assertEqual(report["compositions"][0]["status"], "candidate")
-        self.assertEqual(report["compositions"][0]["reported_nonconverse_cases"], 14603)
-        self.assertIn("not a proof that", report["compositions"][0]["synthesis"])
+        self.assertEqual(report["compositions"][0]["status"], "bounded_computational_result_with_unresolved_projection")
+        self.assertEqual(report["compositions"][0]["new_internal_result"]["dynamic_org_without_raf_cases"], 14603)
+        self.assertIn("not a theorem about the project's DynamicOrg", report["compositions"][0]["synthesis"])
+        self.assertEqual(report["compositions"][0]["prior_theorem_check"]["status"], "computationally_checked_on_declared_small_samples_not_a_Lean_proof")
         card = report["external_evidence_cards"][0]
         self.assertEqual(card["source"]["doi"], EXPECTED_DOI)
         self.assertEqual(card["source"]["quoted_fragment"], EXPECTED_QUOTE)
@@ -104,6 +113,8 @@ class MathGraphScoutTests(unittest.TestCase):
         self.assertTrue(card["not_a_claim_update"])
         self.assertEqual(card["source"]["project_registry_epistemic"], "hypothesis")
         self.assertEqual(card["source"]["project_registry_provenance"], "extracted")
+        self.assertEqual(card["source"]["prior_project_reading_record"]["finding"], "FINDING-2030")
+        self.assertFalse(card["source"]["prior_project_reading_record"]["full_article_reviewed"])
 
 
 if __name__ == "__main__":
