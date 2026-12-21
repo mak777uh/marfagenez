@@ -26,3 +26,5 @@
 
 - 795008cb690eb900fcc948b1c10e3b902b041d68 — replace broad no-merges exclusion with exact GitHub synthetic PR merge subject detection; ordinary project merge commits remain journalled.
 - e98240e87eb598cdf71590515a4f998910d4c5cc — correct newline-separated backlog selftest fixture.
+
+- b2ab02887faa693846c527ca3828cb852d361974 — refresh AGENT_STATE after the final `checks/log_check.py` journal-sidecar/synthetic-merge change, resolving the hosted `agents` state-anchor failure.
