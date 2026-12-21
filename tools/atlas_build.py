@@ -4,7 +4,10 @@
 Зачем: атлас обязана быть картой, а не эссе. Ссылки и числа берутся из самих файлов
 (`kg/claims.jsonl`, `lab/lean-formula-links.json`, `docs/ELEPHANT-LITERATURE.md`, `laws/**`,
 `docs/FINDING-*.md`, `docs/QUEUE.md`, `docs/NOT-CLAIMED.md`), поэтому атлас не может разойтись
-с деревом молча: расхождение видно по дате сборки и по перечню файлов.
+с деревом молча: `--check` пересобирает и сравнивает весь текст целиком, включая
+шапку цикла (ревью turn 15, C1: после удаления волатильной даты маскировать
+нечего; подмена номера цикла краснеет). Цикл шапки выводится из журнала строгими
+форматами записей.
 
     python3 tools/atlas_build.py          # перезаписать docs/ATLAS.md
 """
@@ -126,12 +129,40 @@ for line in read('docs/CLAIMS.md').splitlines():
     pass
 
 # ---------- текст ----------
+# Цикл сборки — из СТРОГИХ форматов записей журнала, не из календаря и не из любого
+# упоминания (ревью turn 14, B2: подсчёт только по ###-заголовкам давал 1443 на дереве
+# 1445, а prose «цикл 999999» ловить нельзя). Форматы: заголовок «### Цикл N — ...»,
+# bullet AGENT_STATE «- **Цикл N (дата, ...)», bullet AGENT_LOG «(цикл N, ...)» /
+# «(цикл N)». N — 1..4 цифры. Даты в шапке нет осознанно (ревью turn 14, B1:
+# date.today() + немаскированный --check = ложный красный каждый день); точная дата
+# сборки — в git-истории docs/ATLAS.md. Шапка сравнивается в --check полностью
+# (ревью turn 15, C1: волатильной даты в ней больше нет).
+_CYCLE_PATS = [
+    re.compile(r'^###\s+Цикл\s+(\d{1,4})\b', re.MULTILINE),
+    re.compile(r'^- \*\*Цикл\s+(\d{1,4})\s+\(', re.MULTILINE),
+    re.compile(r'\(цикл\s+(\d{1,4})[,)]'),
+]
+
+
+def _journal_cycle():
+    best = 0
+    for name in ('docs/agent/AGENT_LOG.md', 'docs/agent/AGENT_STATE.md'):
+        text = read(name)
+        for pat in _CYCLE_PATS:
+            for m in pat.findall(text):
+                best = max(best, int(m))
+    return best
+
+
+_build_cycle = _journal_cycle()
 L = []
 A = L.append
 
 A('# ATLAS — карта целей, математики и того, что удалось понять')
 A('')
-A('**Дата сборки:** 17.12.2026, цикл 1344. **Агент:** `main`. **Статус:** справочный документ; ни одного')
+A('**Цикл сборки:** %d (максимум по строгим форматам записей журнала; дата сборки — '
+  'в git-истории файла). **Агент:** `main`. **Статус:** справочный документ; ни одного'
+  % _build_cycle)
 A('нового утверждения о мире он не вводит — он **собирает** уже записанное и даёт на каждое утверждение')
 A('адрес в репозитории, чтобы аудит шёл по ссылкам, а не по памяти.')
 A('')
@@ -443,7 +474,17 @@ def main(argv):
         sample = one.replace('ATLAS — карта целей', 'ATLAS — карта целей (сдвиг)', 1)
         assert sample != one, 'подмена не отличается от сборки'
         assert difference_line(sample, one).startswith('docs/ATLAS.md:1 '), difference_line(sample, one)
-        print('ATLAS_SELFTEST: детерминированная сборка, подмена замечена, строк %d' % len(one.splitlines()))
+        lines = one.splitlines()
+        hdr = [i for i, l in enumerate(lines) if l.startswith('**Цикл сборки:**')]
+        assert len(hdr) == 1, 'шапка цикла не найдена или не одна: %r' % hdr
+        mutated_text = one.replace(lines[hdr[0]], '**Цикл сборки:** 1 (подмена)', 1)
+        assert mutated_text != one, 'подмена шапки не отличается (нет зубов)'
+        d = difference_line(mutated_text, one)
+        assert d.startswith('docs/ATLAS.md:%d ' % (hdr[0] + 1)), \
+            'подмена шапки не локализована: %r' % d
+        print('ATLAS_SELFTEST: детерминированная сборка, подмены замечены '
+              '(тело и шапка сравниваются полностью, ревью turn 15 C1), '
+              'строк %d' % len(lines))
         return 0
     OUT.write_text(text, encoding='utf-8', newline='\n')
     print('written', OUT, len(text.splitlines()), 'lines')

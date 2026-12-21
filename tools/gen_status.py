@@ -101,7 +101,9 @@ def main() -> int:
         if actual != expected:
             print(f"gen_status --check RED: {OUT} не совпадает с ожидаемым контентом (HEAD {sha[:12]})")
             return 1
-        print(f"gen_status --check GREEN: {OUT} соответствует HEAD {sha[:12]}")
+        print(f"gen_status --check GREEN: структура и паспорта моделей в {OUT} свежие "
+              f"(SHA-пин и штамп информационные, маскируются осознанно; "
+              f"HEAD на момент проверки {sha[:12]})")
         return 0
 
     sha = head_sha()
