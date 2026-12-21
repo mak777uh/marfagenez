@@ -104,7 +104,7 @@ class MathGraphScoutTests(unittest.TestCase):
         self.assertEqual(len(report["compositions"]), 1)
         self.assertEqual(report["compositions"][0]["status"], "bounded_computational_result_with_unresolved_projection")
         self.assertEqual(report["compositions"][0]["new_internal_result"]["dynamic_org_without_raf_cases"], 14603)
-        self.assertIn("not a theorem about the project's DynamicOrg", report["compositions"][0]["synthesis"])
+        self.assertIn("not a theorem about the project's DynamicOrg step operator", report["compositions"][0]["what_is_not_derived"][0])
         self.assertEqual(report["compositions"][0]["prior_theorem_check"]["status"], "computationally_checked_on_declared_small_samples_not_a_Lean_proof")
         card = report["external_evidence_cards"][0]
         self.assertEqual(card["source"]["doi"], EXPECTED_DOI)
