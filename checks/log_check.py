@@ -796,9 +796,9 @@ def selftest() -> int:
 
     backlog_probe = (
         "1111111 Merge 1111111111111111111111111111111111111111 into "
-        "2222222222222222222222222222222222222222\\n"
-        "3333333 Merge pull request #45 from owner/feature\\n"
-        "4444444 Merge branch 'release'\\n"
+        "2222222222222222222222222222222222222222\n"
+        "3333333 Merge pull request #45 from owner/feature\n"
+        "4444444 Merge branch 'release'\n"
         "5555555 Q-149 semantic graph check"
     )
     backlog_expected = [
