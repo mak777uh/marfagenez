@@ -74,7 +74,7 @@
 | `checks/main_board.py` | доска main: форма (колонки, статусы, не более пяти `сейчас`, нет `|` в колонке проверки) и срок — строка `сейчас`/`ждёт-*` не старше 10 дней; `--selftest` краснеет на каждой из девяти поломок | `preflight` (`main_board`, `main_board_selftest`) | main, цикл 484 |
 | `checks/instruction_consistency.py` | инструкции не противоречат политике: `.coord/` не пишется, «только по приказу» не при `self_service`, `git add -A` не разрешён при запрете в `rights.json` (X-1..X-4, A1) | `preflight` | main, A1 |
 | `checks/lean_refs.py` | ссылки `I-NNN`/`C-NNN` в законах существуют | `lean` | было |
-| `checks/lean_link_review.py` | связь реестра «формула ↔ Lean»: декларация существует в `laws/**`, поле `file` на месте, дубликата пары `(formula_id, declaration)` нет, `broken` без причины — красное; печатает `reviewed/total` | `preflight` | LINK-REVIEW, B2–B6/B9 (триаж 08.12) |
+| `checks/lean_link_review.py` | связь реестра «формула ↔ Lean»: декларация существует в `laws/**`, `file` на месте, пары уникальны, `broken` с причиной; внутри того же preflight строит pinned Lean/formula index и исполняет `lean_graph.validate` (E001–E014 fail-closed); `--selftest` включает selftest семантического валидатора | `preflight` | LINK-REVIEW, Q-149: единая обязательная проверка индекса и семантики |
 | `checks/raf_threshold.py` | **Порог катализа** — первый «кусочек» литературы об абиогенезе (модель и maxRAF — из `L-095`, порог измерен у нас):
 переведённый в наш прибор (`docs/audit/2026-12-09-ABIOGENESIS-PIECES.md`): генератор случайных
 каталитических сетей из seed, `maxRAF` фиксированной точкой удаления, доля сетей с RAF против
