@@ -539,6 +539,28 @@ def commits_named_in_log(text: str) -> set[str]:
     return set(re.findall(r"`([0-9a-f]{7,40})`", strip_fences(text)))
 
 
+def parse_journal_backlog(raw: str) -> list[tuple[str, str]]:
+    """Keep authored commits; ignore only GitHub's synthetic PR merge ref.
+
+    The PR merge ref subject is exactly 'Merge <head-sha> into <base-sha>'.
+    Ordinary merge commits (including 'Merge pull request #N ...') are real
+    project history and must still receive a journal receipt.
+    """
+    out: list[tuple[str, str]] = []
+    synthetic_pr_merge = re.compile(r"^Merge [0-9a-f]{40} into [0-9a-f]{40}$")
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split(" ", 1)
+        if len(parts) != 2:
+            raise ValueError(f"unparseable git log record: {line!r}")
+        short_hash, subject = parts
+        if synthetic_pr_merge.fullmatch(subject):
+            continue
+        out.append((short_hash, subject))
+    return out
+
+
 def commits_since_log() -> list[tuple[str, str]]:
     """Commits after the one the journal itself was last touched in.
 
@@ -551,11 +573,11 @@ def commits_since_log() -> list[tuple[str, str]]:
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()
     rng = "HEAD" if not last else f"{last}..HEAD"
-    out = subprocess.run(
-        ["git", "log", "--no-merges", "--format=%h %s", rng],
+    raw = subprocess.run(
+        ["git", "log", "--format=%h %s", rng],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    return [tuple(line.split(" ", 1)) for line in out.splitlines() if line.strip()]
+    return parse_journal_backlog(raw)
 
 
 def _head_text() -> str | None:
@@ -771,6 +793,27 @@ def selftest() -> int:
             bad += 1
         print(f"  {'OK  ' if ok else 'FAIL'} specific: sorry в .lake не наш, наш — найден  "
               f"(hits={[str(x) for x in got]})")
+
+    backlog_probe = (
+        "1111111 Merge 1111111111111111111111111111111111111111 into "
+        "2222222222222222222222222222222222222222\n"
+        "3333333 Merge pull request #45 from owner/feature\n"
+        "4444444 Merge branch 'release'\n"
+        "5555555 Q-149 semantic graph check"
+    )
+    backlog_expected = [
+        ("3333333", "Merge pull request #45 from owner/feature"),
+        ("4444444", "Merge branch 'release'"),
+        ("5555555", "Q-149 semantic graph check"),
+    ]
+    backlog_actual = parse_journal_backlog(backlog_probe)
+    backlog_ok = backlog_actual == backlog_expected
+    if not backlog_ok:
+        bad += 1
+    print(
+        f"  {'OK  ' if backlog_ok else 'FAIL'} only GitHub synthetic PR merge is ignored "
+        f"(got={backlog_actual!r})"
+    )
 
     coverage = [
         # (name, journal text, backlog hashes, expected missing)
