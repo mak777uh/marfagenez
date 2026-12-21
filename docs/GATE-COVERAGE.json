@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 207,
+    "gate": 208,
     "imported": 20,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 294,
+  "gate_lines": 296,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "a2310ea34a99deead38e763998dc05d63fae7570f3764188a0f8f84f100afadf",
-    "run.sh": "6468d160ac5eea23706255ba005612a4fb61814008f4db08120e0765f16a7409",
+    "checks_listing": "912e54e8f705c658053bd1cdd38d34f72075570348167f239755cfd74e923a1f",
+    "run.sh": "0a9a7e9f8c38db812e3dd7eeb01dc60653cc722850882f942657bab53f8ab90c",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 207,
+  "instruments": 208,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -258,6 +258,7 @@
     "checks/gate_kg_fail_closed.py": "gate",
     "checks/gate_pin_clean.py": "gate",
     "checks/gate_probes.py": "gate",
+    "checks/gate_protects.py": "gate",
     "checks/gate_recall_exam.py": "gate",
     "checks/gate_sec_nonflaky.py": "gate",
     "checks/gate_wiring.py": "gate",

@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `4c1070e5`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `6748a02a`._
 
 | инструмент | что делает |
 |---|---|
@@ -462,6 +462,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/gate_kg_fail_closed.py` | Fail-closed regression test for run.sh's do_kg section. |
 | `checks/gate_pin_clean.py` | Regression test: preparing a gate pin must not dirty tracked Lean sources. |
 | `checks/gate_probes.py` | checks/gate_probes.py — у каждой проверки гейта есть подложенный дефект. |
+| `checks/gate_protects.py` | checks/gate_protects.py — у каждого судящего прибора гейта назван защищаемый объект (GC-2). |
 | `checks/gate_recall_exam.py` | GATE RECALL EXAM (B9): does the gate still catch the defects it was paid for? |
 | `checks/gate_sec_nonflaky.py` | checks/gate_sec_nonflaky.py — секция гейта не имеет права не мочь провалиться. |
 | `checks/gate_wiring.py` | checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed). |

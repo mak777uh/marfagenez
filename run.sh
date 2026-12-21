@@ -895,6 +895,8 @@ preflight_check crash_dumps_selftest python3 checks/crash_dumps.py --selftest
 # вместе с тем, что она делает там, где этого места нет (P-209: копия без .git).
 preflight_check machine_agnostic python3 checks/machine_agnostic.py
 preflight_check machine_agnostic_selftest python3 checks/machine_agnostic.py --selftest
+preflight_check gate_protects python3 checks/gate_protects.py
+preflight_check gate_protects_selftest python3 checks/gate_protects.py --selftest
 # 1161: привезённая теорема (порог усиление×задержка, Bellman–Cooke 1963) стала прибором с
 # границей: она судит ЛИНЕАРИЗАЦИЮ контура починки, а не жизнь организма.
 preflight_check delay_threshold python3 checks/delay_threshold.py

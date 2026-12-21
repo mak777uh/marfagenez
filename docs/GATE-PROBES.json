@@ -906,6 +906,13 @@
       "expected": "red",
       "clean_command": "python3 tools/perf_baseline.py --check --lag 5000 --ttl-hours 48",
       "defect_command": "printf \"%s\n\" '{\"ts\":\"2026-12-19T00:00:00Z\",\"commit\":\"probe\",\"section\":\"exp\",\"label\":\"probe.py\",\"seconds\":1.0,\"rc\":0}' >> lab/perf-ledger.jsonl && echo PROBE_PLANTED && python3 tools/perf_baseline.py --check"
+    },
+    {
+      "check": "checks/gate_protects.py",
+      "defect": "из lab/gate-protects.json удалена последняя запись (tools/wiring_audit.py): судящий прибор остаётся без названного защищаемого объекта — F1 обязан назвать его по имени, а счёт F3 разойтись (300 -> 299)",
+      "expected": "red",
+      "clean_command": "python3 checks/gate_protects.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('lab/gate-protects.json'); d=json.loads(p.read_text(encoding='utf-8')); d['entries']=d['entries'][:-1]; p.write_text(json.dumps(d,ensure_ascii=False,indent=1),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_protects.py"
     }
   ],
   "debt_limit": 0,
