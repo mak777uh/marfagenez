@@ -472,7 +472,42 @@ def dated_sections(lines: list[str]) -> list[bool]:
 
 
 LOG = "docs/agent/AGENT_LOG.md"
+LOG_DIR = "docs/agent/AGENT_LOG.d"
 CYCLE_RE = re.compile(r"^###\s+Цикл\s+(\d+)\b", re.MULTILINE)
+
+
+def combine_journal_text(primary: str, supplements: list[str]) -> str:
+    """Read commit receipts from the main journal and append-only sidecars."""
+    return "\n".join([primary, *supplements])
+
+
+def journal_text_from_worktree() -> str:
+    primary = (ROOT / LOG).read_text(encoding="utf-8") if (ROOT / LOG).exists() else ""
+    directory = ROOT / LOG_DIR
+    supplements = [p.read_text(encoding="utf-8") for p in sorted(directory.glob("*.md"))] if directory.is_dir() else []
+    return combine_journal_text(primary, supplements)
+
+
+def journal_text_at_head() -> str | None:
+    """Read the same journal set from HEAD, excluding uncommitted sidecars."""
+    try:
+        names = [LOG]
+        listing = subprocess.run(
+            ["git", "ls-tree", "-r", "--name-only", "HEAD", "--", LOG_DIR],
+            cwd=ROOT, capture_output=True, text=True, timeout=30, check=True,
+        ).stdout
+        names.extend(line for line in listing.splitlines() if line.endswith(".md"))
+        parts = []
+        for name in names:
+            out = subprocess.run(
+                ["git", "show", "HEAD:" + name], cwd=ROOT,
+                capture_output=True, text=True, timeout=30,
+            )
+            if out.returncode == 0:
+                parts.append(out.stdout)
+        return combine_journal_text(parts[0] if parts else "", parts[1:])
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def strip_fences(text: str) -> str:
@@ -507,12 +542,12 @@ def commits_named_in_log(text: str) -> set[str]:
 def commits_since_log() -> list[tuple[str, str]]:
     """Commits after the one the journal itself was last touched in.
 
-    The journal is written at the end of a cycle and committed with it, so the
-    last commit that touched AGENT_LOG.md is the last commit that had a record.
-    Everything after it is the backlog.
+    The main journal is kept intact; oversized append-only records may live in
+    docs/agent/AGENT_LOG.d/*.md. The last commit touching either location is the
+    last commit that had a record. Everything after it is the backlog.
     """
     last = subprocess.run(
-        ["git", "log", "-1", "--format=%H", "--", LOG],
+        ["git", "log", "-1", "--format=%H", "--", LOG, LOG_DIR],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()
     rng = "HEAD" if not last else f"{last}..HEAD"
@@ -526,12 +561,7 @@ def commits_since_log() -> list[tuple[str, str]]:
 def _head_text() -> str | None:
     """Версия журнала из HEAD — для одного вопроса (P-158): покрыт ли бэклог
     записью, которая уже в истории, или только незакоммиченной правкой."""
-    try:
-        out = subprocess.run(["git", "show", "HEAD:" + LOG], cwd=ROOT,
-                             capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return out.stdout if out.returncode == 0 else None
+    return journal_text_at_head()
 
 
 def uncommitted_coverage(backlog: list[tuple[str, str]], covered_tree: set[str],
@@ -594,7 +624,7 @@ def log_drift() -> tuple[list[str], list[str]]:
         # cycle, before the commit that carries it. Without this the gate is
         # unsatisfiable: writing the record is what the gate demands, and the
         # record cannot name its own commit.
-        covered = commits_named_in_log(path.read_text(encoding="utf-8"))
+        covered = commits_named_in_log(journal_text_from_worktree())
         missing = [(h, subj) for h, subj in backlog if h not in covered]
         # P-158: бэклог может быть покрыт строкой, которой в HEAD нет. Тогда
         # вердикт зависит от незакоммиченного состояния дерева, и это надо
@@ -746,6 +776,9 @@ def selftest() -> int:
         # (name, journal text, backlog hashes, expected missing)
         ("silent: a named commit is covered",
          "### Цикл 1 — `aaaaaaa`", ["aaaaaaa"], []),
+        ("silent: append-only sidecar covers its commit",
+         combine_journal_text("### Цикл 1 — `aaaaaaa`", ["Q-149 record for `bbbbbbb`"]),
+         ["bbbbbbb"], []),
         ("fires: an unnamed commit is a backlog",
          "### Цикл 1 — `aaaaaaa`", ["aaaaaaa", "bbbbbbb"], ["bbbbbbb"]),
         ("specific: a hash inside a fence does not cover",
