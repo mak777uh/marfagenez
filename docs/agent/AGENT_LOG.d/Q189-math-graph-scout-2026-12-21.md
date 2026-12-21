@@ -101,3 +101,9 @@ c670e180387644ebf778e262290943ff85a2f38d
 31e19862e47e86f5ab56e33b186222620ef454bf
 ```
 The Q-149 `checks/log_check.py` blob was already identical and was retained. The Tools Registry and AGENT_STATE append-only record were merged without dropping Q-149 material. Mainline-port validation is pending.
+
+## Master merge receipt (2026-12-22)
+
+Q-149 was merged to master as `256858bc3ead08109bc34c1f75993aa8c3dd40eb`.
+The first post-merge `master` full gate completed its Rust/Lean/Verus/FFI preparation successfully and failed only because `checks/log_check.py` found that this real GitHub merge commit was not yet named in a journal sidecar.
+This receipt records the exact merge commit; it does not suppress merge commits or weaken the backlog check. The next integration uses rebase-merge so the last commit in the branch is this journal update, avoiding a new unrecorded synthetic merge commit.
