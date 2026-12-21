@@ -51,6 +51,12 @@ class MathGraphScoutTests(unittest.TestCase):
         self.assertFalse(bad_status["ready_for_semantic_composition"])
         self.assertIn("typed math.structure AST with declared symbol leaves", bad_status["missing"])
 
+        unit_conflict = formula("F-UNIT-CONFLICT")
+        unit_conflict["math"]["units"]["x"] = "s"
+        unit_status = formula_readiness(unit_conflict)
+        self.assertFalse(unit_status["ready_for_semantic_composition"])
+        self.assertIn("math.units disagrees with symbol unit definitions: x", unit_status["missing"])
+
     def test_only_explicit_typed_and_dimension_matched_edges_are_candidates(self):
         left = formula("F-1")
         right = formula("F-2")
