@@ -60,3 +60,9 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 
 - feaa441805dad50a71781e3f2e08ea7b1b017ec4 — constrain formula expression AST to an explicit operator set and arity table; reject non-finite numeric literals.
 - d59ed436dbf89191d0fe9f2e972d91ba019d3a60 — add planted tests for unknown operators, wrong arity and NaN constants.
+
+- 3af3caab8d90ea97da4a573f56438dbb1ddb7c2c — expose a reusable pinned `scan_commit` operation for the event consumer.
+- 1d5e719fc039a950d09c0cb82a3ac718f0b33ef6 — run the math scout on the exact accepted integration `head_after` before event receipt/ack; fail closed on scout error.
+- 789239a295cd2fecaf488f7caa8ff0a8ead0e5d3 — test durable-before-ack ordering, identical replay, dry-run no-write and no-ack on scout failure.
+- acfab0c800798dc66c437a824448f8f40bda85f9 — document the P1 → Q-189 event-triggered execution path and failure semantics.
+- 50c877c8f36fec3f8008525cb435a92f632a33b5 — register the combined event-driven detector/scout in TOOLS-REGISTRY.
