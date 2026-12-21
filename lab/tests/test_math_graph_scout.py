@@ -60,6 +60,18 @@ class MathGraphScoutTests(unittest.TestCase):
         self.assertFalse(bad_status["ready_for_semantic_composition"])
         self.assertIn("typed math.structure AST with declared symbol leaves", bad_status["missing"])
 
+        unknown_operator = formula("F-UNKNOWN-OP")
+        unknown_operator["math"]["structure"] = {"op": "invented_operator", "args": [{"symbol": "a"}]}
+        self.assertFalse(formula_readiness(unknown_operator)["ready_for_semantic_composition"])
+
+        wrong_arity = formula("F-WRONG-ARITY")
+        wrong_arity["math"]["structure"] = {"op": "div", "args": [{"symbol": "a"}]}
+        self.assertFalse(formula_readiness(wrong_arity)["ready_for_semantic_composition"])
+
+        nonfinite_constant = formula("F-NAN")
+        nonfinite_constant["math"]["structure"] = {"op": "mul", "args": [{"symbol": "a"}, {"value": float("nan")}]}
+        self.assertFalse(formula_readiness(nonfinite_constant)["ready_for_semantic_composition"])
+
         unit_conflict = formula("F-UNIT-CONFLICT")
         unit_conflict["math"]["units"]["x"] = "s"
         unit_status = formula_readiness(unit_conflict)
