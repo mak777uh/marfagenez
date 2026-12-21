@@ -838,21 +838,21 @@
     },
     {
       "check": "tools/disk_guard.py",
-      "defect": "подставлено свободное место 0.5 ГБ при пороге 5 ГБ (--free-gb): вердикт обязан быть красным",
+      "defect": "подставлено свободное место 0.5 ГБ при пороге 5 ГБ (--free-gb): вердикт обязан быть красным; посадка — аргумент командной строки (не мутация файла), поэтому метка PROBE_PLANTED эхом в начале defect_command доказывает доставку аргумента, а чистый прогон (--free-gb 50) охраняет сломанный бинарник",
       "expected": "red",
       "clean_command": "python3 tools/disk_guard.py --check --free-gb 50",
-      "defect_command": "python3 tools/disk_guard.py --check --free-gb 0.5",
+      "defect_command": "echo PROBE_PLANTED && python3 tools/disk_guard.py --check --free-gb 0.5",
       "observed": {
         "clean_rc": 0,
         "defect_rc": 1,
-        "planted": false,
-        "at": "2026-12-07T21:40:00Z",
-        "copy": "working tree",
-        "commit": "PENDING"
+        "planted": true,
+        "at": "2026-12-21T01:36:10Z",
+        "copy": "git worktree",
+        "commit": "d1588ba6"
       },
       "observed_seconds": {
-        "clean": 0.3,
-        "defect": 0.3
+        "clean": 0.11,
+        "defect": 39.63
       }
     },
     {
