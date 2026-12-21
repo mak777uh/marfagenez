@@ -41,6 +41,7 @@ VECTOR = ROOT / 'lab/goal-vector.json'
 LOG = ROOT / 'docs/agent/AGENT_LOG.md'
 
 READINESS = {'есть': 1.0, 'прогон': 0.6, 'дизайн': 0.3}
+EXECUTED_RE = re.compile(r'\bисполнен(?:а|о|ы)?\b', re.IGNORECASE)
 
 
 def parse_queue(text):
@@ -102,7 +103,10 @@ def is_closed(row):
     Без этого исполненный ход с высоким score навсегда остаётся первым — ровно то, что
     случилось с Q-01 в цикле 1291: он получил 6.000 уже ПОСЛЕ исполнения.
     """
-    return 'исполнен' in row['move'].lower() or row.get('readiness') == 'закрыт'
+    # Граница: это не разбор естественного языка. Отрицание «не исполнен»
+    # по-прежнему считается закрытым (0 таких строк на 21.12); явный readiness
+    # остаётся авторитетным состоянием. Word-boundary отсекает «исполнение».
+    return bool(EXECUTED_RE.search(row['move'])) or row.get('readiness') == 'закрыт'
 
 
 def ranked(root=ROOT):
@@ -168,6 +172,12 @@ def check(root=ROOT):
 def selftest():
     import tempfile
     cases = []
+    cases.append(('noun_execution_stays_open', not is_closed({'move': '**исполнение** откладывается', 'readiness': 'дизайн'})))
+    cases.append(('executed_feminine_closes', is_closed({'move': '**охрана исполнена (1329):**', 'readiness': 'есть'})))
+    cases.append(('executed_neuter_closes', is_closed({'move': '**исполнено (1340):**', 'readiness': 'прогон'})))
+    cases.append(('executed_plural_closes', is_closed({'move': '**кэши исполнены (1402):**', 'readiness': 'есть'})))
+    cases.append(('executed_half_preserved', is_closed({'move': '**исполнен наполовину (1302):**', 'readiness': 'есть'})))
+    cases.append(('readiness_closed_without_keyword', is_closed({'move': 'обычный текст', 'readiness': 'закрыт'})))
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         (root / 'docs').mkdir()
