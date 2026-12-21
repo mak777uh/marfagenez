@@ -135,6 +135,20 @@ def formula_readiness(node: dict[str, Any]) -> dict[str, Any]:
         absent_units = sorted(str(name) for name in symbols if name not in units)
         if absent_units:
             missing.append("units for symbols: " + ", ".join(absent_units[:8]))
+        inconsistent_units = sorted(
+            str(name) for name, definition in symbols.items()
+            if isinstance(definition, dict)
+            and (
+                not isinstance(units.get(name), str)
+                or not units.get(name).strip()
+                or units.get(name) != definition.get("unit")
+            )
+        )
+        if inconsistent_units:
+            missing.append(
+                "math.units disagrees with symbol unit definitions: "
+                + ", ".join(inconsistent_units[:8])
+            )
 
     assumptions = math.get("assumptions")
     if not isinstance(assumptions, list):
