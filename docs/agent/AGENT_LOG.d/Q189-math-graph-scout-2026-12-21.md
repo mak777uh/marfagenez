@@ -107,3 +107,10 @@ The Q-149 `checks/log_check.py` blob was already identical and was retained. The
 Q-149 was merged to master as `256858bc3ead08109bc34c1f75993aa8c3dd40eb`.
 The first post-merge `master` full gate completed its Rust/Lean/Verus/FFI preparation successfully and failed only because `checks/log_check.py` found that this real GitHub merge commit was not yet named in a journal sidecar.
 This receipt records the exact merge commit; it does not suppress merge commits or weaken the backlog check. The next integration uses rebase-merge so the last commit in the branch is this journal update, avoiding a new unrecorded synthetic merge commit.
+
+## Historical backlog hardening receipt (2026-12-22)
+
+`ff77c270ba7fdc77adc265b45c8826dbd61ae463` adds pinned-commit detection and explicit skip for `head_after` snapshots that predate `lab/math_graph_scout.py`; newer snapshots still fail closed if required inputs are absent.
+`b7be802c6ecf0bc92bddde68b345d4c8b16f7453` adds tests for a real pre-scout git commit and event receipt/ack behavior without a fake derived artifact.
+AGENT_STATE update: 9a497d333fdabba84cab0c1e520122a176f17c47.
+The previous journal receipt already names Q-149 master merge `256858bc3ead08109bc34c1f75993aa8c3dd40eb`. This sidecar update is intentionally the final branch commit, keeping journal coverage current.
