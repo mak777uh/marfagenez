@@ -65,7 +65,7 @@ class CliIntegrationMathDispatchTests(unittest.TestCase):
             self.assertEqual(cp.calls[1][1], "INT-001")
             self.assertEqual(cp.calls[1][4], "main")
             self.assertEqual(order, [("drain", args.db)])
-            self.assertEqual(result["integration"]["status"], "integrated")
+            self.assertEqual(result["status"], "integrated")
             self.assertEqual(result["event_consumer_registration"], "registered")
             self.assertEqual(result["math_postprocess"]["status"], "completed")
 
