@@ -100,10 +100,11 @@ def nodes_map(*nodes):
 
 
 class FakeControlPlane:
-    def __init__(self, out_root=None, expected_candidate_ids=None):
+    def __init__(self, out_root=None, expected_candidate_ids=None, expected_scout_path=None):
         self.acks = []
         self.out_root = out_root
         self.expected_candidate_ids = expected_candidate_ids or []
+        self.expected_scout_path = expected_scout_path
 
     def acknowledge_domain_event(self, consumer, seq, event_hash):
         if self.out_root is not None:
@@ -114,6 +115,10 @@ class FakeControlPlane:
                 candidate = self.out_root / "candidates" / f"{candidate_id}.json"
                 if not candidate.is_file():
                     raise AssertionError("candidate must be durable before ack")
+            if self.expected_scout_path is not None:
+                scout = self.out_root / self.expected_scout_path
+                if not scout.is_file():
+                    raise AssertionError("math scout artifact must be durable before ack")
         self.acks.append((consumer, seq, event_hash))
         return {"status": "acked" if len(self.acks) == 1 else "duplicate"}
 
@@ -227,6 +232,30 @@ class TestEventProcessing(unittest.TestCase):
         )
         self.graph_sha = hashlib.sha256(self.after).hexdigest()
 
+    def fake_math_scout(self, repo_root, commit, dry_run):
+        self.assertEqual(commit, "b" * 40)
+        target = repo_root / "lab" / "state" / "math-scout" / "fixture.json"
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            payload = json.dumps({"fixture": "math-scout", "base_commit": commit}).encode("utf-8") + b"\n"
+            if target.exists() and target.read_bytes() != payload:
+                raise DetectorError("math scout fixture idempotency conflict")
+            target.write_bytes(payload)
+        return {
+            "schema": "math-graph-scout-report/v1",
+            "base_commit": commit,
+            "formula_count": 1,
+            "machine_ready_formulas": 0,
+            "data_pending_formulas": 1,
+            "formula_composition_candidates": 0,
+            "crosswalk_candidates": 1,
+            "external_evidence_cards": 1,
+            "sha256": "e" * 64,
+            "output": "lab/state/math-scout/fixture.json",
+            "dry_run": dry_run,
+            "trust_status": "candidate_only_no_canonical_mutations",
+        }
+
     def test_ack_happens_after_candidate_and_receipt_are_written(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
             out = Path(tmp)
@@ -235,18 +264,20 @@ class TestEventProcessing(unittest.TestCase):
                     make_event(), {}, nodes_map(self.formula, self.claim, self.gap), self.graph_sha
                 )
             ]
-            cp = FakeControlPlane(out, expected)
+            cp = FakeControlPlane(out, expected, "lab/state/math-scout/fixture.json")
             def reader(repo, commit, path):
                 self.assertEqual(path, "kg/nodes.jsonl")
                 return self.before if commit == "a" * 40 else self.after
 
             result = process_event(
                 cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
-                git_reader=reader,
+                git_reader=reader, math_scout_runner=self.fake_math_scout,
             )
             self.assertEqual(result["status"], "processed")
             self.assertEqual(result["ack"], "acked")
             self.assertEqual(result["candidate_ids"], expected)
+            self.assertEqual(result["math_scout"]["base_commit"], "b" * 40)
+            self.assertEqual(result["derived_artifacts"][0]["kind"], "math_graph_scout")
             self.assertEqual([x["id"] for x in result["candidate_artifacts"]], expected)
             self.assertEqual(len(cp.acks), 1)
 
@@ -256,7 +287,7 @@ class TestEventProcessing(unittest.TestCase):
             }
             replay = process_event(
                 cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
-                git_reader=reader,
+                git_reader=reader, math_scout_runner=self.fake_math_scout,
             )
             self.assertEqual(replay["candidate_ids"], expected)
             self.assertEqual(
@@ -288,14 +319,32 @@ class TestEventProcessing(unittest.TestCase):
                 return self.before if commit == "a" * 40 else self.after
             result = process_event(
                 cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
-                git_reader=reader, dry_run=True,
+                git_reader=reader, dry_run=True, math_scout_runner=self.fake_math_scout,
             )
             self.assertTrue(result["preview"])
+            self.assertTrue(result["math_scout"]["dry_run"])
+            self.assertFalse((out / "lab/state/math-scout/fixture.json").exists())
             self.assertTrue(result["candidate_artifacts"])
             self.assertEqual(result["ack"], "not_acknowledged_dry_run")
             self.assertEqual(cp.acks, [])
             self.assertFalse((out / "candidates").exists())
             self.assertFalse((out / "events").exists())
+
+    def test_math_scout_failure_does_not_ack_or_write_event_receipt(self):
+        with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
+            out = Path(tmp)
+            cp = FakeControlPlane(out)
+            def reader(repo, commit, path):
+                return self.before if commit == "a" * 40 else self.after
+            def failing_scout(repo_root, commit, dry_run):
+                raise DetectorError("pinned math scout unavailable")
+            with self.assertRaisesRegex(DetectorError, "pinned math scout unavailable"):
+                process_event(
+                    cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
+                    git_reader=reader, math_scout_runner=failing_scout,
+                )
+            self.assertEqual(cp.acks, [])
+            self.assertFalse((out / "events" / "17-cccccccccccc.json").exists())
 
     def test_output_conflict_does_not_ack(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
@@ -314,7 +363,7 @@ class TestEventProcessing(unittest.TestCase):
             with self.assertRaisesRegex(DetectorError, "idempotency conflict"):
                 process_event(
                     cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
-                    git_reader=reader,
+                    git_reader=reader, math_scout_runner=self.fake_math_scout,
                 )
             self.assertEqual(cp.acks, [])
 
