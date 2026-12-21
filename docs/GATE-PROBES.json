@@ -912,7 +912,19 @@
       "defect": "из lab/gate-protects.json удалена последняя запись (tools/wiring_audit.py): судящий прибор остаётся без названного защищаемого объекта — F1 обязан назвать его по имени, а счёт F3 разойтись (300 -> 299)",
       "expected": "red",
       "clean_command": "python3 checks/gate_protects.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('lab/gate-protects.json'); d=json.loads(p.read_text(encoding='utf-8')); d['entries']=d['entries'][:-1]; p.write_text(json.dumps(d,ensure_ascii=False,indent=1),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_protects.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('lab/gate-protects.json'); d=json.loads(p.read_text(encoding='utf-8')); d['entries']=d['entries'][:-1]; p.write_text(json.dumps(d,ensure_ascii=False,indent=1),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_protects.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-21T04:14:53Z",
+        "copy": "git worktree",
+        "commit": "3e8ee22d"
+      },
+      "observed_seconds": {
+        "clean": 0.1,
+        "defect": 0.13
+      }
     }
   ],
   "debt_limit": 0,
