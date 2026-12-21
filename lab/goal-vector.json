@@ -119,7 +119,7 @@
    ],
    "weight": 3,
    "axis": "open_evolution",
-   "next": "Q-191 закрыт partial (1445, MATH-PILOT-01 runtime bridge): 9 synthetic two-snapshot плеч на актуальных A/G/Gn/Gf проверены в `core/tests/resource_margin.rs`; исторические n58–n62 численные M не сохранены и не подтверждены, любой instrumented rerun требует отдельного prereg/review; следующие движущие — Q-132 (S3 проприоцепция, PREREG-PROPRIO-001 skel) + Q-134 шаг 2 (DECLARE) + Q-139 (S2F); следующий ранг — Q-190 (Lean resource margin после Q-149), Q-192/Q-193; per-process видимость defect (N6 ledger_openness)"
+   "next": "Math-first (21.12): Q-192 (P0 MATH MAIN, one-cycle exact ENUMERATION классов A/B, score 0.900) → Q-149 (P0 leangraph unblock для Q-190 и MATH-CONTOUR §9, 0.450) → Q-189 (композиция теорем + внешние quantitative evidence-карточки через существующий DOI/literature-контур, 0.450); далее Q-193 (семантическое согласование, 0.450), Q-190 blocked by Q-149 (0.300). Q-132/Q-134/Q-139 parked, не опровергнуты; критерии переоткрытия записаны в QUEUE. Большие прогоны только после составных фальсифицируемых предсказаний и дешёвых контрпримеров; levels и distance не менялись"
   }
  },
  "distance": 3,
