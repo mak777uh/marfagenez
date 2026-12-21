@@ -45,6 +45,12 @@ class MathGraphScoutTests(unittest.TestCase):
         self.assertIn("math.statement", status["missing"])
         self.assertIn("typed math.symbols", status["missing"])
 
+        bad_tree = formula("F-BAD")
+        bad_tree["math"]["structure"] = {"op": "mul", "args": [{"symbol": "undeclared"}]}
+        bad_status = formula_readiness(bad_tree)
+        self.assertFalse(bad_status["ready_for_semantic_composition"])
+        self.assertIn("typed math.structure AST with declared symbol leaves", bad_status["missing"])
+
     def test_only_explicit_typed_and_dimension_matched_edges_are_candidates(self):
         left = formula("F-1")
         right = formula("F-2")
