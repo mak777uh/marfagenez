@@ -369,7 +369,34 @@ class TestEventProcessing(unittest.TestCase):
             self.assertEqual(scout["base_commit"], old_commit)
             self.assertEqual(scout["schema"], "math-graph-scout-skip/v1")
 
-    def test_historical_scout_skip_has_no_fake_artifact_and_allows_cursor_progress(self):
+    def test_changed_runtime_scout_source_is_not_used_for_historical_commit(self):
+        with tempfile.TemporaryDirectory(prefix="formula-opportunity-scout-version-") as tmp:
+            repo = Path(tmp)
+            lab = repo / "lab"
+            lab.mkdir()
+            scout_path = lab / "math_graph_scout.py"
+            common_path = lab / "cf_common.py"
+            scout_path.write_text("pinned scout source\n", encoding="utf-8")
+            common_path.write_text("pinned helper source\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(repo), "add", "lab"], check=True)
+            subprocess.run(
+                ["git", "-C", str(repo), "commit", "-m", "pinned scout fixture"],
+                check=True, capture_output=True,
+            )
+            pinned_commit = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+            ).strip()
+            scout_path.write_text("different runtime scout source\n", encoding="utf-8")
+
+            result = run_pinned_math_scout(repo, pinned_commit, dry_run=True)
+            self.assertEqual(result["status"], "skipped_snapshot_scout_code_mismatch")
+            self.assertEqual(result["base_commit"], pinned_commit)
+            self.assertEqual(result["schema"], "math-graph-scout-skip/v1")
+
+    def test_scout_code_mismatch_skip_has_no_fake_artifact_and_allows_cursor_progress(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-skip-") as tmp:
             out = Path(tmp)
             cp = FakeControlPlane(out)
@@ -380,16 +407,16 @@ class TestEventProcessing(unittest.TestCase):
             def skipped_scout(repo_root, commit, dry_run):
                 return {
                     "schema": "math-graph-scout-skip/v1",
-                    "status": "skipped_snapshot_predates_math_scout",
+                    "status": "skipped_snapshot_scout_code_mismatch",
                     "base_commit": commit,
-                    "reason": "historical pinned snapshot predates Q-189",
+                    "reason": "runtime scout code differs from historical pinned code",
                 }
 
             result = process_event(
                 cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
                 git_reader=reader, math_scout_runner=skipped_scout,
             )
-            self.assertEqual(result["math_scout"]["status"], "skipped_snapshot_predates_math_scout")
+            self.assertEqual(result["math_scout"]["status"], "skipped_snapshot_scout_code_mismatch")
             self.assertEqual(result["derived_artifacts"], [])
             self.assertEqual(result["ack"], "acked")
             self.assertEqual(len(cp.acks), 1)
