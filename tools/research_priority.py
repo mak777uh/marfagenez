@@ -71,11 +71,19 @@ def load_config(repo: pathlib.Path) -> dict:
     if not isinstance(axes, dict) or not axes:
         raise ConfigError(f"{CONFIG_REL}: goal_axes пуст — I нечем оценивать")
     for axis, a in axes.items():
-        if not isinstance(a, dict) or set(a) != {"value", "quote"}:
-            raise ConfigError(f"{CONFIG_REL}: goal_axes.{axis} — объект {{value, quote}}")
+        # Схема эволюционировала (циклы 1318/1321/1348): ось может нести why
+        # вместо quote (reproduction) или рядом с ним (closure, improvement).
+        # value обязателен; quote/why — документация, хотя бы одна из них;
+        # неизвестные ключи по-прежнему отказ (fail-closed на опечатки).
+        if (not isinstance(a, dict) or "value" not in a
+                or not set(a) <= {"value", "quote", "why"}):
+            raise ConfigError(f"{CONFIG_REL}: goal_axes.{axis} — объект {{value, quote?, why?}}, чужие ключи запрещены")
         _num(a["value"], f"goal_axes.{axis}.value", 0.0, 1.0)
-        if not isinstance(a["quote"], str) or len(a["quote"]) < 20:
-            raise ConfigError(f"{CONFIG_REL}: goal_axes.{axis}.quote — цитата из GOAL.md, >=20 символов")
+        if not ({"quote", "why"} & set(a)):
+            raise ConfigError(f"{CONFIG_REL}: goal_axes.{axis} — нужна документация: quote и/или why (>=20 символов)")
+        for doc in ("quote", "why"):
+            if doc in a and (not isinstance(a[doc], str) or len(a[doc]) < 20):
+                raise ConfigError(f"{CONFIG_REL}: goal_axes.{axis}.{doc} — строка >=20 символов")
     mult = cfg["multipliers"]
     if not isinstance(mult, dict):
         raise ConfigError(f"{CONFIG_REL}: multipliers должен быть объектом")
@@ -839,6 +847,16 @@ def selftest(repo: pathlib.Path) -> int:
         case("kind в multipliers не из списка — отказ",
              not mut(lambda c: c["multipliers"].__setitem__("formla", {})))
 
+        # 1b. эволюционировавшая схема осей (циклы 1318/1321/1348): why вместо/рядом с quote
+        case("ось с why вместо quote — принимается",
+             mut(lambda c: c.__setitem__("goal_axes", {"x": {"value": 0.5, "why": "объяснение оси длиной заведомо больше двадцати символов"}})))
+        case("ось с чужим ключом — отказ",
+             not mut(lambda c: c.__setitem__("goal_axes", {"x": {"value": 0.5, "quote": "цитата из GOAL.md длиной заведомо больше двадцати символов", "typo": 1}})))
+        case("ось без документации — отказ",
+             not mut(lambda c: c.__setitem__("goal_axes", {"x": {"value": 0.5}})))
+        case("короткий why — отказ",
+             not mut(lambda c: c.__setitem__("goal_axes", {"x": {"value": 0.5, "why": "коротко"}})))
+
         # 2. вход: опечатка kind / target / внешняя цель не с exploration
         for name, item in (
             ("kind с опечаткой — отказ", {"id": "X", "question": "q", "target": "F-001", "kind": "formla"}),
@@ -964,7 +982,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--questions", metavar="FILE", help="свой список вопросов (JSON)")
     ap.add_argument("--json", action="store_true", help="машиночитаемый вывод")
     ap.add_argument("--examples", action="store_true", help="вопросы-примеры для lit")
-    ap.add_argument("--selftest", action="store_true", help="12 проверок инструмента")
+    ap.add_argument("--selftest", action="store_true", help="самопроверки инструмента (fail-closed)")
     a = ap.parse_args(argv)
 
     repo = ROOT
