@@ -57,3 +57,6 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - fa9db5f5ba4ad779d3c60ba41f345d70dc30b05b — add a regression test for conflicting formula-level and symbol-level units.
 
 - 25767a23769b04672c0d610e0f80fbe4bfe057ce — add a real-checkout pinned `--dry-run` integration test over the current Git SHA and all source snapshots.
+
+- feaa441805dad50a71781e3f2e08ea7b1b017ec4 — constrain formula expression AST to an explicit operator set and arity table; reject non-finite numeric literals.
+- d59ed436dbf89191d0fe9f2e972d91ba019d3a60 — add planted tests for unknown operators, wrong arity and NaN constants.
