@@ -23,3 +23,6 @@
 
 - 42bd1346e0863f7c8ea19d825272ae7c48c50e2d — revert optional PROTOCOL wording so gate_fault_matrix freshness remains unchanged; the tool registry remains the documentation source for this partial preflight wiring.
 - 41106e7ba21598f0db840651e9faef1e1d90e0b5 — exclude synthetic GitHub PR merge commits from journal backlog; all non-merge branch commits remain covered by journal receipts.
+
+- 795008cb690eb900fcc948b1c10e3b902b041d68 — replace broad no-merges exclusion with exact GitHub synthetic PR merge subject detection; ordinary project merge commits remain journalled.
+- e98240e87eb598cdf71590515a4f998910d4c5cc — correct newline-separated backlog selftest fixture.
