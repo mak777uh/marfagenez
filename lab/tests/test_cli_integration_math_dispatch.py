@@ -87,7 +87,7 @@ class CliIntegrationMathDispatchTests(unittest.TestCase):
                 result = run(args, cp)
 
             self.assertEqual(cp.calls[-1][0], "finish")
-            self.assertEqual(result["integration"]["status"], "integrated")
+            self.assertEqual(result["status"], "integrated")
             self.assertEqual(result["math_postprocess"]["status"], "failed_pending_replay")
             self.assertEqual(result["math_postprocess"]["error_type"], "RuntimeError")
             self.assertIn("formula_opportunity_detector.py", result["math_postprocess"]["retry_command"])
