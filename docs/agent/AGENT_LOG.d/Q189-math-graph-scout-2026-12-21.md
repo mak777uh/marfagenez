@@ -114,3 +114,10 @@ This receipt records the exact merge commit; it does not suppress merge commits 
 `b7be802c6ecf0bc92bddde68b345d4c8b16f7453` adds tests for a real pre-scout git commit and event receipt/ack behavior without a fake derived artifact.
 AGENT_STATE update: 9a497d333fdabba84cab0c1e520122a176f17c47.
 The previous journal receipt already names Q-149 master merge `256858bc3ead08109bc34c1f75993aa8c3dd40eb`. This sidecar update is intentionally the final branch commit, keeping journal coverage current.
+
+## Executable source pinning receipt (2026-12-22)
+
+`cf938dc71750a4bbdb931dacbe1a267a3eb9f5af` checks the pinned commit's `lab/math_graph_scout.py` and `lab/cf_common.py` bytes against the runtime sources before import; mismatched versions are explicitly skipped without a derived artifact.
+`1d8fceaffc46e4929e99d2a0a0f1819d8b9fba01` tests a historical commit whose runtime scout source has changed.
+AGENT_STATE update: 32115a1697276055188a83a8293e61e944b6fe34.
+This sidecar append is the final branch commit, keeping the journal coverage anchor at HEAD.
