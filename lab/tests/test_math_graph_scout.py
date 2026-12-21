@@ -76,15 +76,16 @@ class MathGraphScoutTests(unittest.TestCase):
             "DynamicOrg ⇏ RAF in 14 603 cases. "
         )
         kg_raw = b"fixture kg snapshot"
-        source_raw = {
-            "docs/MATH-PILOT-02-CLOSURE-SEPARATION.md": pilot_text.encode("utf-8") + b"2 357; 350; raf_source",
-            "docs/FINDING-2030.md": b"10.1088/1367-2630/aa9fcd Theorem 2 papers/hordijk18-raf-cot.pdf fragment_read section Â§2.2 and Â§3",
-            "checks/closed_raf_organization.py": b"def closed_raf_cp def expand_to_rn org.raf_source flux_organization",
-            "docs/FINDING-2032.md": b"Theorem 2(ii) in RN",
-            "docs/FINDING-2033.md": b"Sv â¥ 0 flow flux",
-            "docs/FINDING-2034.md": b"spontaneous_nonfood Theorem 2(ii)",
-            "docs/FINDING-2035.md": b"RN Ð¸Ð· R' rprime_bad = 0 (800 ÑÐµÑÐµÐ¹)",
+        source_texts = {
+            "docs/MATH-PILOT-02-CLOSURE-SEPARATION.md": pilot_text + " 2 357; 350; raf_source",
+            "docs/FINDING-2030.md": "10.1088/1367-2630/aa9fcd Theorem 2 papers/hordijk18-raf-cot.pdf fragment_read section §2.2 and §3",
+            "checks/closed_raf_organization.py": "def closed_raf_cp def expand_to_rn org.raf_source flux_organization",
+            "docs/FINDING-2032.md": "Theorem 2(ii) in RN",
+            "docs/FINDING-2033.md": "Sv ≥ 0 flow flux",
+            "docs/FINDING-2034.md": "spontaneous_nonfood Theorem 2(ii)",
+            "docs/FINDING-2035.md": "RN из R' rprime_bad = 0 (800 сетей)",
         }
+        source_raw = {name: text.encode("utf-8") for name, text in source_texts.items()}
         incomplete = {
             "id": "F-INCOMPLETE",
             "kind": "formula",
