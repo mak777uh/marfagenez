@@ -44,20 +44,36 @@ def run_pinned_math_scout(repo_root: Path, commit: str, dry_run: bool) -> dict[s
             detail = commit_check.stderr.decode("utf-8", errors="replace").strip()
             raise DetectorError(f"pinned integration commit is unavailable: {detail}")
 
-        source_check = subprocess.run(
-            ["git", "-C", str(repo_root), "cat-file", "-e", f"{commit}:lab/math_graph_scout.py"],
-            check=False, capture_output=True, timeout=30,
-        )
-        if source_check.returncode != 0:
-            # An already-registered consumer may still have pre-Q-189 events.
-            # Do not evaluate an old snapshot with today's code: receipt the
-            # event as an explicit historical skip, then let the cursor move.
-            return {
-                "schema": "math-graph-scout-skip/v1",
-                "status": "skipped_snapshot_predates_math_scout",
-                "base_commit": commit,
-                "reason": "lab/math_graph_scout.py is absent from the pinned integration commit",
-            }
+        code_paths = ("lab/math_graph_scout.py", "lab/cf_common.py")
+        for code_path in code_paths:
+            pinned_source = subprocess.run(
+                ["git", "-C", str(repo_root), "show", f"{commit}:{code_path}"],
+                check=False, capture_output=True, timeout=30,
+            )
+            if pinned_source.returncode != 0:
+                status = (
+                    "skipped_snapshot_predates_math_scout"
+                    if code_path == "lab/math_graph_scout.py"
+                    else "skipped_snapshot_missing_scout_dependency"
+                )
+                return {
+                    "schema": "math-graph-scout-skip/v1",
+                    "status": status,
+                    "base_commit": commit,
+                    "reason": f"{code_path} is absent from the pinned integration commit",
+                }
+
+            try:
+                runtime_source = (repo_root / code_path).read_bytes()
+            except OSError as exc:
+                raise DetectorError(f"cannot read runtime scout source {code_path}: {exc}") from exc
+            if runtime_source != pinned_source.stdout:
+                return {
+                    "schema": "math-graph-scout-skip/v1",
+                    "status": "skipped_snapshot_scout_code_mismatch",
+                    "base_commit": commit,
+                    "reason": f"runtime {code_path} differs from the pinned integration commit",
+                }
 
         sys.path.insert(0, str(repo_root))
         from lab.math_graph_scout import scan_commit
@@ -777,7 +793,10 @@ def process_event(
             if not isinstance(scout, dict) or scout.get("base_commit") != details["head_after"]:
                 raise DetectorError("math graph scout returned an invalid or differently pinned result")
             receipt["math_scout"] = scout
-            if scout.get("status") == "skipped_snapshot_predates_math_scout":
+            if (
+                isinstance(scout.get("status"), str)
+                and scout["status"].startswith("skipped_snapshot_")
+            ):
                 if scout.get("schema") != "math-graph-scout-skip/v1":
                     raise DetectorError("math graph scout returned an invalid historical-skip record")
                 receipt["derived_artifacts"] = []
