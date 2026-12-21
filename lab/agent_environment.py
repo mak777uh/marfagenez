@@ -83,6 +83,43 @@ OPERATING_FRAME_TRUNCATIONS = {
     # the scientific ladder and its evidence threshold are the stable bootstrap.
     ("GOAL.md", "1. Вопрос"): "**Где мы на этой лестнице**",
 }
+# Existing sections not loaded into the compact bootstrap are explicitly classified.
+# Any new/unclassified heading blocks entry instead of silently vanishing from context.
+IGNORED_OPERATING_FRAME_SECTIONS = {
+    "GOAL.md": {
+        "1a. Слон", "5. Правило двух формулировок", "6. Правило честного счёта",
+        "9. Откуда это",
+    },
+    "NOT-CLAIMED.md": {"О пилоте CSLib (`cslib-probe/`)", "О проекте"},
+    "PROTOCOL.md": {
+        "0. Всё в WSL", "11. Проверь простое прежде сложного",
+        "12. Что считается проверкой", "13. Не коммитить артефакты",
+        "14. Режимы отказа, против которых построен этот файл",
+        "15. Из сессии 2026-11-11",
+        "16. Из сессии 2026-11-12: измеренное число, равное входному",
+        "17. Ошибки восьмого типа: измерение, которое несёт в себе прибор",
+        "18. Ошибки девятого типа: число, прочитанное не у той популяции",
+        "19. Ошибки десятого типа: порядок операций как скрытый параметр",
+        "20. Вопрос не задаётся в пустоту",
+        "12. Инструменты гейта названы здесь",
+        "Ловушка среды: упавший тест пишет дамп на 2 ГБ",
+    },
+    "lab/CHARTER.md": {
+        "5. Идентификаторы и время", "8. Сообщения", "12. Канонические схемы",
+        "13. Не цели", "14. Открытые параметры",
+        "16. P1 detector математических возможностей (пилот)",
+    },
+    "lab/MAIN.md": {
+        "1. Рабочий цикл (порядок обязателен; пропуск шага = цикл не закрыт)",
+        "7. Метрики, которые main обязан собирать", "9. Циклы агентов",
+        "13. Отчёт владельцу простым языком (правило 2026-11-27)",
+        "19. Гигиена машины и WSL (правило владельца 2026-12-01: «не забывай чистить после себя память машины и всл и добавь это в инструкции»)",
+        "20. Приоритет: раздача задач и валидация (правило 2026-12-01)",
+        "25. Департамент без исполнителя: main берёт сам или спавнит субагента (правило владельца 2026-12-03)",
+        "26. Предел аренд и передача ролей сабагентам (решение владельца 04.12.2026; дополнение 06.12)",
+        "Справочник — lab/MAIN-REFERENCE.md",
+    },
+}
 PATH_KEYS = {
     "path", "file", "file_path", "source_path", "artifact_path",
     "target_file", "source_file", "target_path",
@@ -424,12 +461,26 @@ def _extract_operating_frame(root: Path) -> dict[str, Any]:
                 body.append(line)
         if heading is not None:
             sections.append((heading, "\n".join(body).strip()))
+        heading_names = [name for name, _body in sections]
+        duplicates = sorted({name for name in heading_names if heading_names.count(name) > 1})
+        if duplicates:
+            raise EnvironmentError(
+                f"duplicate section headings in {relpath}: " + ", ".join(duplicates)
+            )
         by_heading = {name: text for name, text in sections}
         missing = [name for name in wanted_headings if name not in by_heading]
         if missing:
             raise EnvironmentError(
                 f"required operating-frame sections missing in {relpath}: "
                 + ", ".join(missing)
+            )
+        known = set(wanted_headings) | IGNORED_OPERATING_FRAME_SECTIONS.get(relpath, set())
+        unknown = sorted(set(by_heading) - known)
+        if unknown:
+            raise EnvironmentError(
+                f"unclassified operating-frame sections in {relpath}: "
+                + ", ".join(unknown)
+                + "; classify as included or intentionally excluded before agent entry"
             )
         selected = []
         for name in wanted_headings:

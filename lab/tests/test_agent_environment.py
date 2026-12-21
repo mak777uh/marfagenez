@@ -309,6 +309,13 @@ class AgentEnvironmentTests(unittest.TestCase):
         with self.assertRaisesRegex(EnvironmentError, "explicitly references 25 KG nodes"):
             self.run_context()
 
+    def test_rejects_unclassified_new_canonical_rule_section(self):
+        with (self.root / "GOAL.md").open("a", encoding="utf-8") as handle:
+            handle.write("\\n## 8a. Newly added canonical requirement\\nNew rule.\\n")
+        self.repin()
+        with self.assertRaisesRegex(EnvironmentError, "unclassified operating-frame sections"):
+            self.run_context()
+
     def test_rejects_dependency_drift_and_missing_canonical_rule(self):
         with self.dbx() as c:
             c.execute(

@@ -47,7 +47,7 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
    - explicitly referenced KG nodes plus their one-hop neighbourhood, preserving `epistemic` and `provenance`;
    - source hashes, dependency pins, and conditions requiring context refresh.
 
-   A missing required rule section, stale KG index with explicit KG references, unknown explicit node ID, expired lease, or any mismatch is `BLOCKED`, not a warning. Resolve it through the canonical source or Control Plane; do not bypass the check or substitute another database, task version, or graph snapshot.
+   A missing required rule section, a new/unclassified heading in a canonical operating document, stale KG index with explicit KG references, unknown explicit node ID, expired lease, or any mismatch is `BLOCKED`, not a warning. Resolve it through the canonical source or Control Plane; do not bypass the check or substitute another database, task version, or graph snapshot.
 
 6. Open only additional pinned sources needed for the next operation. Re-enter before continuing after a task/version, lease, Git base, rights, role, pinned-source, dependency, or KG change. The context lists these refresh conditions; this first slice requires an explicit re-entry and does not yet invalidate a running agent's tools automatically.
 
