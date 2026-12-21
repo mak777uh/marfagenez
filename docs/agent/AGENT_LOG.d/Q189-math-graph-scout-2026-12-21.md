@@ -79,3 +79,25 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 - 10242661fbf622b4dbd674ddf2da74d41f75639e — test the additive response contract.
 - 3a62f47b6fe7875eb82d487d6214f7864d9410f0 — test CLI nonzero exit on post-processing failure while retaining `status=integrated`.
 - da27acc98feeffdc959de9f9e662186c28c7f2d5 — append the response-compatibility and CLI-failure semantics to AGENT_STATE.
+
+
+## Mainline port receipt (2026-12-22)
+
+Branch: `ext/Q-189-mainline`, based on master merge `256858bc3ead08109bc34c1f75993aa8c3dd40eb`.
+The following commits re-applied Q-189 changes on top of current master while retaining the Q-149 Lean preflight and journal implementation:
+```text`
+73c49735a8139328609fbfde7db82258e14e23b4
+7229bf56170ccbc641b2fe9850004811ce8bc787
+22aaa4b58b249e330ff8f06192f3f14097f09f85
+35d499a7a5c92494f638a07b599763e69a856085
+025ea876178e08a32e2a84dc682763561b28b005
+eac102da9fe69b0817f630dbe25949ba024f17c1
+b45eb914dd6b9cddfc156d96a01990d562273eb0
+ce7dcdf29303c70d97ff1e338a89957907b51691
+d6637d54630f345a40e8f106fedc19853119120c
+eff2ae04105cc8de96b0b4adabd1e38f361cb593
+c670e180387644ebf778e262290943ff85a2f38d
+4ca94774ed76373e8b20cf9afd5cd53839e48e41
+31e19862e47e86f5ab56e33b186222620ef454bf
+```
+The Q-149 `checks/log_check.py` blob was already identical and was retained. The Tools Registry and AGENT_STATE append-only record were merged without dropping Q-149 material. Mainline-port validation is pending.
