@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import subprocess
 import unittest
 
 from lab.math_graph_scout import (
     EXPECTED_DOI,
     EXPECTED_QUOTE,
+    ROOT,
     build_report,
+    main,
     discover_formula_pairs,
     formula_readiness,
     selftest,
@@ -32,6 +35,12 @@ def formula(fid: str, unit_x: str = "g"):
 
 
 class MathGraphScoutTests(unittest.TestCase):
+    def test_current_checkout_pinned_dry_run(self):
+        head = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+        ).strip()
+        self.assertEqual(main(["--commit", head, "--dry-run"]), 0)
+
     def test_selftest(self):
         self.assertEqual(selftest(), 0)
 
