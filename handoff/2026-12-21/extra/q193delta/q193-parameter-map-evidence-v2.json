@@ -1,0 +1,1875 @@
+{
+  "schema": "q193-parameter-map-evidence/v2",
+  "repo": "/root/marfagenez",
+  "head": "ca54af21a67df265666b7246b1fe279ad4feda7c",
+  "historical_head": "53a7f78bd5d0cf72f66eec0bf760e4217af76921",
+  "generated_utc": "2026-12-21T15:28:32Z",
+  "read_only": true,
+  "review_reference": "q193-parameter-map-review.md (CONDITIONAL GO; R1-R5 применены в v2)",
+  "scope_anchor": {
+    "locator": "docs/QUEUE.md:291",
+    "quote": "| Q-193 | **MATH MAIN, первый срез на 2 цикла:** MATH-PILOT-03 композиция цены сложности, ремонта и наследования: семантическое соответствие параметров `HeredityCeiling`, `RepairEconomy`, `LineageBand` и `PriceIdentity` ДО любых объединённых неравенств; проверка размерностей, совместной допустимой области и исторических данных n47 с разделением discovery/validation. Если одинаково названные κ/r имеют разный физический смысл, законы остаются раздельными; выход — составной предел или честный контрпример несовместимости. price=2 относится только к семантической сверке четырёх параметров и размерностей до композиции, не к объединённому прогону. | G8 | open_evolution | дизайн | 2 | отдельные пороги ещё не собраны в проверенную границу организации, которую можно строить, поддерживать, копировать и передавать. predicted_delta 2→2: семантическая карта параметров и размерностей до любых составных неравенств. | 21.12 |"
+  },
+  "scope": "Q-193 C1: семантическая карта параметров HeredityCeiling, RepairEconomy, LineageBand, PriceIdentity ДО любых объединённых неравенств (QUEUE.md:291)",
+  "status_of_draft": {
+    "label": "Candidate",
+    "evidence": {
+      "locator": "docs/MATH-CONTOUR-001.md:44",
+      "quote": "| **Candidate** | Найдена потенциальная закономерность; предпосылки и проверка ещё не замкнуты |"
+    }
+  },
+  "contour_rules": {
+    "name_coincidence": {
+      "locator": "docs/MATH-CONTOUR-001.md:19",
+      "quote": "2. **Сопоставление.** Общие переменные, размерности, предпосылки, различные estimand, противоречия и пробелы. Совпадение имён символов само по себе связью не считается."
+    },
+    "statuses": [
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:44",
+        "quote": "| **Candidate** | Найдена потенциальная закономерность; предпосылки и проверка ещё не замкнуты |"
+      },
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:45",
+        "quote": "| **Derived** | Получен вывод из явно объявленных предпосылок |"
+      },
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:46",
+        "quote": "| **Formally verified** | Вывод проверен Lean в тех же предпосылках |"
+      },
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:47",
+        "quote": "| **Computationally verified** | Проверены точные конечные случаи или независимо проверенный численный сертификат |"
+      },
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:48",
+        "quote": "| **Empirically supported** | Есть независимые экспериментальные данные, не использованные для подгонки |"
+      },
+      {
+        "locator": "docs/MATH-CONTOUR-001.md:49",
+        "quote": "| **Cross-domain supported** | Есть воспроизведение на независимых классах систем с явным projection-планом |"
+      }
+    ],
+    "card_fields_discovery_validation": {
+      "locator": "docs/MATH-CONTOUR-001.md:65",
+      "quote": "- discovery/validation-разделение исторических данных;"
+    },
+    "no_reconstruction": {
+      "locator": "docs/MATH-CONTOUR-001.md:68",
+      "quote": "Отсутствующие per-event данные пишутся как «не сохранено». Реконструкция из агрегатов и догадки запрещены."
+    },
+    "discovery_validation": {
+      "locator": "docs/MATH-CONTOUR-001.md:86",
+      "quote": "Для старых серий явно разделяются **discovery** и **validation**. Результат, использованный для подбора формулы, не выдаётся за её независимое подтверждение. Если данных недостаточно, остаётся интервал или «неизвестно», а не псевдоточная реконструкция."
+    }
+  },
+  "sources": [
+    {
+      "law": "HeredityCeiling",
+      "lean": "laws/Medium/HeredityCeiling.lean",
+      "record": "docs/FORMULA-HEREDITY-CEILING.md",
+      "formula_node": "F-036",
+      "status_quote": {
+        "locator": "docs/FORMULA-HEREDITY-CEILING.md:4",
+        "quote": "**Статус:** `derived in core Lean` — форма выведена и проверена машиной; чисел мира здесь нет,"
+      }
+    },
+    {
+      "law": "RepairEconomy",
+      "lean": "laws/Medium/RepairEconomy.lean",
+      "record": "docs/FINDING-2148.md",
+      "formula_node": null,
+      "status_quote": {
+        "locator": "docs/FINDING-2148.md:4-5",
+        "quote": "**Модуль:** `laws/Medium/RepairEconomy.lean` — 6 теорем, `sorry` нет, `lake build Medium` зелёный,\nаксиомы ⊆ `{propext, Classical.choice, Quot.sound}`."
+      },
+      "note": "FORMULA doc не найден; запись — FINDING-2148; R2: FORMULA-REPAIR-CAPACITY.md принадлежит RepairCapacity.lean (F-032), не RepairEconomy"
+    },
+    {
+      "law": "LineageBand",
+      "lean": "laws/Medium/LineageBand.lean",
+      "record": "docs/FINDING-2137.md",
+      "formula_node": null,
+      "status_quote": {
+        "locator": "docs/FINDING-2137.md:66",
+        "quote": "`cd laws && lake build Medium.LineageBand` → `Build completed successfully (18217 jobs)`, без `sorry`."
+      },
+      "note": "FORMULA doc не найден; запись — FINDING-2137 (+ замеры FINDING-2136)"
+    },
+    {
+      "law": "PriceIdentity",
+      "lean": "laws/Medium/PriceIdentity.lean",
+      "record": "docs/FORMULA-ROUND2-F-012.md",
+      "formula_node": "F-012",
+      "status_quote": {
+        "locator": "docs/FORMULA-ROUND2-F-012.md:5",
+        "quote": "**Статус:** `derived` — тождество выведено и проверено численно; его применение к marfagenez пока `postulated`.  "
+      }
+    },
+    {
+      "law": "LineageBand (мир)",
+      "lean": "core/src/lineage.rs",
+      "record": null,
+      "formula_node": null,
+      "status_quote": {
+        "locator": "docs/FINDING-2137.md:13",
+        "quote": "**Прибор:** `laws/Medium/LineageBand.lean` (8 теорем), `core/src/lineage.rs` (уравнения шага)."
+      },
+      "note": "уравнения мира + doc-комментарии Env/Rules — источник размерностей по R1 option a (:28/30/32/34)"
+    },
+    {
+      "law": "RepairEconomy (вход)",
+      "lean": "laws/Medium/MetabolicWorld.lean",
+      "record": null,
+      "formula_node": null,
+      "status_quote": {
+        "locator": "laws/Medium/MetabolicWorld.lean:39",
+        "quote": "/-- Доход за интервал событий: платит оракул, `ok e` — извлечение проверено. -/"
+      },
+      "note": "payout — оракул проверенного извлечения"
+    },
+    {
+      "law": "RepairEconomy (вход)",
+      "lean": "laws/Medium/SelfReference.lean",
+      "record": null,
+      "formula_node": null,
+      "status_quote": {
+        "locator": "laws/Medium/SelfReference.lean:110",
+        "quote": "/-- **Учёт материальной основы**: масса описания после `n` тактов при износе `δ` и починке `ρ`. -/"
+      },
+      "note": "massAfter — учёт массы описания"
+    }
+  ],
+  "registry_coverage_computed": {
+    "computed_from": "lab/lean-formula-links.json at ca54af21a67df265666b7246b1fe279ad4feda7c",
+    "method": "primary: поле file записи (links/adjacent/weaker); blob-substring counts приведены отдельно",
+    "hits_by_file_field": {
+      "HeredityCeiling": [
+        {
+          "section": "links",
+          "formula_id": "F-036",
+          "declaration": "Medium.Heredity.maintainable_iff_le_ceiling",
+          "relation": "proves_under_assumptions",
+          "review_status": "main_accepted",
+          "file": "laws/Medium/HeredityCeiling.lean"
+        }
+      ],
+      "RepairEconomy": [],
+      "LineageBand": [],
+      "PriceIdentity": [
+        {
+          "section": "links",
+          "formula_id": "F-012",
+          "declaration": "Medium.price_identity_unnormalised",
+          "relation": "formalizes",
+          "review_status": "main_accepted",
+          "file": "laws/Medium/PriceIdentity.lean"
+        },
+        {
+          "section": "links",
+          "formula_id": "F-012",
+          "declaration": "Medium.selection_identity",
+          "relation": "proves_under_assumptions",
+          "review_status": "main_accepted",
+          "file": "laws/Medium/PriceIdentity.lean"
+        },
+        {
+          "section": "links",
+          "formula_id": "F-012",
+          "declaration": "Medium.transmission_identity",
+          "relation": "proves_under_assumptions",
+          "review_status": "main_accepted",
+          "file": "laws/Medium/PriceIdentity.lean"
+        }
+      ],
+      "RepairCapacity": [
+        {
+          "section": "links",
+          "formula_id": "F-032",
+          "declaration": "Medium.collapse_threshold",
+          "relation": "formalizes",
+          "review_status": "main_accepted",
+          "file": "laws/Medium/RepairCapacity.lean"
+        }
+      ],
+      "SelfReference": [],
+      "MetabolicWorld": []
+    },
+    "blob_substring_counts": {
+      "HeredityCeiling": 1,
+      "RepairEconomy": 0,
+      "LineageBand": 0,
+      "PriceIdentity": 3,
+      "RepairCapacity": 2,
+      "SelfReference": 0,
+      "MetabolicWorld": 0
+    },
+    "note": "RepairEconomy.lean, LineageBand.lean, SelfReference.lean, MetabolicWorld.lean — 0 записей (R5: пробел шире, чем в v1). RepairCapacity.lean — 1 запись F-032 (см. non_attribution)."
+  },
+  "r1_runtime_dimension_source": {
+    "option": "a — runtime-объявления признаны источником размерности (выбор координатора)",
+    "statement": "core/src/lineage.rs:28/30/32/34 объявляют размерности LB-I/LB-w/LB-m/LB-ρ; ячейки переклассифицированы в «объявлено», счётчики пересчитаны (было 10/16, стало 14/13 при 27 параметрах после R5).",
+    "evidence": [
+      {
+        "locator": "core/src/lineage.rs:28",
+        "quote": "    /// Приток вещества на особь за шаг (`I`)."
+      },
+      {
+        "locator": "core/src/lineage.rs:30",
+        "quote": "    /// Износ целости за шаг (`w`)."
+      },
+      {
+        "locator": "core/src/lineage.rs:32",
+        "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+      },
+      {
+        "locator": "core/src/lineage.rs:34",
+        "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+      }
+    ]
+  },
+  "r2_non_attribution": {
+    "statement": "docs/FORMULA-REPAIR-CAPACITY.md принадлежит laws/Medium/RepairCapacity.lean (узел F-032, декларация Medium.collapse_threshold) и НЕ поставляет единицы/вердикты для RepairEconomy. Его §3 «Единицы» относится к параметрам RepairCapacity (C0, τ, γ, d, Cmin) и не импортируется в строки RepairEconomy.",
+    "evidence": [
+      {
+        "locator": "docs/FORMULA-REPAIR-CAPACITY.md:1",
+        "quote": "# F-032 — При каком подавлении ремонтная способность падает ниже пола и когда её содержание становится не по карману?"
+      },
+      {
+        "locator": "docs/FORMULA-REPAIR-CAPACITY.md:14",
+        "quote": "Формальная стационарная модель и арифметика порога записаны в `laws/Medium/RepairCapacity.lean`; `laws/Medium/TwoDeaths.lean` доказывает отдельную гипотетическую модель оплаты самой ремонтной мощности. Это НЕ описание ledger текущего `core/src/compartment.rs`; для него отдельный дискретный контракт записан в `laws/Medium/CompartmentDiscrete.lean`."
+      },
+      {
+        "locator": "docs/FORMULA-REPAIR-CAPACITY.md:57",
+        "quote": "   Это `Medium.collapse_threshold`; `Medium.collapse_threshold_pos` даёт"
+      },
+      {
+        "locator": "docs/FORMULA-REPAIR-CAPACITY.md:89",
+        "quote": "## 3. Единицы"
+      },
+      {
+        "locator": "laws/Medium/RepairCapacity.lean:69",
+        "quote": "theorem collapse_threshold (C0 tau gamma d Cmin γcrit : ℝ)"
+      }
+    ],
+    "registry_F032": [
+      {
+        "section": "links",
+        "formula_id": "F-032",
+        "declaration": "Medium.collapse_threshold",
+        "relation": "formalizes",
+        "review_status": "main_accepted",
+        "file": "laws/Medium/RepairCapacity.lean"
+      }
+    ],
+    "superseded_warning": "SUPERSEDED: план q189-q193-next-slice.md, раздел «Входы», пункт 2 ошибочно перечислял docs/FORMULA-REPAIR-CAPACITY.md («есть §3 Единицы с таблицей RU») как вход RepairEconomy. Этот пункт superseded данной non-attribution строкой (R2 ревью q193-parameter-map-review.md §4): таблица единиц принадлежит закону RepairCapacity (F-032), перенос её единиц на параметры RepairEconomy был бы подменой закона. Исходный файл плана оставлен неизменным для аудита; предупреждение зафиксировано здесь, в draft-v2 §0 и в q193-revision-log.md."
+  },
+  "r3_rebase": {
+    "head": "ca54af21a67df265666b7246b1fe279ad4feda7c",
+    "historical_head": "53a7f78bd5d0cf72f66eec0bf760e4217af76921",
+    "changed_files": [
+      "docs/PROBLEMS.md",
+      "docs/agent/AGENT_LOG.md",
+      "docs/agent/AGENT_STATE.md",
+      "lab/policy/audit-append-only-allowlist.json"
+    ],
+    "note": "все цитаты v2 переполучены через `git show ca54af21a67df265666b7246b1fe279ad4feda7c:path`; F1 указывает на актуальный SHA",
+    "cited_files_intersection_with_changed": []
+  },
+  "r4_verdict_definitions": {
+    "не отождествимо": "источники дают несовместимые роли/размерности; отождествление противоречило бы источникам",
+    "требуется решение": "источники молчат об общей единице/проекции; отождествление возможно, но требует явного решения владельца/исполнителя (в C1 не принимается)",
+    "basis_note": "P2 и P5 держатся на ролевом аргументе (у P2 после R1 дополнительно доступен размерностный: LB-ρ объявлена lineage.rs:34); P1, P3 — ролевой + размерностный; P10 — ролевой (категориально разные виды величин)."
+  },
+  "r4_kind_taxonomy": {
+    "same-name": "один базовый символ (с учётом регистра/индекса) в разных законах",
+    "semantic": "разные символы, семантически пересекающаяся роль"
+  },
+  "r5_inclusion_rule": {
+    "rule": "В карту включаются: (1) переменные модели (типа ℝ/ℕ), объявленные binders собственных def/theorem четырёх законов и несущие физическую роль в модели закона; (2) runtime-поля, цитируемые уравнениями/прозой закона (для LineageBand — LineageBand.lean:15-18 ↔ core/src/lineage.rs); (3) входные величины композиций, цитируемые теоремами закона (payout — MetabolicWorld.lean:39-42; massAfter — SelfReference.lean:110-111). Не включаются: proof-гипотезы (h…), type-переменные (ι), оракульная механика (s, ok — представлена строкой RE-payout), ссылки на внешние вопросы в модульных доках (repair_G, G, μ(p), p*(δ) — цитаты D-Q12, не binders собственных def), runtime-константы, не цитируемые уравнениями закона.",
+    "excluded_boundary": [
+      {
+        "symbol": "repair_G / G / μ(p) / p*(δ)",
+        "reason": "ссылки на внешний вопрос D-Q12 в модульном доке HeredityCeiling.lean; не binders собственных def/theorem",
+        "evidence": [
+          {
+            "locator": "laws/Medium/HeredityCeiling.lean:8",
+            "quote": "Вопрос `Q-58` (продление `D-Q12`). В `D-Q12` уже есть `μ(p)` (доля ошибок как функция бюджета"
+          },
+          {
+            "locator": "laws/Medium/HeredityCeiling.lean:10",
+            "quote": "в замыкание входит **починка самого описания** `G`, и из этого выводится условие роста сложности"
+          },
+          {
+            "locator": "laws/Medium/HeredityCeiling.lean:11",
+            "quote": "`μ·L < repair_G`, а для самореферентного описания — строго более низкий потолок."
+          },
+          {
+            "locator": "laws/Medium/HeredityCeiling.lean:46",
+            "quote": "(ёмкость, не актуализация, `NC-LF-002`); оптимальности `p*(δ)` — это предмет прогона в кампании,"
+          }
+        ]
+      },
+      {
+        "symbol": "ι, s, ok",
+        "reason": "оракульная механика композиции no_repair_without_verified (MetabolicWorld); представлена строкой RE-payout",
+        "evidence": [
+          {
+            "locator": "laws/Medium/RepairEconomy.lean:97-100",
+            "quote": "theorem no_repair_without_verified {ι : Type*} {s : Finset ι} {ok : ι → Prop} [DecidablePred ok]\n    {p c₀ δ E maint κ : ℝ} (hnone : ∀ e ∈ s, ¬ ok e) (hs : 0 < s.card)\n    (hδ : 0 < δ) (hκ : 0 < κ) (hm : 0 < maint) :\n    ¬ ∃ ρ, c₀ ≤ massAfter c₀ δ ρ s.card ∧ E ≤ reserveRepair E maint (payout s ok p) κ ρ s.card := by"
+          }
+        ]
+      },
+      {
+        "symbol": "wear_shock",
+        "reason": "runtime-константа Env, не цитируется уравнениями LineageBand.lean:15-18",
+        "evidence": [
+          {
+            "locator": "core/src/lineage.rs:36-37",
+            "quote": "    /// Разброс износа за шаг: `wear + U(−shock, +shock)`. Ноль — детерминированный износ.\n    pub wear_shock: f64,"
+          }
+        ]
+      },
+      {
+        "symbol": "birth_cost, max_population",
+        "reason": "runtime-константы Rules, не цитируются уравнениями закона",
+        "evidence": [
+          {
+            "locator": "core/src/lineage.rs:49-51",
+            "quote": "    pub birth_threshold: f64,\n    pub birth_cost: f64,\n    pub max_population: usize,"
+          },
+          {
+            "locator": "core/src/lineage.rs:58",
+            "quote": "        Self { birth_threshold: 1.20, birth_cost: 0.40, max_population: 400, mutation: 0.020 }"
+          }
+        ]
+      },
+      {
+        "symbol": "mutation",
+        "reason": "упомянута в прозе LineageBand.lean:18 («ребёнок наследует g с мутацией»), но не входит в уравнения/теоремы закона; runtime-константа Rules (lineage.rs:52-53,58)",
+        "evidence": [
+          {
+            "locator": "laws/Medium/LineageBand.lean:18",
+            "quote": "    рождение ⟺ e ≥ birth_threshold  — по энергии; ребёнок наследует g с мутацией"
+          },
+          {
+            "locator": "core/src/lineage.rs:52-53",
+            "quote": "    /// Сила мутации: `g_child = clamp(g_parent + U(−m, +m), 0, 1)`. `0.0` — точное наследование.\n    pub mutation: f64,"
+          },
+          {
+            "locator": "core/src/lineage.rs:58",
+            "quote": "        Self { birth_threshold: 1.20, birth_cost: 0.40, max_population: 400, mutation: 0.020 }"
+          }
+        ]
+      }
+    ],
+    "added_rows": [
+      "LB-birth_threshold — runtime-поле `Rules.birth_threshold` (`core/src/lineage.rs:49`), цитируемое `LineageBand.lean:18` (рождение ⟺ e ≥ birth_threshold)"
+    ]
+  },
+  "parameters": [
+    {
+      "id": "HC-mu",
+      "law": "HeredityCeiling",
+      "symbol": "μ",
+      "role_label": "доля ошибочных символов на поколение",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:54",
+          "quote": "/-- Поток ошибок на описание длины `L` при доле ошибочных символов `μ`. -/"
+        }
+      ],
+      "dimension": "доля ошибочных символов на поколение (проза; формальная таблица единиц в записи отсутствует)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:55",
+          "quote": "def errFlux (μ L : ℝ) : ℝ := μ * L"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "входит в errFlux μ L = μ·L и в quasispecies-якорь μ·L < ln σ"
+    },
+    {
+      "id": "HC-L",
+      "law": "HeredityCeiling",
+      "symbol": "L",
+      "role_label": "длина описания (в символах)",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:15-16",
+          "quote": "`errFlux μ L = μ·L` — поток ошибок на описание длины `L`; `maintainable μ r L` — починка мощности\n`r` его покрывает; `ceiling μ r = r/μ` — сколько символов починка способна удержать."
+        }
+      ],
+      "dimension": "символы (проза: «сколько символов починка способна удержать»)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:15-16",
+          "quote": "`errFlux μ L = μ·L` — поток ошибок на описание длины `L`; `maintainable μ r L` — починка мощности\n`r` его покрывает; `ceiling μ r = r/μ` — сколько символов починка способна удержать."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:61",
+          "quote": "def maintainable (μ r L : ℝ) : Prop := errFlux μ L ≤ r"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "HC-r",
+      "law": "HeredityCeiling",
+      "symbol": "r",
+      "role_label": "мощность починки (сколько ошибок за поколение она снимает)",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20-21",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки\n(сколько ошибок за поколение она снимает). Поток ошибок `errFlux μ L = μ·L`; описание удерживается,"
+        }
+      ],
+      "dimension": "ошибки за поколение (= размерность errFlux μ·L; проза)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20-21",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки\n(сколько ошибок за поколение она снимает). Поток ошибок `errFlux μ L = μ·L`; описание удерживается,"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:58",
+          "quote": "def ceiling (μ r : ℝ) : ℝ := r / μ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "HC-κ",
+      "law": "HeredityCeiling",
+      "symbol": "κ",
+      "role_label": "цена содержания починки на символ (самоописание)",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:36-37",
+          "quote": "Если описание обязано кодировать и свою починку, символ платит дважды: `selfFlux μ κ L = (μ + κ)·L`,\nгде `κ` — цена содержания починки на символ. Тогда"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:27-28",
+          "quote": "Самореферентное описание обязано кодировать и **свою машинерию починки** с ценой `κ` на символ,\nпоэтому поток ошибок становится `(μ + κ)·L`, а потолок — `selfCeiling μ κ r = r/(μ + κ)`."
+        }
+      ],
+      "dimension": "не объявлено (явная единица не названа); из selfFlux μ κ L = (μ + κ)·L следует размерность μ",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:64",
+          "quote": "def selfFlux (μ κ L : ℝ) : ℝ := (μ + κ) * L"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:64",
+          "quote": "def selfFlux (μ κ L : ℝ) : ℝ := (μ + κ) * L"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:67",
+          "quote": "def selfCeiling (μ κ r : ℝ) : ℝ := r / (μ + κ)"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "размерностный вывод из формулы источника, не явное объявление (O3)"
+    },
+    {
+      "id": "HC-σ",
+      "law": "HeredityCeiling",
+      "symbol": "σ",
+      "role_label": "quasispecies-порог: доля верных копий exp(−μ·L) держится выше σ⁻¹",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:139",
+          "quote": "/-- Quasispecies-якорь: верная копия держится выше `σ⁻¹` ровно тогда, когда `μ·L < ln σ`. -/"
+        },
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:51",
+          "quote": "Доля верных копий `faithful μ L = exp(−μ·L)` держится выше `σ⁻¹` ровно тогда, когда `μ·L < ln σ`"
+        }
+      ],
+      "dimension": "не объявлено (явно); σ⁻¹ сравнивается с безразмерной долей faithful, откуда σ безразмерна",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:140-141",
+          "quote": "theorem faithful_gt_inv_iff {σ μ L : ℝ} (hσ : 0 < σ) :\n    σ⁻¹ < faithful μ L ↔ μ * L < Real.log σ := by"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:73",
+          "quote": "def faithful (μ L : ℝ) : ℝ := Real.exp (-(μ * L))"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "вывод подтверждён ревью §2 (O3)"
+    },
+    {
+      "id": "RE-c0",
+      "law": "RepairEconomy",
+      "symbol": "c₀",
+      "role_label": "начальная масса описания",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:110",
+          "quote": "/-- **Учёт материальной основы**: масса описания после `n` тактов при износе `δ` и починке `ρ`. -/"
+        },
+        {
+          "locator": "docs/FINDING-2148.md:17",
+          "quote": "* масса описания: `massAfter c δ ρ n = c − n·δ + n·ρ` (`SelfReference`);"
+        }
+      ],
+      "dimension": "не объявлено (единица массы не названа); из massAfter следует «масса»",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "O2"
+    },
+    {
+      "id": "RE-δ",
+      "law": "RepairEconomy",
+      "symbol": "δ",
+      "role_label": "износ описания",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:15",
+          "quote": "починки, износ описания `δ`, починка `ρ`. Тогда"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:10",
+          "quote": "`Q-51`/`Q-50`, смыкание. `SelfReference` доказал, что описание держится неравенством `ρ ≥ δ` (починка"
+        }
+      ],
+      "dimension": "не объявлено (явно); из massAfter c₀ − n·δ + n·ρ следует масса/такт",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "RE-ρ",
+      "law": "RepairEconomy",
+      "symbol": "ρ",
+      "role_label": "починка (темп); «починка не меньше износа» ρ ≥ δ",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:15",
+          "quote": "починки, износ описания `δ`, починка `ρ`. Тогда"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:10",
+          "quote": "`Q-51`/`Q-50`, смыкание. `SelfReference` доказал, что описание держится неравенством `ρ ≥ δ` (починка"
+        }
+      ],
+      "dimension": "не объявлено (явно); из massAfter следует масса/такт; «κ·ρ за такт» объявлено в прозе",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:12-13",
+          "quote": "доход платит только оракул за проверенное извлечение. Здесь два учёта смыкаются: починка стоит работы\n(`κ·ρ` за такт), и тогда «описание живо» превращается в проверяемое условие на поток."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "в P2 сравнивается с LB-ρ=целость/энергия (lineage.rs:34, объявлено)"
+    },
+    {
+      "id": "RE-E",
+      "law": "RepairEconomy",
+      "symbol": "E",
+      "role_label": "резерв",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        }
+      ],
+      "dimension": "не объявлено (единица резерва не названа); входит в reserveRepair как E + n·income − …",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "O2"
+    },
+    {
+      "id": "RE-maint",
+      "law": "RepairEconomy",
+      "symbol": "maint",
+      "role_label": "содержание за такт",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:43",
+          "quote": "/-- Резерв с починкой: доход за такт, содержание за такт и цена починки `κ·ρ` за такт. -/"
+        }
+      ],
+      "dimension": "не объявлено (базовая единица резерва не названа); «за такт» объявлено в прозе",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "RE-income",
+      "law": "RepairEconomy",
+      "symbol": "income",
+      "role_label": "доход за такт; в композиции no_repair_without_verified доход = payout оракула",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:100",
+          "quote": "    ¬ ∃ ρ, c₀ ≤ massAfter c₀ δ ρ s.card ∧ E ≤ reserveRepair E maint (payout s ok p) κ ρ s.card := by"
+        },
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:39",
+          "quote": "/-- Доход за интервал событий: платит оракул, `ok e` — извлечение проверено. -/"
+        }
+      ],
+      "dimension": "не объявлено (базовая единица не названа); «за такт» объявлено в прозе",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "RE-κ",
+      "law": "RepairEconomy",
+      "symbol": "κ",
+      "role_label": "цена починки на единицу починки (κ·ρ за такт)",
+      "role_evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14-15",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу\nпочинки, износ описания `δ`, починка `ρ`. Тогда"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:43",
+          "quote": "/-- Резерв с починкой: доход за такт, содержание за такт и цена починки `κ·ρ` за такт. -/"
+        }
+      ],
+      "dimension": "не объявлено (явно); из reserveRepair и massAfter следует резерв/масса",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "RE-n",
+      "law": "RepairEconomy",
+      "symbol": "n",
+      "role_label": "число тактов",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :="
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:62",
+          "quote": "theorem repair_feasible_iff (c₀ δ E maint income κ : ℝ) {n : ℕ} (hn : 0 < n) (hκ : 0 ≤ κ) :"
+        }
+      ],
+      "dimension": "счёт тактов (тип ℕ; «за такт» в прозе записей)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :="
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "RE-payout",
+      "law": "RepairEconomy (через MetabolicWorld)",
+      "symbol": "payout",
+      "role_label": "проверенное извлечение: доход платит оракул, ok e — извлечение проверено",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:39",
+          "quote": "/-- Доход за интервал событий: платит оракул, `ok e` — извлечение проверено. -/"
+        },
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:40-42",
+          "quote": "noncomputable def payout {ι : Type*} (s : Finset ι) (ok : ι → Prop) [DecidablePred ok]\n    (p : ℝ) : ℝ :=\n  s.sum (fun e => if ok e then p else 0)"
+        }
+      ],
+      "dimension": "не объявлено (p : ℝ, единица не названа)",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:40-42",
+          "quote": "noncomputable def payout {ι : Type*} (s : Finset ι) (ok : ι → Prop) [DecidablePred ok]\n    (p : ℝ) : ℝ :=\n  s.sum (fun e => if ok e then p else 0)"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:40-42",
+          "quote": "noncomputable def payout {ι : Type*} (s : Finset ι) (ok : ι → Prop) [DecidablePred ok]\n    (p : ℝ) : ℝ :=\n  s.sum (fun e => if ok e then p else 0)"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": "внешний вход закона; в RepairEconomy income подставляется payout s ok p"
+    },
+    {
+      "id": "LB-w",
+      "law": "LineageBand",
+      "symbol": "w",
+      "role_label": "износ целости за шаг в уравнении d' = d + w − ρ·g·I",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "core/src/lineage.rs:30",
+          "quote": "    /// Износ целости за шаг (`w`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:133",
+          "quote": "            o.d += (wear + rng.sym(wear_shock)).max(0.0);"
+        }
+      ],
+      "dimension": "целость/шаг — ОБЪЯВЛЕНО в runtime (core/src/lineage.rs:30, R1 option a); d нормирована clamp(0,1) (:135), смерть при d ≥ 1 (LineageBand.lean:17)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:30",
+          "quote": "    /// Износ целости за шаг (`w`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:135",
+          "quote": "            o.d = o.d.clamp(0.0, 1.0);"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:17",
+          "quote": "    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:49",
+          "quote": "theorem wear_band_lower {w rho I g : ℝ} (hrho : 0 < rho) (hI : 0 < I)"
+        }
+      ],
+      "runtime_name": "`wear` — core/src/lineage.rs:30-31,42,133",
+      "note": "R1: переклассифицировано из «не объявлено»; измерение «+0.005 за поколение» — FINDING-2137.md:17-18"
+    },
+    {
+      "id": "LB-ρ",
+      "law": "LineageBand",
+      "symbol": "ρ",
+      "role_label": "эффективность починки: сколько целости возвращает единица энергии, отданная в починку",
+      "role_evidence": [
+        {
+          "locator": "core/src/lineage.rs:34",
+          "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "core/src/lineage.rs:134",
+          "quote": "            o.d -= repair_rate * o.g * intake;"
+        },
+        {
+          "locator": "docs/FINDING-2137.md:52-53",
+          "quote": "Из `band_nonempty_iff` при `I = 0.5, m = 0.35, w = 0.10`: полоса непуста ⟺ `ρ ≥ w/(I − m) = 2/3`.\nТо есть **порог по коэффициенту починки** `ρ_crit = 0.6667`:"
+        }
+      ],
+      "dimension": "целость/энергия — ОБЪЯВЛЕНО в runtime (core/src/lineage.rs:34, R1 option a)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:34",
+          "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:49",
+          "quote": "theorem wear_band_lower {w rho I g : ℝ} (hrho : 0 < rho) (hI : 0 < I)"
+        }
+      ],
+      "runtime_name": "`repair_rate` — core/src/lineage.rs:34-35,42,134",
+      "note": "R1: переклассифицировано из «не объявлено»; проекция на нормированную d-модель — O1"
+    },
+    {
+      "id": "LB-I",
+      "law": "LineageBand",
+      "symbol": "I",
+      "role_label": "приток вещества на особь за шаг; в рост идёт доля (1 − g)",
+      "role_evidence": [
+        {
+          "locator": "core/src/lineage.rs:28",
+          "quote": "    /// Приток вещества на особь за шаг (`I`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "core/src/lineage.rs:132",
+          "quote": "            o.e += intake * (1.0 - o.g);"
+        }
+      ],
+      "dimension": "вещество/особь/шаг — ОБЪЯВЛЕНО в runtime (core/src/lineage.rs:28, R1 option a)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:28",
+          "quote": "    /// Приток вещества на особь за шаг (`I`)."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:57",
+          "quote": "theorem energy_band_upper {I m g : ℝ} (hI : 0 < I) (hbal : m ≤ I * (1 - g)) :"
+        }
+      ],
+      "runtime_name": "`intake` — core/src/lineage.rs:28-29,42,132",
+      "note": "R1: переклассифицировано из «не объявлено»"
+    },
+    {
+      "id": "LB-m",
+      "law": "LineageBand",
+      "symbol": "m",
+      "role_label": "поддержание: энергия, которую особь тратит за шаг независимо от починки",
+      "role_evidence": [
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "core/src/lineage.rs:136",
+          "quote": "            o.e -= maint;"
+        }
+      ],
+      "dimension": "энергия/шаг — ОБЪЯВЛЕНО в runtime (core/src/lineage.rs:32, R1 option a)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:57",
+          "quote": "theorem energy_band_upper {I m g : ℝ} (hI : 0 < I) (hbal : m ≤ I * (1 - g)) :"
+        }
+      ],
+      "runtime_name": "`maint` — core/src/lineage.rs:32-33,42,136",
+      "note": "R1: переклассифицировано из «не объявлено»; runtime-имя `maint` совпадает с RE-maint — P8"
+    },
+    {
+      "id": "LB-g",
+      "law": "LineageBand",
+      "symbol": "g",
+      "role_label": "доля притока: (1 − g) идёт в рост, g — в починку (ρ·g·I)",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:15-16",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m\n    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "core/src/lineage.rs:132",
+          "quote": "            o.e += intake * (1.0 - o.g);"
+        }
+      ],
+      "dimension": "безразмерная доля (проза: «доля»)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:49",
+          "quote": "theorem wear_band_lower {w rho I g : ℝ} (hrho : 0 < rho) (hI : 0 < I)"
+        }
+      ],
+      "runtime_name": "`o.g` — core/src/lineage.rs:132-134",
+      "note": ""
+    },
+    {
+      "id": "LB-e",
+      "law": "LineageBand",
+      "symbol": "e",
+      "role_label": "состояние: энергия; смерть при e ≤ 0, рождение при e ≥ birth_threshold",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:15-18",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m\n    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I\n    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя\n    рождение ⟺ e ≥ birth_threshold  — по энергии; ребёнок наследует g с мутацией"
+        },
+        {
+          "locator": "core/src/lineage.rs:154",
+          "quote": "            while o.e >= self.rules.birth_threshold && live_n + newborns.len() < cap {"
+        }
+      ],
+      "dimension": "не объявлено (единица состояния e явно не названа; m объявлено как энергия/шаг — lineage.rs:32, но единица запаса e не объявлена; birth_threshold=1.20 — значение, не единица)",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:58",
+          "quote": "        Self { birth_threshold: 1.20, birth_cost: 0.40, max_population: 400, mutation: 0.020 }"
+        },
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "core/src/lineage.rs:132",
+          "quote": "            o.e += intake * (1.0 - o.g);"
+        }
+      ],
+      "runtime_name": "`o.e` — core/src/lineage.rs:132,136,154",
+      "note": ""
+    },
+    {
+      "id": "LB-d",
+      "law": "LineageBand",
+      "symbol": "d",
+      "role_label": "состояние: повреждение; смерть при d ≥ 1",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:16-17",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I\n    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        },
+        {
+          "locator": "core/src/lineage.rs:135",
+          "quote": "            o.d = o.d.clamp(0.0, 1.0);"
+        }
+      ],
+      "dimension": "нормированная доля [0,1] (clamp в runtime lineage.rs:135; порог смерти 1, LineageBand.lean:17)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:135",
+          "quote": "            o.d = o.d.clamp(0.0, 1.0);"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:17",
+          "quote": "    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "core/src/lineage.rs:133",
+          "quote": "            o.d += (wear + rng.sym(wear_shock)).max(0.0);"
+        }
+      ],
+      "runtime_name": "`o.d` — core/src/lineage.rs:133-135",
+      "note": "нормированная Lean-модель; проекция runtime-единиц на неё — O1"
+    },
+    {
+      "id": "LB-rate",
+      "law": "LineageBand",
+      "symbol": "rate",
+      "role_label": "постоянная скорость урона в испытании assay: гибель на ⌈1/rate⌉",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:126-129",
+          "quote": "/-- **Форма испытания.** Пока урон растёт с постоянной скоростью `rate > 0`, гибель по урону\nнаступает ровно на наименьшем `n` с `n·rate ≥ 1`, то есть на `⌈1/rate⌉`. -/\ntheorem assay_kill_iff {rate : ℝ} (hpos : 0 < rate) (n : ℕ) :\n    (1 : ℝ) ≤ (n : ℝ) * rate ↔ (1 : ℝ) / rate ≤ (n : ℝ) := by"
+        }
+      ],
+      "dimension": "не объявлено (явно); из n·rate ≥ 1 при пороге d ≥ 1 следует 1/шаг в нормированных единицах d",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:128-129",
+          "quote": "theorem assay_kill_iff {rate : ℝ} (hpos : 0 < rate) (n : ℕ) :\n    (1 : ℝ) ≤ (n : ℝ) * rate ↔ (1 : ℝ) / rate ≤ (n : ℝ) := by"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:128-129",
+          "quote": "theorem assay_kill_iff {rate : ℝ} (hpos : 0 < rate) (n : ℕ) :\n    (1 : ℝ) ≤ (n : ℝ) * rate ↔ (1 : ℝ) / rate ≤ (n : ℝ) := by"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "LB-birth_threshold",
+      "law": "LineageBand",
+      "symbol": "birth_threshold",
+      "role_label": "порог рождения по энергии: рождение ⟺ e ≥ birth_threshold",
+      "role_evidence": [
+        {
+          "locator": "laws/Medium/LineageBand.lean:18",
+          "quote": "    рождение ⟺ e ≥ birth_threshold  — по энергии; ребёнок наследует g с мутацией"
+        },
+        {
+          "locator": "core/src/lineage.rs:49",
+          "quote": "    pub birth_threshold: f64,"
+        }
+      ],
+      "dimension": "не объявлено (единица порога не названа; значение по умолчанию 1.20 — lineage.rs:58, значение не единица)",
+      "dimension_status": "не объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "core/src/lineage.rs:58",
+          "quote": "        Self { birth_threshold: 1.20, birth_cost: 0.40, max_population: 400, mutation: 0.020 }"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "core/src/lineage.rs:49",
+          "quote": "    pub birth_threshold: f64,"
+        }
+      ],
+      "runtime_name": "`Rules.birth_threshold` — core/src/lineage.rs:49,58",
+      "note": "R5: добавлена строка — runtime-поле, цитируемое LineageBand.lean:18"
+    },
+    {
+      "id": "PI-N",
+      "law": "PriceIdentity",
+      "symbol": "N",
+      "role_label": "число родителей",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:19-21",
+          "quote": "Пусть родителей `N`, признак родителя `i` равен `z_i`, его абсолютная приспособленность —\n`w_i ≥ 0`, а средний признак его потомков — `z_i + Δz_i`. Все средние ниже берутся\nпо родителям с одним и тем же нормировочным множителем `1/N`:"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:11-12",
+          "quote": "  with N parents, parent trait z_i, absolute fitness w_i, and mean offspring\n  trait z_i + Delta z_i.  All averages use the same 1/N factor."
+        }
+      ],
+      "dimension": "счёт (тип Nat)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:40",
+          "quote": "noncomputable def wSum (N : Nat) (w : Fin N -> Real) : Real := Finset.univ.sum fun i => w i"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:40",
+          "quote": "noncomputable def wSum (N : Nat) (w : Fin N -> Real) : Real := Finset.univ.sum fun i => w i"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "PI-w_i",
+      "law": "PriceIdentity",
+      "symbol": "w_i",
+      "role_label": "абсолютная приспособленность родителя (число потомков)",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:19-20",
+          "quote": "Пусть родителей `N`, признак родителя `i` равен `z_i`, его абсолютная приспособленность —\n`w_i ≥ 0`, а средний признак его потомков — `z_i + Δz_i`. Все средние ниже берутся"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:47",
+          "quote": "| `w`, `w_i`, `w̄` | число потомков / относительная приспособленность | `1` |"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:27-28",
+          "quote": "  Model and units.  z and Delta z carry U_z, w is a number of offspring\n  (unit 1), Cov carries U_z.  Total fitness must be positive; at zero neither"
+        }
+      ],
+      "dimension": "1 (число потомков; таблица единиц записи и комментарий .lean)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:47",
+          "quote": "| `w`, `w_i`, `w̄` | число потомков / относительная приспособленность | `1` |"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:27-28",
+          "quote": "  Model and units.  z and Delta z carry U_z, w is a number of offspring\n  (unit 1), Cov carries U_z.  Total fitness must be positive; at zero neither"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:40",
+          "quote": "noncomputable def wSum (N : Nat) (w : Fin N -> Real) : Real := Finset.univ.sum fun i => w i"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "PI-z_i",
+      "law": "PriceIdentity",
+      "symbol": "z_i",
+      "role_label": "признак родителя i",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:19-20",
+          "quote": "Пусть родителей `N`, признак родителя `i` равен `z_i`, его абсолютная приспособленность —\n`w_i ≥ 0`, а средний признак его потомков — `z_i + Δz_i`. Все средние ниже берутся"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:45",
+          "quote": "| `z`, `z_i`, `z̄`, `z̄'` | признак и его средние | `U_z` (единицы признака) |"
+        }
+      ],
+      "dimension": "U_z (единицы признака; таблица единиц записи)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:45",
+          "quote": "| `z`, `z_i`, `z̄`, `z̄'` | признак и его средние | `U_z` (единицы признака) |"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:27",
+          "quote": "  Model and units.  z and Delta z carry U_z, w is a number of offspring"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:43",
+          "quote": "noncomputable def zSum (N : Nat) (z : Fin N -> Real) : Real := Finset.univ.sum fun i => z i"
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    },
+    {
+      "id": "PI-Δz_i",
+      "law": "PriceIdentity",
+      "symbol": "Δz_i",
+      "role_label": "изменение признака: средний признак потомков z_i + Δz_i",
+      "role_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:20-21",
+          "quote": "`w_i ≥ 0`, а средний признак его потомков — `z_i + Δz_i`. Все средние ниже берутся\nпо родителям с одним и тем же нормировочным множителем `1/N`:"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:46",
+          "quote": "| `Δz`, `Δz_i`, `Δz̄` | изменение признака | `U_z` |"
+        }
+      ],
+      "dimension": "U_z (таблица единиц записи)",
+      "dimension_status": "объявлено",
+      "dimension_evidence": [
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:46",
+          "quote": "| `Δz`, `Δz_i`, `Δz̄` | изменение признака | `U_z` |"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:27",
+          "quote": "  Model and units.  z and Delta z carry U_z, w is a number of offspring"
+        }
+      ],
+      "definition_evidence": [
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:56",
+          "quote": "noncomputable def eSum (N : Nat) (w dz : Fin N -> Real) : Real :="
+        }
+      ],
+      "runtime_name": "не объявлено",
+      "note": ""
+    }
+  ],
+  "pairs": [
+    {
+      "id": "P1",
+      "kind": "same-name",
+      "symbols": "κ = κ",
+      "laws": "HeredityCeiling × RepairEconomy",
+      "verdict": "не отождествимо",
+      "verdict_basis": "role + dimension (обе размерности выведены из формул источников)",
+      "argument": "Роли в источниках различны: HC-κ — «цена содержания починки на символ» (самоописание), RE-κ — «цена починки на единицу починки». Размерности, форсированные формулами самих источников, различны: HC-κ входит в (μ+κ)·L → размерность μ («доля ошибочных символов на поколение»); RE-κ входит в κ·ρ «за такт» и в maint + κ·δ ≤ income → резерв/масса. Обе размерности выведены из формул, явно не объявлены (O2/O3).",
+      "evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:36-37",
+          "quote": "Если описание обязано кодировать и свою починку, символ платит дважды: `selfFlux μ κ L = (μ + κ)·L`,\nгде `κ` — цена содержания починки на символ. Тогда"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:64",
+          "quote": "def selfFlux (μ κ L : ℝ) : ℝ := (μ + κ) * L"
+        },
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        },
+        {
+          "locator": "docs/FINDING-2148.md:14-15",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу\nпочинки, износ описания `δ`, починка `ρ`. Тогда"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:43",
+          "quote": "/-- Резерв с починкой: доход за такт, содержание за такт и цена починки `κ·ρ` за такт. -/"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:62-64",
+          "quote": "theorem repair_feasible_iff (c₀ δ E maint income κ : ℝ) {n : ℕ} (hn : 0 < n) (hκ : 0 ≤ κ) :\n    (∃ ρ, c₀ ≤ massAfter c₀ δ ρ n ∧ E ≤ reserveRepair E maint income κ ρ n) ↔\n      maint + κ * δ ≤ income := by"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "kind": "same-name",
+      "symbols": "ρ = ρ",
+      "laws": "RepairEconomy × LineageBand",
+      "verdict": "не отождествимо",
+      "verdict_basis": "role (primary); после R1 дополнительно dimension (LB-ρ объявлена)",
+      "argument": "RE-ρ — темп починки массы описания: роль «починка не меньше износа» ρ ≥ δ (RepairEconomy.lean:10), размерность масса/такт выведена из massAfter (SelfReference.lean:111), явно не объявлена. LB-ρ — «эффективность починки: сколько целости возвращает единица энергии, отданная в починку» (core/src/lineage.rs:34) — размерность целость/энергия ОБЪЯВЛЕНА в runtime (R1, option a). Роли различны; размерности различны (масса/такт vs целость/энергия) — после R1 различие усиливается. Вердикт держится на ролевом аргументе; размерностный аргумент теперь также доступен.",
+      "evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:10",
+          "quote": "`Q-51`/`Q-50`, смыкание. `SelfReference` доказал, что описание держится неравенством `ρ ≥ δ` (починка"
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        },
+        {
+          "locator": "core/src/lineage.rs:34",
+          "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "core/src/lineage.rs:134",
+          "quote": "            o.d -= repair_rate * o.g * intake;"
+        },
+        {
+          "locator": "docs/FINDING-2137.md:52-53",
+          "quote": "Из `band_nonempty_iff` при `I = 0.5, m = 0.35, w = 0.10`: полоса непуста ⟺ `ρ ≥ w/(I − m) = 2/3`.\nТо есть **порог по коэффициенту починки** `ρ_crit = 0.6667`:"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "kind": "same-name",
+      "symbols": "w vs w_i",
+      "laws": "LineageBand × PriceIdentity",
+      "verdict": "не отождествимо",
+      "verdict_basis": "role + dimension (обе объявлены)",
+      "argument": "LB-w — «износ целости за шаг» (core/src/lineage.rs:30, объявлено; уравнение d' = d + w − ρ·g·I, LineageBand.lean:16; runtime wear :133), PI-w_i — абсолютная приспособленность с объявленной единицей 1 «число потомков» (FORMULA-ROUND2-F-012.md:47; PriceIdentity.lean:27-28). Один базовый символ w, несовместимые роли и размерности.",
+      "evidence": [
+        {
+          "locator": "core/src/lineage.rs:30",
+          "quote": "    /// Износ целости за шаг (`w`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:17",
+          "quote": "    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        },
+        {
+          "locator": "core/src/lineage.rs:133",
+          "quote": "            o.d += (wear + rng.sym(wear_shock)).max(0.0);"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:47",
+          "quote": "| `w`, `w_i`, `w̄` | число потомков / относительная приспособленность | `1` |"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:27-28",
+          "quote": "  Model and units.  z and Delta z carry U_z, w is a number of offspring\n  (unit 1), Cov carries U_z.  Total fitness must be positive; at zero neither"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "kind": "same-name",
+      "symbols": "E vs e",
+      "laws": "RepairEconomy × LineageBand",
+      "verdict": "требуется решение",
+      "verdict_basis": "sources silent on common unit",
+      "argument": "RE-E — «резерв» (FINDING-2148.md:14), единица не объявлена; входит в reserveRepair (RepairEconomy.lean:44-45). LB-e — энергия состояния (e' = e + I·(1−g) − m, LineageBand.lean:15; смерть при e ≤ 0 :17; runtime o.e :132,136), единица состояния явно не объявлена (m объявлено как энергия/шаг — lineage.rs:32, но единица запаса e не названа). Источники молчат об общей единице; роли семантически близки («запас»).",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:17",
+          "quote": "    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        },
+        {
+          "locator": "core/src/lineage.rs:136",
+          "quote": "            o.e -= maint;"
+        },
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "kind": "same-name",
+      "symbols": "n vs N",
+      "laws": "RepairEconomy × PriceIdentity",
+      "verdict": "не отождествимо",
+      "verdict_basis": "role (R4: названо явно)",
+      "argument": "Оба счётные (ℕ / Nat), роли явно различны в источниках: RE-n — число тактов в massAfter/reserveRepair (RepairEconomy.lean:44; SelfReference.lean:111), PI-N — число родителей в Price-identity (PriceIdentity.lean:40; FORMULA-ROUND2-F-012.md:19-21). Вердикт держится на ролевом аргументе, не на размерностном (R4).",
+      "evidence": [
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :="
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:40",
+          "quote": "noncomputable def wSum (N : Nat) (w : Fin N -> Real) : Real := Finset.univ.sum fun i => w i"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:19-21",
+          "quote": "Пусть родителей `N`, признак родителя `i` равен `z_i`, его абсолютная приспособленность —\n`w_i ≥ 0`, а средний признак его потомков — `z_i + Δz_i`. Все средние ниже берутся\nпо родителям с одним и тем же нормировочным множителем `1/N`:"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "kind": "semantic",
+      "symbols": "r ↔ ρ",
+      "laws": "HeredityCeiling × RepairEconomy × LineageBand",
+      "verdict": "требуется решение",
+      "verdict_basis": "sources silent on cross-law unification; dimensions recorded",
+      "argument": "Разные символы; источники не связывают r и ρ. Размерности зафиксированы: HC-r — «мощность починки (сколько ошибок за поколение снимает)» (FORMULA-HEREDITY-CEILING.md:20-21, объявлено в прозе); RE-ρ — масса/такт (выведена из massAfter, SelfReference.lean:111); LB-ρ — целость/энергия (core/src/lineage.rs:34, объявлено). Унификация семейства «починка» в составной предел источниками не установлена и требует явного решения; в C1 решение не принимается.",
+      "evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20-21",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки\n(сколько ошибок за поколение она снимает). Поток ошибок `errFlux μ L = μ·L`; описание удерживается,"
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        },
+        {
+          "locator": "core/src/lineage.rs:34",
+          "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "kind": "semantic",
+      "symbols": "I ↔ income",
+      "laws": "LineageBand × RepairEconomy",
+      "verdict": "требуется решение",
+      "verdict_basis": "sources silent on common unit/projection",
+      "argument": "LB-I — «приток вещества на особь за шаг» (core/src/lineage.rs:28, объявлено; уравнение e', LineageBand.lean:15; runtime intake :132). RE-income — «доход за такт» (FINDING-2148.md:14), единица не объявлена; в композиции no_repair_without_verified доход = payout оракула (RepairEconomy.lean:100; MetabolicWorld.lean:39-42). Источники молчат об общей единице/проекции «приток = доход».",
+      "evidence": [
+        {
+          "locator": "core/src/lineage.rs:28",
+          "quote": "    /// Приток вещества на особь за шаг (`I`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "core/src/lineage.rs:132",
+          "quote": "            o.e += intake * (1.0 - o.g);"
+        },
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:100",
+          "quote": "    ¬ ∃ ρ, c₀ ≤ massAfter c₀ δ ρ s.card ∧ E ≤ reserveRepair E maint (payout s ok p) κ ρ s.card := by"
+        },
+        {
+          "locator": "laws/Medium/MetabolicWorld.lean:39",
+          "quote": "/-- Доход за интервал событий: платит оракул, `ok e` — извлечение проверено. -/"
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "kind": "semantic",
+      "symbols": "m ↔ maint",
+      "laws": "LineageBand × RepairEconomy",
+      "verdict": "требуется решение",
+      "verdict_basis": "sources silent; runtime name coincidence — rule MATH-CONTOUR:19",
+      "argument": "LB-m — «поддержание: энергия, которую особь тратит за шаг» (core/src/lineage.rs:32, объявлено; LineageBand.lean:15). RE-maint — «содержание за такт» (FINDING-2148.md:14), единица не объявлена. Runtime-имя совпадает (`maint`, lineage.rs:33,42,136) — но совпадение имён само по себе связью не считается (MATH-CONTOUR-001.md:19); единицы не сведены.",
+      "evidence": [
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "core/src/lineage.rs:136",
+          "quote": "            o.e -= maint;"
+        },
+        {
+          "locator": "core/src/lineage.rs:42",
+          "quote": "        Self { intake: 0.30, wear: 0.050, maint: 0.050, repair_rate: 1.00, wear_shock: 0.030 }"
+        },
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "docs/MATH-CONTOUR-001.md:19",
+          "quote": "2. **Сопоставление.** Общие переменные, размерности, предпосылки, различные estimand, противоречия и пробелы. Совпадение имён символов само по себе связью не считается."
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "kind": "semantic",
+      "symbols": "δ ↔ w",
+      "laws": "RepairEconomy × LineageBand",
+      "verdict": "требуется решение",
+      "verdict_basis": "sources silent on projection between carriers",
+      "argument": "Обе роли — «износ», но носители в источниках различны: RE-δ — «износ описания» (FINDING-2148.md:15), размерность масса/такт выведена из massAfter (SelfReference.lean:111), явно не объявлена; LB-w — «износ целости за шаг» (core/src/lineage.rs:30, объявлено; runtime wear :133; d нормирована [0,1], :135). Источники молчат о проекции между носителями; решение требуется.",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:15",
+          "quote": "починки, износ описания `δ`, починка `ρ`. Тогда"
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        },
+        {
+          "locator": "core/src/lineage.rs:30",
+          "quote": "    /// Износ целости за шаг (`w`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "core/src/lineage.rs:133",
+          "quote": "            o.d += (wear + rng.sym(wear_shock)).max(0.0);"
+        },
+        {
+          "locator": "core/src/lineage.rs:135",
+          "quote": "            o.d = o.d.clamp(0.0, 1.0);"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "kind": "semantic",
+      "symbols": "L ↔ I",
+      "laws": "HeredityCeiling × LineageBand",
+      "verdict": "не отождествимо",
+      "verdict_basis": "role (категориально разные виды величин: длина vs поток)",
+      "argument": "Разные символы и категориально разные виды величин: HC-L — длина описания в символах (FORMULA-HEREDITY-CEILING.md:20; HeredityCeiling.lean:15-16), LB-I — приток вещества на особь за шаг (core/src/lineage.rs:28, объявлено; LineageBand.lean:15). Отождествление длины и потока противоречило бы ролям источников.",
+      "evidence": [
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:15-16",
+          "quote": "`errFlux μ L = μ·L` — поток ошибок на описание длины `L`; `maintainable μ r L` — починка мощности\n`r` его покрывает; `ceiling μ r = r/μ` — сколько символов починка способна удержать."
+        },
+        {
+          "locator": "core/src/lineage.rs:28",
+          "quote": "    /// Приток вещества на особь за шаг (`I`)."
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:15",
+          "quote": "    e' = e + I·(1 − g) − m          — в рост идёт доля (1 − g) притока, минус поддержание m"
+        },
+        {
+          "locator": "core/src/lineage.rs:132",
+          "quote": "            o.e += intake * (1.0 - o.g);"
+        }
+      ]
+    }
+  ],
+  "n47": {
+    "finding": "docs/FINDING-2222.md",
+    "design": {
+      "locator": "docs/FINDING-2222.md:9",
+      "quote": "## Результаты (confirmatory: 5 плеч × 5 свежих seed’ов SEED+7000+k × 12000 шагов, режим maint_setup/run_grow)"
+    },
+    "prereg_frozen": {
+      "locator": "docs/FINDING-2222.md:3",
+      "quote": "**Дата:** 2026-12-20. Цикл: `1412`. Prereg: `docs/prereg/PREREG-ENDOGROWTH-001-rev2.md` (заморожен ДО прогона; exploratory n46 — FINDING-2221, seed’ы SEED+6000+k НЕ переиспользованы)."
+    },
+    "aggregates": [
+      {
+        "metric": "M2 первичный (max alpha плеча B)",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:19",
+          "quote": "- **M2 (первичный): ПРОЙДЕН** — 5/5 seed’ов с max alpha ≥ 12 при замороженном пороге ≥ 4/5 (все пять = 13, потолок алфавита)."
+        }
+      },
+      {
+        "metric": "M6 цена (births-ratio B/D)",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:21",
+          "quote": "- **M6 (честная цена): births-ratio B/D по парам seed’ов = [0.088, 0.055, 0.687, 0.130, 0.075], медиана ≈ 0.088.**"
+        }
+      },
+      {
+        "metric": "контроль D чист",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:20",
+          "quote": "- **M1/M5 (прибор): пройдены** — D чист (0 событий, alpha ≤ 11), книги defect = 0 во всех плечах, изоляция A (ENDO = 0)."
+        }
+      },
+      {
+        "metric": "строка плеча B (таблица)",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:14",
+          "quote": "| B (эндогенный, mu_grow=0) | **13, 13, 13, 13, 13** | 13, 13, 13, 13, 13 | 54 (54) | 89, 76, 825, 160, 88 | 0 |"
+        }
+      },
+      {
+        "metric": "строка плеча D (таблица)",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:16",
+          "quote": "| D (негативный контроль) | 11, 11, 11, 11, 11 | 11×5 | **0 (0)** | 1009, 1379, 1201, 1231, 1167 | 0 |"
+        }
+      },
+      {
+        "metric": "сводка (alpha=13 5/5, mu_grow=0, медиана 0.088, диапазон 0.055–0.687)",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:5",
+          "quote": "**Слону:** механическая гипотеза S2 подтверждена на confirmatory-уровне: линия, несущая наследуемый growth disposition, порождает новизну БЕЗ внешней «терапии» — плечо B достигло потолка алфавита (alpha = 13) в 5/5 свежих seed’ов при mu_grow = 0 (54 события «рост: ENDO»), при чистом контроле D (alpha = 11, 0 ростов) и целых книгах. Но подтверждена И цена: births в B падают до ~0.09× контроля (медиана ratios 0.088; диапазон 0.055–0.687) — новизна НЕ самоокупается (механизм C-140/C-141). Для слона: «свобода без оплаты — bondage» подтвердилась количественно; гейт L4 (самоокупающийся каскад) остаётся не достигнутым, следующий шаг — N2/Q-133 (PREREG-SELFPAY-001)."
+        }
+      },
+      {
+        "metric": "предикат прогона",
+        "evidence": {
+          "locator": "docs/FINDING-2222.md:7",
+          "quote": "**Предикат:** `cd core && cargo test --release --test shared_lineage n47 -- --nocapture` → `N47 M2: плечо B max_alpha >= 12 в 5/5 seed’ов (замороженный порог rev2: >= 4/5)`; плечо D: `max_alpha [11, 11, 11, 11, 11]`, `growth_total 0`; `defect_max 0.00e0` во всех плечах; `test n47_endogrowth_confirmatory ... ok`. Прогон выполнен в цикле 1412; rev2 заморожен коммитом 6a8440db ДО прогона."
+        }
+      }
+    ],
+    "per_event": {
+      "status": "не сохранено",
+      "evidence": {
+        "locator": "docs/MATH-GRAPH-SUPPLEMENT-2026-12-21.md:46",
+        "quote": "- Сырые per-event логи n47–n75 не персистированы → ребро «демография → null f/7» пока не заполняется данными (E0.1b fail-closed до решения)."
+      }
+    },
+    "discovery_caveat": {
+      "rule": {
+        "locator": "docs/MATH-CONTOUR-001.md:86",
+        "quote": "Для старых серий явно разделяются **discovery** и **validation**. Результат, использованный для подбора формулы, не выдаётся за её независимое подтверждение. Если данных недостаточно, остаётся интервал или «неизвестно», а не псевдоточная реконструкция."
+      },
+      "no_reconstruction": {
+        "locator": "docs/MATH-CONTOUR-001.md:68",
+        "quote": "Отсутствующие per-event данные пишутся как «не сохранено». Реконструкция из агрегатов и догадки запрещены."
+      },
+      "text": "n47 был confirmatory для чужого prereg (PREREG-ENDOGROWTH-001-rev2, M2/M6 заморожены до прогона). Для Q-193 C1 это исторические данные: драфт не подгоняет под них никакую формулу, поэтому использует их только как качественный контекст; любое количественное использование требует явно названной held-out группы (validation), иначе — discovery."
+    },
+    "projection_caveat": {
+      "text": "Ни один параметр четырёх законов не имеет объявленной проекции на агрегаты n47. Кандидаты проекций (alpha↔L, births↔w_i, mu_grow↔μ) источниками НЕ объявлены и в драфте не утверждаются; mu_grow — параметр прогона n47 (FINDING-2222.md:5,14), а μ — доля ошибочных символов на поколение (FORMULA-HEREDITY-CEILING.md:20): разные роли.",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2222.md:5",
+          "quote": "**Слону:** механическая гипотеза S2 подтверждена на confirmatory-уровне: линия, несущая наследуемый growth disposition, порождает новизну БЕЗ внешней «терапии» — плечо B достигло потолка алфавита (alpha = 13) в 5/5 свежих seed’ов при mu_grow = 0 (54 события «рост: ENDO»), при чистом контроле D (alpha = 11, 0 ростов) и целых книгах. Но подтверждена И цена: births в B падают до ~0.09× контроля (медиана ratios 0.088; диапазон 0.055–0.687) — новизна НЕ самоокупается (механизм C-140/C-141). Для слона: «свобода без оплаты — bondage» подтвердилась количественно; гейт L4 (самоокупающийся каскад) остаётся не достигнутым, следующий шаг — N2/Q-133 (PREREG-SELFPAY-001)."
+        },
+        {
+          "locator": "docs/FINDING-2222.md:14",
+          "quote": "| B (эндогенный, mu_grow=0) | **13, 13, 13, 13, 13** | 13, 13, 13, 13, 13 | 54 (54) | 89, 76, 825, 160, 88 | 0 |"
+        },
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        }
+      ]
+    }
+  },
+  "open_items": [
+    {
+      "id": "O1",
+      "text": "Открыта ПРОЕКЦИЯ системы единиц runtime на нормированную Lean-модель LineageBand (после R1 посылка исправлена: размерности runtime ОБЪЯВЛЕНЫ). Runtime объявляет: I = вещество/особь/шаг (lineage.rs:28), w = целость/шаг (:30), m = энергия/шаг (:32), ρ = целость/энергия (:34). Lean-модель нормирует повреждение d ∈ [0,1] (clamp lineage.rs:135; порог смерти d ≥ 1, LineageBand.lean:17). Не сведено, какую единицу несёт g·I в d' = d + w − ρ·g·I (LineageBand.lean:16) при переходе runtime → нормированная модель. Решение владельца; в C1 не решается.",
+      "evidence": [
+        {
+          "locator": "core/src/lineage.rs:28",
+          "quote": "    /// Приток вещества на особь за шаг (`I`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:30",
+          "quote": "    /// Износ целости за шаг (`w`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:32",
+          "quote": "    /// Поддержание: энергия, которую особь тратит за шаг независимо от починки (`m`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:34",
+          "quote": "    /// Эффективность починки: сколько целости возвращает единица энергии, отданная в починку (`ρ`)."
+        },
+        {
+          "locator": "core/src/lineage.rs:135",
+          "quote": "            o.d = o.d.clamp(0.0, 1.0);"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:16",
+          "quote": "    d' = d + w − ρ·g·I              — повреждение: износ w, починка ρ·g·I"
+        },
+        {
+          "locator": "laws/Medium/LineageBand.lean:17",
+          "quote": "    смерть ⟺ d ≥ 1 ∨ e ≤ 0          — эндогенно, по состоянию, а не по оценке наблюдателя"
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "text": "Явные единицы RepairEconomy (резерв E, масса описания c₀) не названы ни в RepairEconomy.lean, ни в FINDING-2148. Нужны явные единицы. Решение владельца/исполнителя.",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:14",
+          "quote": "Учёт: резерв `E`, содержание `maint` за такт, доход `income` за такт, цена починки `κ` на единицу"
+        },
+        {
+          "locator": "laws/Medium/RepairEconomy.lean:44-45",
+          "quote": "noncomputable def reserveRepair (E maint income κ ρ : ℝ) (n : ℕ) : ℝ :=\n  E + n * income - n * maint - n * κ * ρ"
+        },
+        {
+          "locator": "laws/Medium/SelfReference.lean:111",
+          "quote": "noncomputable def massAfter (c₀ δ ρ : ℝ) (n : ℕ) : ℝ := c₀ - n * δ + n * ρ"
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "text": "Подтверждение выведенных размерностей HC-κ (размерность μ) и HC-σ (безразмерна) — reviewer подтверждает или объявляет явно. Ревью §2 подтвердило вывод по первоисточникам; формальное объявление остаётся за reviewer.",
+      "evidence": [
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:64",
+          "quote": "def selfFlux (μ κ L : ℝ) : ℝ := (μ + κ) * L"
+        },
+        {
+          "locator": "laws/Medium/HeredityCeiling.lean:140-141",
+          "quote": "theorem faithful_gt_inv_iff {σ μ L : ℝ} (hσ : 0 < σ) :\n    σ⁻¹ < faithful μ L ↔ μ * L < Real.log σ := by"
+        }
+      ]
+    },
+    {
+      "id": "O4",
+      "text": "Runtime-проекции для HeredityCeiling, RepairEconomy, PriceIdentity — объявить или маркировать «не объявлено». Для LineageBand проекции объявлены (lineage.rs:28-37,132-136); для остальных трёх законов в прочитанных источниках runtime-соответствие не объявлено.",
+      "evidence": [
+        {
+          "locator": "core/src/lineage.rs:42",
+          "quote": "        Self { intake: 0.30, wear: 0.050, maint: 0.050, repair_rate: 1.00, wear_shock: 0.030 }"
+        },
+        {
+          "locator": "core/src/lineage.rs:132-136",
+          "quote": "            o.e += intake * (1.0 - o.g);\n            o.d += (wear + rng.sym(wear_shock)).max(0.0);\n            o.d -= repair_rate * o.g * intake;\n            o.d = o.d.clamp(0.0, 1.0);\n            o.e -= maint;"
+        },
+        {
+          "locator": "laws/Medium/PriceIdentity.lean:34",
+          "quote": "  No theorem here equates real arithmetic with Rust f64 arithmetic."
+        }
+      ]
+    },
+    {
+      "id": "O5",
+      "text": "Пробел registry/FORMULA-покрытия (R5: расширен): 0 записей в lab/lean-formula-links.json у RepairEconomy.lean, LineageBand.lean, SelfReference.lean, MetabolicWorld.lean (вычислено по полю file); FORMULA-доки есть только у HeredityCeiling (F-036) и PriceIdentity (F-012); записи RepairEconomy/LineageBand — FINDING-2148/FINDING-2137. Решение владельца, вне C1.",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2148.md:4",
+          "quote": "**Модуль:** `laws/Medium/RepairEconomy.lean` — 6 теорем, `sorry` нет, `lake build Medium` зелёный,"
+        },
+        {
+          "locator": "docs/FINDING-2137.md:13",
+          "quote": "**Прибор:** `laws/Medium/LineageBand.lean` (8 теорем), `core/src/lineage.rs` (уравнения шага)."
+        }
+      ]
+    },
+    {
+      "id": "O6",
+      "text": "Гипотезы проекций агрегатов n47 на параметры (alpha↔L, births↔w_i, mu_grow↔μ) источниками не объявлены; любая такая проекция — гипотеза, требующая явного решения владельца. В драфте не утверждается.",
+      "evidence": [
+        {
+          "locator": "docs/FINDING-2222.md:5",
+          "quote": "**Слону:** механическая гипотеза S2 подтверждена на confirmatory-уровне: линия, несущая наследуемый growth disposition, порождает новизну БЕЗ внешней «терапии» — плечо B достигло потолка алфавита (alpha = 13) в 5/5 свежих seed’ов при mu_grow = 0 (54 события «рост: ENDO»), при чистом контроле D (alpha = 11, 0 ростов) и целых книгах. Но подтверждена И цена: births в B падают до ~0.09× контроля (медиана ratios 0.088; диапазон 0.055–0.687) — новизна НЕ самоокупается (механизм C-140/C-141). Для слона: «свобода без оплаты — bondage» подтвердилась количественно; гейт L4 (самоокупающийся каскад) остаётся не достигнутым, следующий шаг — N2/Q-133 (PREREG-SELFPAY-001)."
+        },
+        {
+          "locator": "docs/FORMULA-HEREDITY-CEILING.md:20",
+          "quote": "Пусть `μ` — доля ошибочных символов на поколение, `L` — длина описания, `r` — мощность починки"
+        },
+        {
+          "locator": "docs/FORMULA-ROUND2-F-012.md:47",
+          "quote": "| `w`, `w_i`, `w̄` | число потомков / относительная приспособленность | `1` |"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "parameters": 27,
+    "parameters_per_law": {
+      "HeredityCeiling": 5,
+      "RepairEconomy": 9,
+      "LineageBand": 9,
+      "PriceIdentity": 4
+    },
+    "pairs_total": 10,
+    "pairs_kind_split": {
+      "same-name": 5,
+      "semantic": 5
+    },
+    "verdict_split": {
+      "не отождествимо": 5,
+      "требуется решение": 5
+    },
+    "open_items": 6,
+    "dimensions_declared": 14,
+    "dimensions_not_declared": 13,
+    "dimension_status_values": [
+      "не объявлено",
+      "объявлено"
+    ],
+    "verdict_values": [
+      "не отождествимо",
+      "требуется решение"
+    ],
+    "kind_values": [
+      "same-name",
+      "semantic"
+    ]
+  }
+}
