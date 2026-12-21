@@ -3041,3 +3041,6 @@ AGENT_STATE.md не переписываются никогда — иначе c
 
 
 - **Q-189 CLI response compatibility follow-up (21.12.2026):** `lab-cli integration-finish` preserves its previous top-level `status` and `integration_id` fields; `event_consumer_registration` and `math_postprocess` are additive fields, not a nested replacement. A post-processing failure produces `status=integrated` plus `math_postprocess.status=failed_pending_replay` and CLI exit code 2, making it impossible for callers to mistake an accepted-but-unprocessed event for full success. Added a CLI-level test that patches the ControlPlane, checks JSON output/exit code and verifies normal close. This still does not roll back an already committed Integration or ack the failed event.
+
+
+- **Q-189 mainline port (22.12.2026, `ext/Q-189-mainline`):** после успешного merge Q-149 в `master` (`256858bc3ead08109bc34c1f75993aa8c3dd40eb`) перенёс Q-189 поверх актуальной основной ветки. `checks/log_check.py` совпадает с `master` побайтно и оставлен без изменения; `docs/TOOLS-REGISTRY.md` содержит обе записи Q-149 и Q-189; `AGENT_STATE` объединяет обе append-only истории. Добавлены math scout, RAF/COT/DynamicOrg crosswalk, event integration и bounded CLI dispatch с тестами. Эта ветка ещё не прошла собственный hosted full gate; старый запуск на `ext/Q-189` не считается валидацией mainline-переноса.
