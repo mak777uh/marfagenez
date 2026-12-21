@@ -1,76 +1,94 @@
 # MATH-CROSSWALK-001 — RAF, chemical organization and dynamic reachability
 
-**Status:** candidate semantic crosswalk; not a new universal theorem.  
+**Status:** bounded computational crosswalk with an unresolved predicate projection; not a new universal theorem.  
 **Date:** 2026-12-21.  
-**Inputs:** L-113 (primary literature record), MATH-PILOT-02-CLOSURE-SEPARATION.md (internal finite enumeration).  
-**Automation:** lab/math_graph_scout.py emits a pinned immutable report under lab/state/math-scout/; it does not edit the KG or publish tasks.
+**Inputs:** L-113 and FINDING-2030–2035; checks/closed_raf_organization.py; MATH-PILOT-02-CLOSURE-SEPARATION.md.  
+**Automation:** lab/math_graph_scout.py emits a pinned immutable report under ignored lab/state/math-scout/. It never edits the KG, changes scientific statuses, runs Lean, publishes tasks or retrieves papers from the network.
 
-## 1. External evidence card
+## 1. External primary-source result
 
-**Primary source:** Wim Hordijk, Mike Steel and Peter Dittrich, “Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life”, *New Journal of Physics* 20, 015011 (published 2018-01-29), DOI [10.1088/1367-2630/aa9fcd](https://doi.org/10.1088/1367-2630/aa9fcd). Publisher record: [IOP Science](https://iopscience.iop.org/article/10.1088/1367-2630/aa9fcd). The paper is published under CC BY 3.0.
+**Source:** Wim Hordijk, Mike Steel and Peter Dittrich, “Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life”, *New Journal of Physics* 20, 015011 (published 2018-01-29), DOI [10.1088/1367-2630/aa9fcd](https://doi.org/10.1088/1367-2630/aa9fcd). Publisher record: [IOP Science](https://iopscience.iop.org/article/10.1088/1367-2630/aa9fcd). The paper is published under CC BY 3.0.
 
-**Exact locator:** §3.1 “Theoretical results”, Theorem 2(ii)–(iii); further context in Discussion §4.
+**Exact locator:** §2.2, closure property (CP); §3, Theorem 2(ii)–(iii), plus the opening of the proof.
 
-**Theorem-level result:** for the paper's CRS and corresponding reaction network, the molecule set associated with a closed RAF is a chemical organization. The converse is not true in general.
+The relevant one-way result is:
+
+- if a RAF subset R' is closed under the paper's CP, then its corresponding molecule set O(R') is a chemical organization in the corresponding reaction network RN;
+- the converse is not true in general.
 
 > “closed RAFs are chemical organizations, but that the converse is not necessarily true”
 
-This is a qualitative logical relation, not a measured scalar. Units are not applicable. There is no statistical uncertainty, experimental control group or raw measurement table for this theorem. The method is a mathematical proof with a constructed non-converse case; the paper separately illustrates its procedure on binary-polymer reaction networks. Those computational examples are not used here as empirical evidence.
+This is a qualitative logical result, not a measured scalar. Units and statistical uncertainty are not applicable. The theorem is proved mathematically; the paper also contains computational illustrations on binary-polymer reaction networks, which are not treated here as empirical measurements.
 
-The project's existing literature node L-113 records the DOI and a fragment-read access status. This card preserves that status and does not silently promote the canonical KG claim's epistemic state or provenance. The source's theorem statement was independently checked against the publisher/primary-paper text for this crosswalk; the rest of the paper is not claimed to have been re-audited here.
+**Prior project reading and provenance.** The project already recorded this paper in L-113. FINDING-2030 states that the 14-page local PDF papers/hordijk18-raf-cot.pdf (1,159,597 bytes, SHA-256 4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42) was present since December 5 and that §2.2 and §3, including the opening of the proof, were read on December 10. The remaining pages were not reviewed. The KG record's access level remains fragment_read; this document and the scout do not silently promote it to full-text examined or change its epistemic/provenance fields.
 
-## 2. Internal mathematical result used
+## 2. What the earlier project check actually established
 
-The project's MATH-PILOT-02 exhaustively enumerated two declared finite reaction-network classes:
+The project has already investigated the theorem; this is not a fresh discovery.
+
+- **FINDING-2030:** identified the paper's exact closure property (CP) and distinguished it from two earlier project approximations.
+- **FINDING-2032:** implemented the paper's reaction-network construction for a first bounded comparison. An apparent unionNet violation remained when RN was built from the whole source network.
+- **FINDING-2033:** added the paper's flow-based self-maintaining condition S·v ≥ 0 alongside the project's combinatorial predicate. Two sets among 92 differed, without changing the reported Theorem 2 verdicts on those fixtures.
+- **FINDING-2034:** corrected an intermediate description of the theorem's domain. A spontaneous source ∅ → x with x outside the food set is not the paper's food inflow ρ_F.
+- **FINDING-2035:** corrected the decisive projection: the paper constructs RN from the selected RAF subset R', not from the entire source network. With RN built from R', the check reported zero Theorem 2(ii) violations across the six named fixtures and 800 small random networks; the earlier whole-network comparison had 27 violations in the 4×3 random sample. The report explicitly states this is a computational check, not a Lean proof or a reproduction of the paper's proof.
+
+The current checker checks/closed_raf_organization.py retains distinct implementations/readouts, including closed_raf_cp, expand_to_rn(..., only=R'), org.raf_source, flux_organization and the corresponding baselines. Its result must be read with the exact selected R' and RN projection, not as a blanket statement that all possible RAF/COT definitions are identical.
+
+## 3. The new internal mathematical result: static predicates versus reachability
+
+MATH-PILOT-02 exhaustively enumerated two explicitly declared finite reaction-network classes:
 
 - 22,002 networks;
 - 176,016 carrier cases;
 - 176,016 pairs of independent exact Fraction LP computations;
 - zero solver mismatches, with integer certificates for positive witnesses.
 
-Within those declared classes the pilot records:
+In those declared classes the pilot reports:
 
-- DynamicOrg does not imply RAF: 14,603 net/food cases under the project's existing raf_source predicate;
-- Organization + MassMaintaining + RAF does not guarantee step reachability: 2,357 substantive net/food cases, with 350 zero-enabled boundary cases separately reported;
-- a positive control ∅ → A without a catalyst is step-reachable as an Organization (S₁={A}) but is not accepted by raf_source;
-- a catalyzed ∅ → A with catalyst A can be a static Organization/MassMaintaining/raf_source carrier {A} while the empty food set never enables the reaction under step.
+- DynamicOrg ⇏ RAF: 14,603 net/food cases under the project's existing raf_source predicate;
+- Organization + MassMaintaining + RAF does not guarantee step reachability: 2,357 substantive net/food cases plus 350 separately reported zero-enabled boundary cases;
+- a positive dynamic control: uncatalyzed ∅ → A is reached in one step and gives an Organization (S₁={A}), but is not accepted by raf_source;
+- a static non-bootstrap witness: catalyzed ∅ → A with catalyst A can be a static Organization/MassMaintaining/raf_source carrier {A}, while the empty food set never enables it under the project's step.
 
-These are exact results only for the finite classes and definitions declared in MATH-PILOT-02. They are not universal statements about all chemical reaction systems.
+Here DynamicOrg is a project-specific reachability proxy: the full carrier reached by repeated step from the initial food set is nonempty and satisfies the project's Organization predicate. It is not SurvivesStep, long-term persistence, perturbation robustness, continuous Rust dynamics or organismal viability.
 
-## 3. The composition
+The bounded classification means that in classes A/B the project's raf_source predicate is neither necessary nor sufficient for DynamicOrg. This is a new separation of the project's static classification and food-set reachability axes; it does not contradict Theorem 2(ii), which concerns a different static relation in RN constructed from R'.
 
-The useful connection is not “RAF equals life” or “the paper proves our Rust model”. It is a separation of three questions:
+## 4. The composition
 
-1. **Static organization:** is a carrier closed and self-maintaining under the selected reaction semantics?
-2. **Autocatalytic classification:** does the carrier satisfy the chosen RAF predicate?
-3. **Dynamic attainability:** can the initial food set actually reach the carrier under the project's step operator?
+The useful composition is a three-layer map:
 
-The external theorem gives a one-way relationship between the paper's closed RAF and its COT organization. The internal finite pilot adds local counterexamples involving the project's own raf_source and DynamicOrg predicates, and distinguishes static carrier properties from reachability from the initial food set.
+1. **Paper-level static theorem:** closed RAF R' → COT organization O(R') in the corresponding RN built from that same R'.
+2. **Project-level static predicates:** local raf_source, Organization and MassMaintaining, with their own definitions and finite witness sets.
+3. **Project-level dynamic reachability:** DynamicOrg under repeated step from a stated food set.
 
-**Status of the crosswalk:** candidate. It is a semantic comparison of two formal vocabularies and one finite internal result. It is not a proof that the paper's RAF/Organization definitions are identical to the project's raf_source/Organization/DynamicOrg. No Lean theorem or new KG claim is created by this card.
+The older check provides a bounded computational bridge for layer 1 under the paper's CP/RN projection. MATH-PILOT-02 measures layer 3 against the project's existing static predicates. The result is not “RAF equals life”, not “the article proves our Rust model”, and not a universal equivalence between the definitions.
 
-## 4. Cheapest next falsifier
+**Composition status:** bounded_computational_result_with_unresolved_projection. No new Lean theorem, canonical KG claim, literature status or scientific claim is created by this card.
 
-Write an explicit predicate projection between:
+## 5. Cheapest next falsifier
 
-- the paper's CRS, closed RAF and chemical organization;
-- the project's raf_source, Organization, MassMaintaining and step definitions.
+Construct one shared finite class with explicit, machine-readable definitions for:
 
-Then enumerate a shared finite reaction-network class with identical input/output/catalyst and food-set conventions. The comparison must include planted positive examples for the one-way implication and planted counterexamples for the converse and for food-set reachability. If the projection cannot be stated without adding assumptions, keep the vocabularies separate.
+- the paper's CRS, RAF, closed-RAF CP, O(R') and RN projection from R';
+- the project's raf_source, COT Organization, MassMaintaining and step semantics;
+- the initial food set and the exact full-carrier reachability predicate.
 
-## 5. Data and transfer limits
+On every member of that common class, compute the paper-level theorem check and the project's static/dynamic predicates side by side. Include planted witnesses for the one-way static relation, the static converse counterexample, and the difference between static existence and food-set reachability. Then search exhaustively for a candidate extra condition that would connect static RAF/COT structure to DynamicOrg; retain the first counterexample if the condition fails. A Rust-scale or biological confirmatory run is not yet justified.
 
-- **Conditions:** only the source paper's CRS/RN definitions and the project's finite A/B classes, separately.
-- **Controls:** theoretical article has no experimental control arms; local pilot uses independent exact solvers and named positive/negative fixtures.
-- **Uncertainty:** no sampling uncertainty for exact finite enumeration; transfer uncertainty remains because the semantic projection has not been proved.
-- **Raw data:** not applicable to the external theorem; local enumeration code and exact checks are in checks/closure_separation.py.
-- **Access:** DOI and publisher URL are recorded in the existing literature node; the project registry's fragment_read status is retained.
-- **Limitations:** no empirical claim, no continuous Rust-dynamics claim, no perturbation-robustness claim, no organismal viability claim, and no L1–L4 claim follows.
+## 6. Evidence and transfer limits
 
-## 6. Reproduction
+- **Conditions:** the external theorem is only read at its cited sections; the local CP/RN check has its recorded finite fixtures and random small-network samples; MATH-PILOT-02 covers only finite classes A/B.
+- **Controls:** the paper theorem has no experimental control arms. The internal checks use exact finite enumeration, independent exact solvers, named positive/negative fixtures and explicit projection variants.
+- **Uncertainty:** no sampling uncertainty for exact finite enumeration; transfer uncertainty remains because the common semantic projection to dynamic reachability has not been established.
+- **Raw data:** not applicable to the external theorem; local executable checks are checks/closed_raf_organization.py and checks/closure_separation.py.
+- **Access:** DOI and publisher URL are recorded in L-113; prior project reading scope is preserved in FINDING-2030.
+- **Limitations:** no empirical claim, no continuous Rust-dynamics claim, no perturbation-robustness claim, no organismal viability claim, no open-ended-evolution claim, and no theorem outside the declared finite classes follows.
+
+## 7. Reproduction
 
     python3 lab/math_graph_scout.py --selftest
     python3 lab/math_graph_scout.py --commit "$(git rev-parse HEAD)" --dry-run
     python3 lab/math_graph_scout.py --commit "$(git rev-parse HEAD)"
 
-The report is pinned to the exact Git commit and source-file SHA-256 values. Outputs are immutable runtime artifacts under ignored lab/state/math-scout/. The command does not query the network, edit canonical KG/literature records, alter scientific statuses, execute Lean or publish a task.
+The scout pins kg/nodes.jsonl, the local pilot, FINDING-2030–2035 and the actual checker to the exact commit and records SHA-256 values. Outputs are immutable runtime artifacts under ignored lab/state/math-scout/. It does not create a parallel memory graph or publish a task.
