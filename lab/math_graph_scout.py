@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -81,21 +82,41 @@ def _typed_symbol(symbol: str, definition: Any) -> bool:
     )
 
 
+EXPRESSION_ARITY = {
+    "add": (2, 64),
+    "sub": (2, 2),
+    "mul": (2, 64),
+    "div": (2, 2),
+    "pow": (2, 2),
+    "neg": (1, 1),
+    "abs": (1, 1),
+    "sqrt": (1, 1),
+    "exp": (1, 1),
+    "log": (1, 1),
+}
+
+
 def _valid_expression(node: Any, symbols: dict[str, Any], depth: int = 0) -> bool:
-    """Accept only a small typed expression tree with declared symbol leaves."""
+    """Accept only the declared arithmetic grammar and declared symbol leaves."""
     if depth > 64 or not isinstance(node, dict):
         return False
     if set(node) == {"symbol"}:
         return isinstance(node["symbol"], str) and node["symbol"] in symbols
     if set(node) == {"value"}:
-        return isinstance(node["value"], (int, float)) and not isinstance(node["value"], bool)
+        value = node["value"]
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isfinite(value)
+        )
     if set(node) == {"op", "args"}:
         op = node["op"]
         args = node["args"]
-        return (
-            isinstance(op, str) and bool(op.strip())
-            and isinstance(args, list) and bool(args)
-            and all(_valid_expression(arg, symbols, depth + 1) for arg in args)
+        if not isinstance(op, str) or op not in EXPRESSION_ARITY or not isinstance(args, list):
+            return False
+        minimum, maximum = EXPRESSION_ARITY[op]
+        return minimum <= len(args) <= maximum and all(
+            _valid_expression(arg, symbols, depth + 1) for arg in args
         )
     return False
 
