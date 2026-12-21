@@ -18,7 +18,7 @@ Dittrich & Speroni di Fenizio 2007, L-042), не переизобретаютс�
   **self-maintaining**, if all molecules s ∈ S that are used-up within S are
   also produced within that set S». Здесь: UsedUp(m) = m — вход какой-то
   включённой реакции; Produced(m) = m — выход какой-то включённой реакции;
-  для каждого m ∈ C: UsedUp(m) ⇔ Produced(m). (В Lean — `selfMaintainingB`.)
+  для каждого m ∈ C: UsedUp(m) → Produced(m). (В Lean — `selfMaintainingB`.)
 * `Organization` — **Definition 5**: Closed ∧ SelfMaintaining. («Every
   organization is a semi-organization» — у нас это одно и то же множество.)
 
@@ -61,7 +61,7 @@ reaction is catalysed by at least one molecule **involved in a reaction in R0**�
 ## Негативный контроль (обязательный)
 
 `--selftest` держит обе стороны: на `rafNet` (та же сеть, что Lean-инстансы
-`laws/Medium/Organization.lean:91-134`) детектор обязан сказать «организация»
+`laws/Medium/Organization.lean:113-166` — inflow/rafNet/rafNoInflow/rafNoCatalyst/unionNet/chainNet/foodNet и subsets) детектор обязан сказать «организация»
 для `[food, a, b]` и «не организация» для `[a, b]`; на сети со СНЯТЫМ
 катализатором одной реакции (`rafNoCatalyst`, Lean:131) — «не организация»
 для `[food, b]`, и это краснеет ПО ИМЕНИ, если подмена не видна.
@@ -197,17 +197,19 @@ UNIONNET = {
 # Lean-вердикты (закреплены теоремами `laws/Medium/Organization.lean` — see refs).
 LEAN_VERDICTS = {
     ("rafNet", "food,a,b"): {"organization": True,
-                             "lean": "raf_organization (Organization.lean:616)"},
+                             "lean": "raf_organization (Organization.lean:585)"},
     ("rafNet", "a,b"): {"organization": False,
-                        "lean": "raf_without_food_not_organization (:622)"},
+                        "lean": "raf_without_food_not_organization (:591)"},
     ("rafNet", "food,b"): {"organization": True,
-                           "lean": "raf_food_b_organization (:627)"},
+                           "lean": "raf_food_b_organization (:596)"},
     ("rafNoCatalyst", "food,b"): {"organization": False,
-                                  "lean": "raf_catalyst_dropped_rejects (:634)"},
+                                  "lean": "raf_catalyst_dropped_rejects (:603)"},
     ("unionNet", "a"): {"organization": True,
-                        "lean": "union_left_organization (:656)"},
+                        "lean": "union_left_organization (:625)"},
+    ("unionNet", "b"): {"organization": True,
+                        "lean": "union_right_organization (:629)"},
     ("unionNet", "a,b"): {"organization": False,
-                          "lean": "closed_not_monotone_in_set (:393)"},
+                          "lean": "union_not_organization (:636)"},
 }
 
 
@@ -247,7 +249,7 @@ def selftest() -> int:
         for f in fail:
             print(f"  FAIL {f}")
         return 1
-    print("organization --selftest: зелено (S1-S7, обе стороны, сверка с Lean 6/6)")
+    print(f"organization --selftest: зелено (S1-S7, обе стороны, сверка с Lean {len(LEAN_VERDICTS)}/{len(LEAN_VERDICTS)})")
     return 0
 
 

@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `a35703f7`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-21, коммит `605268c1`._
 
 | инструмент | что делает |
 |---|---|
@@ -269,6 +269,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/closed_raf_organization.py` | checks/closed_raf_organization.py — «замкнутая RAF есть химическая организация», и обратное — нет. |
 | `checks/closure_algebra.py` | checks/closure_algebra.py — алгебра замыкания: замкнутость, самоподдержание, maxRAF. |
 | `checks/closure_certificate.py` | checks/closure_certificate.py — алгебра замыкания на двудольной сети. |
+| `checks/closure_separation.py` | checks/closure_separation.py — exact finite COT/RAF/MassMaintaining/step separation. |
 | `checks/commutator_map.py` | checks/commutator_map.py — карта коммутаторов шага: зависит ли результат от ПОРЯДКА. |
 | `checks/consistency.py` | Согласованность законов: предсказания Lean против симуляции. |
 | `checks/consumption_outcomes.py` | checks/consumption_outcomes.py — свобода исхода: считается по АТТРАКТОРАМ, а не по носителям. |

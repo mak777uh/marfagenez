@@ -874,6 +874,9 @@ run_preflight() {
   # MATH-CONTOUR-001: точный ресурсный пилот; без Rust-симуляции и эмпирического клейма.
   preflight_check resource_margin python3 checks/resource_margin.py --check
   preflight_check resource_margin_selftest python3 checks/resource_margin.py --selftest
+  # MATH-PILOT-02: exact finite closure/RAF/mass/step separation; no Rust/evolution run.
+  preflight_check closure_separation_selftest python3 checks/closure_separation.py --selftest
+  preflight_check closure_separation python3 checks/closure_separation.py --check
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest

@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 210,
+    "gate": 211,
     "imported": 20,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 300,
+  "gate_lines": 302,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "916154831c25655e97eb41427f98a0e10c50f4cfcf97884c3c9af114baf17d09",
-    "run.sh": "8b94f3b6769a0e4a36c5a7c573a0810df63bcd8623749e4596c5012b8e428055",
+    "checks_listing": "b707725390c7d81a9c9bf028a33fbcbd85995f26d3a9cb60775b00e69ed9a250",
+    "run.sh": "e0000dd94cc1ed5024205870f735eccab84afc1b715973033dc1ca73be761231",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 210,
+  "instruments": 211,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -61,6 +61,7 @@
     "checks/closed_raf_organization.py": "gate",
     "checks/closure_algebra.py": "imported",
     "checks/closure_certificate.py": "gate",
+    "checks/closure_separation.py": "gate",
     "checks/commutator_map.py": "gate",
     "checks/consistency.py": "imported",
     "checks/consumption_outcomes.py": "gate",
