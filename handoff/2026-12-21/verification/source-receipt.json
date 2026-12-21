@@ -1,0 +1,33 @@
+{
+  "ref": "master",
+  "files": [
+    {
+      "html_url": "https://github.com/mak777uh/marfagenez/blob/ca54af21a67df265666b7246b1fe279ad4feda7c/checks/closure_algebra.py",
+      "name": "closure_algebra.py",
+      "path": "checks/closure_algebra.py",
+      "sha": "080cec02479cb36876343f7b99780c2f5bbb5e04",
+      "size": 28844
+    },
+    {
+      "html_url": "https://github.com/mak777uh/marfagenez/blob/ca54af21a67df265666b7246b1fe279ad4feda7c/checks/closure_separation.py",
+      "name": "closure_separation.py",
+      "path": "checks/closure_separation.py",
+      "sha": "190857f727b7058b69f61e9d1071a982777d34e4",
+      "size": 26096
+    },
+    {
+      "html_url": "https://github.com/mak777uh/marfagenez/blob/ca54af21a67df265666b7246b1fe279ad4feda7c/checks/organization.py",
+      "name": "organization.py",
+      "path": "checks/organization.py",
+      "sha": "c6678093962dd92e68d5bf70d85512f7fb5eb878",
+      "size": 16748
+    },
+    {
+      "html_url": "https://github.com/mak777uh/marfagenez/blob/ca54af21a67df265666b7246b1fe279ad4feda7c/checks/resource_margin.py",
+      "name": "resource_margin.py",
+      "path": "checks/resource_margin.py",
+      "sha": "dedc1bd462d13f544c253ca3d6d3888f573d9e08",
+      "size": 8029
+    }
+  ]
+}

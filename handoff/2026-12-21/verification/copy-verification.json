@@ -1,0 +1,37 @@
+[
+  {
+    "file": "closure_algebra.py",
+    "bytes": 28844,
+    "size_match": true,
+    "blob_sha_match": true,
+    "actual_sha": "080cec02479cb36876343f7b99780c2f5bbb5e04"
+  },
+  {
+    "file": "closure_separation.py",
+    "bytes": 26096,
+    "size_match": true,
+    "blob_sha_match": true,
+    "actual_sha": "190857f727b7058b69f61e9d1071a982777d34e4"
+  },
+  {
+    "file": "organization.py",
+    "bytes": 16748,
+    "size_match": true,
+    "blob_sha_match": true,
+    "actual_sha": "c6678093962dd92e68d5bf70d85512f7fb5eb878"
+  },
+  {
+    "file": "resource_margin.py",
+    "bytes": 8029,
+    "size_match": true,
+    "blob_sha_match": true,
+    "actual_sha": "dedc1bd462d13f544c253ca3d6d3888f573d9e08"
+  },
+  {
+    "file": "closure_certificate.py",
+    "bytes": 12254,
+    "size_match": true,
+    "blob_sha_match": true,
+    "actual_sha": "d91ef1e588a236830e817e9fdf1fa71e17094945"
+  }
+]

@@ -1,0 +1,5 @@
+RESOURCE_MARGIN_GREEN: 5308416 exact cases, 0 mismatches
+tau-change: fixed-tau prediction=2/5, actual margin=-2/25, lambda=5/6
+Boundary: simplified fixed-demand SharedPool submodel only; no Rust/empirical claim
+RESOURCE_CHECK_ELAPSED_SECONDS=1
+RESOURCE_CHECK_RC=0

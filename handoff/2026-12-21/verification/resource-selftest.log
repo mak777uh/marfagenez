@@ -1,0 +1,8 @@
+ok   direct_matches_fraction
+ok   boundary_equality_green
+ok   strict_mutant_fires
+ok   second_resource_mutant_fires
+ok   fixed_tau_mutant_fires
+ok   old_and_new_essential_distinguished
+ok   counterexample_values_exact
+RESOURCE_MARGIN_SELFTEST: 7 cases, 0 failures
