@@ -15,6 +15,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/adder_noise.py` | `F-028`: adder, sizer, timer — проверка числа `CV²_s = ln 4 − 1 ≈ 0,386`. |
 | `tools/adjudication_bench.py` | Заготовка теста: хватает ли слабой модели интеллекта для адъюдикации вопросов `probe`. |
 | `tools/agent_canary.py` | agent_canary.py -- канарейка целостности хода (P-201). |
+| `tools/agent_enter.py` | Enter a task by compiling a pinned, read-only agent context. |
 | `tools/agent_roundup.py` | Леджер передач сабагентам и таблица «про всех агентов» (T1.2 PLAN-MAIN-LOOP). |
 | `tools/apply_patch.py` | apply_patch.py -- единственная разрешённая замена текста в кодовых файлах. |
 | `tools/ask_owner.py` | Build a questionnaire for the owner: HTML, autosave, download, and a free-text field on every question. |
@@ -612,4 +613,4 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/width.py` | Есть ли оптимум ширины комнаты? |
 | `checks/witness_lean.py` | checks/witness_lean.py — Lean-файл свидетеля из §3 не отстал от замера и не вырожден. |
 
-<!-- TOOLS-TABLE:auto:end -->
+

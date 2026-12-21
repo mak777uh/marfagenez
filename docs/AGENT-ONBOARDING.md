@@ -16,22 +16,42 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
 
 ## First steps
 
-1. Read `lab/CHARTER.md` and `lab/MAIN.md`.
-2. Read the role card under `lab/workcells/<department>/ROLE.md` and the exact task version supplied by `main`.
-3. Inspect the current queue with:
+1. Inspect the current queue and use the exact department declared by the task:
 
    ```bash
    python3 lab/cli/main.py --help
    python3 lab/cli/main.py status
    ```
 
-4. Claim only an unclaimed task in the declared department:
+2. Claim only an unclaimed task in that department:
 
    ```bash
-   python3 lab/cli/main.py claim --agent <agent-id> --department <experiments|formulas|knowledge>
+   python3 lab/cli/main.py claim --agent <agent-id> --department <experiments|formulas|knowledge|code>
    ```
 
-   Preserve the returned `lease_id`, `epoch`, task version, and task-version hash. Do not guess missing values.
+   Preserve the returned `lease_id`, `lease_epoch`, task version, and task-version hash. Never guess missing fencing values.
+
+3. Enter a clean task worktree at the exact `base_commit` returned by the claim. Run the entry command from that same checkout; the compiler and the Control Plane schema/validator must come from the same revision.
+
+4. Compile the task-specific agent context:
+
+   ```bash
+   python3 tools/agent_enter.py --task <task-id> --agent <agent-id> --format text
+   ```
+
+   JSON is the default output; omit `--format text` when a machine-readable package is needed. Add `--db <path>` only when the canonical Control Plane database is not at `lab/state/control.db` relative to this worktree.
+
+5. **Continue only after `READY`.** The entry tool checks the claimed task and immutable TaskVersion hash/schema, exactly one active lease for the agent, lease version/epoch/boot/expiry, dependency-row consistency, exact Git `base_commit`, clean worktree, registered rights principal, and KG node-index freshness. It returns:
+   - the task contract and relevant role-card sections;
+   - a compact operating frame projected from the existing scientific goal, evidence protocol, and lab charter (each source is SHA-256 pinned);
+   - explicitly referenced KG nodes plus their one-hop neighbourhood, preserving `epistemic` and `provenance`;
+   - source hashes, dependency pins, and conditions requiring context refresh.
+
+   A missing required rule section, stale KG index with explicit KG references, unknown explicit node ID, expired lease, or any mismatch is `BLOCKED`, not a warning. Resolve it through the canonical source or Control Plane; do not bypass the check or substitute another database, task version, or graph snapshot.
+
+6. Open only additional pinned sources needed for the next operation. Re-enter before continuing after a task/version, lease, Git base, rights, role, pinned-source, dependency, or KG change. The context lists these refresh conditions; this first slice requires an explicit re-entry and does not yet invalidate a running agent's tools automatically.
+
+**Trust boundary.** `agent_enter.py` is read-only. It does not claim tasks, authenticate the calling process, grant capabilities, authorize network/file/process operations, or accept/integrate results. Every operation must still pass through the existing Control Plane, runtime policy, and trusted validator path. The identity string is matched to recorded task/lease/rights data, not cryptographically authenticated. The bootstrap never promotes an extracted or hypothesis KG node into an established claim.
 
 ## Перед claim: чем проверять свою работу
 
