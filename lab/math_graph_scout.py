@@ -29,6 +29,14 @@ except ImportError:  # direct script invocation
 ROOT = Path(__file__).resolve().parents[1]
 KG_PATH = "kg/nodes.jsonl"
 PILOT_PATH = "docs/MATH-PILOT-02-CLOSURE-SEPARATION.md"
+PAPER_READING_PATH = "docs/FINDING-2030.md"
+PAPER_CHECKER_PATH = "checks/closed_raf_organization.py"
+THEOREM_FINDING_PATHS = (
+    "docs/FINDING-2032.md",
+    "docs/FINDING-2033.md",
+    "docs/FINDING-2034.md",
+    "docs/FINDING-2035.md",
+)
 EXTERNAL_NODE_ID = "L-113"
 EXPECTED_DOI = "10.1088/1367-2630/aa9fcd"
 EXPECTED_TITLE = "Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life"
@@ -168,7 +176,7 @@ def discover_formula_pairs(formulas: list[dict[str, Any]]) -> list[dict[str, Any
     return [found[key] for key in sorted(found)]
 
 
-def external_evidence_card(nodes: list[dict[str, Any]]) -> dict[str, Any]:
+def external_evidence_card(nodes: list[dict[str, Any]], paper_reading_text: str) -> dict[str, Any]:
     node = next((row for row in nodes if row.get("id") == EXTERNAL_NODE_ID), None)
     if node is None or node.get("kind") != "claim":
         raise CFError(f"required literature node {EXTERNAL_NODE_ID} is absent or not a claim")
@@ -182,6 +190,11 @@ def external_evidence_card(nodes: list[dict[str, Any]]) -> dict[str, Any]:
         raise CFError(f"{EXTERNAL_NODE_ID}: invalid registry level")
     if not isinstance(node.get("text"), str) or "Hordijk" not in node["text"]:
         raise CFError(f"{EXTERNAL_NODE_ID}: unexpected literature claim text")
+    if EXPECTED_DOI not in paper_reading_text or "Theorem 2" not in paper_reading_text:
+        raise CFError("FINDING-2030 does not bind the primary DOI and Theorem 2 reading")
+    for marker in ("papers/hordijk18-raf-cot.pdf", "fragment_read", "§2.2", "§3"):
+        if marker not in paper_reading_text:
+            raise CFError(f"FINDING-2030 is missing source-reading marker: {marker}")
 
     return {
         "schema": "external-evidence-card/v1",
@@ -207,6 +220,17 @@ def external_evidence_card(nodes: list[dict[str, Any]]) -> dict[str, Any]:
                 data.get("artifact_sha256")
                 if isinstance(data.get("artifact_sha256"), str) else None
             ),
+            "prior_project_reading_record": {
+                "finding": "FINDING-2030",
+                "path": PAPER_READING_PATH,
+                "read_scope": "§2.2 closure property (CP) and §3 Theorem 2 plus opening of proof",
+                "pdf_path": "papers/hordijk18-raf-cot.pdf",
+                "pdf_sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42",
+                "pdf_bytes": 1159597,
+                "pdf_pages": 14,
+                "full_article_reviewed": False,
+                "scope_note": "The project record documents a partial/fragment read; this card does not upgrade it to full-text examined.",
+            },
         },
         "result": {
             "type": "formal_qualitative_relation",
@@ -238,7 +262,12 @@ def external_evidence_card(nodes: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
-                 kg_raw: bytes, pilot_raw: bytes) -> dict[str, Any]:
+                 kg_raw: bytes, source_raw: dict[str, bytes]) -> dict[str, Any]:
+    paper_reading_text = source_raw[PAPER_READING_PATH].decode("utf-8")
+    checker_text = source_raw[PAPER_CHECKER_PATH].decode("utf-8")
+    history_texts = {path: raw.decode("utf-8") for path, raw in source_raw.items()
+                     if path in THEOREM_FINDING_PATHS}
+    pilot_raw = source_raw[PILOT_PATH]
     formulas = [row for row in nodes if row.get("kind") == "formula"]
     if not formulas:
         raise CFError("pinned KG contains no formula nodes")
@@ -260,7 +289,7 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
     if absent:
         raise CFError("MATH-PILOT-02 no longer contains expected reviewed scope markers: " + ", ".join(absent))
 
-    evidence = external_evidence_card(nodes)
+    evidence = external_evidence_card(nodes, paper_reading_text)
     composition = {
         "composition_id": "MATH-CROSSWALK-COT-RAF-DYNAMIC-001",
         "kind": "cross_source_semantic_composition",
