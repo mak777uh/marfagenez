@@ -79,7 +79,8 @@ class MathGraphScoutTests(unittest.TestCase):
         }
         pilot_text = (
             "22 002 networks, 176 016 carrier cases; "
-            "DynamicOrg ⇏ RAF in 14 603 cases. "
+            "DynamicOrg ⇏ RAF in 14 603 cases; "
+            "2 357 substantive cases; 350 zero-enabled boundaries; raf_source."
         )
         kg_raw = b"fixture kg snapshot"
         source_texts = {
