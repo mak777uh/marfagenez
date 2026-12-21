@@ -30,6 +30,17 @@ class DetectorError(RuntimeError):
     """A pinned input or durable output could not be trusted."""
 
 
+def run_pinned_math_scout(repo_root: Path, commit: str, dry_run: bool) -> dict[str, Any]:
+    """Build the deterministic math crosswalk on the exact accepted KG commit."""
+    sys.path.insert(0, str(repo_root))
+    from lab.math_graph_scout import scan_commit
+
+    try:
+        return scan_commit(repo_root, commit, dry_run=dry_run)
+    except Exception as exc:
+        raise DetectorError(f"pinned math graph scout failed for {commit}: {exc}") from exc
+
+
 def canonical_json(value: Any) -> bytes:
     return json.dumps(
         value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -677,6 +688,7 @@ def process_event(
     max_opportunities: int = 25,
     git_reader: Callable[[Path, str, str], bytes] = read_git_blob,
     dry_run: bool = False,
+    math_scout_runner: Callable[[Path, str, bool], dict[str, Any]] = run_pinned_math_scout,
 ) -> dict[str, Any]:
     details = event.get("details")
     if not isinstance(details, dict):
@@ -729,6 +741,26 @@ def process_event(
                 _atomic_write(target, payload)
         if dry_run:
             receipt["preview"] = opportunities
+
+        # The mathematical scout consumes the same accepted head_after snapshot.
+        # It is durable before the event receipt and cursor acknowledgement.
+        if receipt["changed_node_ids"]:
+            scout = math_scout_runner(repo_root, details["head_after"], dry_run)
+            if not isinstance(scout, dict) or scout.get("base_commit") != details["head_after"]:
+                raise DetectorError("math graph scout returned an invalid or differently pinned result")
+            receipt["math_scout"] = scout
+            receipt["derived_artifacts"] = [{
+                "kind": "math_graph_scout",
+                "path": scout.get("output"),
+                "sha256": scout.get("sha256"),
+            }]
+        else:
+            receipt["math_scout"] = {
+                "status": "skipped_no_changed_kg_nodes",
+                "base_commit": details["head_after"],
+            }
+            receipt["derived_artifacts"] = []
+
     receipt_path = out_root / "events" / f"{event['seq']}-{event['event_hash'][:12]}.json"
     receipt_bytes = (json.dumps(receipt, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
     if not dry_run:
