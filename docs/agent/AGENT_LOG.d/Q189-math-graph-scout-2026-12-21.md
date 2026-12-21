@@ -55,3 +55,5 @@ Unit tests, local bash run.sh all, the pinned full-repository dry-run and hosted
 
 - ab6458eb48c1b9fa2447e586722e57a7a0d0da0f — require formula-level unit maps to exactly match each typed symbol's unit declaration.
 - fa9db5f5ba4ad779d3c60ba41f345d70dc30b05b — add a regression test for conflicting formula-level and symbol-level units.
+
+- 25767a23769b04672c0d610e0f80fbe4bfe057ce — add a real-checkout pinned `--dry-run` integration test over the current Git SHA and all source snapshots.
