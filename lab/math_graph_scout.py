@@ -252,7 +252,9 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
         "DynamicOrg",
         "RAF",
         "14 603",
-        "DynamicOrg",
+        "2 357",
+        "350",
+        "raf_source",
     ]
     absent = [phrase for phrase in required_phrases if phrase not in pilot_text]
     if absent:
@@ -275,7 +277,10 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
             },
             "local_relation": "DynamicOrg does not imply the project's raf_source predicate in the declared finite classes",
             "reported_nonconverse_cases": 14603,
+            "reported_static_org_mass_raf_not_dynamic_fix_cases": 2357,
+            "zero_enabled_boundary_cases_reported_separately": 350,
             "positive_control": "The pilot's uncatalyzed ∅→A example is step-reachable as an Organization but is not accepted by raf_source.",
+            "nonbootstrap_witness": "The catalyzed ∅→A reaction with catalyst A is statically Organization/MassMaintaining/raf_source on carrier {A}, but the empty food set never enables it under step.",
             "evidence_status": "computationally_verified_within_declared_classes",
         },
         "external_source": {
@@ -285,10 +290,11 @@ def build_report(commit: str, nodes: list[dict[str, Any]], pilot_text: str,
         },
         "synthesis": (
             "The external theorem distinguishes closed RAF from chemical organization; "
-            "the project's finite pilot adds a separately defined step-reachability proxy "
-            "and finds locally reachable organizations that are not raf_source sets. "
-            "The crosswalk is a semantic comparison, not a proof that the two RAF predicates "
-            "or the two Organization predicates are identical."
+            "the project's finite pilot supplies in-project non-converse witnesses for its "
+            "own raf_source predicate and DynamicOrg reachability proxy, and separately finds "
+            "static Organization/MassMaintaining/raf_source carriers that do not bootstrap "
+            "from the empty food set. This is consistent with the paper's distinction but is "
+            "not a reproduction of its theorem or a proof that the definitions coincide."
         ),
         "what_is_not_derived": [
             "No implication between the paper's closed RAF and project DynamicOrg is asserted.",
