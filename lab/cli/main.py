@@ -21,6 +21,93 @@ def _json_file(path: str):
         return json.load(f)
 
 
+MATH_CONSUMER_BATCH_LIMIT = 100
+MATH_CONSUMER_MAX_BATCHES = 10
+MATH_CONSUMER_MAX_OPPORTUNITIES = 25
+
+
+def _drain_pending_math_events(db_path: str | Path, consumer_runner=None) -> dict:
+    """Drain accepted integration events in bounded one-shot batches.
+
+    This is called by main's integration-finish CLI path, not by the Control
+    Plane transaction itself. The cursor is advanced by the consumer only
+    after immutable artifacts and event receipts are durable.
+    """
+    from lab.formula_opportunity_detector import CONSUMER_DEFAULT, run_consumer
+
+    runner = run_consumer if consumer_runner is None else consumer_runner
+    repo_root = Path(__file__).resolve().parents[2]
+    output_root = repo_root / "lab" / "state" / "formula-opportunities"
+    totals = {"events_read": 0, "events_processed": 0, "opportunities_written": 0}
+    batches = 0
+
+    for batches in range(1, MATH_CONSUMER_MAX_BATCHES + 1):
+        result = runner(argparse.Namespace(
+            db=str(db_path),
+            repo=str(repo_root),
+            out=str(output_root),
+            consumer=CONSUMER_DEFAULT,
+            limit=MATH_CONSUMER_BATCH_LIMIT,
+            max_opportunities=MATH_CONSUMER_MAX_OPPORTUNITIES,
+            register=False,
+            from_seq=None,
+            dry_run=False,
+        ))
+        if not isinstance(result, dict):
+            raise RuntimeError("math consumer returned a non-object result")
+        for key in totals:
+            value = result.get(key)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise RuntimeError(f"math consumer returned invalid {key}: {value!r}")
+            totals[key] += value
+        if result["events_read"] < MATH_CONSUMER_BATCH_LIMIT:
+            return {
+                "status": "completed",
+                "consumer_id": CONSUMER_DEFAULT,
+                "batches": batches,
+                **totals,
+            }
+
+    return {
+        "status": "backlog_remaining",
+        "consumer_id": CONSUMER_DEFAULT,
+        "batches": batches,
+        **totals,
+        "retry_command": "python3 lab/formula_opportunity_detector.py",
+    }
+
+
+def _finish_integration_with_math(cp, args, consumer_runner=None) -> dict:
+    # Register BEFORE finish: first registration starts at the current audit
+    # head, so the integration.finish event emitted below is guaranteed to be
+    # visible. Re-registration is idempotent and never resets an existing cursor.
+    from lab.formula_opportunity_detector import CONSUMER_DEFAULT
+
+    registration = cp.register_event_consumer(CONSUMER_DEFAULT)
+    integration = cp.finish_integration(
+        args.integration, args.head_after, _json_file(args.files_json), actor="main"
+    )
+    try:
+        postprocess = _drain_pending_math_events(args.db, consumer_runner)
+    except Exception as exc:
+        # The Integration is already committed. Do NOT roll it back or ack the
+        # event; report the partial outcome so main can retry the one-shot
+        # consumer safely after correcting the cause.
+        postprocess = {
+            "status": "failed_pending_replay",
+            "error_type": type(exc).__name__,
+            "message": str(exc),
+            "retry_command": "python3 lab/formula_opportunity_detector.py",
+        }
+    # Preserve the existing integration-finish JSON contract at top level;
+    # add post-processing metadata without nesting/removing status or id.
+    return {
+        **integration,
+        "event_consumer_registration": registration.get("status"),
+        "math_postprocess": postprocess,
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="lab-cli",
@@ -269,8 +356,7 @@ def run(args, cp) -> dict:
     if cmd == "integration-start":
         return cp.start_integration(args.submission, args.head_before, actor="main")
     if cmd == "integration-finish":
-        return cp.finish_integration(
-            args.integration, args.head_after, _json_file(args.files_json), actor="main")
+        return _finish_integration_with_math(cp, args)
     if cmd == "integration-fail":
         return cp.fail_integration(args.integration, args.reason, actor="main")
     if cmd == "message-read":
@@ -300,6 +386,9 @@ def main(argv=None) -> int:
     try:
         out = run(args, cp)
         print(json.dumps(out, ensure_ascii=False, sort_keys=True))
+        if (args.cmd == "integration-finish"
+                and out.get("math_postprocess", {}).get("status") != "completed"):
+            return 2
         return 0
     except CtlError as e:
         print(json.dumps({"error": e.code, "message": str(e)},
