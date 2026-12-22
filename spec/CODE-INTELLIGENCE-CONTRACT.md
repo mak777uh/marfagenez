@@ -1,6 +1,6 @@
 ---
 id: CODE-INTELLIGENCE-CONTRACT-v1
-status: accepted-candidate-policy / implementation-pending
+status: historical external-provider candidate contract / superseded by spec/OWNED-CODE-INTELLIGENCE.md and ADR-0004
 platform: Windows 11 x64 native only
 ---
 
@@ -180,3 +180,6 @@ Keep provider activation optional and reversible. Rebuild indexes when source/pr
 - GitNexus license: https://github.com/abhigyanpatwari/GitNexus/blob/main/LICENSE
 - SpannerCG: https://github.com/cloudspannerecosystem/spannercg
 - CodeGraph: https://github.com/codegraph-ai/CodeGraph
+
+
+> Historical note (2026-12-23): this document describes the earlier external-provider design for isolated benchmark use only. The target architecture is now the Marfagenez-owned engine in `spec/OWNED-CODE-INTELLIGENCE.md`; external binaries are disposable comparators, not required runtime components. The old CBM v0.13.0 allowlist remains a benchmark profile, not the live harness API.
