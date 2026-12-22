@@ -308,8 +308,8 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         schema_target.mkdir(parents=True)
         profile_target.mkdir(parents=True)
         (schema_target / SCHEMA.name).write_bytes(SCHEMA.read_bytes())
-        profile = REPO / "lab" / "validators" / "profiles" / "formulas-cycle-v1-1.0.0.json"
-        (profile_target / profile.name).write_bytes(profile.read_bytes())
+        for profile in (REPO / "lab" / "validators" / "profiles").glob("*-cycle-v1-1.0.0.json"):
+            (profile_target / profile.name).write_bytes(profile.read_bytes())
 
         self.receipt, _, _, _ = fixture()
         self.base_commit = "b" * 40
