@@ -79,10 +79,10 @@ internal static class Program
         }
         catch (Exception exception) when (
             exception is ArgumentException or
-            DirectoryNotFoundException or
             IOException or
             UnauthorizedAccessException or
-            PlatformNotSupportedException)
+            PlatformNotSupportedException or
+            System.ComponentModel.Win32Exception)
         {
             Console.Error.WriteLine($"Inventory failed: {exception.Message}");
             return 1;
