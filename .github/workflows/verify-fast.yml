@@ -33,13 +33,20 @@ jobs:
           python-version: "3.14"
 
       - name: Verification Plane regression suite
-        run: python3 -m unittest -v lab.tests.test_verification_plane lab.tests.test_action_contracts
+        run: python3 -m unittest -v lab.tests.test_verification_plane lab.tests.test_action_contracts lab.tests.test_research_cycle lab.tests.test_agent_environment
 
       - name: Validate ActionSpec registry
         run: python3 lab/cli/main.py verify actions --json
 
       - name: Audit legacy action candidates (read-only)
         run: python3 lab/cli/main.py verify action-audit --limit 5 --json
+
+      - name: Simulate agent mesh safe-boundary delivery
+        run: python3 lab/cli/main.py agent-mesh-sim
+
+      - name: Exercise cross-domain research-cycle context
+        run: python3 lab/cli/main.py research-cycle --department knowledge
+
 
       - name: Exercise agent-facing verification CLI
         run: python3 lab/cli/main.py verify run --no-base --tier smoke --max-workers 1

@@ -338,6 +338,9 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertEqual(x["control_plane"]["lease_health_counts"]["fresh_on_current_boot"], 1)
         self.assertEqual(x["control_plane"]["lease_health_counts"]["stale_other_boot"], 1)
         self.assertFalse(x["authorization"]["granted_by_context_compiler"])
+        self.assertEqual(x["research_cycle"]["department"], "main")
+        self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertTrue(all(item["due"] for item in x["role_audits"]))
         self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
 
     def test_coordinator_does_not_trust_a_matching_but_stale_task_hash_field(self):
@@ -496,6 +499,17 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("tools/fixture.py", x["task"]["expected_output_paths"])
         self.assertIn("Old history", x["agent"]["workcell"]["operational_context"])
         self.assertIn("L4", json.dumps(x["operating_frame"], ensure_ascii=False))
+        self.assertEqual(x["research_cycle"]["department"], "code")
+        self.assertEqual(
+            {surface["id"] for surface in x["research_cycle"]["surfaces"]},
+            {"literature", "formal", "empirical"},
+        )
+        self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertEqual(x["role_audit"]["status"], "UNKNOWN")
+        self.assertIn(
+            "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            {doc["path"] for doc in x["operating_frame"]["documents"]},
+        )
 
     def test_rejects_task_identity_hash_and_lease_failures(self):
         with self.dbx() as c:

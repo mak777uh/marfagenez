@@ -67,6 +67,8 @@ BASE_CONTEXT_SOURCES = (
     ("tools/agent_enter.py", "Совместимый алиас единой CLI-точки входа"),
     ("lab/workcells/graph/ROLE.md", "Профиль graph steward для режимов знания verify_value/resolve_gap/..."),
     ("docs/COMMON-OBLIGATIONS.md", "Общие обязанности всех рабочих ролей"),
+    ("docs/RESEARCH-CYCLE-AND-AGENT-MESH.md", "Общий научный цикл, межагентные сообщения и суточный аудит"),
+    ("lab/research_cycle.py", "Исполняемая read-only проекция научного цикла, inbox и due-аудитов"),
     ("docs/TOOLS-REGISTRY.md", "Единый реестр инструментов и способ их добавления"),
     ("docs/ATLAS.md", "Навигация по состоянию научного знания"),
     ("docs/QUEUE.md", "Каноническая очередь исследовательских ходов"),
@@ -155,6 +157,15 @@ OPERATING_FRAME_SECTIONS = {
         "4. Обязанность: суточный аудит своей работы",
         "5. Обязанность: память машины",
         "6. Обязанность: сообщать main о проблемах и предложениях",
+    ),
+    "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md": (
+        "1. One scientific cycle across all roles",
+        "2. Before, during and after",
+        "3. Demand-bounded retrieval and impact",
+        "4. Inter-agent messages and safe boundaries",
+        "5. Daily role audits and laboratory audit",
+        "6. Terminal commands and operational limits",
+        "7. Rollout and retirement of legacy paths",
     ),
     "docs/TOOLS-REGISTRY.md": (
         "1. Как понять, что инструмент живой",
@@ -1154,6 +1165,15 @@ def compile_context(
     _collect_task_references(payload.get("inputs", {}), raw_refs)
     _collect_task_references(payload.get("spec", {}), raw_refs)
     kg_context = _load_knowledge_context(workspace_root, [ref for ref, _strict in raw_refs])
+    from lab.research_cycle import (
+        build_research_cycle, read_agent_inbox, read_role_audit_status,
+    )
+    research_cycle = build_research_cycle(
+        department, task_id=task_id, task_spec=payload.get("spec") or {}
+    )
+    agent_inbox = read_agent_inbox(db_path, agent_id, department)
+    role_audit = read_role_audit_status(db_path, agent_id)
+
     if raw_refs and kg_context["status"] != "fresh_index":
         raise EnvironmentError(
             "task names KG references but the existing node index is stale or unstamped; "
@@ -1274,6 +1294,9 @@ def compile_context(
             "recheck_required_at_operation_time": True,
         },
         "knowledge_graph": kg_context,
+        "research_cycle": research_cycle,
+        "agent_inbox": agent_inbox,
+        "role_audit": role_audit,
         "operating_frame": operating_frame,
         "sources": source_pins,
         "refresh_conditions": [
@@ -1286,6 +1309,8 @@ def compile_context(
             "a referenced dependency artifact/version changes",
             "KG node index/meta stamp changes or an explicit KG reference changes",
             "Verification registry, artifact routes, check obligations or trusted toolchain contract changes",
+            "a new message arrives or a read/ack receipt changes",
+            "the 24-hour role-audit due state changes",
         ],
     }
     stable = dict(context)
@@ -1507,6 +1532,17 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
     rights_path = _safe_repo_file(root, "lab/policy/rights.json")
     rights = _read_json(rights_path)
     principal = (rights.get("roles") or {}).get("main")
+    from lab.research_cycle import (
+        build_research_cycle, read_agent_inbox, read_role_audit_status,
+    )
+    agent_inbox = read_agent_inbox(db_path, "main", None)
+    research_cycle = build_research_cycle("main")
+    role_audits = [
+        read_role_audit_status(db_path, str(agent_id))
+        for agent_id in sorted((rights.get("roles") or {}).keys())
+    ]
+    role_audit = read_role_audit_status(db_path, "main")
+
     if not isinstance(principal, dict) or principal.get("agent_id") != "main":
         raise EnvironmentError("main principal is missing or malformed in rights.json")
 
@@ -1588,6 +1624,10 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
             **main_rows,
         },
         "knowledge_graph": knowledge,
+        "research_cycle": research_cycle,
+        "agent_inbox": agent_inbox,
+        "role_audits": role_audits,
+        "role_audit": role_audit,
         "operating_frame": operating_frame,
         "sources": source_pins,
         "refresh_conditions": [
@@ -1630,10 +1670,24 @@ def render_text(context: dict[str, Any]) -> str:
             f"Lease health: {json.dumps(cp['lease_health_counts'], ensure_ascii=False, sort_keys=True)}",
             f"Pending counts: {json.dumps(cp['pending_counts'], ensure_ascii=False, sort_keys=True)}",
             f"KG index: {kg['status']}",
+            f"Research loop: {context.get('research_cycle', {}).get('schema', 'UNAVAILABLE')} / all 3 surfaces",
+            f"Main inbox: {context.get('agent_inbox', {}).get('status', 'UNKNOWN')} / unread={context.get('agent_inbox', {}).get('unread_count', 0)}",
+            f"Main daily audit: {context.get('role_audit', {}).get('status', 'UNKNOWN')}",
+            f"Registered role audits due: {sum(1 for x in context.get('role_audits', []) if x.get('due', True))}",
+
             f"Pinned sources: {len(context['sources'])}",
             f"Context SHA-256: {context['context_sha256']}",
             "AUTHORIZATION: none granted by this compiler; all writes and decisions remain runtime/owner-gated.",
         ]
+        cycle = context.get("research_cycle", {})
+        for stage in ("before", "during", "after"):
+            for instruction in cycle.get("stages", {}).get(stage, []):
+                lines.append(f"RESEARCH-{stage.upper()}: {instruction}")
+        if context.get("role_audit", {}).get("due", True):
+            lines.append(
+                "MAIN-LAB-AUDIT-DUE: review all registered roles, queue/leases/messages, "
+                "all three evidence surfaces, failed work, gates, integration and wasted effort."
+            )
         for item in cp["ready_tasks"][:8]:
             lines.append(
                 f"READY: {item['id']} {item.get('title') or '(title missing)'} "
@@ -1650,6 +1704,12 @@ def render_text(context: dict[str, Any]) -> str:
                 lines.append(f"  {item['title']} / mode={item.get('spec_mode')}")
             if item.get("task_summary"):
                 lines.append(f"  {item['task_summary']}")
+        for item in context.get("role_audits", []):
+            if item.get("due", True):
+                lines.append(
+                    f"ROLE-AUDIT-DUE: {item.get('agent_id')} status={item.get('status')} "
+                    f"last={((item.get('last_report') or {}).get('created_at') or 'never')}"
+                )
         for item in messages[:12]:
             lines.append(
                 f"MAIN-MESSAGE: {item['id']} from={item['sender']} "
@@ -1673,10 +1733,19 @@ def render_text(context: dict[str, Any]) -> str:
         f"Validators: {', '.join(x['profile'] + '@' + x['version'] for x in task['validators'])}",
         f"Dependencies: {len(task['dependencies'])}",
         f"KG: {kg['status']} / {kg.get('returned_node_count', 0)} relevant nodes",
+        f"Research loop: all 3 surfaces / {context.get('research_cycle', {}).get('department', 'unknown')}",
+        f"Mailbox: {context.get('agent_inbox', {}).get('status', 'UNKNOWN')} / unread={context.get('agent_inbox', {}).get('unread_count', 0)} / awaiting_ack={context.get('agent_inbox', {}).get('awaiting_ack_count', 0)}",
+        f"Daily role audit: {context.get('role_audit', {}).get('status', 'UNKNOWN')}",
+        "Safe boundary: finish the current atomic step, then check inbox before the next task.",
+
         f"Pinned sources: {len(context['sources'])}",
         f"Context SHA-256: {context['context_sha256']}",
         "AUTHORIZATION: none granted by this compiler; all operations remain runtime-gated.",
     ]
+    cycle = context.get("research_cycle", {})
+    for stage in ("before", "during", "after"):
+        for instruction in cycle.get("stages", {}).get(stage, []):
+            lines.append(f"RESEARCH-{stage.upper()}: {instruction}")
     workspace = context.get("workspace", {})
     if workspace.get("dirty"):
         lines.append(
@@ -1684,4 +1753,19 @@ def render_text(context: dict[str, Any]) -> str:
         )
     if kg.get("unresolved_refs"):
         lines.append("UNRESOLVED KG REFS: " + ", ".join(kg["unresolved_refs"]))
+    inbox = context.get("agent_inbox", {})
+    for message in inbox.get("messages", [])[:8]:
+        lines.append(
+            f"INBOX: {message['id']} from={message['sender']} "
+            f"severity={message['severity']} unread={bool(message['unread'])} "
+            f"ack_pending={bool(message['awaiting_ack'])}"
+        )
+    if inbox.get("status") != "AVAILABLE":
+        lines.append("INBOX STATUS UNKNOWN: refresh via message-inbox; do not assume empty.")
+    if context.get("role_audit", {}).get("due", True):
+        lines.append(
+            "ROLE AUDIT DUE: complete a factual audit and report it to main "
+            "using thread_id=role-audit/<agent-id>."
+        )
+
     return "\n".join(lines)

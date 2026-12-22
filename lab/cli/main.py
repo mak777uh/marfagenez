@@ -309,6 +309,22 @@ def build_parser() -> argparse.ArgumentParser:
     sm = sub.add_parser("message-send", help="отправить сообщение из файла")
     sm.add_argument("file")
 
+    mi = sub.add_parser("message-inbox", help="read-only inbox for an agent")
+    mi.add_argument("--agent", required=True)
+    mi.add_argument("--department", default=None,
+                    choices=["experiments", "formulas", "knowledge", "code"])
+    mi.add_argument("--limit", type=int, default=20)
+
+    ra = sub.add_parser("role-audit-status", help="check whether this agent's 24-hour audit is due")
+    ra.add_argument("--agent", required=True)
+
+    rcp = sub.add_parser("research-cycle", help="print the common research loop for a role")
+    rcp.add_argument("--department", required=True,
+                     choices=["main", "experiments", "formulas", "knowledge", "code"])
+
+    mesh = sub.add_parser("agent-mesh-sim", help="run deterministic one-to-five agent protocol scenarios")
+
+
     sub.add_parser("reap", help="просрочить leases и вернуть задачи в очередь")
 
     pj = sub.add_parser("projections", help="выгрузить файловые проекции")
@@ -432,6 +448,30 @@ def main(argv=None) -> int:
     if args.cmd == "verify":
         from lab.verification.cli import main as verification_cli
         return verification_cli(args, repo_root)
+
+    if args.cmd in {"message-inbox", "role-audit-status", "research-cycle", "agent-mesh-sim"}:
+        from lab.research_cycle import (
+            build_research_cycle, read_agent_inbox, read_role_audit_status,
+            simulate_mesh_scenarios,
+        )
+        db_path = Path(args.db)
+        if not db_path.is_absolute():
+            db_path = repo_root / db_path
+        if args.cmd == "message-inbox":
+            out = read_agent_inbox(db_path, args.agent, args.department, limit=args.limit)
+        elif args.cmd == "role-audit-status":
+            out = read_role_audit_status(db_path, args.agent)
+        elif args.cmd == "research-cycle":
+            out = build_research_cycle(args.department)
+        else:
+            out = simulate_mesh_scenarios()
+        print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+        if out.get("status") == "UNAVAILABLE":
+            return 2
+        if args.cmd == "agent-mesh-sim" and not out.get("passed", False):
+            return 1
+        return 0
+
 
     if args.cmd == "enter":
         from lab.agent_environment import (
