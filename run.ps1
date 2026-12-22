@@ -72,7 +72,8 @@ switch ($Command) {
     'code' {
         if (@($CommandArgs).Count -eq 0) { throw 'Use: pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>' }
         $codeProject = Join-Path $repoRoot 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj'
-        & dotnet run --project $codeProject --configuration Release --no-launch-profile -- @CommandArgs
+        $dotnetArguments = @('run', '--project', $codeProject, '--configuration', 'Release', '--no-launch-profile', '--') + @($CommandArgs)
+        & dotnet @dotnetArguments
         if ($LASTEXITCODE -ne 0) { throw "Code-intelligence command failed with exit code $LASTEXITCODE." }
     }
     'doctor' {
