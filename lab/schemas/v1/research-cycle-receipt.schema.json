@@ -203,7 +203,9 @@
         "kind",
         "reference",
         "access_level",
-        "summary"
+        "summary",
+        "artifact_path",
+        "sha256"
       ],
       "properties": {
         "kind": {
@@ -286,8 +288,8 @@
               "scope",
               "artifact_path",
               "sha256",
-              "snapshot_sha256",
-              "snapshot_artifact_path"
+              "snapshot_artifact_path",
+              "snapshot_sha256"
             ],
             "properties": {
               "access_level": {
