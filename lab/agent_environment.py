@@ -686,6 +686,26 @@ def _role_context(role_text: str) -> tuple[list[str], str]:
     return headings, role_text.strip()
 
 
+def _load_math_north_star(root: Path) -> dict[str, Any]:
+    """Return the current shared scientific orientation as terminal-visible content."""
+    relpath = "docs/MATH-CONTOUR-ROLE-001.md"
+    path = _safe_repo_file(root, relpath)
+    content = path.read_text(encoding="utf-8").strip()
+    if not content.startswith("# MATH-CONTOUR-ROLE-001"):
+        raise EnvironmentError(f"invalid mathematical North Star header in {relpath}")
+    if "## 1. Главная цель, которую агент должен видеть" not in content:
+        raise EnvironmentError(f"mathematical North Star lacks its required goal section: {relpath}")
+    return {
+        "source": relpath,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "content": content,
+        "note": (
+            "Current shared orientation, rendered in the agent context. It does not grant "
+            "permissions or replace the current task, GOAL.md, role contract or evidence."
+        ),
+    }
+
+
 
 def _extract_operating_frame(root: Path) -> dict[str, Any]:
     """Load a compact, version-pinned subset of the existing canonical rules.
