@@ -35,6 +35,9 @@ def _plan_text(plan: dict[str, Any]) -> str:
         f"selected: {', '.join(plan['selected_checks']) or '(none)'}",
         f"deferred: {', '.join(plan['deferred_checks']) or '(none)'}",
         f"cache: {plan['cache_policy']}",
+        f"legacy gate: {plan['legacy_gate_inventory'].get('preflight_count', 0)} preflight commands / "
+        f"{plan['legacy_gate_inventory'].get('section_count', 0)} sections "
+        f"(opaque; full-gate owned)",
     ]
     if plan["unmatched_paths"]:
         lines.append("UNMAPPED: " + ", ".join(plan["unmatched_paths"]))
@@ -79,6 +82,14 @@ def main(args, repo_root: Path) -> int:
             output = {**receipt, "receipt_path": str(receipt_path.relative_to(repo_root))}
             _print(output, args.json)
             return 0 if receipt["result"] == "PASS" else 2 if receipt["result"] in {"PARTIAL", "INCONCLUSIVE", "BLOCKED"} else 1
+
+        if args.verify_action == "inventory":
+            from lab.verification.legacy_inventory import render_inventory
+            inventory = render_inventory(
+                repo_root, include_all=args.all, limit=args.limit
+            )
+            _print(inventory, args.json)
+            return 0 if inventory.get("available") else 2
 
         if args.verify_action == "receipts":
             rows = list_receipts(repo_root, args.limit)

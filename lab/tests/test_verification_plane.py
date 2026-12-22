@@ -18,6 +18,7 @@ from lab.verification.plane import (
     validate_registry,
     write_receipt,
 )
+from lab.verification.legacy_inventory import inventory_text, render_inventory
 
 
 def registry_fixture() -> dict:
@@ -200,6 +201,37 @@ class VerificationPlaneTests(unittest.TestCase):
         first = build_plan(self.root, base_ref=self.base)
         second = build_plan(self.root, base_ref=self.base)
         self.assertEqual(first["plan_sha256"], second["plan_sha256"])
+
+    def test_legacy_inventory_records_exact_preflight_commands_without_executing(self):
+        run_sh = """#!/bin/bash
+do_test() {
+  preflight_check sample python3 checks/sample.py --selftest
+  preflight_check quoted python3 tools/example.py --arg "value with spaces" # comment
+}
+do_lab() {
+  preflight_check sample python3 checks/duplicate.py
+}
+"""
+        result = inventory_text(run_sh)
+        self.assertEqual(result["preflight_count"], 3)
+        self.assertEqual(result["unique_labels"], 2)
+        self.assertEqual(result["duplicate_labels"], ["sample"])
+        self.assertEqual(result["section_count"], 2)
+        quoted = next(x for x in result["checks"] if x["label"] == "quoted")
+        self.assertEqual(quoted["argv"], ["python3", "tools/example.py", "--arg", "value with spaces"])
+        self.assertEqual(quoted["routing_status"], "legacy_opaque")
+        self.assertFalse(quoted["cacheable"])
+
+    def test_inventory_defaults_to_bounded_command_listing(self):
+        run_sh = "\\n".join(
+            f"preflight_check check_{i} python3 checks/check_{i}.py"
+            for i in range(30)
+        )
+        (self.root / "run.sh").write_text(run_sh, encoding="utf-8")
+        result = render_inventory(self.root, limit=5)
+        self.assertEqual(result["preflight_count"], 30)
+        self.assertEqual(len(result["checks"]), 5)
+        self.assertTrue(result["checks_truncated"])
 
     def test_explain_path_shows_downstream_dependencies(self):
         result = explain_path(self.root, "src/model.py")

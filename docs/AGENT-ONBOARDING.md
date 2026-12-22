@@ -70,6 +70,10 @@ python3 lab/cli/main.py verify run --base origin/master --tier targeted
 # Include expensive language-specific checks when the affected graph requires them
 python3 lab/cli/main.py verify plan --base origin/master --tier integration
 
+# Inspect the inherited full-gate inventory without executing its commands
+python3 lab/cli/main.py verify inventory
+python3 lab/cli/main.py verify inventory --all --json
+
 # Inspect local receipts
 python3 lab/cli/main.py verify receipts
 ```

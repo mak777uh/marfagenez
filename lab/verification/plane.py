@@ -357,6 +357,8 @@ def build_plan(
         raise VerificationError(f"unknown tier {tier!r}; allowed: {TIERS}")
     root = root.resolve()
     registry, registry_sha = load_registry(root)
+    from lab.verification.legacy_inventory import inventory_summary
+    legacy_gate_inventory = inventory_summary(root)
     changes = collect_changes(root, base_ref)
     artifacts = registry["artifacts"]
     changed_paths = [row["path"] for row in changes["changed_paths"]]
@@ -446,6 +448,7 @@ def build_plan(
         "base_ref": changes["base_ref"],
         "base_commit": changes["base_commit"],
         "registry_sha256": registry_sha,
+        "legacy_gate_inventory": legacy_gate_inventory,
         "changed_paths": changes["changed_paths"],
         "working_tree_fingerprint": working_tree_fingerprint,
         "path_artifacts": path_artifacts,
