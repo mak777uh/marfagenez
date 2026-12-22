@@ -52,6 +52,7 @@ def fixture():
                     "scope": "Europe PMC and the local literature map snapshot",
                     "artifact_path": "evidence/query-log.json",
                     "sha256": "c" * 64,
+                    "snapshot_artifact_path": "evidence/search-index-snapshot.json",
                     "snapshot_sha256": "d" * 64,
                 }],
             },
@@ -89,6 +90,11 @@ def fixture():
             "sha256": "c" * 64,
             "media_type": "application/json",
             "bytes": 42,
+        },
+        "evidence/search-index-snapshot.json": {
+            "sha256": "d" * 64,
+            "media_type": "application/json",
+            "bytes": 88,
         },
     }
     messages = {
@@ -163,6 +169,14 @@ class ResearchCycleReceiptTest(unittest.TestCase):
         self.receipt["surfaces"]["literature"]["evidence"][0]["sha256"] = "e" * 64
         self.assertTrue(any("SHA-256" in item for item in self.errors()))
 
+    def test_query_snapshot_must_resolve_to_submission_artifact(self):
+        self.receipt["surfaces"]["literature"]["evidence"][0]["snapshot_artifact_path"] = "missing/snapshot.json"
+        self.assertTrue(any("source snapshot is absent" in item for item in self.errors()))
+
+    def test_query_snapshot_hash_must_match_submission_manifest(self):
+        self.receipt["surfaces"]["literature"]["evidence"][0]["snapshot_sha256"] = "e" * 64
+        self.assertTrue(any("source snapshot SHA-256" in item for item in self.errors()))
+
     def test_full_text_claim_requires_snapshot_and_locator(self):
         self.receipt["surfaces"]["formal"] = {
             "status": "checked_relevant",
@@ -187,6 +201,7 @@ class ResearchCycleReceiptTest(unittest.TestCase):
                 "scope": "one selected local file",
                 "artifact_path": "evidence/query-log.json",
                 "sha256": "c" * 64,
+                "snapshot_artifact_path": "evidence/search-index-snapshot.json",
                 "snapshot_sha256": "d" * 64,
             }],
         }
