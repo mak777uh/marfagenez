@@ -25,11 +25,13 @@ The worker context compiler reads the pinned validator list and renders the rece
 
 ## Artifact contract
 
-The bundle contains exactly one JSON artifact whose path ends with:
+The bundle contains exactly one JSON artifact at the fixed path:
 
 ```text
 research-cycle/receipt.json
 ```
+
+This exact path must be present in the immutable TaskVersion `write_scope`. Task publication rejects a cycle profile without that scope entry, and the worker context compiler independently refuses entry for imported/legacy TaskVersions that do not reserve it. The receipt is therefore not a hidden extra write outside the task's authorization.
 
 Its schema is `lab/schemas/v1/research-cycle-receipt.schema.json`, with identifier `research-cycle-receipt/v1`. The top-level identity is bound to the trusted submission and immutable TaskVersion:
 
@@ -41,7 +43,7 @@ Its schema is `lab/schemas/v1/research-cycle-receipt.schema.json`, with identifi
 - real Control Plane handoffs, or a reason why none were needed;
 - explicit limitations.
 
-Each evidence item is attached to a submission artifact path and SHA-256. A `checked_no_match` claim requires a bounded query record **and** a separately attached source/index snapshot with its own path and hash. Full-text, dataset and repository snapshot claims require a locator and the corresponding immutable artifact. The validator reads the committed Git-tree bytes, rejects symlink artifacts, and compares their hashes and sizes with both the receipt and submission manifest.
+Each evidence item is attached to a submission artifact path and SHA-256. A `checked_no_match` claim requires a bounded query record **and** a separately attached source/index snapshot with its own path and hash. Full-text, dataset and repository snapshot claims require a locator and the corresponding immutable artifact. The validator reads the exact uploaded content-addressed blobs from the trusted ArtifactStore, verifies the Control Plane artifact metadata and uploader ownership, rejects symlink/hard-link blobs, and compares hashes and sizes with both the receipt and submission manifest. Checkout files at matching paths are never used as evidence bytes.
 
 ## Surface statuses
 
@@ -68,9 +70,9 @@ The trusted main submission validator selects the profile already pinned in Task
 1. verifies profile identity and that the profile registers `research_cycle_receipt`;
 2. reloads the immutable TaskVersion and recomputes its canonical SHA-256;
 3. verifies task, department, version, submission hash and base commit agreement;
-4. requires exactly one receipt artifact, checks its media type, size and committed bytes;
+4. requires exactly one receipt artifact at the pre-authorized path, checks its media type, size and uploaded blob bytes;
 5. validates the strict JSON Schema, rejecting unknown fields and duplicate JSON keys;
-6. resolves evidence paths against the submission manifest, checks actual committed bytes and snapshot hashes, and rejects symlinks;
+6. resolves evidence paths against the submission manifest and trusted artifact metadata, checks actual uploaded blob bytes and snapshot hashes, and rejects symlinks/hard links;
 7. resolves every handoff against the existing Control Plane messages table and validates sender, recipient, task, thread and time.
 
 The validator is deterministic and local; it does not search the web, mutate the Control Plane, write the scientific graph, or create a second submission format. The existing bundle-integrity, write-scope, review, decision and integration gates remain authoritative.
@@ -81,6 +83,6 @@ A green receipt means only that the required process record is present, internal
 
 ## Tests
 
-`lab/tests/test_research_cycle_receipt.py` covers schema failures, missing surfaces, false no-match claims, missing/mismatched query snapshots, source access-level claims, task/hash binding, stage ordering, handoff validation, legacy-profile compatibility, and an isolated SQLite + temporary Git integration path including changed and symlinked evidence.
+`lab/tests/test_research_cycle_receipt.py` covers schema failures, missing surfaces, false no-match claims, missing/mismatched query snapshots, source access-level claims, task/hash binding, stage ordering, handoff validation, legacy-profile compatibility, and an isolated SQLite + ArtifactStore integration path including checkout decoys, corrupted uploaded blobs, duplicate JSON keys and symlinked blobs.
 
 `lab/tests/test_research_cycle.py` verifies that the exact profile pin turns the requirement on and a legacy profile does not. `lab/tests/test_agent_environment.py` verifies that workers receive the receipt contract and exact identity pins in terminal text.
