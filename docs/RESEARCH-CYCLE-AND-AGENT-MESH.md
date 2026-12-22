@@ -12,7 +12,7 @@ A workcell is a point of view, not a boundary around the science. Every task sta
 2. **Mathematics and formalization.** Check statements, assumptions, units, parameter ranges, Lean theorems and formula-to-theorem links. Distinguish a theorem from an empirical fit or literature claim.
 3. **Experiments and datasets.** Check internal runs, passports, controls, seeds, raw data, failures, voids, measurement floor and reusable external datasets.
 
-The literature evidence layer is currently represented through source files and evidence/claim nodes in the existing KG; it is not a reason to create a second literature database. Formula/Lean and experiment/run records retain their own types and provenance. Link them by stable IDs and evidence relations; do not collapse their semantics into one generic node.
+The literature evidence layer is currently represented through source files and evidence/claim nodes in the existing KG; it is not a reason to create a second literature database. Formula/Lean and experiment/run records retain their own types and provenance. Link them by stable IDs and evidence relations; do not collapse their semantics into one generic node. The agent context compiler also routes explicit TaskVersion references (including formula, literature, theorem, experiment, run, dataset, evidence and source references) through the existing KG reference resolver and its one-hop evidence neighbourhood. Strict KG ID fields fail closed when unresolved; other cross-surface references remain visible as unresolved rather than being dropped. The same resolver is available interactively through repeated CLI --ref arguments, so an agent can follow a newly found source or result without rebuilding another index.
 
 ## 2. Before, during and after
 
@@ -71,7 +71,7 @@ python3 lab/cli/main.py message-inbox --agent <agent-id> --department <departmen
 python3 lab/cli/main.py message-read --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py message-ack --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py role-audit-status --agent <agent-id>
-python3 lab/cli/main.py research-cycle --department <department>
+python3 lab/cli/main.py research-cycle --department <department> --ref <ID> --ref <ID>
 ~~~
 
 This protocol does not create terminal tabs, switch focus between GUI terminals, start subagents, or make isolated harnesses share credentials. Those are host/harness responsibilities. It gives them a common, durable coordination protocol and commands, with no requirement that they use the same terminal UI.

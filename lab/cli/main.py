@@ -321,6 +321,8 @@ def build_parser() -> argparse.ArgumentParser:
     rcp = sub.add_parser("research-cycle", help="print the common research loop for a role")
     rcp.add_argument("--department", required=True,
                      choices=["main", "experiments", "formulas", "knowledge", "code"])
+    rcp.add_argument("--ref", action="append", default=[],
+                     help="explicit literature/formula/experiment/dataset/evidence ID; repeatable")
 
     mesh = sub.add_parser("agent-mesh-sim", help="run deterministic one-to-five agent protocol scenarios")
 
@@ -452,7 +454,7 @@ def main(argv=None) -> int:
     if args.cmd in {"message-inbox", "role-audit-status", "research-cycle", "agent-mesh-sim"}:
         from lab.research_cycle import (
             build_research_cycle, read_agent_inbox, read_role_audit_status,
-            simulate_mesh_scenarios,
+            resolve_research_references, simulate_mesh_scenarios,
         )
         db_path = Path(args.db)
         if not db_path.is_absolute():
@@ -463,6 +465,8 @@ def main(argv=None) -> int:
             out = read_role_audit_status(db_path, args.agent)
         elif args.cmd == "research-cycle":
             out = build_research_cycle(args.department)
+            if args.ref:
+                out["knowledge_graph"] = resolve_research_references(repo_root, args.ref)
         else:
             out = simulate_mesh_scenarios()
         print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))

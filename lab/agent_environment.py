@@ -228,7 +228,8 @@ OUTPUT_PATH_KEYS = {"target_file", "target_path"}
 REFERENCE_KEYS = {
     "kg_nodes", "kg_node_ids", "node_ids", "claim_ids", "formula_ids",
     "literature_ids", "prior_results", "related_nodes", "knowledge_nodes",
-    "theorem_ids", "formula_refs", "claim_refs",
+    "theorem_ids", "formula_refs", "claim_refs", "experiment_ids",
+    "dataset_ids", "evidence_ids", "run_ids", "source_refs",
 }
 STRICT_REFERENCE_KEYS = {
     "kg_nodes", "kg_node_ids", "node_ids", "claim_ids", "formula_ids",

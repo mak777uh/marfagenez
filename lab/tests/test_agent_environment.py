@@ -654,6 +654,26 @@ class AgentEnvironmentTests(unittest.TestCase):
         with self.assertRaisesRegex(EnvironmentError, "node index is stale or unstamped"):
             self.run_context()
 
+    def test_experiment_dataset_and_source_refs_route_through_existing_kg(self):
+        self.write_kg([
+            {"id": "EXP-777", "kind": "experiment", "text": "experiment run 777",
+             "epistemic": "empirical", "provenance": "verified_agent",
+             "relations": [], "evidence": []},
+        ])
+        self.repin()
+        self.mutate(lambda p: p["spec"].update(
+            experiment_ids=["EXP-777"], dataset_ids=["DATASET-777"],
+            source_refs=["doi:10.0000/example"],
+        ))
+        x = self.run_context()
+        self.assertIn("EXP-777", x["knowledge_graph"]["resolved_refs"])
+        self.assertIn("DATASET-777", x["knowledge_graph"]["unresolved_refs"])
+        self.assertIn("doi:10.0000/example", x["knowledge_graph"]["unresolved_refs"])
+        self.assertIn(
+            "EXP-777",
+            {node["id"] for node in x["knowledge_graph"]["nodes"]},
+        )
+
     def test_never_truncates_explicit_kg_references(self):
         nodes = [
             {"id": f"C-{i:03d}", "kind": "claim", "text": f"claim {i}",

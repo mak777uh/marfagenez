@@ -67,9 +67,12 @@ class ResearchCycleTests(unittest.TestCase):
     def test_task_references_are_collected_without_inventing_links(self):
         cycle = build_research_cycle(
             "experiments",
-            task_spec={"formula_ids": ["F-1"], "prior_results": ["EXP-1"]},
+            task_spec={"formula_ids": ["F-1"], "prior_results": ["EXP-1"],
+                       "dataset_ids": ["DATA-1"], "run_ids": ["RUN-1"]},
         )
-        self.assertEqual(cycle["task_references"], ["EXP-1", "F-1"])
+        self.assertEqual(
+            cycle["task_references"], ["DATA-1", "EXP-1", "F-1", "RUN-1"]
+        )
         self.assertIn("after", cycle["stages"])
 
     def test_inbox_is_read_only_and_sorts_urgent_first_fifo(self):

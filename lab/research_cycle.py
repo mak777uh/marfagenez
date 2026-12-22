@@ -86,7 +86,7 @@ def build_research_cycle(
                 if child_key.lower() in {
                     "kg_nodes", "claim_ids", "formula_ids", "literature_ids",
                     "theorem_ids", "experiment_ids", "dataset_ids", "prior_results",
-                    "related_nodes", "source_refs",
+                    "evidence_ids", "run_ids", "related_nodes", "source_refs",
                 }:
                     collect(child, child_key)
                 elif isinstance(child, (dict, list)):
@@ -173,6 +173,14 @@ def build_research_cycle(
             "the entire KG or dataset catalog into the prompt."
         ),
     }
+
+
+def resolve_research_references(root: Path, refs: list[str]) -> dict[str, Any]:
+    """Resolve explicit cross-surface IDs using the canonical KG index and one-hop edges."""
+    from lab.agent_environment import _load_knowledge_context
+
+    cleaned = sorted({ref.strip() for ref in refs if isinstance(ref, str) and ref.strip()})
+    return _load_knowledge_context(root, cleaned)
 
 
 def _readonly_connection(db_path: Path) -> sqlite3.Connection:
