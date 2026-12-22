@@ -24,7 +24,8 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host '[PASS] First-party code-intelligence snapshot tests passed.'
 
 $entrypoint = Join-Path $RepoRoot 'run.ps1'
-$jsonOutput = & $entrypoint code inventory --workspace $RepoRoot 2>$null
+$entrypointArguments = @('code', 'inventory', '--workspace', $RepoRoot)
+$jsonOutput = & $entrypoint @entrypointArguments 2>$null
 if ($LASTEXITCODE -ne 0) {
     throw "run.ps1 code inventory failed with exit code $LASTEXITCODE."
 }
