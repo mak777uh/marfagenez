@@ -1,0 +1,770 @@
+using Microsoft.Data.Sqlite;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Marfagenez.CodeIntelligence;
+
+public sealed record CodeIndexStatus(
+    bool HasActiveGeneration,
+    long? GenerationId,
+    string? SnapshotId,
+    string? CoverageState,
+    long FileCount,
+    long BytesHashed,
+    string? EngineVersion,
+    DateTimeOffset? CreatedAtUtc);
+
+public sealed record CodeIndexIntegrityReport(
+    string IntegrityCheck,
+    int ForeignKeyViolations)
+{
+    public bool IsValid =>
+        string.Equals(IntegrityCheck, "ok", StringComparison.OrdinalIgnoreCase) &&
+        ForeignKeyViolations == 0;
+}
+
+/// <summary>
+/// Owns the rebuildable SQLite code-index projection.
+/// This database is intentionally separate from authoritative research SQLite/CAS.
+/// </summary>
+public sealed class CodeIndexStore
+{
+    private const int ApplicationId = 1296128582; // ASCII "MARF"
+    private const int CurrentSchemaVersion = 1;
+    private const string DatabaseFileName = "code-index.sqlite3";
+
+    private readonly string _workspaceRoot;
+    private readonly string _indexRoot;
+    private readonly string _connectionString;
+
+    public string DatabasePath { get; }
+
+    public CodeIndexStore(string indexRoot, string workspaceRoot)
+    {
+        if (string.IsNullOrWhiteSpace(indexRoot) || !Path.IsPathFullyQualified(indexRoot))
+        {
+            throw new ArgumentException("An absolute local index-root path is required.", nameof(indexRoot));
+        }
+
+        _workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspaceRoot);
+
+        var fullIndexRoot = Path.GetFullPath(indexRoot);
+        Directory.CreateDirectory(fullIndexRoot);
+        _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
+
+        if (IsWithin(_indexRoot, _workspaceRoot) || IsWithin(_workspaceRoot, _indexRoot))
+        {
+            throw new ArgumentException("The code-index root must be separate from the source workspace.", nameof(indexRoot));
+        }
+
+        if (HasPathSegment(_indexRoot, "marfagenez1"))
+        {
+            throw new ArgumentException("The immutable marfagenez1 archive cannot contain code-index data.", nameof(indexRoot));
+        }
+
+        var driveRoot = Path.GetPathRoot(_indexRoot)
+            ?? throw new ArgumentException("Index root must be on a local drive.", nameof(indexRoot));
+        var drive = new DriveInfo(driveRoot);
+        if (drive.DriveType != DriveType.Fixed ||
+            !string.Equals(drive.DriveFormat, "NTFS", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("The code-index root must be on a fixed local NTFS volume.", nameof(indexRoot));
+        }
+
+        DatabasePath = Path.Combine(_indexRoot, DatabaseFileName);
+        _connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = DatabasePath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Cache = SqliteCacheMode.Private,
+            Pooling = false,
+            DefaultTimeout = 5
+        }.ToString();
+
+        EnsureDatabaseArtifactsSafe();
+        InitializeDatabase();
+    }
+
+    /// <summary>
+    /// Atomically publishes a complete snapshot generation and changes the active pointer.
+    /// A failed transaction leaves the previous active generation unchanged.
+    /// </summary>
+    public CodeIndexStatus PublishSnapshot(SnapshotManifest snapshot)
+    {
+        ValidateSnapshot(snapshot);
+        EnsureDatabaseArtifactsSafe();
+
+        using var connection = OpenConnection();
+        using var transaction = connection.BeginTransaction(deferred: false);
+
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT OR IGNORE INTO repository_snapshots
+                (snapshot_id, workspace_id, created_at_utc, coverage_state, engine_version)
+            VALUES
+                ($snapshot_id, $workspace_id, $created_at_utc, $coverage_state, $engine_version);
+            """,
+            ("$snapshot_id", snapshot.SnapshotId),
+            ("$workspace_id", snapshot.WorkspaceId),
+            ("$created_at_utc", FormatTimestamp(snapshot.CapturedAtUtc)),
+            ("$coverage_state", snapshot.CoverageState),
+            ("$engine_version", snapshot.EngineVersion));
+
+        var storedWorkspaceId = ExecuteScalarString(
+            connection,
+            transaction,
+            "SELECT workspace_id FROM repository_snapshots WHERE snapshot_id = $snapshot_id;",
+            ("$snapshot_id", snapshot.SnapshotId));
+
+        if (!string.Equals(storedWorkspaceId, snapshot.WorkspaceId, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Snapshot id is already bound to another workspace identity.");
+        }
+
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO index_generations
+                (snapshot_id, schema_version, engine_version, created_at_utc,
+                 coverage_state, file_count, bytes_hashed, status)
+            VALUES
+                ($snapshot_id, $schema_version, $engine_version, $created_at_utc,
+                 $coverage_state, $file_count, $bytes_hashed, 'complete');
+            """,
+            ("$snapshot_id", snapshot.SnapshotId),
+            ("$schema_version", snapshot.SchemaVersion),
+            ("$engine_version", snapshot.EngineVersion),
+            ("$created_at_utc", FormatTimestamp(DateTimeOffset.UtcNow)),
+            ("$coverage_state", snapshot.CoverageState),
+            ("$file_count", snapshot.FileCount),
+            ("$bytes_hashed", snapshot.BytesHashed));
+
+        var generationId = ExecuteScalarInt64(
+            connection,
+            transaction,
+            "SELECT last_insert_rowid();");
+
+        InsertFiles(connection, transaction, generationId, snapshot.Files);
+        InsertExclusions(connection, transaction, generationId, snapshot.ExcludedPaths);
+        InsertWarnings(connection, transaction, generationId, snapshot.Warnings);
+
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO active_generation (singleton, generation_id)
+            VALUES (1, $generation_id)
+            ON CONFLICT(singleton) DO UPDATE SET generation_id = excluded.generation_id;
+            """,
+            ("$generation_id", generationId));
+
+        transaction.Commit();
+        return GetStatus();
+    }
+
+    public CodeIndexStatus GetStatus()
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT g.generation_id, g.snapshot_id, g.coverage_state, g.file_count,
+                   g.bytes_hashed, g.engine_version, g.created_at_utc
+            FROM active_generation AS a
+            JOIN index_generations AS g ON g.generation_id = a.generation_id
+            WHERE a.singleton = 1 AND g.status = 'complete';
+            """;
+
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return new CodeIndexStatus(false, null, null, null, 0, 0, null, null);
+        }
+
+        return new CodeIndexStatus(
+            true,
+            reader.GetInt64(0),
+            reader.GetString(1),
+            reader.GetString(2),
+            reader.GetInt64(3),
+            reader.GetInt64(4),
+            reader.GetString(5),
+            DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+    }
+
+    public IReadOnlyList<FileSnapshot> GetFiles(long generationId)
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT relative_path, language, size_bytes, sha256
+            FROM files
+            WHERE generation_id = $generation_id
+            ORDER BY relative_path COLLATE NOCASE, relative_path;
+            """;
+        command.Parameters.AddWithValue("$generation_id", generationId);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<FileSnapshot>();
+        while (reader.Read())
+        {
+            result.Add(new FileSnapshot(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetInt64(2),
+                reader.GetString(3)));
+        }
+
+        return result;
+    }
+
+    public IReadOnlyList<ExcludedPath> GetExcludedPaths(long generationId)
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT relative_path, reason
+            FROM excluded_paths
+            WHERE generation_id = $generation_id
+            ORDER BY relative_path COLLATE NOCASE, relative_path;
+            """;
+        command.Parameters.AddWithValue("$generation_id", generationId);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<ExcludedPath>();
+        while (reader.Read())
+        {
+            result.Add(new ExcludedPath(reader.GetString(0), reader.GetString(1)));
+        }
+
+        return result;
+    }
+
+    public IReadOnlyList<ScanWarning> GetWarnings(long generationId)
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT relative_path, code
+            FROM scan_warnings
+            WHERE generation_id = $generation_id
+            ORDER BY relative_path COLLATE NOCASE, relative_path, code;
+            """;
+        command.Parameters.AddWithValue("$generation_id", generationId);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<ScanWarning>();
+        while (reader.Read())
+        {
+            result.Add(new ScanWarning(reader.GetString(0), reader.GetString(1)));
+        }
+
+        return result;
+    }
+
+    public long GetGenerationCount()
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM index_generations;";
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    public string GetJournalMode()
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA journal_mode;";
+        return Convert.ToString(command.ExecuteScalar(), CultureInfo.InvariantCulture) ?? string.Empty;
+    }
+
+    public int GetSchemaVersion()
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version;";
+        return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    public CodeIndexIntegrityReport VerifyIntegrity()
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+
+        string integrity;
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA integrity_check;";
+            integrity = Convert.ToString(command.ExecuteScalar(), CultureInfo.InvariantCulture) ?? "no_result";
+        }
+
+        var foreignKeyViolations = 0;
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA foreign_key_check;";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                foreignKeyViolations++;
+            }
+        }
+
+        return new CodeIndexIntegrityReport(integrity, foreignKeyViolations);
+    }
+
+    private void InitializeDatabase()
+    {
+        using var connection = CreateConnection();
+        connection.Open();
+
+        var applicationId = ExecuteScalarInt64(connection, null, "PRAGMA application_id;");
+        var schemaVersion = ExecuteScalarInt64(connection, null, "PRAGMA user_version;");
+
+        if (applicationId != 0 && applicationId != ApplicationId)
+        {
+            throw new InvalidOperationException("The SQLite file belongs to another application.");
+        }
+
+        if (schemaVersion > CurrentSchemaVersion)
+        {
+            throw new InvalidOperationException("The code-index schema is newer than this engine supports.");
+        }
+
+        if (applicationId == 0 && HasUserTables(connection))
+        {
+            throw new InvalidOperationException("Refusing to initialize an unrelated SQLite database.");
+        }
+
+        ConfigureConnection(connection);
+
+        if (schemaVersion == CurrentSchemaVersion && applicationId == ApplicationId)
+        {
+            return;
+        }
+
+        if (schemaVersion != 0)
+        {
+            throw new InvalidOperationException("No migration path exists for this code-index schema version.");
+        }
+
+        using var transaction = connection.BeginTransaction(deferred: false);
+        Execute(connection, transaction,
+            """
+            CREATE TABLE IF NOT EXISTS repository_snapshots (
+                snapshot_id TEXT PRIMARY KEY NOT NULL CHECK(length(snapshot_id) = 64),
+                workspace_id TEXT NOT NULL CHECK(length(workspace_id) = 64),
+                created_at_utc TEXT NOT NULL,
+                coverage_state TEXT NOT NULL CHECK(coverage_state IN ('NO_GAPS_REPORTED', 'PARTIAL', 'UNKNOWN')),
+                engine_version TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS index_generations (
+                generation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                snapshot_id TEXT NOT NULL REFERENCES repository_snapshots(snapshot_id),
+                schema_version INTEGER NOT NULL,
+                engine_version TEXT NOT NULL,
+                created_at_utc TEXT NOT NULL,
+                coverage_state TEXT NOT NULL CHECK(coverage_state IN ('NO_GAPS_REPORTED', 'PARTIAL', 'UNKNOWN')),
+                file_count INTEGER NOT NULL CHECK(file_count >= 0),
+                bytes_hashed INTEGER NOT NULL CHECK(bytes_hashed >= 0),
+                status TEXT NOT NULL CHECK(status = 'complete')
+            );
+
+            CREATE TABLE IF NOT EXISTS active_generation (
+                singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS files (
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                relative_path TEXT NOT NULL,
+                language TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL CHECK(size_bytes >= 0),
+                sha256 TEXT NOT NULL CHECK(length(sha256) = 64),
+                PRIMARY KEY(generation_id, relative_path)
+            );
+
+            CREATE TABLE IF NOT EXISTS excluded_paths (
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                relative_path TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                PRIMARY KEY(generation_id, relative_path)
+            );
+
+            CREATE TABLE IF NOT EXISTS scan_warnings (
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                relative_path TEXT NOT NULL,
+                code TEXT NOT NULL,
+                PRIMARY KEY(generation_id, relative_path, code)
+            );
+
+            CREATE INDEX IF NOT EXISTS ix_files_language
+                ON files(generation_id, language);
+            CREATE INDEX IF NOT EXISTS ix_files_sha256
+                ON files(generation_id, sha256);
+            """);
+
+        Execute(connection, transaction, $"PRAGMA application_id = {ApplicationId};");
+        Execute(connection, transaction, $"PRAGMA user_version = {CurrentSchemaVersion};");
+        transaction.Commit();
+    }
+
+    private SqliteConnection OpenConnection()
+    {
+        EnsureDatabaseArtifactsSafe();
+        var connection = CreateConnection();
+        connection.Open();
+
+        try
+        {
+            ConfigureConnection(connection);
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
+    private SqliteConnection CreateConnection() => new(_connectionString);
+
+    private static void ConfigureConnection(SqliteConnection connection)
+    {
+        Execute(connection, null, "PRAGMA foreign_keys = ON;");
+        Execute(connection, null, "PRAGMA busy_timeout = 5000;");
+        Execute(connection, null, "PRAGMA synchronous = FULL;");
+
+        var journalMode = ExecuteScalarString(connection, null, "PRAGMA journal_mode = WAL;");
+        if (!string.Equals(journalMode, "wal", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"SQLite WAL mode could not be enabled (reported: {journalMode}).");
+        }
+    }
+
+    private void EnsureDatabaseArtifactsSafe()
+    {
+        foreach (var path in new[] { DatabasePath, DatabasePath + "-wal", DatabasePath + "-shm" })
+        {
+            if (!PathEntryExists(path))
+            {
+                continue;
+            }
+
+            if (!WindowsFileGuard.IsVerifiedRegularFile(path, _indexRoot, out var reason))
+            {
+                throw new IOException($"SQLite index artifact is outside the safe index root ({reason}).");
+            }
+        }
+    }
+
+    private static bool PathEntryExists(string path)
+    {
+        try
+        {
+            _ = File.GetAttributes(path);
+            return true;
+        }
+        catch (FileNotFoundException)
+        {
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    private void ValidateSnapshot(SnapshotManifest snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (snapshot.SchemaVersion != 1)
+        {
+            throw new ArgumentException("Unsupported snapshot manifest schema.", nameof(snapshot));
+        }
+
+        var expectedWorkspaceId = WorkspaceScanner.ComputeWorkspaceId(_workspaceRoot);
+        if (!string.Equals(snapshot.WorkspaceId, expectedWorkspaceId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Snapshot workspace identity does not match the assigned workspace.", nameof(snapshot));
+        }
+
+        if (!IsSha256(snapshot.SnapshotId) || !IsSha256(snapshot.WorkspaceId))
+        {
+            throw new ArgumentException("Snapshot and workspace identities must be lowercase SHA-256 values.", nameof(snapshot));
+        }
+
+        if (string.IsNullOrWhiteSpace(snapshot.EngineVersion))
+        {
+            throw new ArgumentException("Snapshot engine version is missing.", nameof(snapshot));
+        }
+
+        if (snapshot.Files is null || snapshot.ExcludedPaths is null || snapshot.Warnings is null)
+        {
+            throw new ArgumentException("Snapshot collections cannot be null.", nameof(snapshot));
+        }
+
+        long bytesHashed = 0;
+        var filePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in snapshot.Files)
+        {
+            ValidateRelativePath(file.RelativePath, allowWorkspaceRoot: false);
+            if (!filePaths.Add(file.RelativePath))
+            {
+                throw new ArgumentException($"Duplicate file path in snapshot: {file.RelativePath}", nameof(snapshot));
+            }
+
+            if (file.SizeBytes < 0 || !IsSha256(file.Sha256) || string.IsNullOrWhiteSpace(file.Language))
+            {
+                throw new ArgumentException($"Invalid file record: {file.RelativePath}", nameof(snapshot));
+            }
+
+            bytesHashed = checked(bytesHashed + file.SizeBytes);
+        }
+
+        var excludedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var excluded in snapshot.ExcludedPaths)
+        {
+            ValidateRelativePath(excluded.RelativePath, allowWorkspaceRoot: false);
+            if (!excludedPaths.Add(excluded.RelativePath) || string.IsNullOrWhiteSpace(excluded.Reason))
+            {
+                throw new ArgumentException($"Invalid or duplicate exclusion: {excluded.RelativePath}", nameof(snapshot));
+            }
+        }
+
+        foreach (var warning in snapshot.Warnings)
+        {
+            ValidateRelativePath(warning.RelativePath, allowWorkspaceRoot: true);
+            if (string.IsNullOrWhiteSpace(warning.Code))
+            {
+                throw new ArgumentException("Scan warning code cannot be empty.", nameof(snapshot));
+            }
+        }
+
+        var expectedCoverage = snapshot.Warnings.Count > 0
+            ? "UNKNOWN"
+            : snapshot.ExcludedPaths.Count > 0
+                ? "PARTIAL"
+                : "NO_GAPS_REPORTED";
+
+        if (snapshot.FileCount != snapshot.Files.Count ||
+            snapshot.BytesHashed != bytesHashed ||
+            !string.Equals(snapshot.CoverageState, expectedCoverage, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Snapshot summary fields do not match its file and coverage records.", nameof(snapshot));
+        }
+
+        var expectedSnapshotId = WorkspaceScanner.ComputeSnapshotId(
+            snapshot.Files,
+            snapshot.ExcludedPaths,
+            snapshot.Warnings);
+
+        if (!string.Equals(snapshot.SnapshotId, expectedSnapshotId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Snapshot content digest does not match the supplied records.", nameof(snapshot));
+        }
+    }
+
+    private static void ValidateRelativePath(string path, bool allowWorkspaceRoot)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new ArgumentException("Relative path is empty.");
+        }
+
+        if (allowWorkspaceRoot && path == ".")
+        {
+            return;
+        }
+
+        if (path == "." ||
+            path.StartsWith("/", StringComparison.Ordinal) ||
+            path.Contains('\') ||
+            path.Contains(':') ||
+            path.Contains('\0') ||
+            Path.IsPathRooted(path) ||
+            path.Split('/').Any(segment => segment is "" or "." or ".."))
+        {
+            throw new ArgumentException($"Unsafe repository-relative path: {path}");
+        }
+    }
+
+    private static bool IsSha256(string? value) =>
+        value is not null &&
+        Regex.IsMatch(value, "^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
+
+    private static string FormatTimestamp(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+
+    private static bool IsWithin(string root, string candidate)
+    {
+        var relative = Path.GetRelativePath(root, candidate);
+        return !Path.IsPathRooted(relative) &&
+               relative != "." &&
+               relative != ".." &&
+               !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    }
+
+    private static bool HasPathSegment(string path, string segment) =>
+        path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            .Any(part => string.Equals(part, segment, StringComparison.OrdinalIgnoreCase));
+
+    private static bool HasUserTables(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';";
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
+    }
+
+    private static void InsertFiles(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long generationId,
+        IReadOnlyList<FileSnapshot> files)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            """
+            INSERT INTO files (generation_id, relative_path, language, size_bytes, sha256)
+            VALUES ($generation_id, $relative_path, $language, $size_bytes, $sha256);
+            """;
+
+        var generationParameter = command.Parameters.Add("$generation_id", SqliteType.Integer);
+        var pathParameter = command.Parameters.Add("$relative_path", SqliteType.Text);
+        var languageParameter = command.Parameters.Add("$language", SqliteType.Text);
+        var sizeParameter = command.Parameters.Add("$size_bytes", SqliteType.Integer);
+        var hashParameter = command.Parameters.Add("$sha256", SqliteType.Text);
+
+        foreach (var file in files)
+        {
+            generationParameter.Value = generationId;
+            pathParameter.Value = file.RelativePath;
+            languageParameter.Value = file.Language;
+            sizeParameter.Value = file.SizeBytes;
+            hashParameter.Value = file.Sha256;
+            command.ExecuteNonQuery();
+        }
+    }
+
+    private static void InsertExclusions(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long generationId,
+        IReadOnlyList<ExcludedPath> exclusions)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            """
+            INSERT INTO excluded_paths (generation_id, relative_path, reason)
+            VALUES ($generation_id, $relative_path, $reason);
+            """;
+
+        var generationParameter = command.Parameters.Add("$generation_id", SqliteType.Integer);
+        var pathParameter = command.Parameters.Add("$relative_path", SqliteType.Text);
+        var reasonParameter = command.Parameters.Add("$reason", SqliteType.Text);
+
+        foreach (var exclusion in exclusions)
+        {
+            generationParameter.Value = generationId;
+            pathParameter.Value = exclusion.RelativePath;
+            reasonParameter.Value = exclusion.Reason;
+            command.ExecuteNonQuery();
+        }
+    }
+
+    private static void InsertWarnings(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long generationId,
+        IReadOnlyList<ScanWarning> warnings)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            """
+            INSERT INTO scan_warnings (generation_id, relative_path, code)
+            VALUES ($generation_id, $relative_path, $code);
+            """;
+
+        var generationParameter = command.Parameters.Add("$generation_id", SqliteType.Integer);
+        var pathParameter = command.Parameters.Add("$relative_path", SqliteType.Text);
+        var codeParameter = command.Parameters.Add("$code", SqliteType.Text);
+
+        foreach (var warning in warnings)
+        {
+            generationParameter.Value = generationId;
+            pathParameter.Value = warning.RelativePath;
+            codeParameter.Value = warning.Code;
+            command.ExecuteNonQuery();
+        }
+    }
+
+    private static void Execute(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string sql,
+        params (string Name, object Value)[] parameters)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var (name, value) in parameters)
+        {
+            command.Parameters.AddWithValue(name, value);
+        }
+
+        command.ExecuteNonQuery();
+    }
+
+    private static string? ExecuteScalarString(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string sql,
+        params (string Name, object Value)[] parameters)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var (name, value) in parameters)
+        {
+            command.Parameters.AddWithValue(name, value);
+        }
+
+        return Convert.ToString(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    private static long ExecuteScalarInt64(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string sql,
+        params (string Name, object Value)[] parameters)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var (name, value) in parameters)
+        {
+            command.Parameters.AddWithValue(name, value);
+        }
+
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+}
