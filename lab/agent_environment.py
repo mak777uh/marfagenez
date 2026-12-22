@@ -1766,8 +1766,8 @@ def render_text(context: dict[str, Any]) -> str:
     for message in inbox.get("messages", [])[:8]:
         if message.get("body_truncated"):
             lines.append(
-                f"INBOX BODY TRUNCATED: fetch full body using message-get --agent {context.get('agent_id')} "
-                f"--message {message['id']} before marking read."
+                f"INBOX BODY TRUNCATED: fetch full body using message-get --agent {context.get('agent', {}).get('agent_id')} "
+                f"--message {message['id']} --department {context.get('agent', {}).get('workcell', {}).get('department')} before marking read."
             )
 
     if context.get("role_audit", {}).get("due", True):

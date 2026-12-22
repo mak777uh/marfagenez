@@ -44,6 +44,9 @@ jobs:
       - name: Simulate agent mesh safe-boundary delivery
         run: python3 lab/cli/main.py agent-mesh-sim
 
+      - name: Validate full-message retrieval CLI
+        run: python3 lab/cli/main.py message-get --help
+
       - name: Exercise cross-domain research-cycle context
         run: python3 lab/cli/main.py research-cycle --department knowledge
 
