@@ -31,7 +31,7 @@ public sealed record CodeIndexIntegrityReport(
 /// </summary>
 public sealed class CodeIndexStore
 {
-    private const int ApplicationId = 1296128582; // ASCII "MARF"
+    private const int ApplicationId = 1296126534; // ASCII "MARF"
     private const int CurrentSchemaVersion = 1;
     private const string DatabaseFileName = "code-index.sqlite3";
 
@@ -51,18 +51,18 @@ public sealed class CodeIndexStore
         _workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspaceRoot);
 
         var fullIndexRoot = Path.GetFullPath(indexRoot);
-        Directory.CreateDirectory(fullIndexRoot);
-        _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
-
-        if (IsWithin(_indexRoot, _workspaceRoot) || IsWithin(_workspaceRoot, _indexRoot))
+        if (IsWithin(_workspaceRoot, fullIndexRoot) || IsWithin(fullIndexRoot, _workspaceRoot))
         {
             throw new ArgumentException("The code-index root must be separate from the source workspace.", nameof(indexRoot));
         }
 
-        if (HasPathSegment(_indexRoot, "marfagenez1"))
+        if (HasPathSegment(fullIndexRoot, "marfagenez1"))
         {
             throw new ArgumentException("The immutable marfagenez1 archive cannot contain code-index data.", nameof(indexRoot));
         }
+
+        Directory.CreateDirectory(fullIndexRoot);
+        _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
 
         var driveRoot = Path.GetPathRoot(_indexRoot)
             ?? throw new ArgumentException("Index root must be on a local drive.", nameof(indexRoot));
@@ -621,7 +621,7 @@ public sealed class CodeIndexStore
     }
 
     private static bool HasPathSegment(string path, string segment) =>
-        path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+        path.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar })
             .Any(part => string.Equals(part, segment, StringComparison.OrdinalIgnoreCase));
 
     private static bool HasUserTables(SqliteConnection connection)
