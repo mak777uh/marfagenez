@@ -6,6 +6,7 @@
 - Не использовать WSL/WSL2, Linux VM, Linux containers, Docker Desktop Linux backend, bash или POSIX-слои как скрытые зависимости.
 - Управляющее ядро: C#/.NET 10 LTS; scientific workers: CPython 3.14; formal proofs: Lean 4 + mathlib.
 - CI выполняется только на Windows runner. Не добавлять вторую платформу или portability abstraction.
+- GPU-зависимости не ставить в базовую среду: PyTorch/CUDA/CuPy подключать только под задачу, с Windows wheels и отдельной фиксацией версий/VRAM.
 - Не отключать Defender и не добавлять широкие exclusions ради скорости.
 
 ## Архив

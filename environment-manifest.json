@@ -33,5 +33,28 @@
     "workflow": ".github/workflows/windows-ci.yml",
     "local_windows_11_validation": "pending",
     "first_github_actions_run": "pending"
+  },
+  "science_profiles": {
+    "core": {
+      "python": "CPython 3.14 x64",
+      "gpu_dependencies": false,
+      "required_by_kernel": true
+    },
+    "optional_gpu": {
+      "enabled_by_default": false,
+      "packages": [
+        "PyTorch",
+        "CuPy"
+      ],
+      "versions": "pin per workload after Windows wheel and driver smoke-test",
+      "cuda_toolkit": "install only when a selected task requires native compilation",
+      "capture": [
+        "GPU model",
+        "driver version",
+        "runtime version",
+        "peak VRAM",
+        "disk footprint"
+      ]
+    }
   }
 }
