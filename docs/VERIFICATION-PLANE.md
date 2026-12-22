@@ -1,5 +1,9 @@
 # Unified Verification Plane
 
+## Architecture direction
+
+The target architecture and migration sequence are documented in [VERIFICATION-ARCHITECTURE.md](VERIFICATION-ARCHITECTURE.md). This file describes the first implementation layer; the architecture document defines the longer-term separation of provenance, verification obligations and scientific evidence.
+
 ## Purpose
 
 One interface connects agent workspaces to the scientific integrity system. It must answer:
