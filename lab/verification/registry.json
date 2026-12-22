@@ -202,6 +202,16 @@
       ],
       "depends_on": [],
       "description": "Canonical gate, checks, CI and toolchain contracts; selective verdicts are forbidden."
+    },
+    {
+      "id": "architecture_contract",
+      "kind": "architecture_contract",
+      "paths": [
+        "architecture-v2/**"
+      ],
+      "depends_on": [],
+      "description": "Versioned architecture contracts, proposed schemas, migration specifications and their executable smoke tests.",
+      "manual_review": true
     }
   ],
   "always_checks": [
@@ -418,6 +428,20 @@
       "timeout_seconds": 60,
       "parallel_safe": true,
       "description": "Tests the fail-closed wiring detector; a gate change still escalates to full gate."
+    },
+    {
+      "id": "architecture-contract-selftest",
+      "tier": "smoke",
+      "command": [
+        "{python}",
+        "architecture-v2/storage/selftest.py"
+      ],
+      "watches": [
+        "architecture_contract"
+      ],
+      "timeout_seconds": 30,
+      "parallel_safe": true,
+      "description": "Executes the architecture draft SQLite schema and verifies scientific outcome, execution status and control semantics."
     }
   ]
 }
