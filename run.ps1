@@ -68,7 +68,10 @@ switch ($Command) {
         Assert-Condition ($providerProfile.runtime.environment.CBM_ALLOWED_ROOT -like '*assigned disposable workspace*') 'Provider target-path policy is restricted to the assigned disposable workspace.'
         Assert-Condition ($providerProfile.runtime.isolated_cache_configuration.auto_index -eq $false -and $providerProfile.runtime.isolated_cache_configuration.auto_watch -eq $false -and $providerProfile.runtime.isolated_cache_configuration.watcher_enabled -eq $false) 'Provider automatic indexing and watchers are disabled by default.'
         Assert-Condition ($providerProfile.runtime.egress.default_policy -eq 'deny') 'Provider outbound network is denied by default.'
-        Assert-Condition ($providerProfile.artifact.sha256 -match '^[0-9a-f]{64}
+        $providerArtifactSha = [string]$providerProfile.artifact.sha256
+        Assert-Condition ($providerArtifactSha.Length -eq 64) 'Pinned Windows artifact SHA-256 has 64 hexadecimal characters.'
+        Assert-Condition ($providerArtifactSha -notmatch '[^0-9a-f]') 'Pinned Windows artifact SHA-256 contains only lowercase hexadecimal characters.'
+        Assert-Condition ($providerArtifactSha -eq [string]$manifest.code_intelligence.candidate_artifact_sha256) 'Provider profile artifact digest matches the environment manifest.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
         $workflowRoot = Join-Path $repoRoot '.github/workflows'
         $workflowFiles = @(Get-ChildItem -LiteralPath $workflowRoot -File -Recurse | Where-Object { $_.Extension -in @('.yml', '.yaml') })
