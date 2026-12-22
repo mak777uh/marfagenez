@@ -123,6 +123,18 @@ def validate_receipt_payload(
             problems.append(f"{surface_name}: checked_no_match requires a bounded query record")
 
         for index, item in enumerate(evidence):
+            if item.get("kind") == "query":
+                try:
+                    query_path = _safe_relative_path(item.get("artifact_path"))
+                    snapshot_path = _safe_relative_path(item.get("snapshot_artifact_path"))
+                    if query_path == snapshot_path:
+                        problems.append(
+                            f"{surface_name}.evidence[{index}]: query log and source snapshot "
+                            "must be separate artifacts"
+                        )
+                except ValueError:
+                    # The normal path checks below produce the detailed error.
+                    pass
             for path_field, hash_field, label in (
                 ("artifact_path", "sha256", "evidence"),
                 ("snapshot_artifact_path", "snapshot_sha256", "source snapshot"),
