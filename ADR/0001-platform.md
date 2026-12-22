@@ -21,9 +21,9 @@
 3. New CI has Windows runners only. The first workflow verifies the archive and platform contract; toolchain compile/tests join CI when the P1.5 solution exists.
 4. Runtime DB/CAS are outside Git and outside network/cloud-synced folders. The actual path is verified on the user's machine.
 5. Keep the base scientific environment small; install GPU wheels only for tasks that need them and record GPU model, driver, runtime, package versions and peak VRAM.
-5. Test SQLite WAL, locking, process cancellation, process-tree cleanup, atomic publication and crash recovery on the actual NTFS target.
-6. Do not disable Defender globally or apply broad exclusions to improve benchmark numbers.
-7. Do not claim that Windows CI has verified the user's local Windows 11 environment.
+6. Test SQLite WAL, locking, process cancellation, process-tree cleanup, atomic publication and crash recovery on the actual NTFS target.
+7. Do not disable Defender globally or apply broad exclusions to improve benchmark numbers.
+8. Do not claim that Windows CI has verified the user's local Windows 11 environment.
 
 ## Deferred
 
