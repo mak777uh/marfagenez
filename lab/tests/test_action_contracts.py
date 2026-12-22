@@ -205,12 +205,26 @@ class LiveRunShAuditTests(unittest.TestCase):
     def test_live_run_sh_callsite_coverage_is_complete_and_never_auto_promoted(self):
         root = Path(__file__).resolve().parents[2]
         report = build_action_audit(root)
-        self.assertEqual(report["callsite_count"], 421)
+        self.assertEqual(report["callsite_count"], 422)
         self.assertEqual(report["legacy_inventory_counts"], {
-            "preflight": 302, "run_timed": 53, "direct": 66, "sections": 52,
+            "preflight": 302, "run_timed": 53, "direct": 67, "sections": 52,
         })
         self.assertTrue(report["consistency"]["callsite_count_matches_legacy_inventory"])
         self.assertTrue(report["consistency"]["counts_match_legacy_inventory"])
+        selftest_calls = [
+            row for row in report["callsite_records"]
+            if row["command_text"] == "python3 lab/cli/main.py verify selftest --json"
+        ]
+        self.assertEqual(len(selftest_calls), 1)
+        selftest = selftest_calls[0]
+        self.assertEqual(selftest["function"], "do_lab")
+        self.assertEqual(selftest["section"], "Lab: тесты control plane (lab/tests)")
+        self.assertEqual(selftest["argv_prefix"], [
+            "python3", "lab/cli/main.py", "verify", "selftest", "--json",
+        ])
+        self.assertIsNone(selftest["parse_error"])
+        self.assertEqual(selftest["contract_status"], "unreviewed")
+        self.assertFalse(selftest["cacheable"])
         self.assertEqual(
             sum(group["callsite_count"] for group in report["action_candidates"]),
             report["callsite_count"],
