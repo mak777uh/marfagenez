@@ -5,10 +5,10 @@ import hashlib
 import json
 import pathlib
 import sqlite3
-import subprocess
 import tempfile
 import unittest
 
+from lab.service.control import ArtifactStore
 from lab.validators.research_cycle_receipt import (
     check_submission_receipt,
     validate_receipt_payload,
@@ -303,7 +303,7 @@ class ResearchCycleReceiptTest(unittest.TestCase):
 
 
 class SubmissionReceiptIntegrationTest(unittest.TestCase):
-    """The opt-in path reads trusted TaskVersion, message rows and committed bytes."""
+    """Validation must read the exact uploaded blobs, not files from a checkout."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -316,6 +316,7 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         for profile in (REPO / "lab" / "validators" / "profiles").glob("*-cycle-v1-1.0.0.json"):
             (profile_target / profile.name).write_bytes(profile.read_bytes())
 
+        self.store = ArtifactStore(self.root / "artifact-store")
         self.receipt, _, _, _ = fixture()
         self.base_commit = "b" * 40
         self.task_payload = {
@@ -324,6 +325,7 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
             "department": "formulas",
             "version": 2,
             "base_commit": self.base_commit,
+            "write_scope": ["research-cycle/receipt.json"],
             "validators": [{"profile": "formulas-cycle-v1", "version": "1.0.0"}],
         }
         unsigned = dict(self.task_payload)
@@ -332,48 +334,15 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         ).encode("utf-8")).hexdigest()
         self.task_payload["task_version_sha256"] = self.task_sha
 
-        query_path = self.root / "evidence" / "query-log.json"
-        snapshot_path = self.root / "evidence" / "search-index-snapshot.json"
-        query_path.parent.mkdir(parents=True)
-        query_bytes = b'{"query":"DOI and repair constraint relation"}\\n'
-        snapshot_bytes = b'{"source":"Europe PMC","snapshot":"pinned"}\\n'
-        query_path.write_bytes(query_bytes)
-        snapshot_path.write_bytes(snapshot_bytes)
-        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
-        evidence["sha256"] = hashlib.sha256(query_bytes).hexdigest()
-        evidence["snapshot_sha256"] = hashlib.sha256(snapshot_bytes).hexdigest()
-        self.receipt_path = self.root / "results" / "MATH-2026-0001" / "research-cycle" / "receipt.json"
-        self.receipt_path.parent.mkdir(parents=True)
-        self.receipt_bytes = json.dumps(
-            self.receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-        ).encode("utf-8")
-        self.receipt_path.write_bytes(self.receipt_bytes)
-
-        self.artifacts = [
-            {"path": "evidence/query-log.json", "sha256": evidence["sha256"],
-             "media_type": "application/json", "bytes": len(query_bytes)},
-            {"path": "evidence/search-index-snapshot.json", "sha256": evidence["snapshot_sha256"],
-             "media_type": "application/json", "bytes": len(snapshot_bytes)},
-            {"path": "results/MATH-2026-0001/research-cycle/receipt.json",
-             "sha256": hashlib.sha256(self.receipt_bytes).hexdigest(),
-             "media_type": "application/json", "bytes": len(self.receipt_bytes)},
-        ]
-
-        subprocess.run(["git", "init", str(self.root)], check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.invalid"],
-                       check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "Receipt Test"],
-                       check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "add", "."], check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "fixture"],
-                       check=True, capture_output=True)
-
         self.conn = sqlite3.connect(":memory:")
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(
             "CREATE TABLE tasks(id TEXT PRIMARY KEY, department TEXT NOT NULL);"
             "CREATE TABLE task_versions(task_id TEXT, version INTEGER, task_version_sha256 TEXT, payload_json TEXT);"
             "CREATE TABLE messages(id TEXT, sender TEXT, recipient TEXT, thread_id TEXT, ref TEXT, created_at_iso TEXT);"
+            "CREATE TABLE artifacts(sha256 TEXT PRIMARY KEY, bytes INTEGER, media_type TEXT, blob_id TEXT, upload_id TEXT, created_at TEXT);"
+            "CREATE TABLE uploads(upload_id TEXT PRIMARY KEY, agent_id TEXT, state TEXT, created_at TEXT);"
+            "CREATE TABLE upload_artifacts(upload_id TEXT, sha256 TEXT, media_type TEXT, created_at TEXT);"
         )
         self.conn.execute(
             "INSERT INTO tasks(id,department) VALUES(?,?)",
@@ -389,7 +358,30 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
              "research-cycle/MATH-2026-0001", "MATH-2026-0001",
              "2026-12-22T10:03:30Z"),
         )
-        self.conn.commit()
+        self.upload_id = "UPL-CYCLE-1"
+        self.conn.execute(
+            "INSERT INTO uploads(upload_id,agent_id,state,created_at) VALUES(?,?,?,?)",
+            (self.upload_id, "formulas-1", "closed", "2026-12-22T10:05:00Z"),
+        )
+
+        query_bytes = json.dumps(
+            {"query": "DOI and repair constraint relation"}, sort_keys=True
+        ).encode("utf-8") + bytes([10])
+        snapshot_bytes = json.dumps(
+            {"source": "Europe PMC", "snapshot": "pinned"}, sort_keys=True
+        ).encode("utf-8") + bytes([10])
+        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
+        evidence["sha256"] = hashlib.sha256(query_bytes).hexdigest()
+        evidence["snapshot_sha256"] = hashlib.sha256(snapshot_bytes).hexdigest()
+        receipt_bytes = json.dumps(
+            self.receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+
+        self.artifacts = []
+        self.blob_digests = {}
+        self._register_blob("evidence/query-log.json", query_bytes, "application/json")
+        self._register_blob("evidence/search-index-snapshot.json", snapshot_bytes, "application/json")
+        self._register_blob("research-cycle/receipt.json", receipt_bytes, "application/json")
         self.submission = {
             "task_id": "MATH-2026-0001",
             "task_version": 2,
@@ -400,19 +392,54 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
             "submitted_at": "2026-12-22T10:05:00Z",
         }
 
+        # Decoy working-tree copies are deliberately separate from uploaded blobs.
+        for item in self.artifacts:
+            target = self.root / item["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"checkout decoy; not the uploaded artifact")
+        self.conn.commit()
+
+    def _register_blob(self, path, data, media_type):
+        digest = self.store.put(data)
+        descriptor = {
+            "path": path, "sha256": digest,
+            "media_type": media_type, "bytes": len(data),
+        }
+        self.artifacts.append(descriptor)
+        self.blob_digests[path] = digest
+        self.conn.execute(
+            "INSERT INTO artifacts(sha256,bytes,media_type,blob_id,upload_id,created_at) "
+            "VALUES(?,?,?,?,?,?)",
+            (digest, len(data), media_type, digest, self.upload_id, "2026-12-22T10:04:00Z"),
+        )
+        self.conn.execute(
+            "INSERT INTO upload_artifacts(upload_id,sha256,media_type,created_at) VALUES(?,?,?,?)",
+            (self.upload_id, digest, media_type, "2026-12-22T10:04:00Z"),
+        )
+        return descriptor
+
     def tearDown(self):
         self.conn.close()
         self.tmp.cleanup()
 
     def check(self, validator=("formulas-cycle-v1", "1.0.0")):
-        return check_submission_receipt(self.root, self.conn, self.submission, validator)
+        self.submission["artifacts_json"] = json.dumps(self.artifacts)
+        return check_submission_receipt(
+            self.root, self.conn, self.submission, validator,
+            artifact_store=self.store,
+        )
 
-    def test_opt_in_profile_accepts_one_content_addressed_receipt(self):
+    def test_opt_in_profile_accepts_uploaded_content_addressed_receipt(self):
+        result = self.check()
+        self.assertEqual(result["rc"], 0, result["evidence"])
+
+    def test_checkout_file_tampering_does_not_replace_uploaded_bytes(self):
+        (self.root / "evidence" / "query-log.json").write_bytes(b'{"query":"checkout tamper"}')
         result = self.check()
         self.assertEqual(result["rc"], 0, result["evidence"])
 
     def test_opt_in_profile_rejects_missing_receipt(self):
-        self.submission["artifacts_json"] = json.dumps(self.artifacts[:-1])
+        self.artifacts = self.artifacts[:-1]
         result = self.check()
         self.assertEqual(result["rc"], 1)
         self.assertIn("exactly one", result["evidence"])
@@ -433,40 +460,28 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         self.assertEqual(result["rc"], 1)
         self.assertIn("does not match the task department", result["evidence"])
 
-    def test_changed_evidence_bytes_in_new_commit_are_rejected(self):
-        (self.root / "evidence" / "query-log.json").write_bytes(
-            b'{"query":"tampered"}' + bytes([10])
-        )
-        subprocess.run(["git", "-C", str(self.root), "add", "evidence/query-log.json"],
-                       check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "tamper evidence"],
-                       check=True, capture_output=True)
+    def test_tampered_uploaded_evidence_blob_is_rejected(self):
+        digest = self.blob_digests["evidence/query-log.json"]
+        self.store.path(digest).write_bytes(b'{"query":"tampered blob"}')
         result = self.check()
         self.assertEqual(result["rc"], 1)
-        self.assertIn("committed bytes", result["evidence"])
+        self.assertIn("SHA-256", result["evidence"])
 
-    def test_duplicate_json_keys_in_receipt_are_rejected_even_when_manifest_matches(self):
+    def test_duplicate_json_keys_in_uploaded_receipt_are_rejected(self):
         duplicate_json = b'{"schema":"research-cycle-receipt/v1","schema":"research-cycle-receipt/v1"}'
-        self.receipt_path.write_bytes(duplicate_json)
-        self.artifacts[-1]["sha256"] = hashlib.sha256(duplicate_json).hexdigest()
-        self.artifacts[-1]["bytes"] = len(duplicate_json)
-        self.submission["artifacts_json"] = json.dumps(self.artifacts)
-        subprocess.run(["git", "-C", str(self.root), "add", str(self.receipt_path.relative_to(self.root))],
-                       check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "duplicate receipt JSON key"],
-                       check=True, capture_output=True)
+        old_receipt = next(x for x in self.artifacts if x["path"] == "research-cycle/receipt.json")
+        self.artifacts.remove(old_receipt)
+        self._register_blob("research-cycle/receipt.json", duplicate_json, "application/json")
         result = self.check()
         self.assertEqual(result["rc"], 1)
         self.assertIn("duplicate JSON key", result["evidence"])
 
-    def test_symlink_evidence_is_rejected(self):
-        evidence_path = self.root / "evidence" / "query-log.json"
-        evidence_path.unlink()
-        evidence_path.symlink_to("search-index-snapshot.json")
-        subprocess.run(["git", "-C", str(self.root), "add", "-A", "evidence/query-log.json"],
-                       check=True, capture_output=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "replace evidence with symlink"],
-                       check=True, capture_output=True)
+    def test_symlink_uploaded_evidence_blob_is_rejected(self):
+        digest = self.blob_digests["evidence/query-log.json"]
+        other = self.blob_digests["evidence/search-index-snapshot.json"]
+        path = self.store.path(digest)
+        path.unlink()
+        path.symlink_to(self.store.path(other))
         result = self.check()
         self.assertEqual(result["rc"], 1)
         self.assertIn("symlink", result["evidence"])
