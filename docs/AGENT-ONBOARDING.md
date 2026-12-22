@@ -53,6 +53,31 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
    ```
    This returns a read-only snapshot of the existing Control Plane queue, tasks requiring main, active leases, and actionable main-directed messages. Task summaries are marked `verified` only after recomputing the TaskVersion digest and validating its schema. Active leases include a boot/monotonic-expiry health classification; it is diagnostic, not authorization. It does not create a second board or authorize decisions.
 
+## Verification Plane
+
+Use the unified verification interface from the current environment checkout:
+
+```bash
+# Explain the current dependency-aware check plan (read-only)
+python3 lab/cli/main.py verify plan --base origin/master --tier targeted
+
+# Explain how one changed file propagates through scientific/code artifacts
+python3 lab/cli/main.py verify explain --path kg/nodes.jsonl
+
+# Execute only a READY selective plan and save an immutable local receipt
+python3 lab/cli/main.py verify run --base origin/master --tier targeted
+
+# Include expensive language-specific checks when the affected graph requires them
+python3 lab/cli/main.py verify plan --base origin/master --tier integration
+
+# Inspect local receipts
+python3 lab/cli/main.py verify receipts
+```
+
+The planner follows the artifact dependency graph (for example Rust model → experiment outputs → evidence claims and Lean declarations → reviewed formula links → claims). It runs only registered checks for the impacted closure. Unmapped executable/scientific-data paths are BLOCKED; gate, check, workflow and toolchain changes require the canonical full gate; methodological and policy changes may require human review.
+
+A selective PASS is not scientific acceptance and does not replace `bash run.sh all`, independent review, or trusted validation of an untrusted submission. The first rollout runs beside the existing gate; the registry and planner must be compared against full-gate outcomes before any CI cutover.
+
 5. **Continue only after `READY`.** The entry tool checks the claimed task and immutable TaskVersion hash/schema, exactly one active lease for the agent, lease version/epoch/boot/expiry, dependency-row consistency, resolved Git `base_commit` (including schema-permitted short SHA references), worktree change scope, registered rights principal, and KG node-index freshness. Current rules, rights, role cards and validator/runtime engine are read from the current environment checkout; the immutable TaskVersion is checked against the `task.schema.json` and `common.schema.json` pair at its own `base_commit`, while task files, Atlas/Queue and KG are pinned to that task base. Both revisions appear in the package. Initial entry should use a clean worktree. On re-entry, changes are allowed only when every changed path is inside the task's `write_scope` and outside protected paths and pinned context sources; those changes are reported in the package. Expected output files are pinned to their original blob at `base_commit`, with a separate working-tree hash. It returns:
    - the task contract and the complete assigned role card (new specialist duties cannot be filtered out by keywords);
    - a compact operating frame projected from the existing scientific goal (including the L1–L4 target and “слон”), evidence/WSL protocol, autonomy rules, lab charter, and common obligations (each source is SHA-256 pinned);

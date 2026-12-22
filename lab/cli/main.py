@@ -182,6 +182,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     en.add_argument("--format", choices=("json", "text"), default="json")
 
+    # Verification Plane is read-only while planning; running a registered
+    # selective plan is explicit and never opens the Control Plane writer.
+    vf = sub.add_parser("verify", help="plan or run dependency-aware scientific/code verification")
+    vsub = vf.add_subparsers(dest="verify_action", required=True)
+    vp = vsub.add_parser("plan", help="show the checks required by the current Git diff")
+    vp.add_argument("--base", default="origin/master")
+    vp.add_argument("--no-base", action="store_true", help="plan only the working tree against HEAD")
+    vp.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")
+    vp.add_argument("--json", action="store_true")
+    ve = vsub.add_parser("explain", help="explain which verification routes a path activates")
+    ve.add_argument("--path", required=True)
+    ve.add_argument("--json", action="store_true")
+    vr = vsub.add_parser("run", help="execute only a READY registered plan; write an immutable receipt")
+    vr.add_argument("--base", default="origin/master")
+    vr.add_argument("--no-base", action="store_true")
+    vr.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")
+    vr.add_argument("--max-workers", type=int, default=4)
+    vr.add_argument("--plan-sha256", default=None, help="refuse if the freshly computed plan differs")
+    vr.add_argument("--json", action="store_true")
+    vs = vsub.add_parser("receipts", help="list local immutable verification receipts")
+    vs.add_argument("--limit", type=int, default=20)
+    vs.add_argument("--json", action="store_true")
+
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
     pub.add_argument("file")
 
@@ -394,6 +417,10 @@ def main(argv=None) -> int:
     # Context entry is deliberately handled BEFORE constructing ControlPlane2.
     # Its compiler opens the canonical DB in SQLite read-only/query-only mode;
     # invoking the ordinary writer service here would defeat that trust boundary.
+    if args.cmd == "verify":
+        from lab.verification.cli import main as verification_cli
+        return verification_cli(args, repo_root)
+
     if args.cmd == "enter":
         from lab.agent_environment import (
             EnvironmentError, compile_context, compile_main_context, render_text

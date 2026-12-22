@@ -1,0 +1,392 @@
+{
+  "schema": "marfagenez.verification-registry/v1",
+  "version": 1,
+  "description": "Machine-readable map from changed source/data artifacts to downstream integrity checks. Selective mode is conservative and never replaces the canonical full gate.",
+  "artifacts": [
+    {
+      "id": "verification_plane",
+      "kind": "runtime",
+      "paths": [
+        "lab/verification/**",
+        "lab/tests/test_verification_plane.py"
+      ],
+      "depends_on": [],
+      "description": "Verification registry, planner, CLI and regression tests."
+    },
+    {
+      "id": "agent_environment",
+      "kind": "runtime",
+      "paths": [
+        "lab/agent_environment.py",
+        "tools/agent_enter.py",
+        "docs/AGENT-ONBOARDING.md",
+        "lab/workcells/*/ROLE.md"
+      ],
+      "depends_on": [],
+      "description": "Agent identity, context compilation and role contracts."
+    },
+    {
+      "id": "control_plane",
+      "kind": "runtime",
+      "paths": [
+        "lab/service/**",
+        "lab/schemas/v1/task.schema.json",
+        "lab/schemas/v1/common.schema.json",
+        "lab/validators/**",
+        "lab/tests/test_control.py",
+        "lab/tests/test_v2_ops.py",
+        "lab/tests/test_validate_submission.py"
+      ],
+      "depends_on": [],
+      "description": "Task, lease, validation and integration state."
+    },
+    {
+      "id": "rust_model",
+      "kind": "code",
+      "paths": [
+        "core/**"
+      ],
+      "depends_on": [],
+      "description": "Rust simulator and executable research models."
+    },
+    {
+      "id": "lean_formal",
+      "kind": "formal",
+      "paths": [
+        "laws/**",
+        "tools/lean_impact.py",
+        "tools/lean_changed.sh",
+        "lab/lean_formula_index.py",
+        "lab/lean-index-export.py"
+      ],
+      "depends_on": [],
+      "description": "Lean source modules and their dependency tooling."
+    },
+    {
+      "id": "knowledge_graph",
+      "kind": "scientific_data",
+      "paths": [
+        "kg/**",
+        "lab/lean-formula-links.json",
+        "lab/empirical-lean-links.json"
+      ],
+      "depends_on": [],
+      "description": "Claims, formulas, evidence and graph relations."
+    },
+    {
+      "id": "literature_map",
+      "kind": "scientific_data",
+      "paths": [
+        "literature/map/**",
+        "papers/**",
+        "kg/lit/**",
+        "docs/ELEPHANT-LITERATURE.md",
+        "literature/doi-cache.json"
+      ],
+      "depends_on": [],
+      "description": "Literature records, source artifacts, map cells and edges."
+    },
+    {
+      "id": "experiment_design",
+      "kind": "scientific_design",
+      "paths": [
+        "docs/prereg/**",
+        "lab/schemas/v2/experiment-*",
+        "lab/validators/experiment_spec_check.py"
+      ],
+      "depends_on": [],
+      "manual_review": true,
+      "description": "Preregistration and experiment design contracts; methodological review remains human-owned."
+    },
+    {
+      "id": "experiment_results",
+      "kind": "scientific_data",
+      "paths": [
+        "results/**",
+        "lab/workcells/experiments/results/**",
+        "lab/state/experiment-passports/**"
+      ],
+      "depends_on": [
+        "rust_model",
+        "experiment_design"
+      ],
+      "description": "Experiment outputs, analysis artifacts, passports and findings."
+    },
+    {
+      "id": "formula_links",
+      "kind": "scientific_crosswalk",
+      "paths": [
+        "lab/lean-formula-links.json",
+        "lab/empirical-lean-links.json"
+      ],
+      "depends_on": [
+        "knowledge_graph",
+        "lean_formal"
+      ],
+      "description": "Explicit reviewed relations between KG formulas and Lean declarations."
+    },
+    {
+      "id": "evidence_claims",
+      "kind": "scientific_crosswalk",
+      "paths": [
+        "kg/claims.jsonl",
+        "kg/nodes.jsonl",
+        "docs/ELEPHANT-LITERATURE.md"
+      ],
+      "depends_on": [
+        "knowledge_graph",
+        "literature_map",
+        "experiment_results",
+        "formula_links"
+      ],
+      "description": "Evidence trails connecting claims to literature, experiments and formal results."
+    },
+    {
+      "id": "research_protocol",
+      "kind": "policy",
+      "paths": [
+        "GOAL.md",
+        "PROTOCOL.md",
+        "AUTONOMY.md",
+        "AGENTS.md",
+        "lab/CHARTER.md",
+        "lab/MAIN.md",
+        "docs/COMMON-OBLIGATIONS.md",
+        "docs/TOOLS-REGISTRY.md",
+        "lab/workcells/*/ROLE.md"
+      ],
+      "depends_on": [],
+      "manual_review": true,
+      "description": "Scientific and role contracts; changing them requires explicit human/main review."
+    },
+    {
+      "id": "gate_contract",
+      "kind": "ci",
+      "paths": [
+        "run.sh",
+        "checks/**",
+        ".github/workflows/**",
+        "laws/lakefile.toml",
+        "laws/lean-toolchain",
+        "laws/lake-manifest.json",
+        "pyproject.toml",
+        "core/Cargo.toml"
+      ],
+      "depends_on": [],
+      "description": "Canonical gate, checks, CI and toolchain contracts; selective verdicts are forbidden."
+    }
+  ],
+  "always_checks": [
+    "verification-plane-selftest"
+  ],
+  "checks": [
+    {
+      "id": "verification-plane-selftest",
+      "tier": "smoke",
+      "command": [
+        "{python}",
+        "-m",
+        "unittest",
+        "-q",
+        "lab.tests.test_verification_plane"
+      ],
+      "watches": [
+        "verification_plane"
+      ],
+      "timeout_seconds": 30,
+      "parallel_safe": true,
+      "always": true,
+      "description": "Tests the registry, dependency planner, Git change collection and receipt semantics."
+    },
+    {
+      "id": "agent-environment-unit",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "-m",
+        "unittest",
+        "-q",
+        "lab.tests.test_agent_environment"
+      ],
+      "watches": [
+        "agent_environment"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": true,
+      "resource_group": "agent-environment",
+      "description": "Runs the focused synthetic Git/SQLite regression suite for agent context."
+    },
+    {
+      "id": "control-plane-regression",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "-m",
+        "unittest",
+        "-q",
+        "lab.tests.test_control",
+        "lab.tests.test_v2_ops",
+        "lab.tests.test_validate_submission"
+      ],
+      "watches": [
+        "control_plane"
+      ],
+      "timeout_seconds": 600,
+      "parallel_safe": false,
+      "resource_group": "control-plane",
+      "description": "Runs the directly affected Control Plane and submission lifecycle tests."
+    },
+    {
+      "id": "rust-core-tests",
+      "tier": "integration",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "core/Cargo.toml",
+        "--tests"
+      ],
+      "watches": [
+        "rust_model"
+      ],
+      "timeout_seconds": 1800,
+      "parallel_safe": false,
+      "resource_group": "rust-target",
+      "description": "Runs Rust integration tests when simulator sources change."
+    },
+    {
+      "id": "lean-impact-build",
+      "tier": "integration",
+      "command": [
+        "{python}",
+        "tools/lean_impact.py",
+        "--base",
+        "{base}",
+        "--run",
+        "fast"
+      ],
+      "cwd": ".",
+      "watches": [
+        "lean_formal"
+      ],
+      "timeout_seconds": 1800,
+      "parallel_safe": false,
+      "resource_group": "lean-build",
+      "description": "Uses the existing reverse-transitive Lean import graph to type-check changed modules and their importers."
+    },
+    {
+      "id": "kg-claim-coverage",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/kg_claim_coverage.py"
+      ],
+      "watches": [
+        "knowledge_graph"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": true,
+      "description": "Checks scientific claim support, evidence links and provenance."
+    },
+    {
+      "id": "literature-record-contract",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/literature_contract.py"
+      ],
+      "watches": [
+        "literature_map"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": true,
+      "description": "Checks literature identifiers, access levels, source artifacts, hashes and bibliography cache."
+    },
+    {
+      "id": "literature-map-contract",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/map_contract.py"
+      ],
+      "watches": [
+        "literature_map"
+      ],
+      "timeout_seconds": 120,
+      "parallel_safe": true,
+      "description": "Checks map cells, evidence, conditions, edge endpoints and confidence constraints."
+    },
+    {
+      "id": "experiment-result-contract",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/contract.py"
+      ],
+      "watches": [
+        "experiment_results"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": true,
+      "description": "Checks result schema, controls, arm hashes, verdicts and recorded toolchains."
+    },
+    {
+      "id": "finding-artifact-integrity",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/finding_artifacts.py"
+      ],
+      "watches": [
+        "experiment_results"
+      ],
+      "timeout_seconds": 120,
+      "parallel_safe": true,
+      "description": "Checks that findings point to reproducible result artifacts."
+    },
+    {
+      "id": "claim-evidence-verification",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/claim_evidence_quote.py"
+      ],
+      "watches": [
+        "evidence_claims"
+      ],
+      "timeout_seconds": 300,
+      "parallel_safe": true,
+      "rc2_is_inconclusive": true,
+      "description": "Independently checks quote location, literal text and source SHA-256; rc=2 stays inconclusive, never green."
+    },
+    {
+      "id": "lean-formula-link-audit",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/lean_link_review.py"
+      ],
+      "watches": [
+        "formula_links"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": true,
+      "description": "Checks reviewed KG-to-Lean relations and the current formula index."
+    },
+    {
+      "id": "gate-wiring-audit",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "checks/gate_wiring.py",
+        "--selftest"
+      ],
+      "watches": [
+        "gate_contract"
+      ],
+      "timeout_seconds": 60,
+      "parallel_safe": true,
+      "description": "Tests the fail-closed wiring detector; a gate change still escalates to full gate."
+    }
+  ]
+}
