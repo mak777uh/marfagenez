@@ -84,3 +84,14 @@ This protocol does not create terminal tabs, switch focus between GUI terminals,
 Keep the current task/message Control Plane and canonical research pipeline in place. The new cycle is initially additive: context projection, read-only inbox, audit due state, and protocol simulation. Do not bypass existing validation, submissions, reviews, trusted gates or main integration.
 
 For each later migration, compare old and new paths on identical inputs: coverage, missed findings, false positives, reproducibility, latency, resource use and failure visibility. Retire a legacy route only after the replacement demonstrates equal-or-better detection on a blinded regression set and a rollback path remains. No cutover is inferred from a successful unit test or a few green runs.
+
+
+## 8. Поток задач и ресурсная экономика
+
+Для задач, связанных с производительностью, самообучением, распределением ресурсов, простоями или адаптацией, применять отдельный протокол [STREAM-ECONOMY-RESEARCH-PROGRAM.md](STREAM-ECONOMY-RESEARCH-PROGRAM.md), связанный с разделом 10 GOAL.md.
+
+Это не обязательная дополнительная работа для каждого агента. Маршрут включается по предметной релевантности. В нём обязательны различение потока задач и физического/вычислительного ресурса, входа и выхода, качества и скорости, стоимости и полезной производительности, внешнего и внутреннего времени. Сначала инвентаризация существующих приборов и replay, затем baseline, дефицит, простой/resume, замкнутая адаптация и лишь потом наследуемое самообучение.
+
+До появления данных не объявлять «пищей» один скаляр, не считать ускорение доказательством эволюции и не вводить смерть как обязательную реакцию на ресурсный дефицит. Для вычислительной системы проверять graceful degradation, checkpoint/resume и отсутствие бессмысленной фоновой активности. Для модели живой организации физический обмен и возможность остановки потока остаются отдельным эмпирическим вопросом.
+
+В каждом релевантном TaskVersion агент должен оставить ссылки на: поток/датасет и его паспорт; входы и критерии корректного выхода; baseline и контроли; ресурсные лимиты и метод измерения; prereg/stop rule; run IDs и сырые результаты; формулы/Lean, если возникло формальное утверждение; литературу, если она ограничивает механизм. Неизмеренные ресурсы и неизвестные поля маркируются явно, а не приравниваются к нулю.
