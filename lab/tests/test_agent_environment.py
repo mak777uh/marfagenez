@@ -616,7 +616,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             (self.root / "GOAL.md").read_text(encoding="utf-8") + "\nchanged\n",
             encoding="utf-8",
         )
-        with self.assertRaisesRegex(EnvironmentError, "pinned context source changed in worktree"):
+        with self.assertRaisesRegex(EnvironmentError, "current environment source changed in its checkout|pinned context source changed in worktree"):
             self.run_context()
 
     def test_rejects_expected_output_outside_write_scope(self):
