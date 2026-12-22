@@ -156,11 +156,13 @@ Use `python3 lab/cli/main.py <command> --help` where available. Do not invent en
 
 - `lab/state/control.db` is the canonical control state. Do not read/write `.coord/` as live state.
 - `tools/coord.py` is read-only diagnostics only; its mutation commands intentionally fail closed.
-- Executors do not commit, push, merge, or modify another agent's claimed task.
+- Executors do not independently commit/push/merge or modify another agent's claimed task. They submit work through the canonical Control Plane; this worker boundary does not authorize leaving accepted work unpublished.
+- **Standing owner authorization (2026-12-22):** the main integrator is expected and authorized to commit and publish accepted, verified implementation/documentation changes to the default branch `master` automatically. Do not ask the owner for a separate approval for every routine change. Work branches and pull requests are staging/verification mechanisms, not the final delivery location.
+- The main integrator must preserve authored history and journal receipts, run the required verification for the affected scope, push/merge only after those checks pass, and verify that the published commit is reachable from `origin/master`. Never force-push or bypass a failing/unfinished required gate. If branch protection or CI prevents publication, retain the named branch/PR, state the exact blocker, and complete publication automatically once it is cleared.
 - Do not edit task versions, schemas, trusted checks, raw data, or sealed result bundles unless the task explicitly grants that scope and `main` approves the integration route.
 - Do not run external actions, enable network access, or access secrets unless the owner explicitly authorizes that exact action.
 - A scientific failure can be a valid submission. Never rerun until a desired outcome appears.
-- `accepted`, `integrated`, and `pushed` are separate states. Push is never automatic; it requires the owner's explicit instruction.
+- `accepted`, `integrated`, and `pushed` are separate states. Mark `pushed` only after verifying the commit on `origin/master`; the standing owner authorization above removes per-change permission prompts but does not remove verification or integrity gates.
 
 ## Where to report blockers
 
