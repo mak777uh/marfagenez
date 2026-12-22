@@ -39,6 +39,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             "lab/schemas/v1/common.schema.json", "lab/service/control.py",
             "lab/agent_environment.py", "lab/cli/main.py", "tools/agent_enter.py",
             "docs/COMMON-OBLIGATIONS.md", "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            "docs/MATH-CONTOUR-ROLE-001.md",
             "lab/research_cycle.py", "docs/TOOLS-REGISTRY.md",
             "docs/ATLAS.md", "docs/QUEUE.md", "lab/workcells/coder/ROLE.md",
             "tools/fixture.py", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
