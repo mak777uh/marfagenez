@@ -256,3 +256,12 @@ Use the task's documented submission or message channel. If the CLI does not exp
 ### Отметка в отчёте
 
 Если объёмную работу делал субагент — скажи это. Не выдавай его работу за свою.
+
+
+## Opt-in research-cycle receipt
+
+A TaskVersion may pin one of the department-specific `*-cycle-v1@1.0.0` profiles. Only then is `research-cycle/receipt.json` mandatory. The worker's `enter --format text` output shows the exact profile, task-version SHA-256, agent, department and base commit; do not reconstruct or guess these pins.
+
+The receipt is a bundle artifact, validated by the trusted submission path. Each evidence item must be backed by a submitted artifact hash; a no-match query additionally carries a separate source/index snapshot hash. Record unavailable and not-applicable honestly, and route real cross-role findings to main through Control Plane messages. A successful receipt validates process and artifact integrity only; it is not scientific acceptance and does not change the status of a claim, theorem or experiment.
+
+Legacy TaskVersions without the matching opt-in profile keep their existing submission requirements. See `docs/MATH-CONTOUR-CYCLE-RECEIPT-IMPLEMENTATION.md` for the exact schema and rollout contract.
