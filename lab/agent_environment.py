@@ -1109,17 +1109,21 @@ def compile_context(
     payload = task["payload"]
     department = str(task["department"])
     cycle_profile = f"{department}-cycle-v1"
-    if any(
-        isinstance(item, dict) and item.get("profile") in {
-            "experiments-cycle-v1", "formulas-cycle-v1",
-            "knowledge-cycle-v1", "code-cycle-v1",
-        }
-        for item in (payload.get("validators") or [])
-    ):
-        if not any(
-            isinstance(item, dict) and item.get("profile") == cycle_profile
-            for item in (payload.get("validators") or [])
-        ):
+    selected_validators = payload.get("validators") or []
+    cycle_profiles = {
+        "experiments-cycle-v1", "formulas-cycle-v1",
+        "knowledge-cycle-v1", "code-cycle-v1",
+    }
+    selected_cycle = [
+        item for item in selected_validators
+        if isinstance(item, dict) and item.get("profile") in cycle_profiles
+    ]
+    if selected_cycle:
+        if len(selected_validators) != 1 or len(selected_cycle) != 1:
+            raise EnvironmentError(
+                "an opt-in research-cycle profile must be the sole pinned task validator"
+            )
+        if selected_cycle[0].get("profile") != cycle_profile:
             raise EnvironmentError(
                 f"opt-in research-cycle validator must match task department {department!r}"
             )
