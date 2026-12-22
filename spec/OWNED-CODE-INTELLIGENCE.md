@@ -1,12 +1,12 @@
 # Owned Code Intelligence Engine — implementation specification
 
 **Status:** accepted direction / OWN-0 desk audit completed / file-level intake pending  
-**Target:** Windows 11 x64, C#/.NET 10, local NTFS  
+**Target:** Windows 11 x64, C#/.NET 10 control plane/API, optional measured native worker, local NTFS  
 **Primary ADR:** `ADR/0004-owned-code-intelligence.md`
 
 ## 1. Product boundary
 
-Build one Marfagenez-owned engine that answers source-grounded questions for native harnesses and the operator. It is not an agent, does not own model turns or private agent memory, and does not replace compiler, tests or Lean.
+Build one Marfagenez-owned engine that answers source-grounded questions for native harnesses and the operator. The C#/.NET 10 kernel owns task lifecycle, source authorization, public CLI/MCP broker and provenance. The actual extraction/graph compute core may be first-party C# or selected Rust modules; decide only after the CodeGraph-Rust-vs-C# same-task benchmark. Marfagenez always owns the external contract, snapshot binding, index lifecycle, coverage/freshness semantics and final data model. It is not an agent, does not own model turns or private agent memory, and does not replace compiler, tests or Lean.
 
 The engine owns repository/source snapshot identity, file inventory, parser coverage, normalized symbols and typed edges, rebuildable SQLite code index, exact source locators, deterministic search/trace/impact queries, PowerShell CLI, brokered MCP surface, and donor source/license manifest.
 
@@ -28,13 +28,6 @@ Candidate roles (exact source commits and current dispositions are pinned in `th
 - **Tree-sitter core** (`tree-sitter/tree-sitter`, MIT, commit `5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc`): preferred generic syntax substrate candidate. Every grammar is an independent license/provenance item.
 - **SCIP protocol** (`scip-code/scip`, Apache-2.0, commit `cd376cb90e66e8df84f58652b8109d779ef85199`): optional interoperable index format, not a required external daemon. Use compiler-indexer provenance to qualify exact semantic edges.
 - **Native semantic adapters:** Roslyn for C#, PowerShell AST/token stream, CPython 3.14 AST, and Lean LSP for navigation. A language server or parser never replaces compiler/Lean replay.
-- **Codebase Memory MCP:** inspect graph/indexing/coverage/locator ideas and selected MIT source files. Do not copy whole app, updater, installer, MCP transport or cache schema.
-- **SpannerCG:** inspect local SQLite adapter, symbol/edge modeling and MCP patterns; selectively reuse MIT files only if they outperform first-party alternatives and npm transitive licenses are acceptable. Do not inherit Node or Cloud Spanner.
-- **CodeGraph:** inspect graph algorithms and MCP design; Apache-2.0 components only after Windows and dependency audit.
-- **Tree-sitter:** parser engine/ABI and selected grammar repositories; grammar licenses tracked separately.
-- **SCIP:** stable interchange schema for symbol occurrences/relationships where useful; no requirement to run every SCIP indexer.
-- **Serena/LSP ecosystem:** use protocol semantics as reference. Do not copy Serena application GPL code into core; separately MIT-licensed components can be assessed independently.
-- **Language-native APIs:** Roslyn, PowerShell AST, CPython AST and Lean server/compiler provide higher-confidence semantic slices than generic parsing when available.
 
 Imported source goes under `third_party/<component>/` with unmodified notices, `UPSTREAM.md`, exact commit, file manifest, license and modification patch. Do not flatten donor code into first-party directories. A source-intake check rejects missing/unknown license records.
 
