@@ -429,8 +429,8 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         self.assertIn("does not match the task department", result["evidence"])
 
     def test_changed_evidence_bytes_in_new_commit_are_rejected(self):
-        (self.root / "evidence" / "query-log.json").write_text(
-            '{"query":"tampered"}\\n', encoding="utf-8"
+        (self.root / "evidence" / "query-log.json").write_bytes(
+            b'{"query":"tampered"}' + bytes([10])
         )
         subprocess.run(["git", "-C", str(self.root), "add", "evidence/query-log.json"],
                        check=True, capture_output=True)
@@ -439,6 +439,20 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         result = self.check()
         self.assertEqual(result["rc"], 1)
         self.assertIn("committed bytes", result["evidence"])
+
+    def test_duplicate_json_keys_in_receipt_are_rejected_even_when_manifest_matches(self):
+        duplicate_json = b'{"schema":"research-cycle-receipt/v1","schema":"research-cycle-receipt/v1"}'
+        self.receipt_path.write_bytes(duplicate_json)
+        self.artifacts[-1]["sha256"] = hashlib.sha256(duplicate_json).hexdigest()
+        self.artifacts[-1]["bytes"] = len(duplicate_json)
+        self.submission["artifacts_json"] = json.dumps(self.artifacts)
+        subprocess.run(["git", "-C", str(self.root), "add", str(self.receipt_path.relative_to(self.root))],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "duplicate receipt JSON key"],
+                       check=True, capture_output=True)
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("duplicate JSON key", result["evidence"])
 
     def test_symlink_evidence_is_rejected(self):
         evidence_path = self.root / "evidence" / "query-log.json"
