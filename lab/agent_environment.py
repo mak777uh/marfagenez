@@ -1917,8 +1917,8 @@ def render_text(context: dict[str, Any]) -> str:
             + " department=" + str(task["department"])
             + " base_commit=" + str(task["base_commit"]),
             "RESEARCH-RECEIPT-REQUIRED: include exactly one content-addressed "
-            + receipt.get("artifact_path_suffix", "research-cycle/receipt.json")
-            + " in this submission bundle.",
+            + receipt.get("artifact_path", "research-cycle/receipt.json")
+            + " in this submission bundle (exact path is pre-authorized in write_scope).",
             "RESEARCH-RECEIPT-PROFILE: "
             + str(pinned.get("profile")) + "@" + str(pinned.get("version")),
             "RESEARCH-RECEIPT-SCHEMA: " + receipt.get("schema_path", ""),
