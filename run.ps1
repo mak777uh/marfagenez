@@ -48,47 +48,13 @@ switch ($Command) {
         $hasWindowsRunner = $false
         foreach ($workflowFile in $workflowFiles) {
             $workflow = Get-Content -LiteralPath $workflowFile.FullName -Raw
-            if ($workflow -match '(?im)^\s*runs-on:\s*windows-latest\s*
-        Write-Host 'Windows-native repository contract verified.'
-    }
-    'doctor' {
-        $os = Get-CimInstance -ClassName Win32_OperatingSystem
-        Assert-Condition ($os.Caption -match 'Windows 11') 'Host operating system is Windows 11.'
-        Assert-Condition ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -eq 'X64') 'Host architecture is x64.'
-        $sdks = & dotnet --list-sdks 2>&1
-        Assert-Condition (($LASTEXITCODE -eq 0) -and (($sdks -join "`n") -match '(?m)^10\.')) '.NET 10 SDK is installed.'
-        $python = Get-Command python -ErrorAction SilentlyContinue
-        Assert-Condition ($null -ne $python) 'Python command is available.'
-        $pythonVersion = & python --version 2>&1 | Out-String
-        Assert-Condition (($LASTEXITCODE -eq 0) -and ($pythonVersion -match 'Python 3\.14')) 'CPython 3.14 is available.'
-        $lean = Get-Command lean -ErrorAction SilentlyContinue
-        if ($null -ne $lean) { Write-Host '[INFO] Lean command found; exact toolchain pin is checked by the formal project.' }
-        else { Write-Host '[INFO] Lean is not required by the P0 baseline; install before the formal-math milestone.' }
-        Write-Host 'Windows 11 local environment preflight passed.'
-    }
-}
-) { $hasWindowsRunner = $true }
-            $nonWindowsRunner = $workflow -match '(?im)^\s*runs-on:\s*(?!windows-latest\s*$).+
-        Write-Host 'Windows-native repository contract verified.'
-    }
-    'doctor' {
-        $os = Get-CimInstance -ClassName Win32_OperatingSystem
-        Assert-Condition ($os.Caption -match 'Windows 11') 'Host operating system is Windows 11.'
-        Assert-Condition ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -eq 'X64') 'Host architecture is x64.'
-        $sdks = & dotnet --list-sdks 2>&1
-        Assert-Condition (($LASTEXITCODE -eq 0) -and (($sdks -join "`n") -match '(?m)^10\.')) '.NET 10 SDK is installed.'
-        $python = Get-Command python -ErrorAction SilentlyContinue
-        Assert-Condition ($null -ne $python) 'Python command is available.'
-        $pythonVersion = & python --version 2>&1 | Out-String
-        Assert-Condition (($LASTEXITCODE -eq 0) -and ($pythonVersion -match 'Python 3\.14')) 'CPython 3.14 is available.'
-        $lean = Get-Command lean -ErrorAction SilentlyContinue
-        if ($null -ne $lean) { Write-Host '[INFO] Lean command found; exact toolchain pin is checked by the formal project.' }
-        else { Write-Host '[INFO] Lean is not required by the P0 baseline; install before the formal-math milestone.' }
-        Write-Host 'Windows 11 local environment preflight passed.'
-    }
-}
-
-            Assert-Condition (-not $nonWindowsRunner) "Workflow uses only windows-latest: $($workflowFile.Name)"
+            $runnerLines = @($workflow -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_.StartsWith('runs-on:') })
+            Assert-Condition ($runnerLines.Count -gt 0) "Workflow declares a runner: $($workflowFile.Name)"
+            foreach ($runnerLine in $runnerLines) {
+                $runnerName = $runnerLine.Substring('runs-on:'.Length).Trim()
+                Assert-Condition ($runnerName -eq 'windows-latest') "Workflow runner is Windows-only: $($workflowFile.Name)"
+                $hasWindowsRunner = $true
+            }
         }
         Assert-Condition $hasWindowsRunner 'At least one Windows runner is configured.'
         Write-Host 'Windows-native repository contract verified.'
