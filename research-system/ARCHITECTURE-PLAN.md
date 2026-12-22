@@ -6,6 +6,7 @@
 **Каноническая цель:** `GOAL.md`  
 **Новая система:** `research-system/`  
 **Предыдущая версия:** v2.1  
+**Пакет следующего независимого аудита:** [2026-12-23-v2.2-audit-package.md](reviews/2026-12-23-v2.2-audit-package.md)  
 **Правило безопасности:** legacy-каталоги, runtime, данные, gates, workflow и БД не изменять. Любая работа с legacy — read-only или в отдельной расходной копии.
 
 ---
@@ -377,7 +378,7 @@ P0 DoD:
 5. C-097/C-100 — живой режим и цена как рычаг.
 6. C-111/C-112 — знак катализа, sign-flip и последствия.
 7. C-109 — исправление чрезмерной формулировки claim.
-8. C-138/C-140 — персистентность новизны и свежие seed (точные границы проверить по источникам).
+8. C-138/C-139/C-140 — персистентность новизны и квалификация на свежих seed (точные границы проверить по источникам).
 9. C-141/C-142 — double-null/frozen prereg; свежие seed и статус R₀.
 10. exp05 / E_max clamp — stale arithmetic и revalidation.
 11. capacity_law / k_feed — held-out проверки и границы закона.
@@ -868,7 +869,6 @@ research-system/
   reviews/
     2026-12-22-architecture-review.md
     2026-12-22-plan-v2.1-change-brief.md
-    2026-12-23-external-audit-v2.1.md
     2026-12-23-v2.2-audit-package.md
 ```
 
