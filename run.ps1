@@ -34,7 +34,10 @@ switch ($Command) {
         Assert-Condition ($manifest.archive.immutable -eq $true) 'Archive is declared immutable.'
         Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot 'marfagenez1') -PathType Container) 'Historical archive directory exists.'
         $actualTree = Invoke-GitText -Arguments @('rev-parse', 'HEAD:marfagenez1')
-        Assert-Condition ($actualTree -eq $manifest.archive.tree_sha) 'Historical archive tree SHA is unchanged.'
+        Assert-Condition ($actualTree -eq $manifest.archive.tree_sha) 'Historical archive commit tree SHA is unchanged.'
+        $archiveStatus = Invoke-GitText -Arguments @('status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching', '--', 'marfagenez1')
+        Assert-Condition ([string]::IsNullOrWhiteSpace($archiveStatus)) 'Archive working tree has no tracked, untracked, or ignored changes.'
+        Assert-Condition (@($manifest.platform.additional_os_targets).Count -eq 0) 'No additional operating-system target is declared.'
         foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
