@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "reviewed_as_of": "2026-12-23",
+  "policy": {
+    "default_core_license_allowlist": [
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC",
+      "CC0-1.0"
+    ],
+    "excluded_from_default_core": [
+      "GPL-2.0-only",
+      "GPL-2.0-or-later",
+      "GPL-3.0-only",
+      "GPL-3.0-or-later",
+      "AGPL-3.0-only",
+      "AGPL-3.0-or-later",
+      "PolyForm-Noncommercial-1.0.0",
+      "NOASSERTION",
+      "LicenseRef-Unknown"
+    ],
+    "no_donor_source_copied_yet": true,
+    "rule": "Repository-level license is discovery metadata only. Every imported file, grammar, generated parser, and transitive build/runtime dependency requires its own license/provenance record and retained notices. No source intake before that record and a Windows build/test path exist."
+  },
+  "sources": [
+    {
+      "id": "codegraph-rust",
+      "repository": "https://github.com/sunerpy/codegraph-rust",
+      "pinned_commit": "7d5423efd90230eaf158fd2ef7236bf16a363009",
+      "version": "0.58.0",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/sunerpy/codegraph-rust/blob/7d5423efd90230eaf158fd2ef7236bf16a363009/LICENSE-MIT",
+      "license_scope": "Workspace package license is MIT; grammar crates and all Cargo dependencies remain individually unaudited for intake.",
+      "status": "primary_engine_donor_candidate",
+      "lineage": "Rust port of colbymchenry/codegraph; not an independent algorithmic lineage from that project.",
+      "candidate_components": [
+        "crates/codegraph-core",
+        "crates/codegraph-extract",
+        "crates/codegraph-store",
+        "crates/codegraph-graph",
+        "crates/codegraph-resolve",
+        "crates/codegraph-watch"
+      ],
+      "technical_observations": [
+        "Rust 1.98 workspace; 11 crates including extraction, SQLite store, graph, resolution, watcher, CLI and MCP.",
+        "Tree-sitter 0.27; rusqlite 0.43 with bundled SQLite and FTS5; cap-std/cap-fs-ext are used in store boundaries.",
+        "38 code/template language IDs are claimed; grammar-backed, embedded/custom and file-level tiers are distinguished.",
+        "The README reports deterministic byte-stable graph output and native Windows x64 release archives.",
+        "Upstream CI contains Windows 2025 Clippy and test jobs; this is not Windows 11 host acceptance."
+      ],
+      "security_and_quality_gates": [
+        "Security policy documents that links inside a project can lead outside the root and are followed during indexing; hard links are not separated from ordinary project files. Do not grant the engine access to an untrusted tree until Marfagenez path/handle checks close this gap.",
+        "Same-OS-user daemons are one trust domain; native MCP/daemon behavior must remain behind the Marfagenez broker.",
+        "Audit the complete Cargo.lock dependency license set and every grammar crate before source intake.",
+        "Verify exact parser coverage and false-positive/false-negative rates on Marfagenez's C#, Python, PowerShell, Lean and Markdown fixtures."
+      ],
+      "decision": "Use as the first engine implementation comparator and likely donor of selected graph/extraction/storage modules. Do not import its CLI, MCP server, updater, viewer or whole workspace wholesale."
+    },
+    {
+      "id": "codebase-memory-mcp",
+      "repository": "https://github.com/DeusData/codebase-memory-mcp",
+      "pinned_commit": "1aa5e2c0648351c4dd0f1ac153008b5be51870e2",
+      "version": "main snapshot 2026-12-23 (stable release pin remains separately recorded as v0.13.0)",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/DeusData/codebase-memory-mcp/blob/1aa5e2c0648351c4dd0f1ac153008b5be51870e2/LICENSE",
+      "license_scope": "Root application is MIT. Its vendored Tree-sitter runtime and 165 grammar sources have separate notices/licenses documented by THIRD_PARTY.md and grammar MANIFEST.md.",
+      "status": "independent_algorithm_and_feature_donor",
+      "lineage": "Independent from the CodeGraph/SpannerCG lineage.",
+      "candidate_components": [
+        "src/pipeline/pass_calls.c",
+        "src/pipeline/pass_definitions.c",
+        "src/pipeline/pipeline_incremental.c",
+        "src/pipeline/scope_closure.c",
+        "src/pipeline/doc_links.c",
+        "src/store"
+      ],
+      "technical_observations": [
+        "Native C11 application with SQLite, Tree-sitter parsers, a staged indexing pipeline, graph and document-link extraction, coverage reporting and incremental publication.",
+        "THIRD_PARTY.md records separate grammar licenses and local patches required for the Tree-sitter ambiguity stack and JSONnet scanner.",
+        "SECURITY.md discloses a best-effort GitHub Releases metadata request after MCP initialize; the installer also changes agent configuration and the application can spawn background processes."
+      ],
+      "security_and_quality_gates": [
+        "Do not copy the whole application, updater, installer, raw MCP surface or upstream database schema.",
+        "Any grammar/runtime copied from vendored directories must retain that exact upstream component's license and local patch provenance.",
+        "Any selected C function must be dependency-closed, independently tested and have an exact file-level source SHA."
+      ],
+      "decision": "Use as a key independent reference for doc-to-code links, index coverage, staged/incremental publication and graph-pipeline diagnostics. Port small ideas or copy only dependency-closed MIT files after per-file review."
+    },
+    {
+      "id": "spannercg",
+      "repository": "https://github.com/cloudspannerecosystem/spannercg",
+      "pinned_commit": "e647ecc3732369f3ac5bdcbfcb592a780374b997",
+      "version": "0.1.19 package metadata observed on 2026-12-23",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/cloudspannerecosystem/spannercg/blob/e647ecc3732369f3ac5bdcbfcb592a780374b997/LICENSE",
+      "license_scope": "Root MIT license explicitly preserves both Google and original CodeGraph copyright notices; npm transitive dependency license audit is still pending.",
+      "status": "specialized_resolver_and_algorithm_donor",
+      "lineage": "README explicitly says it is based on and derived from colbymchenry/codegraph; do not count it as an independent graph-engine family.",
+      "candidate_components": [
+        "src/graph/traversal.ts",
+        "src/graph/queries.ts",
+        "src/resolution/name-matcher.ts",
+        "src/resolution/import-resolver.ts",
+        "SCIP build recipes and importer behavior"
+      ],
+      "technical_observations": [
+        "TypeScript/Node package with a Rust codegraph-kernel and local SQLite mode; shared enterprise mode relies on Google Cloud Spanner.",
+        "The README reports compiler-verified SCIP imports for TypeScript/JavaScript, Python, Java, Kotlin, C#, Go, Rust, Ruby and C/C++.",
+        "The project has useful name-resolution guardrails, including refusing fuzzy resolution above an ambiguity ceiling."
+      ],
+      "security_and_quality_gates": [
+        "Do not inherit Node runtime, Cloud Spanner, Docker/Spanner Omni, project installers or full MCP surface.",
+        "Import only MIT files after checking each copyright header and the full npm dependency/license tree.",
+        "Its compiler-verified SCIP results depend on separately produced SCIP index artifacts; do not mistake best-effort matching for compiler evidence."
+      ],
+      "decision": "Use as a specialist source for SCIP integration patterns and ambiguity/graph-query design; no separate graph engine adoption."
+    },
+    {
+      "id": "colby-codegraph",
+      "repository": "https://github.com/colbymchenry/codegraph",
+      "pinned_commit": "6b9839fe13e62d8ea2836f49dbd043b0ef05b398",
+      "version": "main snapshot 2026-12-23",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/colbymchenry/codegraph/blob/6b9839fe13e62d8ea2836f49dbd043b0ef05b398/LICENSE",
+      "license_scope": "Root repository license is MIT; the TypeScript application and Rust N-API cdylib have different integration boundaries from Marfagenez.",
+      "status": "lineage_reference_not_separate_engine_candidate",
+      "lineage": "Original CodeGraph lineage from which SpannerCG and the sunerpy Rust port derive.",
+      "candidate_components": [
+        "codegraph-kernel/src",
+        "src/graph",
+        "src/resolution"
+      ],
+      "technical_observations": [
+        "Popular TypeScript application with a native Rust Tree-sitter extraction kernel exposed as a Node N-API cdylib.",
+        "The Rust kernel's N-API boundary is tailored to Node, making it a poor direct binary/library fit for a .NET-owned core without a new adapter.",
+        "SpannerCG and codegraph-rust already provide more relevant specialized/standalone adaptations of this lineage."
+      ],
+      "security_and_quality_gates": [
+        "Inspect TELEMETRY.md, hooks, installers, updater and file-access behavior before any product-level use.",
+        "Do not treat star count as a quality or security metric.",
+        "Preserve original CodeGraph copyright if any derivative file is ever copied."
+      ],
+      "decision": "Keep as lineage and benchmark reference; avoid duplicate intake when codegraph-rust or SpannerCG already carries a better-shaped component."
+    },
+    {
+      "id": "codegraph-ai",
+      "repository": "https://github.com/codegraph-ai/CodeGraph",
+      "pinned_commit": "ae4b2e54fc8ce1c074523943fc750b20f68bf8aa",
+      "version": "0.21.2",
+      "license_spdx": "Apache-2.0",
+      "license_evidence": "https://github.com/codegraph-ai/CodeGraph/blob/ae4b2e54fc8ce1c074523943fc750b20f68bf8aa/LICENSE",
+      "license_scope": "Cargo workspace declares Apache-2.0; third-party crates/grammar licenses must be audited separately.",
+      "status": "secondary_engine_watchlist",
+      "lineage": "Separate project; not colbymchenry/codegraph and not SpannerCG.",
+      "candidate_components": [
+        "crates/codegraph",
+        "crates/codegraph-parser-api",
+        "crates/codegraph-python",
+        "crates/codegraph-csharp",
+        "crates/codegraph-rust",
+        "crates/codegraph-server"
+      ],
+      "technical_observations": [
+        "Rust workspace with 27 parser crate members and a server exposing MCP/LSP; README describes 38 Tree-sitter parsers.",
+        "README describes RocksDB storage, HNSW and BGE embeddings with model auto-download.",
+        "README lists Windows x64 runtime support; a reproducible Windows 11/Windows CI build was not established in this audit."
+      ],
+      "security_and_quality_gates": [
+        "No auto-download or model/network behavior in the Marfagenez default core.",
+        "Audit RocksDB native build footprint and every Cargo dependency before considering components.",
+        "Compare parser quality with codegraph-rust and source-only baseline before retaining."
+      ],
+      "decision": "Watchlist and secondary comparator; not the first engine donor."
+    },
+    {
+      "id": "tree-sitter",
+      "repository": "https://github.com/tree-sitter/tree-sitter",
+      "pinned_commit": "5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc",
+      "version": "master snapshot 2026-12-23",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/tree-sitter/tree-sitter/blob/5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc/LICENSE",
+      "license_scope": "Core C parser runtime is MIT; each grammar repository and generated parser must be independently reviewed.",
+      "status": "preferred_parser_substrate_candidate",
+      "lineage": "Independent low-level parser project used by multiple donor engines.",
+      "candidate_components": [
+        "libtree-sitter C runtime and public API",
+        "selected grammar source repositories"
+      ],
+      "technical_observations": [
+        "Incremental parsing runtime written in C, designed to be embedded; parser generation CLI is a build-time tool and is not required at runtime.",
+        "Official documentation lists C# among the available language bindings, but the binding implementation/package and API version still require a separate exact pin before we depend on one."
+      ],
+      "security_and_quality_gates": [
+        "No broad grammar bundle intake. Pin each grammar repo and its license individually.",
+        "Test parser ABI/version compatibility, malformed/deep nesting, native crash containment and Windows MSVC build.",
+        "Syntax parsing is not semantic resolution."
+      ],
+      "decision": "Preferred syntax substrate if its Windows/.NET binding/build path beats a native-language AST for the target task."
+    },
+    {
+      "id": "scip-protocol",
+      "repository": "https://github.com/scip-code/scip",
+      "pinned_commit": "cd376cb90e66e8df84f58652b8109d779ef85199",
+      "version": "main snapshot 2026-12-23",
+      "license_spdx": "Apache-2.0",
+      "license_evidence": "https://github.com/scip-code/scip/blob/cd376cb90e66e8df84f58652b8109d779ef85199/LICENSE",
+      "license_scope": "Protocol schema and bindings repository is Apache-2.0; individual indexer repositories have their own licenses and build/runtime dependencies.",
+      "status": "preferred_interchange_format",
+      "lineage": "Community-governed SCIP project; no codegraph product dependency.",
+      "candidate_components": [
+        "scip.proto",
+        "SCIP index schema and symbol/occurrence semantics",
+        "optional .NET indexer interoperability through sourcegraph/scip-dotnet"
+      ],
+      "technical_observations": [
+        "Language-agnostic index format for definition/reference navigation; official indexer ecosystem includes C#, Visual Basic, C/C++, Dart, Go, JVM, PHP, Python, Ruby and TypeScript/JavaScript.",
+        "The project moved to community-driven governance in 2026; protocol evolution is managed through SCIP Enhancement Proposals."
+      ],
+      "security_and_quality_gates": [
+        "Treat SCIP import as evidence-bearing input: bind to exact source commit, indexer version and compiler build.",
+        "Reject stale/incompatible index files; no claim of compiler-verified precision unless producer metadata confirms it.",
+        "Use schema as format; do not import the Go CLI into the core unless needed."
+      ],
+      "decision": "Use SCIP as an optional interoperable interchange format for compiler-resolved symbol occurrences/relationships."
+    },
+    {
+      "id": "roslyn",
+      "repository": "https://github.com/dotnet/roslyn",
+      "pinned_commit": "22ad92751374016a4b3759cf3491cd4d8353165d",
+      "version": "main snapshot 2026-12-23",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/dotnet/roslyn/blob/22ad92751374016a4b3759cf3491cd4d8353165d/License.txt",
+      "license_scope": "Roslyn repository is MIT; Microsoft.CodeAnalysis packages and their own dependency tree must be pinned in any project.",
+      "status": "native_semantic_adapter_candidate",
+      "lineage": "Official .NET compiler platform.",
+      "candidate_components": [
+        "Microsoft.CodeAnalysis semantic model",
+        "symbol and reference resolution"
+      ],
+      "technical_observations": [
+        "Use compiler-bound symbols, references and overload/type resolution for C# rather than asking a grammar or fuzzy matcher to infer semantics."
+      ],
+      "security_and_quality_gates": [
+        "Pin NuGet versions and restore lock file; do not run project build targets from indexed workspaces.",
+        "Test multi-target projects, generated code, source generators and unresolved references."
+      ],
+      "decision": "Preferred C# semantic source; integrate as an isolated read-only resolver only after fixture baseline."
+    },
+    {
+      "id": "powershell-sdk",
+      "repository": "https://github.com/PowerShell/PowerShell",
+      "pinned_commit": "6460b241f9291c850a0df92000b3544191739748",
+      "version": "master snapshot 2026-12-23",
+      "license_spdx": "MIT",
+      "license_evidence": "https://github.com/PowerShell/PowerShell/blob/6460b241f9291c850a0df92000b3544191739748/LICENSE",
+      "license_scope": "PowerShell project is MIT; PowerShell SDK/package versions must be pinned independently.",
+      "status": "native_semantic_adapter_candidate",
+      "lineage": "Official PowerShell parser/AST.",
+      "candidate_components": [
+        "System.Management.Automation.Language.Parser",
+        "AST and token stream"
+      ],
+      "technical_observations": [
+        "Parse PowerShell scripts with the native AST/token APIs; dynamic invocation and computed command names remain UNKNOWN unless resolved."
+      ],
+      "security_and_quality_gates": [
+        "Parser only; never execute indexed scripts, profiles, module initialization or build hooks.",
+        "Pin the exact SDK/runtime version and test Windows-only syntax and scope behavior."
+      ],
+      "decision": "Preferred PowerShell semantic adapter; parser-only, no execution."
+    },
+    {
+      "id": "scip-dotnet",
+      "repository": "https://github.com/sourcegraph/scip-dotnet",
+      "pinned_commit": "70ef63e2d98d12b8ad85e265a0c68513c44f4ca1",
+      "version": "main snapshot 2026-12-23",
+      "license_spdx": "Apache-2.0",
+      "license_evidence": "https://github.com/sourcegraph/scip-dotnet/blob/70ef63e2d98d12b8ad85e265a0c68513c44f4ca1/LICENSE",
+      "license_scope": "Repository-level Apache-2.0; build tool and NuGet dependency graph need separate review.",
+      "status": "specialized_interoperability_comparator",
+      "lineage": "SCIP .NET indexer using Roslyn.",
+      "candidate_components": [
+        "Roslyn-to-SCIP symbol mapping and index generation"
+      ],
+      "technical_observations": [
+        "Small specialized C# SCIP indexer; useful to validate interoperability and symbol mapping before implementing our own emitter/importer."
+      ],
+      "security_and_quality_gates": [
+        "Do not add its executable as a hard runtime dependency.",
+        "Check output snapshot and indexer/toolchain metadata; compare with direct Roslyn extraction."
+      ],
+      "decision": "Use as a reference and possible offline benchmark producer, not default core."
+    }
+  ],
+  "imports": []
+}
