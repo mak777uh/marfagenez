@@ -269,6 +269,104 @@ def load_agent_inbox(
     }
 
 
+
+def get_agent_message(
+    conn: sqlite3.Connection,
+    agent_id: str,
+    message_id: str,
+    department: str | None = None,
+    *,
+    now_mono: float | None = None,
+) -> dict[str, Any]:
+    """Read one complete message addressed to this agent; do not mutate receipts."""
+    if not agent_id or not message_id:
+        raise ValueError("agent_id and message_id are required")
+    names = {row[0] for row in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    ).fetchall()}
+    if not {"messages", "message_receipts"}.issubset(names):
+        return {
+            "schema": "marfagenez.agent-message/v1",
+            "status": "UNAVAILABLE",
+            "agent_id": agent_id,
+            "message_id": message_id,
+            "error": "Control Plane message tables are missing",
+        }
+    recipients = [agent_id, "all"]
+    if department:
+        recipients.append(f"department:{department}")
+    placeholders = ",".join("?" for _ in recipients)
+    now = time.monotonic() if now_mono is None else now_mono
+    row = conn.execute(
+        f"""
+        SELECT m.id, m.sender, m.recipient, m.kind, m.severity, m.scope,
+               m.thread_id, m.body, m.ref, m.requires_read, m.requires_ack,
+               m.blocks_claim, m.blocks_submit, m.halt, m.created_at_iso,
+               r.read_at, r.ack_at,
+               CASE WHEN m.requires_read=1 AND r.read_at IS NULL THEN 1 ELSE 0 END AS unread,
+               CASE WHEN m.requires_ack=1 AND r.ack_at IS NULL THEN 1 ELSE 0 END AS awaiting_ack
+        FROM messages m
+        LEFT JOIN message_receipts r
+          ON r.message_id=m.id AND r.agent_id=?
+        WHERE m.id=? AND m.recipient IN ({placeholders})
+          AND m.superseded_by IS NULL
+          AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?)
+        """,
+        (agent_id, message_id, *recipients, now),
+    ).fetchone()
+    if row is None:
+        return {
+            "schema": "marfagenez.agent-message/v1",
+            "status": "NOT_FOUND",
+            "agent_id": agent_id,
+            "message_id": message_id,
+            "error": "Message is absent, expired, superseded, or not addressed to this agent",
+        }
+    item = dict(row)
+    item["body_truncated"] = False
+    return {
+        "schema": "marfagenez.agent-message/v1",
+        "status": "FOUND",
+        "agent_id": agent_id,
+        "message": item,
+        "semantics": {
+            "full_body_returned": True,
+            "listing_or_fetching_does_not_change_receipts": True,
+            "read_is_not_ack": True,
+        },
+    }
+
+
+def read_agent_message(
+    db_path: Path,
+    agent_id: str,
+    message_id: str,
+    department: str | None = None,
+) -> dict[str, Any]:
+    try:
+        conn = _readonly_connection(db_path)
+    except (OSError, sqlite3.Error) as exc:
+        return {
+            "schema": "marfagenez.agent-message/v1",
+            "status": "UNAVAILABLE",
+            "agent_id": agent_id,
+            "message_id": message_id,
+            "error": f"{type(exc).__name__}: {str(exc)[:500]}",
+        }
+    try:
+        return get_agent_message(conn, agent_id, message_id, department)
+    except sqlite3.Error as exc:
+        return {
+            "schema": "marfagenez.agent-message/v1",
+            "status": "UNAVAILABLE",
+            "agent_id": agent_id,
+            "message_id": message_id,
+            "error": f"{type(exc).__name__}: {str(exc)[:500]}",
+        }
+    finally:
+        conn.close()
+
+
 def read_agent_inbox(
     db_path: Path, agent_id: str, department: str | None, *, limit: int = 20
 ) -> dict[str, Any]:

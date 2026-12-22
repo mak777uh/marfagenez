@@ -1763,6 +1763,13 @@ def render_text(context: dict[str, Any]) -> str:
         )
     if inbox.get("status") != "AVAILABLE":
         lines.append("INBOX STATUS UNKNOWN: refresh via message-inbox; do not assume empty.")
+    for message in inbox.get("messages", [])[:8]:
+        if message.get("body_truncated"):
+            lines.append(
+                f"INBOX BODY TRUNCATED: fetch full body using message-get --agent {context.get('agent_id')} "
+                f"--message {message['id']} before marking read."
+            )
+
     if context.get("role_audit", {}).get("due", True):
         lines.append(
             "ROLE AUDIT DUE: complete a factual audit and report it to main "

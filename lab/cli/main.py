@@ -315,6 +315,13 @@ def build_parser() -> argparse.ArgumentParser:
                     choices=["experiments", "formulas", "knowledge", "code"])
     mi.add_argument("--limit", type=int, default=20)
 
+    mg = sub.add_parser("message-get", help="read the complete body of one addressed message")
+    mg.add_argument("--message", required=True)
+    mg.add_argument("--agent", required=True)
+    mg.add_argument("--department", default=None,
+                    choices=["experiments", "formulas", "knowledge", "code"])
+
+
     ra = sub.add_parser("role-audit-status", help="check whether this agent's 24-hour audit is due")
     ra.add_argument("--agent", required=True)
 
@@ -451,9 +458,9 @@ def main(argv=None) -> int:
         from lab.verification.cli import main as verification_cli
         return verification_cli(args, repo_root)
 
-    if args.cmd in {"message-inbox", "role-audit-status", "research-cycle", "agent-mesh-sim"}:
+    if args.cmd in {"message-inbox", "message-get", "role-audit-status", "research-cycle", "agent-mesh-sim"}:
         from lab.research_cycle import (
-            build_research_cycle, read_agent_inbox, read_role_audit_status,
+            build_research_cycle, read_agent_inbox, read_agent_message, read_role_audit_status,
             resolve_research_references, simulate_mesh_scenarios,
         )
         db_path = Path(args.db)
@@ -461,6 +468,8 @@ def main(argv=None) -> int:
             db_path = repo_root / db_path
         if args.cmd == "message-inbox":
             out = read_agent_inbox(db_path, args.agent, args.department, limit=args.limit)
+        elif args.cmd == "message-get":
+            out = read_agent_message(db_path, args.agent, args.message, args.department)
         elif args.cmd == "role-audit-status":
             out = read_role_audit_status(db_path, args.agent)
         elif args.cmd == "research-cycle":
@@ -470,7 +479,7 @@ def main(argv=None) -> int:
         else:
             out = simulate_mesh_scenarios()
         print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
-        if out.get("status") == "UNAVAILABLE":
+        if out.get("status") in {"UNAVAILABLE", "NOT_FOUND"}:
             return 2
         if args.cmd == "agent-mesh-sim" and not out.get("passed", False):
             return 1

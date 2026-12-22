@@ -35,7 +35,7 @@ A new next-node choice may therefore be "search literature for an existing datas
 Use the existing Control Plane message/v1 protocol. Do not create another mailbox, shared-folder queue, socket broker or task database.
 
 - Workers can message main, a specific agent, department:<name>, or all; use a thread_id to keep a question and reply together.
-- message-inbox is read-only. Listing does not mark read. message-read and message-ack remain separate operations.
+- message-inbox is read-only. Long bodies show a truncated preview; use message-get by ID to fetch the complete body. Neither listing nor fetching marks the message read. Only then call message-read; message-ack remains a separate operation after handling.
 - Finish the current atomic action and create a checkpoint before processing messages. At that safe boundary, check the inbox before claiming a new task. This is cooperative scheduling, not preemption.
 - Handle critical, then urgent, then normal messages; preserve FIFO order within a severity. Acknowledge only after handling, answering, or recording an explicit deferral/owner.
 - Routine messages must not set halt, blocks_submit or blocks_claim. Use those flags only for a genuine safety/coordination reason. A message is not a task-version change and cannot silently rewrite an active task.
@@ -68,6 +68,7 @@ The intended CLI entry points are:
 
 ~~~text
 python3 lab/cli/main.py message-inbox --agent <agent-id> --department <department>
+python3 lab/cli/main.py message-get --agent <agent-id> --message <MSG-ID> --department <department>
 python3 lab/cli/main.py message-read --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py message-ack --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py role-audit-status --agent <agent-id>

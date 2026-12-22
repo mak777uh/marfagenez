@@ -8,6 +8,7 @@ from lab.research_cycle import (
     AUDIT_INTERVAL_SECONDS,
     build_research_cycle,
     deliver_messages_at_boundary,
+    get_agent_message,
     load_agent_inbox,
     load_role_audit_status,
     simulate_mesh_scenarios,
@@ -91,6 +92,26 @@ class ResearchCycleTests(unittest.TestCase):
         self.assertIsNone(conn.execute(
             "SELECT read_at FROM message_receipts WHERE message_id='m-normal'"
         ).fetchone())
+        conn.close()
+
+    def test_get_message_returns_full_body_without_marking_read(self):
+        conn = make_db()
+        long_body = "x" * 5000
+        insert_message(
+            conn, mid="m-long", sender="main", recipient="worker",
+            body=long_body, created_at=1,
+        )
+        inbox = load_agent_inbox(conn, "worker", "experiments", now_mono=10)
+        self.assertTrue(inbox["messages"][0]["body_truncated"])
+        message = get_agent_message(conn, "worker", "m-long", "experiments", now_mono=10)
+        self.assertEqual(message["status"], "FOUND")
+        self.assertEqual(message["message"]["body"], long_body)
+        self.assertFalse(message["message"]["body_truncated"])
+        self.assertIsNone(conn.execute(
+            "SELECT read_at FROM message_receipts WHERE message_id='m-long'"
+        ).fetchone())
+        denied = get_agent_message(conn, "other-worker", "m-long", "code", now_mono=10)
+        self.assertEqual(denied["status"], "NOT_FOUND")
         conn.close()
 
     def test_department_broadcast_and_all_recipients_are_visible(self):
