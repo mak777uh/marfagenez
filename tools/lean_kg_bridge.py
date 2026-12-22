@@ -43,7 +43,8 @@ SECTION_RELATIONS = {
     "adjacent": {"adjacent_model"},
     "weaker": {"weaker_case"},
 }
-REVIEW_STATUSES = {"unreviewed", "main_accepted", "steward_reviewed", "accepted", "rejected"}
+# Review labels are preserved as provenance; a broken/weaker link is not promoted by this allowlist.
+REVIEW_STATUSES = {"unreviewed", "main_accepted", "steward_reviewed", "accepted", "rejected", "broken", "weaker"}
 
 
 def load_json(path: Path) -> Any:
@@ -249,6 +250,21 @@ def selftest() -> int:
     bad = build_proposal(index, bad_registry, {"F-1"})
     codes = {p["code"] for p in bad["problems"]}
     ok = ok and {"link_unknown_declaration", "link_unknown_formula", "link_relation_mismatch"} <= codes
+
+    # These are valid review states in the canonical registry. They must be
+    # preserved as provenance, not rejected as malformed and never promoted.
+    status_registry = {"links": [
+        {"formula_id": "F-1", "declaration": "Medium.demo", "relation": "formalizes",
+         "assumptions": [], "review_status": "broken",
+         "review_note": "Broken on purpose: retained for audit provenance."},
+        {"formula_id": "F-2", "declaration": "Medium.demo", "relation": "formalizes",
+         "assumptions": [], "review_status": "weaker",
+         "review_note": "Weaker case: not the complete formula statement."},
+    ]}
+    statuses = build_proposal(index, status_registry, {"F-1", "F-2"})
+    status_errors = [p for p in statuses["problems"] if p["code"] == "link_bad_review_status"]
+    preserved = [e["provenance"]["review_status"] for e in statuses["edges"]]
+    ok = ok and not status_errors and preserved == ["broken", "weaker"]
     print(f"selftest: {'OK' if ok else 'FAIL'}")
     return 0 if ok else 1
 

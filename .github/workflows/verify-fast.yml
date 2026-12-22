@@ -1,0 +1,62 @@
+name: verification-fast
+
+on:
+  push:
+    branches:
+      - master
+      - 'audit/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Separate lightweight signal; it must not cancel or replace the canonical full gate.
+concurrency:
+  group: verification-fast-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  verification-smoke:
+    name: Verification Plane smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Verification Plane regression suite
+        run: python3 -m unittest -v lab.tests.test_verification_plane lab.tests.test_action_contracts lab.tests.test_research_cycle lab.tests.test_agent_environment
+
+      - name: Validate ActionSpec registry
+        run: python3 lab/cli/main.py verify actions --json
+
+      - name: Audit legacy action candidates (read-only)
+        run: python3 lab/cli/main.py verify action-audit --limit 5 --json
+
+      - name: Simulate agent mesh safe-boundary delivery
+        run: python3 lab/cli/main.py agent-mesh-sim
+
+      - name: Validate full-message retrieval CLI
+        run: python3 lab/cli/main.py message-get --help
+
+      - name: Validate inbox, read and acknowledgement CLI
+        run: |
+          python3 lab/cli/main.py message-inbox --help
+          python3 lab/cli/main.py message-read --help
+          python3 lab/cli/main.py message-ack --help
+
+
+      - name: Exercise cross-domain research-cycle and literature crosswalk
+        run: python3 lab/cli/main.py research-cycle --department knowledge --ref F-003
+
+
+      - name: Exercise agent-facing verification CLI
+        run: python3 lab/cli/main.py verify run --no-base --tier smoke --max-workers 1

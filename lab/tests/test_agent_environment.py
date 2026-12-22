@@ -38,7 +38,8 @@ class AgentEnvironmentTests(unittest.TestCase):
             "lab/workcells/graph/ROLE.md", "lab/policy/rights.json", "lab/schemas/v1/task.schema.json",
             "lab/schemas/v1/common.schema.json", "lab/service/control.py",
             "lab/agent_environment.py", "lab/cli/main.py", "tools/agent_enter.py",
-            "docs/COMMON-OBLIGATIONS.md", "docs/TOOLS-REGISTRY.md",
+            "docs/COMMON-OBLIGATIONS.md", "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            "lab/research_cycle.py", "docs/TOOLS-REGISTRY.md",
             "docs/ATLAS.md", "docs/QUEUE.md", "lab/workcells/coder/ROLE.md",
             "tools/fixture.py", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
         ]
@@ -52,6 +53,7 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "3. Четыре принципа", "4. Три уровня, которые нельзя смешивать",
                 "5. Правило двух формулировок", "6. Правило честного счёта",
                 "7. Чего мы не утверждаем", "8. Что значит «получилось»",
+                "10. Поток задач, ресурсная экономика и внутреннее время",
             ],
             "NOT-CLAIMED.md": [
                 "О среде", "О математике", "О результатах про других",
@@ -108,6 +110,17 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "4. Обязанность: суточный аудит своей работы",
                 "5. Обязанность: память машины",
                 "6. Обязанность: сообщать main о проблемах и предложениях",
+                "7. Поток задач, обучение и ресурсная экономика",
+            ],
+            "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md": [
+                "1. One scientific cycle across all roles",
+                "2. Before, during and after",
+                "3. Demand-bounded retrieval and impact",
+                "4. Inter-agent messages and safe boundaries",
+                "5. Daily role audits and laboratory audit",
+                "6. Terminal commands and operational limits",
+                "7. Rollout and retirement of legacy paths",
+                "8. Поток задач и ресурсная экономика",
             ],
             "docs/TOOLS-REGISTRY.md": [
                 "1. Как понять, что инструмент живой",
@@ -338,6 +351,13 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertEqual(x["control_plane"]["lease_health_counts"]["fresh_on_current_boot"], 1)
         self.assertEqual(x["control_plane"]["lease_health_counts"]["stale_other_boot"], 1)
         self.assertFalse(x["authorization"]["granted_by_context_compiler"])
+        self.assertEqual(x["research_cycle"]["department"], "main")
+        self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertEqual(
+            set(x["agent_inbox"]["departments"]),
+            {"research", "experiments", "formulas", "knowledge", "code"},
+        )
+        self.assertTrue(all(item["due"] for item in x["role_audits"]))
         self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
 
     def test_coordinator_does_not_trust_a_matching_but_stale_task_hash_field(self):
@@ -496,6 +516,18 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("tools/fixture.py", x["task"]["expected_output_paths"])
         self.assertIn("Old history", x["agent"]["workcell"]["operational_context"])
         self.assertIn("L4", json.dumps(x["operating_frame"], ensure_ascii=False))
+        self.assertEqual(x["research_cycle"]["department"], "code")
+        self.assertEqual(
+            {surface["id"] for surface in x["research_cycle"]["surfaces"]},
+            {"literature", "formal", "empirical"},
+        )
+        self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertEqual(x["agent_inbox"]["departments"], ["code"])
+        self.assertEqual(x["role_audit"]["status"], "UNKNOWN")
+        self.assertIn(
+            "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            {doc["path"] for doc in x["operating_frame"]["documents"]},
+        )
 
     def test_rejects_task_identity_hash_and_lease_failures(self):
         with self.dbx() as c:
@@ -592,7 +624,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             (self.root / "GOAL.md").read_text(encoding="utf-8") + "\nchanged\n",
             encoding="utf-8",
         )
-        with self.assertRaisesRegex(EnvironmentError, "pinned context source changed in worktree"):
+        with self.assertRaisesRegex(EnvironmentError, "current environment source changed in its checkout|pinned context source changed in worktree"):
             self.run_context()
 
     def test_rejects_expected_output_outside_write_scope(self):
@@ -628,6 +660,52 @@ class AgentEnvironmentTests(unittest.TestCase):
         (self.root / "kg/meta.json").write_text('{"hashes":{"graph":"0000000000000000"}}')
         self.repin()
         with self.assertRaisesRegex(EnvironmentError, "node index is stale or unstamped"):
+            self.run_context()
+
+    def test_experiment_dataset_and_source_refs_route_through_existing_kg(self):
+        self.write_kg([
+            {"id": "EXP-777", "kind": "experiment", "text": "experiment run 777",
+             "epistemic": "empirical", "provenance": "verified_agent",
+             "relations": [], "evidence": []},
+        ])
+        self.repin()
+        self.mutate(lambda p: p["spec"].update(
+            experiment_ids=["EXP-777"], dataset_ids=["DATASET-777"],
+            source_refs=["doi:10.0000/example"],
+        ))
+        x = self.run_context()
+        self.assertIn("EXP-777", x["knowledge_graph"]["resolved_refs"])
+        self.assertIn("DATASET-777", x["knowledge_graph"]["unresolved_refs"])
+        self.assertIn("doi:10.0000/example", x["knowledge_graph"]["unresolved_refs"])
+        self.assertIn(
+            "EXP-777",
+            {node["id"] for node in x["knowledge_graph"]["nodes"]},
+        )
+
+    def test_task_source_identifiers_are_routed_to_literature_resolver(self):
+        self.mutate(lambda p: p["spec"].update(sources=[
+            {"doi": "10.0000/task-source", "locator": "Table 3", "url": "https://example.invalid/paper"},
+        ]))
+        x = self.run_context()
+        requested = set(x["knowledge_graph"]["requested_refs"])
+        self.assertIn("doi:10.0000/task-source", requested)
+        self.assertIn("locator:Table 3", requested)
+        self.assertIn("url:https://example.invalid/paper", requested)
+        self.assertEqual(x["knowledge_graph"]["literature"]["status"], "UNAVAILABLE")
+        self.assertTrue(x["knowledge_graph"]["literature"]["missing_paths"])
+
+    def test_kg_refs_are_resolved_and_fail_closed(self):
+        self.write_kg([
+            {"id": "C-778", "kind": "claim", "text": "claim 778",
+             "epistemic": "hypothesis", "provenance": "verified_agent",
+             "relations": [], "evidence": []},
+        ])
+        self.repin()
+        self.mutate(lambda p: p["spec"].update(kg_refs=["C-778"]))
+        x = self.run_context()
+        self.assertIn("C-778", x["knowledge_graph"]["resolved_refs"])
+        self.mutate(lambda p: p["spec"].update(kg_refs=["C-999"]))
+        with self.assertRaisesRegex(EnvironmentError, "explicit KG node IDs do not resolve"):
             self.run_context()
 
     def test_never_truncates_explicit_kg_references(self):

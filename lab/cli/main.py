@@ -182,6 +182,41 @@ def build_parser() -> argparse.ArgumentParser:
     )
     en.add_argument("--format", choices=("json", "text"), default="json")
 
+    # Verification Plane is read-only while planning; running a registered
+    # selective plan is explicit and never opens the Control Plane writer.
+    vf = sub.add_parser("verify", help="plan or run dependency-aware scientific/code verification")
+    vsub = vf.add_subparsers(dest="verify_action", required=True)
+    vp = vsub.add_parser("plan", help="show the checks required by the current Git diff")
+    vp.add_argument("--base", default="origin/master")
+    vp.add_argument("--no-base", action="store_true", help="plan only the working tree against HEAD")
+    vp.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")
+    vp.add_argument("--workspace-root", type=Path, default=None,
+                    help="optional same-repository worker worktree; planning only, execution remains trusted-checkout-only")
+    vp.add_argument("--json", action="store_true")
+    ve = vsub.add_parser("explain", help="explain which verification routes a path activates")
+    ve.add_argument("--path", required=True)
+    ve.add_argument("--json", action="store_true")
+    vr = vsub.add_parser("run", help="execute a safe registered plan; human-review plans remain ESCALATED, full-gate plans are refused")
+    vr.add_argument("--base", default="origin/master")
+    vr.add_argument("--no-base", action="store_true")
+    vr.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")
+    vr.add_argument("--max-workers", type=int, default=4)
+    vr.add_argument("--plan-sha256", default=None, help="refuse if the freshly computed plan differs")
+    vr.add_argument("--json", action="store_true")
+    vaa = vsub.add_parser("action-audit", help="group legacy run.sh call sites into unreviewed ActionSpec candidates")
+    vaa.add_argument("--all", action="store_true", help="include all call sites and candidate groups")
+    vaa.add_argument("--limit", type=int, default=30)
+    vaa.add_argument("--json", action="store_true")
+    vac = vsub.add_parser("actions", help="validate the reviewed ActionSpec registry")
+    vac.add_argument("--json", action="store_true")
+    vi = vsub.add_parser("inventory", help="inspect legacy run.sh checks without executing them")
+    vi.add_argument("--all", action="store_true", help="include all recorded legacy preflight commands")
+    vi.add_argument("--limit", type=int, default=25)
+    vi.add_argument("--json", action="store_true")
+    vs = vsub.add_parser("receipts", help="list local immutable verification receipts")
+    vs.add_argument("--limit", type=int, default=20)
+    vs.add_argument("--json", action="store_true")
+
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
     pub.add_argument("file")
 
@@ -266,13 +301,43 @@ def build_parser() -> argparse.ArgumentParser:
     rd = sub.add_parser("message-read", help="отметить прочитанным")
     rd.add_argument("--message", required=True)
     rd.add_argument("--agent", required=True)
+    rd.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
 
     ak = sub.add_parser("message-ack", help="подтвердить сообщение")
     ak.add_argument("--message", required=True)
     ak.add_argument("--agent", required=True)
+    ak.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
 
     sm = sub.add_parser("message-send", help="отправить сообщение из файла")
     sm.add_argument("file")
+
+    mi = sub.add_parser("message-inbox", help="read-only inbox for an agent")
+    mi.add_argument("--agent", required=True)
+    mi.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
+    mi.add_argument("--limit", type=int, default=20)
+    mi.add_argument("--offset", type=int, default=0)
+
+    mg = sub.add_parser("message-get", help="read the complete body of one addressed message")
+    mg.add_argument("--message", required=True)
+    mg.add_argument("--agent", required=True)
+    mg.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
+
+
+    ra = sub.add_parser("role-audit-status", help="check whether this agent's 24-hour audit is due")
+    ra.add_argument("--agent", required=True)
+
+    rcp = sub.add_parser("research-cycle", help="print the common research loop for a role")
+    rcp.add_argument("--department", required=True,
+                     choices=["main", "experiments", "formulas", "knowledge", "code"])
+    rcp.add_argument("--ref", action="append", default=[],
+                     help="explicit literature/formula/experiment/dataset/evidence ID; repeatable")
+
+    mesh = sub.add_parser("agent-mesh-sim", help="run deterministic one-to-five agent protocol scenarios")
+
 
     sub.add_parser("reap", help="просрочить leases и вернуть задачи в очередь")
 
@@ -394,6 +459,77 @@ def main(argv=None) -> int:
     # Context entry is deliberately handled BEFORE constructing ControlPlane2.
     # Its compiler opens the canonical DB in SQLite read-only/query-only mode;
     # invoking the ordinary writer service here would defeat that trust boundary.
+    if args.cmd == "verify":
+        from lab.verification.cli import main as verification_cli
+        return verification_cli(args, repo_root)
+
+    if args.cmd in {
+        "message-inbox", "message-get", "message-read", "message-ack",
+        "role-audit-status", "research-cycle", "agent-mesh-sim",
+    }:
+        from lab.research_cycle import (
+            build_research_cycle, departments_for_agent, read_agent_inbox,
+            read_agent_message, read_role_audit_status,
+            resolve_research_references, simulate_mesh_scenarios,
+        )
+        db_path = Path(args.db)
+        if not db_path.is_absolute():
+            db_path = repo_root / db_path
+        if args.cmd in {"message-inbox", "message-get", "message-read", "message-ack"}:
+            try:
+                selected_departments = departments_for_agent(
+                    repo_root, args.agent, getattr(args, "department", None)
+                )
+            except ValueError as exc:
+                out = {
+                    "schema": "marfagenez.agent-message/v1",
+                    "status": "NOT_AUTHORIZED",
+                    "agent_id": args.agent,
+                    "error": str(exc),
+                }
+                print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+                return 2
+
+        if args.cmd == "message-inbox":
+            out = read_agent_inbox(
+                db_path, args.agent, selected_departments,
+                limit=args.limit, offset=args.offset,
+            )
+        elif args.cmd == "message-get":
+            out = read_agent_message(
+                db_path, args.agent, args.message, selected_departments
+            )
+        elif args.cmd in {"message-read", "message-ack"}:
+            # Preflight recipient membership through the read-only view before
+            # invoking the writer service. An agent cannot create a receipt for
+            # another agent's direct message or for a department outside rights.json.
+            out = read_agent_message(
+                db_path, args.agent, args.message, selected_departments
+            )
+            if out.get("status") != "FOUND":
+                print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+                return 2
+            # Successful validation falls through to ControlPlane2 below.
+        elif args.cmd == "role-audit-status":
+            out = read_role_audit_status(db_path, args.agent)
+        elif args.cmd == "research-cycle":
+            out = build_research_cycle(args.department)
+            if args.ref:
+                out["knowledge_graph"] = resolve_research_references(repo_root, args.ref)
+        else:
+            out = simulate_mesh_scenarios()
+
+        if args.cmd in {"message-read", "message-ack"}:
+            pass
+        else:
+            print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+            if out.get("status") in {"UNAVAILABLE", "NOT_FOUND", "NOT_AUTHORIZED"}:
+                return 2
+            if args.cmd == "agent-mesh-sim" and not out.get("passed", False):
+                return 1
+            return 0
+
+
     if args.cmd == "enter":
         from lab.agent_environment import (
             EnvironmentError, compile_context, compile_main_context, render_text
