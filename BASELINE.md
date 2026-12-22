@@ -21,3 +21,8 @@ Before any source intake, record per-file SPDX/copyright, generated grammar prov
 Frozen benchmark metrics: symbol/reference precision and recall; call/import accuracy; critical-impact recall and false negatives; trace/path accuracy; locator fidelity; coverage/freshness; p50/p95 query and refresh latency; CPU/RAM/disk; token/tool-call cost; task rework and end-to-end correctness; unauthorized path/tool denials and unexpected egress. Compare against source search + exact reads and donor comparators only in disposable workspaces.
 
 The owned engine is not required for startup, scientific work or Lean validation. Missing/stale graph means source-only fallback; Lean proof validity remains a pinned compiler replay.
+
+
+### OWN-1a snapshot inventory baseline
+
+The first-party Windows snapshot inventory and CLI are implemented. The Windows native contract CI currently builds/runs its self-contained .NET 10 test executable and invokes `pwsh ./run.ps1 code inventory` on a disposable workspace. The test corpus includes path-boundary checks for symlinks and hard links. This is a Windows Server 2025 hosted-runner result; actual Windows 11 host acceptance remains UNKNOWN. No SQLite code index, parser graph, semantic resolver, MCP broker or main-harness integration is accepted yet.
