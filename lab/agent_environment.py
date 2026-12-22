@@ -68,6 +68,7 @@ BASE_CONTEXT_SOURCES = (
     ("lab/workcells/graph/ROLE.md", "Профиль graph steward для режимов знания verify_value/resolve_gap/..."),
     ("docs/COMMON-OBLIGATIONS.md", "Общие обязанности всех рабочих ролей"),
     ("docs/RESEARCH-CYCLE-AND-AGENT-MESH.md", "Общий научный цикл, межагентные сообщения и суточный аудит"),
+    ("docs/MATH-CONTOUR-ROLE-001.md", "North Star: математическая картина явления, взаимные потоки Lean/KG/литература/эксперименты, роли и дешёвые проверки"),
     ("lab/research_cycle.py", "Исполняемая read-only проекция научного цикла, inbox и due-аудитов"),
     ("docs/TOOLS-REGISTRY.md", "Единый реестр инструментов и способ их добавления"),
     ("docs/ATLAS.md", "Навигация по состоянию научного знания"),
