@@ -68,3 +68,17 @@ The main native harness receives equivalent task-scoped MCP tools: `code.search`
 ## Consequences
 
 The engine can outlive every donor repository and can change parser/resolver components without changing the harness-facing contract. The first implementation stays narrow: no embeddings, visual UI, global cross-repository graph or second agent runtime before a measured need. A grammar is not semantic resolution. Unsupported or ambiguous syntax must be surfaced, not guessed. Source-only fallback remains permanently available.
+
+
+## OWN-0 donor decision addendum (2026-12-23)
+
+The source-level audit is recorded in `audits/2026-12-23-code-intelligence-donor-audit.md`; exact pins and dispositions are machine-readable in `third_party/COMPONENT-LEDGER.json`.
+
+- Benchmark first: `sunerpy/codegraph-rust` (MIT, 0.58.0, `7d5423efd90230eaf158fd2ef7236bf16a363009`) as a possible native extraction/store/graph/resolver core. It is not adopted; its path-link behavior and Rust dependency/grammar license closure are unresolved.
+- Independent feature reference: `DeusData/codebase-memory-mcp` (MIT root, `1aa5e2c0648351c4dd0f1ac153008b5be51870e2`) for pipeline passes, coverage and document links. Each vendored grammar has its own license.
+- SCIP interchange: `scip-code/scip` (Apache-2.0, `cd376cb90e66e8df84f58652b8109d779ef85199`).
+- SpannerCG is a derivative of `colbymchenry/codegraph`, not an independent engine family; inspect its SCIP import and name-resolution algorithms only.
+- `codegraph-ai/CodeGraph` is a separate Apache-2.0 Rust project and remains a secondary comparator due to its RocksDB/vector/model-download stack and unverified Windows build path.
+- Tree-sitter core is MIT, but every grammar/runtime/generated parser is individually pinned and licensed.
+
+The donor ledger currently contains **zero imported source files**. OWN-0 desk inventory is complete; source intake remains UNKNOWN until the selected component's exact files, transitive dependencies, notices and Windows tests are closed.
