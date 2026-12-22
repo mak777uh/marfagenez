@@ -267,6 +267,8 @@
         "tools/lean_impact.py",
         "--changed",
         "{changed:lean}",
+        "--base",
+        "{base}",
         "--run",
         "fast"
       ],

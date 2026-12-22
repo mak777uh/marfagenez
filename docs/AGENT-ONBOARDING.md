@@ -70,6 +70,11 @@ python3 lab/cli/main.py verify run --base origin/master --tier targeted
 # Include expensive language-specific checks when the affected graph requires them
 python3 lab/cli/main.py verify plan --base origin/master --tier integration
 
+# From the current environment checkout, plan against a worker's detached task worktree
+python3 lab/cli/main.py verify plan --base <task-base-commit> --workspace-root <worker-worktree> --tier targeted
+
+Worker worktrees may be inspected and planned, but the selective runner will refuse to execute registered commands there. Candidate code is not allowed to replace or execute its own trusted checker; execution must use the canonical trusted checkout or the trusted validation service.
+
 # Inspect the inherited full-gate inventory without executing its commands
 python3 lab/cli/main.py verify inventory
 python3 lab/cli/main.py verify inventory --all --json

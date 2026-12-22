@@ -77,6 +77,12 @@ class VerificationPlaneTests(unittest.TestCase):
         self.base = self.git("rev-parse", "HEAD")
 
     def tearDown(self):
+        worker = getattr(self, "worker_worktree", None)
+        if worker is not None and worker.exists():
+            subprocess.run(
+                ["git", "-C", str(self.root), "worktree", "remove", "--force", str(worker)],
+                check=False, capture_output=True, text=True,
+            )
         self.tmp.cleanup()
 
     def git(self, *args: str) -> str:
@@ -232,6 +238,45 @@ do_lab() {
         self.assertEqual(result["preflight_count"], 30)
         self.assertEqual(len(result["checks"]), 5)
         self.assertTrue(result["checks_truncated"])
+
+    def test_worker_worktree_can_be_planned_with_canonical_registry(self):
+        worker = self.root.parent / (self.root.name + "-worker")
+        self.git("worktree", "add", "--detach", str(worker), self.base)
+        self.worker_worktree = worker
+        (worker / "src/model.py").write_text("BASE = 42\n", encoding="utf-8")
+        plan = build_plan(
+            worker, base_ref=self.base, tier="integration",
+            registry_root=self.root,
+        )
+        self.assertEqual(plan["status"], "READY")
+        self.assertEqual(plan["trusted_registry_root"], str(self.root))
+        self.assertEqual(plan["head_commit"], self.base)
+        self.assertIn("code", plan["impacted_artifacts"])
+
+    def test_worker_worktree_plan_cannot_execute_in_candidate_checkout(self):
+        worker = self.root.parent / (self.root.name + "-worker")
+        self.git("worktree", "add", "--detach", str(worker), self.base)
+        self.worker_worktree = worker
+        (worker / "src/model.py").write_text("BASE = 43\n", encoding="utf-8")
+        plan = build_plan(
+            worker, base_ref=self.base, tier="integration",
+            registry_root=self.root,
+        )
+        with self.assertRaisesRegex(
+            VerificationError, "candidate worktrees are plan-only"
+        ):
+            run_selected(worker, plan, registry_root=self.root)
+
+    def test_changed_symlink_path_blocks_selective_plan(self):
+        outside = self.root.parent / (self.root.name + "-outside")
+        outside.mkdir()
+        (outside / "new.py").write_text("print('outside')\n", encoding="utf-8")
+        link = self.root / "src-link"
+        link.symlink_to(outside, target_is_directory=True)
+        plan = build_plan(self.root, base_ref=self.base)
+        self.assertEqual(plan["status"], "BLOCKED")
+        blocker = next(x for x in plan["blockers"] if x["code"] == "changed_symlink")
+        self.assertIn("src-link", blocker["paths"])
 
     def test_explain_path_shows_downstream_dependencies(self):
         result = explain_path(self.root, "src/model.py")

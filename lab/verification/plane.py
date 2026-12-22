@@ -332,14 +332,34 @@ def _requires_full_gate(path: str) -> bool:
     )
 
 
+def _git_common_dir(root: Path) -> Path:
+    raw = _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+    path = Path(raw)
+    return (root / path).resolve() if not path.is_absolute() else path.resolve()
+
+
+def _has_symlink_component(root: Path, relative_path: str) -> tuple[bool, str | None]:
+    current = root
+    for part in PurePosixPath(relative_path).parts:
+        current = current / part
+        try:
+            if current.is_symlink():
+                target = os.readlink(current) if current.is_symlink() else None
+                return True, target
+        except OSError:
+            return True, None
+    return False, None
+
+
 def _working_tree_fingerprint(root: Path) -> str:
     """Pin staged, unstaged and untracked files between plan and execution."""
     rows = collect_changes(root, None)["changed_paths"]
     material = []
     for row in rows:
         path = root / row["path"]
-        if path.is_symlink():
-            detail = {"kind": "symlink", "target": os.readlink(path)}
+        has_link, link_target = _has_symlink_component(root, row["path"])
+        if has_link:
+            detail = {"kind": "symlink_component", "target": link_target}
         elif path.is_file():
             detail = {"kind": "file", "sha256": sha256(path.read_bytes())}
         elif path.exists():
@@ -359,11 +379,11 @@ def build_plan(
     root = root.resolve()
     trusted_root = (registry_root or root).resolve()
     try:
-        workspace_git_root = Path(_git(root, "rev-parse", "--show-toplevel").strip()).resolve()
-        trusted_git_root = Path(_git(trusted_root, "rev-parse", "--show-toplevel").strip()).resolve()
+        workspace_git_common = _git_common_dir(root)
+        trusted_git_common = _git_common_dir(trusted_root)
     except (subprocess.SubprocessError, OSError) as exc:
         raise VerificationError(f"cannot resolve workspace/trusted repository roots: {exc}") from exc
-    if workspace_git_root != trusted_git_root:
+    if workspace_git_common != trusted_git_common:
         raise VerificationError("workspace and trusted registry must belong to the same Git repository")
     registry, registry_sha = load_registry(trusted_root)
     from lab.verification.legacy_inventory import inventory_summary
@@ -438,7 +458,7 @@ def build_plan(
     working_tree_fingerprint = _working_tree_fingerprint(root)
     symlink_changes = [
         row["path"] for row in changes["changed_paths"]
-        if (root / row["path"]).is_symlink()
+        if _has_symlink_component(root, row["path"])[0]
     ]
     if symlink_changes:
         blockers.append({
