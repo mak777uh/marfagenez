@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--task")
     parser.add_argument("--agent")
     parser.add_argument("--db", type=Path)
+    parser.add_argument("--workspace-root", type=Path)
     parser.add_argument("--format", choices=("json", "text"), default="json")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args(argv)
@@ -51,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     cli_args.extend(["enter", "--agent", args.agent])
     if args.task:
         cli_args.extend(["--task", args.task])
+    if args.workspace_root is not None:
+        cli_args.extend(["--workspace-root", str(args.workspace_root)])
     cli_args.extend(["--format", args.format])
     return lab_cli_main(cli_args)
 

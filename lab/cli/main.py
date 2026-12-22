@@ -176,6 +176,10 @@ def build_parser() -> argparse.ArgumentParser:
     en = sub.add_parser("enter", help="read-only entry: compile a version-pinned context for a claimed task")
     en.add_argument("--task", default=None, help="immutable task ID; omit only for the main coordinator snapshot")
     en.add_argument("--agent", required=True)
+    en.add_argument(
+        "--workspace-root", type=Path, default=None,
+        help="worker checkout at the task's exact base_commit; CLI and current policy/runtime remain in this checkout",
+    )
     en.add_argument("--format", choices=("json", "text"), default="json")
 
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
@@ -399,7 +403,13 @@ def main(argv=None) -> int:
             db_path = repo_root / db_path
         try:
             if args.task:
-                context = compile_context(repo_root, db_path.resolve(), args.task, args.agent)
+                task_workspace = args.workspace_root
+                if task_workspace is not None and not task_workspace.is_absolute():
+                    task_workspace = Path.cwd() / task_workspace
+                context = compile_context(
+                    repo_root, db_path.resolve(), args.task, args.agent,
+                    workspace_root=task_workspace,
+                )
             elif args.agent == "main":
                 context = compile_main_context(repo_root, db_path.resolve())
             else:

@@ -14,13 +14,14 @@ import sqlite3
 import subprocess
 import time
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 from lab.service.control import (
-    _canon, _path_in_write_scope, _path_is_protected, _sha,
-    _validate_task_schema, current_boot_id,
+    _TaskSchemaError, _canon, _path_in_write_scope, _path_is_protected,
+    _sha, _validate_schema_subset, current_boot_id,
 )
 
 SCHEMA = "agent-context/v1"
@@ -73,6 +74,18 @@ BASE_CONTEXT_SOURCES = (
     ("kg/nodes.jsonl", "Сгенерированный индекс узлов графа; не источник истины"),
     ("kg/meta.json", "Мета-снимок и контроль свежести индекса KG"),
 )
+# These sources describe scientific state at the immutable task base.
+# Rules, role cards, schemas and runtime contracts come from the current environment.
+TASK_BASE_CONTEXT_SOURCE_PATHS = frozenset({
+    "docs/ATLAS.md",
+    "docs/QUEUE.md",
+    "lab/schemas/v1/task.schema.json",
+    "lab/schemas/v1/common.schema.json",
+    "kg/claims.jsonl",
+    "kg/nodes.jsonl",
+    "kg/meta.json",
+})
+
 OPERATING_FRAME_SECTIONS = {
     "GOAL.md": (
         "1. Вопрос",
@@ -218,6 +231,18 @@ MAX_KG_TEXT = 2400
 
 class EnvironmentError(RuntimeError):
     """The environment cannot safely construct an agent context."""
+
+
+def _git_common_dir(root: Path) -> Path:
+    try:
+        raw = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except Exception as exc:
+        raise EnvironmentError(f"cannot resolve Git common directory for {root}: {exc}") from exc
+    common = Path(raw)
+    return (common if common.is_absolute() else root / common).resolve()
 
 
 def _json_bytes(value: Any) -> bytes:
@@ -406,6 +431,59 @@ def _collect_task_references(value: Any, found: list[tuple[str, bool]], key: str
         found.append((value.strip(), key in STRICT_REFERENCE_KEYS))
 
 
+@lru_cache(maxsize=64)
+def _task_schemas_at_commit(repo_root: str, commit: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Load the exact task/v1 schema pair that existed at task publication base."""
+    documents = []
+    for relpath in (
+        "lab/schemas/v1/task.schema.json",
+        "lab/schemas/v1/common.schema.json",
+    ):
+        try:
+            result = subprocess.run(
+                ["git", "-C", repo_root, "show", f"{commit}:{relpath}"],
+                check=True, capture_output=True, text=True, timeout=10,
+            )
+            parsed = json.loads(result.stdout)
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+            raise EnvironmentError(
+                f"cannot load immutable task schema {relpath} at {commit}: {exc}"
+            ) from exc
+        if not isinstance(parsed, dict):
+            raise EnvironmentError(
+                f"task schema {relpath} at {commit} is not a JSON object"
+            )
+        documents.append(parsed)
+    return documents[0], documents[1]
+
+
+def _validate_task_schema_at_base(repo_root: Path, payload: dict[str, Any]) -> str:
+    """Validate a TaskVersion against the schema pinned by its own base commit.
+
+    Schema files are immutable repository content. We use the current, checked-in
+    dependency-free validator engine, but never reinterpret an old task through
+    a newer schema that may have tightened required fields.
+    """
+    task_base = str(payload.get("base_commit") or "")
+    try:
+        resolved = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--verify", f"{task_base}^{{commit}}"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except Exception as exc:
+        raise EnvironmentError(
+            f"task base_commit does not resolve to a local Git commit: {task_base}"
+        ) from exc
+    task_schema, common_schema = _task_schemas_at_commit(str(repo_root.resolve()), resolved)
+    try:
+        _validate_schema_subset(payload, task_schema, task_schema, common_schema)
+    except _TaskSchemaError as exc:
+        raise EnvironmentError(
+            f"TaskVersion fails task/v1 schema at its base commit {resolved}: {exc}"
+        ) from exc
+    return resolved
+
+
 def _connect_readonly(db_path: Path) -> sqlite3.Connection:
     if not db_path.is_file():
         raise EnvironmentError(
@@ -427,7 +505,10 @@ def _connect_readonly(db_path: Path) -> sqlite3.Connection:
 
 
 def _load_task_and_lease(
-    db_path: Path, task_id: str, agent_id: str
+    db_path: Path,
+    task_id: str,
+    agent_id: str,
+    schema_root: Path,
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
     conn = _connect_readonly(db_path)
     try:
@@ -485,10 +566,9 @@ def _load_task_and_lease(
             raise EnvironmentError(
                 f"TaskVersion hash mismatch: stored={stored_hash}, computed={computed_hash}"
             )
-        try:
-            _validate_task_schema(payload)
-        except Exception as exc:
-            raise EnvironmentError(f"TaskVersion fails task/v1 schema: {exc}") from exc
+        # The immutable TaskVersion is interpreted under the schema that
+        # existed at its own base commit, not a later tightened schema.
+        _validate_task_schema_at_base(schema_root, payload)
 
         leases = conn.execute(
             "SELECT lease_id, task_version, lease_epoch, agent_id, state, expires_at, "
@@ -803,23 +883,42 @@ def _load_knowledge_context(root: Path, refs: list[str]) -> dict[str, Any]:
 
 
 def compile_context(
-    root: Path, db_path: Path, task_id: str, agent_id: str
+    root: Path,
+    db_path: Path,
+    task_id: str,
+    agent_id: str,
+    workspace_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Compile an immutable, read-only view of one claimed task for one agent."""
-    root = root.resolve(strict=True)
-    if not (root / ".git").exists():
-        raise EnvironmentError(f"repository root is not a git checkout: {root}")
+    """Compile a task using current environment rules and its exact-base worktree.
+
+    ``root`` is the current environment checkout. ``workspace_root`` is the
+    task checkout at immutable base_commit; old task worktrees need not carry
+    this version of the entry CLI or context compiler.
+    """
+    environment_root = root.resolve(strict=True)
+    workspace_root = (workspace_root or environment_root).resolve(strict=True)
+    if not (environment_root / ".git").exists():
+        raise EnvironmentError(f"environment root is not a git checkout: {environment_root}")
+    if not (workspace_root / ".git").exists():
+        raise EnvironmentError(f"task workspace is not a git checkout: {workspace_root}")
+    if _git_common_dir(environment_root) != _git_common_dir(workspace_root):
+        raise EnvironmentError(
+            "task workspace must be a Git worktree of the current environment repository; "
+            "create it with git worktree add from this checkout"
+        )
     if not task_id.strip() or not agent_id.strip():
         raise EnvironmentError("task_id and agent_id must be non-empty")
 
-    task, lease, dependencies = _load_task_and_lease(db_path, task_id, agent_id)
+    task, lease, dependencies = _load_task_and_lease(
+        db_path, task_id, agent_id, workspace_root
+    )
     payload = task["payload"]
     department = str(task["department"])
     role_path, role_kind = _select_role_profile(
         agent_id, department, payload.get("spec") or {}
     )
 
-    rights_path = root / "lab/policy/rights.json"
+    rights_path = environment_root / "lab/policy/rights.json"
     rights = _read_json(rights_path)
     roles = rights.get("roles")
     if not isinstance(roles, dict) or agent_id not in roles:
@@ -828,93 +927,120 @@ def compile_context(
     if not isinstance(principal, dict) or principal.get("agent_id") != agent_id:
         raise EnvironmentError(f"rights.json principal {agent_id!r} is malformed")
 
-    role_file = _safe_repo_file(root, role_path)
+    role_file = _safe_repo_file(environment_root, role_path)
     role_text = role_file.read_text(encoding="utf-8")
     role_sections, role_excerpt = _role_context(role_text)
-    operating_frame = _extract_operating_frame(root)
+    operating_frame = _extract_operating_frame(environment_root)
 
     try:
-        head_result = subprocess.run(
-            ["git", "-C", str(root), "rev-parse", "HEAD"],
+        environment_head = subprocess.run(
+            ["git", "-C", str(environment_root), "rev-parse", "HEAD"],
             check=True, capture_output=True, text=True, timeout=5,
-        )
-        status_entries = _git_status_entries(root)
-    except Exception as exc:
-        raise EnvironmentError(f"cannot determine pinned git state: {exc}") from exc
-    git_head = head_result.stdout.strip()
-    try:
+        ).stdout.strip()
+        environment_branch = subprocess.run(
+            ["git", "-C", str(environment_root), "branch", "--show-current"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+        environment_status = _git_status_entries(environment_root)
+        workspace_head = subprocess.run(
+            ["git", "-C", str(workspace_root), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+        status_entries = _git_status_entries(workspace_root)
+        task_base_ref = payload["base_commit"]
         resolved_base = subprocess.run(
-            ["git", "-C", str(root), "rev-parse", "--verify",
-             f"{payload['base_commit']}^{{commit}}"],
+            ["git", "-C", str(workspace_root), "rev-parse", "--verify",
+             f"{task_base_ref}^{{commit}}"],
             check=True, capture_output=True, text=True, timeout=5,
         ).stdout.strip()
     except Exception as exc:
+        raise EnvironmentError(f"cannot determine environment/task Git state: {exc}") from exc
+    if workspace_head != resolved_base:
         raise EnvironmentError(
-            f"task base_commit does not resolve to a Git commit: {payload['base_commit']}"
-        ) from exc
-    if git_head != resolved_base:
-        raise EnvironmentError(
-            "checkout HEAD differs from task base_commit; build the task worktree at "
-            f"{resolved_base} (task reference {payload['base_commit']}, current HEAD {git_head})"
+            "task workspace HEAD differs from task base_commit; build the worker worktree "
+            f"at {resolved_base} (task reference {task_base_ref}, workspace HEAD {workspace_head})"
         )
 
+    # Resolve task paths before validating dirty state.
+    referenced_paths: set[str] = set()
+    _collect_task_paths(payload.get("inputs", {}), referenced_paths)
+    _collect_task_paths(payload.get("spec", {}), referenced_paths)
     output_paths: set[str] = set()
     _collect_task_output_paths(payload.get("spec", {}), output_paths)
     validated_outputs = {}
     for path in sorted(output_paths):
-        target = _safe_repo_output(root, path)
+        target = _safe_repo_output(workspace_root, path)
         if _path_is_protected(path):
             raise EnvironmentError(f"expected output path is protected: {path}")
         if not _path_in_write_scope(path, payload.get("write_scope")):
-            raise EnvironmentError(
-                f"expected output path is outside task.write_scope: {path}"
-            )
+            raise EnvironmentError(f"expected output path is outside task.write_scope: {path}")
         validated_outputs[path] = target
-    # Changing source-of-truth files while using a context derived from them is
-    # not a worktree edit. It is a context transition and requires coordination.
-    pinned_paths = (
-        {path for path, _reason in BASE_CONTEXT_SOURCES}
+
+    environment_pinned_paths = (
+        {path for path, _reason in BASE_CONTEXT_SOURCES
+         if path not in TASK_BASE_CONTEXT_SOURCE_PATHS}
         | {role_path}
         | set(OPERATING_FRAME_SECTIONS)
-        | (referenced_paths - output_paths)
     )
+    workspace_pinned_paths = (
+        set(TASK_BASE_CONTEXT_SOURCE_PATHS) | (referenced_paths - output_paths)
+    )
+    for entry in environment_status:
+        if entry["path"] in environment_pinned_paths:
+            raise EnvironmentError(
+                f"current environment source changed in its checkout: {entry['path']}"
+            )
     for entry in status_entries:
         path = entry["path"]
-        if path in pinned_paths:
+        if path in workspace_pinned_paths or path in environment_pinned_paths:
             raise EnvironmentError(
-                f"pinned context source changed in worktree: {path}; stop and integrate/re-enter "
+                f"pinned context source changed in task workspace: {path}; integrate/re-enter "
                 "from the resulting canonical revision"
             )
         if _path_is_protected(path):
             raise EnvironmentError(f"protected path changed in worktree: {path}")
         if not _path_in_write_scope(path, payload.get("write_scope")):
             raise EnvironmentError(
-                f"worktree path is outside task.write_scope: {path} "
-                f"(status {entry['status']})"
+                f"worktree path is outside task.write_scope: {path} (status {entry['status']})"
             )
 
-    sources: dict[str, str] = {path: reason for path, reason in BASE_CONTEXT_SOURCES}
-    sources[role_path] = "Полная рабочая карта назначенного профиля"
-    referenced_paths: set[str] = set()
-    _collect_task_paths(payload.get("inputs", {}), referenced_paths)
-    _collect_task_paths(payload.get("spec", {}), referenced_paths)
+    sources: dict[str, tuple[str, str]] = {
+        path: (
+            "task_workspace" if path in TASK_BASE_CONTEXT_SOURCE_PATHS else "environment",
+            reason,
+        )
+        for path, reason in BASE_CONTEXT_SOURCES
+    }
+    sources[role_path] = ("environment", "Полная рабочая карта назначенного профиля")
     for path in sorted(referenced_paths):
-        sources.setdefault(path, "Входной путь явно указан в immutable TaskVersion")
+        sources.setdefault(
+            path, ("task_workspace", "Входной путь явно указан в immutable TaskVersion")
+        )
     for path in sorted(output_paths):
-        sources.setdefault(path, "Output target; source value is pinned to task base, never to the edited working copy")
+        sources.setdefault(
+            path, ("task_workspace", "Output target; source value is pinned to task base")
+        )
     source_pins = []
-    for path, reason in sorted(sources.items()):
-        if path in output_paths:
-            pin = _source_pin_from_git_base(root, path, resolved_base, reason)
+    for path, (source_scope, reason) in sorted(sources.items()):
+        if source_scope == "task_workspace" and path in output_paths:
+            pin = _source_pin_from_git_base(workspace_root, path, resolved_base, reason)
             if pin is not None:
+                pin["source_scope"] = source_scope
+                pin["source_revision"] = resolved_base
                 source_pins.append(pin)
             continue
-        source_pins.append(_source_pin(root, path, reason))
+        source_root = workspace_root if source_scope == "task_workspace" else environment_root
+        pin = _source_pin(source_root, path, reason)
+        pin["source_scope"] = source_scope
+        pin["source_revision"] = (
+            resolved_base if source_scope == "task_workspace" else environment_head
+        )
+        source_pins.append(pin)
 
     raw_refs: list[tuple[str, bool]] = []
     _collect_task_references(payload.get("inputs", {}), raw_refs)
     _collect_task_references(payload.get("spec", {}), raw_refs)
-    kg_context = _load_knowledge_context(root, [ref for ref, _strict in raw_refs])
+    kg_context = _load_knowledge_context(workspace_root, [ref for ref, _strict in raw_refs])
     if raw_refs and kg_context["status"] != "fresh_index":
         raise EnvironmentError(
             "task names KG references but the existing node index is stale or unstamped; "
@@ -950,9 +1076,20 @@ def compile_context(
         "schema": SCHEMA,
         "state": "READY",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "environment": {
+            "repository_root": str(environment_root),
+            "git_head": environment_head,
+            "git_branch": environment_branch,
+            "dirty": bool(environment_status),
+            "dirty_paths": [
+                {"path": item["path"], "status": item["status"]}
+                for item in environment_status[:100]
+            ],
+            "source_role": "current policies, rights, role cards, operating frame and entry/validator runtime",
+        },
         "workspace": {
-            "repository_root": str(root),
-            "git_head": git_head,
+            "repository_root": str(workspace_root),
+            "git_head": workspace_head,
             "required_base_commit": resolved_base,
             "task_base_commit_reference": payload["base_commit"],
             "dirty": bool(status_entries),
@@ -961,6 +1098,7 @@ def compile_context(
                 for item in status_entries
             ],
             "dirty_scope": "all reported changes are within task.write_scope and outside protected/pinned context sources",
+            "source_role": "task-base scientific state and worker-owned files",
         },
         "agent": {
             "agent_id": agent_id,
@@ -1022,7 +1160,8 @@ def compile_context(
         "operating_frame": operating_frame,
         "sources": source_pins,
         "refresh_conditions": [
-            "git HEAD or task base_commit changes",
+            "environment Git HEAD or current policy/rights/role/runtime hashes change",
+            "task workspace Git HEAD/base_commit or task-base schema hash changes",
             "task version or task_version_sha256 changes",
             "lease epoch/state changes or lease expires",
             "rights.json or selected ROLE.md digest changes",
@@ -1033,6 +1172,9 @@ def compile_context(
     }
     stable = dict(context)
     stable.pop("generated_at", None)
+    stable_environment = dict(stable["environment"])
+    stable_environment.pop("repository_root", None)
+    stable["environment"] = stable_environment
     stable_workspace = dict(stable["workspace"])
     stable_workspace.pop("repository_root", None)
     stable["workspace"] = stable_workspace
@@ -1205,7 +1347,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
                             item["task_version_integrity"] = "hash_digest_mismatch"
                         else:
                             try:
-                                _validate_task_schema(payload)
+                                _validate_task_schema_at_base(root, payload)
                             except Exception as exc:
                                 item["task_version_integrity"] = "schema_invalid"
                                 item["task_version_validation_error"] = str(exc)[:300]
@@ -1396,7 +1538,8 @@ def render_text(context: dict[str, Any]) -> str:
         f"AGENT CONTEXT {context['schema']} — {context['state']}",
         f"Agent: {agent['agent_id']} / workcell={agent['workcell']['department']}",
         f"Task: {task['id']} v{task['version']} — {task['title']}",
-        f"Base: {task['base_commit']} (HEAD {context['workspace']['git_head']})",
+        f"Environment: {context['environment']['git_head']} ({context['environment']['git_branch']})",
+        f"Task base: {task['base_commit']} (workspace HEAD {context['workspace']['git_head']})",
         f"Lease: {lease['lease_id']} epoch={lease['lease_epoch']} expires={lease['expires_at']}",
         f"Write scope (informational): {', '.join(task['write_scope'])}",
         f"Validators: {', '.join(x['profile'] + '@' + x['version'] for x in task['validators'])}",

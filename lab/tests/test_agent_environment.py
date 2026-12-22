@@ -6,7 +6,7 @@ from unittest.mock import patch
 from lab.agent_environment import (
     EnvironmentError, compile_context, compile_main_context, _select_role_profile
 )
-from lab.service.control import _canon, _sha, current_boot_id
+from lab.service.control import _canon, _sha, _task_schemas, current_boot_id
 
 
 class AgentEnvironmentTests(unittest.TestCase):
@@ -147,6 +147,13 @@ class AgentEnvironmentTests(unittest.TestCase):
             "# Coder\n## Назначение\ncode\n## Правила работы\nscope\n"
             "## Обязанности перед main\nreport\n## Old history\nnot loaded\n"
         )
+        task_schema, common_schema = _task_schemas()
+        (self.root / "lab/schemas/v1/task.schema.json").write_text(
+            json.dumps(task_schema, ensure_ascii=False), encoding="utf-8"
+        )
+        (self.root / "lab/schemas/v1/common.schema.json").write_text(
+            json.dumps(common_schema, ensure_ascii=False), encoding="utf-8"
+        )
         self.write_kg([])
         (self.root / ".gitignore").write_text("lab/state/\n")
         subprocess.run(["git", "-C", str(self.root), "init", "-q"], check=True)
@@ -160,6 +167,9 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.make_db()
 
     def tearDown(self):
+        workspace_tmp = getattr(self, "worktree_tmp", None)
+        if workspace_tmp is not None:
+            workspace_tmp.cleanup()
         self.tmp.cleanup()
 
     def write_kg(self, nodes):
@@ -367,11 +377,13 @@ class AgentEnvironmentTests(unittest.TestCase):
     def test_existing_lab_cli_has_a_read_only_enter_command(self):
         from lab.cli.main import build_parser
         args = build_parser().parse_args([
-            "enter", "--task", "CODE-2026-9999", "--agent", "coder", "--format", "text"
+            "enter", "--task", "CODE-2026-9999", "--agent", "coder",
+            "--workspace-root", "../old-task-worktree", "--format", "text"
         ])
         self.assertEqual(args.cmd, "enter")
         self.assertEqual(args.task, "CODE-2026-9999")
         self.assertEqual(args.agent, "coder")
+        self.assertEqual(args.workspace_root, Path("../old-task-worktree"))
         self.assertEqual(args.format, "text")
         main_args = build_parser().parse_args(["enter", "--agent", "main"])
         self.assertEqual(main_args.cmd, "enter")
@@ -379,6 +391,98 @@ class AgentEnvironmentTests(unittest.TestCase):
         main_args = build_parser().parse_args(["enter", "--agent", "main"])
         self.assertEqual(main_args.cmd, "enter")
         self.assertIsNone(main_args.task)
+
+    def test_rejects_workspace_from_an_unrelated_git_repository(self):
+        with tempfile.TemporaryDirectory() as other_dir:
+            other = Path(other_dir)
+            subprocess.run(["git", "-C", str(other), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(other), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(other), "config", "user.email", "t@invalid"], check=True)
+            (other / "README.md").write_text("unrelated\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(other), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(other), "commit", "-qm", "unrelated"], check=True)
+            with self.assertRaisesRegex(EnvironmentError, "must be a Git worktree of the current environment repository"):
+                compile_context(
+                    self.root, self.db, "CODE-2026-9999", "coder",
+                    workspace_root=other,
+                )
+
+    def test_current_environment_enters_older_task_worktree_without_bootstrap_cli(self):
+        self.worktree_tmp = tempfile.TemporaryDirectory()
+        old_workspace = Path(self.worktree_tmp.name) / "legacy-task-worktree"
+        self.git("worktree", "add", "--detach", str(old_workspace), self.head)
+        removed = [
+            "lab/agent_environment.py",
+            "lab/cli/main.py",
+            "tools/agent_enter.py",
+        ]
+        subprocess.run(
+            ["git", "-C", str(old_workspace), "rm", "-q", "--", *removed],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "git", "-C", str(old_workspace),
+                "-c", "user.name=Test", "-c", "user.email=t@invalid",
+                "commit", "-qm", "legacy task base without the current entry runtime",
+            ],
+            check=True,
+        )
+        old_base = subprocess.run(
+            ["git", "-C", str(old_workspace), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        self.mutate(lambda p: p.update(base_commit=old_base))
+
+        role = self.root / "lab/workcells/coder/ROLE.md"
+        role.write_text(
+            role.read_text(encoding="utf-8") + "\nCURRENT ENVIRONMENT PROFILE\n",
+            encoding="utf-8",
+        )
+        # Simulate a later schema tightening in the current environment.
+        # The already-published task must still validate against its task-base schema.
+        current_schema_path = self.root / "lab/schemas/v1/task.schema.json"
+        current_schema = json.loads(current_schema_path.read_text(encoding="utf-8"))
+        current_schema["properties"]["title"]["const"] = "new-schema-only-title"
+        current_schema_path.write_text(
+            json.dumps(current_schema, ensure_ascii=False), encoding="utf-8"
+        )
+        self.git("add", "lab/workcells/coder/ROLE.md", "lab/schemas/v1/task.schema.json")
+        subprocess.run(
+            [
+                "git", "-C", str(self.root),
+                "-c", "user.name=Test", "-c", "user.email=t@invalid",
+                "commit", "-qm", "update current environment role",
+            ],
+            check=True,
+        )
+        environment_head = self.git("rev-parse", "HEAD")
+        self.assertNotEqual(environment_head, old_base)
+        for rel in removed:
+            self.assertFalse((old_workspace / rel).exists())
+
+        x = compile_context(
+            self.root, self.db, "CODE-2026-9999", "coder",
+            workspace_root=old_workspace,
+        )
+        self.assertEqual(x["environment"]["git_head"], environment_head)
+        self.assertEqual(x["workspace"]["git_head"], old_base)
+        self.assertEqual(x["workspace"]["required_base_commit"], old_base)
+        self.assertIn(
+            "CURRENT ENVIRONMENT PROFILE",
+            x["agent"]["workcell"]["operational_context"],
+        )
+        pins = {item["path"]: item for item in x["sources"]}
+        self.assertEqual(pins["lab/agent_environment.py"]["source_scope"], "environment")
+        self.assertEqual(pins["kg/nodes.jsonl"]["source_scope"], "task_workspace")
+        self.assertEqual(pins["kg/nodes.jsonl"]["source_revision"], old_base)
+        self.assertEqual(pins["lab/schemas/v1/task.schema.json"]["source_scope"], "task_workspace")
+        self.assertEqual(pins["lab/schemas/v1/task.schema.json"]["source_revision"], old_base)
+        old_task_schema = json.loads(
+            (old_workspace / "lab/schemas/v1/task.schema.json").read_text(encoding="utf-8")
+        )
+        self.assertNotIn("const", old_task_schema["properties"]["title"])
+        self.assertFalse((old_workspace / "lab/agent_environment.py").exists())
 
     def test_ready_context_is_pinned_and_read_only(self):
         before = hashlib.sha256(self.db.read_bytes()).hexdigest()
@@ -461,7 +565,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             self.run_context()
         (self.root / "outside.txt").unlink()
         self.mutate(lambda p: p.update(base_commit="b" * 40))
-        with self.assertRaisesRegex(EnvironmentError, "checkout HEAD differs"):
+        with self.assertRaisesRegex(EnvironmentError, "task base_commit does not resolve to a local Git commit"):
             self.run_context()
         self.mutate(lambda p: p.update(base_commit=self.head))
         self.mutate(lambda p: p["spec"].update(target_file="../outside.py"))
