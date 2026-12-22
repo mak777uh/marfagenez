@@ -55,6 +55,8 @@ The `stages` object records a non-empty action summary for each stage. The `afte
 
 Add a versioned registered validator profile, initially opt-in for newly published tasks. The validator reads the receipt from the declared bundle artifact; it does not trust a path or digest supplied only inside the receipt.
 
+The canonical receipt path is exactly `research-cycle/receipt.json` (not an arbitrary suffix). Every newly published TaskVersion that pins a department-specific cycle profile MUST include that exact path in `write_scope`. Task publication rejects a cycle profile whose task scope does not authorize the receipt, and worker entry repeats the check so imported/legacy tasks fail before work rather than at submission. The receipt remains an ordinary content-addressed bundle artifact; no exemption from write-scope or bundle-integrity checks is introduced.
+
 Validation must check:
 
 1. JSON Schema and strict unknown-field rejection.
