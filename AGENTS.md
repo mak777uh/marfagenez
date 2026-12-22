@@ -129,7 +129,7 @@
 ```bash
 bash run.sh preflight # дешёвые проверки до запуска сборок и экспериментов
 bash run.sh test      # Rust: все #[test], включая core/tests/closure_structure.rs
-bash run.sh lean      # Lean: только ИЗМЕНЁННЫЕ модули (lake build по одному)
+bash run.sh lean      # Lean: changed-модули + сборка Medium/Legacy для проверки аксиом
 bash run.sh reach     # каждый .lean достижим из точки входа или назван в исключениях
 bash run.sh readme    # авто-блок README: содержание, не штамп происхождения (P-046)
 bash run.sh exp       # прогоны + контракт результатов
