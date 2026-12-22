@@ -31,7 +31,7 @@ def check_run_manifest_contract() -> None:
     assert set(properties["scientific_outcome"]["enum"]) == SCIENTIFIC_OUTCOMES
     assert set(properties["execution_status"]["enum"]) == EXECUTION_STATES
     assert "scientific_outcome" in required and "execution_status" in required
-    assert set(properties["status"]["enum"]) & SCIENTIFIC_OUTCOMES == {"failed"}
+    assert set(properties["execution_status"]["enum"]).isdisjoint(SCIENTIFIC_OUTCOMES)
     assert "controls" in required
     controls = properties["controls"]["properties"]
     assert set(controls) == {"fires", "silent", "specific", "sham"}
