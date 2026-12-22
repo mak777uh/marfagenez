@@ -35,6 +35,9 @@ jobs:
       - name: Verification Plane regression suite
         run: python3 -m unittest -v lab.tests.test_verification_plane lab.tests.test_action_contracts lab.tests.test_research_cycle lab.tests.test_agent_environment
 
+      - name: Exercise Verification Plane selftest and planted controls
+        run: python3 lab/cli/main.py verify selftest --json
+
       - name: Validate ActionSpec registry
         run: python3 lab/cli/main.py verify actions --json
 

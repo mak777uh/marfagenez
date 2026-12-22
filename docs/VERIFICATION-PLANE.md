@@ -45,6 +45,14 @@ The selective runner accepts `READY`, `NO_CHANGES`, and human-review `ESCALATE` 
 
 A lightweight GitHub Actions workflow runs the synthetic Verification Plane regression tests before the slower Rust/Lean/Verus/full-repository gate. It is an early failure signal, not a replacement for the canonical gate. The full gate continues to run all existing checks.
 
+## CLI and tool selftest
+
+`python3 lab/cli/main.py verify selftest --json` and the equivalent `verify --selftest` form validate the real registry, reject a planted invalid dependency, and prove that the execution adapter distinguishes a clean command, a planted failure and an inconclusive rc=2 contract. The selftest is Git-independent and writes only to a temporary directory. It does not issue a scientific verdict or replace `bash run.sh all`.
+
+The canonical `run.sh do_lab` section executes this selftest before unittest discovery, so both `quick` and `all` enforce it. The lightweight `verify-fast.yml` workflow executes the same command as an early signal.
+
+The research-cycle source and its test file have an explicit `research_cycle` artifact route. Their targeted check is `research-cycle-unit`, which runs `python3 -m unittest -q lab.tests.test_research_cycle`; an unmapped path still blocks a selective PASS.
+
 
 ## Language boundaries
 

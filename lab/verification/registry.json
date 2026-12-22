@@ -59,6 +59,18 @@
       "description": "Task, lease, validation and integration state."
     },
     {
+      "id": "research_cycle",
+      "kind": "runtime",
+      "paths": [
+        "lab/research_cycle.py",
+        "lab/tests/test_research_cycle.py"
+      ],
+      "depends_on": [
+        "control_plane"
+      ],
+      "description": "Cross-domain research cycle, read-only agent inbox and safe-boundary message delivery."
+    },
+    {
       "id": "rust_model",
       "kind": "code",
       "paths": [
@@ -264,6 +276,24 @@
       "parallel_safe": false,
       "resource_group": "control-plane",
       "description": "Runs the directly affected Control Plane and submission lifecycle tests."
+    },
+    {
+      "id": "research-cycle-unit",
+      "tier": "targeted",
+      "command": [
+        "{python}",
+        "-m",
+        "unittest",
+        "-q",
+        "lab.tests.test_research_cycle"
+      ],
+      "watches": [
+        "research_cycle"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": false,
+      "resource_group": "research-cycle",
+      "description": "Runs research-cycle, inbox read/ack, pagination and safe-boundary regression tests."
     },
     {
       "id": "rust-core-tests",

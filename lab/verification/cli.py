@@ -1,18 +1,23 @@
 """CLI adapter for the Verification Plane."""
 from __future__ import annotations
 
+import copy
 import json
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from lab.verification.plane import (
+    REGISTRY_SCHEMA,
     TIERS,
     VerificationError,
     build_plan,
     explain_path,
     list_receipts,
+    load_registry,
     run_selected,
+    validate_registry,
     write_receipt,
 )
 
@@ -68,9 +73,120 @@ def _plan_text(plan: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _selftest_registry() -> dict[str, Any]:
+    return {
+        "schema": REGISTRY_SCHEMA,
+        "version": 1,
+        "artifacts": [
+            {"id": "code", "kind": "code", "paths": ["src/**"], "depends_on": []},
+        ],
+        "checks": [
+            {
+                "id": "smoke",
+                "tier": "smoke",
+                "command": ["{python}", "-c", "print('ok')"],
+                "watches": ["code"],
+                "timeout_seconds": 5,
+                "parallel_safe": True,
+            },
+        ],
+        "always_checks": ["smoke"],
+    }
+
+
+def run_selftest(repo_root: Path) -> dict[str, Any]:
+    """Validate the real registry and prove synthetic controls can fail.
+
+    This is deliberately Git-independent and writes only to a temporary
+    directory. It is a tool selftest, not a replacement for the canonical gate.
+    """
+    from lab.verification.plane import _run_one
+
+    cases: list[dict[str, str]] = []
+
+    def record(name: str, control) -> None:
+        try:
+            detail = control()
+            cases.append({"name": name, "result": "PASS", "detail": detail})
+        except Exception as exc:
+            cases.append({
+                "name": name,
+                "result": "FAIL",
+                "detail": f"{type(exc).__name__}: {exc}",
+            })
+
+    def real_registry() -> str:
+        registry, registry_sha = load_registry(repo_root)
+        return (
+            f"valid registry sha256={registry_sha}; "
+            f"artifacts={len(registry['artifacts'])}; checks={len(registry['checks'])}"
+        )
+
+    def registry_controls() -> str:
+        document = _selftest_registry()
+        validate_registry(document)
+        planted = copy.deepcopy(document)
+        planted["artifacts"][0]["depends_on"] = ["missing"]
+        try:
+            validate_registry(planted)
+        except VerificationError as exc:
+            if "unknown artifact dependencies" not in str(exc):
+                raise
+            return f"valid fixture accepted; planted defect rejected: {exc}"
+        raise VerificationError("planted unknown artifact dependency was accepted")
+
+    def execution_controls() -> str:
+        with tempfile.TemporaryDirectory(prefix="marfagenez-verify-selftest-") as tmp:
+            root = Path(tmp)
+
+            def check(check_id: str, source: str, *, rc2: bool = False) -> dict[str, Any]:
+                return {
+                    "id": check_id,
+                    "command": ["{python}", "-c", source],
+                    "cwd": ".",
+                    "timeout_seconds": 5,
+                    "rc2_is_inconclusive": rc2,
+                }
+
+            passed = _run_one(root, check("clean", "print('selftest-ok')"), None)
+            planted = _run_one(root, check("planted", "raise SystemExit(1)"), None)
+            inconclusive = _run_one(
+                root, check("inconclusive", "raise SystemExit(2)", rc2=True), None
+            )
+        observed = (passed["result"], planted["result"], inconclusive["result"])
+        expected = ("PASS", "FAIL", "INCONCLUSIVE")
+        if observed != expected:
+            raise VerificationError(f"execution verdicts {observed}, expected {expected}")
+        return "clean=PASS; planted failure=FAIL; rc2 with contract=INCONCLUSIVE"
+
+    record("real repository registry", real_registry)
+    record("registry positive and planted-negative controls", registry_controls)
+    record("execution positive and planted-negative controls", execution_controls)
+    result = "PASS" if all(case["result"] == "PASS" for case in cases) else "FAIL"
+    return {
+        "schema": "marfagenez.verification-selftest/v1",
+        "result": result,
+        "cases": cases,
+        "boundary": (
+            "Real registry validation plus synthetic controls only; "
+            "not the canonical full gate or scientific review."
+        ),
+    }
+
+
 def main(args, repo_root: Path) -> int:
     base = None if getattr(args, "no_base", False) else getattr(args, "base", "origin/master")
     try:
+        if getattr(args, "selftest", False) or args.verify_action == "selftest":
+            report = run_selftest(repo_root)
+            _print(report, getattr(args, "json", False))
+            return 0 if report["result"] == "PASS" else 1
+
+        if args.verify_action is None:
+            raise VerificationError(
+                "verify action is required; choose a subcommand or use --selftest"
+            )
+
         if args.verify_action == "plan":
             workspace_root = args.workspace_root
             if workspace_root is not None and not workspace_root.is_absolute():

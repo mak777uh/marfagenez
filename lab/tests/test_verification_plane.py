@@ -449,5 +449,84 @@ do_example() {
             write_receipt(self.root, {"plan_sha256": "b" * 64})
 
 
+class RepositoryVerificationContractTests(unittest.TestCase):
+    def test_research_cycle_paths_route_to_the_focused_suite(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in ("lab/research_cycle.py", "lab/tests/test_research_cycle.py"):
+            with self.subTest(path=path):
+                result = explain_path(root, path)
+                self.assertFalse(result["unmapped"])
+                self.assertIn("research_cycle", result["artifacts"])
+                self.assertIn("research-cycle-unit", result["checks"])
+                self.assertFalse(result["requires_full_gate"])
+        registry, _ = load_registry(root)
+        command = registry["checks"]["research-cycle-unit"]["command"]
+        self.assertEqual(
+            command,
+            ["{python}", "-m", "unittest", "-q", "lab.tests.test_research_cycle"],
+        )
+
+    def test_verify_selftest_supports_flag_and_subcommand(self):
+        root = Path(__file__).resolve().parents[2]
+        for argv in (("verify", "--selftest"), ("verify", "selftest", "--json")):
+            with self.subTest(argv=argv):
+                proc = subprocess.run(
+                    [sys.executable, "lab/cli/main.py", *argv],
+                    cwd=root, capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                report = json.loads(proc.stdout)
+                self.assertEqual(report["result"], "PASS")
+                self.assertTrue(all(case["result"] == "PASS" for case in report["cases"]))
+                execution = next(
+                    case for case in report["cases"]
+                    if case["name"] == "execution positive and planted-negative controls"
+                )
+                self.assertIn("planted failure=FAIL", execution["detail"])
+
+    def test_verify_selftest_is_wired_into_canonical_and_fast_gates(self):
+        root = Path(__file__).resolve().parents[2]
+        command = "python3 lab/cli/main.py verify selftest --json"
+        run_text = (root / "run.sh").read_text(encoding="utf-8")
+        lab_body = run_text.split("do_lab() {", 1)[1].split("\n}", 1)[0]
+        self.assertIn(command, lab_body)
+        self.assertLess(
+            lab_body.index(command),
+            lab_body.index("python3 -m unittest discover -s lab/tests -t ."),
+        )
+        self.assertIn("FAIL: Verification Plane selftest rc=", lab_body)
+        workflow = (root / ".github" / "workflows" / "verify-fast.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(command, workflow)
+
+    def test_selftest_fail_closed_when_the_real_registry_is_invalid(self):
+        from lab.verification.cli import run_selftest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_dir = root / "lab" / "verification"
+            registry_dir.mkdir(parents=True)
+            document = registry_fixture()
+            document["artifacts"][0]["depends_on"] = ["missing"]
+            (registry_dir / "registry.json").write_text(
+                json.dumps(document), encoding="utf-8"
+            )
+            report = run_selftest(root)
+        self.assertEqual(report["result"], "FAIL")
+        real = next(case for case in report["cases"] if case["name"] == "real repository registry")
+        self.assertEqual(real["result"], "FAIL")
+        self.assertIn("unknown artifact dependencies", real["detail"])
+
+    def test_verify_without_an_action_is_refused(self):
+        root = Path(__file__).resolve().parents[2]
+        proc = subprocess.run(
+            [sys.executable, "lab/cli/main.py", "verify"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("verify action is required", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -185,7 +185,13 @@ def build_parser() -> argparse.ArgumentParser:
     # Verification Plane is read-only while planning; running a registered
     # selective plan is explicit and never opens the Control Plane writer.
     vf = sub.add_parser("verify", help="plan or run dependency-aware scientific/code verification")
-    vsub = vf.add_subparsers(dest="verify_action", required=True)
+    vf.add_argument(
+        "--selftest", action="store_true",
+        help="validate the real registry and run synthetic positive/negative controls",
+    )
+    vsub = vf.add_subparsers(dest="verify_action", required=False)
+    vself = vsub.add_parser("selftest", help="run Verification Plane self-controls without Git")
+    vself.add_argument("--json", action="store_true")
     vp = vsub.add_parser("plan", help="show the checks required by the current Git diff")
     vp.add_argument("--base", default="origin/master")
     vp.add_argument("--no-base", action="store_true", help="plan only the working tree against HEAD")

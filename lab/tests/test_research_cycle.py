@@ -45,6 +45,7 @@ def insert_message(
     conn: sqlite3.Connection, *, mid: str, sender: str, recipient: str,
     body: str = "payload", severity: str = "normal", created_at: float = 1,
     thread_id: str | None = None, requires_read: int = 1, requires_ack: int = 0,
+    blocks_claim: int = 0, blocks_submit: int = 0, halt: int = 0,
     expires_at_mono: float | None = None,
 ) -> None:
     conn.execute(
@@ -54,7 +55,7 @@ def insert_message(
          created_at,created_at_iso)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (mid,sender,recipient,"info",severity,"agent",thread_id,requires_read,
-         requires_ack,0,0,0,body,None,expires_at_mono,None,created_at,
+         requires_ack,blocks_claim,blocks_submit,halt,body,None,expires_at_mono,None,created_at,
          "2026-12-22T00:00:00Z"),
     )
     conn.commit()
@@ -235,6 +236,68 @@ class ResearchCycleTests(unittest.TestCase):
         self.assertEqual(len(inbox["messages"]), 1)
         self.assertEqual(inbox["messages"][0]["unread"], 0)
         self.assertEqual(inbox["messages"][0]["awaiting_ack"], 1)
+        conn.close()
+
+    def test_acknowledged_blockers_and_flag_only_rows_are_not_pending(self):
+        conn = make_db()
+        insert_message(
+            conn, mid="m-acked-blocker", sender="main", recipient="worker",
+            requires_read=1, requires_ack=1,
+            blocks_claim=1, blocks_submit=1, halt=1,
+        )
+        # ControlPlane2.ack() fills read_at through COALESCE as well as ack_at.
+        conn.execute(
+            "INSERT INTO message_receipts(message_id,agent_id,read_at,ack_at) "
+            "VALUES(?,?,?,?)",
+            ("m-acked-blocker", "worker", "2026-12-22T00:01:00Z", "2026-12-22T00:02:00Z"),
+        )
+        insert_message(
+            conn, mid="m-flag-only", sender="main", recipient="worker",
+            requires_read=0, requires_ack=0,
+            blocks_claim=1, blocks_submit=1, halt=1,
+        )
+        inbox = load_agent_inbox(conn, "worker", "experiments", now_mono=10)
+        self.assertEqual(inbox["messages"], [])
+        self.assertEqual(inbox["pending_count"], 0)
+        self.assertEqual(inbox["unread_count"], 0)
+        self.assertEqual(inbox["awaiting_ack_count"], 0)
+        conn.close()
+
+    def test_unacked_blockers_stay_pending_after_read_and_keep_pagination_counts(self):
+        conn = make_db()
+        for mid, created_at in (("m-blocker-1", 1), ("m-blocker-2", 2)):
+            insert_message(
+                conn, mid=mid, sender="main", recipient="worker", created_at=created_at,
+                requires_read=1, requires_ack=1, blocks_claim=1,
+            )
+            conn.execute(
+                "INSERT INTO message_receipts(message_id,agent_id,read_at) VALUES(?,?,?)",
+                (mid, "worker", "2026-12-22T00:01:00Z"),
+            )
+        page_one = load_agent_inbox(
+            conn, "worker", "experiments", limit=1, offset=0, now_mono=10
+        )
+        page_two = load_agent_inbox(
+            conn, "worker", "experiments", limit=1, offset=1, now_mono=10
+        )
+        self.assertEqual(page_one["pending_count"], 2)
+        self.assertEqual(page_one["awaiting_ack_count"], 2)
+        self.assertEqual(page_one["unread_count"], 0)
+        self.assertEqual(page_one["next_offset"], 1)
+        self.assertIsNone(page_two["next_offset"])
+        self.assertEqual(
+            [m["id"] for m in page_one["messages"] + page_two["messages"]],
+            ["m-blocker-1", "m-blocker-2"],
+        )
+        self.assertTrue(all(m["awaiting_ack"] == 1 for m in page_one["messages"] + page_two["messages"]))
+
+        conn.execute(
+            "UPDATE message_receipts SET ack_at=? WHERE message_id=? AND agent_id=?",
+            ("2026-12-22T00:02:00Z", "m-blocker-1", "worker"),
+        )
+        remaining = load_agent_inbox(conn, "worker", "experiments", now_mono=10)
+        self.assertEqual(remaining["pending_count"], 1)
+        self.assertEqual([m["id"] for m in remaining["messages"]], ["m-blocker-2"])
         conn.close()
 
     def test_role_audit_is_due_without_a_valid_report(self):

@@ -420,8 +420,16 @@ do_lab() {
   # прятал traceback-и провалов до итоговой строки: красная секция была без
   # диагностики (PR #20 разбирался вручную по /root/pr20-lab-full.log).
   # При провале печатаем хвост 60 строк и путь к полному логу (файл живёт),
-  # при успехе — прежние 15 строк. Код секции — по-прежнему rc unittest.
+  # при успехе — прежние 15 строк. Ненулевой rc selftest или unittest краснит секцию.
   local out rc
+  # P-009: the user-facing verify CLI is executed in the canonical lab section,
+  # not only documented or called by the optional fast workflow.
+  python3 lab/cli/main.py verify selftest --json
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "    FAIL: Verification Plane selftest rc=$rc"
+    return "$rc"
+  fi
   out=$(mktemp /tmp/marfagenez-lab-XXXXXXXX.log)
   python3 -m unittest discover -s lab/tests -t . >"$out" 2>&1
   rc=$?

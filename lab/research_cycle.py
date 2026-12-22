@@ -654,11 +654,13 @@ def load_agent_inbox(
           AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?)
     """
     params = (agent_id, *recipients, now)
+    # Blocking flags use the Control Plane's unacked-requires_ack contract.
+    # Flag-only rows and blockers already acknowledged by this recipient are
+    # not pending; read and acknowledgement remain independent obligations.
     pending = """
         AND (
           (m.requires_read=1 AND r.read_at IS NULL)
           OR (m.requires_ack=1 AND r.ack_at IS NULL)
-          OR m.halt=1 OR m.blocks_claim=1 OR m.blocks_submit=1
         )
     """
     pending_count = int(conn.execute(
