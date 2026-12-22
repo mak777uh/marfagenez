@@ -247,8 +247,8 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--file", required=True, help="локальный путь к файлу")
     up.add_argument("--path", required=True, help="относительный POSIX-путь артефакта в bundle/write_scope")
     up.add_argument("--media-type", default="application/octet-stream")
-    up.add_argument("--max-bytes", type=int, default=None,
-                    help="необязательный локальный предел размера файла")
+    up.add_argument("--max-bytes", type=int, required=True,
+                    help="обязательный предел чтения в байтах; обычно не выше остатка task.budget.disk_bytes")
 
     uc = sub.add_parser("upload-close", help="закрыть upload-сессию после загрузки всех файлов")
     uc.add_argument("--upload", required=True)
@@ -432,17 +432,13 @@ def run(args, cp) -> dict:
         import stat
         from lab.service.control import _validate_media_type, _validate_relative_path
         artifact_path = _validate_relative_path(args.path)
-        if args.max_bytes is not None and (
-            isinstance(args.max_bytes, bool) or args.max_bytes < 0
-        ):
-            raise ValueError("--max-bytes должен быть целым числом >= 0")
+        if isinstance(args.max_bytes, bool) or args.max_bytes < 1:
+            raise ValueError("--max-bytes должен быть целым числом > 0")
         source = Path(args.file)
         try:
             mode = source.lstat().st_mode
             if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
                 raise ValueError("локальный файл должен быть обычным файлом без symlink")
-            if args.max_bytes is not None and source.stat().st_size > args.max_bytes:
-                raise ValueError(f"локальный файл превышает --max-bytes={args.max_bytes}")
             fd = os.open(str(source), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
         except OSError as exc:
             raise ValueError(f"не удалось безопасно открыть локальный файл: {exc}") from exc
@@ -450,13 +446,15 @@ def run(args, cp) -> dict:
             opened = os.fstat(fd)
             if not stat.S_ISREG(opened.st_mode):
                 raise ValueError("локальный источник перестал быть обычным файлом")
+            if opened.st_size > args.max_bytes:
+                raise ValueError(f"локальный файл превышает --max-bytes={args.max_bytes}")
             with os.fdopen(fd, "rb") as stream:
                 fd = -1
-                data = stream.read()
+                data = stream.read(args.max_bytes + 1)
         finally:
             if fd >= 0:
                 os.close(fd)
-        if args.max_bytes is not None and len(data) > args.max_bytes:
+        if len(data) > args.max_bytes:
             raise ValueError(f"локальный файл превышает --max-bytes={args.max_bytes}")
         media_type = _validate_media_type(args.media_type)
         blob = cp.put_blob(args.upload, args.agent, data, media_type)
@@ -473,9 +471,29 @@ def run(args, cp) -> dict:
         return cp.close_upload(args.upload, args.agent)
     if cmd == "bundle-hash":
         from lab.service.control import _canon, _sha
+        from lab.service.control import (
+            _SHA256_RE, _validate_media_type, _validate_relative_path,
+        )
         artifacts = _json_file(args.artifacts)
+        if not isinstance(args.task, str) or not args.task.strip():
+            raise ValueError("--task не должен быть пустым")
         if not isinstance(artifacts, list) or any(not isinstance(x, dict) for x in artifacts):
             raise ValueError("--artifacts должен содержать JSON-массив объектов")
+        seen_paths = set()
+        for index, item in enumerate(artifacts):
+            if set(item) != {"path", "sha256", "media_type", "bytes"}:
+                raise ValueError(
+                    f"artifacts[{index}] должен содержать ровно path/sha256/media_type/bytes"
+                )
+            artifact_path = _validate_relative_path(item["path"])
+            if artifact_path in seen_paths:
+                raise ValueError(f"повторный artifact.path: {artifact_path}")
+            seen_paths.add(artifact_path)
+            if not isinstance(item["sha256"], str) or not _SHA256_RE.fullmatch(item["sha256"]):
+                raise ValueError(f"artifacts[{index}].sha256 не является lowercase SHA-256")
+            _validate_media_type(item["media_type"])
+            if not isinstance(item["bytes"], int) or isinstance(item["bytes"], bool) or item["bytes"] < 0:
+                raise ValueError(f"artifacts[{index}].bytes должен быть целым числом >= 0")
         payload = {"task": args.task, "batch": args.task, "artifacts": artifacts}
         return {
             "task_id": args.task,
