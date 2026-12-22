@@ -1,12 +1,13 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 2.2  
+**Версия:** 2.3  
 **Дата:** 2026-12-23  
-**Статус:** кандидат на независимый аудит; не является разрешением начинать полномасштабную реализацию  
+**Статус:** консолидированная редакция после двух независимых аудитов; P0-min и ограниченная научная диагностика могут начинаться после фиксации решений, полномасштабный runtime — нет  
 **Каноническая цель:** `GOAL.md`  
 **Новая система:** `research-system/`  
 **Предыдущая версия:** v2.1  
-**Пакет следующего независимого аудита:** [2026-12-23-v2.2-audit-package.md](reviews/2026-12-23-v2.2-audit-package.md)  
+**Пакет предыдущего аудита:** [2026-12-23-v2.2-audit-package.md](reviews/2026-12-23-v2.2-audit-package.md)  
+**Сводка двух аудитов и решений:** [2026-12-23-v2.2-audit-synthesis.md](reviews/2026-12-23-v2.2-audit-synthesis.md)  
 **Правило безопасности:** legacy-каталоги, runtime, данные, gates, workflow и БД не изменять. Любая работа с legacy — read-only или в отдельной расходной копии.
 
 ---
@@ -112,7 +113,7 @@
 
 Внутреннему миру не передавать task label, эталон, правильный ответ, градиент ошибки или символический reward, кроме специально обозначенных контрольных плеч. Сам факт регуляции по Q/C — селективное давление; это нельзя описывать как отсутствие отбора.
 
-**Ключевой конфаунд P-world:** ресурсный поток/адаптер может кодировать sealed-ответ или его прокси. Это отдельная утечка, не сводимая к prompt injection. Контроли: canary, sham-регулятор, разомкнутый контур, shuffled feedback, равный суммарный бюджет, frozen adapter/trajectory и статистическая проверка зависимости входов мира от скрытой метки.
+**Ключевой конфаунд P-world:** ресурсный поток/адаптер может кодировать sealed-ответ или его прокси. Это отдельная утечка, не сводимая к prompt injection. Контроли: canary, sham-регулятор, разомкнутый контур, shuffled feedback, равный суммарный бюджет, frozen adapter/trajectory и статистическая проверка зависимости входов мира от скрытой метки. Детектор обязан пройти positive control с заранее инжектированной известной утечкой; без этого отсутствие обнаруженной утечки = UNKNOWN. Adapter hash и происхождение дизайна фиксируются в prereg: task knowledge, легитимно заложенное в адаптер, ограничивает claim до адаптируемости мира. Лаг между результатом и изменением ресурса — отдельный канал; prereg фиксирует лаги и shuffled-lag control.
 
 #### Общая логика P, раздельные claims
 
@@ -173,7 +174,25 @@ Delta C_{mathrm{active}}(x; m, e, 	au),
 - нулевые/неактивные каналы;
 - альтернативные объяснения (дрейф, эрозия, принудительное поддержание, субсидирование, внешнее управление).
 
-### 2.2. Три плеча для проверки — не три доказательства одного закона
+### 2.2. Статус H-T1 после независимой критики
+
+H-T1 не использовать как универсальный закон и не трактовать как единый динамический механизм, одинаковый в разных средах. На текущем этапе это схема вопросов и метод Selection Visibility Audit (SVA). Переносится метод проверки каналов, а не утверждение, что мир, харнесс и compression имеют одинаковую экономику.
+
+Различать строго: retention — сохранение структуры; selection — дифференциальное удержание наследуемых вариантов; reproduction — создание нового токена структуры; inheritance — передача релевантной структуры потомку; subsidy — сохранение за счёт потока, не связанного причинно с измеряемой пользой через заявленный механизм.
+
+Операциональная единица анализа — механизм m, заданный до наблюдения исхода: правило D_m(t) принимает решение retain/remove/use по сигналу S_m(t). Польза B определяется внешним критерием задачи; цена C — в валюте, реально учитываемой механизмом; канал κ связывает изменение B с S_m.
+
+Проверяемые вопросы, а не универсальные необходимые условия:
+- N1 variation: есть ли релевантная вариация между сравниваемыми вариантами? Это условие для selection, но не для простого retention одного объекта.
+- N2 visibility: меняет ли интервенция на B наблюдаемый сигнал S_m?
+- N3 decision coupling: меняет ли S_m решение D_m? Проверять sham/shuffle и абляцией.
+- N4 resource viability: покрывает ли польза цену в валюте и на горизонте именно данного механизма? Если механизм субсидирован, это явно маркируется.
+
+Каждый пункт проверяется отдельно. Утверждение N1–N4 ⇒ retention остаётся отдельной гипотезой достаточности. C-079/C-103 — исторические кандидаты для разбора каналов; точные локаторы и интерпретация должны быть подтверждены в case cards, не приписывать им заранее доказательство N2/N3.
+
+Реестр механизмов обязателен: P-world — эндогенные правила рождения/платы/пула; P-harness — gate + решение владельца с пометкой owner-subsidized; compression — benchmark total-bits + владелец с пометкой externally evaluated. Эти плечи проверяют SVA-метод, а не один универсальный закон. MDL-связь в compression пока считать аналогией/конструкцией benchmark-gate, не доказательством природного механизма удержания.
+
+### 2.3. Три плеча для проверки — не три доказательства одного закона
 
 | Плечо | Объект | Измерение | Главный риск |
 |---|---|---|---|
@@ -192,7 +211,7 @@ Delta C_{mathrm{active}}(x; m, e, 	au),
 
 Если механизм полезен, но канал не связан с решением о сохранении, нельзя утверждать, что система «отобрала» его по полезности. Это может быть ручное решение владельца, внешняя субсидия или просто накопленная сложность.
 
-### 2.3. Метод Science Track: Selection Visibility Audit
+### 2.4. Метод Science Track: Selection Visibility Audit
 
 Переносимый метод, происходящий из цепочки C-061…C-124:
 
@@ -327,13 +346,43 @@ Context Compiler строит минимальный контекст для к�
 
 ---
 
+
+
+### 5.5. Контекстные траектории и маршруты ролей
+
+Роль — не постоянная сущность и не отдельная «личность» агента. Это версионируемая перспектива, реализованная маршрутом информации, доверия и разрешённых запросов. Траектория — фактическая последовательность ContextBundle и handoff-артефактов в ходе Run.
+
+Маршрут задаётся machine-readable manifest (например, context/routes/<route>.json) и включает route_id/version, kernel allowlist, фазы, порядок источников, allow/deny rules, trust labels, byte budgets, truncation policy, reactive tools/capabilities и handoff schema.
+
+Контекст описывается четырьмя функциональными классами, но не обязательно четырьмя последовательными блоками: baseline (kernel/инварианты/task contract); dynamic (evidence и state конкретной задачи); reactive (разрешённые запросы дополнительных свидетельств); meta (история ошибок/калибровка — по умолчанию выключено до проверки пользы и риска bias/Goodhart).
+
+Полный ARCHITECTURE-PLAN.md не входит в обычные маршруты; integrator/reviewer получает только релевантный slice. Сырые legacy-инструкции запрещены по умолчанию: только provenance-backed case card или quoted evidence. Маршрут не является security boundary, пока прямой FS-доступ не ограничен: E0 — lint/trace/detection; E1 — OS sandbox/UID allowlist; E2 — capability broker.
+
+Между перспективами передаётся типизированный handoff, не сырой transcript: claims со статусами, evidence locators, assumptions, falsifiers, unresolved questions, cost и provenance. Handoff — Artifact; последовательность bundle/handoff — часть Run. Новые ontology entities не добавлять до двух реальных примеров, которые нельзя выразить существующими типами.
+
+Фактическая траектория записывается append-only trace: task/run, route id+version, phase, bundle digest, ordered source ids/locators/hashes/byte sizes/positions, exclusions+reason, kernel digest, model/tool versions, truncation manifest и handoff digest. Mermaid/Markdown-представления генерируются и не являются source of truth. Координатору передаётся компактный digest отклонений; владельцу — генерируемый граф.
+
+Минимальные тесты маршрута: byte-identical replay; route lint; plan/legacy leakage; context-probe suite с planted critical probes, benign controls и positive control; position/order sensitivity; append-only trace; cold-start и held-out sibling task. Для фиксированного критического probe suite recall=1.0 означает покрытие известных мутаций, не защиту от неизвестных атак. Stable-prefix — проверяемая политика, а не универсальная гарантия.
+
+Метрики: route conformance, critical probe recall, benign false-positive rate, order sensitivity, handoff rework, receiver tokens-to-competence, context-block SVA coverage, plan leakage, legacy dependency edges, contamination incidents. Не сводить их в единый score.
+
+Каждый блок контекста — кандидатный Artifact: измерять marginal benefit абляцией, marginal cost (bytes/tokens/latency/compute/owner time), фактический канал решения оставить/удалить, removal criterion и sham-блок равного размера. Это первый P-harness SVA на собственной системе; owner approval маркируется как субсидия.
+
 ## 6. Порядок реализации и параллельные дорожки
 
 Порядок v2.2 устраняет конфликт P1.5/P2/P3: минимальный eval corpus начинается внутри P1, skeleton — расходный и stack-neutral прототип, bake-off повторяет один workload на кандидатах, durable runtime создаётся после выбора.
 
-### P0 — границы, pins, измерения и единый gate
+### P0-min — минимальный исполняемый контур
 
-**Выход:** система ещё почти не умеет исполнять задачи, но умеет безопасно проверять собственные изменения.
+Цель — не закрыть всю инфраструктуру, а получить gate, который запускается и обнаруживает заранее посаженный дефект. Оценка «один день» — ориентир, не обещание.
+
+Минимум: KERNEL.md v0 (≤2 страниц, version+digest+allowlist); write-boundary test (write allowlist только research-system/, legacy clean); pins legacy SHA + минимальные toolchain versions; run.sh skeleton с preflight и taxonomy; тест пяти исходов (UNKNOWN≠PASS); canary firewall (враждебная инструкция остаётся quoted data); route-lint v0.
+
+P0-min DoD: gate запускается, обнаруживает planted defect, выдаёт правильный outcome; запрещённая запись в legacy блокируется. Не расширять gate количеством секций до этого.
+
+### P0b — полные границы, pins, измерения и единый gate
+
+**Выход:** система безопасно проверяет изменения и фиксирует базовую стоимость.
 
 Артефакты:
 - `README.md`, `KERNEL.md`, `DECISIONS.md`, `RISK-REGISTER.md`;
@@ -365,47 +414,17 @@ P0 DoD:
 - canary firewall пройден;
 - owner review пакет укладывается в целевой короткий формат (проверить фактическое время, не объявлять ≤10 минут до измерения).
 
-### P1 — 12 исторических кейсов и evidence reconstruction
+### P1 — четыре якорных кейса и lazy evidence reconstruction
 
-**Выход:** 12 case cards с точным происхождением, командами, результатами, статусами и неопределённостями. Никакой runtime production-grade до этого.
+**Выход:** четыре доказательно заполненных якорных case cards; остальные карточки создаются по требованию, когда новая работа реально использует claim. Не превращать число 12 в блокер вертикального среза.
 
-Предлагаемый стратифицированный seed set:
+Обязательные якоря: C-057 (L2 и вертикаль skeleton); C-079 (три нуля/negative case); C-111 (sign-flip fixture); C-142 (double-null/frontier R₀).
 
-1. C-052/C-053 — L1, пять процессов, сохранение, книги массы/энергии.
-2. C-057 — L2, наследуемое описание, стоимость, сборка потомка, repair/sham controls.
-3. C-061→C-076 — отрицательное закрытие L3 и аудит каналов дележа/рождения.
-4. C-072/C-079 — timer и три нуля как локализация невидимости структуры.
-5. C-097/C-100 — живой режим и цена как рычаг.
-6. C-111/C-112 — знак катализа, sign-flip и последствия.
-7. C-109 — исправление чрезмерной формулировки claim.
-8. C-138/C-139/C-140 — персистентность новизны и квалификация на свежих seed (точные границы проверить по источникам).
-9. C-141/C-142 — double-null/frozen prereg; свежие seed и статус R₀.
-10. exp05 / E_max clamp — stale arithmetic и revalidation.
-11. capacity_law / k_feed — held-out проверки и границы закона.
-12. handoff/recovery плюс один неполный provenance case из lab/ — контекст, передача, debt.
+Остальные восемь кандидатов из расширенного seed set остаются в backlog и превращаются в карточки при первом реальном использовании. Правило замены: качество локаторов, доступность raw evidence, воспроизводимость и различающая ценность; причина фиксируется.
 
-Это стартовая выборка, не догма. Если run evidence не подтверждает качество карточки, заменить кейс по заранее заданному правилу качества доказательств. Для каждого:
-- N-механизм, который он проверяет/опровергает;
-- claim status;
-- raw artifact locator;
-- code/config/toolchain hashes;
-- exact replay command;
-- environment and seed;
-- controls and held-out boundary;
-- cost and failure history;
-- claim changes and corrections;
-- what is known / unknown / not reproducible.
+Расширенный seed set (не блокирующий):
 
-P1 дополнительно:
-- определить 12 карточек по единому schema;
-- выделить открытые fixtures и sealed candidates;
-- классифицировать исторические claims: supported / useful-with-limits / unproven / ineffective / obsolete / unknown;
-- не копировать legacy-инструкции в действующий kernel;
-- запустить canary firewall и read-only boundary checks.
-
-P1 DoD: 12 карточек доказательно заполнены или явно отмечены как неполные; каждый численный факт имеет locator; минимум один отрицательный кейс и один практический кейс воспроизводимы; неизвестное не маскируется.
-
-### P1.5 — расходный walking skeleton + dogfood compression
+### P1.5 — расходный walking skeleton + dogfood compression### P1.5 — расходный walking skeleton + dogfood compression
 
 **Выход:** первая сквозная вертикаль на C-057, не production runtime.
 
@@ -433,6 +452,8 @@ Skeleton должен быть расходным и stack-neutral на уров
 - если compressor не выигрывает по total cost/size, это отрицательный результат, не провал инфраструктуры.
 
 ### P2 — benchmark corpus и sealed holdout
+
+Каждый eval claim указывает tier: T0 open; T1 hash-committed/owner-only вне agent working tree; T2 техническая изоляция ключа/хранилища от agent FS; T3 внешний custodian. T1 не является double-blind; независимая проверка не заявляется при T0/T1. Tier — часть claim, не общая характеристика системы.
 
 Открытый corpus — для разработки. Sealed corpus — для независимой проверки, не доступен агентам и обычным процессам.
 
@@ -496,7 +517,7 @@ WSL: DB и blobs хранить на WSL-native ext4; запретить `/mnt/c
 - invalid transition rejected.
 Verus отложить до появления конкретного runtime invariant и оценки цены. Copy-gap фиксировать как epistemic debt, пока доказательство относится только к копии/абстрактной модели.
 
-### P5 — Context Compiler v1 и Instruction Firewall
+### P5 — Context Compiler v1, routes и Instruction Firewall
 
 ContextBundle:
 - task contract;
@@ -511,6 +532,10 @@ ContextBundle:
 
 Тесты:
 - same inputs → byte-identical bundle;
+- route manifest allow/deny/budget/version lint;
+- append-only trace and generated trajectory view;
+- context-probe recall/benign/positive-control suite;
+- order-sensitivity report for preregistered permutations;
 - untrusted instruction remains inert;
 - missing source provenance → UNKNOWN;
 - kernel version mismatch → BLOCK;
@@ -526,7 +551,8 @@ Cold-start protocol:
 5. выполнить frozen task и held-out sibling task;
 6. сравнить с baseline и предыдущей версией;
 7. повторить с другим исполнителем/моделью;
-8. отдельно учесть вклад кода, KB, kernel/context и инструментов.
+8. отдельно учесть вклад кода, KB, kernel/context и инструментов;
+9. провести leave-one-out diagnostics (full bundle; minus code; minus KB; minus kernel/context; minus tools) в sandbox, с quality floor и held-out sibling task; разности не трактовать как полный причинный Shapley effect.
 
 ### P6 — Scientific & Mathematical Core
 
@@ -559,7 +585,13 @@ Cold-start protocol:
 
 Первый математический объект H-T1 (активный канал удержания) и лемма ветвления оформляются как независимые исследовательские артефакты с точными границами.
 
-### P7 — первый новый фронтирный результат: Q-131 + лемма ветвления
+### P7 — факторизация R₀, затем Q-131 + лемма ветвления
+
+До новых интервенционных прогонов разобрать raw events C-138…C-142 и проверить, можно ли оценить eligibility, template-use, offspring survival до репродуктивного возраста и inheritance. Не предполагать, что C-138 eligibility автоматически переносится на C-142: режимы и выборки должны совпадать.
+
+Факторизацию задавать как условную цепочку/матрицу переходов с явными знаменателями и зависимостями, а не как произведение независимых скалярных вероятностей без обоснования. Если raw поля отсутствуют — epistemic debt и отдельный инструментированный replay для восстановления наблюдаемости. До интервенции оценить bootstrap uncertainty и минимально детектируемый эффект.
+
+Диагностический результат считается новым пониманием только если он различает competing explanations и поддержан locator-backed artifact; отсутствие полей само по себе — не научный результат.
 
 P7 не должен быть очередным replay-only milestone.
 
@@ -911,8 +943,9 @@ research-system/
 ## 15. Definition of Done
 
 ### P0–P1
-- границы и pins проверены;
-- 12 case cards с evidence status;
+- P0-min gate обнаруживает planted defect и блокирует legacy writes;
+- P0b pins/ledgers/baseline оформлены по мере необходимости;
+- четыре anchor case cards с evidence status;
 - prediction/debt ledgers;
 - kernel and firewall;
 - unified gate and taxonomy;
@@ -927,6 +960,7 @@ research-system/
 ### P4–P6
 - crash-safe durable runtime на целевой FS;
 - ContextBundle deterministic;
+- route manifests, trace, context probes and order-sensitivity report;
 - cold-start protocol;
 - minimal scientific/math core;
 - source-of-truth and generated views.
