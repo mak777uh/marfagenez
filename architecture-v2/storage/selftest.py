@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Focused smoke test for the v2 SQLite schema; stdlib only."""
+"""Focused stdlib smoke tests for the v2 SQLite and run-manifest contracts."""
+import json
 from pathlib import Path
 import sqlite3
 
 SCHEMA = Path(__file__).with_name("schema-v1.sql")
+RUN_MANIFEST = Path(__file__).resolve().parents[1] / "schemas" / "run-manifest.schema.json"
+
+SCIENTIFIC_OUTCOMES = {
+    "passed", "failed", "void", "insensitive_by_construction",
+    "not_applicable", "unknown",
+}
+EXECUTION_STATES = {"completed", "failed", "cancelled", "timed_out", "crashed"}
+CONTROL_STATES = {"pass", "fail", "not_run", "not_applicable", "unknown"}
 
 
 def must_reject(db: sqlite3.Connection, sql: str, label: str) -> None:
@@ -14,7 +23,30 @@ def must_reject(db: sqlite3.Connection, sql: str, label: str) -> None:
     raise AssertionError(f"{label}: invalid mutation was accepted")
 
 
+def check_run_manifest_contract() -> None:
+    schema = json.loads(RUN_MANIFEST.read_text(encoding="utf-8"))
+    properties = schema["properties"]
+    required = set(schema["required"])
+
+    assert set(properties["scientific_outcome"]["enum"]) == SCIENTIFIC_OUTCOMES
+    assert set(properties["status"]["enum"]) == EXECUTION_STATES
+    assert "scientific_outcome" in required and "status" in required
+    assert not (set(properties["status"]["enum"]) & SCIENTIFIC_OUTCOMES - {"failed"})
+    assert "controls" in required
+    controls = properties["controls"]["properties"]
+    assert set(controls) == {"fires", "silent", "specific", "sham"}
+    control_states = set(
+        properties["controls"]["properties"]["fires"]["$ref"].split("/")[-1:]
+    )
+    definition = schema["$defs"]["control_result"]["properties"]["status"]["enum"]
+    assert set(definition) == CONTROL_STATES
+    assert control_states == {"control_result"}
+    assert schema["properties"]["preregistration"]["properties"]["frozen_before_run"]["type"] == "boolean"
+
+
 def main() -> int:
+    check_run_manifest_contract()
+
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA.read_text(encoding="utf-8"))
@@ -85,9 +117,8 @@ def main() -> int:
         db, "DELETE FROM artifacts WHERE sha256='" + "a" * 64 + "'",
         "artifact retention",
     )
-    db.execute("PRAGMA foreign_key_check").fetchall()
     assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-    print("v2 SQLite schema selftest: OK")
+    print("v2 SQLite and run-manifest contract selftest: OK")
     return 0
 
 
