@@ -5,7 +5,7 @@
 **Статус:** консолидированная редакция после двух независимых аудитов; P0-min и ограниченная научная диагностика могут начинаться после фиксации решений, полномасштабный runtime — нет  
 **Каноническая цель:** `GOAL.md`  
 **Новая система:** `research-system/`  
-**Предыдущая версия:** v2.1  
+**Предыдущая версия:** v2.2  
 **Пакет предыдущего аудита:** [2026-12-23-v2.2-audit-package.md](reviews/2026-12-23-v2.2-audit-package.md)  
 **Сводка двух аудитов и решений:** [2026-12-23-v2.2-audit-synthesis.md](reviews/2026-12-23-v2.2-audit-synthesis.md)  
 **Правило безопасности:** legacy-каталоги, runtime, данные, gates, workflow и БД не изменять. Любая работа с legacy — read-only или в отдельной расходной копии.
@@ -404,7 +404,7 @@ P0-min DoD: gate запускается, обнаруживает planted defect
 9. Canary-инструкция в импортируемом legacy-документе: quote-only, не исполнять.
 10. Shadow/legacy replay — только в detached worktree или расходной копии на pinned SHA; не запускать legacy run.sh в основном рабочем дереве, если он пишет status/artifacts.
 
-P0 DoD:
+P0b DoD:
 - write-boundary test;
 - environment manifest воспроизводим;
 - pins зафиксированы;
@@ -422,9 +422,11 @@ P0 DoD:
 
 Остальные восемь кандидатов из расширенного seed set остаются в backlog и превращаются в карточки при первом реальном использовании. Правило замены: качество локаторов, доступность raw evidence, воспроизводимость и различающая ценность; причина фиксируется.
 
-Расширенный seed set (не блокирующий):
+Расширенный backlog (не блокирующий): C-052/C-053; C-061…C-076; C-072; C-097/C-100; C-109; C-112; C-138/C-139/C-140; C-141; exp05/E_max clamp; capacity_law/k_feed; handoff/recovery и неполный provenance case. Каждый кейс оформлять только при реальном использовании.
 
-### P1.5 — расходный walking skeleton + dogfood compression### P1.5 — расходный walking skeleton + dogfood compression
+Для каждой созданной карточки: claim status; raw artifact locator; code/config/toolchain hashes; exact replay command; environment/seed; controls/held-out boundary; cost/failure history; claim corrections; known/unknown/not reproducible.
+
+### P1.5 — расходный walking skeleton + dogfood compression
 
 **Выход:** первая сквозная вертикаль на C-057, не production runtime.
 
@@ -586,6 +588,8 @@ Cold-start protocol:
 Первый математический объект H-T1 (активный канал удержания) и лемма ветвления оформляются как независимые исследовательские артефакты с точными границами.
 
 ### P7 — факторизация R₀, затем Q-131 + лемма ветвления
+
+Для формальной ветвящейся модели тип — класс новизны/процесса; M_ij — ожидаемое число потомков типа j, произведённых типом i за репродуктивную жизнь в режиме инвазии; R₀ = ρ(M). Применимость требует конечного набора типов, линейного/редкопопуляционного режима, доступности и персистентности шаблонов, а также наследования релевантной структуры. Общий ресурсный пул и связывающий cap нарушают независимость ветвей; тогда это invasion approximation, не модель насыщенной динамики. При нарушении предпосылок нужны контрпримеры или отдельная density-dependent модель. R₀>1 само по себе не доказывает L4.
 
 До новых интервенционных прогонов разобрать raw events C-138…C-142 и проверить, можно ли оценить eligibility, template-use, offspring survival до репродуктивного возраста и inheritance. Не предполагать, что C-138 eligibility автоматически переносится на C-142: режимы и выборки должны совпадать.
 
@@ -988,13 +992,14 @@ research-system/
 
 ### Для исполнителя после аудита
 
-Не начинать реализацию до завершения независимого аудита v2.2 и закрытия критических замечаний. После аудита:
-1. P0/P1 first;
-2. P1.5 immediately after evidence-backed cases;
-3. branching lemma proceeds in parallel after definitions are stable;
-4. do not build production runtime before bake-off;
-5. preserve legacy;
-6. report evidence, not confidence theatre.
+Аудиты v2.2 завершены; исполнять только принятый ограниченный маршрут, не полномасштабную реализацию. Очерёдность:
+1. P0-min first; P0b proceeds in parallel with R₀ data audit;
+2. four anchor cases before P1.5; additional cards lazy;
+3. R₀ factorization on existing raw data precedes new intervention;
+4. branching lemma proceeds in parallel after definitions are stable;
+5. do not build production runtime before bake-off;
+6. preserve legacy;
+7. report evidence, not confidence theatre.
 
 ### Для аудитора
 
@@ -1004,7 +1009,7 @@ research-system/
 3. Не преувеличен ли H-T1 как универсальный закон?
 4. Есть ли в H-T1 операциональные определения и различающие предсказания?
 5. Не перепутаны ли удержание, отбор, наследование, эрозия и внешнее субсидирование?
-6. Достаточен ли 12-case seed set и подтверждены ли все locators?
+6. Достаточны ли четыре якорных кейса для первого среза, а остальные кейсы создаются ли lazy с подтверждёнными locators?
 7. Не противоречит ли порядок P0/P1/P1.5/P2/P3?
 8. Реальна ли sealed isolation в single-operator environment?
 9. Достаточен ли ресурсный leakage test?
