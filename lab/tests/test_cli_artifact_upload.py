@@ -70,6 +70,7 @@ class ArtifactUploadCliTests(unittest.TestCase):
             self.invoke([
                 "upload-put", "--upload", upload_id, "--agent", "formulas-1",
                 "--file", str(source), "--path", "evidence/late.json",
+                "--max-bytes", "4096",
             ])
 
     def test_upload_put_rejects_unsafe_bundle_paths(self):
@@ -82,7 +83,7 @@ class ArtifactUploadCliTests(unittest.TestCase):
                 with self.assertRaises(BadRequest):
                     self.invoke([
                         "upload-put", "--upload", upload_id, "--agent", "worker-1",
-                        "--file", str(source), "--path", unsafe,
+                        "--file", str(source), "--path", unsafe, "--max-bytes", "4096",
                     ])
 
     def test_upload_put_rejects_symlink_source_files(self):
@@ -94,8 +95,48 @@ class ArtifactUploadCliTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "обычным файлом без symlink"):
             self.invoke([
                 "upload-put", "--upload", upload_id, "--agent", "worker-1",
-                "--file", str(link), "--path", "results/file.txt",
+                "--file", str(link), "--path", "results/file.txt", "--max-bytes", "4096",
             ])
+
+    def test_bundle_hash_rejects_duplicate_paths_and_malformed_descriptors(self):
+        descriptor = {
+            "path": "results/evidence.json",
+            "sha256": "a" * 64,
+            "media_type": "application/json",
+            "bytes": 12,
+        }
+        manifest = self.root / "artifacts.json"
+        manifest.write_text(json.dumps([descriptor, descriptor]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "повторный artifact.path"):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
+
+        bad = dict(descriptor, sha256="not-a-sha")
+        manifest.write_text(json.dumps([bad]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "lowercase SHA-256"):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
+
+        bad = dict(descriptor, bytes=True)
+        manifest.write_text(json.dumps([bad]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "bytes должен быть целым"):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
+
+    def test_bundle_hash_rejects_path_traversal_and_extra_descriptor_fields(self):
+        descriptor = {
+            "path": "../outside.json",
+            "sha256": "a" * 64,
+            "media_type": "application/json",
+            "bytes": 12,
+        }
+        manifest = self.root / "artifacts.json"
+        manifest.write_text(json.dumps([descriptor]), encoding="utf-8")
+        with self.assertRaises(BadRequest):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
+
+        descriptor["path"] = "results/evidence.json"
+        descriptor["unchecked"] = True
+        manifest.write_text(json.dumps([descriptor]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "ровно path/sha256/media_type/bytes"):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
 
     def test_upload_put_enforces_local_max_bytes_before_storage(self):
         source = self.root / "large.txt"
