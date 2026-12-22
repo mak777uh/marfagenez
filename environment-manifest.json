@@ -74,7 +74,7 @@
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   },
   "code_intelligence": {
-    "status": "owned_engine_specified_OWN0_desk_audit_completed_implementation_not_started",
+    "status": "owned_engine_snapshot_inventory_implemented_graph_and_sqlite_pending",
     "ownership": "first_party_marafagenez_engine",
     "orchestrator": "C# / .NET 10",
     "index_storage": "separate rebuildable SQLite index on local NTFS; not authoritative research DB/CAS",
@@ -118,9 +118,10 @@
     "donor_gate": "scripts/verify-code-donor-ledger.ps1",
     "no_donor_sources_imported": true,
     "default_enabled": false,
-    "cli_status": "design_only_not_implemented",
+    "cli_status": "implemented_code_inventory; search/symbol/references/trace/impact remain planned",
     "main_harness_mcp": "design_only_not_implemented",
     "scientific_source_of_truth": false,
-    "target_host_validation": "pending_real_Windows_11_x64"
+    "target_host_validation": "pending_real_Windows_11_x64",
+    "tests": "26 assertions in self-contained .NET 10 executable; Windows Server 2025 hosted CI; local Windows 11 not yet tested"
   }
 }
