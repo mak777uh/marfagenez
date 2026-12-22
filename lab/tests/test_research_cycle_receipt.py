@@ -10,6 +10,7 @@ import unittest
 
 from lab.service.control import ArtifactStore
 from lab.validators.research_cycle_receipt import (
+    _safe_relative_path,
     check_submission_receipt,
     validate_receipt_payload,
 )
@@ -137,6 +138,33 @@ class ResearchCycleReceiptTest(unittest.TestCase):
             messages=self.messages,
             schema_path=SCHEMA,
         )
+
+    def test_evidence_paths_reject_traversal_windows_and_nul(self):
+        for value in ("../escape.json", "/absolute.json", r"evidence\\file.json",
+                      "evidence/" + chr(0) + "file.json"):
+            with self.subTest(path=value):
+                with self.assertRaises(ValueError):
+                    _safe_relative_path(value)
+
+    def test_positive_surface_status_checked_relevant_is_supported(self):
+        self.receipt["surfaces"]["formal"] = {
+            "status": "checked_relevant",
+            "evidence": [{
+                "kind": "artifact",
+                "reference": "formula-opportunity/F-1",
+                "access_level": "repository_snapshot",
+                "summary": "A pinned local formal artifact was checked against the task assumptions.",
+                "locator": "laws/Medium/Example.lean#L1-L5",
+                "artifact_path": "evidence/formula-snapshot.json",
+                "sha256": "e" * 64,
+            }],
+        }
+        self.artifacts["evidence/formula-snapshot.json"] = {
+            "sha256": "e" * 64,
+            "media_type": "application/json",
+            "bytes": 96,
+        }
+        self.assertEqual(self.errors(), [])
 
     def test_valid_receipt_checks_all_three_surfaces_and_handoff(self):
         self.assertEqual(self.errors(), [])
