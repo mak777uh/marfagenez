@@ -145,6 +145,34 @@ A voluntary return uses the same fencing fields:
 python3 lab/cli/main.py release --lease <lease-id> --epoch <epoch> --agent <agent-id> --reason "<reason>"
 ```
 
+Upload bundle files through the Control Plane's content-addressed ArtifactStore before submitting. Do not copy artifact bytes directly into `lab/state/` or invent a storage API. The supported one-shot CLI lifecycle is:
+
+```bash
+# 1. Open a session owned by this exact agent.
+python3 lab/cli/main.py upload-open --agent <agent-id>
+
+# 2. Upload each file. Use a distinct --path inside the immutable task write_scope.
+#    --max-bytes is mandatory and bounds memory used by this CLI command.
+python3 lab/cli/main.py upload-put --upload <upload-id> --agent <agent-id> \
+  --file <local-file> --path <relative-bundle-path> \
+  --media-type application/json --max-bytes <per-file-limit-bytes>
+
+# 3. Copy the returned "artifact" object from each upload-put response
+#    into one JSON array file (artifacts.json), without changing its values.
+#    Then close the session after all files have uploaded successfully.
+python3 lab/cli/main.py upload-close --upload <upload-id> --agent <agent-id>
+
+# 4. Calculate the canonical bundle digest over that exact descriptor array.
+python3 lab/cli/main.py bundle-hash --task <task-id> --artifacts artifacts.json
+
+# 5. Put the same descriptor array and returned bundle_sha256 into submission.json.
+python3 lab/cli/main.py submit submission.json --idem-key <unique-key>
+```
+
+For an opt-in research-cycle task, upload `research-cycle/receipt.json` as `application/json` and upload every evidence/query/snapshot artifact referenced by the receipt. The exact receipt path must already be present in the immutable task `write_scope`. Keep the artifact descriptors byte-for-byte identical between the upload responses, `artifacts.json`, and `submission.json`; `bundle-hash` rejects malformed descriptors, duplicate paths and unsafe paths. The submission must also carry the exact task/version/hash, attempt, lease/epoch, agent/instance and base-commit values returned by the Control Plane/worker context, plus all other required `submission/v1` fields. Never guess fencing values or make up scientific outcomes.
+
+The upload session should be closed before submit. Closing stops additional uploads but does not delete the content-addressed blobs already recorded for that owner. Upload failure means do not submit a partial descriptor list as a complete bundle; report the failure to main and retry through a new upload session.
+
 Submit only the bundle described by the task contract and use a unique idempotency key:
 
 ```bash
