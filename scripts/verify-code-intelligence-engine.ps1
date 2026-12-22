@@ -37,7 +37,24 @@ catch {
     throw "The code inventory CLI did not return valid JSON: $($_.Exception.Message)"
 }
 
-if ([string]$snapshot.workspaceId -notmatch '^[0-9a-f]{64}) {
+if ([string]$snapshot.workspaceId -notmatch '^[0-9a-f]{64}
+    throw 'Inventory result is missing a stable hashed workspace identity.'
+}
+if ([string]$snapshot.snapshotId -notmatch '^[0-9a-f]{64}) {
+    throw 'Inventory result is missing a content-derived snapshot identity.'
+}
+if (@($snapshot.files | Where-Object { $_.relativePath -match '^(?i:marfagenez1)/' }).Count -gt 0) {
+    throw 'Inventory included the immutable marfagenez1 archive.'
+}
+if (@($snapshot.excludedPaths | Where-Object { $_.relativePath -eq 'marfagenez1' }).Count -ne 1) {
+    throw 'Inventory did not report the immutable archive exclusion.'
+}
+if ($jsonText.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Inventory output leaked the absolute workspace path.'
+}
+
+Write-Host '[PASS] run.ps1 code inventory returns a source-bound, archive-excluding JSON snapshot.'
+) {
     throw 'Inventory result is missing a stable hashed workspace identity.'
 }
 if ([string]$snapshot.snapshotId -notmatch '^[0-9a-f]{64}) {
