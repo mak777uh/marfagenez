@@ -32,7 +32,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _parse_time(value: Any, field: str) -> datetime:
-    if not isinstance(value, str) or not value:
+    if not isinstance(value, str) or not value or "\\" in value or chr(0) in value:
         raise ValueError(f"{field}: timestamp is missing")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
