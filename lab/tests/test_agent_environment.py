@@ -455,17 +455,45 @@ class AgentEnvironmentTests(unittest.TestCase):
         with self.assertRaisesRegex(EnvironmentError, "has no boot_id"):
             self.run_context()
 
-    def test_rejects_dirty_base_and_unsafe_paths(self):
-        (self.root / "tools/fixture.py").write_text("changed\n")
-        with self.assertRaisesRegex(EnvironmentError, "worktree is dirty"):
+    def test_rejects_out_of_scope_dirty_base_and_unsafe_paths(self):
+        (self.root / "outside.txt").write_text("changed\n")
+        with self.assertRaisesRegex(EnvironmentError, "outside task.write_scope"):
             self.run_context()
-        (self.root / "tools/fixture.py").write_text("fixture\n")
+        (self.root / "outside.txt").unlink()
         self.mutate(lambda p: p.update(base_commit="b" * 40))
         with self.assertRaisesRegex(EnvironmentError, "checkout HEAD differs"):
             self.run_context()
         self.mutate(lambda p: p.update(base_commit=self.head))
         self.mutate(lambda p: p["spec"].update(target_file="../outside.py"))
         with self.assertRaisesRegex(EnvironmentError, "unsafe output path in task"):
+            self.run_context()
+
+    def test_reenter_after_in_scope_edit_and_keep_original_output_pin(self):
+        first = self.run_context()
+        (self.root / "tools/fixture.py").write_text("modified output\n")
+        current = self.run_context()
+        self.assertTrue(current["workspace"]["dirty"])
+        self.assertEqual(
+            current["workspace"]["dirty_paths"],
+            [{"path": "tools/fixture.py", "status": " M"}],
+        )
+        pin = next(x for x in current["sources"] if x["path"] == "tools/fixture.py")
+        self.assertEqual(pin["sha256"], hashlib.sha256(b"fixture\n").hexdigest())
+        self.assertNotEqual(pin["working_tree_sha256"], pin["sha256"])
+        self.assertEqual(pin["working_tree_state"], "modified")
+        self.assertNotEqual(current["context_sha256"], first["context_sha256"])
+
+    def test_pinned_policy_source_change_blocks_reentry(self):
+        (self.root / "GOAL.md").write_text(
+            (self.root / "GOAL.md").read_text(encoding="utf-8") + "\nchanged\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(EnvironmentError, "pinned context source changed in worktree"):
+            self.run_context()
+
+    def test_rejects_expected_output_outside_write_scope(self):
+        self.mutate(lambda p: p["spec"].update(target_file="docs/should-not-write.md"))
+        with self.assertRaisesRegex(EnvironmentError, "expected output path is outside task.write_scope"):
             self.run_context()
 
     def test_new_output_target_does_not_need_to_exist(self):

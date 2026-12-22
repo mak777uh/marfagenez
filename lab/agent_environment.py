@@ -18,7 +18,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from lab.service.control import _canon, _sha, _validate_task_schema, current_boot_id
+from lab.service.control import (
+    _canon, _path_in_write_scope, _path_is_protected, _sha,
+    _validate_task_schema, current_boot_id,
+)
 
 SCHEMA = "agent-context/v1"
 DEFAULT_DB = Path("lab/state/control.db")
@@ -261,6 +264,71 @@ def _source_pin(root: Path, relpath: str, reason: str) -> dict[str, Any]:
         "sha256": hashlib.sha256(data).hexdigest(),
         "size_bytes": len(data),
         "reason": reason,
+    }
+
+
+def _git_status_entries(root: Path) -> list[dict[str, str]]:
+    """Return every tracked/untracked worktree change without Git path quoting."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        check=True, capture_output=True, timeout=10,
+    )
+    fields = result.stdout.split(b"\0")
+    entries: list[dict[str, str]] = []
+    index = 0
+    while index < len(fields) and fields[index]:
+        raw = fields[index]
+        if len(raw) < 4 or raw[2:3] != b" ":
+            raise EnvironmentError("Git returned an unparseable porcelain status record")
+        try:
+            status = raw[:2].decode("ascii")
+            path = raw[3:].decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise EnvironmentError("worktree contains a non-UTF-8 path; cannot safely scope it") from exc
+        if not path or path.startswith("/") or ".." in Path(path).parts:
+            raise EnvironmentError(f"unsafe changed path reported by Git: {path!r}")
+        entries.append({"path": path, "status": status})
+        index += 1
+        if "R" in status or "C" in status:
+            if index >= len(fields) or not fields[index]:
+                raise EnvironmentError("Git rename/copy record is missing its original path")
+            try:
+                old_path = fields[index].decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise EnvironmentError("renamed worktree path is not valid UTF-8") from exc
+            entries.append({"path": old_path, "status": "source"})
+            index += 1
+    return entries
+
+
+def _source_pin_from_git_base(
+    root: Path, relpath: str, base_commit: str, reason: str
+) -> dict[str, Any] | None:
+    """Pin the pre-work value of an existing output file, even after it is edited."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "show", f"{base_commit}:{relpath}"],
+        capture_output=True, timeout=10,
+    )
+    if result.returncode != 0:
+        return None  # a new output path had no source file at task creation
+    baseline = result.stdout
+    current_path = root / relpath
+    current: bytes | None = None
+    if current_path.is_file() and not current_path.is_symlink():
+        current = current_path.read_bytes()
+    state = (
+        "deleted" if current is None
+        else "unchanged" if current == baseline
+        else "modified"
+    )
+    return {
+        "path": relpath,
+        "sha256": hashlib.sha256(baseline).hexdigest(),
+        "size_bytes": len(baseline),
+        "reason": reason,
+        "pin_basis": "git_base_commit",
+        "working_tree_sha256": hashlib.sha256(current).hexdigest() if current is not None else None,
+        "working_tree_state": state,
     }
 
 
@@ -770,18 +838,10 @@ def compile_context(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
             check=True, capture_output=True, text=True, timeout=5,
         )
-        status_result = subprocess.run(
-            ["git", "-C", str(root), "status", "--porcelain"],
-            check=True, capture_output=True, text=True, timeout=5,
-        )
+        status_entries = _git_status_entries(root)
     except Exception as exc:
         raise EnvironmentError(f"cannot determine pinned git state: {exc}") from exc
     git_head = head_result.stdout.strip()
-    if status_result.stdout.strip():
-        raise EnvironmentError(
-            "worktree is dirty; context cannot be pinned to base_commit until "
-            "tracked and untracked changes are resolved"
-        )
     try:
         resolved_base = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--verify",
@@ -798,25 +858,58 @@ def compile_context(
             f"{resolved_base} (task reference {payload['base_commit']}, current HEAD {git_head})"
         )
 
+    output_paths: set[str] = set()
+    _collect_task_output_paths(payload.get("spec", {}), output_paths)
+    validated_outputs = {}
+    for path in sorted(output_paths):
+        target = _safe_repo_output(root, path)
+        if _path_is_protected(path):
+            raise EnvironmentError(f"expected output path is protected: {path}")
+        if not _path_in_write_scope(path, payload.get("write_scope")):
+            raise EnvironmentError(
+                f"expected output path is outside task.write_scope: {path}"
+            )
+        validated_outputs[path] = target
+    # Changing source-of-truth files while using a context derived from them is
+    # not a worktree edit. It is a context transition and requires coordination.
+    pinned_paths = (
+        {path for path, _reason in BASE_CONTEXT_SOURCES}
+        | {role_path}
+        | set(OPERATING_FRAME_SECTIONS)
+        | (referenced_paths - output_paths)
+    )
+    for entry in status_entries:
+        path = entry["path"]
+        if path in pinned_paths:
+            raise EnvironmentError(
+                f"pinned context source changed in worktree: {path}; stop and integrate/re-enter "
+                "from the resulting canonical revision"
+            )
+        if _path_is_protected(path):
+            raise EnvironmentError(f"protected path changed in worktree: {path}")
+        if not _path_in_write_scope(path, payload.get("write_scope")):
+            raise EnvironmentError(
+                f"worktree path is outside task.write_scope: {path} "
+                f"(status {entry['status']})"
+            )
+
     sources: dict[str, str] = {path: reason for path, reason in BASE_CONTEXT_SOURCES}
     sources[role_path] = "Полная рабочая карта назначенного профиля"
     referenced_paths: set[str] = set()
     _collect_task_paths(payload.get("inputs", {}), referenced_paths)
     _collect_task_paths(payload.get("spec", {}), referenced_paths)
-    output_paths: set[str] = set()
-    _collect_task_output_paths(payload.get("spec", {}), output_paths)
-    validated_outputs = {
-        path: _safe_repo_output(root, path) for path in sorted(output_paths)
-    }
     for path in sorted(referenced_paths):
         sources.setdefault(path, "Входной путь явно указан в immutable TaskVersion")
-    for path, absolute in validated_outputs.items():
-        if absolute.exists():
-            sources.setdefault(path, "Существующий output target; его исходное содержимое pinned в task base")
-    source_pins = [
-        _source_pin(root, path, reason)
-        for path, reason in sorted(sources.items())
-    ]
+    for path in sorted(output_paths):
+        sources.setdefault(path, "Output target; source value is pinned to task base, never to the edited working copy")
+    source_pins = []
+    for path, reason in sorted(sources.items()):
+        if path in output_paths:
+            pin = _source_pin_from_git_base(root, path, resolved_base, reason)
+            if pin is not None:
+                source_pins.append(pin)
+            continue
+        source_pins.append(_source_pin(root, path, reason))
 
     raw_refs: list[tuple[str, bool]] = []
     _collect_task_references(payload.get("inputs", {}), raw_refs)
@@ -862,6 +955,12 @@ def compile_context(
             "git_head": git_head,
             "required_base_commit": resolved_base,
             "task_base_commit_reference": payload["base_commit"],
+            "dirty": bool(status_entries),
+            "dirty_paths": [
+                {"path": item["path"], "status": item["status"]}
+                for item in status_entries
+            ],
+            "dirty_scope": "all reported changes are within task.write_scope and outside protected/pinned context sources",
         },
         "agent": {
             "agent_id": agent_id,
@@ -1307,6 +1406,11 @@ def render_text(context: dict[str, Any]) -> str:
         f"Context SHA-256: {context['context_sha256']}",
         "AUTHORIZATION: none granted by this compiler; all operations remain runtime-gated.",
     ]
+    workspace = context.get("workspace", {})
+    if workspace.get("dirty"):
+        lines.append(
+            f"Worktree: {len(workspace.get('dirty_paths', []))} in-scope changes; pinned source files unchanged."
+        )
     if kg.get("unresolved_refs"):
         lines.append("UNRESOLVED KG REFS: " + ", ".join(kg["unresolved_refs"]))
     return "\n".join(lines)
