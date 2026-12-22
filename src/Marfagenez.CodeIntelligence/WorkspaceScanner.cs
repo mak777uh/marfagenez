@@ -76,7 +76,7 @@ public static class WorkspaceScanner
             for (var index = childDirectories.Length - 1; index >= 0; index--)
             {
                 var childDirectory = childDirectories[index];
-                var childName = Path.GetFileName(childDirectory);
+                var childName = Path.GetFileName(childDirectory) ?? string.Empty;
                 var childRelative = MakeRelativePath(workspaceRoot, childDirectory);
 
                 if (ExcludedDirectoryNames.Contains(childName))
@@ -125,7 +125,7 @@ public static class WorkspaceScanner
             foreach (var filePath in childFiles)
             {
                 var relativePath = MakeRelativePath(workspaceRoot, filePath);
-                var fileName = Path.GetFileName(filePath);
+                var fileName = Path.GetFileName(filePath) ?? string.Empty;
 
                 if (IsSensitiveFile(fileName))
                 {
