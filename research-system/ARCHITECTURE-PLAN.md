@@ -255,7 +255,7 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 
 ---
 
-## 4. Task Contract v2.2
+## 4. Task Contract v2.3
 
 Минимальные обязательные поля:
 
@@ -273,6 +273,7 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 - `real_task`, `external_success_metric`, `baseline_id`, `heldout_policy` для практических задач;
 - `mathematical_object_ids`, `mapping_hypotheses`, `units_and_assumptions`;
 - `competing_hypotheses`, `discriminating_prediction`, `falsifier`;
+- `mediation_path` — обязателен для заявок L3/L4: причинная цепь от вариации/описания через внутренние процессы и ресурсные потоки к reproduction; указать, какие параметры/правила назначаются внешним оценщиком, где действует внешняя fitness-функция и какие переменные можно интервенционно разомкнуть;
 - `active_retention_channel`, `marginal_benefit`, `marginal_cost`, `removal_condition`, если задача вводит механизм;
 - `inputs`, `trusted_sources`, `untrusted_sources`;
 - `capabilities`, `resource_budget`, `time_budget`;
