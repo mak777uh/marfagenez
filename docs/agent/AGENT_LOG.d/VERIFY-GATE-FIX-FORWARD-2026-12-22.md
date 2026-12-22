@@ -24,6 +24,7 @@ weakened, or bypassed.
 - The implementation commits are:
   - `62d874fa9c254e8ddeabf06804a177467d1e4b91` — refresh coverage artifact.
   - `45769924394f2eee5c82bf8f47722511ec8dc781` — register CLI selftest.
+  - `601636898d4170532d8e91e9c8e83706cb4104b8` — preserve the registry's one-space JSON formatting.
 
 ## Validation boundary
 
