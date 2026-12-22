@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marfagenez.local/schemas/object-envelope-v1.schema.json",
+  "title": "Marfagenez v2 canonical object envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "schema_version", "created_at", "created_by", "data"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "type": {
+      "type": "string",
+      "enum": ["source", "passage", "observation", "measurement", "claim", "model", "derivation", "experiment_design", "run", "artifact", "analysis", "review", "decision"]
+    },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "created_by": { "type": "string", "minLength": 1 },
+    "data": { "type": "object" },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relation", "target_id"],
+        "properties": {
+          "relation": { "type": "string", "minLength": 1 },
+          "target_id": { "type": "string", "minLength": 1 },
+          "locator": { "type": ["string", "object"] }
+        }
+      }
+    },
+    "supersedes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+  }
+}

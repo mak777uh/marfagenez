@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marfagenez.local/schemas/task-contract-v1.schema.json",
+  "title": "Marfagenez v2 agent task contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "version", "capability", "objective", "input_snapshot", "allowed_tools", "workspace", "deliverables", "constraints", "acceptance"],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "parent_task_id": { "type": ["string", "null"] },
+    "capability": {
+      "type": "string",
+      "enum": ["evidence", "model", "formal", "experiment_design", "execution", "analysis", "review", "infrastructure"]
+    },
+    "objective": { "type": "string", "minLength": 20 },
+    "input_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "artifact_hashes"],
+      "properties": {
+        "revision": { "type": "string", "minLength": 1 },
+        "artifact_hashes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+      }
+    },
+    "allowed_tools": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "write_scope"],
+      "properties": {
+        "mode": { "enum": ["read_only", "isolated_worktree", "artifact_only"] },
+        "write_scope": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "description"],
+        "properties": {
+          "kind": { "type": "string" },
+          "description": { "type": "string", "minLength": 1 },
+          "path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "constraints": { "type": "array", "items": { "type": "string" } },
+    "acceptance": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "dependencies": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "reviewer": { "type": ["string", "null"] },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_runtime_seconds": { "type": "integer", "minimum": 1 },
+        "max_tool_calls": { "type": "integer", "minimum": 1 },
+        "max_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
