@@ -10,6 +10,7 @@ import json
 import os
 import re
 import stat
+import sqlite3
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -43,8 +44,8 @@ def _parse_time(value: Any, field: str) -> datetime:
 
 
 def _safe_relative_path(value: Any) -> str:
-    if not isinstance(value, str) or not value or "\\" in value:
-        raise ValueError("artifact path must be a non-empty POSIX relative path")
+    if not isinstance(value, str) or not value or "\\" in value or "\\x00" in value:
+        raise ValueError("artifact path must be a non-empty POSIX relative path without NUL/backslash")
     raw_parts = value.split("/")
     path = PurePosixPath(value)
     if path.is_absolute() or any(part in ("", ".", "..") for part in raw_parts):
@@ -64,6 +65,7 @@ def validate_receipt_payload(
     problems: list[str] = []
     try:
         from jsonschema import Draft202012Validator, FormatChecker
+        from jsonschema.exceptions import SchemaError
     except ImportError:
         return ["jsonschema is unavailable; receipt validation fails closed"]
 
@@ -74,7 +76,7 @@ def validate_receipt_payload(
             validator.iter_errors(receipt),
             key=lambda item: (list(map(str, item.absolute_path)), item.message),
         )
-    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError, SchemaError) as exc:
         return [f"receipt schema unavailable or invalid: {type(exc).__name__}: {exc}"]
 
     for error in schema_errors:
@@ -203,6 +205,10 @@ def _read_verified_blob(
     collect: bool = False,
 ) -> tuple[str, int, bytes | None]:
     """Read/verify the exact content-addressed upload, never a checkout path."""
+    if not isinstance(expected_bytes, int) or isinstance(expected_bytes, bool) or expected_bytes < 0:
+        raise ValueError("uploaded artifact byte count is missing or malformed")
+    if max_bytes is not None and expected_bytes > max_bytes:
+        raise ValueError(f"uploaded artifact exceeds the {max_bytes}-byte limit")
     try:
         # Verifies store root/shard directories, regular-file type, no-follow,
         # hard-link count, digest and expected byte count.
@@ -412,8 +418,8 @@ def check_submission_receipt(
         if not isinstance(receipt, dict):
             return failed("receipt root must be a JSON object")
 
-        # Verify the actual committed evidence bytes, not only the caller's
-        # artifact manifest. check_blobs remains an independent outer gate.
+        # Verify actual uploaded evidence blobs, not checkout files or only
+        # hashes supplied by the receipt. The outer bundle gate is independent.
         receipt_surfaces = receipt.get("surfaces")
         if not isinstance(receipt_surfaces, dict):
             return failed("receipt surfaces must be an object")
@@ -507,6 +513,6 @@ def check_submission_receipt(
                 f"{len(handoff_ids)} Control Plane handoffs checked"
             ),
         }
-    except (OSError, UnicodeError, json.JSONDecodeError,
+    except (OSError, UnicodeError, json.JSONDecodeError, sqlite3.Error,
             KeyError, TypeError, ValueError, BadRequest) as exc:
         return failed(f"receipt validation failed closed: {type(exc).__name__}: {exc}")
