@@ -693,12 +693,26 @@ def _load_math_north_star(root: Path) -> dict[str, Any]:
     content = path.read_text(encoding="utf-8").strip()
     if not content.startswith("# MATH-CONTOUR-ROLE-001"):
         raise EnvironmentError(f"invalid mathematical North Star header in {relpath}")
-    if "## 1. Главная цель, которую агент должен видеть" not in content:
-        raise EnvironmentError(f"mathematical North Star lacks its required goal section: {relpath}")
+    goal_heading = "## 1. Главная цель, которую агент должен видеть"
+    lines = content.splitlines()
+    try:
+        start = lines.index(goal_heading)
+    except ValueError as exc:
+        raise EnvironmentError(
+            f"mathematical North Star lacks its required goal section: {relpath}"
+        ) from exc
+    end = next(
+        (index for index in range(start + 1, len(lines)) if lines[index].startswith("## ")),
+        len(lines),
+    )
+    terminal_text = "\\n".join(lines[start:end]).strip()
+    if len(terminal_text) < 200:
+        raise EnvironmentError(f"mathematical North Star goal section is unexpectedly short: {relpath}")
     return {
         "source": relpath,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "content": content,
+        "terminal_text": terminal_text,
         "note": (
             "Current shared orientation, rendered in the agent context. It does not grant "
             "permissions or replace the current task, GOAL.md, role contract or evidence."
@@ -1730,6 +1744,10 @@ def render_text(context: dict[str, Any]) -> str:
             f"Pinned sources: {len(context['sources'])}",
             f"Context SHA-256: {context['context_sha256']}",
             "AUTHORIZATION: none granted by this compiler; all writes and decisions remain runtime/owner-gated.",
+            "",
+            "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
+            *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
+            "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
         ]
         cycle = context.get("research_cycle", {})
         for stage in ("before", "during", "after"):
@@ -1811,6 +1829,10 @@ def render_text(context: dict[str, Any]) -> str:
         f"Pinned sources: {len(context['sources'])}",
         f"Context SHA-256: {context['context_sha256']}",
         "AUTHORIZATION: none granted by this compiler; all operations remain runtime-gated.",
+        "",
+        "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
+        *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
+        "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
     ]
     cycle = context.get("research_cycle", {})
     for stage in ("before", "during", "after"):
