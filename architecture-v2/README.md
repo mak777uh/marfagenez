@@ -126,3 +126,16 @@ No bulk deletion, renaming, or relocation of large artifacts until every referen
 ## 9. What this document does not claim
 
 This is a target architecture, not proof that the design is optimal. It does not claim that current scientific hypotheses are correct, that all legacy data are valid, or that a new runtime has already been implemented.
+
+
+## 10. Implementation contracts
+
+- [Storage and consistency](STORAGE.md) — SQLite + immutable content-addressed artifacts.
+- [Agent runtime](AGENT-RUNTIME.md) — task lifecycle, isolated workspaces, leases, permissions, and structured handoff.
+- [Validation profiles](VALIDATION-PROFILES.md) — validation evidence selected by change type, not one monolithic gate.
+- [Decision ledger](DECISIONS.md) — audit findings and accepted/rejected design directions.
+- [Migration sequence](MIGRATION.md) — reversible v1 preservation and v2 cutover.
+- [SQLite schema draft](storage/schema-v1.sql) and [schema selftest](storage/selftest.py).
+- [Canonical object envelope](schemas/object-envelope.schema.json), [task contract](schemas/task-contract.schema.json), and [run manifest](schemas/run-manifest.schema.json).
+
+The SQL selftest uses only the Python standard library. The schema is a draft and is not yet wired into the old laboratory runtime.
