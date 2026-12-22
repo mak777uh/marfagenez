@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.1 — harness-first + external code-intelligence providers, Windows-native architecture  
+**Версия:** 3.2 — harness-first + first-party code-intelligence engine, Windows-native architecture  
 **Дата:** 2026-12-23  
 **Статус:** принята операционная платформа Windows 11 x64; этот документ — действующий план новой системы. Исполняемый научный runtime ещё не создан.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -70,7 +70,7 @@ Kernel не должен управлять каждым model turn или пе�
 
 Нативная session memory остаётся у harness. Marfagenez хранит session reference, profile/config/plugin digests, exposed event metadata, approved exports, outputs и observability completeness. Скрытая память и внутренний chain-of-thought не копируются в общую научную базу. Новые задачи по умолчанию получают новые sessions и явный ContextBundle; continuation допустим только внутри объявленной task lineage.
 
-**Code intelligence — собственная подсистема Marfagenez, отдельная от agent runtime и научного source of truth.** Мы владеем контрактом, индексом, графовой моделью, provenance, CLI/MCP-интерфейсом и broker policy. Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter, SCIP и LSP-экосистема рассматриваются как доноры отдельных алгоритмов, библиотек и форматов после точной проверки лицензий и качества; ни один внешний репозиторий не становится runtime-зависимостью. Первый внутренний движок строится на C#/.NET 10 + SQLite с модульными языковыми адаптерами. Подробный план — `spec/OWNED-CODE-INTELLIGENCE.md` и ADR-0004. Индекс является производной проекцией точного source snapshot и никогда не заменяет научный граф Claims/MathObjects/Evidence/Protocols/Results.
+**Code intelligence — собственная подсистема Marfagenez**, отдельная от agent runtime и scientific source of truth. Мы владеем стабильным API, snapshot identity, graph/index schema, provenance, coverage/freshness, CLI, MCP broker и lifecycle. C#/.NET 10 остаётся outer control plane и публичным интерфейсом; вычислительное ядро извлечения/графа будет выбрано между first-party C# и отобранными Rust-модулями после same-task benchmark. CodeGraph-Rust — первый engine donor candidate; Codebase Memory — независимый pipeline/docs/coverage donor; Tree-sitter — parser substrate; SCIP — optional compiler-index interchange. SpannerCG и Colby CodeGraph — одна lineage и не считаются независимыми engines. Ни один внешний репозиторий не становится runtime dependency. См. `third_party/COMPONENT-LEDGER.json`, `audits/2026-12-23-code-intelligence-donor-audit.md`, `spec/OWNED-CODE-INTELLIGENCE.md` и ADR-0004. Индекс — производная проекция точного source snapshot и не заменяет научный граф Claims/MathObjects/Evidence/Protocols/Results.
 
 Ни MCP, ни approval UI, ни Job Objects по отдельности не дают полной изоляции. MCP предоставляет task-scoped capabilities; adapter управляет session lifecycle; Windows OS boundary ограничивает процессы и ресурсы; broker защищает authoritative DB/CAS/holdout. Каждый слой проверяется отдельно.
 
@@ -305,10 +305,10 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 32. Transport adapters сохраняют native capabilities; ACP/MCP не навязываются как единственный интерфейс.
 33. Selection of harness per task family is empirical; no permanent role-to-harness assignment before bake-off.
 34. Cross-harness review transfers typed artifacts, not hidden prompts/private memory; different harness does not automatically mean independent evaluator.
-35. Code-intelligence providers are optional, replaceable, read-mostly projections; they are not scientific or transactional sources of truth.
-36. Every code-graph result is bound to an exact repository snapshot, provider build, index generation and coverage status; missing graph edges never prove absence.
-37. Provider output is untrusted data and must be checked against exact source, compiler/test or Lean replay before consequential claims or edits.
-38. Harnesses reach code intelligence only through task-scoped, allowlisted broker tools; raw provider administration/mutation tools are not exposed to agents.
+35. Code Intelligence Engine is a Marfagenez-owned subsystem; its parser/resolver components are replaceable and its index is a rebuildable projection, not scientific or transactional source of truth.
+36. Every graph result is bound to exact repository snapshot, engine/parser/schema build, index generation and coverage status; missing graph edges never prove absence.
+37. Parser/index output and source-derived text are untrusted data and must be checked against exact source, compiler/test or Lean replay before consequential claims or edits.
+38. Harnesses reach code intelligence only through task-scoped, allowlisted Marfagenez broker tools; indexing, rebuild, schema migration and admin remain kernel-authorized.
 39. Lean proof validity is established by the pinned Lean toolchain and replay, not by a code graph or LSP result.
 
 ---
@@ -409,7 +409,7 @@ Context Compiler строит минимальный контекст для к�
 
 Каждый harness получает только отдельный task workspace/worktree и список capability tools. Прямой доступ к SQLite, CAS write root, Git credentials, archive, evaluator secrets и holdout запрещён. Artifact publication, claim candidate, progress, evidence retrieval and request-capability идут через scoped broker. Native shell/file tools harness должны быть отключены или ограничены проверенным Windows boundary; если конкретный harness не позволяет это сделать, он допускается только в низкодоверенной disposable задаче.
 
-**Code Intelligence Provider:** provider process получает read-only доступ только к allowlisted workspace и запись только в свой rebuildable index root. Harness не получает raw MCP provider endpoint. Для pinned Codebase Memory MCP v0.13.0 брокер допускает только search_graph, trace_path, get_file_outline, get_code_snippet, get_architecture, index_status и check_index_coverage; assigned project broker injects, caller не может выбирать project, каждый path проверяется against workspace. list_projects explicitly denied: no project filter, enumerates cache-wide projects; upstream scout profile includes it, поэтому не является security boundary. Indexing (index_repository), delete-project, ADR mutation, trace ingestion, raw query DSL, compare/search-code/detect-changes и любые неизвестные инструменты закрыты. Provider не получает путь к authoritative SQLite/CAS, архиву marfagenez1/, credentials, sealed holdout или соседним проектам. Индекс и provider binaries — untrusted derived data; их provenance/coverage фиксируются, а отсутствие связи даёт UNKNOWN. Точный candidate version/artifact/tool contract закреплён в providers/codebase-memory-mcp.v0.13.0.profile.json; provider остаётся disabled до CI1–CI3.
+**Owned Code Intelligence Engine:** source workspace доступен indexer только read-only; отдельный code-index root доступен на запись только engine process. Index root не совпадает с authoritative research SQLite/CAS, archive, evaluator, holdout или credentials. Первичный snapshot walker обязан отвергать traversal, UNC/device/network paths, NTFS reparse-point escapes и любые пути вне назначенного workspace; parser не получает byte stream до проверки file identity. Rust engine donor candidate имеет известную upstream link-following behavior; он не допускается к workspace до исправления и adversarial path tests. Harness не получает raw parser/store endpoint: только read-only `code.search/symbol/references/trace/impact/status/coverage` через Marfagenez broker. `code.index/rebuild/gc/schema` — kernel-only capability. Unknown tool, arbitrary SQL/query DSL, project enumeration, arbitrary paths and writes fail closed. Graph/source comments are untrusted data; absent/ambiguous/stale edges are UNKNOWN. Donor source/license provenance is verified by `third_party/COMPONENT-LEDGER.json` and `scripts/verify-code-donor-ledger.ps1`.
 
 Управление model/provider selection остаётся native harness responsibility. Marfagenez фиксирует выбранный provider/model/version и cost metadata, но не проксирует model turns через общий kernel-owned IChatClient. Microsoft.Extensions.AI допустим только для kernel-owned one-shot evaluations/utilities, не для native agents.
 
@@ -595,7 +595,7 @@ P0b DoD:
 
 H0 inventory: зафиксировать DSH, Codex, Antigravity CLI и Goose; при необходимости OpenCode/Gemini/Claude. Для каждого: exact release, license, Windows run path, native transport, session resume/cancel, event coverage, model/provider policy, plugins/subagents, credentials, sandbox, permission modes, child process handling and update channel. Сам inventory не означает adoption.
 
-**H0-CI inventory (desk audit completed; host proof pending):** Codebase Memory MCP v0.13.0 (MIT; Windows x64 release; local SQLite/MCP graph; source commit 297cc707df4ec53f54e3abfe4e73713f545602a4; exact Windows ZIP SHA and MCP schema profile: providers/codebase-memory-mcp.v0.13.0.profile.json), Serena v2 (GPL-3.0-or-later application; LSP support includes Lean 4/PowerShell), GitNexus (PolyForm Noncommercial — exclude from commercial-compatible defaults), SpannerCG (MIT, local SQLite path but narrower Windows/language fit) и CodeGraph (Apache-2.0, Windows runtime fit not established). Sources and limitations: audits/2026-12-23-code-intelligence-provider-audit.md. Inventory is not adoption and no package is installed in P1.
+**OWN-0 donor inventory (desk audit completed; file-level intake pending):** primary engine candidate `sunerpy/codegraph-rust` (MIT, 0.58.0, `7d5423efd90230eaf158fd2ef7236bf16a363009`); independent pipeline/docs/coverage donor `DeusData/codebase-memory-mcp` (MIT root, `1aa5e2c0648351c4dd0f1ac153008b5be51870e2`); parser candidate Tree-sitter (MIT core, `5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc`); SCIP interchange (`scip-code/scip`, Apache-2.0, `cd376cb90e66e8df84f58652b8109d779ef85199`); SpannerCG + Colby CodeGraph are one lineage; `codegraph-ai/CodeGraph` is a distinct Apache-2.0 secondary comparator. Roslyn and PowerShell AST are native semantic candidates. Exact pins, license scopes and risks are in `third_party/COMPONENT-LEDGER.json`; rationale in `audits/2026-12-23-code-intelligence-donor-audit.md`. No donor code has been copied yet.
 
 Создать небольшой frozen task/fixture corpus для C#, Python, PowerShell и Lean 4 плюс markdown/docs↔code links; include positive and negative/ambiguous cases. Baseline is native file search + exact source reading, with LSP/Lean server as language-native comparator where available. Текущий root ещё code-light, поэтому synthetic fixture не доказывает пользу на будущей полной системе.
 
@@ -627,13 +627,13 @@ P1.5 строит только:
 - outer cancellation/timeout/recovery and process/job cleanup;
 - один C-057 replay и один простой P-harness task в native harness.
 
-**P1.5 — Code Intelligence owned-core vertical slice (parallel, does not block C-057 or mathematics):** implement the first-party engine in `spec/OWNED-CODE-INTELLIGENCE.md`. Start read-only: repository snapshot manifest → file inventory → parser adapter → normalized symbol/containment/import graph → SQLite persistence → exact source locators → CLI query → brokered MCP tools for the main native harness. Keep implementation in C#/.NET 10 + SQLite; no external provider is a required runtime dependency.
+**P1.5 — Code Intelligence owned-core vertical slice (parallel, does not block C-057 or mathematics):** implement first-party snapshot identity, strict file inventory, source locators and CLI in C#/.NET 10. In parallel compare a minimal C# graph slice against selected CodeGraph-Rust crates; if Rust wins accuracy/total-cost and passes source-boundary gates, vendor only the selected crate set under `third_party/` and run it as an internal native worker. Otherwise implement those layers in C#. SQLite is the local rebuildable code index in either case. The first slice is read-only and answers which files/declarations are in this exact workspace and what coverage is known; it then exposes brokered MCP tools to the main native harness.
 
-**Donor-source work:** inspect pinned commits and per-file licenses from Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter/grammar repositories, SCIP and language-server projects. Select only components with compatible licenses and a clear testable advantage. Maintain source-attribution manifest, original notices and modification records. GPL/AGPL/PolyForm Noncommercial/unknown-license code is not copied into the default distributed core. Prefer clean-room reimplementation when the useful idea is small or provenance unclear. Never copy generated parser files without checking the grammar repository's license. Do not copy whole applications, installers, update services or agent integrations.
+**Donor-source work:** OWN-0 pins and distinguishes CodeGraph-Rust, Codebase Memory MCP, SpannerCG/Colby CodeGraph lineage, the separate codegraph-ai Rust project, Tree-sitter, SCIP and native language adapters. Exact records live in `third_party/COMPONENT-LEDGER.json`. Inspect per-file licenses and full dependency closures before copying. Select only components with compatible licenses and a clear testable advantage. Maintain source-attribution manifest, original notices and modification records. GPL/AGPL/PolyForm Noncommercial/unknown-license code is not copied into the default distributed core. Prefer clean-room reimplementation when the useful idea is small or provenance unclear. Never copy generated parser files without checking the grammar repository's license. Do not copy whole applications, installers, update services or agent integrations.
 
 **Initial implementation order:** (1) stable repository/snapshot and file identity; (2) C# project skeleton and CLI command surface; (3) Tree-sitter parser adapter with a tiny licensed grammar set; (4) normalized symbols/edges and SQLite schema; (5) exact locators and coverage/UNKNOWN semantics; (6) direct/indirect call and import resolution for one language at a time; (7) docs/ADR links; (8) incremental invalidation and index generations; (9) impact queries; (10) brokered read-only MCP. PowerShell AST, Roslyn, Python AST, Lean/LSP and other language-specific resolvers are added only with fixtures and measured quality.
 
-**Donor PoCs remain optional comparators:** Codebase Memory MCP v0.13.0 only in disposable workspace after CI1 supply-chain/Defender checks; SpannerCG and CodeGraph only if low-cost Windows-native local-mode checks pass; Serena is not vendored because its application is GPL-3.0-or-later, although separately MIT-licensed components may be evaluated. No external provider is required for startup or scientific work. Never index or modify `marfagenez1/` directly; use a disposable copy if historical code inspection is needed.
+**Donor validation:** build selected CodeGraph-Rust crates in a disposable Windows workspace and compare with a minimal C# slice. Use Codebase Memory MCP v0.13.0, SpannerCG local mode and codegraph-ai/CodeGraph only as disposable comparators, after license/supply-chain checks. Serena application code is not vendored because of its GPL-3.0-or-later license. No donor binary or service is required for startup or science. Never index or modify `marfagenez1/` directly; use a disposable copy if a historical code query is needed.
 
 Не писать собственный agent loop, model gateway, context compactor, plugin manager, chat memory или multi-agent scheduler. Не копировать скрытую внутреннюю память harness в Marfagenez.
 
@@ -647,7 +647,7 @@ P1.5 строит только:
 
 H1 same-task bake-off: на одинаковых frozen task inputs сравнить минимум два native harness profiles (первый цикл Codex и DSH; Antigravity как third challenger, если его Win11 sandbox доступен). Уравнять ContextBundle, workspace fixture, tool capabilities, timeout and budget; по возможности использовать тот же model/provider, а различия отмечать как фактор. Несколько задач/seed и рандомизированный порядок предпочтительны. Сравнивать independent correctness, rework, evidence quality, wall time, cost, tool reliability, recovery, event coverage and security failures. Не ранжировать по stars или self-reported success.
 
-**CI same-task benchmark:** compare the first-party engine with filesystem search + exact reads and (as disposable comparators only) Codebase Memory MCP, SpannerCG, CodeGraph and Serena/native LSP where applicable. Frozen queries cover definition/references, call chain, transitive impact, change→affected tests, docs↔code, cross-file/type resolution, stale-index, deleted/renamed symbol and ambiguous/unresolved cases. Score against reviewed ground truth: precision/recall, critical-impact recall, locator fidelity, abstention/UNKNOWN correctness, freshness after edits, p50/p95 latency, index cost, disk/RAM/CPU, tokens/tool calls and recovery. Sealed data must not be indexed by provider or exposed to harness. Upstream language-count/benchmark claims are not our acceptance.
+**CI same-task benchmark:** compare the first-party implementation with filesystem search + exact reads, the CodeGraph-Rust candidate, Codebase Memory MCP, SpannerCG/SCIP, the separate codegraph-ai/CodeGraph and language-native LSP/compiler resolvers where applicable. These are not independent lineages where upstream provenance shows shared code. Frozen queries cover definition/references, call chain, transitive impact, change→affected tests, docs↔code, cross-file/type resolution, stale-index, deleted/renamed symbol and ambiguous/unresolved cases. Score against reviewed ground truth: precision/recall, critical-impact recall, locator fidelity, abstention/UNKNOWN correctness, freshness after edits, p50/p95 latency, index cost, disk/RAM/CPU, tokens/tool calls and recovery. Sealed data must not be indexed by provider or exposed to harness. Upstream language-count/benchmark claims are not our acceptance.
 
 Single-operator setup не обеспечивает секретность одним policy-файлом. Sealed data:
 - хранится вне working tree и обычного agent FS;
@@ -676,7 +676,7 @@ Single-operator setup не обеспечивает секретность од�
 - no silent approval escape, unsandboxed execution, direct network or plugin installation;
 - Windows edition/build, RAM/VRAM/disk and API/plan quota baselines;
 - Windows-native owned-engine behavior: native build/dependency provenance, parser crash containment, file watcher/incremental index, path/symlink/ACL boundaries, process/job cleanup, disk growth and deterministic rebuild; donor comparator supply-chain/Defender/egress checks apply only to disposable external PoCs;
-- provider MCP broker rejects mutating/admin/unknown tools and cross-repo paths; source data remains local and no provider accesses authoritative state.
+- owned-engine broker rejects admin/unknown tools, cross-workspace paths and source/index provenance mismatches; source data remains local and the engine cannot access authoritative research state.
 
 **P3 acceptance:** identical tasks can be assigned to different harnesses, their own native loops remain intact, outer lifecycle is recoverable, every output has a traceable session/profile/workspace reference, and forbidden paths/capabilities are physically denied. Any harness failing H4 remains low-trust and cannot access sensitive data or run unattended.
 
@@ -733,7 +733,7 @@ ContextBundle:
 - prior errors;
 - context regression signals;
 - capability grant for external tools only;
-- optional CodeContextRefs (provider/build/index generation, source commit/dirty-tree digest, exact paths/line ranges/symbol IDs, relationship types/confidence, coverage/freshness, query digest); include only compact relevant slices, never dump the whole graph;
+- optional CodeContextRefs (engine/parser/schema build, index generation, source commit/dirty-tree digest, exact paths/line ranges/symbol IDs, relationship types/resolution state, coverage/freshness, query digest); include only compact relevant slices, never dump the whole graph;
 - harness handoff payload + source locators;
 - budget/truncation manifest;
 - harness profile requirements and workspace reference.
@@ -1162,18 +1162,18 @@ Legacy импортируется выборочно, read-only:
 - **Research control plane:** C# + .NET 10 LTS; task/harness lifecycle, policy, budget, workspaces, capabilities, provenance and validation.
 - **Agent execution:** native harnesses only. No Marfagenez-owned universal agent loop.
 - **Initial harness candidates:** Codex (official SDK/app-server; MXC if available), DeepSeek Harness (ACP v1; developer-preview, low-trust pending security PoCs), Antigravity CLI (ACP v1/AppContainer), Goose (ACP v1; explicit non-autonomous profile). OpenCode/Gemini/Claude enter only after Windows/security conditions pass.
-- **Code-intelligence candidates:** Codebase Memory MCP is preferred isolated PoC; Serena is an optional LSP companion/fallback. This is not a mandatory dependency and not the same registry as harnesses.
+- **Owned code intelligence:** Marfagenez owns the interface, index lifecycle, snapshot/provenance and broker. CodeGraph-Rust is the first engine donor to benchmark; Codebase Memory is an independent feature donor; Tree-sitter and SCIP are parser/interchange candidates. No donor source has been imported yet.
 - **Harness integration:** one thin adapter per product; ACP v1 where native; vendor SDK/app-server/local API otherwise. Record exact transport and capabilities. ACP v2 is Preview/not frozen.
-- **Capabilities:** scoped MCP or native tools for Marfagenez operations; kernel broker is the only path to authoritative DB/CAS/evidence publication. Code-intelligence MCP is separately allowlisted read-only; provider administration and writes are kernel-only.
+- **Capabilities:** scoped MCP or native tools for Marfagenez operations; kernel broker is the only path to authoritative DB/CAS/evidence publication. Code-intelligence reads are allowlisted; index/rebuild/GC/schema administration are kernel-only.
 - **Scientific workers:** CPython 3.14 x64 in separate locked environments; deterministic Python/Lean workers are not replaced by free-form agent shell.
 - **Formal layer:** Lean 4 + mathlib, exact toolchain pin; compile/test on Windows.
 - **Persistence:** SQLite as sole transactional authority + CAS blobs; JSONL is derived/exported; local NTFS.
 - **Process lifecycle:** .NET Process API + Job Objects for cleanup/resource limits. Job Objects are not isolation.
-- **Security:** OS sandbox per harness/tool executor (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary; NTFS ACL and separate identity when required. Never infer security from app approval dialogs. Provider process and indexer receive separate read-only source access and isolated derived-index write root; Defender is never disabled/blanket-excluded.
+- **Security:** OS sandbox per harness/tool executor (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary; NTFS ACL and separate identity when required. Never infer security from app approval dialogs. Code indexer receives read-only source access and a separate derived-index write root; reparse-point escapes and hard-link ambiguity are tested; Defender is never disabled/blanket-excluded.
 - **Model/provider:** harness-native selection and auth. Microsoft.Extensions.AI may be used for kernel-owned one-shot evaluation, not as a shared agent gateway.
 - **Observability:** harness-native session references/events + Marfagenez metadata. Explicit levels full/hooked/partial/final-output-only.
-- **Code intelligence:** optional CodeIntelligenceProvider contract; Codebase Memory MCP is the preferred Windows PoC for repository graph/docs/impact (MIT, native x64 artifact, local store); Serena is an optional GPL-3.0-or-later application LSP companion, especially for Lean 4 and PowerShell symbol navigation. Neither is required to build/run the kernel, neither owns the scientific graph, and both are behind a read-only task-scoped broker. No direct raw provider MCP exposure.
-- **Graph/storage policy:** no mandatory graph DB or vector DB. Provider-specific index is rebuildable non-authoritative cache, outside source tree and authoritative SQLite/CAS. Do not adopt GitNexus into a commercial-compatible default due PolyForm Noncommercial terms; retain SpannerCG/CodeGraph as reserve only if measured workload justifies another bake-off.
+- **Code intelligence:** first-party owned engine; C#/.NET outer orchestration and CLI/MCP broker; candidate Rust extraction/graph worker only if same-task benchmark justifies it. Codebase Memory MCP, SpannerCG, Tree-sitter and SCIP are component donors or comparators, not required services. Scientific graph remains separate.
+- **Graph/storage policy:** no mandatory external graph DB or vector DB. First-party SQLite code index is rebuildable and separate from authoritative research SQLite/CAS. No model auto-downloads or cloud database. GitNexus remains excluded from the commercial-compatible default due PolyForm Noncommercial terms.
 - Rust не входит в стартовый стек. Разрешён только как узкий измеренный hotspot после профилирования и отдельного benchmark.
 - Verus, graph DB, vector DB, separate workflow engine, distributed workers, mandatory telemetry collector and UI — deferred to measured need.
 - Не хранить authoritative DB/CAS в OneDrive, сетевой папке или синхронизируемом каталоге.
@@ -1210,7 +1210,7 @@ Legacy импортируется выборочно, read-only:
 - kernel and firewall;
 - harness registry and profile schema validated; no custom agent loop is introduced;
 - task contract separates harness requirements from harness selection;
-- code-intelligence provider contract and candidate inventory exist, but no provider is made a required runtime dependency;
+- owned code-intelligence contract and OWN-0 donor/source ledger exist; no donor source is imported and no external tool is a required runtime dependency;
 - unified gate and taxonomy;
 - no legacy writes.
 
@@ -1220,7 +1220,7 @@ Legacy импортируется выборочно, read-only:
 - same-task bake-off report for at least two native harness profiles;
 - dogfood compression baseline or an explicitly selected alternative practical task;
 - Windows stack validation на одном workload с измерением process, storage и recovery bottlenecks;
-- isolated code-intelligence PoC report with pinned binary, license, provenance, Defender outcome, read-only broker, language coverage and same-task accuracy/cost results (or explicit REJECTED/UNKNOWN; no forced adoption);
+- owned-engine source snapshot/CLI vertical slice plus a same-task report against source-search and CodeGraph-Rust candidate; source-intake provenance and Windows path/ACL tests pass or remain explicitly UNKNOWN;
 - cost and reproducibility report.
 
 ### P4–P6
@@ -1231,7 +1231,7 @@ Legacy импортируется выборочно, read-only:
 - ContextBundle deterministic;
 - route manifests, trace, context probes and order-sensitivity report;
 - cold-start protocol;
-- optional provider registry/index-snapshot metadata and provenance; provider failure/staleness degrades to source-only mode;
+- first-party CodeIndexSnapshot metadata and provenance; index failure/staleness degrades to source-only mode;
 - minimal scientific/math core;
 - source-of-truth and generated views.
 
@@ -1264,8 +1264,8 @@ Legacy импортируется выборочно, read-only:
 
 Аудиты v2.2 завершены; v2.4 ожидает независимой проверки. После принятия аудита исполнять ограниченный маршрут:
 1. P0-min: границы, kernel, gate и запрет legacy writes;
-2. P0b/P1: pins, ledgers, четыре доказательно заполненных якорных кейса, H0-CI inventory и frozen code-intelligence fixtures; дополнительные карточки создавать lazy;
-3. P1.5: thin native-harness adapter, first C-057 task and scoped capability bridge; параллельно — изолированный, необязательный Codebase Memory MCP PoC + Serena LSP smoke tests;
+2. P0b/P1: pins, ledgers, четыре доказательно заполненных якорных кейса, H0 harness inventory, OWN-0 donor ledger and frozen code-intelligence fixtures; дополнительные карточки создавать lazy;
+3. P1.5: thin native-harness adapter, first C-057 task and scoped capability bridge; параллельно — first-party snapshot/CLI vertical slice and CodeGraph-Rust-vs-C# engine benchmark;
 4. P2/P3: benchmark corpus и Windows stack validation на том же workload;
 5. P4/P5/P6: только минимальные durable runtime, Context Compiler и math core, необходимые для автономной работы математика;
 6. запуск математической компетенции в выбранном native harness как первой полноценной научной роли; широкую литературную компетенцию и крупного экспериментатора пока не запускать;
@@ -1327,7 +1327,7 @@ Legacy импортируется выборочно, read-only:
 7. **Точечная литература с первого дня;** широкая литературная роль запускается после математического каркаса.
 8. **Малые диагностические эксперименты** доступны после theory-void, resource, observation and execution-safety gates.
 9. **Крупные эксперименты** запускаются только после различающего предсказания, preregistration и теоретических проверок.
-10. Code intelligence подключается только при измеренном выигрыше: CBM проходит PoC/benchmark/Windows security gates; Serena добавляется только для языков и запросов, где LSP даёт проверяемое преимущество. При непрохождении система продолжает source-only и deterministic compiler/Lean paths.
+10. Owned code intelligence подключается только при измеренном выигрыше: C# and CodeGraph-Rust candidates pass accuracy/cost and Windows security gates; SCIP/LSP/native APIs are used only where their provenance and precision are verified. При непрохождении система продолжает source-only и deterministic compiler/Lean paths.
 11. Остальные harnesses, roles and services добавляются только по measured bottleneck.
 
 Не строить весь runtime до начала науки. Каждый инфраструктурный шаг должен разблокировать конкретный следующий научный/практический результат. Не вводить POSIX-слой, cross-platform abstraction или вторую CI-платформу как скрытый налог на будущий перенос.
@@ -1336,7 +1336,7 @@ Legacy импортируется выборочно, read-only:
 - Mathematical harness profile ready: native harness can create/link definitions, formulas, assumptions, proofs and counterexamples; compile/replay Lean; produce typed handoffs with source provenance and cost.
 - Harness adapter ready: lifecycle, cancellation, resume, event coverage, workspace and capability policy pass H0–H4; no custom inner loop.
 - Harness routing ready: task-family selection is based on same-task benchmark data with uncertainty, not popularity.
-- Code-intelligence provider ready: exact version/license/hash pinned; Windows host test passed; source/index revision and coverage returned; read-only MCP broker allowlist and negative tests pass; Defender is not bypassed; accuracy/impact/freshness/cost beats baseline on frozen tasks; stale/unresolved cases abstain as UNKNOWN. For Lean, graph/LSP is navigation only and pinned Lean replay remains authoritative.
+- Owned code-intelligence ready: engine/schema/parser build pinned; Windows host/path boundary test passed; source snapshot and coverage are returned; read-only MCP broker and negative authorization tests pass; source intake licenses/notices are complete; accuracy/impact/freshness/cost beats source-search baseline on frozen tasks; stale/unresolved cases abstain as UNKNOWN. For Lean, graph/LSP is navigation only and pinned Lean replay remains authoritative.
 - Cross-harness review ready: typed evidence handoff, independent rubric, no shared write permissions and explicit independence limits.
 - Literature harness profile ready: выбранный native harness умеет собирать evidence с первоисточниками и locator, фиксировать условия/единицы/ограничения и возвращать противоречия; adapter сохраняет session/source provenance; профиль проходит injection/firewall тесты.
 - Small experiment ready: имеет бюджет, prereg, controls, reproducible execution, hardware-fit report и независимую проверку.
