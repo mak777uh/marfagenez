@@ -10,6 +10,20 @@ Its declared 165-language parser coverage must not be confused with verified sem
 
 No tool was installed or run on the user's actual Windows 11 host during this audit. Actual Windows host support, Defender result, ACL behavior, egress and index quality on our source mix remain UNKNOWN.
 
+## Exact v0.13.0 release and broker-surface audit (2026-12-23)
+
+- Stable tag: v0.13.0, published 2026-12-09; tagged source commit: 297cc707df4ec53f54e3abfe4e73713f545602a4.
+- Windows x64 ZIP: codebase-memory-mcp-windows-amd64.zip, 50,189,003 bytes, GitHub Release asset digest sha256:8b73424bf60e94f74ab8a87476d69f999c6285400ef9e3e42cf391e7ad5f5f1e.
+- Signature-bundle asset digest: sha256:a96c0b7f415ce88f1c8709c2c6458d3c2c388028f8936c74719356f2c6474978; checksums asset digest: sha256:c387432b405110d14bfe233f58e39f6a0780924e41ad9c3c072d479ed4c7a15b; SBOM asset digest: sha256:c85f27df6618f7c6912c47c72658bf7f6bdbd07fa723b8bac4dd0ad42b4e7e4a. These are upstream release metadata values; local cryptographic verification is pending.
+- Tool names and JSON input schemas were inspected in the tagged src/mcp/mcp.c (lines 560–910); annotations in lines 915–945.
+- Correction to the initial generic contract: list_projects does not accept a project filter. It can enumerate every project in the configured provider cache, so it is explicitly denied to harnesses. The upstream scout preset includes it, therefore cannot be used as the Marfagenez security boundary.
+- Exact broker allowlist: search_graph, trace_path, get_file_outline, get_code_snippet, get_architecture, index_status, check_index_coverage. The Marfagenez broker injects the fixed assigned project into each call and validates returned paths against the assigned workspace.
+- Explicit denials: list_projects, index_repository, delete_project, manage_adr, ingest_traces, query_graph, compare_graphs, get_graph_schema, search_code, detect_changes, and every unknown tool.
+- CBM_ALLOWED_ROOT limits paths accepted by the indexing tool only; it is not filesystem isolation. Separate read-only workspace ACLs, dedicated provider-cache write scope and a verified Windows process boundary remain mandatory.
+- Before server startup in the disposable provider cache, kernel configuration must set auto_index=false, auto_watch=false, watcher_enabled=false; indexing remains a kernel-authorized operation only.
+
+Pinned profile: providers/codebase-memory-mcp.v0.13.0.profile.json (candidate disabled by default).
+
 ## Candidate comparison
 
 | Project | License | Relevant strengths | Material limitations | Decision |
@@ -45,7 +59,7 @@ No tool was installed or run on the user's actual Windows 11 host during this au
 - The project warns that Microsoft Defender may flag the release binary with Trojan:Script/Wacatac.B!ml; maintainer explanation and VirusTotal evidence are not permission to disable Defender. Record the exact host result. No broad Defender exclusions.
 - The maintainer describes the project as solo/volunteer maintained and vulnerability response as best-effort. Treat signed builds, SLSA provenance, checksums, published scan evidence and source audit as supply-chain signals, not a security guarantee.
 - The install command can configure many coding-agent clients, write instructions/skills/profiles/hooks and modify their configuration. Do not run this installer in our PoC; manually register a pinned binary after review.
-- Do not expose all native MCP tools to harnesses. Use a broker allowlist of reviewed read-only operations. Indexing/update/deletion/ADR mutation/trace ingestion/raw query-language access stay unavailable to agents.
+- Do not expose all native MCP tools to harnesses. The exact v0.13.0 allowlist and explicit denials (including unscoped list_projects) are recorded above and in the pinned profile. Indexing/update/deletion/ADR mutation/trace ingestion/raw query-language access stay unavailable to agents.
 - The current README reports a native test suite and the test workflow contains Windows lanes/guards, but upstream CI uses MSYS2 for some native Windows test/build steps. That does not violate our runtime policy if we consume the finished Windows executable; it does mean we must validate behavior on real Windows 11 separately.
 
 ## Planned integration (not yet implemented)
@@ -80,6 +94,8 @@ Do not average away critical missed dependencies or security failures. Do not us
 - https://github.com/DeusData/codebase-memory-mcp/blob/main/SECURITY.md
 - https://github.com/DeusData/codebase-memory-mcp/blob/main/.github/workflows/_build.yml
 - https://github.com/DeusData/codebase-memory-mcp/blob/main/.github/workflows/_test.yml
+- Pinned v0.13.0 tool schema: https://github.com/DeusData/codebase-memory-mcp/blob/297cc707df4ec53f54e3abfe4e73713f545602a4/src/mcp/mcp.c#L560-L910
+- Pinned v0.13.0 tool annotations and upstream scout-profile behavior: https://github.com/DeusData/codebase-memory-mcp/blob/297cc707df4ec53f54e3abfe4e73713f545602a4/src/mcp/mcp.c#L915-L1040
 - https://github.com/oraios/serena
 - https://github.com/oraios/serena/blob/main/LICENSE
 - https://github.com/abhigyanpatwari/GitNexus/blob/main/LICENSE

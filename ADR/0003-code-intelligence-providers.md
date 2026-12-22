@@ -11,7 +11,7 @@ Native harnesses are good at operating on source trees, but repeated symbol/call
 This is a distinct concern from the Marfagenez scientific graph. A graph of functions/imports/doc sections does not encode the epistemic semantics of claims, assumptions, units, formulas, proofs, counterexamples, protocols, empirical results or causal mechanisms.
 
 Current leading candidates:
-- Codebase Memory MCP: MIT, native Windows x64 release, local SQLite-backed graph, MCP/CLI, broad Tree-sitter parsing and a partial Hybrid LSP layer. Latest reviewed stable release v0.13.0 (2026-12-09); latest reviewed commit 2026-12-22. Its own README reports unbenchmarked support for Lean 4 and PowerShell, while its language benchmark tiers are older and do not establish accuracy on our source mix. Windows host verification is still pending.
+- Codebase Memory MCP: MIT, native Windows x64 release, local SQLite-backed graph, MCP/CLI, broad Tree-sitter parsing and a partial Hybrid LSP layer. Latest reviewed stable release v0.13.0 (2026-12-09), pinned source commit 297cc707df4ec53f54e3abfe4e73713f545602a4. The Windows x64 ZIP is pinned by release SHA-256 in providers/codebase-memory-mcp.v0.13.0.profile.json; bundle/checksum/SBOM digests are recorded there but have not yet been locally verified. Its own README reports unbenchmarked support for Lean 4 and PowerShell, while its language benchmark tiers are older and do not establish accuracy on our source mix. Windows host verification is still pending.
 - Serena: strong LSP-oriented semantic retrieval and editing toolkit; application v2 is GPL-3.0-or-later, although SolidLSP component is MIT. Its advertised LSP language support includes Lean 4 and PowerShell. Use only a reviewed read-only profile; its support does not replace pinned compiler/Lean checks.
 - SpannerCG: reserve only; its local SQLite MCP mode is attractive, but Windows-native CI/support and language fit were not established in the prior audit.
 - GitNexus: exclude from default candidate set due PolyForm Noncommercial 1.0 license, despite strong graph capabilities and adoption.
@@ -23,7 +23,7 @@ Current leading candidates:
 2. Run Codebase Memory MCP as the first isolated Windows PoC candidate.
 3. Keep Serena as an optional LSP companion, especially for Lean 4 and PowerShell symbol/reference/definition navigation where the code graph's quality is unproven.
 4. Keep both disabled by default until the Windows host, security, accuracy and cost gates pass.
-5. Expose a narrow read-only tool subset to harnesses through a Marfagenez broker. Provider indexing/admin/mutation and raw query-language tools remain kernel-only or unavailable.
+5. Expose an exact v0.13.0 read-only tool subset through a Marfagenez broker: search_graph, trace_path, get_file_outline, get_code_snippet, get_architecture, index_status, check_index_coverage. The broker injects the assigned project and validates paths. Explicitly deny list_projects: it has no project filter and can enumerate all projects in one provider cache. Upstream scout still exposes it and is not a security boundary. Provider indexing/admin/mutation, raw query-language and all unknown tools remain unavailable to harnesses.
 6. Treat each provider index as disposable derived cache tied to an exact source snapshot, provider build and index generation. The scientific graph and authoritative SQLite/CAS remain owned by Marfagenez.
 7. Do not make CBM/Serena installation or availability a prerequisite for P0–P7 scientific work. Source-only search and deterministic compiler/Lean paths must remain functional.
 
@@ -36,6 +36,8 @@ Current leading candidates:
 - Never index or modify marfagenez1/ directly. Use an approved disposable copy when historical source inspection is necessary.
 - Do not run broad installers or let a provider rewrite agent configuration, skills, hooks or repository instructions.
 - Provider source/index data and MCP output are untrusted; broker checks all paths, query tools and response locators.
+- Pin exact provider release, artifact digests, source commit, tool schemas and allowed/denied tools in providers/codebase-memory-mcp.v0.13.0.profile.json.
+- Provider cache settings must disable auto_index, auto_watch and watcher_enabled before MCP startup. The kernel alone indexes the assigned disposable workspace and provider cache. CBM_ALLOWED_ROOT constrains index targets but is not an OS filesystem sandbox.
 - Do not disable Defender or use wide exclusions to force a binary to run. A blocked or suspicious artifact is a failed/unknown PoC unless independently resolved.
 
 ## Revisit criteria

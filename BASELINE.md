@@ -14,9 +14,9 @@ GPU baseline: модель устройства, версия NVIDIA driver, CUD
 
 ## Code-intelligence baseline (not installed / not accepted)
 
-Initial desk inventory is recorded in audits/2026-12-23-code-intelligence-provider-audit.md. Codebase Memory MCP v0.13.0 is the first Windows PoC candidate; Serena is an optional LSP companion. Target-host status remains UNKNOWN until a real Windows 11 x64 run.
+Initial desk inventory is recorded in audits/2026-12-23-code-intelligence-provider-audit.md. Codebase Memory MCP v0.13.0 is the first Windows PoC candidate and its exact release/profile is pinned in providers/codebase-memory-mcp.v0.13.0.profile.json; Serena is an optional LSP companion. Target-host status remains UNKNOWN until a real Windows 11 x64 run. The profile explicitly denies list_projects because that upstream tool is not repository-scoped.
 
-Before promotion, record: product/version/license, exact binary SHA-256 and signature/provenance, Defender result, source commit and dirty-tree manifest, index generation, language/parser/semantic coverage, excluded paths, provider egress, index-root location/size, refresh behavior, process cleanup, ACL and symlink tests.
+Before promotion, record: product/version/license, exact binary SHA-256 and locally verified signature/provenance, Defender result, source commit and dirty-tree manifest, index generation, language/parser/semantic coverage, excluded paths, provider egress, index-root location/size, refresh behavior, process cleanup, ACL and symlink tests. Keep upstream ZIP/bundle/checksum/SBOM digest metadata distinct from local cryptographic verification.
 
 Frozen benchmark metrics: symbol/reference precision and recall; call/import accuracy; critical-impact recall and false negatives; trace/path accuracy; locator fidelity; index coverage/freshness; p50/p95 query and refresh latency; CPU/RAM/disk; tool calls/tokens/rework; unauthorized path/tool denials and unexpected egress. Compare against source search + exact reads, and Serena/native LSP where applicable.
 

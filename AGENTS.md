@@ -17,6 +17,8 @@
 - Использовать тонкие native adapters: ACP v1 где поддерживается, vendor SDK/app-server/API в остальных случаях. Не считать MCP заменой session lifecycle.
 - Approval UI и Job Objects не считаются security sandbox; unattended use требует проверенной Windows OS boundary.
 - Code intelligence (CBM/Serena) — optional, не dependency kernel; не подключать raw MCP provider к harness. Только read-only broker allowlist из spec/CODE-INTELLIGENCE-CONTRACT.md.
+- Для pinned CBM v0.13.0 broker injects fixed project; caller cannot choose it. Explicitly deny list_projects (unscoped enumeration), index_repository, delete_project, manage_adr, ingest_traces, query_graph and every unknown tool. Upstream scout profile is not a security boundary.
+- Before CBM MCP startup, its dedicated cache must have auto_index=false, auto_watch=false and watcher_enabled=false. Kernel alone may index the assigned disposable workspace after CI1 authorization.
 - Не индексировать marfagenez1/ напрямую и не писать туда; если исторический код нужен для PoC, использовать согласованную disposable-копию вне архива.
 - Provider outputs/indexes — untrusted derived data; фиксировать source commit/dirty manifest, provider hash/version, index generation, coverage/freshness и exact source locators. Missing/ambiguous/stale edge = UNKNOWN.
 - Lean theorem correctness проверяется pinned Lean/mathlib toolchain; LSP/graph служат только навигации. Не отключать Defender и не добавлять широкие exclusions ради provider binary.

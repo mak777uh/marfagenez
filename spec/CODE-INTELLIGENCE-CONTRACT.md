@@ -54,18 +54,34 @@ Use a separate provider data root on local NTFS, outside the repo and outside th
 
 Harnesses MUST NOT receive a raw provider MCP endpoint with the full native tool set.
 
-A Marfagenez broker exposes a task-scoped read-only subset after inspecting the exact pinned provider version and tool schemas. Initial intended allowlist for Codebase Memory MCP:
+A Marfagenez broker exposes a task-scoped read-only subset after inspecting the exact pinned provider version and tool schemas. Initial Codebase Memory MCP profile is pinned to v0.13.0, source commit 297cc707df4ec53f54e3abfe4e73713f545602a4. Its exact artifact/build and tool notes live in providers/codebase-memory-mcp.v0.13.0.profile.json. This is a candidate pin, not evidence that the binary has been installed or verified on the target host.
+
+The initial Marfagenez broker allowlist is exactly:
 - search_graph;
 - trace_path;
 - get_file_outline;
 - get_code_snippet;
 - get_architecture;
-- check_index_coverage;
-- index_status / list_projects only when limited to the assigned project.
+- index_status;
+- check_index_coverage.
 
-The exact names and schemas are version-bound and must be confirmed from that release. The list above is not permission to assume future compatibility.
+All listed operations that take a project identifier have the broker inject the one assigned project name. The harness must not choose, override or enumerate projects. The broker validates every returned path/locator against the assigned workspace. It clamps page/output/depth limits and rejects unknown arguments/tools. The exact v0.13.0 JSON schemas are pinned to the tagged source; changes to provider versions require a new profile and schema review.
 
-Do not expose provider administration/mutation tools to agents, including indexing, project deletion, ADR mutation, trace ingestion, update/config/install, raw query-language execution or any unknown tool. Indexing and refresh are separate kernel-authorized operations. Unknown tools fail closed. No direct provider-to-provider trust.
+Important v0.13.0 exception: list_projects has no project-scope argument and can enumerate every project in the provider cache. Although upstream marks it read-only and its built-in scout tool profile includes it, it is explicitly DENIED by Marfagenez. Upstream scout is a convenience profile, not a security boundary.
+
+The following v0.13.0 tools are explicitly denied to harnesses (as are all tools not on the allowlist):
+- list_projects (unscoped project enumeration);
+- index_repository (kernel-authorized indexing only);
+- delete_project;
+- manage_adr;
+- ingest_traces;
+- query_graph (raw Cypher-like query interface);
+- compare_graphs;
+- get_graph_schema;
+- search_code;
+- detect_changes.
+
+Provider admin/mutation operations (including indexing, deletion, ADR writes, trace ingestion, update/config/install) are kernel-only or unavailable to the broker. Unknown tools fail closed. No direct provider-to-provider trust.
 
 Serena uses the same principle: expose read-only symbol overview, definition, reference, hierarchy and diagnostics operations only where their exact LSP semantics are understood. Do not expose symbol/file edits, shell execution or unrestricted filesystem tools through the provider broker.
 
@@ -105,6 +121,7 @@ Negative claims ("no callers", "no dependency", "no reference", "nothing uses th
 Before a provider is enabled on the target machine:
 - exact Windows x64 release or audited source build is pinned;
 - SHA-256, release signature/bundle, build provenance, SBOM/notices and license are captured where available;
+- the candidate v0.13.0 Windows x64 ZIP is pinned by its GitHub Release SHA-256 digest in the provider profile; the bundle, checksum asset and SBOM digests are recorded there. Marfagenez has not yet verified the signature bundle or executed the binary; those remain CI1 tasks;
 - Defender outcome is recorded on the exact artifact; do not disable Defender, add broad exclusions or treat a detection as harmless based only on maintainer explanation;
 - install scripts and auto-configuration are not run by default; manually register an exact executable and minimal config after review;
 - process starts via .NET ProcessStartInfo with explicit arguments, restricted environment and working directory;
@@ -118,7 +135,7 @@ The upstream Codebase Memory MCP documentation describes local indexing/querying
 
 ## 8. Evaluation gates (CI0–CI3)
 
-- **CI0 — desk inventory:** source, license, release/build provenance, Windows artifact, tool schemas, language coverage tiers, known limitations and runtime network behavior. CI0 has been completed as a desk audit only.
+- **CI0 — desk inventory:** source, license, release/build provenance, Windows artifact, exact versioned tool schemas and broker allowlist, language coverage tiers, known limitations and runtime network behavior. CI0 has been completed as a desk audit only; the v0.13.0 tool-scope audit specifically excludes the unscoped list_projects tool.
 - **CI1 — isolated Windows PoC:** no installer auto-configuration; disposable workspace; separate index root; Defender, process, ACL, symlink, egress, incremental update and restart checks. No access to archive or authoritative stores.
 - **CI2 — same-task accuracy/cost benchmark:** compare provider with filesystem search + exact reads and language-native LSP/Lean commands on frozen C#, Python, PowerShell and Lean 4 fixtures. Ground truth is reviewed before runs. Include positive, negative, ambiguous, stale and deliberately unresolved cases.
 - **CI3 — brokered opt-in profile:** only after CI1/CI2 pass, add an optional provider profile and read-only broker integration. Default-off; failure/staleness transparently falls back to source-only operation.

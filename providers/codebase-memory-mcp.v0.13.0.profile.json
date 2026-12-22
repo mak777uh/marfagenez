@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "profile_id": "codebase-memory-mcp-windows-x64-v0.13.0",
+  "provider_id": "codebase-memory-mcp",
+  "provider_version": "0.13.0",
+  "status": "pinned_candidate_disabled",
+  "adopted": false,
+  "default_enabled": false,
+  "platform_target": "Windows 11 x64 native",
+  "license": {
+    "spdx": "MIT",
+    "source": "https://github.com/DeusData/codebase-memory-mcp/blob/297cc707df4ec53f54e3abfe4e73713f545602a4/LICENSE"
+  },
+  "release": {
+    "repository": "https://github.com/DeusData/codebase-memory-mcp",
+    "tag": "v0.13.0",
+    "published_at": "2026-12-09T20:37:26Z",
+    "source_commit": "297cc707df4ec53f54e3abfe4e73713f545602a4",
+    "source_tree": "e16477b4464a590670bf31a40b0716770a7b3771",
+    "latest_stable_checked_at": "2026-12-23",
+    "release_url": "https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0"
+  },
+  "artifact": {
+    "name": "codebase-memory-mcp-windows-amd64.zip",
+    "size_bytes": 50189003,
+    "sha256": "8b73424bf60e94f74ab8a87476d69f999c6285400ef9e3e42cf391e7ad5f5f1e",
+    "digest_source": "GitHub Release asset digest (sha256)",
+    "signature_bundle_asset": "codebase-memory-mcp-windows-amd64.zip.bundle",
+    "signature_bundle_sha256": "a96c0b7f415ce88f1c8709c2c6458d3c2c388028f8936c74719356f2c6474978",
+    "checksum_asset_sha256": "c387432b405110d14bfe233f58e39f6a0780924e41ad9c3c072d479ed4c7a15b",
+    "sbom_asset_sha256": "c85f27df6618f7c6912c47c72658bf7f6bdbd07fa723b8bac4dd0ad42b4e7e4a",
+    "verification_state": "upstream_digests_recorded_local_signature_and_binary_verification_pending"
+  },
+  "runtime": {
+    "transport": "MCP stdio",
+    "executable": "codebase-memory-mcp.exe",
+    "installer_used": false,
+    "agent_configuration_auto_modified": false,
+    "update_channel": "pinned_release_not_latest",
+    "runtime_egress": {
+      "default_policy": "deny",
+      "known_upstream_behavior": "MCP initialize triggers a best-effort GitHub Releases metadata request",
+      "acceptance": "verify that blocked metadata request degrades gracefully; do not allow repository contents to leave the workspace"
+    },
+    "environment": {
+      "CBM_ALLOWED_ROOT": "exact assigned disposable workspace; this only constrains index_repository paths and is not an OS filesystem sandbox",
+      "CBM_CACHE_DIR": "dedicated provider index/cache root, separate per repository and outside repo/authoritative DB-CAS",
+      "CBM_LOG_LEVEL": "warn"
+    },
+    "isolated_cache_configuration": {
+      "auto_index": false,
+      "auto_watch": false,
+      "watcher_enabled": false,
+      "applied_by": "kernel-controlled CLI/config step in the disposable provider cache before MCP startup"
+    },
+    "os_boundary": "separate low-privilege process, read-only source ACL, provider-owned cache write ACL, Job Object for lifecycle only; verify filesystem scope independently"
+  },
+  "mcp": {
+    "upstream_tool_count": 17,
+    "upstream_tool_schema_source": "https://github.com/DeusData/codebase-memory-mcp/blob/297cc707df4ec53f54e3abfe4e73713f545602a4/src/mcp/mcp.c#L560-L910",
+    "upstream_tool_annotation_source": "https://github.com/DeusData/codebase-memory-mcp/blob/297cc707df4ec53f54e3abfe4e73713f545602a4/src/mcp/mcp.c#L915-L945",
+    "built_in_profile": {
+      "name": "scout",
+      "limitation": "The upstream scout profile still includes list_projects. It is not a security boundary and does not replace the Marfagenez broker."
+    },
+    "broker_policy": {
+      "raw_provider_endpoint_exposed_to_harness": false,
+      "fixed_project_injected_by_broker": true,
+      "caller_may_choose_project": false,
+      "paths_validated_under_assigned_workspace": true,
+      "unknown_tools": "deny",
+      "allowlist": [
+        {
+          "provider_tool": "search_graph",
+          "purpose": "bounded symbol/name/relationship search",
+          "required_provider_arguments": [
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "limit": 100,
+            "max_output_tokens": 12000,
+            "format": "json"
+          }
+        },
+        {
+          "provider_tool": "trace_path",
+          "purpose": "bounded caller/callee/data-flow trace",
+          "required_provider_arguments": [
+            "function_name",
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "depth": 5,
+            "limit": 200,
+            "include_tests": false,
+            "format": "json"
+          }
+        },
+        {
+          "provider_tool": "get_code_snippet",
+          "purpose": "read exact symbol source",
+          "required_provider_arguments": [
+            "qualified_name",
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "max_lines": 200,
+            "max_output_tokens": 12000
+          }
+        },
+        {
+          "provider_tool": "get_file_outline",
+          "purpose": "read declarations from one repository-relative file",
+          "required_provider_arguments": [
+            "project",
+            "file_path"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "limit": 100,
+            "format": "json"
+          }
+        },
+        {
+          "provider_tool": "get_architecture",
+          "purpose": "bounded project overview",
+          "required_provider_arguments": [
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "format": "json",
+            "allow_path_only_within_workspace": true
+          }
+        },
+        {
+          "provider_tool": "index_status",
+          "purpose": "read index status for the assigned project",
+          "required_provider_arguments": [
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "verbose": false,
+            "diagnostics": "none",
+            "format": "json"
+          }
+        },
+        {
+          "provider_tool": "check_index_coverage",
+          "purpose": "check freshness/coverage for cited paths",
+          "required_provider_arguments": [
+            "project"
+          ],
+          "broker_injects": [
+            "project"
+          ],
+          "limits": {
+            "paths_max": 32,
+            "scopes_max": 8,
+            "diagnostics": "none",
+            "format": "json"
+          }
+        }
+      ],
+      "denied_tools": [
+        "list_projects",
+        "index_repository",
+        "delete_project",
+        "manage_adr",
+        "ingest_traces",
+        "query_graph",
+        "compare_graphs",
+        "get_graph_schema",
+        "search_code",
+        "detect_changes"
+      ],
+      "note": "list_projects has no project argument and can enumerate all projects in the provider cache. Although upstream marks it read-only and the scout profile exposes it, Marfagenez MUST block it. Indexing/reindexing is kernel-authorized only; raw query_graph is excluded from the initial broker."
+    }
+  },
+  "language_claims": {
+    "parser_grammars": 165,
+    "benchmark_date": "2026-03-01",
+    "lean4": {
+      "parser_listed": true,
+      "language_benchmark": "not_benchmarked",
+      "hybrid_lsp": "not_listed"
+    },
+    "powershell": {
+      "parser_listed": true,
+      "language_benchmark": "not_benchmarked",
+      "hybrid_lsp": "not_listed"
+    },
+    "csharp": {
+      "language_benchmark": "good",
+      "hybrid_lsp": "listed"
+    },
+    "python": {
+      "language_benchmark": "good",
+      "hybrid_lsp": "listed"
+    }
+  },
+  "promotion_gates": [
+    "CI1 real Windows 11 host and security boundary",
+    "CI2 frozen same-task accuracy/cost benchmark",
+    "CI3 broker allowlist and negative tool/path tests"
+  ],
+  "not_verified": [
+    "binary signature/bundle has not been verified by Marfagenez",
+    "Windows Defender outcome on target host is unknown",
+    "real Windows 11 x64 filesystem/ACL/egress behavior is unknown",
+    "accuracy on Marfagenez's language mix has not been measured"
+  ]
+}

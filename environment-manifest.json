@@ -31,10 +31,7 @@
   },
   "ci": {
     "workflow": ".github/workflows/windows-ci.yml",
-    "local_windows_11_validation": "pending",
-    "first_github_actions_run": "passed: run 51172037211",
-    "last_verified_commit": "b4c426129ecf1493798b179ffb4825bcef3b59e8",
-    "last_verified_result": "success"
+    "local_windows_11_validation": "pending"
   },
   "science_profiles": {
     "core": {
@@ -85,6 +82,22 @@
     "open_evaluation_corpus": "evals/code-intelligence/manifest.json",
     "data_policy": "provider-owned rebuildable index outside repository and authoritative SQLite/CAS",
     "scientific_source_of_truth": false,
-    "target_host_validation": "pending_real_Windows_11_x64"
+    "target_host_validation": "pending_real_Windows_11_x64",
+    "provider_profile": "providers/codebase-memory-mcp.v0.13.0.profile.json",
+    "candidate_version": "0.13.0",
+    "candidate_source_commit": "297cc707df4ec53f54e3abfe4e73713f545602a4",
+    "candidate_artifact": "codebase-memory-mcp-windows-amd64.zip",
+    "candidate_artifact_sha256": "8b73424bf60e94f74ab8a87476d69f999c6285400ef9e3e42cf391e7ad5f5f1e",
+    "broker_allowlist": [
+      "search_graph",
+      "trace_path",
+      "get_file_outline",
+      "get_code_snippet",
+      "get_architecture",
+      "index_status",
+      "check_index_coverage"
+    ],
+    "list_projects_exposed_to_harnesses": false,
+    "provider_adopted": false
   }
 }

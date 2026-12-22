@@ -21,6 +21,6 @@
 ## DEC-0004 — Optional external code-intelligence providers
 - **Decision:** introduce a provider-neutral, optional CodeIntelligenceProvider boundary. Codebase Memory MCP is the first isolated Windows PoC candidate; Serena is an optional read-only LSP companion (especially Lean 4 / PowerShell).
 - **Not adopted yet:** neither provider is a required runtime dependency; no provider index is scientific or transactional source of truth.
-- **Controls:** separate rebuildable index root on local NTFS; exact source/index provenance; read-only task-scoped broker; provider admin/mutation tools blocked; no direct access to authoritative SQLite/CAS, marfagenez1/, credentials or holdout.
+- **Controls:** separate rebuildable index root on local NTFS; exact source/index provenance; read-only task-scoped broker; v0.13.0 exact tool allowlist pinned in providers/codebase-memory-mcp.v0.13.0.profile.json; list_projects denied because it has no project filter; provider admin/mutation tools blocked; no direct access to authoritative SQLite/CAS, marfagenez1/, credentials or holdout.
 - **Promotion:** only after CI1 Windows host/security tests and CI2 same-task accuracy/cost benchmark; then CI3 optional default-off integration. Defender is never disabled or broadly excluded.
 - **Status:** accepted evaluation policy 2026-12-23; implementation/adoption pending. See ADR-0003 and spec/CODE-INTELLIGENCE-CONTRACT.md.
