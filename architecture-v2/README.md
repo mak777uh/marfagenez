@@ -139,3 +139,17 @@ This is a target architecture, not proof that the design is optimal. It does not
 - [Canonical object envelope](schemas/object-envelope.schema.json), [task contract](schemas/task-contract.schema.json), and [run manifest](schemas/run-manifest.schema.json).
 
 The SQL selftest uses only the Python standard library. The schema is a draft and is not yet wired into the old laboratory runtime.
+
+
+## 11. Current implementation direction (2026-12-22)
+
+The initial clean-architecture wording above is superseded where it implies a separate runtime. The live repository audit shows that lab/ already contains the operational Control Plane, Context Builder, Verification Plane, CAS/artifact handling, migration tooling, and experiment passport. Therefore:
+
+- lab/ is the only runtime implementation target;
+- architecture-v2/ contains contracts, schemas, decisions, and migration specifications only;
+- existing lab implementations are audited and extended before any replacement is proposed;
+- the V3 transition is gap-closing and parity-driven, not a greenfield rebuild;
+- scientific outcomes and technical execution statuses are separate;
+- all legacy scientific data remain preserved until lossless migration and rollback are demonstrated.
+
+See [V3 implementation roadmap](V3-TRANSITION-PLAN.md) and [decision ledger](DECISIONS.md). The roadmap's phase exit conditions are the acceptance criteria for implementation work.
