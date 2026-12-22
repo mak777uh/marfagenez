@@ -209,10 +209,14 @@ def _read_verified_blob(
         raise ValueError("uploaded artifact byte count is missing or malformed")
     if max_bytes is not None and expected_bytes > max_bytes:
         raise ValueError(f"uploaded artifact exceeds the {max_bytes}-byte limit")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("uploaded artifact SHA-256 is missing or malformed")
     try:
-        # Verifies store root/shard directories, regular-file type, no-follow,
-        # hard-link count, digest and expected byte count.
-        store.verify_blob(digest, expected_bytes=expected_bytes)
+        # Inspect the existing store without creating or repairing directories.
+        store._require_directory(store.root)
+        store._require_directory(store.tmp)
+        store._require_directory(store.blobs)
+        store._require_directory(store.blobs / digest[:2])
         path = store.path(digest)
         mode = path.lstat().st_mode
         if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
