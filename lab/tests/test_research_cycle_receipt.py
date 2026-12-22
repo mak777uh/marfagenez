@@ -278,7 +278,7 @@ class ResearchCycleReceiptTest(unittest.TestCase):
         self.messages["MSG-CYCLE-1"]["ref"] = "EXP-2026-0002"
         self.assertTrue(any("not bound to this task" in item for item in self.errors()))
 
-    def test_handoff_sender_must_match_authenticated_agent(self):
+    def test_handoff_sender_must_match_control_plane_submission_agent(self):
         self.messages["MSG-CYCLE-1"]["sender"] = "different-agent"
         self.assertTrue(any("sender does not match" in item for item in self.errors()))
 
@@ -508,6 +508,11 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
     def test_receipt_excess_size_is_rejected_before_blob_read(self):
         receipt = next(x for x in self.artifacts if x["path"] == "research-cycle/receipt.json")
         receipt["bytes"] = 64 * 1024 + 1
+        self.conn.execute(
+            "UPDATE artifacts SET bytes=? WHERE sha256=?",
+            (receipt["bytes"], receipt["sha256"]),
+        )
+        self.conn.commit()
         result = self.check()
         self.assertEqual(result["rc"], 1)
         self.assertIn("exceeds the 65536-byte limit", result["evidence"])
