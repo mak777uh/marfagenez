@@ -32,7 +32,9 @@
   "ci": {
     "workflow": ".github/workflows/windows-ci.yml",
     "local_windows_11_validation": "pending",
-    "first_github_actions_run": "pending"
+    "first_github_actions_run": "passed: run 51172037211",
+    "last_verified_commit": "b4c426129ecf1493798b179ffb4825bcef3b59e8",
+    "last_verified_result": "success"
   },
   "science_profiles": {
     "core": {
