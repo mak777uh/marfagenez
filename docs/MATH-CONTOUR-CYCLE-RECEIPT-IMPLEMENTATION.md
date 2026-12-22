@@ -21,7 +21,7 @@ Four versioned profiles are available:
 
 A receipt is mandatory only when the immutable TaskVersion pins the matching department profile. The main coordinator selects that profile when publishing a **new** TaskVersion. No existing task is rewritten, no legacy profile is changed, and no global default is switched on by this implementation.
 
-The worker context compiler reads the pinned validator list and renders the receipt requirement, selected profile, exact task identity/hash, authenticated agent identifier, department, base commit and schema path in the ordinary text entry. Without the matching opt-in profile, the text explicitly says that the receipt is not mandatory and the previous submission contract remains in force.
+The worker context compiler reads the pinned validator list and renders the receipt requirement, selected profile, exact task identity/hash, Control Plane-recorded agent_id (identity binding, not cryptographic authentication), department, base commit and schema path in the ordinary text entry. Without the matching opt-in profile, the text explicitly says that the receipt is not mandatory and the previous submission contract remains in force.
 
 ## Artifact contract
 
