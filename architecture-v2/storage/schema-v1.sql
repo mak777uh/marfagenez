@@ -23,7 +23,10 @@ CREATE TABLE IF NOT EXISTS actors (
 
 CREATE TABLE IF NOT EXISTS objects (
     object_id TEXT PRIMARY KEY,
-    object_type TEXT NOT NULL CHECK (object_type IN\n        ('source', 'passage', 'observation', 'measurement', 'claim', 'model',\n         'derivation', 'experiment_design', 'run', 'artifact', 'analysis',\n         'review', 'decision', 'task')),
+    object_type TEXT NOT NULL CHECK (object_type IN
+        ('source', 'passage', 'observation', 'measurement', 'claim', 'model',
+         'derivation', 'experiment_design', 'run', 'artifact', 'analysis',
+         'review', 'decision', 'task')),
     schema_version INTEGER NOT NULL CHECK (schema_version > 0),
     created_at TEXT NOT NULL,
     created_by TEXT NOT NULL REFERENCES actors(actor_id),
