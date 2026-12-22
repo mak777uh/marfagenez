@@ -12,12 +12,12 @@ GPU baseline: модель устройства, версия NVIDIA driver, CUD
 
 Пока нет результата с реальной Windows 11 машины и воспроизводимого GitHub Actions run, environment acceptance остаётся UNKNOWN.
 
-## Code-intelligence baseline (not installed / not accepted)
+## Owned code-intelligence baseline (not implemented / no donor source imported)
 
-Initial desk inventory is recorded in audits/2026-12-23-code-intelligence-provider-audit.md. Codebase Memory MCP v0.13.0 is the first Windows PoC candidate and its exact release/profile is pinned in providers/codebase-memory-mcp.v0.13.0.profile.json; Serena is an optional LSP companion. Target-host status remains UNKNOWN until a real Windows 11 x64 run. The profile explicitly denies list_projects because that upstream tool is not repository-scoped.
+OWN-0 desk inventory is recorded in `audits/2026-12-23-code-intelligence-donor-audit.md`; exact repository commits and top-level license evidence are in `third_party/COMPONENT-LEDGER.json`. CodeGraph-Rust is the first engine donor candidate for a same-task benchmark, Codebase Memory MCP is the independent pipeline/coverage/doc-link donor, Tree-sitter is the generic parser candidate, and SCIP is the optional compiler-index interchange format. SpannerCG and Colby CodeGraph are one lineage, not independent graph engines. The donor ledger currently has zero imports.
 
-Before promotion, record: product/version/license, exact binary SHA-256 and locally verified signature/provenance, Defender result, source commit and dirty-tree manifest, index generation, language/parser/semantic coverage, excluded paths, provider egress, index-root location/size, refresh behavior, process cleanup, ACL and symlink tests. Keep upstream ZIP/bundle/checksum/SBOM digest metadata distinct from local cryptographic verification.
+Before any source intake, record per-file SPDX/copyright, generated grammar provenance, exact source SHA-256, transitive build/runtime licenses, notices, modifications, and the fixture that justifies the component. Before engine promotion, measure Windows 11 behavior, workspace/reparse-point containment, ACL, process cleanup, crash/rebuild, parser coverage, incremental freshness and disk/RAM/CPU. Do not copy whole apps, installers, MCP servers, vector model downloaders or updater code.
 
-Frozen benchmark metrics: symbol/reference precision and recall; call/import accuracy; critical-impact recall and false negatives; trace/path accuracy; locator fidelity; index coverage/freshness; p50/p95 query and refresh latency; CPU/RAM/disk; tool calls/tokens/rework; unauthorized path/tool denials and unexpected egress. Compare against source search + exact reads, and Serena/native LSP where applicable.
+Frozen benchmark metrics: symbol/reference precision and recall; call/import accuracy; critical-impact recall and false negatives; trace/path accuracy; locator fidelity; coverage/freshness; p50/p95 query and refresh latency; CPU/RAM/disk; token/tool-call cost; task rework and end-to-end correctness; unauthorized path/tool denials and unexpected egress. Compare against source search + exact reads and donor comparators only in disposable workspaces.
 
-No provider is required for startup, P0–P7, scientific work or Lean validation. Provider absent/stale means source-only fallback, not blocked progress.
+The owned engine is not required for startup, scientific work or Lean validation. Missing/stale graph means source-only fallback; Lean proof validity remains a pinned compiler replay.
