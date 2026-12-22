@@ -150,6 +150,65 @@ internal static class WindowsFileGuard
         }
     }
 
+    public static bool IsVerifiedRegularFile(
+        string filePath,
+        string workspaceFinalPath,
+        out string? reason)
+    {
+        reason = null;
+        try
+        {
+            using var handle = CreateHandle(
+                filePath,
+                FileReadAttributes,
+                ShareRead | ShareWrite | ShareDelete,
+                FileFlagOpenReparsePoint);
+
+            var attributes = GetAttributes(handle);
+            if ((attributes & FileAttributeReparsePoint) != 0)
+            {
+                reason = "reparse_point";
+                return false;
+            }
+
+            if ((attributes & FileAttributeDirectory) != 0)
+            {
+                reason = "not_a_regular_file";
+                return false;
+            }
+
+            var info = GetFileInformation(handle);
+            if (info.NumberOfLinks != 1)
+            {
+                reason = "hard_link_or_multiple_links";
+                return false;
+            }
+
+            if (!IsWithinWorkspace(GetFinalPath(handle), workspaceFinalPath))
+            {
+                reason = "outside_workspace";
+                return false;
+            }
+
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            reason = "access_denied";
+            return false;
+        }
+        catch (Win32Exception ex)
+        {
+            reason = ex.NativeErrorCode == 5 ? "access_denied" : "file_open_failed";
+            return false;
+        }
+        catch (IOException)
+        {
+            reason = "file_open_failed";
+            return false;
+        }
+    }
+
     public static VerifiedFileRead ReadRegularFile(
         string filePath,
         string workspaceFinalPath,
