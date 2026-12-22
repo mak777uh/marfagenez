@@ -7,13 +7,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
-import subprocess
+import stat
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-RECEIPT_SUFFIX = "research-cycle/receipt.json"
+from lab.service.control import BadRequest
+
+RECEIPT_PATH = "research-cycle/receipt.json"
 MAX_RECEIPT_BYTES = 64 * 1024
 CYCLE_PROFILE_SUFFIX = "-cycle-v1"
 
@@ -191,40 +194,93 @@ def validate_receipt_payload(
     return problems
 
 
-def _read_git_or_worktree(repo_root: Path, relative_path: str) -> bytes:
-    safe = _safe_relative_path(relative_path)
-    tree_entry = subprocess.run(
-        ["git", "-C", str(repo_root), "ls-tree", "-z", "HEAD", "--", safe],
-        capture_output=True,
-        timeout=10,
-        check=False,
-    )
-    if tree_entry.returncode == 0 and tree_entry.stdout:
-        metadata = tree_entry.stdout.split(b"\t", 1)[0].split()
-        if len(metadata) != 3 or metadata[0] == b"120000" or metadata[1] != b"blob":
-            raise ValueError("receipt/evidence artifact must be a regular committed file, not a symlink or tree")
-    proc = subprocess.run(
-        ["git", "-C", str(repo_root), "show", f"HEAD:{safe}"],
-        capture_output=True,
-        timeout=10,
-        check=False,
-    )
-    if proc.returncode == 0:
-        return proc.stdout
-    candidate = repo_root / safe
-    root = repo_root.resolve(strict=True)
-    cursor = candidate
-    while cursor != root:
-        if cursor.is_symlink():
-            raise ValueError("receipt/evidence artifact paths must not traverse symlinks")
-        if cursor.parent == cursor:
-            raise ValueError("artifact path escapes repository root")
-        cursor = cursor.parent
-    resolved = candidate.resolve(strict=True)
-    resolved.relative_to(root)
-    if not resolved.is_file():
-        raise ValueError("receipt artifact is not a regular file")
-    return resolved.read_bytes()
+def _read_verified_blob(
+    store: Any,
+    digest: str,
+    expected_bytes: int,
+    *,
+    max_bytes: int | None = None,
+    collect: bool = False,
+) -> tuple[str, int, bytes | None]:
+    """Read/verify the exact content-addressed upload, never a checkout path."""
+    try:
+        # Verifies store root/shard directories, regular-file type, no-follow,
+        # hard-link count, digest and expected byte count.
+        store.verify_blob(digest, expected_bytes=expected_bytes)
+        path = store.path(digest)
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
+            raise ValueError("uploaded artifact blob is not a regular file")
+        fd = os.open(str(path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except BadRequest as exc:
+        raise ValueError(f"artifact store rejected blob: {exc}") from exc
+    except OSError as exc:
+        raise ValueError(f"artifact blob cannot be opened safely: {type(exc).__name__}") from exc
+
+    parts: list[bytes] = []
+    hasher = hashlib.sha256()
+    byte_count = 0
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+            raise ValueError("uploaded artifact blob must be a regular file without hard links")
+        with os.fdopen(fd, "rb") as stream:
+            fd = -1
+            while True:
+                chunk = stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                byte_count += len(chunk)
+                if max_bytes is not None and byte_count > max_bytes:
+                    raise ValueError(f"uploaded artifact exceeds the {max_bytes}-byte limit")
+                hasher.update(chunk)
+                if collect:
+                    parts.append(chunk)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+    actual = hasher.hexdigest()
+    if actual != digest:
+        raise ValueError("uploaded artifact bytes do not match their content-addressed SHA-256")
+    if byte_count != expected_bytes:
+        raise ValueError("uploaded artifact byte count does not match the submission manifest")
+    return actual, byte_count, b"".join(parts) if collect else None
+
+
+def _check_uploaded_artifact_metadata(
+    conn: Any,
+    submission: Any,
+    descriptor: dict[str, Any],
+) -> str | None:
+    digest = descriptor.get("sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        return "submission artifact SHA-256 is missing or malformed"
+    if not isinstance(descriptor.get("bytes"), int) or isinstance(descriptor.get("bytes"), bool):
+        return "submission artifact byte count is missing or malformed"
+    if not isinstance(descriptor.get("media_type"), str):
+        return "submission artifact media_type is missing"
+    stored = conn.execute(
+        "SELECT bytes,media_type,blob_id FROM artifacts WHERE sha256=?",
+        (digest,),
+    ).fetchone()
+    if stored is None:
+        return "artifact metadata is missing from the trusted Control Plane"
+    if (
+        int(stored["bytes"]) != descriptor["bytes"]
+        or stored["media_type"] != descriptor["media_type"]
+        or stored["blob_id"] != digest
+    ):
+        return "submission artifact metadata disagrees with the trusted Control Plane"
+    owned = conn.execute(
+        "SELECT 1 FROM upload_artifacts ua "
+        "JOIN uploads u ON u.upload_id=ua.upload_id "
+        "WHERE ua.sha256=? AND ua.media_type=? AND u.agent_id=? LIMIT 1",
+        (digest, descriptor["media_type"], submission["agent_id"]),
+    ).fetchone()
+    if owned is None:
+        return "artifact was not uploaded by the submitting agent with the declared media_type"
+    return None
 
 
 def check_submission_receipt(
@@ -232,6 +288,8 @@ def check_submission_receipt(
     conn: Any,
     submission: Any,
     validator: tuple[str, str] | None,
+    *,
+    artifact_store: Any | None = None,
 ) -> dict[str, Any] | None:
     """Check receipt only when the exact pinned validator profile opts in.
 
@@ -249,6 +307,13 @@ def check_submission_receipt(
 
     def failed(message: str) -> dict[str, Any]:
         return {"name": "research_cycle_receipt", "rc": 1, "evidence": message[:4000]}
+
+    if artifact_store is None:
+        return {
+            "name": "research_cycle_receipt",
+            "rc": 1,
+            "evidence": "trusted content-addressed artifact store is unavailable; receipt validation fails closed",
+        }
 
     allowed_profiles = {
         "experiments-cycle-v1", "formulas-cycle-v1",
@@ -311,6 +376,10 @@ def check_submission_receipt(
             or task_payload.get("version") != int(submission["task_version"])
         ):
             return failed("submission identity does not match the immutable TaskVersion")
+        if RECEIPT_PATH not in (task_payload.get("write_scope") or []):
+            return failed(
+                f"opt-in TaskVersion must reserve exact write_scope entry {RECEIPT_PATH!r}"
+            )
         artifact_items = json.loads(submission["artifacts_json"] or "[]")
         if not isinstance(artifact_items, list):
             return failed("submission artifact manifest is not an array")
@@ -323,24 +392,22 @@ def check_submission_receipt(
                 return failed(f"duplicate artifact path in submission manifest: {path}")
             artifact_map[path] = item
 
-        receipt_paths = [
-            path for path in artifact_map
-            if path == RECEIPT_SUFFIX or path.endswith("/" + RECEIPT_SUFFIX)
-        ]
+        receipt_paths = [path for path in artifact_map if path == RECEIPT_PATH]
         if len(receipt_paths) != 1:
-            return failed(f"expected exactly one {RECEIPT_SUFFIX} artifact; found {len(receipt_paths)}")
+            return failed(
+                f"expected exactly one {RECEIPT_PATH} artifact; found {len(receipt_paths)}"
+            )
         receipt_path = receipt_paths[0]
         artifact_meta = artifact_map[receipt_path]
-        if artifact_meta.get("media_type") != "application/json":
-            return failed("research-cycle receipt artifact must use application/json")
-        raw = _read_git_or_worktree(repo_root, receipt_path)
-        if len(raw) > MAX_RECEIPT_BYTES:
+        metadata_error = _check_uploaded_artifact_metadata(conn, submission, artifact_meta)
+        if metadata_error:
+            return failed(f"receipt: {metadata_error}")
+        digest, byte_count, raw = _read_verified_blob(
+            artifact_store, artifact_meta["sha256"], artifact_meta["bytes"],
+            max_bytes=MAX_RECEIPT_BYTES, collect=True,
+        )
+        if raw is None or byte_count > MAX_RECEIPT_BYTES:
             return failed(f"receipt exceeds the {MAX_RECEIPT_BYTES}-byte limit")
-        digest = hashlib.sha256(raw).hexdigest()
-        if digest != artifact_meta.get("sha256"):
-            return failed("receipt bytes do not match the SHA-256 in the submission manifest")
-        if artifact_meta.get("bytes") is not None and len(raw) != artifact_meta["bytes"]:
-            return failed("receipt byte count does not match the submission manifest")
         receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
         if not isinstance(receipt, dict):
             return failed("receipt root must be a JSON object")
@@ -375,17 +442,19 @@ def check_submission_receipt(
                             f"{surface_name}.evidence[{evidence_index}] {path_field} "
                             "is not included in the submission manifest"
                         )
-                    evidence_bytes = _read_git_or_worktree(repo_root, normalised)
-                    actual_sha = hashlib.sha256(evidence_bytes).hexdigest()
-                    if actual_sha != item.get(hash_field) or actual_sha != declared.get("sha256"):
+                    metadata_error = _check_uploaded_artifact_metadata(conn, submission, declared)
+                    if metadata_error:
                         return failed(
-                            f"{surface_name}.evidence[{evidence_index}] committed bytes "
-                            f"do not match {hash_field}"
+                            f"{surface_name}.evidence[{evidence_index}]: {metadata_error}"
                         )
-                    if declared.get("bytes") is not None and len(evidence_bytes) != declared["bytes"]:
+                    actual_sha, _actual_bytes, _ = _read_verified_blob(
+                        artifact_store, declared["sha256"], declared["bytes"],
+                        collect=False,
+                    )
+                    if actual_sha != item.get(hash_field):
                         return failed(
-                            f"{surface_name}.evidence[{evidence_index}] committed byte count "
-                            "does not match the submission manifest"
+                            f"{surface_name}.evidence[{evidence_index}] uploaded bytes "
+                            f"do not match {hash_field}"
                         )
 
         handoff_block = receipt.get("handoffs")
@@ -438,6 +507,6 @@ def check_submission_receipt(
                 f"{len(handoff_ids)} Control Plane handoffs checked"
             ),
         }
-    except (OSError, UnicodeError, json.JSONDecodeError, subprocess.SubprocessError,
-            KeyError, TypeError, ValueError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError,
+            KeyError, TypeError, ValueError, BadRequest) as exc:
         return failed(f"receipt validation failed closed: {type(exc).__name__}: {exc}")
