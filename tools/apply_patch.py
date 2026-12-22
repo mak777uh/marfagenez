@@ -7,8 +7,8 @@
 некорректный UTF-8, NUL или CR; файл не существует. Запись атомарная (tmp + os.replace),
 квитанция в lab/state/mutations.jsonl (append-only).
 
-`--adopt FILE --reason "..."`: квитанция на правку, которая уже сделана (RU-текст и
-любая не-ASCII полезная нагрузка через этот прибор не проходят по устройству).
+`--adopt FILE --reason "..."`: квитанция на правку, которая уже сделана вне
+обычного пути применения; причина обязательна, а границы правки фиксируются хэшами.
 sha256_before берётся из `git show HEAD:FILE`, sha256_after — из рабочего файла,
 `adopted: true` и причина пишутся в квитанцию. Прибор не прячет разницу: квитанция
 adopt честно называет, что правка пришла не через apply_patch, а причина обязательна.
@@ -154,7 +154,7 @@ def selftest():
         receipt_unchanged = _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
         rc_unicode, _ = apply_patch('code.py', 'alpha = 2', 'значение = "живое"')
         unicode_applied = (rc_unicode == 0
-                           and f.read_text(encoding='utf-8') == 'значение = "живое"\\n'
+                           and f.read_text(encoding='utf-8') == 'значение = "живое"\n'
                            and _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after']
                            == __import__('hashlib').sha256(f.read_bytes()).hexdigest())
 
