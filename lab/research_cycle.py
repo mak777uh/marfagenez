@@ -131,11 +131,20 @@ def build_research_cycle(
     *,
     task_id: str | None = None,
     task_spec: dict[str, Any] | None = None,
+    validators: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Return the mandatory but demand-bounded before/during/after research loop."""
+    """Return the before/during/after research loop and its pinned receipt contract."""
     if department not in ALL_ROLES:
         raise ValueError(f"unknown research department: {department!r}")
     spec = task_spec if isinstance(task_spec, dict) else {}
+    pinned_validators = validators if isinstance(validators, list) else []
+    expected_receipt_profile = f"{department}-cycle-v1"
+    receipt_profiles = [
+        item for item in pinned_validators
+        if isinstance(item, dict) and item.get("profile") == expected_receipt_profile
+    ]
+    receipt_profile = receipt_profiles[0] if len(receipt_profiles) == 1 else None
+    receipt_required = receipt_profile is not None
     refs: set[str] = set()
 
     def collect(value: Any, key: str = "") -> None:
@@ -171,7 +180,38 @@ def build_research_cycle(
         "department": department,
         "role_is_not_a_graph_boundary": True,
         "cycle_complete": False,
-        "enforcement_status": "context_instruction_and_due_audit_only; submission validator does not yet enforce cycle completion",
+        "enforcement_status": (
+            "pinned_opt_in_submission_validator_enforces_receipt"
+            if receipt_required else
+            "context_instruction_and_due_audit_only; selected validator profile does not require a cycle receipt"
+        ),
+        "receipt_contract": {
+            "schema": "research-cycle-receipt/v1",
+            "required_for_submission": receipt_required,
+            "pinned_validator": (
+                {"profile": expected_receipt_profile, "version": receipt_profile.get("version")}
+                if receipt_required else None
+            ),
+            "artifact_path_suffix": "research-cycle/receipt.json",
+            "media_type": "application/json",
+            "schema_path": "lab/schemas/v1/research-cycle-receipt.schema.json",
+            "surfaces": ["literature", "formal", "empirical"],
+            "stages": ["before", "during", "after"],
+            "evidence_rules": (
+                "Every evidence entry is tied to a submission artifact path and SHA-256; "
+                "a no-match query also pins its query log and source/index snapshot with separate hashes. "
+                "A full-text/dataset/repository snapshot requires a locator and an attached immutable artifact."
+            ),
+            "status_rules": (
+                "checked_no_match requires a bounded query record; unavailable requires a reason and is not no-match; "
+                "not_applicable requires a reason; not_checked is forbidden in a completed receipt."
+            ),
+            "handoff_rules": (
+                "List real Control Plane message IDs addressed to main/all and bound to this task; "
+                "when none exist, provide an explicit none_reason."
+            ),
+            "scientific_status_effect": "none; receipt validation proves process/artifact integrity only",
+        },
         "focus": ROLE_FOCUS[department],
         "main_daily_audit_scope": [
             "all workcell self-audit due states and submitted reports",
