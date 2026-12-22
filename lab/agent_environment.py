@@ -68,6 +68,7 @@ BASE_CONTEXT_SOURCES = (
     ("lab/workcells/graph/ROLE.md", "Профиль graph steward для режимов знания verify_value/resolve_gap/..."),
     ("docs/COMMON-OBLIGATIONS.md", "Общие обязанности всех рабочих ролей"),
     ("docs/RESEARCH-CYCLE-AND-AGENT-MESH.md", "Общий научный цикл, межагентные сообщения и суточный аудит"),
+    ("docs/MATH-CONTOUR-ROLE-001.md", "North Star: математическая картина явления, взаимные потоки Lean/KG/литература/эксперименты, роли и дешёвые проверки"),
     ("lab/research_cycle.py", "Исполняемая read-only проекция научного цикла, inbox и due-аудитов"),
     ("docs/TOOLS-REGISTRY.md", "Единый реестр инструментов и способ их добавления"),
     ("docs/ATLAS.md", "Навигация по состоянию научного знания"),
@@ -685,6 +686,51 @@ def _role_context(role_text: str) -> tuple[list[str], str]:
     return headings, role_text.strip()
 
 
+def _load_math_north_star(root: Path) -> dict[str, Any]:
+    """Return the current shared scientific orientation as terminal-visible content."""
+    relpath = "docs/MATH-CONTOUR-ROLE-001.md"
+    path = _safe_repo_file(root, relpath)
+    content = path.read_text(encoding="utf-8").strip()
+    if not content.startswith("# MATH-CONTOUR-ROLE-001"):
+        raise EnvironmentError(f"invalid mathematical North Star header in {relpath}")
+    phase_heading = "## 0. Текущая фаза внедрения — только обвязка"
+    goal_heading = "## 1. Главная цель, которую агент должен видеть"
+    lines = content.splitlines()
+    try:
+        start = lines.index(phase_heading)
+        goal_index = lines.index(goal_heading)
+    except ValueError as exc:
+        raise EnvironmentError(
+            f"mathematical North Star lacks its phase or goal section: {relpath}"
+        ) from exc
+    if goal_index <= start:
+        raise EnvironmentError(f"mathematical North Star sections are out of order: {relpath}")
+    end = next(
+        (index for index in range(goal_index + 1, len(lines)) if lines[index].startswith("## ")),
+        len(lines),
+    )
+    terminal_text = "\n".join(lines[start:end]).strip()
+    if len(terminal_text) < 200:
+        raise EnvironmentError(f"mathematical North Star goal section is unexpectedly short: {relpath}")
+    phase_match = re.search(
+        "Сейчас активна фаза `(infrastructure_preparation|scientific_work_enabled)`",
+        terminal_text,
+    )
+    if phase_match is None:
+        raise EnvironmentError(f"mathematical North Star has no recognized rollout phase: {relpath}")
+    return {
+        "source": relpath,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "phase": phase_match.group(1),
+        "content": content,
+        "terminal_text": terminal_text,
+        "note": (
+            "Current shared orientation, rendered in the agent context. It does not grant "
+            "permissions or replace the current task, GOAL.md, role contract or evidence."
+        ),
+    }
+
+
 
 def _extract_operating_frame(root: Path) -> dict[str, Any]:
     """Load a compact, version-pinned subset of the existing canonical rules.
@@ -1079,6 +1125,7 @@ def compile_context(
     role_text = role_file.read_text(encoding="utf-8")
     role_sections, role_excerpt = _role_context(role_text)
     operating_frame = _extract_operating_frame(environment_root)
+    north_star = _load_math_north_star(environment_root)
 
     try:
         environment_head = subprocess.run(
@@ -1327,6 +1374,7 @@ def compile_context(
         "agent_inbox": agent_inbox,
         "role_audit": role_audit,
         "operating_frame": operating_frame,
+        "north_star": north_star,
         "sources": source_pins,
         "refresh_conditions": [
             "environment Git HEAD or current policy/rights/role/runtime hashes change",
@@ -1582,6 +1630,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
     role_text = role_file.read_text(encoding="utf-8")
     role_sections, role_excerpt = _role_context(role_text)
     operating_frame = _extract_operating_frame(root)
+    north_star = _load_math_north_star(root)
 
     try:
         head = subprocess.run(
@@ -1660,6 +1709,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
         "role_audits": role_audits,
         "role_audit": role_audit,
         "operating_frame": operating_frame,
+        "north_star": north_star,
         "sources": source_pins,
         "refresh_conditions": [
             "task, submission, validation, decision or integration state changes",
@@ -1678,6 +1728,26 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
     stable["workspace"] = stable_workspace
     context["context_sha256"] = hashlib.sha256(_json_bytes(stable)).hexdigest()
     return context
+
+
+def _canonical_goal_lines(context: dict[str, Any]) -> list[str]:
+    """Render the current GOAL.md projection instead of relying on a copied summary."""
+    documents = context.get("operating_frame", {}).get("documents", [])
+    goal = next(
+        (item for item in documents if item.get("path") == "GOAL.md"),
+        None,
+    )
+    if not isinstance(goal, dict):
+        return ["CANONICAL GOAL FRAME UNAVAILABLE"]
+    lines = [
+        "=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===",
+        f"GOAL.md SHA-256: {goal.get('sha256', 'UNKNOWN')}",
+    ]
+    for section in goal.get("selected_sections", []):
+        lines.extend(str(section.get("content") or "").splitlines())
+        lines.append("")
+    lines.append("=== END CANONICAL GOAL FRAME ===")
+    return lines
 
 
 def render_text(context: dict[str, Any]) -> str:
@@ -1709,6 +1779,16 @@ def render_text(context: dict[str, Any]) -> str:
             f"Pinned sources: {len(context['sources'])}",
             f"Context SHA-256: {context['context_sha256']}",
             "AUTHORIZATION: none granted by this compiler; all writes and decisions remain runtime/owner-gated.",
+            "",
+            "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
+            *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
+            "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+            "",
+            *_canonical_goal_lines(context),
+            "",
+            f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
+            *agent["workcell"]["operational_context"].splitlines(),
+            "=== END ROLE CONTRACT ===",
         ]
         cycle = context.get("research_cycle", {})
         for stage in ("before", "during", "after"):
@@ -1790,6 +1870,16 @@ def render_text(context: dict[str, Any]) -> str:
         f"Pinned sources: {len(context['sources'])}",
         f"Context SHA-256: {context['context_sha256']}",
         "AUTHORIZATION: none granted by this compiler; all operations remain runtime-gated.",
+        "",
+        "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
+        *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
+        "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+        "",
+        *_canonical_goal_lines(context),
+        "",
+        f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
+        *agent["workcell"]["operational_context"].splitlines(),
+        "=== END ROLE CONTRACT ===",
     ]
     cycle = context.get("research_cycle", {})
     for stage in ("before", "during", "after"):

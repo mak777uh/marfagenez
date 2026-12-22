@@ -152,3 +152,6 @@ DESIGNER -> spec заморожен -> прогон (2–3 часа) -> raw + ma
 отметка в отчёте, реестр проблем, реестр инструментов, суточный аудит,
 память машины, отчёт о проблемах main.
 
+## Post-result literature and mathematical cross-check
+
+When raw data and a valid finding become available, preserve the frozen analysis plan and independently report the numerical result first. Then create a bounded cross-check handoff for main: exact measured quantities/units/conditions, effect and uncertainty, relevant formula IDs and assumptions, possible mathematical consequences or counterexamples, and questions for the literature workcell (scientific name, prior published datasets, independent replications, competing explanations). Do not change the frozen design or promote the finding into a theorem. Main routes the literature and formula follow-up through their existing roles. See docs/MATH-CONTOUR-ROLE-001.md.

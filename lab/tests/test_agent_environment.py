@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 from lab.agent_environment import (
-    EnvironmentError, compile_context, compile_main_context, _select_role_profile
+    EnvironmentError, compile_context, compile_main_context, render_text, _select_role_profile
 )
 from lab.service.control import _canon, _sha, _task_schemas, current_boot_id
 
@@ -39,6 +39,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             "lab/schemas/v1/common.schema.json", "lab/service/control.py",
             "lab/agent_environment.py", "lab/cli/main.py", "tools/agent_enter.py",
             "docs/COMMON-OBLIGATIONS.md", "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            "docs/MATH-CONTOUR-ROLE-001.md",
             "lab/research_cycle.py", "docs/TOOLS-REGISTRY.md",
             "docs/ATLAS.md", "docs/QUEUE.md", "lab/workcells/coder/ROLE.md",
             "tools/fixture.py", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
@@ -47,6 +48,16 @@ class AgentEnvironmentTests(unittest.TestCase):
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture\n")
+        (self.root / "docs/MATH-CONTOUR-ROLE-001.md").write_text(
+            "# MATH-CONTOUR-ROLE-001 — North Star\n\n"
+            "## 0. Текущая фаза внедрения — только обвязка\n\n"
+            "Сейчас активна фаза `infrastructure_preparation`; научные действия заблокированы до решения main.\n\n"
+            "## 1. Главная цель, которую агент должен видеть\n\n"
+            "Строим математическую картину явления: систему законов, ограничений, "
+            "зависимостей, инвариантов и границ применимости. Математика помогает "
+            "объяснять и предсказывать наблюдаемое, а эксперименты проверяют соответствие "
+            "этой картины миру и обнаруживают пропущенные механизмы.\n"
+        )
         required = {
             "GOAL.md": [
                 "1. Вопрос", "1a. Слон", "2. Что НЕ является критерием успеха",
@@ -742,6 +753,49 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.repin()
         with self.assertRaisesRegex(EnvironmentError, "required operating-frame sections missing"):
             self.run_context()
+
+
+    def test_worker_context_renders_mathematical_north_star_content(self):
+        x = self.run_context()
+        self.assertEqual(
+            x["north_star"]["source"], "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertIn(
+            "## 1. Главная цель, которую агент должен видеть",
+            x["north_star"]["content"],
+        )
+        source = next(
+            item for item in x["sources"]
+            if item["path"] == "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertEqual(source["sha256"], x["north_star"]["sha256"])
+        terminal = render_text(x)
+        self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
+        self.assertIn("## 0. Текущая фаза внедрения — только обвязка", terminal)
+        self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
+        self.assertIn("Строим математическую картину явления:", terminal)
+        self.assertEqual(x["north_star"]["phase"], "infrastructure_preparation")
+        self.assertNotIn("\\n", terminal)
+        self.assertIn("=== ROLE CONTRACT — lab/workcells/coder/ROLE.md ===", terminal)
+        self.assertIn("## Правила работы", terminal)
+        self.assertIn("=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===", terminal)
+        self.assertIn("## 1. Вопрос", terminal)
+
+    def test_main_context_renders_the_same_mathematical_north_star(self):
+        x = compile_main_context(self.root, self.db)
+        self.assertEqual(
+            x["north_star"]["source"], "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertIn("математическую картину", x["north_star"]["content"])
+        self.assertTrue(x["north_star"]["sha256"])
+        terminal = render_text(x)
+        self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
+        self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
+        self.assertEqual(x["north_star"]["phase"], "infrastructure_preparation")
+        self.assertNotIn("\\n", terminal)
+        self.assertIn("=== ROLE CONTRACT — lab/MAIN.md ===", terminal)
+        self.assertIn("=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===", terminal)
+        self.assertIn("## 1. Вопрос", terminal)
 
 
 if __name__ == "__main__":
