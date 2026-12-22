@@ -123,21 +123,34 @@ def validate_receipt_payload(
             problems.append(f"{surface_name}: checked_no_match requires a bounded query record")
 
         for index, item in enumerate(evidence):
-            artifact_path = item.get("artifact_path")
-            if artifact_path is None:
-                continue
-            try:
-                normalised = _safe_relative_path(artifact_path)
-            except ValueError as exc:
-                problems.append(f"{surface_name}.evidence[{index}]: {exc}")
-                continue
-            declared = artifacts.get(normalised)
-            if declared is None:
-                problems.append(f"{surface_name}.evidence[{index}]: referenced artifact is absent from the submission manifest")
-                continue
-            expected_sha = item.get("sha256")
-            if expected_sha and declared.get("sha256") != expected_sha:
-                problems.append(f"{surface_name}.evidence[{index}]: artifact SHA-256 disagrees with the submission manifest")
+            for path_field, hash_field, label in (
+                ("artifact_path", "sha256", "evidence"),
+                ("snapshot_artifact_path", "snapshot_sha256", "source snapshot"),
+            ):
+                artifact_path = item.get(path_field)
+                if artifact_path is None:
+                    if path_field == "snapshot_artifact_path" and item["kind"] != "query":
+                        continue
+                    problems.append(
+                        f"{surface_name}.evidence[{index}]: {label} path is missing"
+                    )
+                    continue
+                try:
+                    normalised = _safe_relative_path(artifact_path)
+                except ValueError as exc:
+                    problems.append(f"{surface_name}.evidence[{index}]: {exc}")
+                    continue
+                declared = artifacts.get(normalised)
+                if declared is None:
+                    problems.append(
+                        f"{surface_name}.evidence[{index}]: {label} is absent from the submission manifest"
+                    )
+                    continue
+                expected_sha = item.get(hash_field)
+                if not expected_sha or declared.get("sha256") != expected_sha:
+                    problems.append(
+                        f"{surface_name}.evidence[{index}]: {label} SHA-256 disagrees with the submission manifest"
+                    )
 
     handoffs = receipt["handoffs"]["items"]
     seen_ids: set[str] = set()
@@ -183,6 +196,13 @@ def _read_git_or_worktree(repo_root: Path, relative_path: str) -> bytes:
         return proc.stdout
     candidate = repo_root / safe
     root = repo_root.resolve(strict=True)
+    cursor = candidate
+    while cursor != root:
+        if cursor.is_symlink():
+            raise ValueError("receipt/evidence artifact paths must not traverse symlinks")
+        if cursor.parent == cursor:
+            raise ValueError("artifact path escapes repository root")
+        cursor = cursor.parent
     resolved = candidate.resolve(strict=True)
     resolved.relative_to(root)
     if not resolved.is_file():
@@ -214,13 +234,19 @@ def check_submission_receipt(
         "experiments-cycle-v1", "formulas-cycle-v1",
         "knowledge-cycle-v1", "code-cycle-v1",
     }
-    if profile_name not in allowed_profiles or not re.fullmatch(r"\d+\.\d+\.\d+", profile_version):
+    if (
+        profile_name not in allowed_profiles
+        or not isinstance(profile_version, str)
+        or not re.fullmatch(r"\d+\.\d+\.\d+", profile_version)
+    ):
         return failed("unknown or malformed opt-in cycle profile identity")
     profile_path = repo_root / "lab" / "validators" / "profiles" / f"{profile_name}-{profile_version}.json"
     try:
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         return failed(f"pinned opt-in cycle profile is missing or invalid: {type(exc).__name__}: {exc}")
+    if not isinstance(profile, dict):
+        return failed("pinned opt-in cycle profile must be a JSON object")
     if profile.get("profile") != profile_name or profile.get("version") != profile_version:
         return failed("pinned opt-in cycle profile identity does not match its filename")
     registered_checks = profile.get("checks")
