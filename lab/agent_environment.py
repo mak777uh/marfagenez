@@ -713,7 +713,7 @@ def _load_math_north_star(root: Path) -> dict[str, Any]:
     if len(terminal_text) < 200:
         raise EnvironmentError(f"mathematical North Star goal section is unexpectedly short: {relpath}")
     phase_match = re.search(
-        "Сейчас активна фаза `(?:infrastructure_preparation|scientific_work_enabled)`",
+        "Сейчас активна фаза `(infrastructure_preparation|scientific_work_enabled)`",
         terminal_text,
     )
     if phase_match is None:
