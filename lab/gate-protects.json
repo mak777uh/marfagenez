@@ -1,1529 +1,1529 @@
 {
-  "schema": 1,
-  "updated": "2026-12-21",
-  "why": "GC-2 (решение 05.12, авторизация владельца Q-043 «Исполнить»): у каждого судящего прибора гейта назван защищаемый объект (ЧТО охраняем). «Зачем в гейте» для каждого прибора записано отдельной строкой в PROTOCOL.md (прибор protocol_checks сверяет вызываемые и названные проверки в обе стороны); здесь «зачем» одно для всех: гейт fail-closed — зелёный прогон доказывает свойство только если прибор, который его охраняет, реально исполняется, а «проба» (умеет краснеть) не подменяет названный объект.",
-  "review_note": "Review pass main 2026-12-21 (rev2 после ревью turn 32): protected_object всех 300 приборов сверен с первой строкой модульного docstring или комментария файла (скриптовая сверка; выборочно проверено вручную и независимым сканом ревьюера turn 32). Совпадают с первой строкой модульного docstring (допускаются снятие префикса «путь — » и правка регистра/пунктуации): 288 записей, включая checks/gate_protects.py (сам прибор) и checks/artifact_honesty.py (префикс снят, регистр правлен). Ручные заполнения по чтению источника (6): checks/audit.js, checks/payload_charset.py, checks/test_kg_edges.py, checks/test_kg_reach.py, checks/verify_all.js, tools/research_priority.py (tools/research_priority.py начинается с import argparse — ни модульного docstring, ни комментария в шапке). Без модульного docstring, protected_object взят с первой строки комментария или составлен по чтению источника (6): checks/cli_refuses_bad_numbers.sh, checks/cli_refuses_bad_numbers_occupancy.sh, checks/lean_build_constructor_fail_closed.sh, checks/stub_links.sh, tools/lean_changed.sh, tools/lean_stepwise.sh. Полноаудит исходников не утверждается. Дополнение 21.12 (ревью turn 16b): запись 301 — checks/cascade_ceiling.py (E0.1a), protected_object сверен скриптом с первой строкой модульного docstring. В review_note восстановлено слово «утверждается»: вместо «утвержд» стояли арабские буквы U+0627 U+062F U+0639 (с коммита 3e8ee22d, цикл 1443); найдено сканом вне RANGES payload_charset, вопрос на расширение прибора поставлен в очередь. Дополнение 21.12 (ревью turn 24): запись 302 — checks/resource_margin.py (MATH-PILOT-01), protected_object сверен с первой строкой модульного docstring; judged=true. Дополнение 21.12 (Q-192 independent conditional GO, условия 1–10): запись 303 — checks/closure_separation.py (MATH-PILOT-02), protected_object сверен с первой строкой модульного docstring; judged=true; DynamicOrg и finite-class границы названы в registry/card.",
-  "enumeration": "Все comment-stripped код-строки run.sh: interpreter-prefixed path tokens, direct-executable строки и test-guards; echo/printf исключены; root-алиасы разрешаются против корня; loop-переменные проверяются через конкретные ссылки. Реестр синхронизирован с фактическим деревом: 303 ранее учтённых инструмента плюс новый вызов lab/cli/main.py verify selftest — всего 304; новый CLI entry включён и назван.",
-  "entries": [
-    {
-      "check": "checks/accepted_tools_wired.py",
-      "protected_object": "checks/accepted_tools_wired.py — принятый инструмент обязан быть подключён.",
-      "judged": true
-    },
-    {
-      "check": "checks/access_levels.py",
-      "protected_object": "Canonical literature access levels shared by map and literature checks.",
-      "judged": true
-    },
-    {
-      "check": "checks/agents_fresh.py",
-      "protected_object": "Проверка свежести реестра агентов (авто-срок годности регистрации).",
-      "judged": true
-    },
-    {
-      "check": "checks/anchor_quote_verbatim.py",
-      "protected_object": "Дословность цитаты в якоре: то, чего не видит checks/literature_contract.py.",
-      "judged": true
-    },
-    {
-      "check": "checks/artifact_honesty.py",
-      "protected_object": "Артефакт не имеет права утверждать больше, чем проверено",
-      "judged": true
-    },
-    {
-      "check": "checks/artifact_name_matches_measured.py",
-      "protected_object": "Названное и измеренное — одна вещь (P-112, класс «права на имя»).",
-      "judged": true
-    },
-    {
-      "check": "checks/assay_closed_form.py",
-      "protected_object": "checks/assay_closed_form.py — у испытания есть закрытая форма, и она обязана сходиться с замером.",
-      "judged": true
-    },
-    {
-      "check": "checks/audit.js",
-      "protected_object": "Воспроизводимость аудита: seeded PRNG, одинаковый вердикт при неизменном коде",
-      "judged": true
-    },
-    {
-      "check": "checks/audit_append_only.py",
-      "protected_object": "checks/audit_append_only.py - P-12: журнал аудита неизменяем, а не «на честном слове».",
-      "judged": true
-    },
-    {
-      "check": "checks/bridge_contract.py",
-      "protected_object": "Контракт моста v3.1 (BS-1/BS-2) — checks/bridge_contract.py.",
-      "judged": true
-    },
-    {
-      "check": "checks/bridge_copies_match.py",
-      "protected_object": "Сверка копий watcher'а моста: живой экземпляр vs репозиторий.",
-      "judged": true
-    },
-    {
-      "check": "checks/bridge_integrity.py",
-      "protected_object": "Изолированные regression-тесты crash/recovery контрактов обоих мостов.",
-      "judged": true
-    },
-    {
-      "check": "checks/bridge_price_derivative.py",
-      "protected_object": "bridge_price_derivative.py -- F2: is the recorded price the envelope derivative?",
-      "judged": true
-    },
-    {
-      "check": "checks/budget_analytic.py",
-      "protected_object": "Аналитический слой budget-модели: три независимых пути к одному числу.",
-      "judged": true
-    },
-    {
-      "check": "checks/budget_ledger.py",
-      "protected_object": "Ledger of OpenAlex budget use: a spent day must be visible, and a key must never be.",
-      "judged": true
-    },
-    {
-      "check": "checks/budget_model.py",
-      "protected_object": "Reproduce the tables in `laws/Medium/Budget.lean`.",
-      "judged": true
-    },
-    {
-      "check": "checks/bundle_integrity.py",
-      "protected_object": "checks/bundle_integrity.py — целостность бандлов прогонов: что объявлено, то и лежит.",
-      "judged": true
-    },
-    {
-      "check": "checks/bypass_flags.py",
-      "protected_object": "checks/bypass_flags.py — обход гейта обязан быть виден (аудит §5.4).",
-      "judged": true
-    },
-    {
-      "check": "checks/campaign_schema.py",
-      "protected_object": "checks/campaign_schema.py — файл кампаний проверяется собственной схемой (P-055).",
-      "judged": true
-    },
-    {
-      "check": "checks/canalization_edge.py",
-      "protected_object": "checks/canalization_edge.py — тест края: канализация против безопасности (`Q-57`, пункт 3).",
-      "judged": true
-    },
-    {
-      "check": "checks/candidates_quarantine.py",
-      "protected_object": "The quarantine around literature candidates: the graph must not grow by accident.",
-      "judged": true
-    },
-    {
-      "check": "checks/capacity_two_answers.py",
-      "protected_object": "LAW-capacity's closed form against the code it claims to derive from.",
-      "judged": true
-    },
-    {
-      "check": "checks/chemoton_knockout.py",
-      "protected_object": "checks/chemoton_knockout.py — knockout подсистемы: один отказ, два формализма, вердикт назван заранее.",
-      "judged": true
-    },
-    {
-      "check": "checks/ci_workflow.py",
-      "protected_object": "Does the CI workflow describe a gate that can actually run?",
-      "judged": true
-    },
-    {
-      "check": "checks/claim_evidence_quote.py",
-      "protected_object": "Опора утверждения обязана нести ДОСЛОВНУЮ цитату и sha256 источника.",
-      "judged": true
-    },
-    {
-      "check": "checks/claim_status_vs_evidence.py",
-      "protected_object": "Статус утверждения против его же свидетельства: снятая заявка не может числиться знанием.",
-      "judged": true
-    },
-    {
-      "check": "checks/cli_refuses.py",
-      "protected_object": "Do the command-line programs refuse a typo instead of quietly using a default?",
-      "judged": true
-    },
-    {
-      "check": "checks/cli_refuses_bad_numbers.sh",
-      "protected_object": "CLI `trace` обязан отказывать на неверном числе, а не молча брать дефолт.",
-      "judged": true
-    },
-    {
-      "check": "checks/cli_refuses_bad_numbers_occupancy.sh",
-      "protected_object": "CLI `occupancy` обязан отказывать на неверном числе, а не молча брать дефолт.",
-      "judged": true
-    },
-    {
-      "check": "checks/closed_raf_organization.py",
-      "protected_object": "checks/closed_raf_organization.py — «замкнутая RAF есть химическая организация», и обратное — нет.",
-      "judged": true
-    },
-    {
-      "check": "checks/closure_certificate.py",
-      "protected_object": "checks/closure_certificate.py — алгебра замыкания на двудольной сети.",
-      "judged": true
-    },
-    {
-      "check": "checks/commutator_map.py",
-      "protected_object": "checks/commutator_map.py — карта коммутаторов шага: зависит ли результат от ПОРЯДКА.",
-      "judged": true
-    },
-    {
-      "check": "checks/consumption_outcomes.py",
-      "protected_object": "checks/consumption_outcomes.py — свобода исхода: считается по АТТРАКТОРАМ, а не по носителям.",
-      "judged": true
-    },
-    {
-      "check": "checks/contract.py",
-      "protected_object": "Проверяет, что каждый результат в `results/` соблюдает контракт.",
-      "judged": true
-    },
-    {
-      "check": "checks/coord_cutover.py",
-      "protected_object": "Fail-closed test for the archived `.coord` CLI.",
-      "judged": true
-    },
-    {
-      "check": "checks/corrected_model.py",
-      "protected_object": "Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect).",
-      "judged": true
-    },
-    {
-      "check": "checks/crash_dumps.py",
-      "protected_object": "checks/crash_dumps.py — падение, оставившее дамп, не должно остаться незамеченным.",
-      "judged": true
-    },
-    {
-      "check": "checks/cslib_probe.py",
-      "protected_object": "checks/cslib_probe.py — гейт пилота CSLib (наряд CSLIB-PROBE).",
-      "judged": true
-    },
-    {
-      "check": "checks/cw2_arithmetic_replica.py",
-      "protected_object": "checks/cw2_arithmetic_replica.py — независимая реплика арифметики CW2 (VERDICT §6 п.14).",
-      "judged": true
-    },
-    {
-      "check": "checks/cw2_minimal_world.py",
-      "protected_object": "CW2 минимальный мир: конечные потоки и энергетика (лестница DESIGN §CW2).",
-      "judged": true
-    },
-    {
-      "check": "checks/cw3_repair_world.py",
-      "protected_object": "CW3 мир: износ и внутреннее восстановление поверх CW2 (лестница DESIGN §CW3).",
-      "judged": true
-    },
-    {
-      "check": "checks/cw4_interventions.py",
-      "protected_object": "CW4 мир: причинные интервенции (knockout / sham / rescue) поверх CW3.",
-      "judged": true
-    },
-    {
-      "check": "checks/cycle_close.py",
-      "protected_object": "checks/cycle_close.py — цикл main не закрыт без доклада и резолюций брифинга (T1.4 PLAN-MAIN-LOOP).",
-      "judged": true
-    },
-    {
-      "check": "checks/cycle_contract.py",
-      "protected_object": "Cycle contract: target, signature, prior reading, predicted delta, artifact, outcome.",
-      "judged": true
-    },
-    {
-      "check": "checks/damage_clock.py",
-      "protected_object": "`K`, the damage clock, against `ceil(1/dr)`.",
-      "judged": true
-    },
-    {
-      "check": "checks/declared_source_addresses.py",
-      "protected_object": "checks/declared_source_addresses.py — адрес в объявлении обязан разрешаться в дерево.",
-      "judged": true
-    },
-    {
-      "check": "checks/delay_threshold.py",
-      "protected_object": "checks/delay_threshold.py — порог «усиление × задержка» как утверждение о нашем контуре, а не о книге.",
-      "judged": true
-    },
-    {
-      "check": "checks/design_queue.py",
-      "protected_object": "checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12).",
-      "judged": true
-    },
-    {
-      "check": "checks/dip_reports.py",
-      "protected_object": "Отчёты дип-ресерчера: без отчёта о покрытии партия не считается работой.",
-      "judged": true
-    },
-    {
-      "check": "checks/dispatcher.py",
-      "protected_object": "Диагностика диспетчера `run.sh`: провал одной проверки не теряется.",
-      "judged": true
-    },
-    {
-      "check": "checks/division_spectrum.py",
-      "protected_object": "Спектр `Division`: когда деление растёт — по матрице, а не по названию эксперимента.",
-      "judged": true
-    },
-    {
-      "check": "checks/doc_links.py",
-      "protected_object": "doc_links.py v2 -- ссылка на несуществующий файл = нарушенное обещание.",
-      "judged": true
-    },
-    {
-      "check": "checks/doc_numbers.py",
-      "protected_object": "Do the documents' numbers match the tree?",
-      "judged": true
-    },
-    {
-      "check": "checks/dq9_confirmatory.py",
-      "protected_object": "D-Q9 confirmatory: свежие seed 201-208, тот же парный дизайн.",
-      "judged": true
-    },
-    {
-      "check": "checks/dq9_koutofm_unit.py",
-      "protected_object": "Детерминированный unit-test k-out-of-m логики D-Q9 (дизайн §13.6/13.7).",
-      "judged": true
-    },
-    {
-      "check": "checks/dq9_mde.py",
-      "protected_object": "D-Q9: MDE и требуемое N для confirmatory-фазы (§13.7 п.4).",
-      "judged": true
-    },
-    {
-      "check": "checks/dq9_stochastic_pilot.py",
-      "protected_object": "D-Q9 стохастический пилот (exploratory, §13.7 п.3): 8 парных seed.",
-      "judged": true
-    },
-    {
-      "check": "checks/dq9a_saturation.py",
-      "protected_object": "D-Q9-A: насыщение и монотонность по R_0 (прогноз DESIGN §13.4).",
-      "judged": true
-    },
-    {
-      "check": "checks/elephant_map_coverage.py",
-      "protected_object": "checks/elephant_map_coverage.py — каждая новая находка обязана быть названа в карте слона.",
-      "judged": true
-    },
-    {
-      "check": "checks/eliminated_feed.py",
-      "protected_object": "checks/eliminated_feed.py — каждый отрицательный результат обязан попасть в docs/ELIMINATED.md.",
-      "judged": true
-    },
-    {
-      "check": "checks/embeddings_fresh.py",
-      "protected_object": "The embedding index must describe the graph that exists now, not the one it was built from.",
-      "judged": true
-    },
-    {
-      "check": "checks/env_lock.py",
-      "protected_object": "checks/env_lock.py — замок окружения (GC-5).",
-      "judged": true
-    },
-    {
-      "check": "checks/env_prior_tails.py",
-      "protected_object": "Report the two tails of the memory-versus-perception contrast separately.",
-      "judged": true
-    },
-    {
-      "check": "checks/evidence_log.py",
-      "protected_object": "checks/evidence_log.py — доказательство прогона лежит данными, а не текстом в /tmp.",
-      "judged": true
-    },
-    {
-      "check": "checks/example_spec_valid.py",
-      "protected_object": "checks/example_spec_valid.py — пример-политика обязан держаться своей схемы.",
-      "judged": true
-    },
-    {
-      "check": "checks/exp05_frozen.py",
-      "protected_object": "EXP-05: 9.37 — это потолок или равновесие?",
-      "judged": true
-    },
-    {
-      "check": "checks/exp99_protocol_capacity.py",
-      "protected_object": "EXP-99: how many organisms a cell holds under each sharing protocol.",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_division_threshold.py",
-      "protected_object": "EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по внешнему притоку `yield_rate`.",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_look_order.py",
-      "protected_object": "EXP look-order -- which of the two look orders carries information?",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_memory_cost.py",
-      "protected_object": "Does a field with peaks *and* a price for reading pose the memory question?",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_memory_question.py",
-      "protected_object": "Does this medium pose a question about memory at all?",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_memory_sampling.py",
-      "protected_object": "Does a memory that may skip a look create the perception/memory trade-off?",
-      "judged": true
-    },
-    {
-      "check": "checks/exp_shape_regulator.py",
-      "protected_object": "EXP-SHAPE-REG: does a band on the cell count hold the size at several targets?",
-      "judged": true
-    },
-    {
-      "check": "checks/export.py",
-      "protected_object": "Экспорт результатов в JS для визуализатора.",
-      "judged": true
-    },
-    {
-      "check": "checks/finding_artifacts.py",
-      "protected_object": "checks/finding_artifacts.py — FINDING без артефакта не существует (T11, P2).",
-      "judged": true
-    },
-    {
-      "check": "checks/finding_elephant_line.py",
-      "protected_object": "Does every new finding say what it gives the elephant?",
-      "judged": true
-    },
-    {
-      "check": "checks/finding_features.py",
-      "protected_object": "checks/finding_features.py — структурное прилагательное в заголовке FINDING обязано",
-      "judged": true
-    },
-    {
-      "check": "checks/finding_lint.py",
-      "protected_object": "checks/finding_lint.py — формулировки FINDING, которые однажды сказали больше, чем измерено.",
-      "judged": true
-    },
-    {
-      "check": "checks/finding_predicate.py",
-      "protected_object": "checks/finding_predicate.py — у находки обязан быть предикат: чем измерено, а не мнение.",
-      "judged": true
-    },
-    {
-      "check": "checks/flow_mass_ledger.py",
-      "protected_object": "Баланс вещества `Flow` и отдельная строка «создано вещества» — прибор, а не вывод.",
-      "judged": true
-    },
-    {
-      "check": "checks/flux_membership.py",
-      "protected_object": "checks/flux_membership.py — сколько членства в терминале держится работой, а сколько — следом.",
-      "judged": true
-    },
-    {
-      "check": "checks/fnv_parity.py",
-      "protected_object": "checks/fnv_parity.py — чекер паритета FNV-1a между Rust и независимым Python.",
-      "judged": true
-    },
-    {
-      "check": "checks/formula_units_ceiling.py",
-      "protected_object": "Порог исторического долга: число формул без единиц не должно расти.",
-      "judged": true
-    },
-    {
-      "check": "checks/front_metric_gate.py",
-      "protected_object": "checks/front_metric_gate.py — гейт метрик M-03 и квоты: спрашивает метрику, а не «не None».",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_coverage_fresh.py",
-      "protected_object": "GC-1: свежесть артефакта покрытия и храповик против `docs/GATE-COVERAGE-BASELINE.json`.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_fault_injection.py",
-      "protected_object": "checks/gate_fault_injection.py — каталог неисправностей КАНАЛА против секций гейта (PR-04, M-91).",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_files_exist.py",
-      "protected_object": "checks/gate_files_exist.py — каждый файл, на который ссылается run.sh, существует.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_kg_fail_closed.py",
-      "protected_object": "Fail-closed regression test for run.sh's do_kg section.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_pin_clean.py",
-      "protected_object": "Regression test: preparing a gate pin must not dirty tracked Lean sources.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_probes.py",
-      "protected_object": "checks/gate_probes.py — у каждой проверки гейта есть подложенный дефект.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_protects.py",
-      "protected_object": "checks/gate_protects.py — у каждого судящего прибора гейта назван защищаемый объект (GC-2).",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_recall_exam.py",
-      "protected_object": "GATE RECALL EXAM (B9): does the gate still catch the defects it was paid for?",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_sec_nonflaky.py",
-      "protected_object": "checks/gate_sec_nonflaky.py — секция гейта не имеет права не мочь провалиться.",
-      "judged": true
-    },
-    {
-      "check": "checks/gate_wiring.py",
-      "protected_object": "checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed).",
-      "judged": true
-    },
-    {
-      "check": "checks/goal_axes_generated.py",
-      "protected_object": "Impact axis values in the priority config must equal the computed goal vector.",
-      "judged": true
-    },
-    {
-      "check": "checks/goal_features.py",
-      "protected_object": "Does GOAL.md name symbols the model does not have?",
-      "judged": true
-    },
-    {
-      "check": "checks/grid_branch_coverage.py",
-      "protected_object": "checks/grid_branch_coverage.py — покрытие валидационной сетки считается по ВЕТВЯМ, а не по точкам.",
-      "judged": true
-    },
-    {
-      "check": "checks/guard_self_test.py",
-      "protected_object": "A self-test for the guards: each one must fire on a planted fault and stay silent without it.",
-      "judged": true
-    },
-    {
-      "check": "checks/hash_version.py",
-      "protected_object": "Is a recorded hash comparable to a freshly computed one?",
-      "judged": true
-    },
-    {
-      "check": "checks/header_invariant.py",
-      "protected_object": "checks/header_invariant.py — модуль обязан назвать закон, прибором которого он служит.",
-      "judged": true
-    },
-    {
-      "check": "checks/host_memory.py",
-      "protected_object": "checks/host_memory.py — память ноутбука как проверяемое ограничение, а не как напоминание.",
-      "judged": true
-    },
-    {
-      "check": "checks/ingest_integrity.py",
-      "protected_object": "Самодостаточные проверки транзакционного приёма карты и Windows-моста.",
-      "judged": true
-    },
-    {
-      "check": "checks/inhibition_fixpoints.py",
-      "protected_object": "checks/inhibition_fixpoints.py — ингибирование и число исходов замыкания.",
-      "judged": true
-    },
-    {
-      "check": "checks/insights_contract.py",
-      "protected_object": "Контракт инсайтов: инсайт без опровержения и без опыта — не инсайт.",
-      "judged": true
-    },
-    {
-      "check": "checks/instruction_consistency.py",
-      "protected_object": "checks/instruction_consistency.py — согласованность инструкций и политики.",
-      "judged": true
-    },
-    {
-      "check": "checks/instruction_structure.py",
-      "protected_object": "checks/instruction_structure.py — карточка не расползается (T2 PLAN-MAIN-LOOP).",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_bridge_candidates.py",
-      "protected_object": "checks/kg_bridge_candidates.py — машинная проверка файла связей «эксперимент -> узел KG».",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_claim_coverage.py",
-      "protected_object": "Опора утверждений: у какого клейма есть эксперимент, а у какого нет.",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_contradictions_fresh.py",
-      "protected_object": "checks/kg_contradictions_fresh.py — витрина противоречий не имеет права врать пустотой.",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_edges.py",
-      "protected_object": "Fail when newly introduced established KG nodes have no graph edges.",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_evidence_addresses.py",
-      "protected_object": "Ссылка свидетельства обязана куда-то вести: узел или существующий файл, но не пустота.",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_graph_fresh.py",
-      "protected_object": "Витрина графа обязана совпадать с узлами: kg/graph.json — не второй источник правды.",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_node_quotes.py",
-      "protected_object": "checks/kg_node_quotes.py — «цитата узла» обязана быть цитатой источника (P-168).",
-      "judged": true
-    },
-    {
-      "check": "checks/kg_transaction_integrity.py",
-      "protected_object": "Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py.",
-      "judged": true
-    },
-    {
-      "check": "checks/laws_registry.py",
-      "protected_object": "checks/laws_registry.py — реестр законов из литературы: машинная часть и человеческая совпадают.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_axioms.py",
-      "protected_object": "Audit of axioms: what our theorems actually rest on.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_build_constructor_fail_closed.sh",
-      "protected_object": "Prove that a failed second gcc invocation (the Lean runtime constructor)",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_cleanroom.py",
-      "protected_object": "checks/lean_cleanroom.py — чистая пересборка модуля из того, что лежит в git.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_copies_match.py",
-      "protected_object": "checks/lean_copies_match.py — интеграционная копия не имеет права разойтись с модулем.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_ffi_feature.py",
-      "protected_object": "Compile/list Rust tests in both Lean FFI feature modes.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_graph.py",
-      "protected_object": "checks/lean_graph.py - semantic validator for the formula <-> Lean registry.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_index_carry.py",
-      "protected_object": "checks/lean_index_carry.py — отрицательный контроль правила «verbatim carry».",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_lab_contract.py",
-      "protected_object": "checks/lean_lab_contract.py — A4: связь принимается только с `lab_implication`.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_link_review.py",
-      "protected_object": "checks/lean_link_review.py — ревью реестра связей «формула ↔ Lean».",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_quote.py",
-      "protected_object": "Мост claims -> паспорта и laws: model_id и lean_quote проверяемы машиной (B2).",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_refs.py",
-      "protected_object": "Мост laws/ <-> реестры: ссылки в заголовках .lean существуют.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_tautology.py",
-      "protected_object": "Reject narrow, syntactic Lean identity proofs; not a general theorem prover.",
-      "judged": true
-    },
-    {
-      "check": "checks/lean_tcb.py",
-      "protected_object": "checks/lean_tcb.py — прибор за доверенной вычислительной базой (TCB) доказательств.",
-      "judged": true
-    },
-    {
-      "check": "checks/legacy_evidence.py",
-      "protected_object": "checks/legacy_evidence.py — ведомость леджаси-доказательства (GC-3).",
-      "judged": true
-    },
-    {
-      "check": "checks/life_calibration.py",
-      "protected_object": "Conway's Game of Life, used as a known-answer test for our own instrument.",
-      "judged": true
-    },
-    {
-      "check": "checks/lit_status_audit.py",
-      "protected_object": "Долг доказательности: цитаты fragment/full, которые никто не проверял.",
-      "judged": true
-    },
-    {
-      "check": "checks/literature_contract.py",
-      "protected_object": "The literature contract: a record may not claim more than its artifact supports.",
-      "judged": true
-    },
-    {
-      "check": "checks/litsearch_contract.py",
-      "protected_object": "A search snapshot is replayable: deduplication and RRF are recomputed from the stored ranks.",
-      "judged": true
-    },
-    {
-      "check": "checks/log_check.py",
-      "protected_object": "The numbers in the docs must match the numbers in the tree.",
-      "judged": true
-    },
-    {
-      "check": "checks/log_tags.py",
-      "protected_object": "Теги записей журнала: science|harness|debt (AUD-T6).",
-      "judged": true
-    },
-    {
-      "check": "checks/machine_agnostic.py",
-      "protected_object": "checks/machine_agnostic.py — допущение о машине разработчика как запись с границей, а не как привычка.",
-      "judged": true
-    },
-    {
-      "check": "checks/main_board.py",
-      "protected_object": "checks/main_board.py — доска main жива и говорит правду о своих сроках.",
-      "judged": true
-    },
-    {
-      "check": "checks/map_contract.py",
-      "protected_object": "Контракт карты: ячейка без доказательства — не ячейка.",
-      "judged": true
-    },
-    {
-      "check": "checks/map_coverage_fresh.py",
-      "protected_object": "checks/map_coverage_fresh.py - CODE-2026-0006. literature/map/coverage.json fresh?",
-      "judged": true
-    },
-    {
-      "check": "checks/map_edge_semantics.py",
-      "protected_object": "checks/map_edge_semantics.py — семантический контракт рёбер литературной карты.",
-      "judged": true
-    },
-    {
-      "check": "checks/map_evidence.py",
-      "protected_object": "Шесть независимых статусов доказательности для ячейки литературной карты.",
-      "judged": true
-    },
-    {
-      "check": "checks/map_evidence_tests.py",
-      "protected_object": "checks/map_evidence_tests.py — ADVERSARIAL-тесты доказательности литературной карты.",
-      "judged": true
-    },
-    {
-      "check": "checks/mde.py",
-      "protected_object": "Минимально детектируемый эффект (MDE): сколько плеч нужно, чтобы увидеть Δ.",
-      "judged": true
-    },
-    {
-      "check": "checks/net_diff.py",
-      "protected_object": "checks/net_diff.py — сверка «структура ↔ динамика» на ОДНОЙ сети (S3-мост, RAF-DET).",
-      "judged": true
-    },
-    {
-      "check": "checks/no_conflict_markers.py",
-      "protected_object": "checks/no_conflict_markers.py — в документах не должно быть маркеров merge.",
-      "judged": true
-    },
-    {
-      "check": "checks/no_unseeded_random.py",
-      "protected_object": "Do any of the JS checks use `Math.random`?",
-      "judged": true
-    },
-    {
-      "check": "checks/node_verdict_cache.py",
-      "protected_object": "Fail-closed cache for deterministic, self-contained Node numerical verdicts.",
-      "judged": true
-    },
-    {
-      "check": "checks/numeric_env_pin.py",
-      "protected_object": "checks/numeric_env_pin.py — числовое окружение артефакта обязано быть записано (P-147).",
-      "judged": true
-    },
-    {
-      "check": "checks/oracle_energy_step.py",
-      "protected_object": "checks/oracle_energy_step.py — независимый оракул шага организма, сцена 1.",
-      "judged": true
-    },
-    {
-      "check": "checks/oracle_field_regrow.py",
-      "protected_object": "checks/oracle_field_regrow.py — независимый оракул поля, сцена 2.",
-      "judged": true
-    },
-    {
-      "check": "checks/oracle_field_step.py",
-      "protected_object": "checks/oracle_field_step.py — независимый оракул СОВМЕСТНОГО шага, сцена 3.",
-      "judged": true
-    },
-    {
-      "check": "checks/oracle_rng.py",
-      "protected_object": "checks/oracle_rng.py — независимый оракул генератора, сцена 4.",
-      "judged": true
-    },
-    {
-      "check": "checks/organization.py",
-      "protected_object": "checks/organization.py — структурный детектор COT/RAF на JSON-сети (S3-мост).",
-      "judged": true
-    },
-    {
-      "check": "checks/p199_cancel_timeout.py",
-      "protected_object": "checks/p199_cancel_timeout.py — отмена задачи с исчезнувшим исполнителем (P-199).",
-      "judged": true
-    },
-    {
-      "check": "checks/paper_claims.py",
-      "protected_object": "A small reader for the paper draft: does the text claim more than the numbers?",
-      "judged": true
-    },
-    {
-      "check": "checks/paper_format.py",
-      "protected_object": "Format checks for the paper draft: the invariants that can be enforced by machine.",
-      "judged": true
-    },
-    {
-      "check": "checks/paper_numbers.py",
-      "protected_object": "Every number the paper draft quotes, re-measured against the model.",
-      "judged": true
-    },
-    {
-      "check": "checks/paper_prose.py",
-      "protected_object": "Mechanical prose checks on the paper: doubled words and mixed spelling.",
-      "judged": true
-    },
-    {
-      "check": "checks/parallel.py",
-      "protected_object": "M2a: a parallel grid runner that changes no number it carries.",
-      "judged": true
-    },
-    {
-      "check": "checks/patch_receipts.py",
-      "protected_object": "checks/patch_receipts.py — каждое незакоммиченное изменение трекаемого файла",
-      "judged": true
-    },
-    {
-      "check": "checks/payload_charset.py",
-      "protected_object": "Кодировка исходников: запрет CJK/zero-width/BOM/U+FFFD в payload-файлах",
-      "judged": true
-    },
-    {
-      "check": "checks/perf_ledger_tests.py",
-      "protected_object": "checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском.",
-      "judged": true
-    },
-    {
-      "check": "checks/plan_status.py",
-      "protected_object": "Состояние плана: документ не врёт о том, какие пункты закрыты.",
-      "judged": true
-    },
-    {
-      "check": "checks/policy_check.py",
-      "protected_object": "tools/policy_check.py - CODE-2026-0007. lab/policy/rights.json is single source of role rights.",
-      "judged": true
-    },
-    {
-      "check": "checks/power.py",
-      "protected_object": "checks/power.py — пороги статистической мощности confirmatory-прогонов (QUEUE Q-142, аудит E1/T6).",
-      "judged": true
-    },
-    {
-      "check": "checks/prereg_cells.py",
-      "protected_object": "checks/prereg_cells.py — предрегистрация обязана дискриминировать: число, контроль, условие провала.",
-      "judged": true
-    },
-    {
-      "check": "checks/problems_closure.py",
-      "protected_object": "Открытая запись, у которой уже есть коммит «fixed», — это не долг, а забытая запись.",
-      "judged": true
-    },
-    {
-      "check": "checks/problems_owner.py",
-      "protected_object": "Открытая запись `PROBLEMS.md` обязана иметь владельца, а id — быть уникальным.",
-      "judged": true
-    },
-    {
-      "check": "checks/proposals_applied.py",
-      "protected_object": "checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено».",
-      "judged": true
-    },
-    {
-      "check": "checks/protocol_checks.py",
-      "protected_object": "PROTOCOL.md and the gate must describe the same set of checks — in both directions.",
-      "judged": true
-    },
-    {
-      "check": "checks/q_aging.py",
-      "protected_object": "Старение очереди Q (AUD-T9, решение Q-045 07.12).",
-      "judged": true
-    },
-    {
-      "check": "checks/question_dedup.py",
-      "protected_object": "Question ledger: refuse to re-ask what is answered or eliminated.",
-      "judged": true
-    },
-    {
-      "check": "checks/ra_readings.py",
-      "protected_object": "checks/ra_readings.py — два прочтения RA под одним именем: считаем, где вердикты расходятся.",
-      "judged": true
-    },
-    {
-      "check": "checks/raf_kauffman.py",
-      "protected_object": "RAF в модели Кауфмана: собираем постановку статьи дословно и меряем их число.",
-      "judged": true
-    },
-    {
-      "check": "checks/raf_threshold.py",
-      "protected_object": "checks/raf_threshold.py — порог катализа: когда у случайной сети появляется RAF.",
-      "judged": true
-    },
-    {
-      "check": "checks/reach.py",
-      "protected_object": "Which .lean files does the build actually reach?",
-      "judged": true
-    },
-    {
-      "check": "checks/readme_features.py",
-      "protected_object": "Does the README still describe the model that exists?",
-      "judged": true
-    },
-    {
-      "check": "checks/readout_lock.py",
-      "protected_object": "checks/readout_lock.py — прибор readout_lock (PREREG-REALDATA-001-rev1 §4 шаг 4; аудит, Прил. B).",
-      "judged": true
-    },
-    {
-      "check": "checks/repair_polynomials.py",
-      "protected_object": "checks/repair_polynomials.py — полиномы времени ремонта, точные дроби.",
-      "judged": true
-    },
-    {
-      "check": "checks/reproduce_pin.py",
-      "protected_object": "REPRODUCE.md должен называть существующий пин и рабочую команду гейта.",
-      "judged": true
-    },
-    {
-      "check": "checks/reproduction_hashes.py",
-      "protected_object": "Хеши воспроизведения: `hashes_match: true` обязано быть числом, а не словом.",
-      "judged": true
-    },
-    {
-      "check": "checks/research_state_fresh.py",
-      "protected_object": "checks/research_state_fresh.py — T2.4: RESEARCH-STATE свеж и цитаты разрешаются.",
-      "judged": true
-    },
-    {
-      "check": "checks/results_allowlist.py",
-      "protected_object": "`results/` holds run records of the model — and nothing else.",
-      "judged": true
-    },
-    {
-      "check": "checks/review_integrity.py",
-      "protected_object": "checks/review_integrity.py — ревью, которого нет, и ревью, которое ссылается не туда.",
-      "judged": true
-    },
-    {
-      "check": "checks/rng_seed_noise.py",
-      "protected_object": "Item B4 of the plan: is the first noise draw correlated with the initial state?",
-      "judged": true
-    },
-    {
-      "check": "checks/room_model.py",
-      "protected_object": "Reproduce the room-law table in laws/Medium/Child.lean.",
-      "judged": true
-    },
-    {
-      "check": "checks/runtime_integrity.py",
-      "protected_object": "Regression tests for inbox/bridge/coordinator/run.sh write integrity.",
-      "judged": true
-    },
-    {
-      "check": "checks/silent_excepts.py",
-      "protected_object": "checks/silent_excepts.py — долг молчаливых исключений (P-001).",
-      "judged": true
-    },
-    {
-      "check": "checks/slack_invariant.py",
-      "protected_object": "checks/slack_invariant.py — кандидат в запас организации, который проходит инвариантности (цикл 1237).",
-      "judged": true
-    },
-    {
-      "check": "checks/sorry_code.py",
-      "protected_object": "checks/sorry_code.py - count sorry/admit only in Lean CODE, not comments.",
-      "judged": true
-    },
-    {
-      "check": "checks/spectral_boundary.py",
-      "protected_object": "checks/spectral_boundary.py — прибор спектральной границы поддержания.",
-      "judged": true
-    },
-    {
-      "check": "checks/statement_lint.py",
-      "protected_object": "checks/statement_lint.py - CODE-2026-0010 (T-P1-1). Close 'верное число по неверной причине'.",
-      "judged": true
-    },
-    {
-      "check": "checks/stitch_coverage_floor.py",
-      "protected_object": "Пол: строгая литературная опора не должна уменьшаться.",
-      "judged": true
-    },
-    {
-      "check": "checks/strategic_review.py",
-      "protected_object": "T2.5: strategic_review — проверка наличия Strategic Review в журнале.",
-      "judged": true
-    },
-    {
-      "check": "checks/stub_covers_bridge.py",
-      "protected_object": "Every symbol `bridge.rs` declares must be defined by the stub in `build.rs`.",
-      "judged": true
-    },
-    {
-      "check": "checks/stub_links.sh",
-      "protected_object": "The stub must not only define every symbol the bridge declares — it must LINK.",
-      "judged": true
-    },
-    {
-      "check": "checks/support_sources.py",
-      "protected_object": "Опора записи — это сумма четырёх источников, а не один.",
-      "judged": true
-    },
-    {
-      "check": "checks/system_state_fresh.py",
-      "protected_object": "checks/system_state_fresh.py — снимок состояниясистемы свежий и полный.",
-      "judged": true
-    },
-    {
-      "check": "checks/tail_cap_validate.py",
-      "protected_object": "MATH-TC data gate: is `I(CAP,g) = C(CAP,g)*(0.98+g)^2 = kappa*CAP` falsifiable?",
-      "judged": true
-    },
-    {
-      "check": "checks/task_schema_contract.py",
-      "protected_object": "checks/task_schema_contract.py — схема task/v1 против требований документов ролей (A5/П4).",
-      "judged": true
-    },
-    {
-      "check": "checks/tcross_from_trace.py",
-      "protected_object": "checks/tcross_from_trace.py — `t_cross` из трассы прогона: шаг, на котором `n_t < k_self`.",
-      "judged": true
-    },
-    {
-      "check": "checks/test_kg_edges.py",
-      "protected_object": "Unit-тесты kg_edges: рёбра графа знаний",
-      "judged": true
-    },
-    {
-      "check": "checks/test_kg_reach.py",
-      "protected_object": "Unit-тесты tools/kg_reach.py: достижимость в графе знаний",
-      "judged": true
-    },
-    {
-      "check": "checks/test_result_design.py",
-      "protected_object": "Regression tests for result role/phase metadata.",
-      "judged": true
-    },
-    {
-      "check": "checks/theorem_count.py",
-      "protected_object": "Одно определение счётчика теорем — и только оно.",
-      "judged": true
-    },
-    {
-      "check": "checks/tool_artifacts.py",
-      "protected_object": "checks/tool_artifacts.py — инструмент без артефакта не существует (аудит A2).",
-      "judged": true
-    },
-    {
-      "check": "checks/transfer_pairs.py",
-      "protected_object": "checks/transfer_pairs.py — парность переносов: один член с двумя знаками обязан иметь равную величину.",
-      "judged": true
-    },
-    {
-      "check": "checks/tree_contract.py",
-      "protected_object": "`checks/` is the gate's directory; everything else is a record and says so.",
-      "judged": true
-    },
-    {
-      "check": "checks/turnover_cohorts.py",
-      "protected_object": "checks/turnover_cohorts.py — когортная арифметика `T(Δ)`: доля вещества, вошедшая позже `t − Δ`.",
-      "judged": true
-    },
-    {
-      "check": "checks/units_typed.py",
-      "protected_object": "checks/units_typed.py — размерность формулы по экспонентам (по образцу Physlib).",
-      "judged": true
-    },
-    {
-      "check": "checks/verify_all.js",
-      "protected_object": "Сверка численных заявлений Lean-теорем с симуляцией (непроверенное не портируется)",
-      "judged": true
-    },
-    {
-      "check": "checks/verus_copies_match.py",
-      "protected_object": "Check executable Verus/Rust copies that have an actual shared counterpart.",
-      "judged": true
-    },
-    {
-      "check": "checks/verus_core_parity.py",
-      "protected_object": "checks/verus_core_parity.py — паритет «закон Verus ↔ код core»: у каждой функции есть вердикт.",
-      "judged": true
-    },
-    {
-      "check": "checks/witness_lean.py",
-      "protected_object": "checks/witness_lean.py — Lean-файл свидетеля из §3 не отстал от замера и не вырожден.",
-      "judged": true
-    },
-    {
-      "check": "kg/kg.py",
-      "protected_object": "kg.py — agent-friendly knowledge graph for this repository.",
-      "judged": true
-    },
-    {
-      "check": "kg/regress.py",
-      "protected_object": "regress.py -- the invariant that import must not move knowledge.",
-      "judged": true
-    },
-    {
-      "check": "lab/validators/experiment_spec_check.py",
-      "protected_object": "checks/experiment_spec_check.py — validate experiment-spec/v2 designs.",
-      "judged": true
-    },
-    {
-      "check": "literature/anchors/check_anchors.py",
-      "protected_object": "Контракт артефакта литературных якорей (literature/anchors/*.json).",
-      "judged": true
-    },
-    {
-      "check": "results/experiments/EXP-2026-4201/verify.py",
-      "protected_object": "Сверка прогона с замороженным предсказанием: числа обязаны совпасть до допуска.",
-      "judged": true
-    },
-    {
-      "check": "results/experiments/EXP-2026-4202/verify.py",
-      "protected_object": "Сверка прогона EXP-2026-4202 с замороженным предсказанием.",
-      "judged": true
-    },
-    {
-      "check": "results/experiments/EXP-2026-4203/verify.py",
-      "protected_object": "Сверка прогона EXP-2026-4203 с замороженным предсказанием.",
-      "judged": true
-    },
-    {
-      "check": "results/experiments/EXP-2026-4204/verify.py",
-      "protected_object": "Сверка прогона EXP-2026-4204 с замороженным предсказанием.",
-      "judged": true
-    },
-    {
-      "check": "tools/apply_patch.py",
-      "protected_object": "apply_patch.py -- единственная разрешённая замена текста в кодовых файлах.",
-      "judged": true
-    },
-    {
-      "check": "tools/atlas_build.py",
-      "protected_object": "tools/atlas_build.py — собирает docs/ATLAS.md из данных репозитория.",
-      "judged": true
-    },
-    {
-      "check": "tools/check_derived.py",
-      "protected_object": "tools/check_derived.py — мета-чек реестра производных артефактов (X-07, `4.5).",
-      "judged": true
-    },
-    {
-      "check": "tools/contradiction_graph.py",
-      "protected_object": "tools/contradiction_graph.py — граф научных альтернатив (аудит A `3.4).",
-      "judged": true
-    },
-    {
-      "check": "tools/design_reprioritize.py",
-      "protected_object": "tools/design_reprioritize.py — очередь дизайнов можно ПЕРЕПИСАТЬ по Lean-контексту.",
-      "judged": true
-    },
-    {
-      "check": "tools/disk_guard.py",
-      "protected_object": "tools/disk_guard.py — не давать диску кончиться.",
-      "judged": true
-    },
-    {
-      "check": "tools/elephant_map_build.py",
-      "protected_object": "tools/elephant_map_build.py — карта слона повторяется сама: блок срезов собирается из находок.",
-      "judged": true
-    },
-    {
-      "check": "tools/elephant_table.py",
-      "protected_object": "tools/elephant_table.py — M-114: генерируемая таблица частей слона.",
-      "judged": true
-    },
-    {
-      "check": "tools/empirical_scan.py",
-      "protected_object": "tools/empirical_scan.py — цепочка «passed-эксперимент → Lean-теорема».",
-      "judged": true
-    },
-    {
-      "check": "tools/evidence_integrate.py",
-      "protected_object": "tools/evidence_integrate.py — turn a trustworthy result into *proposed* evidence.",
-      "judged": true
-    },
-    {
-      "check": "tools/experiment_metrics.py",
-      "protected_object": "tools/experiment_metrics.py — honest metrics for the experimenter contour.",
-      "judged": true
-    },
-    {
-      "check": "tools/experiment_opportunity.py",
-      "protected_object": "tools/experiment_opportunity.py — Experiment Opportunity Engine.",
-      "judged": true
-    },
-    {
-      "check": "tools/experiment_passport.py",
-      "protected_object": "tools/experiment_passport.py — build an Experiment Passport from a bundle.",
-      "judged": true
-    },
-    {
-      "check": "tools/experiment_prerun.py",
-      "protected_object": "tools/experiment_prerun.py — pre-run gate for experiment designs.",
-      "judged": true
-    },
-    {
-      "check": "tools/fix_prose_numbers.py",
-      "protected_object": "tools/fix_prose_numbers.py — прозаические числа Lean: проверка (по умолчанию) и привод к дереву.",
-      "judged": true
-    },
-    {
-      "check": "tools/front_quota.py",
-      "protected_object": "Квота ready-доски по T-P1-4: чем публиковать knowledge-задачи.",
-      "judged": true
-    },
-    {
-      "check": "tools/gate_coverage.py",
-      "protected_object": "GC-1: агрегатор покрытия гейта — кто в гейте, кто легаси, кто сирота.",
-      "judged": true
-    },
-    {
-      "check": "tools/gate_sections.py",
-      "protected_object": "Дрейф секций гейта: do_* функции run.sh против списков all/gate_wait_all (AUD-T5).",
-      "judged": true
-    },
-    {
-      "check": "tools/gen_status.py",
-      "protected_object": "Генератор docs/STATUS.md — единый живой статус проекта (B1).",
-      "judged": true
-    },
-    {
-      "check": "tools/gen_witness_lean.py",
-      "protected_object": "tools/gen_witness_lean.py — печатает `laws/Medium/WitnessFlux.lean` из живого замера.",
-      "judged": true
-    },
-    {
-      "check": "tools/goal_queue.py",
-      "protected_object": "tools/goal_queue.py — очередь ходов по импакту цели, пересматриваемая каждый цикл.",
-      "judged": true
-    },
-    {
-      "check": "tools/goal_vector.py",
-      "protected_object": "Compute distance to the goal from evidence; ratchet forbids silent regression.",
-      "judged": true
-    },
-    {
-      "check": "tools/impact_report.py",
-      "protected_object": "Импакт против затраченного времени (новый прибор, ответ на вопрос владельца 07.12).",
-      "judged": true
-    },
-    {
-      "check": "tools/inbox_gate.py",
-      "protected_object": "tools/inbox_gate.py — почта, которую НЕЛЬЗЯ не прочитать, и её слив без потерь.",
-      "judged": true
-    },
-    {
-      "check": "tools/instruction_lint.py",
-      "protected_object": "instruction_lint.py -- the instruction core is read by agents; count it, then dedupe it.",
-      "judged": true
-    },
-    {
-      "check": "tools/kg_mining.py",
-      "protected_object": "T-P2-4: майнинг накопленного KG вместо расширения — пять направлений.",
-      "judged": true
-    },
-    {
-      "check": "tools/lab_metrics.py",
-      "protected_object": "tools/lab_metrics.py — метрики лабы из control.db + документов -> docs/agent/METRICS.md.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_baseline.py",
-      "protected_object": "tools/lean_baseline.py - reproduce the Lean baseline and reconcile the link registry.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_batch.py",
-      "protected_object": "tools/lean_batch.py — много Lean-модулей в ОДНОМ процессе.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_blueprint.py",
-      "protected_object": "tools/lean_blueprint.py — карта модуля: объявления, вложенные шаги, импорты.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_changed.sh",
-      "protected_object": "tools/lean_changed.sh — проверять только ИЗМЕНЁННЫЕ Lean-модули.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_context.py",
-      "protected_object": "tools/lean_context.py — ВСЕ теоремы Lean перед дизайном эксперимента.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_contract.py",
-      "protected_object": "tools/lean_contract.py - validate lean-task/v2 and lean-result/v2 documents.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_frontier.py",
-      "protected_object": "tools/lean_frontier.py — где Lean может дать НОВОЕ (граница знания).",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_impact.py",
-      "protected_object": "tools/lean_impact.py - dependency-aware incremental scope for laws/.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_kg_bridge.py",
-      "protected_object": "tools/lean_kg_bridge.py - build a KG-ready proposal from the pinned Lean index.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_lab_handoff.py",
-      "protected_object": "tools/lean_lab_handoff.py - turn accepted Lean links into testable lab candidates.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_leaf_goals.py",
-      "protected_object": "tools/lean_leaf_goals.py — незакрытые места в Lean-файле: адрес, имя, глубина.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_module_graph.py",
-      "protected_object": "tools/lean_module_graph.py — сколько в laws/ рёбер и одиночек (Medium+Legacy).",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_research_queue.py",
-      "protected_object": "tools/lean_research_queue.py - derive Lean task candidates from KG gaps.",
-      "judged": true
-    },
-    {
-      "check": "tools/lean_stepwise.sh",
-      "protected_object": "tools/lean_stepwise.sh — проверка Lean ПО МОДУЛЮ, с чекпойнтом и продолжением.",
-      "judged": true
-    },
-    {
-      "check": "tools/lit_coverage.py",
-      "protected_object": "Coverage of the literature registry: what each record can actually support.",
-      "judged": true
-    },
-    {
-      "check": "tools/live_numbers.py",
-      "protected_object": "Generate/check live numeric markers in Markdown from the repository tree.",
-      "judged": true
-    },
-    {
-      "check": "tools/main_inbox.py",
-      "protected_object": "tools/main_inbox.py — ЕДИНЫЙ вход: все сообщения от всех ролей в одном файле.",
-      "judged": true
-    },
-    {
-      "check": "tools/map.py",
-      "protected_object": "Карта: приём атомарных ячеек, агрегация и масштабирование.",
-      "judged": true
-    },
-    {
-      "check": "tools/map_duplicates.py",
-      "protected_object": "Поиск дублей в литературной карте: один и тот же факт, внесённый дважды.",
-      "judged": true
-    },
-    {
-      "check": "tools/map_orphans.py",
-      "protected_object": "Ячейки карты без единой связи и правило цеттелькастена для новых ячеек.",
-      "judged": true
-    },
-    {
-      "check": "tools/materialize_artifacts.py",
-      "protected_object": "Материализовать сданные артефакты из control plane в `results/<id>/`.",
-      "judged": true
-    },
-    {
-      "check": "tools/maw_profile.py",
-      "protected_object": "tools/maw_profile.py — MAW-профиль последовательности (минимальные отсутствующие слова).",
-      "judged": true
-    },
-    {
-      "check": "tools/memory_guard.py",
-      "protected_object": "tools/memory_guard.py — следить за памятью ноутбука и возвращать её хосту.",
-      "judged": true
-    },
-    {
-      "check": "tools/migration_prereg.py",
-      "protected_object": "tools/migration_prereg.py — предрегистрация языковой миграции с дискриминирующим предсказанием.",
-      "judged": true
-    },
-    {
-      "check": "tools/net_export.py",
-      "protected_object": "tools/net_export.py — экспорт миров/сетей в JSON-сеть (S3-мост, RAF-DET).",
-      "judged": true
-    },
-    {
-      "check": "tools/next_step.py",
-      "protected_object": "tools/next_step.py — какой шаг ближе к слону: ранжирование клауз docs/GOAL-CLAUSES.md.",
-      "judged": true
-    },
-    {
-      "check": "tools/novelty_check.py",
-      "protected_object": "tools/novelty_check.py — нова ли теорема для целевой библиотеки.",
-      "judged": true
-    },
-    {
-      "check": "tools/orphan_submissions.py",
-      "protected_object": "tools/orphan_submissions.py — сдачи, которые некому валидировать (P-097).",
-      "judged": true
-    },
-    {
-      "check": "tools/perf_baseline.py",
-      "protected_object": "tools/perf_baseline.py — генерирует docs/performance/BASELINE.md из леджера.",
-      "judged": true
-    },
-    {
-      "check": "tools/perf_ledger.py",
-      "protected_object": "tools/perf_ledger.py — измеряемый леджер длительностей гейта (JSONL).",
-      "judged": true
-    },
-    {
-      "check": "tools/prereg_check.py",
-      "protected_object": "T-P2-3: предрегистрации линии D-Q4…D-Q9 и scoreboard §6.3.",
-      "judged": true
-    },
-    {
-      "check": "tools/prereg_check_method.py",
-      "protected_object": "tools/prereg_check_method.py — проверка предрегистрации по МЕТОДУ.",
-      "judged": true
-    },
-    {
-      "check": "tools/prereg_new.py",
-      "protected_object": "tools/prereg_new.py — предрегистрация по методу (docs/PREREG-METHOD.md).",
-      "judged": true
-    },
-    {
-      "check": "tools/questions_count.py",
-      "protected_object": "tools/questions_count.py — счёт открытых вопросов из данных (X-07).",
-      "judged": true
-    },
-    {
-      "check": "tools/readme_regen.py",
-      "protected_object": "tools/readme_regen.py — автоматический рерайт тех частей README, что стареют.",
-      "judged": true
-    },
-    {
-      "check": "tools/receipt.py",
-      "protected_object": "tools/receipt.py — квитанция приёмки: один файл с хешами вместо ручной сборки.",
-      "judged": true
-    },
-    {
-      "check": "tools/reg_artifact_audit.py",
-      "protected_object": "tools/reg_artifact_audit.py — чем перепроверить каждую строку REGISTRY.md.",
-      "judged": true
-    },
-    {
-      "check": "tools/research_priority.py",
-      "protected_object": "Расхождение конфига или входа. Ловится в main -> exit 2.",
-      "judged": true
-    },
-    {
-      "check": "tools/rng_result_audit.py",
-      "protected_object": "Report historic result records whose RNG pairing cannot be reproduced.",
-      "judged": true
-    },
-    {
-      "check": "tools/run_cache.py",
-      "protected_object": "tools/run_cache.py — кэш прогонов сетки, который промахивается при любом сомнении.",
-      "judged": true
-    },
-    {
-      "check": "tools/slack_margin.py",
-      "protected_object": "tools/slack_margin.py — кандидат в запас организации, который НЕ прошёл проверку (цикл 1199).",
-      "judged": true
-    },
-    {
-      "check": "tools/strict_front.py",
-      "protected_object": "Метрика M-03 «строгая опора на узлах активного фронта» — часть `tools/lab_metrics.py`.",
-      "judged": true
-    },
-    {
-      "check": "tools/strict_support.py",
-      "protected_object": "tools/strict_support.py — доля строгой опоры (кандидат M-02, audit §6.2).",
-      "judged": true
-    },
-    {
-      "check": "tools/system_state.py",
-      "protected_object": "tools/system_state.py — один снимок состояния исследовательской системы.",
-      "judged": true
-    },
-    {
-      "check": "tools/translation_notes_lint.py",
-      "protected_object": "Проверка `docs/TRANSLATION-NOTES.md` (T-P2-6): формат заметки перевода.",
-      "judged": true
-    },
-    {
-      "check": "tools/trusted_reproducibility.py",
-      "protected_object": "tools/trusted_reproducibility.py — доказательство «две независимые сборки».",
-      "judged": true
-    },
-    {
-      "check": "tools/two_level_check.py",
-      "protected_object": "tools/two_level_check.py — `F3` на нашем материале, а не на одном примере.",
-      "judged": true
-    },
-    {
-      "check": "tools/unanchored_nodes.py",
-      "protected_object": "Какие узлы дерева ни на что не опираются?",
-      "judged": true
-    },
-    {
-      "check": "tools/units_symbol_audit.py",
-      "protected_object": "Полнота таблицы единиц: есть ли в записи формулы символ, для которого нет единицы.",
-      "judged": true
-    },
-    {
-      "check": "tools/upstream_candidates.py",
-      "protected_object": "tools/upstream_candidates.py — какие наши теоремы годятся для PR в Mathlib.",
-      "judged": true
-    },
-    {
-      "check": "tools/wiring_audit.py",
-      "protected_object": "Все ли проверки подключены к гейту? Если файл есть, а `run.sh` его не вызывает — он мёртв.",
-      "judged": true
-    },
-    {
-      "check": "checks/cascade_ceiling.py",
-      "protected_object": "checks/cascade_ceiling.py — потолочный гейт каскада (E0.1a; в репо с цикла 1445, 21.12).",
-      "judged": true
-    },
-    {
-      "check": "checks/resource_margin.py",
-      "protected_object": "checks/resource_margin.py — точная проверка запаса прочности общего пула (MATH-PILOT-01).",
-      "judged": true
-    },
-    {
-      "check": "checks/closure_separation.py",
-      "protected_object": "checks/closure_separation.py — exact finite COT/RAF/MassMaintaining/step separation.",
-      "judged": true
-    },
-    {
-      "check": "lab/cli/main.py",
-      "protected_object": "lab/cli/main.py — CLI selftest Verification Plane, invoked by the canonical repository gate.",
-      "judged": true
-    }
-  ]
+ "schema": 1,
+ "updated": "2026-12-21",
+ "why": "GC-2 (решение 05.12, авторизация владельца Q-043 «Исполнить»): у каждого судящего прибора гейта назван защищаемый объект (ЧТО охраняем). «Зачем в гейте» для каждого прибора записано отдельной строкой в PROTOCOL.md (прибор protocol_checks сверяет вызываемые и названные проверки в обе стороны); здесь «зачем» одно для всех: гейт fail-closed — зелёный прогон доказывает свойство только если прибор, который его охраняет, реально исполняется, а «проба» (умеет краснеть) не подменяет названный объект.",
+ "review_note": "Review pass main 2026-12-21 (rev2 после ревью turn 32): protected_object всех 300 приборов сверен с первой строкой модульного docstring или комментария файла (скриптовая сверка; выборочно проверено вручную и независимым сканом ревьюера turn 32). Совпадают с первой строкой модульного docstring (допускаются снятие префикса «путь — » и правка регистра/пунктуации): 288 записей, включая checks/gate_protects.py (сам прибор) и checks/artifact_honesty.py (префикс снят, регистр правлен). Ручные заполнения по чтению источника (6): checks/audit.js, checks/payload_charset.py, checks/test_kg_edges.py, checks/test_kg_reach.py, checks/verify_all.js, tools/research_priority.py (tools/research_priority.py начинается с import argparse — ни модульного docstring, ни комментария в шапке). Без модульного docstring, protected_object взят с первой строки комментария или составлен по чтению источника (6): checks/cli_refuses_bad_numbers.sh, checks/cli_refuses_bad_numbers_occupancy.sh, checks/lean_build_constructor_fail_closed.sh, checks/stub_links.sh, tools/lean_changed.sh, tools/lean_stepwise.sh. Полноаудит исходников не утверждается. Дополнение 21.12 (ревью turn 16b): запись 301 — checks/cascade_ceiling.py (E0.1a), protected_object сверен скриптом с первой строкой модульного docstring. В review_note восстановлено слово «утверждается»: вместо «утвержд» стояли арабские буквы U+0627 U+062F U+0639 (с коммита 3e8ee22d, цикл 1443); найдено сканом вне RANGES payload_charset, вопрос на расширение прибора поставлен в очередь. Дополнение 21.12 (ревью turn 24): запись 302 — checks/resource_margin.py (MATH-PILOT-01), protected_object сверен с первой строкой модульного docstring; judged=true. Дополнение 21.12 (Q-192 independent conditional GO, условия 1–10): запись 303 — checks/closure_separation.py (MATH-PILOT-02), protected_object сверен с первой строкой модульного docstring; judged=true; DynamicOrg и finite-class границы названы в registry/card.",
+ "enumeration": "Все comment-stripped код-строки run.sh: interpreter-prefixed path tokens, direct-executable строки и test-guards; echo/printf исключены; root-алиасы разрешаются против корня; loop-переменные проверяются через конкретные ссылки. Реестр синхронизирован с фактическим деревом: 303 ранее учтённых инструмента плюс новый вызов lab/cli/main.py verify selftest — всего 304; новый CLI entry включён и назван.",
+ "entries": [
+  {
+   "check": "checks/accepted_tools_wired.py",
+   "protected_object": "checks/accepted_tools_wired.py — принятый инструмент обязан быть подключён.",
+   "judged": true
+  },
+  {
+   "check": "checks/access_levels.py",
+   "protected_object": "Canonical literature access levels shared by map and literature checks.",
+   "judged": true
+  },
+  {
+   "check": "checks/agents_fresh.py",
+   "protected_object": "Проверка свежести реестра агентов (авто-срок годности регистрации).",
+   "judged": true
+  },
+  {
+   "check": "checks/anchor_quote_verbatim.py",
+   "protected_object": "Дословность цитаты в якоре: то, чего не видит checks/literature_contract.py.",
+   "judged": true
+  },
+  {
+   "check": "checks/artifact_honesty.py",
+   "protected_object": "Артефакт не имеет права утверждать больше, чем проверено",
+   "judged": true
+  },
+  {
+   "check": "checks/artifact_name_matches_measured.py",
+   "protected_object": "Названное и измеренное — одна вещь (P-112, класс «права на имя»).",
+   "judged": true
+  },
+  {
+   "check": "checks/assay_closed_form.py",
+   "protected_object": "checks/assay_closed_form.py — у испытания есть закрытая форма, и она обязана сходиться с замером.",
+   "judged": true
+  },
+  {
+   "check": "checks/audit.js",
+   "protected_object": "Воспроизводимость аудита: seeded PRNG, одинаковый вердикт при неизменном коде",
+   "judged": true
+  },
+  {
+   "check": "checks/audit_append_only.py",
+   "protected_object": "checks/audit_append_only.py - P-12: журнал аудита неизменяем, а не «на честном слове».",
+   "judged": true
+  },
+  {
+   "check": "checks/bridge_contract.py",
+   "protected_object": "Контракт моста v3.1 (BS-1/BS-2) — checks/bridge_contract.py.",
+   "judged": true
+  },
+  {
+   "check": "checks/bridge_copies_match.py",
+   "protected_object": "Сверка копий watcher'а моста: живой экземпляр vs репозиторий.",
+   "judged": true
+  },
+  {
+   "check": "checks/bridge_integrity.py",
+   "protected_object": "Изолированные regression-тесты crash/recovery контрактов обоих мостов.",
+   "judged": true
+  },
+  {
+   "check": "checks/bridge_price_derivative.py",
+   "protected_object": "bridge_price_derivative.py -- F2: is the recorded price the envelope derivative?",
+   "judged": true
+  },
+  {
+   "check": "checks/budget_analytic.py",
+   "protected_object": "Аналитический слой budget-модели: три независимых пути к одному числу.",
+   "judged": true
+  },
+  {
+   "check": "checks/budget_ledger.py",
+   "protected_object": "Ledger of OpenAlex budget use: a spent day must be visible, and a key must never be.",
+   "judged": true
+  },
+  {
+   "check": "checks/budget_model.py",
+   "protected_object": "Reproduce the tables in `laws/Medium/Budget.lean`.",
+   "judged": true
+  },
+  {
+   "check": "checks/bundle_integrity.py",
+   "protected_object": "checks/bundle_integrity.py — целостность бандлов прогонов: что объявлено, то и лежит.",
+   "judged": true
+  },
+  {
+   "check": "checks/bypass_flags.py",
+   "protected_object": "checks/bypass_flags.py — обход гейта обязан быть виден (аудит §5.4).",
+   "judged": true
+  },
+  {
+   "check": "checks/campaign_schema.py",
+   "protected_object": "checks/campaign_schema.py — файл кампаний проверяется собственной схемой (P-055).",
+   "judged": true
+  },
+  {
+   "check": "checks/canalization_edge.py",
+   "protected_object": "checks/canalization_edge.py — тест края: канализация против безопасности (`Q-57`, пункт 3).",
+   "judged": true
+  },
+  {
+   "check": "checks/candidates_quarantine.py",
+   "protected_object": "The quarantine around literature candidates: the graph must not grow by accident.",
+   "judged": true
+  },
+  {
+   "check": "checks/capacity_two_answers.py",
+   "protected_object": "LAW-capacity's closed form against the code it claims to derive from.",
+   "judged": true
+  },
+  {
+   "check": "checks/chemoton_knockout.py",
+   "protected_object": "checks/chemoton_knockout.py — knockout подсистемы: один отказ, два формализма, вердикт назван заранее.",
+   "judged": true
+  },
+  {
+   "check": "checks/ci_workflow.py",
+   "protected_object": "Does the CI workflow describe a gate that can actually run?",
+   "judged": true
+  },
+  {
+   "check": "checks/claim_evidence_quote.py",
+   "protected_object": "Опора утверждения обязана нести ДОСЛОВНУЮ цитату и sha256 источника.",
+   "judged": true
+  },
+  {
+   "check": "checks/claim_status_vs_evidence.py",
+   "protected_object": "Статус утверждения против его же свидетельства: снятая заявка не может числиться знанием.",
+   "judged": true
+  },
+  {
+   "check": "checks/cli_refuses.py",
+   "protected_object": "Do the command-line programs refuse a typo instead of quietly using a default?",
+   "judged": true
+  },
+  {
+   "check": "checks/cli_refuses_bad_numbers.sh",
+   "protected_object": "CLI `trace` обязан отказывать на неверном числе, а не молча брать дефолт.",
+   "judged": true
+  },
+  {
+   "check": "checks/cli_refuses_bad_numbers_occupancy.sh",
+   "protected_object": "CLI `occupancy` обязан отказывать на неверном числе, а не молча брать дефолт.",
+   "judged": true
+  },
+  {
+   "check": "checks/closed_raf_organization.py",
+   "protected_object": "checks/closed_raf_organization.py — «замкнутая RAF есть химическая организация», и обратное — нет.",
+   "judged": true
+  },
+  {
+   "check": "checks/closure_certificate.py",
+   "protected_object": "checks/closure_certificate.py — алгебра замыкания на двудольной сети.",
+   "judged": true
+  },
+  {
+   "check": "checks/commutator_map.py",
+   "protected_object": "checks/commutator_map.py — карта коммутаторов шага: зависит ли результат от ПОРЯДКА.",
+   "judged": true
+  },
+  {
+   "check": "checks/consumption_outcomes.py",
+   "protected_object": "checks/consumption_outcomes.py — свобода исхода: считается по АТТРАКТОРАМ, а не по носителям.",
+   "judged": true
+  },
+  {
+   "check": "checks/contract.py",
+   "protected_object": "Проверяет, что каждый результат в `results/` соблюдает контракт.",
+   "judged": true
+  },
+  {
+   "check": "checks/coord_cutover.py",
+   "protected_object": "Fail-closed test for the archived `.coord` CLI.",
+   "judged": true
+  },
+  {
+   "check": "checks/corrected_model.py",
+   "protected_object": "Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect).",
+   "judged": true
+  },
+  {
+   "check": "checks/crash_dumps.py",
+   "protected_object": "checks/crash_dumps.py — падение, оставившее дамп, не должно остаться незамеченным.",
+   "judged": true
+  },
+  {
+   "check": "checks/cslib_probe.py",
+   "protected_object": "checks/cslib_probe.py — гейт пилота CSLib (наряд CSLIB-PROBE).",
+   "judged": true
+  },
+  {
+   "check": "checks/cw2_arithmetic_replica.py",
+   "protected_object": "checks/cw2_arithmetic_replica.py — независимая реплика арифметики CW2 (VERDICT §6 п.14).",
+   "judged": true
+  },
+  {
+   "check": "checks/cw2_minimal_world.py",
+   "protected_object": "CW2 минимальный мир: конечные потоки и энергетика (лестница DESIGN §CW2).",
+   "judged": true
+  },
+  {
+   "check": "checks/cw3_repair_world.py",
+   "protected_object": "CW3 мир: износ и внутреннее восстановление поверх CW2 (лестница DESIGN §CW3).",
+   "judged": true
+  },
+  {
+   "check": "checks/cw4_interventions.py",
+   "protected_object": "CW4 мир: причинные интервенции (knockout / sham / rescue) поверх CW3.",
+   "judged": true
+  },
+  {
+   "check": "checks/cycle_close.py",
+   "protected_object": "checks/cycle_close.py — цикл main не закрыт без доклада и резолюций брифинга (T1.4 PLAN-MAIN-LOOP).",
+   "judged": true
+  },
+  {
+   "check": "checks/cycle_contract.py",
+   "protected_object": "Cycle contract: target, signature, prior reading, predicted delta, artifact, outcome.",
+   "judged": true
+  },
+  {
+   "check": "checks/damage_clock.py",
+   "protected_object": "`K`, the damage clock, against `ceil(1/dr)`.",
+   "judged": true
+  },
+  {
+   "check": "checks/declared_source_addresses.py",
+   "protected_object": "checks/declared_source_addresses.py — адрес в объявлении обязан разрешаться в дерево.",
+   "judged": true
+  },
+  {
+   "check": "checks/delay_threshold.py",
+   "protected_object": "checks/delay_threshold.py — порог «усиление × задержка» как утверждение о нашем контуре, а не о книге.",
+   "judged": true
+  },
+  {
+   "check": "checks/design_queue.py",
+   "protected_object": "checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12).",
+   "judged": true
+  },
+  {
+   "check": "checks/dip_reports.py",
+   "protected_object": "Отчёты дип-ресерчера: без отчёта о покрытии партия не считается работой.",
+   "judged": true
+  },
+  {
+   "check": "checks/dispatcher.py",
+   "protected_object": "Диагностика диспетчера `run.sh`: провал одной проверки не теряется.",
+   "judged": true
+  },
+  {
+   "check": "checks/division_spectrum.py",
+   "protected_object": "Спектр `Division`: когда деление растёт — по матрице, а не по названию эксперимента.",
+   "judged": true
+  },
+  {
+   "check": "checks/doc_links.py",
+   "protected_object": "doc_links.py v2 -- ссылка на несуществующий файл = нарушенное обещание.",
+   "judged": true
+  },
+  {
+   "check": "checks/doc_numbers.py",
+   "protected_object": "Do the documents' numbers match the tree?",
+   "judged": true
+  },
+  {
+   "check": "checks/dq9_confirmatory.py",
+   "protected_object": "D-Q9 confirmatory: свежие seed 201-208, тот же парный дизайн.",
+   "judged": true
+  },
+  {
+   "check": "checks/dq9_koutofm_unit.py",
+   "protected_object": "Детерминированный unit-test k-out-of-m логики D-Q9 (дизайн §13.6/13.7).",
+   "judged": true
+  },
+  {
+   "check": "checks/dq9_mde.py",
+   "protected_object": "D-Q9: MDE и требуемое N для confirmatory-фазы (§13.7 п.4).",
+   "judged": true
+  },
+  {
+   "check": "checks/dq9_stochastic_pilot.py",
+   "protected_object": "D-Q9 стохастический пилот (exploratory, §13.7 п.3): 8 парных seed.",
+   "judged": true
+  },
+  {
+   "check": "checks/dq9a_saturation.py",
+   "protected_object": "D-Q9-A: насыщение и монотонность по R_0 (прогноз DESIGN §13.4).",
+   "judged": true
+  },
+  {
+   "check": "checks/elephant_map_coverage.py",
+   "protected_object": "checks/elephant_map_coverage.py — каждая новая находка обязана быть названа в карте слона.",
+   "judged": true
+  },
+  {
+   "check": "checks/eliminated_feed.py",
+   "protected_object": "checks/eliminated_feed.py — каждый отрицательный результат обязан попасть в docs/ELIMINATED.md.",
+   "judged": true
+  },
+  {
+   "check": "checks/embeddings_fresh.py",
+   "protected_object": "The embedding index must describe the graph that exists now, not the one it was built from.",
+   "judged": true
+  },
+  {
+   "check": "checks/env_lock.py",
+   "protected_object": "checks/env_lock.py — замок окружения (GC-5).",
+   "judged": true
+  },
+  {
+   "check": "checks/env_prior_tails.py",
+   "protected_object": "Report the two tails of the memory-versus-perception contrast separately.",
+   "judged": true
+  },
+  {
+   "check": "checks/evidence_log.py",
+   "protected_object": "checks/evidence_log.py — доказательство прогона лежит данными, а не текстом в /tmp.",
+   "judged": true
+  },
+  {
+   "check": "checks/example_spec_valid.py",
+   "protected_object": "checks/example_spec_valid.py — пример-политика обязан держаться своей схемы.",
+   "judged": true
+  },
+  {
+   "check": "checks/exp05_frozen.py",
+   "protected_object": "EXP-05: 9.37 — это потолок или равновесие?",
+   "judged": true
+  },
+  {
+   "check": "checks/exp99_protocol_capacity.py",
+   "protected_object": "EXP-99: how many organisms a cell holds under each sharing protocol.",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_division_threshold.py",
+   "protected_object": "EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по внешнему притоку `yield_rate`.",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_look_order.py",
+   "protected_object": "EXP look-order -- which of the two look orders carries information?",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_memory_cost.py",
+   "protected_object": "Does a field with peaks *and* a price for reading pose the memory question?",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_memory_question.py",
+   "protected_object": "Does this medium pose a question about memory at all?",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_memory_sampling.py",
+   "protected_object": "Does a memory that may skip a look create the perception/memory trade-off?",
+   "judged": true
+  },
+  {
+   "check": "checks/exp_shape_regulator.py",
+   "protected_object": "EXP-SHAPE-REG: does a band on the cell count hold the size at several targets?",
+   "judged": true
+  },
+  {
+   "check": "checks/export.py",
+   "protected_object": "Экспорт результатов в JS для визуализатора.",
+   "judged": true
+  },
+  {
+   "check": "checks/finding_artifacts.py",
+   "protected_object": "checks/finding_artifacts.py — FINDING без артефакта не существует (T11, P2).",
+   "judged": true
+  },
+  {
+   "check": "checks/finding_elephant_line.py",
+   "protected_object": "Does every new finding say what it gives the elephant?",
+   "judged": true
+  },
+  {
+   "check": "checks/finding_features.py",
+   "protected_object": "checks/finding_features.py — структурное прилагательное в заголовке FINDING обязано",
+   "judged": true
+  },
+  {
+   "check": "checks/finding_lint.py",
+   "protected_object": "checks/finding_lint.py — формулировки FINDING, которые однажды сказали больше, чем измерено.",
+   "judged": true
+  },
+  {
+   "check": "checks/finding_predicate.py",
+   "protected_object": "checks/finding_predicate.py — у находки обязан быть предикат: чем измерено, а не мнение.",
+   "judged": true
+  },
+  {
+   "check": "checks/flow_mass_ledger.py",
+   "protected_object": "Баланс вещества `Flow` и отдельная строка «создано вещества» — прибор, а не вывод.",
+   "judged": true
+  },
+  {
+   "check": "checks/flux_membership.py",
+   "protected_object": "checks/flux_membership.py — сколько членства в терминале держится работой, а сколько — следом.",
+   "judged": true
+  },
+  {
+   "check": "checks/fnv_parity.py",
+   "protected_object": "checks/fnv_parity.py — чекер паритета FNV-1a между Rust и независимым Python.",
+   "judged": true
+  },
+  {
+   "check": "checks/formula_units_ceiling.py",
+   "protected_object": "Порог исторического долга: число формул без единиц не должно расти.",
+   "judged": true
+  },
+  {
+   "check": "checks/front_metric_gate.py",
+   "protected_object": "checks/front_metric_gate.py — гейт метрик M-03 и квоты: спрашивает метрику, а не «не None».",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_coverage_fresh.py",
+   "protected_object": "GC-1: свежесть артефакта покрытия и храповик против `docs/GATE-COVERAGE-BASELINE.json`.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_fault_injection.py",
+   "protected_object": "checks/gate_fault_injection.py — каталог неисправностей КАНАЛА против секций гейта (PR-04, M-91).",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_files_exist.py",
+   "protected_object": "checks/gate_files_exist.py — каждый файл, на который ссылается run.sh, существует.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_kg_fail_closed.py",
+   "protected_object": "Fail-closed regression test for run.sh's do_kg section.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_pin_clean.py",
+   "protected_object": "Regression test: preparing a gate pin must not dirty tracked Lean sources.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_probes.py",
+   "protected_object": "checks/gate_probes.py — у каждой проверки гейта есть подложенный дефект.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_protects.py",
+   "protected_object": "checks/gate_protects.py — у каждого судящего прибора гейта назван защищаемый объект (GC-2).",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_recall_exam.py",
+   "protected_object": "GATE RECALL EXAM (B9): does the gate still catch the defects it was paid for?",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_sec_nonflaky.py",
+   "protected_object": "checks/gate_sec_nonflaky.py — секция гейта не имеет права не мочь провалиться.",
+   "judged": true
+  },
+  {
+   "check": "checks/gate_wiring.py",
+   "protected_object": "checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed).",
+   "judged": true
+  },
+  {
+   "check": "checks/goal_axes_generated.py",
+   "protected_object": "Impact axis values in the priority config must equal the computed goal vector.",
+   "judged": true
+  },
+  {
+   "check": "checks/goal_features.py",
+   "protected_object": "Does GOAL.md name symbols the model does not have?",
+   "judged": true
+  },
+  {
+   "check": "checks/grid_branch_coverage.py",
+   "protected_object": "checks/grid_branch_coverage.py — покрытие валидационной сетки считается по ВЕТВЯМ, а не по точкам.",
+   "judged": true
+  },
+  {
+   "check": "checks/guard_self_test.py",
+   "protected_object": "A self-test for the guards: each one must fire on a planted fault and stay silent without it.",
+   "judged": true
+  },
+  {
+   "check": "checks/hash_version.py",
+   "protected_object": "Is a recorded hash comparable to a freshly computed one?",
+   "judged": true
+  },
+  {
+   "check": "checks/header_invariant.py",
+   "protected_object": "checks/header_invariant.py — модуль обязан назвать закон, прибором которого он служит.",
+   "judged": true
+  },
+  {
+   "check": "checks/host_memory.py",
+   "protected_object": "checks/host_memory.py — память ноутбука как проверяемое ограничение, а не как напоминание.",
+   "judged": true
+  },
+  {
+   "check": "checks/ingest_integrity.py",
+   "protected_object": "Самодостаточные проверки транзакционного приёма карты и Windows-моста.",
+   "judged": true
+  },
+  {
+   "check": "checks/inhibition_fixpoints.py",
+   "protected_object": "checks/inhibition_fixpoints.py — ингибирование и число исходов замыкания.",
+   "judged": true
+  },
+  {
+   "check": "checks/insights_contract.py",
+   "protected_object": "Контракт инсайтов: инсайт без опровержения и без опыта — не инсайт.",
+   "judged": true
+  },
+  {
+   "check": "checks/instruction_consistency.py",
+   "protected_object": "checks/instruction_consistency.py — согласованность инструкций и политики.",
+   "judged": true
+  },
+  {
+   "check": "checks/instruction_structure.py",
+   "protected_object": "checks/instruction_structure.py — карточка не расползается (T2 PLAN-MAIN-LOOP).",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_bridge_candidates.py",
+   "protected_object": "checks/kg_bridge_candidates.py — машинная проверка файла связей «эксперимент -> узел KG».",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_claim_coverage.py",
+   "protected_object": "Опора утверждений: у какого клейма есть эксперимент, а у какого нет.",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_contradictions_fresh.py",
+   "protected_object": "checks/kg_contradictions_fresh.py — витрина противоречий не имеет права врать пустотой.",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_edges.py",
+   "protected_object": "Fail when newly introduced established KG nodes have no graph edges.",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_evidence_addresses.py",
+   "protected_object": "Ссылка свидетельства обязана куда-то вести: узел или существующий файл, но не пустота.",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_graph_fresh.py",
+   "protected_object": "Витрина графа обязана совпадать с узлами: kg/graph.json — не второй источник правды.",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_node_quotes.py",
+   "protected_object": "checks/kg_node_quotes.py — «цитата узла» обязана быть цитатой источника (P-168).",
+   "judged": true
+  },
+  {
+   "check": "checks/kg_transaction_integrity.py",
+   "protected_object": "Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py.",
+   "judged": true
+  },
+  {
+   "check": "checks/laws_registry.py",
+   "protected_object": "checks/laws_registry.py — реестр законов из литературы: машинная часть и человеческая совпадают.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_axioms.py",
+   "protected_object": "Audit of axioms: what our theorems actually rest on.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_build_constructor_fail_closed.sh",
+   "protected_object": "Prove that a failed second gcc invocation (the Lean runtime constructor)",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_cleanroom.py",
+   "protected_object": "checks/lean_cleanroom.py — чистая пересборка модуля из того, что лежит в git.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_copies_match.py",
+   "protected_object": "checks/lean_copies_match.py — интеграционная копия не имеет права разойтись с модулем.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_ffi_feature.py",
+   "protected_object": "Compile/list Rust tests in both Lean FFI feature modes.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_graph.py",
+   "protected_object": "checks/lean_graph.py - semantic validator for the formula <-> Lean registry.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_index_carry.py",
+   "protected_object": "checks/lean_index_carry.py — отрицательный контроль правила «verbatim carry».",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_lab_contract.py",
+   "protected_object": "checks/lean_lab_contract.py — A4: связь принимается только с `lab_implication`.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_link_review.py",
+   "protected_object": "checks/lean_link_review.py — ревью реестра связей «формула ↔ Lean».",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_quote.py",
+   "protected_object": "Мост claims -> паспорта и laws: model_id и lean_quote проверяемы машиной (B2).",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_refs.py",
+   "protected_object": "Мост laws/ <-> реестры: ссылки в заголовках .lean существуют.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_tautology.py",
+   "protected_object": "Reject narrow, syntactic Lean identity proofs; not a general theorem prover.",
+   "judged": true
+  },
+  {
+   "check": "checks/lean_tcb.py",
+   "protected_object": "checks/lean_tcb.py — прибор за доверенной вычислительной базой (TCB) доказательств.",
+   "judged": true
+  },
+  {
+   "check": "checks/legacy_evidence.py",
+   "protected_object": "checks/legacy_evidence.py — ведомость леджаси-доказательства (GC-3).",
+   "judged": true
+  },
+  {
+   "check": "checks/life_calibration.py",
+   "protected_object": "Conway's Game of Life, used as a known-answer test for our own instrument.",
+   "judged": true
+  },
+  {
+   "check": "checks/lit_status_audit.py",
+   "protected_object": "Долг доказательности: цитаты fragment/full, которые никто не проверял.",
+   "judged": true
+  },
+  {
+   "check": "checks/literature_contract.py",
+   "protected_object": "The literature contract: a record may not claim more than its artifact supports.",
+   "judged": true
+  },
+  {
+   "check": "checks/litsearch_contract.py",
+   "protected_object": "A search snapshot is replayable: deduplication and RRF are recomputed from the stored ranks.",
+   "judged": true
+  },
+  {
+   "check": "checks/log_check.py",
+   "protected_object": "The numbers in the docs must match the numbers in the tree.",
+   "judged": true
+  },
+  {
+   "check": "checks/log_tags.py",
+   "protected_object": "Теги записей журнала: science|harness|debt (AUD-T6).",
+   "judged": true
+  },
+  {
+   "check": "checks/machine_agnostic.py",
+   "protected_object": "checks/machine_agnostic.py — допущение о машине разработчика как запись с границей, а не как привычка.",
+   "judged": true
+  },
+  {
+   "check": "checks/main_board.py",
+   "protected_object": "checks/main_board.py — доска main жива и говорит правду о своих сроках.",
+   "judged": true
+  },
+  {
+   "check": "checks/map_contract.py",
+   "protected_object": "Контракт карты: ячейка без доказательства — не ячейка.",
+   "judged": true
+  },
+  {
+   "check": "checks/map_coverage_fresh.py",
+   "protected_object": "checks/map_coverage_fresh.py - CODE-2026-0006. literature/map/coverage.json fresh?",
+   "judged": true
+  },
+  {
+   "check": "checks/map_edge_semantics.py",
+   "protected_object": "checks/map_edge_semantics.py — семантический контракт рёбер литературной карты.",
+   "judged": true
+  },
+  {
+   "check": "checks/map_evidence.py",
+   "protected_object": "Шесть независимых статусов доказательности для ячейки литературной карты.",
+   "judged": true
+  },
+  {
+   "check": "checks/map_evidence_tests.py",
+   "protected_object": "checks/map_evidence_tests.py — ADVERSARIAL-тесты доказательности литературной карты.",
+   "judged": true
+  },
+  {
+   "check": "checks/mde.py",
+   "protected_object": "Минимально детектируемый эффект (MDE): сколько плеч нужно, чтобы увидеть Δ.",
+   "judged": true
+  },
+  {
+   "check": "checks/net_diff.py",
+   "protected_object": "checks/net_diff.py — сверка «структура ↔ динамика» на ОДНОЙ сети (S3-мост, RAF-DET).",
+   "judged": true
+  },
+  {
+   "check": "checks/no_conflict_markers.py",
+   "protected_object": "checks/no_conflict_markers.py — в документах не должно быть маркеров merge.",
+   "judged": true
+  },
+  {
+   "check": "checks/no_unseeded_random.py",
+   "protected_object": "Do any of the JS checks use `Math.random`?",
+   "judged": true
+  },
+  {
+   "check": "checks/node_verdict_cache.py",
+   "protected_object": "Fail-closed cache for deterministic, self-contained Node numerical verdicts.",
+   "judged": true
+  },
+  {
+   "check": "checks/numeric_env_pin.py",
+   "protected_object": "checks/numeric_env_pin.py — числовое окружение артефакта обязано быть записано (P-147).",
+   "judged": true
+  },
+  {
+   "check": "checks/oracle_energy_step.py",
+   "protected_object": "checks/oracle_energy_step.py — независимый оракул шага организма, сцена 1.",
+   "judged": true
+  },
+  {
+   "check": "checks/oracle_field_regrow.py",
+   "protected_object": "checks/oracle_field_regrow.py — независимый оракул поля, сцена 2.",
+   "judged": true
+  },
+  {
+   "check": "checks/oracle_field_step.py",
+   "protected_object": "checks/oracle_field_step.py — независимый оракул СОВМЕСТНОГО шага, сцена 3.",
+   "judged": true
+  },
+  {
+   "check": "checks/oracle_rng.py",
+   "protected_object": "checks/oracle_rng.py — независимый оракул генератора, сцена 4.",
+   "judged": true
+  },
+  {
+   "check": "checks/organization.py",
+   "protected_object": "checks/organization.py — структурный детектор COT/RAF на JSON-сети (S3-мост).",
+   "judged": true
+  },
+  {
+   "check": "checks/p199_cancel_timeout.py",
+   "protected_object": "checks/p199_cancel_timeout.py — отмена задачи с исчезнувшим исполнителем (P-199).",
+   "judged": true
+  },
+  {
+   "check": "checks/paper_claims.py",
+   "protected_object": "A small reader for the paper draft: does the text claim more than the numbers?",
+   "judged": true
+  },
+  {
+   "check": "checks/paper_format.py",
+   "protected_object": "Format checks for the paper draft: the invariants that can be enforced by machine.",
+   "judged": true
+  },
+  {
+   "check": "checks/paper_numbers.py",
+   "protected_object": "Every number the paper draft quotes, re-measured against the model.",
+   "judged": true
+  },
+  {
+   "check": "checks/paper_prose.py",
+   "protected_object": "Mechanical prose checks on the paper: doubled words and mixed spelling.",
+   "judged": true
+  },
+  {
+   "check": "checks/parallel.py",
+   "protected_object": "M2a: a parallel grid runner that changes no number it carries.",
+   "judged": true
+  },
+  {
+   "check": "checks/patch_receipts.py",
+   "protected_object": "checks/patch_receipts.py — каждое незакоммиченное изменение трекаемого файла",
+   "judged": true
+  },
+  {
+   "check": "checks/payload_charset.py",
+   "protected_object": "Кодировка исходников: запрет CJK/zero-width/BOM/U+FFFD в payload-файлах",
+   "judged": true
+  },
+  {
+   "check": "checks/perf_ledger_tests.py",
+   "protected_object": "checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском.",
+   "judged": true
+  },
+  {
+   "check": "checks/plan_status.py",
+   "protected_object": "Состояние плана: документ не врёт о том, какие пункты закрыты.",
+   "judged": true
+  },
+  {
+   "check": "checks/policy_check.py",
+   "protected_object": "tools/policy_check.py - CODE-2026-0007. lab/policy/rights.json is single source of role rights.",
+   "judged": true
+  },
+  {
+   "check": "checks/power.py",
+   "protected_object": "checks/power.py — пороги статистической мощности confirmatory-прогонов (QUEUE Q-142, аудит E1/T6).",
+   "judged": true
+  },
+  {
+   "check": "checks/prereg_cells.py",
+   "protected_object": "checks/prereg_cells.py — предрегистрация обязана дискриминировать: число, контроль, условие провала.",
+   "judged": true
+  },
+  {
+   "check": "checks/problems_closure.py",
+   "protected_object": "Открытая запись, у которой уже есть коммит «fixed», — это не долг, а забытая запись.",
+   "judged": true
+  },
+  {
+   "check": "checks/problems_owner.py",
+   "protected_object": "Открытая запись `PROBLEMS.md` обязана иметь владельца, а id — быть уникальным.",
+   "judged": true
+  },
+  {
+   "check": "checks/proposals_applied.py",
+   "protected_object": "checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено».",
+   "judged": true
+  },
+  {
+   "check": "checks/protocol_checks.py",
+   "protected_object": "PROTOCOL.md and the gate must describe the same set of checks — in both directions.",
+   "judged": true
+  },
+  {
+   "check": "checks/q_aging.py",
+   "protected_object": "Старение очереди Q (AUD-T9, решение Q-045 07.12).",
+   "judged": true
+  },
+  {
+   "check": "checks/question_dedup.py",
+   "protected_object": "Question ledger: refuse to re-ask what is answered or eliminated.",
+   "judged": true
+  },
+  {
+   "check": "checks/ra_readings.py",
+   "protected_object": "checks/ra_readings.py — два прочтения RA под одним именем: считаем, где вердикты расходятся.",
+   "judged": true
+  },
+  {
+   "check": "checks/raf_kauffman.py",
+   "protected_object": "RAF в модели Кауфмана: собираем постановку статьи дословно и меряем их число.",
+   "judged": true
+  },
+  {
+   "check": "checks/raf_threshold.py",
+   "protected_object": "checks/raf_threshold.py — порог катализа: когда у случайной сети появляется RAF.",
+   "judged": true
+  },
+  {
+   "check": "checks/reach.py",
+   "protected_object": "Which .lean files does the build actually reach?",
+   "judged": true
+  },
+  {
+   "check": "checks/readme_features.py",
+   "protected_object": "Does the README still describe the model that exists?",
+   "judged": true
+  },
+  {
+   "check": "checks/readout_lock.py",
+   "protected_object": "checks/readout_lock.py — прибор readout_lock (PREREG-REALDATA-001-rev1 §4 шаг 4; аудит, Прил. B).",
+   "judged": true
+  },
+  {
+   "check": "checks/repair_polynomials.py",
+   "protected_object": "checks/repair_polynomials.py — полиномы времени ремонта, точные дроби.",
+   "judged": true
+  },
+  {
+   "check": "checks/reproduce_pin.py",
+   "protected_object": "REPRODUCE.md должен называть существующий пин и рабочую команду гейта.",
+   "judged": true
+  },
+  {
+   "check": "checks/reproduction_hashes.py",
+   "protected_object": "Хеши воспроизведения: `hashes_match: true` обязано быть числом, а не словом.",
+   "judged": true
+  },
+  {
+   "check": "checks/research_state_fresh.py",
+   "protected_object": "checks/research_state_fresh.py — T2.4: RESEARCH-STATE свеж и цитаты разрешаются.",
+   "judged": true
+  },
+  {
+   "check": "checks/results_allowlist.py",
+   "protected_object": "`results/` holds run records of the model — and nothing else.",
+   "judged": true
+  },
+  {
+   "check": "checks/review_integrity.py",
+   "protected_object": "checks/review_integrity.py — ревью, которого нет, и ревью, которое ссылается не туда.",
+   "judged": true
+  },
+  {
+   "check": "checks/rng_seed_noise.py",
+   "protected_object": "Item B4 of the plan: is the first noise draw correlated with the initial state?",
+   "judged": true
+  },
+  {
+   "check": "checks/room_model.py",
+   "protected_object": "Reproduce the room-law table in laws/Medium/Child.lean.",
+   "judged": true
+  },
+  {
+   "check": "checks/runtime_integrity.py",
+   "protected_object": "Regression tests for inbox/bridge/coordinator/run.sh write integrity.",
+   "judged": true
+  },
+  {
+   "check": "checks/silent_excepts.py",
+   "protected_object": "checks/silent_excepts.py — долг молчаливых исключений (P-001).",
+   "judged": true
+  },
+  {
+   "check": "checks/slack_invariant.py",
+   "protected_object": "checks/slack_invariant.py — кандидат в запас организации, который проходит инвариантности (цикл 1237).",
+   "judged": true
+  },
+  {
+   "check": "checks/sorry_code.py",
+   "protected_object": "checks/sorry_code.py - count sorry/admit only in Lean CODE, not comments.",
+   "judged": true
+  },
+  {
+   "check": "checks/spectral_boundary.py",
+   "protected_object": "checks/spectral_boundary.py — прибор спектральной границы поддержания.",
+   "judged": true
+  },
+  {
+   "check": "checks/statement_lint.py",
+   "protected_object": "checks/statement_lint.py - CODE-2026-0010 (T-P1-1). Close 'верное число по неверной причине'.",
+   "judged": true
+  },
+  {
+   "check": "checks/stitch_coverage_floor.py",
+   "protected_object": "Пол: строгая литературная опора не должна уменьшаться.",
+   "judged": true
+  },
+  {
+   "check": "checks/strategic_review.py",
+   "protected_object": "T2.5: strategic_review — проверка наличия Strategic Review в журнале.",
+   "judged": true
+  },
+  {
+   "check": "checks/stub_covers_bridge.py",
+   "protected_object": "Every symbol `bridge.rs` declares must be defined by the stub in `build.rs`.",
+   "judged": true
+  },
+  {
+   "check": "checks/stub_links.sh",
+   "protected_object": "The stub must not only define every symbol the bridge declares — it must LINK.",
+   "judged": true
+  },
+  {
+   "check": "checks/support_sources.py",
+   "protected_object": "Опора записи — это сумма четырёх источников, а не один.",
+   "judged": true
+  },
+  {
+   "check": "checks/system_state_fresh.py",
+   "protected_object": "checks/system_state_fresh.py — снимок состояниясистемы свежий и полный.",
+   "judged": true
+  },
+  {
+   "check": "checks/tail_cap_validate.py",
+   "protected_object": "MATH-TC data gate: is `I(CAP,g) = C(CAP,g)*(0.98+g)^2 = kappa*CAP` falsifiable?",
+   "judged": true
+  },
+  {
+   "check": "checks/task_schema_contract.py",
+   "protected_object": "checks/task_schema_contract.py — схема task/v1 против требований документов ролей (A5/П4).",
+   "judged": true
+  },
+  {
+   "check": "checks/tcross_from_trace.py",
+   "protected_object": "checks/tcross_from_trace.py — `t_cross` из трассы прогона: шаг, на котором `n_t < k_self`.",
+   "judged": true
+  },
+  {
+   "check": "checks/test_kg_edges.py",
+   "protected_object": "Unit-тесты kg_edges: рёбра графа знаний",
+   "judged": true
+  },
+  {
+   "check": "checks/test_kg_reach.py",
+   "protected_object": "Unit-тесты tools/kg_reach.py: достижимость в графе знаний",
+   "judged": true
+  },
+  {
+   "check": "checks/test_result_design.py",
+   "protected_object": "Regression tests for result role/phase metadata.",
+   "judged": true
+  },
+  {
+   "check": "checks/theorem_count.py",
+   "protected_object": "Одно определение счётчика теорем — и только оно.",
+   "judged": true
+  },
+  {
+   "check": "checks/tool_artifacts.py",
+   "protected_object": "checks/tool_artifacts.py — инструмент без артефакта не существует (аудит A2).",
+   "judged": true
+  },
+  {
+   "check": "checks/transfer_pairs.py",
+   "protected_object": "checks/transfer_pairs.py — парность переносов: один член с двумя знаками обязан иметь равную величину.",
+   "judged": true
+  },
+  {
+   "check": "checks/tree_contract.py",
+   "protected_object": "`checks/` is the gate's directory; everything else is a record and says so.",
+   "judged": true
+  },
+  {
+   "check": "checks/turnover_cohorts.py",
+   "protected_object": "checks/turnover_cohorts.py — когортная арифметика `T(Δ)`: доля вещества, вошедшая позже `t − Δ`.",
+   "judged": true
+  },
+  {
+   "check": "checks/units_typed.py",
+   "protected_object": "checks/units_typed.py — размерность формулы по экспонентам (по образцу Physlib).",
+   "judged": true
+  },
+  {
+   "check": "checks/verify_all.js",
+   "protected_object": "Сверка численных заявлений Lean-теорем с симуляцией (непроверенное не портируется)",
+   "judged": true
+  },
+  {
+   "check": "checks/verus_copies_match.py",
+   "protected_object": "Check executable Verus/Rust copies that have an actual shared counterpart.",
+   "judged": true
+  },
+  {
+   "check": "checks/verus_core_parity.py",
+   "protected_object": "checks/verus_core_parity.py — паритет «закон Verus ↔ код core»: у каждой функции есть вердикт.",
+   "judged": true
+  },
+  {
+   "check": "checks/witness_lean.py",
+   "protected_object": "checks/witness_lean.py — Lean-файл свидетеля из §3 не отстал от замера и не вырожден.",
+   "judged": true
+  },
+  {
+   "check": "kg/kg.py",
+   "protected_object": "kg.py — agent-friendly knowledge graph for this repository.",
+   "judged": true
+  },
+  {
+   "check": "kg/regress.py",
+   "protected_object": "regress.py -- the invariant that import must not move knowledge.",
+   "judged": true
+  },
+  {
+   "check": "lab/validators/experiment_spec_check.py",
+   "protected_object": "checks/experiment_spec_check.py — validate experiment-spec/v2 designs.",
+   "judged": true
+  },
+  {
+   "check": "literature/anchors/check_anchors.py",
+   "protected_object": "Контракт артефакта литературных якорей (literature/anchors/*.json).",
+   "judged": true
+  },
+  {
+   "check": "results/experiments/EXP-2026-4201/verify.py",
+   "protected_object": "Сверка прогона с замороженным предсказанием: числа обязаны совпасть до допуска.",
+   "judged": true
+  },
+  {
+   "check": "results/experiments/EXP-2026-4202/verify.py",
+   "protected_object": "Сверка прогона EXP-2026-4202 с замороженным предсказанием.",
+   "judged": true
+  },
+  {
+   "check": "results/experiments/EXP-2026-4203/verify.py",
+   "protected_object": "Сверка прогона EXP-2026-4203 с замороженным предсказанием.",
+   "judged": true
+  },
+  {
+   "check": "results/experiments/EXP-2026-4204/verify.py",
+   "protected_object": "Сверка прогона EXP-2026-4204 с замороженным предсказанием.",
+   "judged": true
+  },
+  {
+   "check": "tools/apply_patch.py",
+   "protected_object": "apply_patch.py -- единственная разрешённая замена текста в кодовых файлах.",
+   "judged": true
+  },
+  {
+   "check": "tools/atlas_build.py",
+   "protected_object": "tools/atlas_build.py — собирает docs/ATLAS.md из данных репозитория.",
+   "judged": true
+  },
+  {
+   "check": "tools/check_derived.py",
+   "protected_object": "tools/check_derived.py — мета-чек реестра производных артефактов (X-07, `4.5).",
+   "judged": true
+  },
+  {
+   "check": "tools/contradiction_graph.py",
+   "protected_object": "tools/contradiction_graph.py — граф научных альтернатив (аудит A `3.4).",
+   "judged": true
+  },
+  {
+   "check": "tools/design_reprioritize.py",
+   "protected_object": "tools/design_reprioritize.py — очередь дизайнов можно ПЕРЕПИСАТЬ по Lean-контексту.",
+   "judged": true
+  },
+  {
+   "check": "tools/disk_guard.py",
+   "protected_object": "tools/disk_guard.py — не давать диску кончиться.",
+   "judged": true
+  },
+  {
+   "check": "tools/elephant_map_build.py",
+   "protected_object": "tools/elephant_map_build.py — карта слона повторяется сама: блок срезов собирается из находок.",
+   "judged": true
+  },
+  {
+   "check": "tools/elephant_table.py",
+   "protected_object": "tools/elephant_table.py — M-114: генерируемая таблица частей слона.",
+   "judged": true
+  },
+  {
+   "check": "tools/empirical_scan.py",
+   "protected_object": "tools/empirical_scan.py — цепочка «passed-эксперимент → Lean-теорема».",
+   "judged": true
+  },
+  {
+   "check": "tools/evidence_integrate.py",
+   "protected_object": "tools/evidence_integrate.py — turn a trustworthy result into *proposed* evidence.",
+   "judged": true
+  },
+  {
+   "check": "tools/experiment_metrics.py",
+   "protected_object": "tools/experiment_metrics.py — honest metrics for the experimenter contour.",
+   "judged": true
+  },
+  {
+   "check": "tools/experiment_opportunity.py",
+   "protected_object": "tools/experiment_opportunity.py — Experiment Opportunity Engine.",
+   "judged": true
+  },
+  {
+   "check": "tools/experiment_passport.py",
+   "protected_object": "tools/experiment_passport.py — build an Experiment Passport from a bundle.",
+   "judged": true
+  },
+  {
+   "check": "tools/experiment_prerun.py",
+   "protected_object": "tools/experiment_prerun.py — pre-run gate for experiment designs.",
+   "judged": true
+  },
+  {
+   "check": "tools/fix_prose_numbers.py",
+   "protected_object": "tools/fix_prose_numbers.py — прозаические числа Lean: проверка (по умолчанию) и привод к дереву.",
+   "judged": true
+  },
+  {
+   "check": "tools/front_quota.py",
+   "protected_object": "Квота ready-доски по T-P1-4: чем публиковать knowledge-задачи.",
+   "judged": true
+  },
+  {
+   "check": "tools/gate_coverage.py",
+   "protected_object": "GC-1: агрегатор покрытия гейта — кто в гейте, кто легаси, кто сирота.",
+   "judged": true
+  },
+  {
+   "check": "tools/gate_sections.py",
+   "protected_object": "Дрейф секций гейта: do_* функции run.sh против списков all/gate_wait_all (AUD-T5).",
+   "judged": true
+  },
+  {
+   "check": "tools/gen_status.py",
+   "protected_object": "Генератор docs/STATUS.md — единый живой статус проекта (B1).",
+   "judged": true
+  },
+  {
+   "check": "tools/gen_witness_lean.py",
+   "protected_object": "tools/gen_witness_lean.py — печатает `laws/Medium/WitnessFlux.lean` из живого замера.",
+   "judged": true
+  },
+  {
+   "check": "tools/goal_queue.py",
+   "protected_object": "tools/goal_queue.py — очередь ходов по импакту цели, пересматриваемая каждый цикл.",
+   "judged": true
+  },
+  {
+   "check": "tools/goal_vector.py",
+   "protected_object": "Compute distance to the goal from evidence; ratchet forbids silent regression.",
+   "judged": true
+  },
+  {
+   "check": "tools/impact_report.py",
+   "protected_object": "Импакт против затраченного времени (новый прибор, ответ на вопрос владельца 07.12).",
+   "judged": true
+  },
+  {
+   "check": "tools/inbox_gate.py",
+   "protected_object": "tools/inbox_gate.py — почта, которую НЕЛЬЗЯ не прочитать, и её слив без потерь.",
+   "judged": true
+  },
+  {
+   "check": "tools/instruction_lint.py",
+   "protected_object": "instruction_lint.py -- the instruction core is read by agents; count it, then dedupe it.",
+   "judged": true
+  },
+  {
+   "check": "tools/kg_mining.py",
+   "protected_object": "T-P2-4: майнинг накопленного KG вместо расширения — пять направлений.",
+   "judged": true
+  },
+  {
+   "check": "tools/lab_metrics.py",
+   "protected_object": "tools/lab_metrics.py — метрики лабы из control.db + документов -> docs/agent/METRICS.md.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_baseline.py",
+   "protected_object": "tools/lean_baseline.py - reproduce the Lean baseline and reconcile the link registry.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_batch.py",
+   "protected_object": "tools/lean_batch.py — много Lean-модулей в ОДНОМ процессе.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_blueprint.py",
+   "protected_object": "tools/lean_blueprint.py — карта модуля: объявления, вложенные шаги, импорты.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_changed.sh",
+   "protected_object": "tools/lean_changed.sh — проверять только ИЗМЕНЁННЫЕ Lean-модули.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_context.py",
+   "protected_object": "tools/lean_context.py — ВСЕ теоремы Lean перед дизайном эксперимента.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_contract.py",
+   "protected_object": "tools/lean_contract.py - validate lean-task/v2 and lean-result/v2 documents.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_frontier.py",
+   "protected_object": "tools/lean_frontier.py — где Lean может дать НОВОЕ (граница знания).",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_impact.py",
+   "protected_object": "tools/lean_impact.py - dependency-aware incremental scope for laws/.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_kg_bridge.py",
+   "protected_object": "tools/lean_kg_bridge.py - build a KG-ready proposal from the pinned Lean index.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_lab_handoff.py",
+   "protected_object": "tools/lean_lab_handoff.py - turn accepted Lean links into testable lab candidates.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_leaf_goals.py",
+   "protected_object": "tools/lean_leaf_goals.py — незакрытые места в Lean-файле: адрес, имя, глубина.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_module_graph.py",
+   "protected_object": "tools/lean_module_graph.py — сколько в laws/ рёбер и одиночек (Medium+Legacy).",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_research_queue.py",
+   "protected_object": "tools/lean_research_queue.py - derive Lean task candidates from KG gaps.",
+   "judged": true
+  },
+  {
+   "check": "tools/lean_stepwise.sh",
+   "protected_object": "tools/lean_stepwise.sh — проверка Lean ПО МОДУЛЮ, с чекпойнтом и продолжением.",
+   "judged": true
+  },
+  {
+   "check": "tools/lit_coverage.py",
+   "protected_object": "Coverage of the literature registry: what each record can actually support.",
+   "judged": true
+  },
+  {
+   "check": "tools/live_numbers.py",
+   "protected_object": "Generate/check live numeric markers in Markdown from the repository tree.",
+   "judged": true
+  },
+  {
+   "check": "tools/main_inbox.py",
+   "protected_object": "tools/main_inbox.py — ЕДИНЫЙ вход: все сообщения от всех ролей в одном файле.",
+   "judged": true
+  },
+  {
+   "check": "tools/map.py",
+   "protected_object": "Карта: приём атомарных ячеек, агрегация и масштабирование.",
+   "judged": true
+  },
+  {
+   "check": "tools/map_duplicates.py",
+   "protected_object": "Поиск дублей в литературной карте: один и тот же факт, внесённый дважды.",
+   "judged": true
+  },
+  {
+   "check": "tools/map_orphans.py",
+   "protected_object": "Ячейки карты без единой связи и правило цеттелькастена для новых ячеек.",
+   "judged": true
+  },
+  {
+   "check": "tools/materialize_artifacts.py",
+   "protected_object": "Материализовать сданные артефакты из control plane в `results/<id>/`.",
+   "judged": true
+  },
+  {
+   "check": "tools/maw_profile.py",
+   "protected_object": "tools/maw_profile.py — MAW-профиль последовательности (минимальные отсутствующие слова).",
+   "judged": true
+  },
+  {
+   "check": "tools/memory_guard.py",
+   "protected_object": "tools/memory_guard.py — следить за памятью ноутбука и возвращать её хосту.",
+   "judged": true
+  },
+  {
+   "check": "tools/migration_prereg.py",
+   "protected_object": "tools/migration_prereg.py — предрегистрация языковой миграции с дискриминирующим предсказанием.",
+   "judged": true
+  },
+  {
+   "check": "tools/net_export.py",
+   "protected_object": "tools/net_export.py — экспорт миров/сетей в JSON-сеть (S3-мост, RAF-DET).",
+   "judged": true
+  },
+  {
+   "check": "tools/next_step.py",
+   "protected_object": "tools/next_step.py — какой шаг ближе к слону: ранжирование клауз docs/GOAL-CLAUSES.md.",
+   "judged": true
+  },
+  {
+   "check": "tools/novelty_check.py",
+   "protected_object": "tools/novelty_check.py — нова ли теорема для целевой библиотеки.",
+   "judged": true
+  },
+  {
+   "check": "tools/orphan_submissions.py",
+   "protected_object": "tools/orphan_submissions.py — сдачи, которые некому валидировать (P-097).",
+   "judged": true
+  },
+  {
+   "check": "tools/perf_baseline.py",
+   "protected_object": "tools/perf_baseline.py — генерирует docs/performance/BASELINE.md из леджера.",
+   "judged": true
+  },
+  {
+   "check": "tools/perf_ledger.py",
+   "protected_object": "tools/perf_ledger.py — измеряемый леджер длительностей гейта (JSONL).",
+   "judged": true
+  },
+  {
+   "check": "tools/prereg_check.py",
+   "protected_object": "T-P2-3: предрегистрации линии D-Q4…D-Q9 и scoreboard §6.3.",
+   "judged": true
+  },
+  {
+   "check": "tools/prereg_check_method.py",
+   "protected_object": "tools/prereg_check_method.py — проверка предрегистрации по МЕТОДУ.",
+   "judged": true
+  },
+  {
+   "check": "tools/prereg_new.py",
+   "protected_object": "tools/prereg_new.py — предрегистрация по методу (docs/PREREG-METHOD.md).",
+   "judged": true
+  },
+  {
+   "check": "tools/questions_count.py",
+   "protected_object": "tools/questions_count.py — счёт открытых вопросов из данных (X-07).",
+   "judged": true
+  },
+  {
+   "check": "tools/readme_regen.py",
+   "protected_object": "tools/readme_regen.py — автоматический рерайт тех частей README, что стареют.",
+   "judged": true
+  },
+  {
+   "check": "tools/receipt.py",
+   "protected_object": "tools/receipt.py — квитанция приёмки: один файл с хешами вместо ручной сборки.",
+   "judged": true
+  },
+  {
+   "check": "tools/reg_artifact_audit.py",
+   "protected_object": "tools/reg_artifact_audit.py — чем перепроверить каждую строку REGISTRY.md.",
+   "judged": true
+  },
+  {
+   "check": "tools/research_priority.py",
+   "protected_object": "Расхождение конфига или входа. Ловится в main -> exit 2.",
+   "judged": true
+  },
+  {
+   "check": "tools/rng_result_audit.py",
+   "protected_object": "Report historic result records whose RNG pairing cannot be reproduced.",
+   "judged": true
+  },
+  {
+   "check": "tools/run_cache.py",
+   "protected_object": "tools/run_cache.py — кэш прогонов сетки, который промахивается при любом сомнении.",
+   "judged": true
+  },
+  {
+   "check": "tools/slack_margin.py",
+   "protected_object": "tools/slack_margin.py — кандидат в запас организации, который НЕ прошёл проверку (цикл 1199).",
+   "judged": true
+  },
+  {
+   "check": "tools/strict_front.py",
+   "protected_object": "Метрика M-03 «строгая опора на узлах активного фронта» — часть `tools/lab_metrics.py`.",
+   "judged": true
+  },
+  {
+   "check": "tools/strict_support.py",
+   "protected_object": "tools/strict_support.py — доля строгой опоры (кандидат M-02, audit §6.2).",
+   "judged": true
+  },
+  {
+   "check": "tools/system_state.py",
+   "protected_object": "tools/system_state.py — один снимок состояния исследовательской системы.",
+   "judged": true
+  },
+  {
+   "check": "tools/translation_notes_lint.py",
+   "protected_object": "Проверка `docs/TRANSLATION-NOTES.md` (T-P2-6): формат заметки перевода.",
+   "judged": true
+  },
+  {
+   "check": "tools/trusted_reproducibility.py",
+   "protected_object": "tools/trusted_reproducibility.py — доказательство «две независимые сборки».",
+   "judged": true
+  },
+  {
+   "check": "tools/two_level_check.py",
+   "protected_object": "tools/two_level_check.py — `F3` на нашем материале, а не на одном примере.",
+   "judged": true
+  },
+  {
+   "check": "tools/unanchored_nodes.py",
+   "protected_object": "Какие узлы дерева ни на что не опираются?",
+   "judged": true
+  },
+  {
+   "check": "tools/units_symbol_audit.py",
+   "protected_object": "Полнота таблицы единиц: есть ли в записи формулы символ, для которого нет единицы.",
+   "judged": true
+  },
+  {
+   "check": "tools/upstream_candidates.py",
+   "protected_object": "tools/upstream_candidates.py — какие наши теоремы годятся для PR в Mathlib.",
+   "judged": true
+  },
+  {
+   "check": "tools/wiring_audit.py",
+   "protected_object": "Все ли проверки подключены к гейту? Если файл есть, а `run.sh` его не вызывает — он мёртв.",
+   "judged": true
+  },
+  {
+   "check": "checks/cascade_ceiling.py",
+   "protected_object": "checks/cascade_ceiling.py — потолочный гейт каскада (E0.1a; в репо с цикла 1445, 21.12).",
+   "judged": true
+  },
+  {
+   "check": "checks/resource_margin.py",
+   "protected_object": "checks/resource_margin.py — точная проверка запаса прочности общего пула (MATH-PILOT-01).",
+   "judged": true
+  },
+  {
+   "check": "checks/closure_separation.py",
+   "protected_object": "checks/closure_separation.py — exact finite COT/RAF/MassMaintaining/step separation.",
+   "judged": true
+  },
+  {
+   "check": "lab/cli/main.py",
+   "protected_object": "lab/cli/main.py — CLI selftest Verification Plane, invoked by the canonical repository gate.",
+   "judged": true
+  }
+ ]
 }
