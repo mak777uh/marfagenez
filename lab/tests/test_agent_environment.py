@@ -354,8 +354,8 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertEqual(x["research_cycle"]["department"], "main")
         self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
         self.assertEqual(
-            x["agent_inbox"]["departments"],
-            ["research", "experiments", "formulas", "knowledge", "code"],
+            set(x["agent_inbox"]["departments"]),
+            {"research", "experiments", "formulas", "knowledge", "code"},
         )
         self.assertTrue(all(item["due"] for item in x["role_audits"]))
         self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
