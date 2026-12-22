@@ -709,12 +709,16 @@ def _load_math_north_star(root: Path) -> dict[str, Any]:
         (index for index in range(goal_index + 1, len(lines)) if lines[index].startswith("## ")),
         len(lines),
     )
-    terminal_text = "\\n".join(lines[start:end]).strip()
+    terminal_text = "\n".join(lines[start:end]).strip()
     if len(terminal_text) < 200:
         raise EnvironmentError(f"mathematical North Star goal section is unexpectedly short: {relpath}")
+    phase_match = re.search(r"\b(infrastructure_preparation|scientific_work_enabled)\b", terminal_text)
+    if phase_match is None:
+        raise EnvironmentError(f"mathematical North Star has no recognized rollout phase: {relpath}")
     return {
         "source": relpath,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "phase": phase_match.group(1),
         "content": content,
         "terminal_text": terminal_text,
         "note": (
