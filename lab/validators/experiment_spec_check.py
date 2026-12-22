@@ -514,7 +514,17 @@ def _fixture(root: pathlib.Path) -> pathlib.Path:
                            "void": "Fix the instrument and rerun only after the control gate is green.",
                            "passed_with_comparator_drift": "Comparator misses the repro threshold for the reason named before the run; measurement stands, repro stays FAIL with the explanation."},
         "cost": {"design": 1, "execution": 4, "analysis": 1, "review": 1, "reproduction": 2,
-                 "total": 9, "unit": "relative", "budget_ref": "CAMP-SELFTEST"},
+                 "total": 9, "unit": "relative", "budget_ref": "CAMP-SELFTEST",
+                 "compute_placement": {
+                     "target": "cpu",
+                     "reason": "Small deterministic workload; CPU avoids GPU setup and transfer overhead.",
+                     "estimated_wall_seconds": 1.0,
+                     "estimated_peak_memory_bytes": 1048576,
+                     "compile_overhead_considered": True,
+                     "transfer_overhead_considered": True,
+                     "smallest_sufficient_test": "Run the smallest exact case that separates the two predicted outcomes.",
+                     "cheaper_alternatives": ["symbolic check", "exact enumeration"]
+                 }},
         "reproducibility": {"driver": "driver.rs", "driver_sha256": dsha, "toolchain": {"rust": "1.90"},
                             "environment": "wsl", "raw_hash_policy": "sha256 of every raw file",
                             "independent_reproduction_plan": "second agent rebuilds and compares raw hashes"},
@@ -541,6 +551,20 @@ def selftest() -> int:
         if schema_errors or overall(checks) != PASS:
             print("selftest valid case FAILED", schema_errors, checks, file=sys.stderr)
             return 1
+
+        # The compute-placement extension is optional for backward compatibility,
+        # but when supplied it is fully schema-checked.
+        legacy = json.loads(json.dumps(doc))
+        legacy["cost"].pop("compute_placement")
+        if validate(legacy, schema, schema):
+            print("selftest legacy design without compute_placement must remain valid", file=sys.stderr)
+            return 1
+        invalid_compute = json.loads(json.dumps(doc))
+        invalid_compute["cost"]["compute_placement"]["target"] = "tpu"
+        if not validate(invalid_compute, schema, schema):
+            print("selftest invalid compute target must fail schema validation", file=sys.stderr)
+            return 1
+
         mutations = {
             "R001": lambda d: d["research"]["competing_hypotheses"].pop(),
             "R002": lambda d: d["research"]["competing_hypotheses"][1]["predictions"][0].update(value=1.5),
