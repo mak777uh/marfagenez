@@ -897,6 +897,8 @@ def _verification_interface(workspace_root: Path, base_commit: str, *, coordinat
             f"--base {base_commit} --workspace-root {workspace_root} --tier integration"
         ),
         "receipt_command": "python3 lab/cli/main.py verify receipts",
+        "action_audit_command": "python3 lab/cli/main.py verify action-audit",
+        "action_registry_command": "python3 lab/cli/main.py verify actions",
         "execution_policy": (
             "coordinator may run registered plans only in the canonical trusted checkout"
             if coordinator else
@@ -909,6 +911,87 @@ def _verification_interface(workspace_root: Path, base_commit: str, *, coordinat
             "BLOCKED": "missing route, stale source, technical error or failed prerequisite",
             "ESCALATE": "full gate or explicit human review required",
         },
+    }
+
+
+def _verification_frontier(
+    environment_root: Path, workspace_root: Path, base_commit: str, *,
+    coordinator: bool = False,
+) -> dict[str, Any]:
+    """Compile a compact, read-only verification frontier for the agent context.
+
+    The trusted registry and tools come from environment_root. Changes are
+    collected from workspace_root against its immutable task base. A worker is
+    never granted execution authority by receiving this planning result.
+    """
+    from lab.verification.plane import build_plan
+
+    try:
+        plan = build_plan(
+            workspace_root, base_ref=base_commit, tier="targeted",
+            registry_root=environment_root,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {
+            "schema": "marfagenez.verification-frontier/v1",
+            "status": "UNAVAILABLE",
+            "actionable": False,
+            "worker_execution_allowed": False,
+            "coordinator_may_run_registered_plan": False,
+            "error": f"{type(exc).__name__}: {str(exc)[:1200]}",
+            "interpretation": (
+                "Verification planning could not be completed. Treat this as unavailable, "
+                "not as an empty diff or a PASS."
+            ),
+        }
+
+    changed = plan["changed_paths"]
+    reasons = plan.get("check_selection_reasons", {})
+    if plan["status"] == "BLOCKED":
+        next_step = "resolve blockers and unmapped paths before selective verification"
+    elif plan["full_gate_required_paths"]:
+        next_step = "run the canonical full repository gate"
+    elif plan["manual_review_required"]:
+        next_step = "obtain the required human review; mechanical PASS cannot accept the science"
+    elif plan["deferred_checks"]:
+        next_step = "run the integration tier in trusted validation before claiming completeness"
+    elif plan["status"] == "NO_CHANGES":
+        next_step = "no workspace delta is currently visible to the verification planner"
+    elif plan["status"] == "READY":
+        next_step = "request trusted selective validation; worker worktrees remain plan-only"
+    else:
+        next_step = "inspect the plan and follow its escalation state"
+
+    return {
+        "schema": "marfagenez.verification-frontier/v1",
+        "status": plan["status"],
+        "registry_sha256": plan["registry_sha256"],
+        "trusted_environment_head": plan["trusted_environment_head"],
+        "base_commit": plan["base_commit"],
+        "changed_path_count": len(changed),
+        "changed_paths_preview": changed[:40],
+        "changed_paths_truncated": len(changed) > 40,
+        "impacted_artifacts": plan["impacted_artifacts"],
+        "selected_checks": plan["selected_checks"],
+        "deferred_checks": plan["deferred_checks"],
+        "check_selection_reasons": {key: reasons[key] for key in list(reasons)[:80]},
+        "check_reasons_truncated": len(reasons) > 80,
+        "manual_review_required": plan["manual_review_required"],
+        "unmatched_paths": plan["unmatched_paths"],
+        "full_gate_required_paths": plan["full_gate_required_paths"],
+        "blockers": plan["blockers"],
+        "worker_execution_allowed": False,
+        "coordinator_may_run_registered_plan": bool(
+            coordinator and plan["status"] in {"READY", "NO_CHANGES", "ESCALATE"}
+            and not plan["full_gate_required_paths"] and not plan["blockers"]
+        ),
+        "next_step": next_step,
+        "cache_policy": plan["cache_policy"],
+        "interpretation": (
+            "This is a planning snapshot from the trusted current registry and the task-base "
+            "workspace. It does not grant capabilities, execute checks, validate candidate code, "
+            "or constitute scientific/integration acceptance."
+        ),
     }
 
 
@@ -1149,6 +1232,9 @@ def compile_context(
             ),
         },
         "verification": _verification_interface(workspace_root, resolved_base),
+        "verification_frontier": _verification_frontier(
+            environment_root, workspace_root, resolved_base, coordinator=False
+        ),
         "task": {
             "id": task_id,
             "version": task["current_version"],
@@ -1485,6 +1571,9 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
         },
         "task": None,
         "verification": _verification_interface(root, head, coordinator=True),
+        "verification_frontier": _verification_frontier(
+            root, root, head, coordinator=True
+        ),
         "authorization": {
             "granted_by_context_compiler": False,
             "operation_authority": "existing Control Plane + trusted runtime + owner approval",
@@ -1531,6 +1620,7 @@ def render_text(context: dict[str, Any]) -> str:
             f"AGENT CONTEXT {context['schema']} — {context['state']} / COORDINATOR",
             f"Agent: {agent['agent_id']} / profile={agent['workcell']['kind']}",
             f"Verification: {context['verification']['plan_command']}",
+            f"Verification frontier: {context.get('verification_frontier', {}).get('status', 'UNAVAILABLE')}",
             f"Git: {context['workspace']['git_branch']} @ {context['workspace']['git_head']}",
             f"Dirty worktree: {context['workspace']['dirty']} ({len(context['workspace']['dirty_paths'])} paths)",
             f"Ready tasks: {len(cp['ready_tasks'])} (list capped at 50)",
@@ -1575,6 +1665,7 @@ def render_text(context: dict[str, Any]) -> str:
         f"Task: {task['id']} v{task['version']} — {task['title']}",
         f"Verification plan: {context['verification']['plan_command']}",
         f"Verification execution: {context['verification']['execution_policy']}",
+        f"Verification frontier: {context.get('verification_frontier', {}).get('status', 'UNAVAILABLE')}",
         f"Environment: {context['environment']['git_head']} ({context['environment']['git_branch']})",
         f"Task base: {task['base_commit']} (workspace HEAD {context['workspace']['git_head']})",
         f"Lease: {lease['lease_id']} epoch={lease['lease_epoch']} expires={lease['expires_at']}",
