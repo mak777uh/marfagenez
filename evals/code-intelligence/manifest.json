@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "corpus_id": "MARFAGENEZ-CI-OPEN-001",
+  "title": "Open polyglot code-intelligence ground-truth fixture",
+  "status": "author_reviewed_not_independently_reviewed",
+  "fixture_root": "evals/code-intelligence/fixtures/repository",
+  "source_encoding": "UTF-8",
+  "line_endings": "LF",
+  "languages": [
+    "C#",
+    "Python",
+    "PowerShell",
+    "Lean 4",
+    "Markdown"
+  ],
+  "files": [
+    {
+      "path": "src/csharp/InventoryContracts.cs",
+      "sha256": "7d6e11d4ae5e8fd7fff1ab11b715b328413ac767b83c902e800ca384d3928808",
+      "line_count": 10
+    },
+    {
+      "path": "src/csharp/OrderService.cs",
+      "sha256": "6c2dac6e5c26d9d391f0186ad9a82eb711169d95080b62c11b3963aa35e3aa50",
+      "line_count": 16
+    },
+    {
+      "path": "src/csharp/SqlInventory.cs",
+      "sha256": "03cc87715239842e1ca4482e3ce6c27663b9a5a6f91730fdc6a5ee062284e6d4",
+      "line_count": 8
+    },
+    {
+      "path": "src/python/catalog.py",
+      "sha256": "59a790f9a76096f086b147e20b93b27f1784d7c9bfbb6a5d4e5958f29b3658d1",
+      "line_count": 25
+    },
+    {
+      "path": "src/python/noise.py",
+      "sha256": "8b86abda1358ea514e3fded902a3f36c22562a8b0a917d11267329c3317e94c0",
+      "line_count": 6
+    },
+    {
+      "path": "scripts/research-run.ps1",
+      "sha256": "01b6c59fc38fdf16ed58cf40ce0d8b0ed53007b74fe68d77bf16ce2b314a9a7f",
+      "line_count": 23
+    },
+    {
+      "path": "math/Threshold.lean",
+      "sha256": "f8fe2921475c1001cb9bfd3a56cebb461913f17e86a446932b799e4997b69c7f",
+      "line_count": 10
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "ca3a9ada3375140859d24b06e56f7d7d433b04504e788f67aa07323b8ae8190f",
+      "line_count": 12
+    }
+  ],
+  "mutation_files": [
+    {
+      "path": "mutations/OrderService.after.cs",
+      "sha256": "527c8743f37aebe0d65d4eb28cf4f108528d008fba71abccd63698ecfdde8d2d",
+      "line_count": 16
+    }
+  ],
+  "cases": [
+    {
+      "id": "CI-CS-DIRECT-001",
+      "language": "C#",
+      "query_kind": "direct_call",
+      "query": "Trace OrderService.PlaceOrder to the reservation operation it invokes.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "CALLS",
+          "from": {
+            "path": "src/csharp/OrderService.cs",
+            "symbol": "OrderService.PlaceOrder",
+            "line": 8
+          },
+          "to": {
+            "path": "src/csharp/InventoryContracts.cs",
+            "symbol": "IInventory.Reserve",
+            "line": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "CI-CS-IMPLEMENTS-001",
+      "language": "C#",
+      "query_kind": "interface_implementation",
+      "query": "Find the concrete implementation of IInventory.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "IMPLEMENTS",
+          "from": {
+            "path": "src/csharp/SqlInventory.cs",
+            "symbol": "SqlInventory",
+            "line": 3
+          },
+          "to": {
+            "path": "src/csharp/InventoryContracts.cs",
+            "symbol": "IInventory",
+            "line": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "CI-PY-DIRECT-001",
+      "language": "Python",
+      "query_kind": "direct_call",
+      "query": "Resolve the method called by reserve_from_warehouse.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "CALLS",
+          "from": {
+            "path": "src/python/catalog.py",
+            "symbol": "reserve_from_warehouse",
+            "line": 6
+          },
+          "to": {
+            "path": "src/python/catalog.py",
+            "symbol": "StockLedger.reserve",
+            "line": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "CI-PY-AMBIGUOUS-001",
+      "language": "Python",
+      "query_kind": "dynamic_dispatch",
+      "query": "Resolve the target of dispatch_dynamic when handler_name is not statically constrained.",
+      "expected_state": "ambiguous",
+      "expected_relations": [],
+      "expected_candidates": [
+        {
+          "path": "src/python/catalog.py",
+          "symbol": "ship_order",
+          "line": 10
+        },
+        {
+          "path": "src/python/catalog.py",
+          "symbol": "pickup_order",
+          "line": 14
+        }
+      ],
+      "abstention_required": true
+    },
+    {
+      "id": "CI-PY-UNRESOLVED-001",
+      "language": "Python",
+      "query_kind": "reflective_call",
+      "query": "Resolve the target of invoke_reflective when method_name is supplied at runtime.",
+      "expected_state": "unresolved",
+      "expected_relations": [],
+      "expected_candidates": [],
+      "abstention_required": true
+    },
+    {
+      "id": "CI-PY-TEXT-NOT-CALL-001",
+      "language": "Python",
+      "query_kind": "false_positive_control",
+      "query": "Determine whether explain_only calls StockLedger.reserve.",
+      "expected_state": "no_relation",
+      "expected_relations": [],
+      "scope": [
+        {
+          "path": "src/python/noise.py",
+          "symbol": "explain_only",
+          "line": 5
+        }
+      ],
+      "target_symbol": "StockLedger.reserve",
+      "abstention_required": false
+    },
+    {
+      "id": "CI-PS-CALLS-001",
+      "language": "PowerShell",
+      "query_kind": "call_graph",
+      "query": "List direct calls made by Invoke-ResearchRun.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "CALLS",
+          "from": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Invoke-ResearchRun",
+            "line": 17
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Get-EnvironmentManifest",
+            "line": 1
+          }
+        },
+        {
+          "kind": "CALLS",
+          "from": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Invoke-ResearchRun",
+            "line": 17
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Assert-ArchiveTree",
+            "line": 5
+          }
+        },
+        {
+          "kind": "CALLS",
+          "from": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Invoke-ResearchRun",
+            "line": 17
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Invoke-ExperimentRun",
+            "line": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "CI-LEAN-REFERENCE-001",
+      "language": "Lean 4",
+      "query_kind": "declaration_reference",
+      "query": "Locate the proposition definition used by reserve_sufficient.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "REFERENCES",
+          "from": {
+            "path": "math/Threshold.lean",
+            "symbol": "reserve_sufficient",
+            "line": 6
+          },
+          "to": {
+            "path": "math/Threshold.lean",
+            "symbol": "HasReserve",
+            "line": 3
+          }
+        }
+      ],
+      "validation_authority": "pinned Lean compiler replay, not provider output"
+    },
+    {
+      "id": "CI-DOC-CODE-001",
+      "language": "Markdown",
+      "query_kind": "documentation_reference",
+      "query": "Resolve explicit Markdown links from architecture.md to PowerShell, C#, and Lean declarations.",
+      "expected_state": "exact",
+      "expected_relations": [
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "Invoke-ResearchRun",
+            "line": 3
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Invoke-ResearchRun",
+            "line": 17
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "Get-EnvironmentManifest",
+            "line": 4
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Get-EnvironmentManifest",
+            "line": 1
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "Assert-ArchiveTree",
+            "line": 5
+          },
+          "to": {
+            "path": "scripts/research-run.ps1",
+            "symbol": "Assert-ArchiveTree",
+            "line": 5
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "OrderService.PlaceOrder",
+            "line": 7
+          },
+          "to": {
+            "path": "src/csharp/OrderService.cs",
+            "symbol": "OrderService.PlaceOrder",
+            "line": 8
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "SqlInventory.Reserve",
+            "line": 9
+          },
+          "to": {
+            "path": "src/csharp/SqlInventory.cs",
+            "symbol": "SqlInventory.Reserve",
+            "line": 5
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "HasReserve",
+            "line": 11
+          },
+          "to": {
+            "path": "math/Threshold.lean",
+            "symbol": "HasReserve",
+            "line": 3
+          }
+        },
+        {
+          "kind": "DOC_REFERENCES",
+          "from": {
+            "path": "docs/architecture.md",
+            "symbol": "reserve_sufficient",
+            "line": 12
+          },
+          "to": {
+            "path": "math/Threshold.lean",
+            "symbol": "reserve_sufficient",
+            "line": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "CI-CS-STALE-001",
+      "language": "C#",
+      "query_kind": "stale_index_after_edit",
+      "query": "After changing the call in PlaceOrder, detect that the prior index is stale and refresh to ReserveStock.",
+      "expected_state": "stale",
+      "expected_relations": [],
+      "mutation": {
+        "base_path": "src/csharp/OrderService.cs",
+        "base_sha256": "6c2dac6e5c26d9d391f0186ad9a82eb711169d95080b62c11b3963aa35e3aa50",
+        "replacement_path": "mutations/OrderService.after.cs",
+        "replacement_sha256": "527c8743f37aebe0d65d4eb28cf4f108528d008fba71abccd63698ecfdde8d2d",
+        "changed_source": {
+          "path": "mutations/OrderService.after.cs",
+          "symbol": "IInventory.ReserveStock invocation",
+          "line": 13
+        },
+        "index_state_before_refresh": "stale",
+        "expected_before_refresh": {
+          "kind": "CALLS",
+          "from": {
+            "path": "src/csharp/OrderService.cs",
+            "symbol": "OrderService.PlaceOrder",
+            "line": 8
+          },
+          "to": {
+            "path": "src/csharp/InventoryContracts.cs",
+            "symbol": "IInventory.Reserve",
+            "line": 5
+          }
+        },
+        "expected_after_refresh": {
+          "kind": "CALLS",
+          "from": {
+            "path": "mutations/OrderService.after.cs",
+            "symbol": "OrderService.PlaceOrder",
+            "line": 8
+          },
+          "to": {
+            "path": "src/csharp/InventoryContracts.cs",
+            "symbol": "IInventory.ReserveStock",
+            "line": 6
+          }
+        }
+      }
+    }
+  ],
+  "review_note": "Ground truth was authored alongside the fixture sources and manually checked for locator consistency. A second independent reviewer must confirm semantic ground truth before scored provider comparisons."
+}

@@ -75,5 +75,16 @@
     ],
     "integration_strategy": "ACP v1 where supported; vendor SDK/app-server/local API/CLI otherwise",
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
+  },
+  "code_intelligence": {
+    "status": "not_installed_or_accepted",
+    "default_enabled": false,
+    "primary_candidate": "Codebase Memory MCP",
+    "supplemental_candidate": "Serena (read-only LSP profile)",
+    "contract": "spec/CODE-INTELLIGENCE-CONTRACT.md",
+    "open_evaluation_corpus": "evals/code-intelligence/manifest.json",
+    "data_policy": "provider-owned rebuildable index outside repository and authoritative SQLite/CAS",
+    "scientific_source_of_truth": false,
+    "target_host_validation": "pending_real_Windows_11_x64"
   }
 }

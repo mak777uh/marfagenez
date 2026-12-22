@@ -1,0 +1,2 @@
+# Keep the byte-pinned evaluation fixtures identical across Windows checkouts.
+/evals/code-intelligence/** text eol=lf

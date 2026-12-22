@@ -38,9 +38,11 @@ switch ($Command) {
         $archiveStatus = Invoke-GitText -Arguments @('status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching', '--', 'marfagenez1')
         Assert-Condition ([string]::IsNullOrWhiteSpace($archiveStatus)) 'Archive working tree has no tracked, untracked, or ignored changes.'
         Assert-Condition (@($manifest.platform.additional_os_targets).Count -eq 0) 'No additional operating-system target is declared.'
-        foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md')) {
+        foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md', 'ADR/0003-code-intelligence-providers.md', 'spec/CODE-INTELLIGENCE-CONTRACT.md', 'evals/code-intelligence/manifest.json', 'scripts/verify-code-intelligence-fixtures.ps1')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
+        & (Join-Path $repoRoot 'scripts/verify-code-intelligence-fixtures.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Open code-intelligence fixture corpus and SHA-256 pins are valid.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
         $workflowRoot = Join-Path $repoRoot '.github/workflows'
         $workflowFiles = @(Get-ChildItem -LiteralPath $workflowRoot -File -Recurse | Where-Object { $_.Extension -in @('.yml', '.yaml') })
