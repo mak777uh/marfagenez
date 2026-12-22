@@ -186,6 +186,16 @@ def validate_receipt_payload(
 
 def _read_git_or_worktree(repo_root: Path, relative_path: str) -> bytes:
     safe = _safe_relative_path(relative_path)
+    tree_entry = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-tree", "-z", "HEAD", "--", safe],
+        capture_output=True,
+        timeout=10,
+        check=False,
+    )
+    if tree_entry.returncode == 0 and tree_entry.stdout:
+        metadata = tree_entry.stdout.split(b"\\t", 1)[0].split()
+        if len(metadata) != 3 or metadata[0] == b"120000" or metadata[1] != b"blob":
+            raise ValueError("receipt/evidence artifact must be a regular committed file, not a symlink or tree")
     proc = subprocess.run(
         ["git", "-C", str(repo_root), "show", f"HEAD:{safe}"],
         capture_output=True,
@@ -268,6 +278,18 @@ def check_submission_receipt(
         if task_version is None or task is None:
             return failed("trusted TaskVersion or task record is missing")
         task_payload = json.loads(task_version["payload_json"])
+        unsigned_task = dict(task_payload)
+        declared_task_sha = unsigned_task.pop("task_version_sha256", None)
+        calculated_task_sha = hashlib.sha256(
+            json.dumps(
+                unsigned_task, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+        ).hexdigest()
+        if (
+            declared_task_sha != task_version["task_version_sha256"]
+            or calculated_task_sha != task_version["task_version_sha256"]
+        ):
+            return failed("trusted TaskVersion payload does not match its content hash")
         if profile_name != f"{task['department']}-cycle-v1":
             return failed("opt-in cycle profile does not match the task department")
         if (
