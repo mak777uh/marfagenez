@@ -1,0 +1,62 @@
+{
+  "profile": "experiments-cycle-v1",
+  "version": "1.0.0",
+  "description": "Opt-in cross-surface cycle profile. Preserves experiments-v1/1.0.0 profile checks and adds the immutable research-cycle receipt requirement.",
+  "checks": [
+    {
+      "name": "intake_blobs_sha256",
+      "description": "sha256 всех intake-блобов бандла совпадают с заявленными в submission"
+    },
+    {
+      "name": "write_scope_paths",
+      "description": "все артефакты лежат строго внутри write_scope задачи"
+    },
+    {
+      "name": "base_commit_source_match",
+      "description": "base_commit задачи является предком HEAD ветки, из которой сдан бандл"
+    },
+    {
+      "name": "reproduce_binary",
+      "description": "бинарь воспроизводится из исходников на base_commit с тем же toolchain"
+    },
+    {
+      "name": "reproduce_runs",
+      "description": "прогоны воспроизводятся побайтово (raw-выходы идентичны)"
+    },
+    {
+      "name": "reproduce_raw_primary",
+      "description": "primary raw-выход воспроизведён побайтово"
+    },
+    {
+      "name": "reproduce_raw_deferred",
+      "description": "deferred raw-выход воспроизведён побайтово"
+    },
+    {
+      "name": "reproduce_analysis",
+      "description": "аналитические метрики пересчитаны из raw и совпадают с заявленными"
+    },
+    {
+      "name": "predictions_controls",
+      "description": "все предсказания подтверждены, все контроли дают заявленный исход"
+    },
+    {
+      "name": "cross_links_provenance",
+      "description": "перекрёстные ссылки бандла (FINDING, зависимости) имеют валидное происхождение"
+    },
+    {
+      "name": "finding_doc_consistency",
+      "description": "FINDING-документ согласован с числами бандла"
+    },
+    {
+      "name": "research_cycle_receipt",
+      "description": "The submission contains exactly one content-addressed research-cycle/receipt.json bound to the immutable TaskVersion, with truthful literature/formal/empirical status, ordered before/during/after evidence and Control Plane handoffs to main."
+    }
+  ],
+  "registered_by": "main",
+  "registered_at": "2026-11-29T12:21:52Z",
+  "precedents": [
+    "VAL-SUB-EXP-2026-4106-1-01",
+    "VAL-SUB-EXP-2026-4107-1-01"
+  ],
+  "note": "Opt-in profile derived from experiments-v1/1.0.0. It is not assigned retroactively: main must pin this exact profile/version on a newly published TaskVersion. Legacy tasks remain on their original immutable profile. The receipt is process evidence only and cannot promote scientific status or replace review."
+}
