@@ -44,7 +44,7 @@ def _parse_time(value: Any, field: str) -> datetime:
 
 
 def _safe_relative_path(value: Any) -> str:
-    if not isinstance(value, str) or not value or "\\" in value or "\\x00" in value:
+    if not isinstance(value, str) or not value or "\\" in value or chr(0) in value:
         raise ValueError("artifact path must be a non-empty POSIX relative path without NUL/backslash")
     raw_parts = value.split("/")
     path = PurePosixPath(value)
@@ -220,7 +220,7 @@ def _read_verified_blob(
         path = store.path(digest)
         mode = path.lstat().st_mode
         if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
-            raise ValueError("uploaded artifact blob is not a regular file")
+            raise ValueError("uploaded artifact blob is a symlink or is not a regular file")
         fd = os.open(str(path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
     except BadRequest as exc:
         raise ValueError(f"artifact store rejected blob: {exc}") from exc
