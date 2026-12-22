@@ -693,16 +693,20 @@ def _load_math_north_star(root: Path) -> dict[str, Any]:
     content = path.read_text(encoding="utf-8").strip()
     if not content.startswith("# MATH-CONTOUR-ROLE-001"):
         raise EnvironmentError(f"invalid mathematical North Star header in {relpath}")
+    phase_heading = "## 0. Текущая фаза внедрения — только обвязка"
     goal_heading = "## 1. Главная цель, которую агент должен видеть"
     lines = content.splitlines()
     try:
-        start = lines.index(goal_heading)
+        start = lines.index(phase_heading)
+        goal_index = lines.index(goal_heading)
     except ValueError as exc:
         raise EnvironmentError(
-            f"mathematical North Star lacks its required goal section: {relpath}"
+            f"mathematical North Star lacks its phase or goal section: {relpath}"
         ) from exc
+    if goal_index <= start:
+        raise EnvironmentError(f"mathematical North Star sections are out of order: {relpath}")
     end = next(
-        (index for index in range(start + 1, len(lines)) if lines[index].startswith("## ")),
+        (index for index in range(goal_index + 1, len(lines)) if lines[index].startswith("## ")),
         len(lines),
     )
     terminal_text = "\\n".join(lines[start:end]).strip()
