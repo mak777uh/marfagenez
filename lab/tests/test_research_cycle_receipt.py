@@ -488,6 +488,30 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         self.assertEqual(result["rc"], 1)
         self.assertIn("does not match the task department", result["evidence"])
 
+    def test_receipt_blob_cannot_be_reused_from_another_agent_upload(self):
+        self.conn.execute(
+            "UPDATE uploads SET agent_id=? WHERE upload_id=?",
+            ("different-agent", self.upload_id),
+        )
+        self.conn.commit()
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("not uploaded by the submitting agent", result["evidence"])
+
+    def test_receipt_metadata_media_type_must_match_submission(self):
+        receipt = next(x for x in self.artifacts if x["path"] == "research-cycle/receipt.json")
+        receipt["media_type"] = "text/plain"
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("metadata disagrees", result["evidence"])
+
+    def test_receipt_excess_size_is_rejected_before_blob_read(self):
+        receipt = next(x for x in self.artifacts if x["path"] == "research-cycle/receipt.json")
+        receipt["bytes"] = 64 * 1024 + 1
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("exceeds the 65536-byte limit", result["evidence"])
+
     def test_tampered_uploaded_evidence_blob_is_rejected(self):
         digest = self.blob_digests["evidence/query-log.json"]
         self.store.path(digest).write_bytes(b'{"query":"tampered blob"}')
