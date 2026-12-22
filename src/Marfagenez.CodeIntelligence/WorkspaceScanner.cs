@@ -171,16 +171,7 @@ public static class WorkspaceScanner
             .ThenBy(warning => warning.Code, StringComparer.Ordinal)
             .ToList();
 
-        var snapshotPayload = new
-        {
-            schema_version = 1,
-            files,
-            excluded_paths = excluded,
-            warnings
-        };
-
-        var snapshotBytes = JsonSerializer.SerializeToUtf8Bytes(snapshotPayload);
-        var snapshotId = Convert.ToHexString(SHA256.HashData(snapshotBytes)).ToLowerInvariant();
+        var snapshotId = ComputeSnapshotId(files, excluded, warnings);
         var bytesHashed = files.Sum(file => file.SizeBytes);
         var coverageState = warnings.Count > 0
             ? "UNKNOWN"
@@ -200,6 +191,29 @@ public static class WorkspaceScanner
             Files: files,
             ExcludedPaths: excluded,
             Warnings: warnings);
+    }
+
+    public static string ComputeWorkspaceId(string workspacePath)
+    {
+        var workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspacePath);
+        return HashText(workspaceRoot.ToUpperInvariant());
+    }
+
+    public static string ComputeSnapshotId(
+        IReadOnlyList<FileSnapshot> files,
+        IReadOnlyList<ExcludedPath> excludedPaths,
+        IReadOnlyList<ScanWarning> warnings)
+    {
+        var snapshotPayload = new
+        {
+            schema_version = 1,
+            files,
+            excluded_paths = excludedPaths,
+            warnings
+        };
+
+        var snapshotBytes = JsonSerializer.SerializeToUtf8Bytes(snapshotPayload);
+        return Convert.ToHexString(SHA256.HashData(snapshotBytes)).ToLowerInvariant();
     }
 
     private static string MakeRelativePath(string workspaceRoot, string path)
