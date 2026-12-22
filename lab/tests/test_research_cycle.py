@@ -71,6 +71,36 @@ class ResearchCycleTests(unittest.TestCase):
             self.assertFalse(cycle["cycle_complete"])
             self.assertTrue(cycle["role_is_not_a_graph_boundary"])
 
+    def test_receipt_is_required_only_by_the_exact_pinned_opt_in_profile(self):
+        opt_in = build_research_cycle(
+            "formulas",
+            task_id="MATH-1",
+            validators=[{"profile": "formulas-cycle-v1", "version": "1.0.0"}],
+        )
+        self.assertTrue(opt_in["receipt_contract"]["required_for_submission"])
+        self.assertEqual(
+            opt_in["receipt_contract"]["pinned_validator"],
+            {"profile": "formulas-cycle-v1", "version": "1.0.0"},
+        )
+        self.assertEqual(
+            opt_in["enforcement_status"],
+            "pinned_opt_in_submission_validator_enforces_receipt",
+        )
+        self.assertEqual(
+            opt_in["receipt_contract"]["scientific_status_effect"],
+            "none; receipt validation proves process/artifact integrity only",
+        )
+
+    def test_legacy_validator_does_not_acquire_a_new_receipt_requirement(self):
+        legacy = build_research_cycle(
+            "formulas",
+            task_id="MATH-1",
+            validators=[{"profile": "formulas-v1", "version": "1.0.0"}],
+        )
+        self.assertFalse(legacy["receipt_contract"]["required_for_submission"])
+        self.assertIsNone(legacy["receipt_contract"]["pinned_validator"])
+        self.assertIn("does not require a cycle receipt", legacy["enforcement_status"])
+
     def test_task_references_are_collected_without_inventing_links(self):
         cycle = build_research_cycle(
             "experiments",
