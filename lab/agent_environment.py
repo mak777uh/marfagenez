@@ -1752,6 +1752,10 @@ def render_text(context: dict[str, Any]) -> str:
             "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
             *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
             "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+            "",
+            f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
+            *agent["workcell"]["operational_context"].splitlines(),
+            "=== END ROLE CONTRACT ===",
         ]
         cycle = context.get("research_cycle", {})
         for stage in ("before", "during", "after"):
@@ -1837,6 +1841,10 @@ def render_text(context: dict[str, Any]) -> str:
         "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
         *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
         "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+        "",
+        f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
+        *agent["workcell"]["operational_context"].splitlines(),
+        "=== END ROLE CONTRACT ===",
     ]
     cycle = context.get("research_cycle", {})
     for stage in ("before", "during", "after"):
