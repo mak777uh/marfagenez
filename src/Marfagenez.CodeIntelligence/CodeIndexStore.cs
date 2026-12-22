@@ -615,9 +615,9 @@ public sealed class CodeIndexStore
     {
         var relative = Path.GetRelativePath(root, candidate);
         return !Path.IsPathRooted(relative) &&
-               relative != "." &&
-               relative != ".." &&
-               !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+               (relative == "." ||
+                (relative != ".." &&
+                 !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)));
     }
 
     private static bool HasPathSegment(string path, string segment) =>
