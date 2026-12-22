@@ -38,7 +38,8 @@ class AgentEnvironmentTests(unittest.TestCase):
             "lab/workcells/graph/ROLE.md", "lab/policy/rights.json", "lab/schemas/v1/task.schema.json",
             "lab/schemas/v1/common.schema.json", "lab/service/control.py",
             "lab/agent_environment.py", "lab/cli/main.py", "tools/agent_enter.py",
-            "docs/COMMON-OBLIGATIONS.md", "docs/TOOLS-REGISTRY.md",
+            "docs/COMMON-OBLIGATIONS.md", "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
+            "lab/research_cycle.py", "docs/TOOLS-REGISTRY.md",
             "docs/ATLAS.md", "docs/QUEUE.md", "lab/workcells/coder/ROLE.md",
             "tools/fixture.py", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
         ]
@@ -108,6 +109,15 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "4. Обязанность: суточный аудит своей работы",
                 "5. Обязанность: память машины",
                 "6. Обязанность: сообщать main о проблемах и предложениях",
+            ],
+            "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md": [
+                "1. One scientific cycle across all roles",
+                "2. Before, during and after",
+                "3. Demand-bounded retrieval and impact",
+                "4. Inter-agent messages and safe boundaries",
+                "5. Daily role audits and laboratory audit",
+                "6. Terminal commands and operational limits",
+                "7. Rollout and retirement of legacy paths",
             ],
             "docs/TOOLS-REGISTRY.md": [
                 "1. Как понять, что инструмент живой",
