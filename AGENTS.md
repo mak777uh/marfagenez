@@ -9,6 +9,14 @@
 - GPU-зависимости не ставить в базовую среду: PyTorch/CUDA/CuPy подключать только под задачу, с Windows wheels и отдельной фиксацией версий/VRAM.
 - Не отключать Defender и не добавлять широкие exclusions ради скорости.
 
+## Native harnesses
+- Агенты выполняются в собственных native harnesses; не создавать универсальный agent loop в Marfagenez.
+- Kernel управляет outer task, workspace, capabilities, budgets, session references, evidence/provenance и независимой проверкой.
+- Не давать harness прямой записи в authoritative SQLite/CAS, archive, Git credentials или sealed holdout.
+- Harness-owned memory и session history остаются у harness; shared handoff — только typed, provenance-backed artifacts.
+- Использовать тонкие native adapters: ACP v1 где поддерживается, vendor SDK/app-server/API в остальных случаях. Не считать MCP заменой session lifecycle.
+- Approval UI и Job Objects не считаются security sandbox; unattended use требует проверенной Windows OS boundary.
+
 ## Архив
 - `marfagenez1/**` — неизменяемый read-only snapshot прежнего репозитория.
 - Никогда не изменять, форматировать, переименовывать или запускать код из `marfagenez1/`.

@@ -12,3 +12,7 @@
 | Диск заполняется CAS/artifacts | Потеря возможности восстановить runtime | Quotas, disk-growth metrics, dry-run GC, backup/restore |
 | Defender/backup вмешивается в latency | Неверные benchmark выводы | Измерять реальную среду; не отключать защиту глобально |
 | Теория устарела при планировании опыта | Пустые или неверно интерпретированные эксперименты | Frontier-freshness probe + theory-void gate + import T1–T7 |
+| Harness/tool plugin обходит заявленные permissions | Запись/сеть/секреты за пределами task | Pin plugin/profile; OS boundary; H4 adversarial tests; no authoritative mounts |
+| Native session/event log неполон | Невозможно доказать tool provenance или восстановить run | Observability completeness; preserve native session ref; lower trust tier; never fabricate events |
+| Cross-harness review contaminated | Ложная независимость evaluator | Typed artifact-only handoff; log shared model/provider/context/data; distinct rubric and sealed tests |
+| Harness memory leaks across tasks | Контекстная контаминация/утечка целей | Fresh session by default; resume only same task lineage; explicit memory-import record |

@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 2.5 — Windows-native revision  
+**Версия:** 3.0 — harness-first, multi-harness Windows-native architecture  
 **Дата:** 2026-12-23  
 **Статус:** принята операционная платформа Windows 11 x64; этот документ — действующий план новой системы. Исполняемый научный runtime ещё не создан.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -31,6 +31,8 @@
 
 Они могут поддерживать друг друга, но не заменяют друг друга.
 
+**Архитектурное решение v3.0 — native harnesses first:** агенты выполняются внутри собственных harness-сред (DeepSeek Harness, Codex, Antigravity CLI и другие). Marfagenez не реализует свой универсальный agent loop, model-turn scheduler, plugin manager, context compactor или native subagent runtime. Управляющее ядро является внешним research control plane: выдаёт task contracts, выбирает harness по capabilities/profile и измеренным результатам, назначает рабочее пространство, управляет внешним lifecycle/budget/capabilities, принимает artifacts, проверяет и фиксирует научный результат. Внутренние loop, модели, контекст, память, plugins, tools, approvals, UI и subagents принадлежат выбранному harness.
+
 **Итоговый принцип:** новая система должна не только изучать самоэволюцию, но и проверять принципы на собственной организации и на внешних задачах; при этом математическое представление связывает уровни, а независимые проверки не позволяют принять полезность за доказательство научной гипотезы.
 
 ---
@@ -52,6 +54,23 @@
 - Архив `marfagenez1/` не изменяется и не исполняется. Новые CI и тесты работают только на Windows runner; локальная приёмка отдельно выполняется на Windows 11.
 
 **Архитектурное следствие:** убрать из текущего плана platform bake-off и совместимость между ОС. Освободившееся время направить на NTFS/SQLite crash correctness, process lifecycle, ACL, воспроизводимость и ранний объектный научный результат.
+
+## 0.2. Harness-first: два уровня управления
+
+Marfagenez состоит из двух разных контуров:
+
+1. **Outer research control plane — Marfagenez.** Source of truth для ResearchTask, harness registry/profile pins, budgets, capability policy, workspaces/worktrees, outer lifecycle, result taxonomy, provenance, independent evaluation and rollback.
+2. **Inner agent runtime — native harness.** Самостоятельный agent loop, model/provider integration, context/memory/compaction, plugins/tools/skills/hooks, native subagents, approval/UI и native session/event log.
+
+Kernel не должен управлять каждым model turn или переписывать harness-native tool routing. Он управляет запуском/возобновлением задачи как целого и её внешней приёмкой.
+
+**Adapter contract** определён в `spec/HARNESS-CONTRACT.md`. Внутренний контракт Marfagenez не равен ACP: каждый adapter выбирает наиболее полный официальный интерфейс harness — ACP v1, vendor SDK, app-server/JSON-RPC, local HTTP API или machine-readable CLI. ACP v1 используется первым общим путём там, где он реализован. ACP v2 остаётся Preview/not frozen и не является обязательным.
+
+**Harness identity не определяет роль навсегда.** Один и тот же математический исследователь может запускаться в Codex, DSH или другом harness для разных задач. Router выбирает допустимый profile на основании task requirements и измеренной производительности; до H1 это UNKNOWN.
+
+Нативная session memory остаётся у harness. Marfagenez хранит session reference, profile/config/plugin digests, exposed event metadata, approved exports, outputs и observability completeness. Скрытая память и внутренний chain-of-thought не копируются в общую научную базу. Новые задачи по умолчанию получают новые sessions и явный ContextBundle; continuation допустим только внутри объявленной task lineage.
+
+Ни MCP, ни approval UI, ни Job Objects по отдельности не дают полной изоляции. MCP предоставляет task-scoped capabilities; adapter управляет session lifecycle; Windows OS boundary ограничивает процессы и ресурсы; broker защищает authoritative DB/CAS/holdout. Каждый слой проверяется отдельно.
 
 ## 1. Цель: четыре связанные оси и три проверочных контура
 
@@ -276,10 +295,18 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 24. Вся активная GitHub Actions automation исполняется на Windows runners; platform matrix запрещена.
 25. Authoritative database и CAS находятся на локальном NTFS вне Git; database writes проходят через один writer boundary.
 26. Системные процессы запускаются и завершаются контролируемо средствами Windows/.NET; shell interpolation запрещена.
+27. Агенты работают внутри native harnesses; Marfagenez не реализует универсальный inner agent loop.
+28. Harness-owned session state и private memory остаются у harness; shared memory contains only provenance-backed artifacts and explicit handoffs.
+29. Каждый HarnessRun фиксирует harness/profile/adapter/model/tool versions, workspace, capability grants, event visibility и resource budget.
+30. Harness не имеет прямой записи в authoritative SQLite/CAS, archive, evaluator secrets или sealed holdout.
+31. Native harness approvals не заменяют OS-level isolation; Job Objects не являются sandbox.
+32. Transport adapters сохраняют native capabilities; ACP/MCP не навязываются как единственный интерфейс.
+33. Selection of harness per task family is empirical; no permanent role-to-harness assignment before bake-off.
+34. Cross-harness review transfers typed artifacts, not hidden prompts/private memory; different harness does not automatically mean independent evaluator.
 
 ---
 
-## 4. Task Contract v2.3
+## 4. Task Contract v2.4
 
 Минимальные обязательные поля:
 
@@ -306,6 +333,10 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 - `epistemic_debt`, `known_unknowns`;
 - `reviewers`, `two_key_requirement`;
 - `durable_diff`, `cold_start_test_id`, если заявляется улучшение системы.
+- `harness_requirements` — необходимые native capabilities, transport/session lifecycle, observability floor, OS-isolation tier and forbidden features; не предписывает продукт без необходимости.
+- `harness_profile_id` — фиксируется при назначении; `harness_profile_digest` и adapter version обязательны для каждого HarnessRun.
+- `workspace_policy`, `native_session_policy` (fresh by default / resume within same task lineage only), `event_retention_policy`.
+- `independence_requirements` для evaluator/reviewer: модель/provider, harness, context, dataset and rubric separation; native subagent не считается автоматически независимым.
 
 Инфраструктурная задача обязана назвать научный или практический bottleneck, который она разблокирует, и измерение этого bottleneck. «Улучшить архитектуру» без такого обоснования недостаточно.
 
@@ -369,13 +400,19 @@ Context Compiler строит минимальный контекст для к�
 
 Права выдаются только координатором по task contract. Для каждого действия — actor, capability, target, purpose, expiry, audit event. `marfagenez1/**` всегда read-only и вне write allowlist. В P0/P1 записи разрешены только в перечисленные активные каталоги корня; проверка обязана сравнивать tree SHA архива с закреплённым значением. Текстовая policy сама по себе не является security boundary.
 
+Каждый harness получает только отдельный task workspace/worktree и список capability tools. Прямой доступ к SQLite, CAS write root, Git credentials, archive, evaluator secrets и holdout запрещён. Artifact publication, claim candidate, progress, evidence retrieval and request-capability идут через scoped broker. Native shell/file tools harness должны быть отключены или ограничены проверенным Windows boundary; если конкретный harness не позволяет это сделать, он допускается только в низкодоверенной disposable задаче.
+
+Управление model/provider selection остаётся native harness responsibility. Marfagenez фиксирует выбранный provider/model/version и cost metadata, но не проксирует model turns через общий kernel-owned IChatClient. Microsoft.Extensions.AI допустим только для kernel-owned one-shot evaluations/utilities, не для native agents.
+
 ---
 
 
 
 ### 5.5. Контекстные траектории и маршруты ролей
 
-Роль — не постоянная сущность и не отдельная «личность» агента. Это версионируемая перспектива, реализованная маршрутом информации, доверия и разрешённых запросов. Траектория — фактическая последовательность ContextBundle и handoff-артефактов в ходе Run.
+Роль — не постоянная сущность и не отдельная «личность» агента. Это версионируемая перспектива, реализованная маршрутом информации, доверия и разрешённых запросов. Траектория — фактическая последовательность ContextBundle и handoff-артефактов в ходе Run. Harness selection является отдельным решением registry/router; role label не привязывает задачу к конкретному продукту, а harness profile не меняет scientific objective.
+
+Harness private memory/context stays native. ContextBundle передаёт только outer task inputs and explicit evidence; не пытается воспроизвести внутренний prompt, compaction или memory model harness.
 
 Маршрут задаётся machine-readable manifest (например, context/routes/<route>.json) и включает route_id/version, kernel allowlist, фазы, порядок источников, allow/deny rules, trust labels, byte budgets, truncation policy, reactive tools/capabilities и handoff schema.
 
@@ -452,35 +489,42 @@ Context Compiler строит минимальный контекст для к�
 
 Не выводить универсальный закон из того, что изменение пережило один рестарт или один benchmark. Сначала построить таксономию режимов сохранения/потери, затем конкурирующие модели, затем различающие предсказания. PLSC связывает E, P-harness, P-world и фундаментальную тему организации, но результаты каждого домена остаются отдельными claims.
 
-### 5.8. Роли и порядок активации: математика раньше литературы и крупных экспериментов
+### 5.8. Роли, компетенции и native harness selection
 
-Роли — временные компетенции/маршруты задач, а не постоянные должности с монополией на данные. Система может начать с одного главного агента, который переключает контексты/инструменты, и позднее выделить независимые процессы там, где это даёт измеримый выигрыш.
+Роли — временные компетенции/маршруты задач, а не постоянные должности и не продукты. Scientist, mathematician, experimentalist, skeptic, security reviewer, integrator и literature researcher могут исполняться в разных native harnesses. Никакая роль заранее не закрепляется за DeepSeek, Codex, Antigravity или иным продуктом.
 
-**Предпочтительный порядок активации компетенций:**
+**Порядок научной активации сохраняется:**
 
-1. **Математический исследователь — первый полноценный научный агент.** Получает доступ к новому математическому ядру и read-only legacy corpus: старым Lean-формализациям, формулам, claims, экспериментальным результатам и литературным записям. Его задача — не механически перенести все файлы, а реконструировать математические объекты, зависимости, предпосылки, доказательства, контрпримеры, эмпирические основания и открытые разрывы. Он формирует новую математическую онтологию и новый граф с нуля, а старые данные использует как справочник/источник свидетельств. Параллельно может искать внешние математические и физические формализации, публикации и альтернативные представления.
-2. **Литературный исследователь — после появления первого рабочего математического каркаса.** Он не копирует старый литературный граф. Строит собственный evidence graph, используя вопросы/комментарии математика, экспериментатора и открытые пробелы. Проверяет первоисточники, извлекает определения, условия, измерения, единицы, методы, ограничения и противоречия. Возвращает математике не только источники, но и контрпримеры, альтернативные определения, неизвестные связи и предложения по формализации.
-3. **Малые уточняющие эксперименты — доступны математическому агенту с самого начала.** Математик может проектировать и запускать ограниченные диагностические вычисления/эксперименты, когда они дешёво различают формализации или уточняют параметр/предпосылку. До запуска: вопрос, competing predictions, минимальный дизайн, критерий остановки, оценка стоимости, hardware-fit и план проверки. Это не требует раннего запуска отдельного полномасштабного экспериментатора.
-4. **Экспериментатор крупных миров — поздняя компетенция.** Активируется, когда математический каркас и evidence base показывают, что крупный эксперимент даст больший ожидаемый вклад, чем дальнейшая математическая/литературная работа. Он отвечает за большие среды, серии, preregistration, ресурсные экономики, репликации и независимую оценку. Решение о запуске должно быть обосновано ожидаемым различением гипотез и полной стоимостью.
-5. **Остальные роли — по доказанной необходимости.** Например, инженер runtime/security, evaluator, curator данных, практический benchmark-агент. Не создавать роли заранее ради симметрии организационной схемы.
+1. **Математический исследователь — первая полноценная научная компетенция.** Он работает в выбранном native harness, получает новый математический контур и read-only legacy evidence, импортирует T1–T7 и формирует новые MathObjects. Его harness может иметь свои tools/subagents/context, но результат передаётся наружу через typed artifacts.
+2. **Литературный исследователь** включается после первого рабочего математического каркаса. Его native harness использует структурированные источники и первичную литературу; evidence возвращается с locator/provenance.
+3. **Малые диагностические эксперименты** доступны рано после theory-void, resource, observation and execution-safety gates. Их запускают детерминированные Python/Lean workers или агент через ограниченные tools; экспериментальный runner не заменяется свободным shell.
+4. **Экспериментатор крупных миров** активируется после математического и evidence gate. Его harness управляет исследованиями и инструментами, но model/world simulation остаётся отдельной научной программой с protocol, seeds, controls and reproducibility.
+5. **Skeptic/evaluator/integrator** могут работать в других harnesses, но независимость доказывается отдельными условиями и не возникает от простой смены harness.
+6. **Остальные компетенции** подключаются по измеренному bottleneck.
+
+### Harness router
+
+Для каждого task kind router проверяет:
+- required native capabilities (coding, terminal, browser/research, MCP, structured output, subagents, session resume, artifacts);
+- observability floor (full / hooked / partial / final-output-only);
+- approved OS-isolation tier and network mode;
+- provider/model policy, account/quota and cost ceiling;
+- profile/plugin/skill pins;
+- workload family benchmark results and uncertainty.
+
+Выбор остаётся UNKNOWN, пока same-task bake-off не покажет разницу. Router может направить одну задачу двум harnesses для proposer/reviewer только если это заранее предусмотрено acceptance; cross-harness review не является автоматическим голосованием большинства.
+
+### Native subagents and cross-harness delegation
+
+Внутренние subagents harness остаются под управлением harness. Marfagenez не пытается перехватить каждый внутренний handoff. Для внешней декомпозиции kernel создаёт новые ResearchTasks/HarnessRuns и связывает их через parent_task_id и typed handoff artifacts.
+
+Native subagent, использующий тот же parent context/model/session, считается зависимой ветвью одного исполнителя, а не независимым reviewer. Для критической проверки нужен отдельный evaluator route, по возможности с другим harness и model/provider family, frozen rubric и без доступа к sealed answers.
 
 Математик не становится единственным владельцем истины: литературные свидетельства, вычислительные результаты, формальные доказательства и независимые проверки сохраняют отдельные типы и статусы. Его центральная роль — связывать и формализовать, а не повышать статус evidence по своему усмотрению.
 
-**Математический агент как координатор исследовательского спроса.** Каждая новая формализация должна порождать явные обратные запросы:
-- литературному агенту: какие определения, эмпирические оценки, контрпримеры или альтернативные теории нужны;
-- экспериментатору: какая переменная/режим/параметр различит конкурирующие модели;
-- системному агенту: какой инструмент/формат/вычислительный метод снижает цену проверки;
-- практическому контуру: на какой задаче можно независимо проверить переносимость метода.
-
-Эти запросы — обычные durable tasks с приоритетом, expected information gain, стоимостью и acceptance criteria. Обратная связь двусторонняя: литература и эксперименты могут менять математический каркас, а не только поставлять данные в него.
-
-**Почему литературный агент не первый:** до первичной математической карты широкий литературный сбор рискует стать неструктурированным накоплением. Это порядок приоритета, а не запрет читать литературу: математик с первого дня может искать необходимые первоисточники и делегировать точечные проверки, но отдельный широкомасштабный литературный поток запускается позже.
-
-**Почему крупный экспериментатор последний:** дорогостоящие миры должны запускаться не ради активности, а когда существует конкретная математическая неопределённость, которую они способны разрешить, и когда малые тесты недостаточны.
-
 ## 6. Порядок реализации и параллельные дорожки
 
-Порядок исполнения фиксирован вокруг одного Windows-native стека: минимальный eval corpus начинается внутри P1; P1.5 создаёт disposable vertical slice на C#/.NET 10 + Python/Lean process adapters; P3 проверяет этот стек на одном workload; после этого P4 укрепляет durable runtime на NTFS. Это не выбор между платформами или независимыми kernel-реализациями.
+Порядок исполнения фиксирован вокруг одного Windows-native control plane и нескольких native harnesses: P1 создаёт harness inventory; P1.5 добавляет первый адаптер к существующему harness и проверяет одну сквозную вертикаль; P2 сравнивает harnesses на одинаковых задачах; P3 доказывает Windows lifecycle, permissions и OS boundary; P4 укрепляет durable outer runtime на NTFS. Это не выбор между платформами или независимыми kernel-реализациями.
 
 ### P0-min — минимальный исполняемый контур
 
@@ -494,6 +538,8 @@ Context Compiler строит минимальный контекст для к�
 - тест пяти исходов (UNKNOWN≠PASS);
 - canary firewall (враждебная инструкция остаётся quoted data);
 - route-lint v0;
+- schema lint для HarnessRegistry/HarnessProfile и `spec/HARNESS-CONTRACT.md`;
+- обязательный запрет на custom inner agent loop в активной архитектуре;
 - theory-void preflight и frontier-freshness probe для математических задач.
 
 P0-min DoD: gate запускается на Windows, обнаруживает planted defect, выдаёт правильный outcome; попытка изменить archive tree блокируется; Windows-only workflow проходит; UNKNOWN не превращается в PASS. Не расширять gate количеством секций до этого.
@@ -504,7 +550,7 @@ P0-min DoD: gate запускается на Windows, обнаруживает p
 
 Артефакты:
 - `README.md`, `AGENTS.md`, `KERNEL.md`, `DECISIONS.md`, `RISK-REGISTER.md`;
-- `spec/BOUNDARIES.md`, `spec/TASK-CONTRACT.md`, `spec/OUTCOME-TAXONOMY.md`;
+- `spec/BOUNDARIES.md`, `spec/TASK-CONTRACT.md`, `spec/OUTCOME-TAXONOMY.md`, `spec/HARNESS-CONTRACT.md`;
 - `BASELINE.md`, `environment-manifest.json`, `ADR/0001-platform.md`;
 - `prediction-ledger.jsonl`, `epistemic-debt.jsonl`;
 - `run.ps1` (единственный поддерживаемый project entrypoint);
@@ -534,9 +580,11 @@ P0b DoD:
 - canary firewall пройден;
 - owner review пакет укладывается в целевой короткий формат (проверить фактическое время, не объявлять ≤10 минут до измерения).
 
-### P1 — четыре якорных кейса и lazy evidence reconstruction
+### P1 — четыре якорных кейса, harness inventory и lazy evidence reconstruction
 
-**Выход:** четыре доказательно заполненных якорных case cards; остальные карточки создаются по требованию, когда новая работа реально использует claim. Не превращать число 12 в блокер вертикального среза.
+**Выход:** четыре доказательно заполненных якорных case cards, initial harness registry и профильные requirements; остальные карточки создаются по требованию, когда новая работа реально использует claim. Не превращать число 12 в блокер вертикального среза.
+
+H0 inventory: зафиксировать DSH, Codex, Antigravity CLI и Goose; при необходимости OpenCode/Gemini/Claude. Для каждого: exact release, license, Windows run path, native transport, session resume/cancel, event coverage, model/provider policy, plugins/subagents, credentials, sandbox, permission modes, child process handling and update channel. Сам inventory не означает adoption.
 
 Обязательные якоря: C-057 (L2 и вертикаль skeleton); C-079 (три нуля/negative case); C-111 (sign-flip fixture); C-142, C-143 и C-144 (frontier и ограничения каскада); T1–T7 и `CascadeCeiling.lean` как формальные якоря, которые импортируются read-only до нового вывода.
 
@@ -546,38 +594,37 @@ P0b DoD:
 
 Для каждой созданной карточки: claim status; raw artifact locator; code/config/toolchain hashes; exact replay command; environment/seed; controls/held-out boundary; cost/failure history; claim corrections; known/unknown/not reproducible.
 
-### P1.5 — расходный walking skeleton + dogfood compression
+### P1.5 — первый native-harness vertical slice
 
-**Выход:** первая сквозная вертикаль на C-057, не production runtime.
+**Выход:** первая сквозная вертикаль выполняется существующим native harness, а не собственным agent loop Marfagenez.
 
-Минимум:
-- Source, Artifact, Claim, Protocol/Run, Result, Review + provenance;
-- один task contract;
-- один ContextBundle v0;
-- базовый Instruction Firewall;
-- один импортированный исторический artifact;
-- один replay с raw output и result status;
-- durable record и восстановление после завершения процесса.
+Начальный контрастный набор:
+- **Codex** — официальный SDK для automation; app-server только когда требуются дополнительные native session/events/approval surface. MXC проверяется на целевом Windows 11.
+- **DeepSeek Harness** — automation-only ACP v1 stdio profile и plugin-composable Cordis runtime; prerelease/developer-preview, no security audit, low-trust until H0–H4 pass.
+- **Antigravity CLI** — ACP v1, process-per-session, structured stream-json and Windows AppContainer command sandbox; проверить запрет unsandboxed escapes.
+- **Goose** — следующий кандидат: ACP v1, persistent sessions; permission profile обязательно переключить с autonomous default.
 
-Это шесть начальных сущностей, не 14. Formula/Assumption добавляются при первом математическом объекте. Новый тип допускается, когда есть минимум два реальных экземпляра, которые нельзя корректно выразить существующими типами без потери семантики.
+P1.5 строит только:
+- HarnessRegistry/HarnessProfile records и version/profile digests;
+- один thin adapter для первого выбранного harness;
+- scoped Marfagenez capability bridge (MCP где нативно поддерживается; другой API не запрещён);
+- distinct task workspace/worktree;
+- ContextBundle handoff и typed ResultEnvelope;
+- capture native session ref, exposed events, artifact hashes, workspace diff and observability completeness;
+- outer cancellation/timeout/recovery and process/job cleanup;
+- один C-057 replay и один простой P-harness task в native harness.
 
-Skeleton должен быть расходным по производственной зрелости, но сразу использовать утверждённый Windows-стек: C#/.NET 10 для orchestration и durable task boundary, CPython 3.14 для scientific workers, Lean 4 для формальных объектов. Python и Lean запускаются отдельными процессами через типизированный контракт; не встраивать интерпретаторы в kernel на первом срезе. Не называть skeleton production runtime.
+Не писать собственный agent loop, model gateway, context compactor, plugin manager, chat memory или multi-agent scheduler. Не копировать скрытую внутреннюю память harness в Marfagenez.
 
-**Первый P-harness dogfood:** lossless compression собственного выбранного корпуса истории:
-- byte-exact round-trip обязателен;
-- total bits включают код, модель, словарь, headers, metadata и decoder requirements;
-- сравнение с zstd/xz (версии и параметры зафиксировать);
-- замороженный train/dev/test split и свежий holdout;
-- измерять encode/decode time, peak memory, CPU/GPU/energy где доступны;
-- сравнить обучение/подготовку модели и стоимость декодирования;
-- отдельная sandbox-проверка payload без помощи исходного корпуса;
-- если compressor не выигрывает по total cost/size, это отрицательный результат, не провал инфраструктуры.
+**Первый P-harness dogfood:** lossless compression собственного выбранного корпуса истории остаётся кандидатом на реальную задачу, не обязательным критерием превосходства. Сравнить с альтернативными практическими задачами по диагностической ценности, verifier quality и полной цене. Если compression не выигрывает по total cost/size, это отрицательный результат, не провал harness/инфраструктуры.
 
-### P2 — benchmark corpus и sealed holdout
+### P2 — same-task harness benchmark corpus и sealed holdout
 
 Каждый eval claim указывает tier: T0 open; T1 hash-committed/owner-only вне agent working tree; T2 техническая изоляция ключа/хранилища от agent FS; T3 внешний custodian. T1 не является double-blind; независимая проверка не заявляется при T0/T1. Tier — часть claim, не общая характеристика системы.
 
 Открытый corpus — для разработки. Sealed corpus — для независимой проверки, не доступен агентам и обычным процессам.
+
+H1 same-task bake-off: на одинаковых frozen task inputs сравнить минимум два native harness profiles (первый цикл Codex и DSH; Antigravity как third challenger, если его Win11 sandbox доступен). Уравнять ContextBundle, workspace fixture, tool capabilities, timeout and budget; по возможности использовать тот же model/provider, а различия отмечать как фактор. Несколько задач/seed и рандомизированный порядок предпочтительны. Сравнивать independent correctness, rework, evidence quality, wall time, cost, tool reliability, recovery, event coverage and security failures. Не ранжировать по stars или self-reported success.
 
 Single-operator setup не обеспечивает секретность одним policy-файлом. Sealed data:
 - хранится вне working tree и обычного agent FS;
@@ -589,36 +636,39 @@ Single-operator setup не обеспечивает секретность од�
 
 Если техническая изоляция недоступна, статус — NOT SEALED; нельзя заявлять независимую проверку.
 
-### P3 — проверка Windows-стека на workload skeleton
+### P3 — harness integration, Windows boundary and workload validation
 
-Не проводить соревнование операционных систем или полную перепись kernel на альтернативных языках. Платформа и базовый стек уже выбраны. На одном P1.5 workload подтвердить, что связка .NET → Python/Lean process boundary → SQLite/CAS работает на целевой Windows 11.
+Не проводить соревнование операционных систем или полную перепись kernel. На одинаковом workload подтвердить, что outer .NET control plane надёжно запускает и наблюдает native harnesses на целевой Windows 11.
 
 Проверить:
-- .NET 10 orchestrator против минимального прямого запуска worker только как контроль overhead, не как альтернативную архитектуру;
-- JSON/JSONL process contract, аргументы без shell interpolation, stdout/stderr и exit codes;
-- Python cold-start, imports, memory, process reuse и reproducibility;
-- Lean compile/replay и кэширование build outputs;
-- SQLite WAL + CAS на локальном NTFS под 1 writer и несколькими readers;
-- storage amplification, small-file cost, disk growth и quotas;
-- process cancellation, child-process cleanup, restart и stale lease recovery;
-- deterministic serialization, testability, developer/owner time и dependency maintenance.
+- native process startup with explicit executable/arguments and no shell interpolation;
+- transport adapter: ACP v1 stdio для DSH/Antigravity/Goose where supported; official Codex SDK/app-server; OpenCode local API only if adopted;
+- protocol version/capability negotiation, duplicate-submit protection, event ordering, cancellation, resume and process disconnect;
+- session persistence, exposed event coverage and native session refs;
+- harness profile pinning: binary/build, plugins, skills, MCP servers, settings, model/provider and environment;
+- workspace/worktree scoping, Git status/diff, publication through broker and no direct DB/CAS writes;
+- command isolation, network egress, child-process lifecycle and secrets access;
+- Codex MXC availability, Antigravity AppContainer behavior and DSH/Goose external isolation on actual host;
+- process/job resource limits and cleanup;
+- no silent approval escape, unsandboxed execution, direct network or plugin installation;
+- Windows edition/build, RAM/VRAM/disk and API/plan quota baselines.
 
-Rust или другая низкоуровневая реализация допускается только после профилирования конкретного hotspot, с отдельным benchmark, измеренным выигрышем и стоимостью сопровождения. Это не основание переписывать kernel.
+**P3 acceptance:** identical tasks can be assigned to different harnesses, their own native loops remain intact, outer lifecycle is recoverable, every output has a traceable session/profile/workspace reference, and forbidden paths/capabilities are physically denied. Any harness failing H4 remains low-trust and cannot access sensitive data or run unattended.
 
-Критерий P3: одинаковый workload воспроизводим на Windows 11 x64; найденные bottlenecks подтверждены измерениями; платформенная сложность не выросла без выигрыша. Кросс-платформенная переносимость не является acceptance criterion.
+### P4 — durable research control plane и транзакционные инварианты
 
-### P4 — durable runtime и транзакционные инварианты
-
-Production runtime строится после P3 на .NET 10. Authoritative data root — локальный NTFS, вне Git, без сетевого или синхронизируемого каталога. Путь задаётся через `MARFAGENEZ_HOME`; default — локальный профиль пользователя, но preflight обязан проверить фактическую точку монтирования/перенаправления.
+Production outer control plane строится после P3 на .NET 10; native agent execution remains inside the selected harness. Authoritative data root — локальный NTFS, вне Git, без сетевого или синхронизируемого каталога. Путь задаётся через `MARFAGENEZ_HOME`; default — локальный профиль пользователя, но preflight обязан проверить фактическую точку монтирования/перенаправления.
 
 Минимальные гарантии:
-- SQLite как источник истины task state; один writer service/queue, параллельные readers;
+- SQLite как единственный транзакционный источник истины для task/run/harness metadata, leases, event sequence and artifact references; один writer service/queue, параллельные readers;
 - WAL только для процессов на одной машине; не помещать WAL database на сетевой filesystem;
 - CAS blobs на локальном NTFS; blob публикуется только после hash/size/metadata validation;
 - атомарная фиксация task state и result;
 - no double-commit;
 - monotonic fencing;
-- append-only event/provenance;
+- append-only event/provenance in SQLite; JSONL — export/projection, not a separately dual-written authority;
+- HarnessRun/HarnessSessionRef metadata with native session reference and event-observability level; raw harness session store remains native to harness;
+- CAS publish protocol: staging write → flush/hash/size verification → immutable rename → SQLite transaction for artifact ref/event/task state; recovery handles orphan blobs/missing refs and never double-commits;
 - recovery после принудительного завершения процесса и restart;
 - idempotent retry;
 - явные lease/ownership transitions;
@@ -630,7 +680,8 @@ Windows-specific verification:
 - kill worker process tree в каждой критической точке записи и проверить recovery;
 - проверять поведение SQLite WAL, file locks, rename/replace и flush на фактическом NTFS;
 - проверять длинные пути, case-insensitive lookup/case-preserving names и ACL denied paths;
-- управлять деревьями worker-процессов и их ресурсами через Job Objects;
+- управлять outer harness/process trees и deterministic workers через Job Objects, но не считать Job Objects sandbox;
+- run command executors inside verified native sandbox (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary;
 - проверять restart после закрытия приложения, завершения пользовательской сессии и перезагрузки;
 - не заявлять power-loss durability только по результату обычного process-kill теста;
 - не отключать Microsoft Defender глобально и не добавлять широкие exclusions ради benchmark.
@@ -644,18 +695,23 @@ Windows-specific verification:
 
 Verus отложить до появления конкретного runtime invariant и оценки цены. Copy-gap фиксировать как epistemic debt, пока доказательство относится только к копии/абстрактной модели.
 
-### P5 — Context Compiler v1, routes и Instruction Firewall
+### P5 — ContextBundle handoff, harness routes and Instruction Firewall
 
 ContextBundle:
-- task contract;
+- task contract and harness requirements;
+- chosen harness profile digest and permitted native capabilities;
 - kernel version/digest;
 - relevant spec slices;
 - evidence and locators;
 - current durable state;
 - prior errors;
 - context regression signals;
-- capability grant;
-- budget/truncation manifest.
+- capability grant for external tools only;
+- harness handoff payload + source locators;
+- budget/truncation manifest;
+- harness profile requirements and workspace reference.
+
+ContextBundle is an input to a native harness, not a replacement for its private context compiler, memory or compaction. Harness-owned context state is recorded by reference and only explicit exported evidence is imported.
 
 Тесты:
 - same inputs → byte-identical bundle;
@@ -667,7 +723,7 @@ ContextBundle:
 - missing source provenance → UNKNOWN;
 - kernel version mismatch → BLOCK;
 - truncation stable under same byte budget;
-- cold-start agent restores competence;
+- cold-start harness run restores task competence from durable evidence bundle, with native private memory intentionally absent unless same-task continuation is declared;
 - context variants do not silently alter goal or acceptance.
 
 Cold-start protocol:
@@ -777,11 +833,13 @@ P7 acceptance:
 - reward/resource leakage (P-world);
 - benign controls и false-positive reporting.
 
-### P9 — Multi-agent и Reflex Arcs
+### P9 — Multi-harness orchestration, native subagents and Reflex Arcs
 
-Сначала один агент + durable task state. Затем несколько сменяемых workers с capabilities и независимыми review perspectives.
+После H0–H4 kernel может запускать несколько native harness sessions. Внутренние subagents и delegation остаются внутри того harness, который их предоставляет; Marfagenez не воспроизводит эти механизмы. Меж-harness координация происходит только через новые ResearchTasks и типизированные handoff artifacts.
 
-Роли не фиксируются как постоянные сущности; perspectives могут включать scientist, mathematician, experimentalist, skeptic, security reviewer, integrator. Proposer ≠ evaluator ≠ integrator на критических изменениях.
+Роли не фиксируются за продуктом: scientist, mathematician, experimentalist, skeptic, security reviewer, integrator могут исполняться разными harness profiles. Proposer ≠ evaluator ≠ integrator на критических изменениях; harness-native subagent из общей сессии не считается независимым evaluator.
+
+Для каждого harness profile хранить capability matrix, observability completeness, security tier, exact version/plugin/profile digest, native transport/version, cost and workload-fit evidence. Если harness имеет только final-output observability, не применять его для задач, где нужно доказать tool provenance или security trail.
 
 Reflex Arc:
 - обнаруженный инцидент;
@@ -853,6 +911,12 @@ Authoritative storage — SQLite + content-addressed blobs, JSONL для append-
 
 Один writer boundary обязателен. WAL позволяет читателям работать параллельно с writer, но все процессы должны находиться на одном host; authoritative DB на network share не размещать. WAL/backup/restore/crash assumptions подтверждать тестами на фактическом локальном NTFS, а не переносить из общих описаний SQLite.
 
+### Harness registry and run records
+
+Добавить типы Harness, HarnessProfile, HarnessAdapter, HarnessRun и NativeSessionRef. HarnessProfile фиксирует exact binary/build, adapter/transport version, configuration, plugins/extensions/skills/hooks/MCP servers, model/provider policy, permission mode, workspace policy, OS sandbox tier and resource limits.
+
+Каждый HarnessRun связывает task_id, run_id, attempt, harness/profile digest, native session ID/reference, workspace/worktree, capability set, started/ended, stop reason, execution status, observability level, event coverage, cost vector, artifact references, diff and verification. Native session content remains in harness storage; exported events and outputs are captured as CAS artifacts only when exposed/allowed. Do not store hidden chain-of-thought.
+
 Каждый artifact:
 - stable ID;
 - content hash;
@@ -867,6 +931,9 @@ Authoritative storage — SQLite + content-addressed blobs, JSONL для append-
 
 Каждый run:
 - protocol hash;
+- harness_id, harness_version, adapter_id/version, profile_digest;
+- native session reference and event observability completeness;
+- workspace/worktree reference and capability policy digest;
 - Windows environment manifest;
 - seed;
 - input artifact hashes;
@@ -975,7 +1042,7 @@ Science rubric: validity, controls, replication, scope, falsification, novelty, 
 
 ## 10. Независимая оценка, holdout и роли
 
-Proposer, evaluator и integrator должны быть разделены для критических изменений. Если независимый человек недоступен, фиксировать ограничение; не симулировать независимость разными промптами одного агента.
+Proposer, evaluator и integrator должны быть разделены для критических изменений. Для harness-based evaluation фиксировать model/provider family, harness, context lineage, tools, rubric and data exposure. Разные harnesses или разные subagents не гарантируют статистическую/информационную независимость. Если независимый человек недоступен, фиксировать ограничение; не симулировать независимость разными промптами одного агента.
 
 Sealed holdout:
 - не находится в рабочем дереве агента;
@@ -1062,17 +1129,23 @@ Legacy импортируется выборочно, read-only:
 ## 13. Технологические решения: defaults и условия пересмотра
 
 - **Platform:** Windows 11 x64 native only. Никакой второй ОС в текущем scope.
-- **Shell/entrypoint:** PowerShell 7.x, `run.ps1`.
-- **Orchestration/runtime:** C# + .NET 10 LTS.
-- **Scientific workers:** CPython 3.14 x64 в отдельном locked environment.
-- **Formal layer:** Lean 4 + mathlib, exact toolchain pin; compile/test на Windows.
-- **Persistence:** SQLite + CAS blobs + JSONL; один writer; локальный NTFS.
-- **Process lifecycle:** .NET Process API; Job Objects для process-tree cleanup и resource limits на P4/P8.
-- **Security:** task-level capability broker; NTFS ACL и отдельная worker identity поэтапно; не считать Job Objects полноценной security boundary.
+- **Shell/entrypoint:** PowerShell 7.x, §run.ps1.
+- **Research control plane:** C# + .NET 10 LTS; task/harness lifecycle, policy, budget, workspaces, capabilities, provenance and validation.
+- **Agent execution:** native harnesses only. No Marfagenez-owned universal agent loop.
+- **Initial harness candidates:** Codex (official SDK/app-server; MXC if available), DeepSeek Harness (ACP v1; developer-preview, low-trust pending security PoCs), Antigravity CLI (ACP v1/AppContainer), Goose (ACP v1; explicit non-autonomous profile). OpenCode/Gemini/Claude enter only after Windows/security conditions pass.
+- **Harness integration:** one thin adapter per product; ACP v1 where native; vendor SDK/app-server/local API otherwise. Record exact transport and capabilities. ACP v2 is Preview/not frozen.
+- **Capabilities:** scoped MCP or native tools for Marfagenez operations; kernel broker is the only path to authoritative DB/CAS/evidence publication.
+- **Scientific workers:** CPython 3.14 x64 in separate locked environments; deterministic Python/Lean workers are not replaced by free-form agent shell.
+- **Formal layer:** Lean 4 + mathlib, exact toolchain pin; compile/test on Windows.
+- **Persistence:** SQLite as sole transactional authority + CAS blobs; JSONL is derived/exported; local NTFS.
+- **Process lifecycle:** .NET Process API + Job Objects for cleanup/resource limits. Job Objects are not isolation.
+- **Security:** OS sandbox per harness/tool executor (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary; NTFS ACL and separate identity when required. Never infer security from app approval dialogs.
+- **Model/provider:** harness-native selection and auth. Microsoft.Extensions.AI may be used for kernel-owned one-shot evaluation, not as a shared agent gateway.
+- **Observability:** harness-native session references/events + Marfagenez metadata. Explicit levels full/hooked/partial/final-output-only.
 - Rust не входит в стартовый стек. Разрешён только как узкий измеренный hotspot после профилирования и отдельного benchmark.
-- Verus, graph DB, vector DB, plugin API, distributed workers, UI — отложить до доказанной потребности.
+- Verus, graph DB, vector DB, separate workflow engine, distributed workers, mandatory telemetry collector and UI — deferred to measured need.
 - Не хранить authoritative DB/CAS в OneDrive, сетевой папке или синхронизируемом каталоге.
-- Machine-readable pins, schemas и environment manifest обязательны в P0.
+- Machine-readable pins, schemas, harness registry and environment manifest обязательны в P0/P1.
 - Любое новое dependency/abstraction должно показать выигрыш и цену.
 - Будущий перенос не должен заранее диктовать абстракции; он начинается только по отдельному решению и новому acceptance plan.
 
@@ -1103,19 +1176,24 @@ Legacy импортируется выборочно, read-only:
 - четыре anchor case cards с evidence status;
 - prediction/debt ledgers;
 - kernel and firewall;
+- harness registry and profile schema validated; no custom agent loop is introduced;
+- task contract separates harness requirements from harness selection;
 - unified gate and taxonomy;
 - no legacy writes.
 
 ### P1.5–P3
-- C-057 vertical replay;
-- dogfood compression baseline;
+- C-057 vertical replay through a native harness;
+- first harness adapter and scoped capability bridge pass contract tests;
+- same-task bake-off report for at least two native harness profiles;
+- dogfood compression baseline or an explicitly selected alternative practical task;
 - Windows stack validation на одном workload с измерением process, storage и recovery bottlenecks;
 - cost and reproducibility report.
 
 ### P4–P6
 - crash-safe durable runtime на локальном NTFS Windows 11;
 - SQLite WAL/single-writer and restore tests;
-- worker-process tree lifecycle tested with Windows Job Objects;
+- harness and command-executor process lifecycle tested with Windows Job Objects;
+- outer lifecycle recovers without reconstructing or replacing inner native harness state;
 - ContextBundle deterministic;
 - route manifests, trace, context probes and order-sensitivity report;
 - cold-start protocol;
@@ -1133,7 +1211,9 @@ Legacy импортируется выборочно, read-only:
 
 ### P8–P11
 - security suite and sealed eval;
-- multi-agent permission isolation;
+- multi-harness and harness-native subagent permission isolation;
+- typed cross-harness handoff with provenance and explicit evaluator-independence limits;
+- harness routing backed by same-task workload evidence;
 - reflex regression loop;
 - ordinal EIG;
 - durable self-improvement and cold-start transfer;
@@ -1143,15 +1223,17 @@ Legacy импортируется выборочно, read-only:
 
 ## 16. Инструкции исполнителю и следующему аудитору
 
+**Обязательное правило v3.0:** не реализовывать собственный универсальный agent loop. Агенты работают в native harness; .NET kernel управляет outer research task и harness adapters. См. §spec/HARNESS-CONTRACT.md и ADR-0002. Любая реализация, которая переносит модели/turns/plugins/context into the kernel, считается архитектурным отклонением и требует отдельного ADR с workload evidence.
+
 ### Для исполнителя после аудита
 
 Аудиты v2.2 завершены; v2.4 ожидает независимой проверки. После принятия аудита исполнять ограниченный маршрут:
 1. P0-min: границы, kernel, gate и запрет legacy writes;
 2. P0b/P1: pins, ledgers и четыре доказательно заполненных якорных кейса; дополнительные карточки создавать lazy;
-3. P1.5: disposable walking skeleton и проверка одного исторического кейса;
+3. P1.5: thin native-harness adapter, first C-057 task and scoped capability bridge;
 4. P2/P3: benchmark corpus и Windows stack validation на том же workload;
 5. P4/P5/P6: только минимальные durable runtime, Context Compiler и math core, необходимые для автономной работы математика;
-6. запуск математического агента как первой полноценной научной компетенции; широкую литературную роль и крупного экспериментатора пока не запускать;
+6. запуск математической компетенции в выбранном native harness как первой полноценной научной роли; широкую литературную компетенцию и крупного экспериментатора пока не запускать;
 7. математик реконструирует и развивает новый математический корпус, ставит задачи литературе/экспериментам, выполняет разрешённые малые проверки;
 8. после появления рабочего математического каркаса активировать широкую литературную компетенцию;
 9. крупные эксперименты запускать только после обоснованного gate решения; остальные роли добавлять по измеренному bottleneck;
@@ -1200,22 +1282,27 @@ Legacy импортируется выборочно, read-only:
 
 Пользователь подтвердил стратегию: прежнее tracked-дерево сохраняется как неизменяемый snapshot в `marfagenez1/`; в корне строится самостоятельная система. Новая система разрабатывается только под Windows 11 x64 native. WSL, Linux и межплатформенный scope исключены. Знания переносятся выборочно, с provenance, а не механической миграцией старого runtime.
 
-Порядок исполнения:
+Порядок исполнения (native harnesses execute agent work; kernel coordinates only the outer research tasks):
 1. **Windows-native foundation:** PowerShell 7 entrypoint, .NET 10 kernel, read-only archive guard, durable task contract, provenance, local NTFS storage boundary и Windows-only CI.
-2. **Минимальная научная вертикаль:** один end-to-end task на C-057, один ContextBundle, immutable artifacts, replay и process-crash recovery.
-3. **Математический агент — первая полноценная научная компетенция.** Он начинает с импортирования T1–T7 и определения-аудита трёх разных R0, а не с повторного построения известного.
-4. **Практический P-harness развивается параллельно** на одном измеримом workload; compression остаётся кандидатом, а не заранее объявленным победителем.
-5. **Точечная литература с первого дня;** широкая литературная роль запускается после появления первого рабочего математического каркаса.
-6. **Малые диагностические эксперименты** доступны рано после theory-void, resource, observation и execution-safety gates.
-7. **Крупные эксперименты** запускаются только после явного различающего предсказания, preregistration и доказательства, что дизайн выходит за уже известные теоретические потолки.
-8. Остальные роли и сервисы появляются только при доказанном bottleneck.
+2. **Harness inventory + first adapter:** проверить H0; интегрировать один native harness через официальный API; создать task workspace, scoped tool bridge и result envelope.
+3. **Same-task harness bake-off:** сравнить Codex, DSH и при готовности Antigravity на одних frozen workloads; не назначать роли продуктам заранее.
+4. **Минимальная научная вертикаль:** один C-057 task через выбранный harness, один ContextBundle, immutable artifacts, replay и recovery. Внутренний agent loop остаётся native.
+5. **Математическая компетенция — первая полноценная научная роль.** Начало: импорт T1–T7 и definition audit q_template/R_trace/rho(M).
+6. **Практический P-harness развивается параллельно** на измеримом workload; compression остаётся кандидатом.
+7. **Точечная литература с первого дня;** широкая литературная роль запускается после математического каркаса.
+8. **Малые диагностические эксперименты** доступны после theory-void, resource, observation and execution-safety gates.
+9. **Крупные эксперименты** запускаются только после различающего предсказания, preregistration и теоретических проверок.
+10. Остальные harnesses, roles and services добавляются только по measured bottleneck.
 
 Не строить весь runtime до начала науки. Каждый инфраструктурный шаг должен разблокировать конкретный следующий научный/практический результат. Не вводить POSIX-слой, cross-platform abstraction или вторую CI-платформу как скрытый налог на будущий перенос.
 
 ### Обязательные критерии перехода между ролями/этапами
-- Mathematical agent ready: способен создавать и связывать определения/формулы/предпосылки/доказательства/контрпримеры, выдавать воспроизводимые математические артефакты и задачи другим компетенциям.
-- Literature agent ready: умеет собирать evidence с первоисточниками и locator, фиксировать условия/единицы/ограничения и возвращать противоречия; проходит injection/firewall тесты.
+- Mathematical harness profile ready: native harness can create/link definitions, formulas, assumptions, proofs and counterexamples; compile/replay Lean; produce typed handoffs with source provenance and cost.
+- Harness adapter ready: lifecycle, cancellation, resume, event coverage, workspace and capability policy pass H0–H4; no custom inner loop.
+- Harness routing ready: task-family selection is based on same-task benchmark data with uncertainty, not popularity.
+- Cross-harness review ready: typed evidence handoff, independent rubric, no shared write permissions and explicit independence limits.
+- Literature harness profile ready: выбранный native harness умеет собирать evidence с первоисточниками и locator, фиксировать условия/единицы/ограничения и возвращать противоречия; adapter сохраняет session/source provenance; профиль проходит injection/firewall тесты.
 - Small experiment ready: имеет бюджет, prereg, controls, reproducible execution, hardware-fit report и независимую проверку.
-- Large experimenter ready: умеет запускать и восстанавливать крупные серии, управлять ресурсами и не смешивать P-world/P-harness claims.
+- Large-experiment harness profile ready: native harness управляет исследовательскими инструментами, а детерминированный experiment runner запускает и восстанавливает крупные серии; ресурсы и P-world/P-harness claims разделены.
 - Full autonomous loop ready: система может принять, декомпозировать, выполнить, проверить, зафиксировать и приоритизировать работу без owner prompt, а после cold start восстановить состояние и продолжить.
 

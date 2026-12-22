@@ -58,5 +58,22 @@
         "disk footprint"
       ]
     }
+  },
+  "agent_execution": {
+    "architecture": "native_harnesses",
+    "kernel_role": "outer_research_control_plane",
+    "inner_agent_loop": "owned_by_each_native_harness",
+    "registry_status": "not_yet_installed_or_observed",
+    "candidate_harnesses": [
+      "codex",
+      "deepseek-harness",
+      "antigravity-cli",
+      "goose",
+      "opencode",
+      "gemini-cli",
+      "claude-code"
+    ],
+    "integration_strategy": "ACP v1 where supported; vendor SDK/app-server/local API/CLI otherwise",
+    "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   }
 }

@@ -3,6 +3,9 @@
 ## Цель
 Исследовать L1–L4, строить математические объекты и проверять их на реальных задачах. Практический результат не доказывает L1–L4; формальная теорема не доказывает истинность эмпирических предпосылок.
 
+## Модель исполнения
+Агенты работают внутри собственных native harnesses. Marfagenez — внешний research control plane и harness orchestrator, а не agent runtime. Не реализовывать универсальный inner agent loop, context compactor, plugin manager или model gateway для native agents. См. ADR-0002 и spec/HARNESS-CONTRACT.md.
+
 ## Платформа
 Windows 11 x64 native only. PowerShell 7 / `run.ps1`; C#/.NET 10 LTS; CPython 3.14; Lean 4 + mathlib; SQLite + CAS на локальном NTFS. Не использовать WSL2, Linux VM/containers, Docker Desktop Linux backend, bash или POSIX-слои. Текущий контур не поддерживает вторую ОС.
 
