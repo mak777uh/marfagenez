@@ -180,3 +180,20 @@ North Star — компактная панель ориентации, а не �
 - North Star не заменяет точную GOAL и не даёт новых прав.
 - `cost.compute_placement` добавлен как optional backward-compatible extension и покрыт schema selftest; обязательное требование для всех статусов/старых карточек пока не включено.
 - Реальные работающие терминалы/процессы нужно проверять в поддерживаемом harness runtime; GitHub repository inspection alone не подтверждает, что агентский терминал уже показывает панель.
+
+## 13. Инфраструктурный аудит реализации (2026-12-22)
+
+| Узел | Текущее состояние | Что ещё не доказано / не реализовано |
+|---|---|---|
+| Общая цель в worker/coordinator context | Реализовано: North Star включена в оба payload, SHA-256 входит в pinned sources/context digest | Живой внешний harness не проверен из GitHub |
+| Терминальный вывод | Реализовано: `enter --format text` печатает North Star, текущую выбранную проекцию GOAL.md и полный назначенный role card | Unit/regression tests проверяют renderer, но не GUI/процесс каждого запущенного терминала |
+| Роль и права | Существующие departments и graph profile сохранены; роль берётся из текущего role file | Сам текст роли не является enforcement; действия по-прежнему проверяются Control Plane/runtime |
+| Inbox и safe boundary | Существующий read/ack и delivery на safe boundary доступны через CLI/context | Нет preemption и автоматического пробуждения спящего harness |
+| Суточный аудит | 24h due/invalid/current вычисляется при context entry; main видит статусы зарегистрированных principals | Нет постоянно работающего scheduler; запуск dormant agents — обязанность внешнего orchestrator |
+| Интеграционные события | `integration.finish` уже запускает bounded math-opportunity consumer в main CLI | Отдельный event-to-knowledge cross-check notification пока не подключён |
+| Research-cycle receipt | Контекст подсказывает before/during/after и все три поверхности | Submission validator пока не требует machine-readable completion receipt |
+| CPU/GPU | Optional `cost.compute_placement` добавлен в experiment-spec/v2; структура проверяется schema selftest | Не включён обязательный enforcement и миграция старых карточек |
+| Научная фаза | Документ и терминал явно показывают `infrastructure_preparation` и запрет начинать научные кампании | Это rollout gate в контексте, а не отдельный runtime permission bit; переход выполняет main |
+| CI | Fast Verification Plane workflow проверяет terminal/context regression | Full gate обязателен; красный/незавершённый full gate нельзя обходить |
+
+**Следующий инфраструктурный пакет после этого PR:** (1) host-orchestrator adapter для wake/entry/safe-boundary вызовов и due checks; (2) идемпотентный event-to-knowledge notification consumer, пока gated до scientific phase; (3) machine-readable research-cycle receipt с validator enforcement; (4) отдельная reviewed migration, делающая compute placement обязательным для новых preregistration. Эти пункты не включены в текущий PR, поскольку требуют отдельной проверки внешнего runtime или изменения контрактов submissions.
