@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lab.verification.action_audit import audit_text
+from lab.verification.action_audit import audit_text, build_action_audit
 from lab.verification.plane import REGISTRY_SCHEMA, _selection_reasons, validate_registry
 from lab.verification.contracts import (
     ACTIONS_SCHEMA,
@@ -195,3 +195,23 @@ class SelectionReasonTests(unittest.TestCase):
         self.assertEqual(reasons["foundation-check"]["required_by_checks"], ["code-check"])
         self.assertIn("check_dependency", {x["kind"] for x in reasons["foundation-check"]["reasons"]})
         self.assertIn("always_check", {x["kind"] for x in reasons["always-check"]["reasons"]})
+
+
+class LiveRunShAuditTests(unittest.TestCase):
+    def test_live_run_sh_callsite_coverage_is_complete_and_never_auto_promoted(self):
+        root = Path(__file__).resolve().parents[2]
+        report = build_action_audit(root)
+        self.assertEqual(report["callsite_count"], 421)
+        self.assertEqual(report["legacy_inventory_counts"], {
+            "preflight": 302, "run_timed": 53, "direct": 66, "sections": 52,
+        })
+        self.assertTrue(report["consistency"]["callsite_count_matches_legacy_inventory"])
+        self.assertTrue(report["consistency"]["counts_match_legacy_inventory"])
+        self.assertEqual(
+            sum(group["callsite_count"] for group in report["action_candidates"]),
+            report["callsite_count"],
+        )
+        self.assertTrue(all(not group["migration_eligible"] for group in report["action_candidates"]))
+        self.assertTrue(all(not row["cacheable"] for row in report["callsite_records"]))
+        self.assertEqual(len({row["id"] for row in report["callsite_records"]}),
+                         report["callsite_count"])
