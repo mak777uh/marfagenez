@@ -98,6 +98,12 @@ class ArtifactUploadCliTests(unittest.TestCase):
                 "--file", str(link), "--path", "results/file.txt", "--max-bytes", "4096",
             ])
 
+    def test_bundle_hash_rejects_empty_artifact_array(self):
+        manifest = self.root / "artifacts.json"
+        manifest.write_text("[]", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "хотя бы один descriptor"):
+            self.invoke(["bundle-hash", "--task", "MATH-1", "--artifacts", str(manifest)])
+
     def test_bundle_hash_rejects_duplicate_paths_and_malformed_descriptors(self):
         descriptor = {
             "path": "results/evidence.json",
