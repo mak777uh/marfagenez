@@ -175,6 +175,11 @@ class ResearchCycleReceiptTest(unittest.TestCase):
         self.receipt["surfaces"]["literature"]["evidence"][0]["sha256"] = "e" * 64
         self.assertTrue(any("SHA-256" in item for item in self.errors()))
 
+    def test_no_match_query_log_and_snapshot_must_be_distinct_artifacts(self):
+        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
+        evidence["snapshot_artifact_path"] = evidence["artifact_path"]
+        self.assertTrue(any("must be separate artifacts" in item for item in self.errors()))
+
     def test_query_snapshot_must_resolve_to_submission_artifact(self):
         self.receipt["surfaces"]["literature"]["evidence"][0]["snapshot_artifact_path"] = "missing/snapshot.json"
         self.assertTrue(any("source snapshot is absent" in item for item in self.errors()))
