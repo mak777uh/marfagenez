@@ -1719,6 +1719,26 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
     return context
 
 
+def _canonical_goal_lines(context: dict[str, Any]) -> list[str]:
+    """Render the current GOAL.md projection instead of relying on a copied summary."""
+    documents = context.get("operating_frame", {}).get("documents", [])
+    goal = next(
+        (item for item in documents if item.get("path") == "GOAL.md"),
+        None,
+    )
+    if not isinstance(goal, dict):
+        return ["CANONICAL GOAL FRAME UNAVAILABLE"]
+    lines = [
+        "=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===",
+        f"GOAL.md SHA-256: {goal.get('sha256', 'UNKNOWN')}",
+    ]
+    for section in goal.get("selected_sections", []):
+        lines.extend(str(section.get("content") or "").splitlines())
+        lines.append("")
+    lines.append("=== END CANONICAL GOAL FRAME ===")
+    return lines
+
+
 def render_text(context: dict[str, Any]) -> str:
     agent = context["agent"]
     kg = context["knowledge_graph"]
@@ -1752,6 +1772,8 @@ def render_text(context: dict[str, Any]) -> str:
             "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
             *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
             "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+            "",
+            *_canonical_goal_lines(context),
             "",
             f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
             *agent["workcell"]["operational_context"].splitlines(),
@@ -1841,6 +1863,8 @@ def render_text(context: dict[str, Any]) -> str:
         "=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===",
         *context.get("north_star", {}).get("terminal_text", "NORTH STAR UNAVAILABLE").splitlines(),
         "=== END NORTH STAR; task, rights and evidence contracts remain authoritative ===",
+        "",
+        *_canonical_goal_lines(context),
         "",
         f"=== ROLE CONTRACT — {agent['workcell']['role_file']} ===",
         *agent["workcell"]["operational_context"].splitlines(),
