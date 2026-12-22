@@ -11,7 +11,7 @@ SCIENTIFIC_OUTCOMES = {
     "passed", "failed", "void", "insensitive_by_construction",
     "not_applicable", "unknown",
 }
-EXECUTION_STATES = {"completed", "failed", "cancelled", "timed_out", "crashed"}
+EXECUTION_STATES = {"completed", "process_error", "cancelled", "timed_out", "crashed"}
 CONTROL_STATES = {"pass", "fail", "not_run", "not_applicable", "unknown"}
 
 
