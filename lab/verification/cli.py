@@ -78,7 +78,7 @@ def main(args, repo_root: Path) -> int:
             receipt_path = write_receipt(repo_root, receipt)
             output = {**receipt, "receipt_path": str(receipt_path.relative_to(repo_root))}
             _print(output, args.json)
-            return 0 if receipt["result"] == "PASS" else 2 if receipt["result"] == "INCONCLUSIVE" else 1
+            return 0 if receipt["result"] == "PASS" else 2 if receipt["result"] in {"PARTIAL", "INCONCLUSIVE", "BLOCKED"} else 1
 
         if args.verify_action == "receipts":
             rows = list_receipts(repo_root, args.limit)

@@ -116,6 +116,7 @@ class VerificationPlaneTests(unittest.TestCase):
     def test_check_dependency_cycle_is_rejected(self):
         doc = registry_fixture()
         doc["checks"][1]["tier"] = "integration"
+        doc["checks"][1]["tier"] = "integration"
         doc["checks"][1]["requires"] = ["results-check"]
         doc["checks"][3]["requires"] = ["code-check"]
         with self.assertRaisesRegex(VerificationError, "check dependency cycle"):
@@ -166,7 +167,7 @@ class VerificationPlaneTests(unittest.TestCase):
         (self.root / "literature/unregistered/new-experiment.csv").write_text("x,y\n1,2\n", encoding="utf-8")
         plan = build_plan(self.root, base_ref=self.base)
         self.assertEqual(plan["status"], "BLOCKED")
-        self.assertIn("kg/new-experiment.csv", plan["unmatched_paths"])
+        self.assertIn("literature/unregistered/new-experiment.csv", plan["unmatched_paths"])
 
     def test_gate_change_requires_full_gate(self):
         (self.root / "checks/new_check.py").write_text("print('check')\n", encoding="utf-8")
@@ -221,11 +222,18 @@ class VerificationPlaneTests(unittest.TestCase):
 
     def test_selective_runner_executes_registered_argv(self):
         (self.root / "src/model.py").write_text("BASE = 10\n", encoding="utf-8")
-        plan = build_plan(self.root, base_ref=self.base, tier="targeted")
+        plan = build_plan(self.root, base_ref=self.base, tier="integration")
         receipt = run_selected(self.root, plan, max_workers=2)
         self.assertEqual(receipt["result"], "PASS")
-        self.assertEqual(receipt["summary"]["passed"], 2)
+        self.assertEqual(receipt["summary"]["passed"], 3)
         self.assertEqual(receipt["checks"][0]["id"], "smoke")
+
+    def test_targeted_receipt_is_partial_when_integration_checks_are_deferred(self):
+        (self.root / "src/model.py").write_text("BASE = 10\n", encoding="utf-8")
+        plan = build_plan(self.root, base_ref=self.base, tier="targeted")
+        receipt = run_selected(self.root, plan, max_workers=2)
+        self.assertEqual(receipt["result"], "PARTIAL")
+        self.assertIn("results-check", receipt["deferred_checks"])
 
     def test_runner_refuses_stale_working_tree(self):
         (self.root / "src/model.py").write_text("BASE = 11\n", encoding="utf-8")

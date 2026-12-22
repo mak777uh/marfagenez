@@ -573,6 +573,8 @@ def run_selected(
     current_head = _git(root, "rev-parse", "HEAD").strip()
     if current_head != plan["head_commit"]:
         raise VerificationError("HEAD changed after planning; regenerate the plan")
+    if _working_tree_fingerprint(root) != plan.get("working_tree_fingerprint"):
+        raise VerificationError("working tree changed after planning; regenerate the plan")
 
     checks = registry["checks"]
     selected = plan["selected_checks"]
@@ -652,9 +654,14 @@ def run_selected(
         overall = "BLOCKED"
     else:
         states = {item["result"] for item in ordered_results}
-        overall = "PASS" if states <= {"PASS"} else (
-            "INCONCLUSIVE" if states <= {"PASS", "INCONCLUSIVE"} else "FAIL"
-        )
+        if not states <= {"PASS", "INCONCLUSIVE"}:
+            overall = "FAIL"
+        elif "INCONCLUSIVE" in states:
+            overall = "INCONCLUSIVE"
+        elif plan.get("deferred_checks"):
+            overall = "PARTIAL"
+        else:
+            overall = "PASS"
 
     return {
         "schema": RECEIPT_SCHEMA,
@@ -662,6 +669,7 @@ def run_selected(
         "head_commit": plan["head_commit"],
         "head_after": after_head,
         "registry_sha256": registry_sha,
+        "deferred_checks": plan.get("deferred_checks", []),
         "result": overall,
         "summary": {
             "selected": len(ordered_results),
