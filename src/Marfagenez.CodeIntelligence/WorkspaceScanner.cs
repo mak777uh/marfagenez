@@ -171,7 +171,7 @@ public static class WorkspaceScanner
             .ThenBy(warning => warning.Code, StringComparer.Ordinal)
             .ToList();
 
-        var snapshotId = ComputeSnapshotId(files, excluded, warnings);
+        var snapshotId = ComputeSnapshotId(workspaceId, files, excluded, warnings);
         var bytesHashed = files.Sum(file => file.SizeBytes);
         var coverageState = warnings.Count > 0
             ? "UNKNOWN"
@@ -200,6 +200,7 @@ public static class WorkspaceScanner
     }
 
     public static string ComputeSnapshotId(
+        string workspaceId,
         IReadOnlyList<FileSnapshot> files,
         IReadOnlyList<ExcludedPath> excludedPaths,
         IReadOnlyList<ScanWarning> warnings)
@@ -207,6 +208,7 @@ public static class WorkspaceScanner
         var snapshotPayload = new
         {
             schema_version = 1,
+            workspace_id = workspaceId,
             files,
             excluded_paths = excludedPaths,
             warnings
