@@ -36,9 +36,9 @@ internal static class WindowsFileGuard
             throw new PlatformNotSupportedException("Code Intelligence currently supports Windows only.");
         }
 
-        if (string.IsNullOrWhiteSpace(workspacePath))
+        if (string.IsNullOrWhiteSpace(workspacePath) || !Path.IsPathFullyQualified(workspacePath))
         {
-            throw new ArgumentException("A workspace path is required.", nameof(workspacePath));
+            throw new ArgumentException("An absolute workspace path is required.", nameof(workspacePath));
         }
 
         if (workspacePath.StartsWith(@"\", StringComparison.Ordinal) ||
