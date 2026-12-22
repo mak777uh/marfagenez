@@ -1,6 +1,6 @@
 # ADR-0003 — Optional external code-intelligence providers
 
-**Status:** accepted evaluation policy; provider adoption pending CI1–CI3  
+**Status:** superseded for target architecture by ADR-0004; retained as historical provider audit/evaluation policy  
 **Date:** 2026-12-23  
 **Related:** spec/CODE-INTELLIGENCE-CONTRACT.md, ADR-0002, spec/HARNESS-CONTRACT.md
 
