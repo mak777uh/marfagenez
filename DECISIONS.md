@@ -25,7 +25,7 @@
 ## DEC-0005 — First-party Code Intelligence Engine
 - **Статус:** принято владельцем 2026-12-23; implementation staged, no engine code accepted yet.
 - **Решение:** Marfagenez owns the code-intelligence engine, normalized graph/index schema, source snapshot binding, provenance, CLI and brokered MCP interface. External repositories are component donors and disposable comparators only; no external provider is a required runtime dependency.
-- **Implementation:** C#/.NET 10 + SQLite on local NTFS; modular parser/resolver adapters; start with a narrow read-only vertical slice and expand only against reviewed fixtures.
+- **Implementation:** C#/.NET 10 owns the control plane, CLI/MCP broker and provenance; SQLite code index on local NTFS. Select C# vs a vendored Rust extraction/graph worker only after the CodeGraph-Rust-vs-C# same-task benchmark. Keep the Marfagenez-facing schema and lifecycle authoritative.
 - **Reuse policy:** copy only pinned, license-compatible components after per-file license and notice review; retain attribution and modification records. No GPL/AGPL/PolyForm Noncommercial/unknown-license code in the default core. Prefer clean-room reimplementation for small ideas. Do not copy entire apps or inherit their runtimes/installers.
 - **Agent access:** main native harness receives stable read-only CLI/MCP tools through the Marfagenez broker. Index build/rebuild and admin remain kernel-authorized.
 - **Evidence boundary:** graph outputs are derived hints bound to source snapshot, engine build, parser coverage and index generation; missing/ambiguous edges are UNKNOWN; exact source/compiler/Lean validation remains authoritative.
