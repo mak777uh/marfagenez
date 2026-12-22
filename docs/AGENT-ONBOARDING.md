@@ -16,22 +16,58 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
 
 ## First steps
 
-1. Read `lab/CHARTER.md` and `lab/MAIN.md`.
-2. Read the role card under `lab/workcells/<department>/ROLE.md` and the exact task version supplied by `main`.
-3. Inspect the current queue with:
+1. Inspect the current queue and use the exact department declared by the task:
 
    ```bash
    python3 lab/cli/main.py --help
    python3 lab/cli/main.py status
    ```
 
-4. Claim only an unclaimed task in the declared department:
+2. Claim only an unclaimed task in that department:
 
    ```bash
-   python3 lab/cli/main.py claim --agent <agent-id> --department <experiments|formulas|knowledge>
+   python3 lab/cli/main.py claim --agent <agent-id> --department <experiments|formulas|knowledge|code>
    ```
 
-   Preserve the returned `lease_id`, `epoch`, task version, and task-version hash. Do not guess missing values.
+   Preserve the returned `lease_id`, `lease_epoch`, task version, and task-version hash. Never guess missing fencing values.
+
+3. From the current environment checkout, create a detached task worktree at the exact `base_commit` returned by the claim:
+
+   ```bash
+   git worktree add --detach <workspace-path> <base_commit>
+   ```
+
+   Keep the current environment checkout available: older task worktrees may not contain the new entry CLI, role profiles or context compiler. Do not copy the runtime into the task worktree or move its HEAD away from the task's immutable base.
+
+4. Compile the task-specific agent context **from the current environment checkout**, pointing it at the task worktree:
+
+   ```bash
+   python3 lab/cli/main.py enter --task <task-id> --agent <agent-id> --workspace-root <workspace-path> --format text
+   ```
+
+   `--workspace-root` may be absolute or relative to the current shell directory. Omit it only when intentionally working in the environment checkout itself at the exact task base. JSON is the default output; omit `--format text` when a machine-readable package is needed. The global `--db <path>` option, when required, goes before `enter`: `python3 lab/cli/main.py --db <path> enter ...`. The old `tools/agent_enter.py` path remains only as a compatibility alias to this same CLI command and also accepts `--workspace-root`.
+
+   The coordinator enters the same environment without claiming a worker task:
+   ```bash
+   python3 lab/cli/main.py enter --agent main
+   ```
+   This returns a read-only snapshot of the existing Control Plane queue, tasks requiring main, active leases, and actionable main-directed messages. Task summaries are marked `verified` only after recomputing the TaskVersion digest and validating its schema. Active leases include a boot/monotonic-expiry health classification; it is diagnostic, not authorization. It does not create a second board or authorize decisions.
+
+5. **Continue only after `READY`.** The entry tool checks the claimed task and immutable TaskVersion hash/schema, exactly one active lease for the agent, lease version/epoch/boot/expiry, dependency-row consistency, resolved Git `base_commit` (including schema-permitted short SHA references), worktree change scope, registered rights principal, and KG node-index freshness. Current rules, rights, role cards and validator/runtime engine are read from the current environment checkout; the immutable TaskVersion is checked against the `task.schema.json` and `common.schema.json` pair at its own `base_commit`, while task files, Atlas/Queue and KG are pinned to that task base. Both revisions appear in the package. Initial entry should use a clean worktree. On re-entry, changes are allowed only when every changed path is inside the task's `write_scope` and outside protected paths and pinned context sources; those changes are reported in the package. Expected output files are pinned to their original blob at `base_commit`, with a separate working-tree hash. It returns:
+   - the task contract and the complete assigned role card (new specialist duties cannot be filtered out by keywords);
+   - a compact operating frame projected from the existing scientific goal (including the L1–L4 target and “слон”), evidence/WSL protocol, autonomy rules, lab charter, and common obligations (each source is SHA-256 pinned);
+   - explicitly referenced KG nodes plus their one-hop neighbourhood, preserving `epistemic` and `provenance`;
+   - existing input files pinned as sources, expected output paths listed separately (a new output file need not exist yet; traversal and symlink components are rejected);
+   - source hashes, dependency pins, and conditions requiring context refresh.
+
+   A missing required rule section, a new/unclassified heading in a canonical operating document, stale KG index with explicit KG references, unknown explicit node ID, expired lease, or any mismatch is `BLOCKED`, not a warning. Resolve it through the canonical source or Control Plane; do not bypass the check or substitute another database, task version, or graph snapshot.
+
+6. Open only additional pinned sources needed for the next operation. Re-enter after meaningful in-scope edits and before continuing after a task/version, lease, Git base, rights, role, pinned-source, dependency, or KG change. A change to a pinned rule/policy/schema/role source, a protected path, or any path outside `write_scope` blocks entry. Re-entry is explicit; it refreshes the agent's context package but does not yet revoke an already-running external process or tool session.
+
+
+**Role selection.** The full role card is loaded, not keyword-filtered. For `department=knowledge`, `spec.mode` selects the existing graph-steward work profile for `verify_value`, `resolve_gap`, `propose_edge`, `verify_locator`, and `audit_contradiction`; `expand_source` remains on the regular knowledge profile. Graph steward is a task profile, not a new rights principal.
+
+**Trust boundary.** `agent_enter.py` is read-only. It does not claim tasks, authenticate the calling process, grant capabilities, authorize network/file/process operations, or accept/integrate results. Every operation must still pass through the existing Control Plane, runtime policy, and trusted validator path. The identity string is matched to recorded task/lease/rights data, not cryptographically authenticated. The bootstrap never promotes an extracted or hypothesis KG node into an established claim.
 
 ## Перед claim: чем проверять свою работу
 

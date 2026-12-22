@@ -120,6 +120,7 @@
 | `tools/policy_closure.py` | замыкание прав (P-13) | — | кодер impl-pack |
 | `lab/policy/rights.json` | **единый источник** прав 4 ролей + обязанности | — | кодер |
 | `lab/policy/audit-append-only-allowlist.json` | разрешённые перестановки в журнале | — | кодер |
+| `lab/cli/main.py enter` + `lab/agent_environment.py` (`tools/agent_enter.py` — compatibility alias) | read-only entry runs from the current environment checkout and targets a same-repository exact-base task worktree (old worktrees need not contain bootstrap); current rules/rights/roles/runtime engine use environment revision; immutable TaskVersion is checked against task.schema/common.schema at its own base_commit; task files, Atlas/Queue and KG use task-base revision. Validates one boot-pinned lease, DB dependencies, base, write scope and protected paths; re-entry pins output baselines to task base. No capabilities granted. | `python3 lab/cli/main.py enter`; `--workspace-root`; `run.sh lab`; wrapper `--selftest` | main, Agent-Native Research Environment v1 |
 
 ## 4. Автоматика (работает из watcher, без вызова руками)
 
