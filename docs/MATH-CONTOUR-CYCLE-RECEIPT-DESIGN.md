@@ -32,7 +32,7 @@ Required top-level fields:
 |---|---|
 | `schema` | Exact constant `research-cycle-receipt/v1` |
 | `task_id`, `task_version`, `task_version_sha256` | Exact immutable task identity |
-| `agent_id`, `department` | Must match the authenticated submission/task |
+| `agent_id`, `department` | Must match the agent_id recorded by the trusted Control Plane submission and immutable TaskVersion. This is record binding, not cryptographic authentication of the running process. |
 | `base_commit` | Must match the submission's declared base commit |
 | `cycle_started_at`, `cycle_completed_at` | RFC3339 timestamps; completion cannot precede start |
 | `stages` | Required `before`, `during`, `after` records |
