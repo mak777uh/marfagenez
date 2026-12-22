@@ -39,8 +39,8 @@
 
 Это не «Windows-first» с запасным вторым target. В текущем проекте поддерживается одна операционная среда: Windows 11 x64 на реальной машине пользователя.
 
-- Не использовать WSL, Linux, виртуальную Linux-среду, POSIX-слой или Linux-сборки.
-- Не создавать Linux jobs, матрицы платформ и Linux-specific инструкции в активной системе.
+- Не использовать WSL/WSL2, Linux, виртуальную Linux-среду, Linux-контейнеры, Docker Desktop Linux backend, POSIX-слой или Linux-сборки.
+- Не создавать Linux jobs, матрицы платформ и Linux-specific инструкции в активной системе. Все CI jobs обязаны исполняться на Windows runner.
 - Не требовать переносимости системного runtime. В будущем перенос — отдельный ADR, отдельный бюджет и отдельный набор тестов; сейчас он не влияет на архитектуру.
 - Системный интерфейс и entrypoint: PowerShell 7.x, `run.ps1`. Процессы запускаются через .NET API с раздельными аргументами, не через shell-композицию строк.
 - Управляющее ядро: C# на .NET 10 LTS. Это LTS-релиз с действующей поддержкой до 14 ноября 2028 года; выбор LTS вместо более короткого цикла снижает частоту платформенных миграций (официальная политика: https://dotnet.microsoft.com/en-us/platform/support/policy).
@@ -271,8 +271,10 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 20. Любой механизм имеет cost, benefit, active retention channel, controls и removal criterion.
 21. Текущая исполняемая платформа — только Windows 11 x64; новая система не поддерживает вторую ОС и не использует WSL.
 22. `marfagenez1/` — неизменяемый archive snapshot; активный runtime не импортирует из него исполняемые инструкции.
-23. Authoritative database и CAS находятся на локальном NTFS вне Git; database writes проходят через один writer boundary.
-24. Системные процессы запускаются и завершаются контролируемо средствами Windows/.NET; shell interpolation запрещена.
+23. WSL/WSL2, Linux VM/container и Docker Desktop Linux backend не являются скрытыми зависимостями активного контура.
+24. Вся активная GitHub Actions automation исполняется на Windows runners; platform matrix запрещена.
+25. Authoritative database и CAS находятся на локальном NTFS вне Git; database writes проходят через один writer boundary.
+26. Системные процессы запускаются и завершаются контролируемо средствами Windows/.NET; shell interpolation запрещена.
 
 ---
 

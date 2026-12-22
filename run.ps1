@@ -42,10 +42,55 @@ switch ($Command) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
-        $workflowPath = Join-Path $repoRoot '.github/workflows/windows-ci.yml'
-        $workflow = Get-Content -LiteralPath $workflowPath -Raw
-        Assert-Condition ($workflow -match '(?im)^\s*runs-on:\s*windows-latest\s*$') 'CI has a Windows runner.'
-        Assert-Condition ($workflow -notmatch '(?im)^\s*runs-on:\s*(ubuntu|macos)') 'CI has no non-Windows runner.'
+        $workflowRoot = Join-Path $repoRoot '.github/workflows'
+        $workflowFiles = @(Get-ChildItem -LiteralPath $workflowRoot -File -Recurse | Where-Object { $_.Extension -in @('.yml', '.yaml') })
+        Assert-Condition ($workflowFiles.Count -gt 0) 'At least one active GitHub Actions workflow exists.'
+        $hasWindowsRunner = $false
+        foreach ($workflowFile in $workflowFiles) {
+            $workflow = Get-Content -LiteralPath $workflowFile.FullName -Raw
+            if ($workflow -match '(?im)^\s*runs-on:\s*windows-latest\s*
+        Write-Host 'Windows-native repository contract verified.'
+    }
+    'doctor' {
+        $os = Get-CimInstance -ClassName Win32_OperatingSystem
+        Assert-Condition ($os.Caption -match 'Windows 11') 'Host operating system is Windows 11.'
+        Assert-Condition ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -eq 'X64') 'Host architecture is x64.'
+        $sdks = & dotnet --list-sdks 2>&1
+        Assert-Condition (($LASTEXITCODE -eq 0) -and (($sdks -join "`n") -match '(?m)^10\.')) '.NET 10 SDK is installed.'
+        $python = Get-Command python -ErrorAction SilentlyContinue
+        Assert-Condition ($null -ne $python) 'Python command is available.'
+        $pythonVersion = & python --version 2>&1 | Out-String
+        Assert-Condition (($LASTEXITCODE -eq 0) -and ($pythonVersion -match 'Python 3\.14')) 'CPython 3.14 is available.'
+        $lean = Get-Command lean -ErrorAction SilentlyContinue
+        if ($null -ne $lean) { Write-Host '[INFO] Lean command found; exact toolchain pin is checked by the formal project.' }
+        else { Write-Host '[INFO] Lean is not required by the P0 baseline; install before the formal-math milestone.' }
+        Write-Host 'Windows 11 local environment preflight passed.'
+    }
+}
+) { $hasWindowsRunner = $true }
+            $nonWindowsRunner = $workflow -match '(?im)^\s*runs-on:\s*(?!windows-latest\s*$).+
+        Write-Host 'Windows-native repository contract verified.'
+    }
+    'doctor' {
+        $os = Get-CimInstance -ClassName Win32_OperatingSystem
+        Assert-Condition ($os.Caption -match 'Windows 11') 'Host operating system is Windows 11.'
+        Assert-Condition ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -eq 'X64') 'Host architecture is x64.'
+        $sdks = & dotnet --list-sdks 2>&1
+        Assert-Condition (($LASTEXITCODE -eq 0) -and (($sdks -join "`n") -match '(?m)^10\.')) '.NET 10 SDK is installed.'
+        $python = Get-Command python -ErrorAction SilentlyContinue
+        Assert-Condition ($null -ne $python) 'Python command is available.'
+        $pythonVersion = & python --version 2>&1 | Out-String
+        Assert-Condition (($LASTEXITCODE -eq 0) -and ($pythonVersion -match 'Python 3\.14')) 'CPython 3.14 is available.'
+        $lean = Get-Command lean -ErrorAction SilentlyContinue
+        if ($null -ne $lean) { Write-Host '[INFO] Lean command found; exact toolchain pin is checked by the formal project.' }
+        else { Write-Host '[INFO] Lean is not required by the P0 baseline; install before the formal-math milestone.' }
+        Write-Host 'Windows 11 local environment preflight passed.'
+    }
+}
+
+            Assert-Condition (-not $nonWindowsRunner) "Workflow uses only windows-latest: $($workflowFile.Name)"
+        }
+        Assert-Condition $hasWindowsRunner 'At least one Windows runner is configured.'
         Write-Host 'Windows-native repository contract verified.'
     }
     'doctor' {

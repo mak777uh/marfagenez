@@ -1,7 +1,7 @@
 # ADR-0001 — Windows 11 x64 as the only current platform
 
 **Статус:** принято владельцем, 2026-12-23  
-**Решение:** новая Marfagenez system is Windows-native only. No WSL, no second OS target, no cross-platform CI matrix. Future migration is a separate project decision.
+**Решение:** новая Marfagenez system is Windows-native only. No WSL/WSL2, Linux VM or Linux containers, no Docker Desktop Linux backend, no second OS target, no bash/POSIX runtime and no cross-platform CI matrix. Future migration is a separate project decision.
 
 ## Выбранный стек
 

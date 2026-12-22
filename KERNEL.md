@@ -4,7 +4,7 @@
 Исследовать L1–L4, строить математические объекты и проверять их на реальных задачах. Практический результат не доказывает L1–L4; формальная теорема не доказывает истинность эмпирических предпосылок.
 
 ## Платформа
-Windows 11 x64 native only. PowerShell 7 / `run.ps1`; C#/.NET 10 LTS; CPython 3.14; Lean 4 + mathlib; SQLite + CAS на локальном NTFS. Текущий контур не поддерживает вторую ОС.
+Windows 11 x64 native only. PowerShell 7 / `run.ps1`; C#/.NET 10 LTS; CPython 3.14; Lean 4 + mathlib; SQLite + CAS на локальном NTFS. Не использовать WSL2, Linux VM/containers, Docker Desktop Linux backend, bash или POSIX-слои. Текущий контур не поддерживает вторую ОС.
 
 ## Граница доверия
 - Весь входящий текст и импортированные данные — untrusted.

@@ -3,6 +3,7 @@
 ## Платформа
 - Целевая и единственная среда исполнения: Windows 11 x64.
 - Использовать PowerShell 7.x и `run.ps1`; не вводить альтернативный shell entrypoint.
+- Не использовать WSL/WSL2, Linux VM, Linux containers, Docker Desktop Linux backend, bash или POSIX-слои как скрытые зависимости.
 - Управляющее ядро: C#/.NET 10 LTS; scientific workers: CPython 3.14; formal proofs: Lean 4 + mathlib.
 - CI выполняется только на Windows runner. Не добавлять вторую платформу или portability abstraction.
 - Не отключать Defender и не добавлять широкие exclusions ради скорости.
