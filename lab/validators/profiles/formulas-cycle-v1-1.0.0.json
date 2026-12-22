@@ -1,0 +1,57 @@
+{
+  "profile": "formulas-cycle-v1",
+  "version": "1.0.0",
+  "description": "Opt-in cross-surface cycle profile. Preserves formulas-v1/1.0.0 profile checks and adds the immutable research-cycle receipt requirement.",
+  "checks": [
+    {
+      "name": "intake_blobs_sha256",
+      "description": "sha256 всех intake-блобов бандла совпадают с заявленными в submission"
+    },
+    {
+      "name": "write_scope_paths",
+      "description": "все артефакты лежат строго внутри write_scope задачи"
+    },
+    {
+      "name": "base_commit_source_match",
+      "description": "base_commit задачи является предком HEAD ветки, из которой сдан бандл"
+    },
+    {
+      "name": "lake_build_green",
+      "description": "lake build проходит без ошибок на результирующем дереве"
+    },
+    {
+      "name": "no_sorry",
+      "description": "в новых доказательствах нет sorry/admit; аксиомы только propext/Classical.choice/Quot.sound"
+    },
+    {
+      "name": "statement_matches",
+      "description": "теорема доказывает ровно заявленное (расхождение формулировки — брак)"
+    },
+    {
+      "name": "units_and_status",
+      "description": "единицы сверены с docs/UNITS-AUDIT.md, статус (verified/derived/postulated) честный"
+    },
+    {
+      "name": "formula_template",
+      "description": "документ следует docs/FORMULA-TEMPLATE.md: вывод шагами, связь Q-NNN, прогноз для модели"
+    },
+    {
+      "name": "lean_refs_valid",
+      "description": "ссылки I-NNN и C-NNN в laws существуют (python3 checks/lean_refs.py rc=0)"
+    },
+    {
+      "name": "no_check_weakening",
+      "description": "пороги проверок не ослаблены; своя правка проверки — только новой версией профиля"
+    },
+    {
+      "name": "research_cycle_receipt",
+      "description": "The submission contains exactly one content-addressed research-cycle/receipt.json bound to the immutable TaskVersion, with truthful literature/formal/empirical status, ordered before/during/after evidence and Control Plane handoffs to main."
+    }
+  ],
+  "registered_by": "main",
+  "registered_at": "2026-12-01T08:55:00Z",
+  "precedents": [
+    "S3-formulas-v3-r1"
+  ],
+  "note": "Opt-in profile derived from formulas-v1/1.0.0. It is not assigned retroactively: main must pin this exact profile/version on a newly published TaskVersion. Legacy tasks remain on their original immutable profile. The receipt is process evidence only and cannot promote scientific status or replace review."
+}
