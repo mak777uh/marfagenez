@@ -95,3 +95,10 @@ For each later migration, compare old and new paths on identical inputs: coverag
 До появления данных не объявлять «пищей» один скаляр, не считать ускорение доказательством эволюции и не вводить смерть как обязательную реакцию на ресурсный дефицит. Для вычислительной системы проверять graceful degradation, checkpoint/resume и отсутствие бессмысленной фоновой активности. Для модели живой организации физический обмен и возможность остановки потока остаются отдельным эмпирическим вопросом.
 
 В каждом релевантном TaskVersion агент должен оставить ссылки на: поток/датасет и его паспорт; входы и критерии корректного выхода; baseline и контроли; ресурсные лимиты и метод измерения; prereg/stop rule; run IDs и сырые результаты; формулы/Lean, если возникло формальное утверждение; литературу, если она ограничивает механизм. Неизмеренные ресурсы и неизвестные поля маркируются явно, а не приравниваются к нулю.
+
+
+### Resource-clock worlds and task-blind external evaluation
+
+For relevant experiments, do not assume the world is directly instructed to optimize the human task. Keep separate: (1) resource-input port, (2) world behavior/output port, (3) fixed external task adapter and independent evaluator, (4) resource regulator. The regulator may translate verified external quality/cost into a bounded future resource-flow profile; the world receives the flow, not the task label, reward, target answer or error gradient. Treat this as indirect selection pressure, not selection-free evolution.
+
+Test whether internal transition rate follows available/assimilated resource, including smooth slowdown, thresholds, buffers, hysteresis and complete pause. Do not hard-code a single clock law. Include leakage controls, open-loop resource control, shuffled feedback, equal-total-resource profiles and frozen-world baselines. A task-specific adapter must remain fixed and versioned. See section 9A of [STREAM-ECONOMY-RESEARCH-PROGRAM.md](STREAM-ECONOMY-RESEARCH-PROGRAM.md).
