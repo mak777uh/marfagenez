@@ -796,6 +796,17 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("artifact and SHA-256", terminal)
         self.assertIn("cannot establish or promote scientific validity/status", terminal)
 
+    def test_opt_in_cycle_profile_is_refused_when_mixed_with_another_validator(self):
+        self.mutate(lambda p: p.update(
+            validators=[
+                {"profile": "code-cycle-v1", "version": "1.0.0"},
+                {"profile": "code-v1", "version": "1.0.0"},
+            ],
+            write_scope=["tools/", "research-cycle/receipt.json"],
+        ))
+        with self.assertRaisesRegex(EnvironmentError, "sole pinned task validator"):
+            self.run_context()
+
     def test_opt_in_cycle_profile_is_refused_when_receipt_path_is_not_authorized(self):
         self.mutate(lambda p: p.update(
             validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
