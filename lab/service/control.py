@@ -292,10 +292,17 @@ def _validate_task_schema(payload: dict) -> None:
             "experiments-cycle-v1", "formulas-cycle-v1",
             "knowledge-cycle-v1", "code-cycle-v1",
         }
-        department = payload.get("department")
-        for item in validators:
-            if not isinstance(item, dict) or item.get("profile") not in cycle_profiles:
-                continue
+        selected_cycle = [
+            item for item in validators
+            if isinstance(item, dict) and item.get("profile") in cycle_profiles
+        ]
+        if selected_cycle:
+            if len(validators) != 1 or len(selected_cycle) != 1:
+                raise _TaskSchemaError(
+                    "$.validators: an opt-in cycle profile must be the sole pinned validator"
+                )
+            item = selected_cycle[0]
+            department = payload.get("department")
             expected_profile = f"{department}-cycle-v1"
             if item["profile"] != expected_profile:
                 raise _TaskSchemaError(
