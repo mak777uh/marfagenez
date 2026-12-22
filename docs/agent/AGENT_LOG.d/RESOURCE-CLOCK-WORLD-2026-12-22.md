@@ -29,3 +29,13 @@ The world need not know the human task. Its behavior is translated by a fixed, v
 ## Validation
 
 Documentation and context-contract changes only. The latest branch head requires fresh hosted fast and canonical gate runs. Prior CI results do not validate these new commits.
+
+
+## Follow-up clarification
+
+- `3cf8b65541b1` — GOAL.md now explicitly separates the external human task, the resource stream, and the observation/evaluation interface. The world is not assumed to receive the task data.
+- `0a922ba88551` — reordered the experimental queue around resource-clock characterization, zero-flow freeze/resume and task-blind mapping, then closed-loop indirect selection.
+- `e285db83152c` — added time-resolved progress measurement: windowed useful work, quality vector, measured resource cost, efficiency trajectory, transient peaks/plateaus and held-out persistence. Compression requires exact round-trip and counts only correctly recovered source bytes as useful work.
+- `68c175be4770` — registered all seven section headings of GOAL.md section 10 in the fail-closed agent-context compiler.
+
+The resource stream is the candidate enabling flow / clock of the artificial world, not merely the external task queue. The external task is a measurement target coupled through a fixed adapter and an outside evaluator. This distinction is now explicit in both the goal and the agent-facing research protocol.
