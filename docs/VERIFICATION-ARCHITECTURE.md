@@ -11,6 +11,8 @@ The first ActionSpec migration instrument is now part of the implementation bran
 - The registry deliberately starts empty. The audit cannot promote candidates automatically because inputs, outputs, environment, toolchain, side effects, determinism, exit semantics and positive/negative fixtures still require review.
 - The fast CI lane runs both the existing Verification Plane suite and the new ActionSpec/audit regression suite, then exercises both read-only commands.
 - Plans now expose reasons for each selected/deferred check: directly impacted artifact, always-check obligation, or prerequisite relationship.
+- The agent context compiler now emits a compact `verification_frontier` using the trusted current registry and the worker's immutable task-base worktree. Workers can plan but never execute; unavailable planning is `UNAVAILABLE`, not PASS.
+- ActionSpec contracts include explicit prerequisite IDs plus exact-path producer/consumer dependencies. Duplicate output ownership, unknown prerequisites and cycles are rejected. Glob-based inference is deliberately not guessed.
 
 This is a real instrument and validation boundary, not a claim that the 421 legacy call sites have been migrated. Full-gate ownership remains unchanged.
 

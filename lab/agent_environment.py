@@ -1199,6 +1199,7 @@ def compile_context(
             "any pinned source digest changes",
             "a referenced dependency artifact/version changes",
             "KG node index/meta stamp changes or an explicit KG reference changes",
+            "Verification registry, artifact routes, check obligations or trusted toolchain contract changes",
         ],
     }
     stable = dict(context)
@@ -1507,6 +1508,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
             "rights.json, lab/MAIN.md or any pinned source digest changes",
             "KG node index/meta stamp changes",
             "Git HEAD or branch changes; dirty-path set changes",
+            "Verification registry, artifact routes or check obligations change",
         ],
     }
     stable = dict(context)

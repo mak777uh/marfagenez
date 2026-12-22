@@ -19,3 +19,6 @@ The first version intentionally runs in shadow mode beside `bash run.sh all`. It
 - `actions.json` is intentionally empty until a call-site group has a reviewed input/output, environment, toolchain, effect, determinism, resource and exit-semantics contract.
 - Commands: `verify action-audit` and `verify actions`.
 - Inventory is read-only. No legacy command is executed, migrated, selectively gated or cached by discovery alone.
+
+- `contracts.py` validates explicit prerequisites and exact producer/consumer path edges, rejects duplicate output owners and cycles, and keeps caching disabled unless the declared contract meets the conservative eligibility rules.
+- `agent_enter` adds a compact verification frontier; workers remain plan-only and an unavailable frontier is not green.

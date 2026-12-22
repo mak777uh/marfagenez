@@ -602,6 +602,22 @@ def _resolve_command(
     return command
 
 
+def _captured_bytes(value: Any) -> bytes:
+    if value is None:
+        return b""
+    if isinstance(value, bytes):
+        return value
+    return str(value).encode("utf-8", errors="replace")
+
+
+def _captured_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return str(value)
+
+
 def _run_one(
     root: Path, check: dict[str, Any], base_commit: str | None,
     changed_paths: list[dict[str, str]] | None = None,
@@ -629,16 +645,24 @@ def _run_one(
         return {
             "id": check["id"], "result": result, "returncode": proc.returncode,
             "duration_ms": round((time.monotonic() - started) * 1000),
-            "command": command, "stdout_tail": proc.stdout[-8000:],
-            "stderr_tail": proc.stderr[-8000:],
+            "command": command,
+            "working_directory": str(cwd.relative_to(root.resolve())),
+            "stdout_sha256": sha256(_captured_bytes(proc.stdout)),
+            "stderr_sha256": sha256(_captured_bytes(proc.stderr)),
+            "stdout_tail": _captured_text(proc.stdout)[-8000:],
+            "stderr_tail": _captured_text(proc.stderr)[-8000:],
         }
     except subprocess.TimeoutExpired as exc:
         return {
             "id": check["id"], "result": "TIMEOUT",
             "duration_ms": round((time.monotonic() - started) * 1000),
             "timeout_seconds": check["timeout_seconds"],
-            "stdout_tail": str(exc.stdout or "")[-8000:],
-            "stderr_tail": str(exc.stderr or "")[-8000:],
+            "command": command,
+            "working_directory": str(cwd.relative_to(root.resolve())),
+            "stdout_sha256": sha256(_captured_bytes(exc.stdout)),
+            "stderr_sha256": sha256(_captured_bytes(exc.stderr)),
+            "stdout_tail": _captured_text(exc.stdout)[-8000:],
+            "stderr_tail": _captured_text(exc.stderr)[-8000:],
         }
     except OSError as exc:
         return {
@@ -775,6 +799,23 @@ def run_selected(
         "head_commit": plan["head_commit"],
         "head_after": after_head,
         "registry_sha256": registry_sha,
+        "provenance": {
+            "changed_paths": plan.get("changed_paths", []),
+            "path_artifacts": plan.get("path_artifacts", {}),
+            "impacted_artifacts": plan.get("impacted_artifacts", []),
+            "check_selection_reasons": plan.get("check_selection_reasons", {}),
+            "manual_review_required": plan.get("manual_review_required", []),
+            "input_output_contracts": "not_declared_for_legacy_checks",
+            "completeness": "partial; command outputs are hashed but file inputs/outputs are not yet declared",
+        },
+        "execution_environment": {
+            "os_name": os.name,
+            "platform": sys.platform,
+            "python_version": sys.version.split()[0],
+            "environment_policy": "ambient_process_environment_inherited_not_fingerprinted",
+            "toolchain_policy": "not_fully_fingerprinted_until_ActionSpec_migration",
+        },
+        "cache_policy": plan.get("cache_policy", "disabled"),
         "deferred_checks": plan.get("deferred_checks", []),
         "result": overall,
         "summary": {

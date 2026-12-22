@@ -43,6 +43,11 @@ def validate_action_registry(document: Any) -> dict[str, Any]:
         _need(isinstance(argv, list) and argv and all(isinstance(x, str) and x for x in argv),
               f"{action_id}.argv must be a non-empty string array")
         _need(not any("\x00" in x for x in argv), f"{action_id}.argv contains NUL")
+        requires = action.get("requires")
+        _need(isinstance(requires, list) and all(isinstance(x, str) and x for x in requires),
+              f"{action_id}.requires must be an array of action IDs")
+        _need(len(requires) == len(set(requires)), f"{action_id}.requires contains duplicates")
+        _need(action_id not in requires, f"{action_id} cannot require itself")
         for field in ("inputs", "outputs"):
             entries = action.get(field)
             _need(isinstance(entries, list), f"{action_id}.{field} must be an array")
@@ -114,7 +119,40 @@ def validate_action_registry(document: Any) -> dict[str, Any]:
         _need(action.get("review_status") == "reviewed",
               f"{action_id}.review_status must be reviewed before registration")
         validated[action_id] = action
+
+    for action_id, action in validated.items():
+        missing = sorted(set(action["requires"]) - set(validated))
+        _need(not missing, f"{action_id}.requires references unknown actions: {missing}")
+
+    # Dependencies are the union of explicitly declared prerequisites and
+    # exact producer->consumer links. Glob selectors are not guessed here.
+    derived_dependencies: dict[str, set[str]] = {action_id: set() for action_id in validated}
+    for action_id, action in validated.items():
+        for item in action["inputs"]:
+            producer = output_owners.get(item["path"])
+            if producer and producer != action_id:
+                derived_dependencies[action_id].add(producer)
+    dependencies = {
+        action_id: sorted(set(action["requires"]) | derived_dependencies[action_id])
+        for action_id, action in validated.items()
+    }
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    def visit(action_id: str) -> None:
+        _need(action_id not in visiting, f"action dependency cycle includes {action_id}")
+        if action_id in visited:
+            return
+        visiting.add(action_id)
+        for dependency in dependencies[action_id]:
+            visit(dependency)
+        visiting.remove(action_id)
+        visited.add(action_id)
+    for action_id in validated:
+        visit(action_id)
+
     return {"schema": ACTIONS_SCHEMA, "version": 1, "actions": validated,
+            "dependencies": dependencies,
             "action_count": len(validated),
             "cache_candidate_count": sum(x.get("cache_policy") == "content_addressed_candidate"
                                          for x in validated.values())}

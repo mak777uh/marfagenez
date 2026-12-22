@@ -362,6 +362,14 @@ do_example() {
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["summary"]["passed"], 3)
         self.assertEqual(receipt["checks"][0]["id"], "smoke")
+        self.assertEqual(
+            receipt["provenance"]["completeness"],
+            "partial; command outputs are hashed but file inputs/outputs are not yet declared",
+        )
+        self.assertEqual(receipt["execution_environment"]["platform"], sys.platform)
+        self.assertRegex(receipt["checks"][0]["stdout_sha256"], r"^[0-9a-f]{64}$")
+        self.assertRegex(receipt["checks"][0]["stderr_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(receipt["checks"][0]["working_directory"], ".")
 
     def test_targeted_receipt_is_partial_when_integration_checks_are_deferred(self):
         (self.root / "src/model.py").write_text("BASE = 10\n", encoding="utf-8")

@@ -6,6 +6,8 @@ from pathlib import Path
 
 from lab.verification.action_audit import audit_text, build_action_audit
 from lab.verification.plane import REGISTRY_SCHEMA, _selection_reasons, validate_registry
+from lab.agent_environment import _verification_frontier
+import subprocess
 from lab.verification.contracts import (
     ACTIONS_SCHEMA,
     ActionContractError,
@@ -20,6 +22,8 @@ def minimal_action(**overrides):
         "kind": "check",
         "executor": "python",
         "argv": ["checks/a.py", "--strict"],
+        "requires": [],
+        "requires": [],
         "inputs": [{"path": "checks/a.py", "mode": "content"}],
         "outputs": [{"path": "lab/state/audit/a.json", "kind": "audit_report"}],
         "toolchain": {"python": "3.14"},
@@ -215,3 +219,76 @@ class LiveRunShAuditTests(unittest.TestCase):
         self.assertTrue(all(not row["cacheable"] for row in report["callsite_records"]))
         self.assertEqual(len({row["id"] for row in report["callsite_records"]}),
                          report["callsite_count"])
+
+
+class AgentVerificationFrontierTests(unittest.TestCase):
+    def test_frontier_is_compiled_from_current_registry_and_never_grants_worker_execution(self):
+        root = Path(__file__).resolve().parents[2]
+        head = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        frontier = _verification_frontier(root, root, head, coordinator=False)
+        self.assertEqual(frontier["status"], "NO_CHANGES")
+        self.assertFalse(frontier["worker_execution_allowed"])
+        self.assertFalse(frontier["coordinator_may_run_registered_plan"])
+        self.assertEqual(frontier["changed_path_count"], 0)
+        self.assertIn("does not grant capabilities", frontier["interpretation"])
+
+
+    def test_frontier_unavailability_is_not_reported_as_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frontier = _verification_frontier(root, root, "missing-commit", coordinator=False)
+        self.assertEqual(frontier["status"], "UNAVAILABLE")
+        self.assertFalse(frontier["actionable"])
+        self.assertFalse(frontier["worker_execution_allowed"])
+        self.assertFalse(frontier["coordinator_may_run_registered_plan"])
+
+
+class ActionDependencyGraphTests(unittest.TestCase):
+    def test_unknown_action_prerequisite_is_rejected(self):
+        action = minimal_action(requires=["missing-action"], cache_policy="disabled")
+        with self.assertRaisesRegex(ActionContractError, "unknown actions"):
+            validate_action_registry({"schema": ACTIONS_SCHEMA, "version": 1, "actions": [action]})
+
+    def test_action_dependency_cycle_is_rejected(self):
+        first = minimal_action(
+            id="first", requires=["second"], cache_policy="disabled",
+            inputs=[{"path": "checks/first.py", "mode": "content"}],
+            outputs=[{"path": "results/first.json", "kind": "result"}],
+        )
+        second = minimal_action(
+            id="second", requires=["first"], cache_policy="disabled",
+            inputs=[{"path": "checks/second.py", "mode": "content"}],
+            outputs=[{"path": "results/second.json", "kind": "result"}],
+        )
+        with self.assertRaisesRegex(ActionContractError, "dependency cycle"):
+            validate_action_registry({"schema": ACTIONS_SCHEMA, "version": 1,
+                                      "actions": [first, second]})
+
+    def test_exact_output_input_match_derives_producer_dependency(self):
+        producer = minimal_action(
+            id="producer",
+            inputs=[{"path": "checks/producer.py", "mode": "content"}],
+            outputs=[{"path": "results/shared.json", "kind": "dataset"}],
+            cache_policy="disabled",
+        )
+        consumer = minimal_action(
+            id="consumer",
+            inputs=[{"path": "results/shared.json", "mode": "content"}],
+            outputs=[{"path": "reports/consumer.json", "kind": "report"}],
+            cache_policy="disabled",
+        )
+        validated = validate_action_registry({
+            "schema": ACTIONS_SCHEMA, "version": 1, "actions": [producer, consumer]
+        })
+        self.assertEqual(validated["dependencies"]["producer"], [])
+        self.assertEqual(validated["dependencies"]["consumer"], ["producer"])
+
+    def test_two_actions_cannot_claim_the_same_output_path(self):
+        first = minimal_action(id="first", cache_policy="disabled")
+        second = minimal_action(id="second", cache_policy="disabled")
+        with self.assertRaisesRegex(ActionContractError, "declared by both"):
+            validate_action_registry({"schema": ACTIONS_SCHEMA, "version": 1,
+                                      "actions": [first, second]})

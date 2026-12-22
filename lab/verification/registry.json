@@ -12,7 +12,8 @@
         "lab/cli/main.py",
         "lab/verification/cli.py",
         "docs/VERIFICATION-PLANE.md",
-        "lab/tests/test_action_contracts.py"
+        "lab/tests/test_action_contracts.py",
+        "lab/agent_environment.py"
       ],
       "depends_on": [],
       "description": "Verification registry, planner, CLI and regression tests."
