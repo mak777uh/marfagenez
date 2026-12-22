@@ -344,7 +344,7 @@ def main(argv: list[str]) -> int:
     checks = [check_blobs(row), check_bundle_manifest(row), check_version(conn, row),
               check_write_scope(conn, row), check_finding(row, task_scope(conn, row))]
     if validator is not None:
-        receipt_check = check_submission_receipt(REPO, conn, row, validator)
+        receipt_check = check_submission_receipt(REPO, conn, row, validator, artifact_store=cp.store)
         if receipt_check is not None:
             checks.append(receipt_check)
     if validator is None:
