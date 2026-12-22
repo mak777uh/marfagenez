@@ -53,6 +53,7 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "3. Четыре принципа", "4. Три уровня, которые нельзя смешивать",
                 "5. Правило двух формулировок", "6. Правило честного счёта",
                 "7. Чего мы не утверждаем", "8. Что значит «получилось»",
+                "10. Поток задач, ресурсная экономика и внутреннее время",
             ],
             "NOT-CLAIMED.md": [
                 "О среде", "О математике", "О результатах про других",
@@ -109,6 +110,7 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "4. Обязанность: суточный аудит своей работы",
                 "5. Обязанность: память машины",
                 "6. Обязанность: сообщать main о проблемах и предложениях",
+                "7. Поток задач, обучение и ресурсная экономика",
             ],
             "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md": [
                 "1. One scientific cycle across all roles",
@@ -118,6 +120,7 @@ class AgentEnvironmentTests(unittest.TestCase):
                 "5. Daily role audits and laboratory audit",
                 "6. Terminal commands and operational limits",
                 "7. Rollout and retirement of legacy paths",
+                "8. Поток задач и ресурсная экономика",
             ],
             "docs/TOOLS-REGISTRY.md": [
                 "1. Как понять, что инструмент живой",
