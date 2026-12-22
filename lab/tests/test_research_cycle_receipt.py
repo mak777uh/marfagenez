@@ -361,6 +361,8 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
             unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")).hexdigest()
         self.task_payload["task_version_sha256"] = self.task_sha
+        # Bind the receipt to the real immutable TaskVersion hash used by the integration test.
+        self.receipt["task_version_sha256"] = self.task_sha
 
         self.conn = sqlite3.connect(":memory:")
         self.conn.row_factory = sqlite3.Row
