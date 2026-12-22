@@ -1,6 +1,6 @@
 # Resource-clock worlds and indirect task coupling — 2026-12-22
 
-Cycle: 1452 (provisional; normal cycle-close process owns canonical numbering).
+### Цикл 1451 [research/maintenance] — 22.12, resource-clock protocol and Lean graph audit reconciliation
 
 ## Conceptual correction
 
@@ -39,3 +39,15 @@ Documentation and context-contract changes only. The latest branch head requires
 - `68c175be4770` — registered all seven section headings of GOAL.md section 10 in the fail-closed agent-context compiler.
 
 The resource stream is the candidate enabling flow / clock of the artificial world, not merely the external task queue. The external task is a measurement target coupled through a fixed adapter and an outside evaluator. This distinction is now explicit in both the goal and the agent-facing research protocol.
+
+
+## Follow-up audit and bridge repair
+
+- `05acc13f812472e64e0aad7dd24668044ee7693f` — made the main-inbox scope regression assertion independent of result ordering; this commit is part of the journal backlog since the previous sidecar.
+- `e5a923523567fe2df9293613b8cb55b3a2730581` — fixed `tools/lean_kg_bridge.py`: canonical review states `broken` and `weaker` are accepted and preserved as provenance; selftest covers both. Neither state is promoted to accepted.
+- `cff30f5a291a32e5eced8635812b24e8b31147f3` — reconciled Q-149/Q-171 with the current tree: the F-036 relation and semantic preflight are already corrected; the remaining audit/provenance debt is stated with current counts.
+- `bf7f8431d07b311db74ac261d332613028ff0145` — added an explicit current-registry reconciliation above the historical 02.12 audit, preserving the old verdicts without presenting 308 historical rows as a complete current audit.
+
+## Validation boundary
+
+No scientific experiments were run and no new scientific result is claimed. The fast workflow and canonical full gate must be checked on the final branch HEAD after these changes; earlier successful runs do not validate this commit. The 39 current link pairs not covered by the historical audit and missing origin/source provenance remain open review work.
