@@ -4,6 +4,13 @@
 
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY CHECK (version > 0),
+    name TEXT NOT NULL,
+    checksum_sha256 TEXT NOT NULL CHECK (length(checksum_sha256) = 64),
+    applied_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS actors (
     actor_id TEXT PRIMARY KEY,
     actor_kind TEXT NOT NULL CHECK (actor_kind IN
@@ -16,7 +23,10 @@ CREATE TABLE IF NOT EXISTS actors (
 
 CREATE TABLE IF NOT EXISTS objects (
     object_id TEXT PRIMARY KEY,
-    object_type TEXT NOT NULL,
+    object_type TEXT NOT NULL CHECK (object_type IN
+        ('source', 'passage', 'observation', 'measurement', 'claim', 'model',
+         'derivation', 'experiment_design', 'run', 'artifact', 'analysis',
+         'review', 'decision', 'task')),
     schema_version INTEGER NOT NULL CHECK (schema_version > 0),
     created_at TEXT NOT NULL,
     created_by TEXT NOT NULL REFERENCES actors(actor_id),
@@ -91,7 +101,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     capability TEXT NOT NULL,
     priority INTEGER NOT NULL DEFAULT 0,
     parent_task_id TEXT REFERENCES tasks(task_id),
-    input_snapshot_sha256 TEXT,
+    input_snapshot_sha256 TEXT CHECK (input_snapshot_sha256 IS NULL OR length(input_snapshot_sha256) = 64),
     lease_owner TEXT REFERENCES actors(actor_id),
     lease_expires_at TEXT,
     fencing_token INTEGER NOT NULL DEFAULT 0 CHECK (fencing_token >= 0),
@@ -122,7 +132,7 @@ CREATE TABLE IF NOT EXISTS runs (
         ('queued', 'running', 'completed', 'failed', 'void', 'cancelled')),
     manifest_sha256 TEXT NOT NULL REFERENCES artifacts(sha256),
     random_seed TEXT NOT NULL,
-    environment_digest TEXT NOT NULL,
+    environment_digest TEXT NOT NULL CHECK (length(environment_digest) = 64),
     started_at TEXT,
     completed_at TEXT,
     executor_version TEXT NOT NULL
