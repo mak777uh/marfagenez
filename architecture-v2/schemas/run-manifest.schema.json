@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://marfagenez.local/schemas/run-manifest-v1.schema.json",
-  "title": "Marfagenez immutable execution manifest",
-  "description": "Execution lifecycle is operational state. scientific_outcome is a separate epistemic result and must never be inferred from execution status.",
+  "title": "Marfagenez proposed immutable run manifest (architecture contract draft)",
+  "description": "Draft contract only; not wired into lab runtime. execution_status is operational lifecycle; scientific_outcome is an independent epistemic verdict. Neither field is inferred from the other.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
     "random_seed",
     "command",
     "inputs",
-    "status",
+    "execution_status",
     "scientific_outcome",
     "controls",
     "outputs"
@@ -108,15 +108,6 @@
           }
         }
       }
-    },
-    "status": {
-      "enum": [
-        "completed",
-        "failed",
-        "cancelled",
-        "timed_out",
-        "crashed"
-      ]
     },
     "scientific_outcome": {
       "enum": [
@@ -242,6 +233,15 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "process_error",
+        "cancelled",
+        "timed_out",
+        "crashed"
+      ]
     }
   },
   "$defs": {
