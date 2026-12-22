@@ -825,6 +825,7 @@ def read_agent_inbox(
             "schema": "marfagenez.agent-inbox/v1",
             "status": "UNAVAILABLE",
             "agent_id": agent_id,
+            "departments": _normalise_departments(department),
             "messages": [],
             "error": f"{type(exc).__name__}: {str(exc)[:500]}",
         }
