@@ -747,3 +747,9 @@ class AgentEnvironmentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_worker_context_pins_mathematical_north_star_for_every_role(self):
+        x = self.run_context()
+        source_paths = {item["path"] for item in x["sources"]}
+        self.assertIn("docs/MATH-CONTOUR-ROLE-001.md", source_paths)
+        self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/workcells/coder/ROLE.md")
