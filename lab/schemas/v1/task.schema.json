@@ -122,7 +122,7 @@
           }
         }
       },
-      "description": "Ссылки на зарегистрированные validator profiles (lab/validators/profiles/), не команды исполнителя. Свободный массив accept-команд удалён."
+      "description": "Ссылки на зарегистрированные validator profiles (lab/validators/profiles/), не команды исполнителя. Публикация допускает один pinned profile; department-specific *-cycle-v1 должен быть единственным profile задачи и резервирует точный write_scope path research-cycle/receipt.json. Свободный массив accept-команд удалён."
     },
     "dependencies": {
       "type": "array",
