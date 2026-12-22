@@ -781,6 +781,20 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===", terminal)
         self.assertIn("## 1. Вопрос", terminal)
 
+    def test_opt_in_cycle_profile_is_visible_with_exact_identity_pins(self):
+        self.mutate(lambda p: p.update(
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}]
+        ))
+        x = self.run_context()
+        self.assertTrue(x["research_cycle"]["receipt_contract"]["required_for_submission"])
+        terminal = render_text(x)
+        self.assertIn("RESEARCH-RECEIPT-REQUIRED", terminal)
+        self.assertIn("code-cycle-v1@1.0.0", terminal)
+        self.assertIn("task_version_sha256=" + x["task"]["version_sha256"], terminal)
+        self.assertIn("agent_id=coder", terminal)
+        self.assertIn("artifact and SHA-256", terminal)
+        self.assertIn("cannot establish or promote scientific validity/status", terminal)
+
     def test_main_context_renders_the_same_mathematical_north_star(self):
         x = compile_main_context(self.root, self.db)
         self.assertEqual(
