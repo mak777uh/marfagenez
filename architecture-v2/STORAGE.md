@@ -49,7 +49,9 @@ Examples:
 - RunStarted / RunCompleted / RunFailed
 - ClaimProposed / ClaimReviewed / ClaimStateChanged
 
-Events are append-only and carry actor, aggregate, time, idempotency key, payload, and integrity hash. Projections may be rebuilt. A projection rebuild must produce the same state from the same ordered event stream and projection version.
+Events are append-only and carry actor, aggregate, time, idempotency key, payload, and integrity hash. Serialize payloads with RFC 8785 JSON Canonicalization Scheme before hashing; the stored payload bytes are the bytes whose SHA-256 is recorded. Compute each event hash over the previous event hash (empty for the first event), a zero byte separator, and the canonical event envelope excluding the event_hash field. Verify the chain from the first event when restoring or auditing a snapshot. Projections may be rebuilt. A projection rebuild must produce the same state from the same ordered event stream and projection version.
+
+The schema_migrations table records each applied version, name, exact migration-file SHA-256, and timestamp. A migration is applied in one transaction; its checksum is verified on every startup. A changed historical migration file is a hard error, not an implicit re-apply.
 
 ## Artifact layout
 
