@@ -733,6 +733,41 @@ class TestIntakeHardening(Base):
         with self.assertRaisesRegex(BadRequest, "symlink"):
             self.cp.submit(payload, idem_key="symlink-blob")
 
+    def test_upload_session_can_be_closed_by_owner_and_is_idempotent(self):
+        upload = self.cp.create_upload("fast-01")
+        blob = self.cp.put_blob(upload, "fast-01", b"receipt bytes", "application/json")
+        closed = self.cp.close_upload(upload, "fast-01")
+        self.assertEqual(closed, {
+            "upload_id": upload, "state": "closed", "already_closed": False,
+        })
+        repeated = self.cp.close_upload(upload, "fast-01")
+        self.assertEqual(repeated, {
+            "upload_id": upload, "state": "closed", "already_closed": True,
+        })
+        self.assertEqual(
+            self.db().execute("SELECT state FROM uploads WHERE upload_id=?", (upload,)).fetchone()[0],
+            "closed",
+        )
+        self.assertEqual(
+            self.db().execute("SELECT COUNT(*) FROM upload_artifacts WHERE upload_id=?", (upload,)).fetchone()[0],
+            1,
+        )
+        from lab.service.control import Conflict
+        with self.assertRaises(Conflict):
+            self.cp.put_blob(upload, "fast-01", b"too late")
+
+    def test_upload_session_close_rejects_foreign_and_missing_owners(self):
+        from lab.service.control import Gone, NotFound
+        upload = self.cp.create_upload("fast-01")
+        with self.assertRaises(Gone):
+            self.cp.close_upload(upload, "fast-02")
+        with self.assertRaises(NotFound):
+            self.cp.close_upload("UPL-missing", "fast-01")
+        self.assertEqual(
+            self.db().execute("SELECT state FROM uploads WHERE upload_id=?", (upload,)).fetchone()[0],
+            "open",
+        )
+
     def test_put_blob_requires_open_upload_owned_by_agent(self):
         upload = self.cp.create_upload("fast-01")
         self.db().execute(
