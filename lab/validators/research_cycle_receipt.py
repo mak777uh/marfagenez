@@ -333,6 +333,42 @@ def check_submission_receipt(
         if not isinstance(receipt, dict):
             return failed("receipt root must be a JSON object")
 
+        # Verify the actual committed evidence bytes, not only the caller's
+        # artifact manifest. check_blobs remains an independent outer gate.
+        for surface_name in ("literature", "formal", "empirical"):
+            surface = (receipt.get("surfaces") or {}).get(surface_name, {})
+            for evidence_index, item in enumerate(surface.get("evidence", [])):
+                for path_field, hash_field in (
+                    ("artifact_path", "sha256"),
+                    ("snapshot_artifact_path", "snapshot_sha256"),
+                ):
+                    evidence_path = item.get(path_field)
+                    if evidence_path is None:
+                        if path_field == "snapshot_artifact_path" and item.get("kind") != "query":
+                            continue
+                        return failed(
+                            f"{surface_name}.evidence[{evidence_index}] missing {path_field}"
+                        )
+                    normalised = _safe_relative_path(evidence_path)
+                    declared = artifact_map.get(normalised)
+                    if declared is None:
+                        return failed(
+                            f"{surface_name}.evidence[{evidence_index}] {path_field} "
+                            "is not included in the submission manifest"
+                        )
+                    evidence_bytes = _read_git_or_worktree(repo_root, normalised)
+                    actual_sha = hashlib.sha256(evidence_bytes).hexdigest()
+                    if actual_sha != item.get(hash_field) or actual_sha != declared.get("sha256"):
+                        return failed(
+                            f"{surface_name}.evidence[{evidence_index}] committed bytes "
+                            f"do not match {hash_field}"
+                        )
+                    if declared.get("bytes") is not None and len(evidence_bytes) != declared["bytes"]:
+                        return failed(
+                            f"{surface_name}.evidence[{evidence_index}] committed byte count "
+                            "does not match the submission manifest"
+                        )
+
         handoff_ids = [
             item.get("message_id")
             for item in (receipt.get("handoffs") or {}).get("items", [])
