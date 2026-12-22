@@ -48,6 +48,11 @@ class AgentEnvironmentTests(unittest.TestCase):
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture\n")
+        (self.root / "docs/MATH-CONTOUR-ROLE-001.md").write_text(
+            "# MATH-CONTOUR-ROLE-001 — North Star\n\n"
+            "## 1. Главная цель, которую агент должен видеть\n\n"
+            "Строим математическую картину явления.\n"
+        )
         required = {
             "GOAL.md": [
                 "1. Вопрос", "1a. Слон", "2. Что НЕ является критерием успеха",
@@ -745,11 +750,29 @@ class AgentEnvironmentTests(unittest.TestCase):
             self.run_context()
 
 
+    def test_worker_context_renders_mathematical_north_star_content(self):
+        x = self.run_context()
+        self.assertEqual(
+            x["north_star"]["source"], "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertIn(
+            "## 1. Главная цель, которую агент должен видеть",
+            x["north_star"]["content"],
+        )
+        source = next(
+            item for item in x["sources"]
+            if item["path"] == "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertEqual(source["sha256"], x["north_star"]["sha256"])
+
+    def test_main_context_renders_the_same_mathematical_north_star(self):
+        x = compile_main_context(self.root, self.db)
+        self.assertEqual(
+            x["north_star"]["source"], "docs/MATH-CONTOUR-ROLE-001.md"
+        )
+        self.assertIn("математическую картину", x["north_star"]["content"])
+        self.assertTrue(x["north_star"]["sha256"])
+
+
 if __name__ == "__main__":
     unittest.main()
-
-    def test_worker_context_pins_mathematical_north_star_for_every_role(self):
-        x = self.run_context()
-        source_paths = {item["path"] for item in x["sources"]}
-        self.assertIn("docs/MATH-CONTOUR-ROLE-001.md", source_paths)
-        self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/workcells/coder/ROLE.md")
