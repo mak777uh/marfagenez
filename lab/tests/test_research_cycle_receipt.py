@@ -334,6 +334,9 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         snapshot_bytes = b'{"source":"Europe PMC","snapshot":"pinned"}\\n'
         query_path.write_bytes(query_bytes)
         snapshot_path.write_bytes(snapshot_bytes)
+        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
+        evidence["sha256"] = hashlib.sha256(query_bytes).hexdigest()
+        evidence["snapshot_sha256"] = hashlib.sha256(snapshot_bytes).hexdigest()
         self.receipt_path = self.root / "results" / "MATH-2026-0001" / "research-cycle" / "receipt.json"
         self.receipt_path.parent.mkdir(parents=True)
         self.receipt_bytes = json.dumps(
@@ -342,18 +345,14 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         self.receipt_path.write_bytes(self.receipt_bytes)
 
         self.artifacts = [
-            {"path": "evidence/query-log.json", "sha256": hashlib.sha256(query_bytes).hexdigest(),
+            {"path": "evidence/query-log.json", "sha256": evidence["sha256"],
              "media_type": "application/json", "bytes": len(query_bytes)},
-            {"path": "evidence/search-index-snapshot.json", "sha256": hashlib.sha256(snapshot_bytes).hexdigest(),
+            {"path": "evidence/search-index-snapshot.json", "sha256": evidence["snapshot_sha256"],
              "media_type": "application/json", "bytes": len(snapshot_bytes)},
             {"path": "results/MATH-2026-0001/research-cycle/receipt.json",
              "sha256": hashlib.sha256(self.receipt_bytes).hexdigest(),
              "media_type": "application/json", "bytes": len(self.receipt_bytes)},
         ]
-        # Bind the receipt to the actual fixture artifacts, not arbitrary hashes.
-        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
-        self.artifacts[0]["sha256"] = evidence["sha256"]
-        self.artifacts[1]["sha256"] = evidence["snapshot_sha256"]
 
         subprocess.run(["git", "init", str(self.root)], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.invalid"],
