@@ -42,8 +42,9 @@ def _parse_time(value: Any, field: str) -> datetime:
 def _safe_relative_path(value: Any) -> str:
     if not isinstance(value, str) or not value or "\\" in value:
         raise ValueError("artifact path must be a non-empty POSIX relative path")
+    raw_parts = value.split("/")
     path = PurePosixPath(value)
-    if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+    if path.is_absolute() or any(part in ("", ".", "..") for part in raw_parts):
         raise ValueError(f"unsafe artifact path: {value!r}")
     return path.as_posix()
 
@@ -86,6 +87,8 @@ def validate_receipt_payload(
         if receipt.get(field) != expected.get(field):
             problems.append(f"{field} does not match the trusted submission/TaskVersion")
 
+    started = None
+    completed = None
     try:
         started = _parse_time(receipt["cycle_started_at"], "cycle_started_at")
         completed = _parse_time(receipt["cycle_completed_at"], "cycle_completed_at")
@@ -157,6 +160,8 @@ def validate_receipt_payload(
         if message.get("thread_id") != handoff["thread_id"]:
             problems.append(f"handoff {message_id} thread ID does not match the Control Plane")
         try:
+            if started is None or completed is None:
+                raise ValueError("cycle timestamps could not be parsed")
             created = _parse_time(message.get("created_at_iso"), f"handoff {message_id}.created_at")
             if not (started <= created <= completed):
                 problems.append(f"handoff {message_id} was created outside the recorded cycle")
@@ -205,6 +210,12 @@ def check_submission_receipt(
     def failed(message: str) -> dict[str, Any]:
         return {"name": "research_cycle_receipt", "rc": 1, "evidence": message[:4000]}
 
+    allowed_profiles = {
+        "experiments-cycle-v1", "formulas-cycle-v1",
+        "knowledge-cycle-v1", "code-cycle-v1",
+    }
+    if profile_name not in allowed_profiles or not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", profile_version):
+        return failed("unknown or malformed opt-in cycle profile identity")
     profile_path = repo_root / "lab" / "validators" / "profiles" / f"{profile_name}-{profile_version}.json"
     try:
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -231,6 +242,15 @@ def check_submission_receipt(
         if task_version is None or task is None:
             return failed("trusted TaskVersion or task record is missing")
         task_payload = json.loads(task_version["payload_json"])
+        if profile_name != f"{task['department']}-cycle-v1":
+            return failed("opt-in cycle profile does not match the task department")
+        if (
+            submission["task_version_sha256"] != task_version["task_version_sha256"]
+            or task_payload.get("task_version_sha256") != task_version["task_version_sha256"]
+            or task_payload.get("id") != submission["task_id"]
+            or task_payload.get("version") != int(submission["task_version"])
+        ):
+            return failed("submission identity does not match the immutable TaskVersion")
         artifact_items = json.loads(submission["artifacts_json"] or "[]")
         if not isinstance(artifact_items, list):
             return failed("submission artifact manifest is not an array")
@@ -251,7 +271,7 @@ def check_submission_receipt(
             return failed(f"expected exactly one {RECEIPT_SUFFIX} artifact; found {len(receipt_paths)}")
         receipt_path = receipt_paths[0]
         artifact_meta = artifact_map[receipt_path]
-        if artifact_meta.get("media_type") not in (None, "application/json"):
+        if artifact_meta.get("media_type") != "application/json":
             return failed("research-cycle receipt artifact must use application/json")
         raw = _read_git_or_worktree(repo_root, receipt_path)
         if len(raw) > MAX_RECEIPT_BYTES:
