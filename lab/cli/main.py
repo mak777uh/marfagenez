@@ -479,6 +479,8 @@ def run(args, cp) -> dict:
             raise ValueError("--task не должен быть пустым")
         if not isinstance(artifacts, list) or any(not isinstance(x, dict) for x in artifacts):
             raise ValueError("--artifacts должен содержать JSON-массив объектов")
+        if not artifacts:
+            raise ValueError("--artifacts должен содержать хотя бы один descriptor")
         seen_paths = set()
         for index, item in enumerate(artifacts):
             if set(item) != {"path", "sha256", "media_type", "bytes"}:
