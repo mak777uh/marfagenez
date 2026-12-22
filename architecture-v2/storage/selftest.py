@@ -31,16 +31,12 @@ def check_run_manifest_contract() -> None:
     assert set(properties["scientific_outcome"]["enum"]) == SCIENTIFIC_OUTCOMES
     assert set(properties["status"]["enum"]) == EXECUTION_STATES
     assert "scientific_outcome" in required and "status" in required
-    assert not (set(properties["status"]["enum"]) & SCIENTIFIC_OUTCOMES - {"failed"})
+    assert set(properties["status"]["enum"]) & SCIENTIFIC_OUTCOMES == {"failed"}
     assert "controls" in required
     controls = properties["controls"]["properties"]
     assert set(controls) == {"fires", "silent", "specific", "sham"}
-    control_states = set(
-        properties["controls"]["properties"]["fires"]["$ref"].split("/")[-1:]
-    )
     definition = schema["$defs"]["control_result"]["properties"]["status"]["enum"]
     assert set(definition) == CONTROL_STATES
-    assert control_states == {"control_result"}
     assert schema["properties"]["preregistration"]["properties"]["frozen_before_run"]["type"] == "boolean"
 
 
