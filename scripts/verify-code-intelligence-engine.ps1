@@ -23,6 +23,19 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host '[PASS] First-party code-intelligence snapshot tests passed.'
 
+$lockFiles = @(
+    (Join-Path $RepoRoot 'src/Marfagenez.CodeIntelligence/packages.lock.json'),
+    (Join-Path $RepoRoot 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json')
+)
+foreach ($lockFile in $lockFiles) {
+    if (-not (Test-Path -LiteralPath $lockFile -PathType Leaf)) {
+        throw "NuGet lock file was not generated: $lockFile"
+    }
+    Write-Host "=== LOCKFILE BEGIN: $(Split-Path -Leaf (Split-Path -Parent $lockFile)) ==="
+    Get-Content -LiteralPath $lockFile -Raw -Encoding utf8 | Write-Output
+    Write-Host "=== LOCKFILE END ==="
+}
+
 $entrypoint = Join-Path $RepoRoot 'run.ps1'
 $entrypointArguments = @('code', 'inventory', '--workspace', $RepoRoot)
 $jsonOutput = & $entrypoint @entrypointArguments 2>$null
