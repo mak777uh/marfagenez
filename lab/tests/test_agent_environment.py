@@ -350,6 +350,10 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertFalse(x["authorization"]["granted_by_context_compiler"])
         self.assertEqual(x["research_cycle"]["department"], "main")
         self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertEqual(
+            x["agent_inbox"]["departments"],
+            ["research", "experiments", "formulas", "knowledge", "code"],
+        )
         self.assertTrue(all(item["due"] for item in x["role_audits"]))
         self.assertEqual(x["agent"]["workcell"]["role_file"], "lab/MAIN.md")
 
@@ -515,6 +519,7 @@ class AgentEnvironmentTests(unittest.TestCase):
             {"literature", "formal", "empirical"},
         )
         self.assertEqual(x["agent_inbox"]["status"], "UNAVAILABLE")
+        self.assertEqual(x["agent_inbox"]["departments"], ["code"])
         self.assertEqual(x["role_audit"]["status"], "UNKNOWN")
         self.assertIn(
             "docs/RESEARCH-CYCLE-AND-AGENT-MESH.md",
@@ -673,6 +678,32 @@ class AgentEnvironmentTests(unittest.TestCase):
             "EXP-777",
             {node["id"] for node in x["knowledge_graph"]["nodes"]},
         )
+
+    def test_task_source_identifiers_are_routed_to_literature_resolver(self):
+        self.mutate(lambda p: p["spec"].update(sources=[
+            {"doi": "10.0000/task-source", "locator": "Table 3", "url": "https://example.invalid/paper"},
+        ]))
+        x = self.run_context()
+        requested = set(x["knowledge_graph"]["requested_refs"])
+        self.assertIn("doi:10.0000/task-source", requested)
+        self.assertIn("locator:Table 3", requested)
+        self.assertIn("url:https://example.invalid/paper", requested)
+        self.assertEqual(x["knowledge_graph"]["literature"]["status"], "UNAVAILABLE")
+        self.assertTrue(x["knowledge_graph"]["literature"]["missing_paths"])
+
+    def test_kg_refs_are_resolved_and_fail_closed(self):
+        self.write_kg([
+            {"id": "C-778", "kind": "claim", "text": "claim 778",
+             "epistemic": "hypothesis", "provenance": "verified_agent",
+             "relations": [], "evidence": []},
+        ])
+        self.repin()
+        self.mutate(lambda p: p["spec"].update(kg_refs=["C-778"]))
+        x = self.run_context()
+        self.assertIn("C-778", x["knowledge_graph"]["resolved_refs"])
+        self.mutate(lambda p: p["spec"].update(kg_refs=["C-999"]))
+        with self.assertRaisesRegex(EnvironmentError, "explicit KG node IDs do not resolve"):
+            self.run_context()
 
     def test_never_truncates_explicit_kg_references(self):
         nodes = [

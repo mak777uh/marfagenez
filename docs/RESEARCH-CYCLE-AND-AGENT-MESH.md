@@ -12,7 +12,7 @@ A workcell is a point of view, not a boundary around the science. Every task sta
 2. **Mathematics and formalization.** Check statements, assumptions, units, parameter ranges, Lean theorems and formula-to-theorem links. Distinguish a theorem from an empirical fit or literature claim.
 3. **Experiments and datasets.** Check internal runs, passports, controls, seeds, raw data, failures, voids, measurement floor and reusable external datasets.
 
-The literature evidence layer is currently represented through source files and evidence/claim nodes in the existing KG; it is not a reason to create a second literature database. Formula/Lean and experiment/run records retain their own types and provenance. Link them by stable IDs and evidence relations; do not collapse their semantics into one generic node. The agent context compiler also routes explicit TaskVersion references (including formula, literature, theorem, experiment, run, dataset, evidence and source references) through the existing KG reference resolver and its one-hop evidence neighbourhood. Strict KG ID fields fail closed when unresolved; other cross-surface references remain visible as unresolved rather than being dropped. The same resolver is available interactively through repeated CLI --ref arguments, so an agent can follow a newly found source or result without rebuilding another index.
+The literature evidence layer is currently represented through source files and evidence/claim nodes in the existing KG; it is not a reason to create a second literature database. Formula/Lean and experiment/run records retain their own types and provenance. Link them by stable IDs and evidence relations; do not collapse their semantics into one generic node. The agent context compiler also routes explicit TaskVersion references (including formula, literature, theorem, experiment, run, dataset, evidence and source references) through the existing KG reference resolver and its one-hop evidence neighbourhood. Strict KG ID fields fail closed when unresolved; other cross-surface references remain visible as unresolved rather than being dropped. The same resolver is available interactively through repeated CLI --ref arguments, so an agent can follow a newly found source or result without rebuilding another index. The literature-map integration uses `kg/lit-refs.json` as the KG-to-literature-atom crosswalk and `literature/map/atoms.jsonl` plus `edges.jsonl` as the native literature layer. For an explicit formula/claim/experiment ID, the agent receives only its mapped atoms and one-hop literature neighbours, bounded to 32 atoms and 64 edges; the full 2,536-atom map is never dumped into context. Formula nodes also carry their bounded `math` record (LaTeX, symbol units and checked reference) and declared `data.lit_ref` IDs. DOI/PMID/arXiv/URL/locator references in TaskVersion `sources` are queried directly. Source-map SHA-256 values are included. A missing/invalid literature map is shown as UNAVAILABLE/INVALID_INDEX, not as an empty literature result; unknown source references remain explicit. Confidence, locator/access status and KG epistemic status are preserved independently; no source import promotes a formula or claim.
 
 ## 2. Before, during and after
 
@@ -34,11 +34,11 @@ A new next-node choice may therefore be "search literature for an existing datas
 
 Use the existing Control Plane message/v1 protocol. Do not create another mailbox, shared-folder queue, socket broker or task database.
 
-- Workers can message main, a specific agent, department:<name>, or all; use a thread_id to keep a question and reply together.
-- message-inbox is read-only. Long bodies show a truncated preview; use message-get by ID to fetch the complete body. Neither listing nor fetching marks the message read. Only then call message-read; message-ack remains a separate operation after handling.
+- Workers can message main, a specific agent, department:<name>, or all; use a thread_id to keep a question and reply together. The inbox audience is derived from rights.json: research principals see department:research plus experiments/formulas/knowledge; main sees every workcell. An optional --department narrows visibility but cannot widen the principal scope.
+- message-inbox is read-only, paginated and reports total unread/awaiting-ack counts across all pages. Long bodies show a truncated preview; use message-get by ID to fetch the complete body. Neither listing nor fetching marks the message read. message-read performs a recipient/scope preflight; message-ack is separate and comes only after handling or explicit deferral.
 - Finish the current atomic action and create a checkpoint before processing messages. At that safe boundary, check the inbox before claiming a new task. This is cooperative scheduling, not preemption.
 - Handle critical, then urgent, then normal messages; preserve FIFO order within a severity. Acknowledge only after handling, answering, or recording an explicit deferral/owner.
-- Routine messages must not set halt, blocks_submit or blocks_claim. Use those flags only for a genuine safety/coordination reason. A message is not a task-version change and cannot silently rewrite an active task.
+- Separate FYI from actionable handoff. FYI: requires_read=true, requires_ack=false, blocks_claim=false, blocks_submit=false, halt=false. An actionable request that must be handled before the next task: address the specific agent, set requires_read=true, requires_ack=true, blocks_claim=true, but keep blocks_submit=false and halt=false. This lets the current lease heartbeat and submit finish while the next claim waits for handling/deferral and ack. Use a department recipient with those blocking flags only when the entire workcell is the intended recipient. Use blocks_submit/halt only for a genuine integrity or safety stop. A message is not a task-version change and cannot silently rewrite an active task.
 - If a request is outside the worker's scope, request clarification or route it to main. If a worker notices a concrete defect in another contour, send a concise evidence-backed message; do not edit that contour's files.
 
 SQLite transactions and receipts are the serialization mechanism. Workers use isolated worktrees and submit artifacts. Main owns cross-scope integration and canonical graph changes. This permits agents in separate harnesses to coordinate through the same Control Plane, provided they are configured to use the same canonical database/runtime.
@@ -67,12 +67,14 @@ No permanent polling daemon is introduced. Due checks run on agent/main entry an
 The intended CLI entry points are:
 
 ~~~text
-python3 lab/cli/main.py message-inbox --agent <agent-id> --department <department>
-python3 lab/cli/main.py message-get --agent <agent-id> --message <MSG-ID> --department <department>
+python3 lab/cli/main.py message-inbox --agent <agent-id>
+python3 lab/cli/main.py message-inbox --agent <agent-id> --offset <next_offset>
+python3 lab/cli/main.py message-get --agent <agent-id> --message <MSG-ID>
 python3 lab/cli/main.py message-read --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py message-ack --message <MSG-ID> --agent <agent-id>
 python3 lab/cli/main.py role-audit-status --agent <agent-id>
 python3 lab/cli/main.py research-cycle --department <department> --ref <ID> --ref <ID>
+python3 lab/cli/main.py research-cycle --department knowledge --ref F-003
 ~~~
 
 This protocol does not create terminal tabs, switch focus between GUI terminals, start subagents, or make isolated harnesses share credentials. Those are host/harness responsibilities. It gives them a common, durable coordination protocol and commands, with no requirement that they use the same terminal UI.

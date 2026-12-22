@@ -301,25 +301,30 @@ def build_parser() -> argparse.ArgumentParser:
     rd = sub.add_parser("message-read", help="отметить прочитанным")
     rd.add_argument("--message", required=True)
     rd.add_argument("--agent", required=True)
+    rd.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
 
     ak = sub.add_parser("message-ack", help="подтвердить сообщение")
     ak.add_argument("--message", required=True)
     ak.add_argument("--agent", required=True)
+    ak.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
 
     sm = sub.add_parser("message-send", help="отправить сообщение из файла")
     sm.add_argument("file")
 
     mi = sub.add_parser("message-inbox", help="read-only inbox for an agent")
     mi.add_argument("--agent", required=True)
-    mi.add_argument("--department", default=None,
-                    choices=["experiments", "formulas", "knowledge", "code"])
+    mi.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
     mi.add_argument("--limit", type=int, default=20)
+    mi.add_argument("--offset", type=int, default=0)
 
     mg = sub.add_parser("message-get", help="read the complete body of one addressed message")
     mg.add_argument("--message", required=True)
     mg.add_argument("--agent", required=True)
-    mg.add_argument("--department", default=None,
-                    choices=["experiments", "formulas", "knowledge", "code"])
+    mg.add_argument("--department", action="append", default=None,
+                    choices=["research", "experiments", "formulas", "knowledge", "code"])
 
 
     ra = sub.add_parser("role-audit-status", help="check whether this agent's 24-hour audit is due")
@@ -458,18 +463,53 @@ def main(argv=None) -> int:
         from lab.verification.cli import main as verification_cli
         return verification_cli(args, repo_root)
 
-    if args.cmd in {"message-inbox", "message-get", "role-audit-status", "research-cycle", "agent-mesh-sim"}:
+    if args.cmd in {
+        "message-inbox", "message-get", "message-read", "message-ack",
+        "role-audit-status", "research-cycle", "agent-mesh-sim",
+    }:
         from lab.research_cycle import (
-            build_research_cycle, read_agent_inbox, read_agent_message, read_role_audit_status,
+            build_research_cycle, departments_for_agent, read_agent_inbox,
+            read_agent_message, read_role_audit_status,
             resolve_research_references, simulate_mesh_scenarios,
         )
         db_path = Path(args.db)
         if not db_path.is_absolute():
             db_path = repo_root / db_path
+        if args.cmd in {"message-inbox", "message-get", "message-read", "message-ack"}:
+            try:
+                selected_departments = departments_for_agent(
+                    repo_root, args.agent, getattr(args, "department", None)
+                )
+            except ValueError as exc:
+                out = {
+                    "schema": "marfagenez.agent-message/v1",
+                    "status": "NOT_AUTHORIZED",
+                    "agent_id": args.agent,
+                    "error": str(exc),
+                }
+                print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+                return 2
+
         if args.cmd == "message-inbox":
-            out = read_agent_inbox(db_path, args.agent, args.department, limit=args.limit)
+            out = read_agent_inbox(
+                db_path, args.agent, selected_departments,
+                limit=args.limit, offset=args.offset,
+            )
         elif args.cmd == "message-get":
-            out = read_agent_message(db_path, args.agent, args.message, args.department)
+            out = read_agent_message(
+                db_path, args.agent, args.message, selected_departments
+            )
+        elif args.cmd in {"message-read", "message-ack"}:
+            # Preflight recipient membership through the read-only view before
+            # invoking the writer service. An agent cannot create a receipt for
+            # another agent's direct message or for a department outside rights.json.
+            out = read_agent_message(
+                db_path, args.agent, args.message, selected_departments
+            )
+            if out.get("status") != "FOUND":
+                print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+                return 2
+            # Successful validation falls through to ControlPlane2 below.
         elif args.cmd == "role-audit-status":
             out = read_role_audit_status(db_path, args.agent)
         elif args.cmd == "research-cycle":
@@ -478,12 +518,16 @@ def main(argv=None) -> int:
                 out["knowledge_graph"] = resolve_research_references(repo_root, args.ref)
         else:
             out = simulate_mesh_scenarios()
-        print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
-        if out.get("status") in {"UNAVAILABLE", "NOT_FOUND"}:
-            return 2
-        if args.cmd == "agent-mesh-sim" and not out.get("passed", False):
-            return 1
-        return 0
+
+        if args.cmd in {"message-read", "message-ack"}:
+            pass
+        else:
+            print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2))
+            if out.get("status") in {"UNAVAILABLE", "NOT_FOUND", "NOT_AUTHORIZED"}:
+                return 2
+            if args.cmd == "agent-mesh-sim" and not out.get("passed", False):
+                return 1
+            return 0
 
 
     if args.cmd == "enter":

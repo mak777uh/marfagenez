@@ -5,16 +5,19 @@ artifacts. It creates no database, queue, daemon, or authority of its own.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 AUDIT_INTERVAL_SECONDS = 24 * 60 * 60
 AUDIT_THREAD_PREFIX = "role-audit/"
 DEPARTMENTS = ("experiments", "formulas", "knowledge", "code")
+RESEARCH_DEPARTMENTS = ("experiments", "formulas", "knowledge")
+MESSAGE_DEPARTMENTS = (*DEPARTMENTS, "research")
 ALL_ROLES = ("main",) + DEPARTMENTS
 
 RESEARCH_SURFACES: tuple[dict[str, Any], ...] = (
@@ -22,8 +25,12 @@ RESEARCH_SURFACES: tuple[dict[str, Any], ...] = (
         "id": "literature",
         "name": "Литературные данные и научные утверждения",
         "purpose": "Находить опубликованные результаты, первичные данные, методы, условия, отрицательные результаты и противоречия.",
-        "repository_locations": ["papers/", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json"],
-        "optional_locations_to_discover": ["literature/"],
+        "repository_locations": [
+            "literature/map/atoms.jsonl", "literature/map/edges.jsonl",
+            "literature/coverage.json", "literature/anchors/", "literature/fulltext/",
+            "papers/", "kg/lit-refs.json", "kg/claims.jsonl", "kg/nodes.jsonl", "kg/meta.json",
+        ],
+        "optional_locations_to_discover": [],
         "required_checks": [
             "Искать первичные DOI/PMID/arXiv, таблицы, приложения, datasets и точные условия.",
             "Извлекать количественные наблюдения с единицами, объектом, диапазоном, контролями, методом и локатором.",
@@ -47,10 +54,13 @@ RESEARCH_SURFACES: tuple[dict[str, Any], ...] = (
         "name": "Эксперименты, результаты и datasets",
         "purpose": "Использовать внутренние прогоны и внешние datasets как источник закономерностей, опровержений и новых дизайнов.",
         "repository_locations": [
-            "results/experiments/", "lab/state/experiment-passports/",
+            "lab/workcells/experiments/results/", "results/experiments/",
+            "lab/state/experiment-passports/",
             "kg/nodes.jsonl (experiment/run/evidence nodes)",
         ],
-        "optional_locations_to_discover": ["datasets/", "data/"],
+        "optional_locations_to_discover": [
+            "external datasets named by the task or literature sources; discover their actual paths/URIs",
+        ],
         "required_checks": [
             "Разделять passed/failed/void/N/A; технический сбой не является научным опровержением.",
             "Проверять сырые данные, паспорт, конфигурацию, seed, контроль, условия, единицы и воспроизводимость.",
@@ -66,6 +76,54 @@ ROLE_FOCUS = {
     "knowledge": "До добавления источника сверить данные с формулами и опытами; после создать проверяемые связи без автоматического повышения статуса.",
     "code": "Проверить научные и формальные контракты затронутых изменений и сообщить о возможностях или потерях проверяемости.",
 }
+
+def departments_for_principal(principal_department: str | None) -> list[str]:
+    """Return the audience departments authorised by rights.json for a principal."""
+    if principal_department == "main":
+        return ["research", *DEPARTMENTS]
+    if principal_department == "research":
+        return ["research", *RESEARCH_DEPARTMENTS]
+    if principal_department in DEPARTMENTS:
+        return [str(principal_department)]
+    return []
+
+
+def departments_for_agent(
+    root: Path, agent_id: str, requested: str | Iterable[str] | None = None
+) -> list[str]:
+    """Resolve and optionally narrow inbox visibility using canonical rights.json."""
+    if not agent_id:
+        raise ValueError("agent_id is required")
+    try:
+        rights = json.loads((root / "lab/policy/rights.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read agent rights registry: {type(exc).__name__}: {exc}") from exc
+    principal = (rights.get("roles") or {}).get(agent_id)
+    if not isinstance(principal, dict) or principal.get("agent_id") != agent_id:
+        raise ValueError(f"agent {agent_id!r} is not registered in rights.json")
+    allowed = departments_for_principal(principal.get("department"))
+    if requested is None:
+        return allowed
+    selected = _normalise_departments(requested)
+    if not set(selected).issubset(set(allowed)):
+        raise ValueError("requested department is outside this agent principal's rights.json scope")
+    return selected
+
+
+def _normalise_departments(department: str | Iterable[str] | None) -> list[str]:
+    if department is None:
+        return []
+    values = [department] if isinstance(department, str) else list(department)
+    unknown = sorted({str(item) for item in values if item not in MESSAGE_DEPARTMENTS})
+    if unknown:
+        raise ValueError("unknown message departments: " + ", ".join(unknown))
+    return sorted({str(item) for item in values})
+
+
+def _recipient_list(agent_id: str, departments: str | Iterable[str] | None) -> list[str]:
+    return [agent_id, "all", *[f"department:{value}" for value in _normalise_departments(departments)]]
+
+
 
 
 def build_research_cycle(
@@ -84,11 +142,20 @@ def build_research_cycle(
         if isinstance(value, dict):
             for child_key, child in value.items():
                 if child_key.lower() in {
-                    "kg_nodes", "claim_ids", "formula_ids", "literature_ids",
-                    "theorem_ids", "experiment_ids", "dataset_ids", "prior_results",
-                    "evidence_ids", "run_ids", "related_nodes", "source_refs",
+                    "kg_nodes", "kg_node_ids", "node_ids", "kg_refs",
+                    "claim_ids", "formula_ids", "literature_ids", "theorem_ids",
+                    "experiment_ids", "dataset_ids", "prior_results", "evidence_ids",
+                    "run_ids", "related_nodes", "knowledge_nodes", "formula_refs",
+                    "claim_refs", "source_refs", "formula_context",
                 }:
                     collect(child, child_key)
+                elif child_key.lower() == "sources" and isinstance(child, list):
+                    for source in child:
+                        if isinstance(source, dict):
+                            for field in ("doi", "pmid", "arxiv", "url", "locator"):
+                                value = source.get(field)
+                                if isinstance(value, str) and value.strip():
+                                    refs.add(f"{field}:{value.strip()}")
                 elif isinstance(child, (dict, list)):
                     collect(child, child_key)
         elif isinstance(value, list):
@@ -138,7 +205,7 @@ def build_research_cycle(
         },
         "handoff_policy": {
             "transport": "existing Control Plane messages table and message/v1 API",
-            "inbox_command": "python3 lab/cli/main.py message-inbox --agent <agent-id> --department <department>",
+            "inbox_command": "python3 lab/cli/main.py message-inbox --agent <agent-id>",
             "read_command": "python3 lab/cli/main.py message-read --message <MSG-ID> --agent <agent-id>",
             "ack_command": "python3 lab/cli/main.py message-ack --message <MSG-ID> --agent <agent-id>",
             "send_command": "python3 lab/cli/main.py message-send <message.json>",
@@ -146,9 +213,29 @@ def build_research_cycle(
             "check_inbox_before_new_task": True,
             "read_only_until_handled": True,
             "ack_only_after_handling_or_explicit_deferral": True,
-            "default_blocks_claim": False,
-            "default_blocks_submit": False,
-            "default_halt": False,
+            "actionable_request": {
+                "recipient": "specific agent_id when a single agent is expected to execute the request",
+                "requires_read": True,
+                "requires_ack": True,
+                "blocks_claim": True,
+                "blocks_submit": False,
+                "halt": False,
+                "meaning": "the current lease may heartbeat and submit; the agent cannot claim a new task until it has handled or explicitly deferred the request and acked it",
+            },
+            "informational_broadcast": {
+                "requires_read": True,
+                "requires_ack": False,
+                "blocks_claim": False,
+                "blocks_submit": False,
+                "halt": False,
+            },
+            "safety_stop": {
+                "requires_ack": True,
+                "blocks_claim": True,
+                "blocks_submit": True,
+                "halt": True,
+                "use_only": "a genuine safety or integrity emergency requiring a checkpointed stop",
+            },
             "priority_order": ["critical", "urgent", "normal"],
             "same_priority_order": "FIFO by created_at",
             "unknown_or_out_of_scope": "reply or route to main; do not silently discard",
@@ -175,12 +262,349 @@ def build_research_cycle(
     }
 
 
+def load_literature_context(
+    root: Path,
+    refs: list[str],
+    *,
+    known_kg_ids: set[str] | None = None,
+    max_atoms: int = 32,
+    max_edges: int = 64,
+) -> dict[str, Any]:
+    """Load bounded, read-only literature-map context via the canonical KG crosswalk.
+
+    Does not alter atom epistemic/confidence labels and never loads the entire map
+    into the agent prompt. Hashes record the exact committed files consulted.
+    """
+    cleaned = sorted({ref.strip() for ref in refs if isinstance(ref, str) and ref.strip()})
+    if not cleaned:
+        return {
+            "schema": "marfagenez.literature-context/v1",
+            "status": "NOT_REQUESTED",
+            "requested_refs": [],
+            "resolved_atoms": [],
+            "atoms": [],
+            "edges": [],
+        }
+    paths = {
+        "crosswalk": root / "kg/lit-refs.json",
+        "atoms": root / "literature/map/atoms.jsonl",
+        "edges": root / "literature/map/edges.jsonl",
+    }
+    raw: dict[str, bytes] = {}
+    missing = []
+    unsafe = []
+    root_resolved = root.resolve(strict=True)
+    for name, path in paths.items():
+        try:
+            resolved_path = path.resolve(strict=True)
+            resolved_path.relative_to(root_resolved)
+            if not resolved_path.is_file():
+                raise OSError("literature index path is not a regular file")
+            data = resolved_path.read_bytes()
+            if len(data) > 32 * 1024 * 1024:
+                unsafe.append(path.relative_to(root).as_posix() + " (over 32 MiB)")
+            else:
+                raw[name] = data
+        except ValueError:
+            unsafe.append(path.relative_to(root).as_posix() + " (path escapes repository)")
+        except OSError:
+            missing.append(path.relative_to(root).as_posix())
+    if unsafe:
+        return {
+            "schema": "marfagenez.literature-context/v1",
+            "status": "UNAVAILABLE",
+            "requested_refs": cleaned,
+            "resolved_atoms": [],
+            "atoms": [],
+            "edges": [],
+            "unsafe_paths": unsafe,
+            "reason": "literature index paths must be regular files inside the repository and under the size cap",
+        }
+    if missing:
+        return {
+            "schema": "marfagenez.literature-context/v1",
+            "status": "UNAVAILABLE",
+            "requested_refs": cleaned,
+            "resolved_atoms": [],
+            "atoms": [],
+            "edges": [],
+            "missing_paths": missing,
+            "reason": "one or more canonical literature-map files are unavailable",
+        }
+    try:
+        crosswalk = json.loads(raw["crosswalk"].decode("utf-8"))
+        mapping = crosswalk.get("map")
+        if not isinstance(mapping, dict):
+            raise ValueError("kg/lit-refs.json map must be an object")
+        atom_by_id: dict[str, dict[str, Any]] = {}
+        for line_no, line in enumerate(raw["atoms"].decode("utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            if not isinstance(item, dict):
+                raise ValueError(f"literature atom at line {line_no} is not an object")
+            atom_id = item.get("atom")
+            if not isinstance(atom_id, str) or not atom_id.strip():
+                raise ValueError(f"literature atom at line {line_no} has no atom ID")
+            if atom_id in atom_by_id:
+                raise ValueError(f"duplicate literature atom ID: {atom_id}")
+            atom_by_id[atom_id] = item
+        edge_records = []
+        for line_no, line in enumerate(raw["edges"].decode("utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            if (
+                not isinstance(item, dict)
+                or not isinstance(item.get("from"), str)
+                or not isinstance(item.get("to"), str)
+                or not isinstance(item.get("type"), str)
+            ):
+                raise ValueError(f"literature edge at line {line_no} is malformed")
+            edge_records.append(item)
+    except (UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError) as exc:
+        return {
+            "schema": "marfagenez.literature-context/v1",
+            "status": "INVALID_INDEX",
+            "requested_refs": cleaned,
+            "resolved_atoms": [],
+            "atoms": [],
+            "edges": [],
+            "reason": f"{type(exc).__name__}: {str(exc)[:500]}",
+            "source_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in raw.items()},
+        }
+
+    kg_ids = known_kg_ids or set()
+    explicit_atoms: set[str] = set()
+    resolved_references: set[str] = set()
+    unresolved_refs: set[str] = set()
+    unmapped_kg_refs: set[str] = set()
+    missing_crosswalk_atoms: set[str] = set()
+    resolved_reference_map: dict[str, list[str]] = {}
+
+    def add_from_crosswalk(ref: str) -> None:
+        targets = mapping.get(ref)
+        if targets is None:
+            if ref in kg_ids:
+                unmapped_kg_refs.add(ref)
+            elif ref.startswith(("F-", "C-", "GAP-", "EXP-", "MATH-", "KG-")):
+                unmapped_kg_refs.add(ref)
+            else:
+                unresolved_refs.add(ref)
+            return
+        if not isinstance(targets, list):
+            missing_crosswalk_atoms.add(ref + " (crosswalk value is not an array)")
+            return
+        found_any = False
+        for atom_id in targets:
+            if not isinstance(atom_id, str) or atom_id not in atom_by_id:
+                missing_crosswalk_atoms.add(str(atom_id))
+            else:
+                explicit_atoms.add(atom_id)
+                found_any = True
+        if found_any:
+            resolved_references.add(ref)
+            resolved_reference_map[ref] = sorted(
+                atom_id for atom_id in targets if isinstance(atom_id, str) and atom_id in atom_by_id
+            )
+        elif not targets:
+            unresolved_refs.add(ref)
+
+    for ref in cleaned:
+        if ref in atom_by_id:
+            explicit_atoms.add(ref)
+            resolved_references.add(ref)
+            resolved_reference_map[ref] = [ref]
+            continue
+        if ref in mapping:
+            add_from_crosswalk(ref)
+            continue
+        if ref.startswith("doi:"):
+            wanted = ref[4:].strip().lower()
+            found = {
+                atom_id for atom_id, item in atom_by_id.items()
+                if any(str(work.get("doi", "")).strip().lower() == wanted
+                       for work in (item.get("works") or []) if isinstance(work, dict))
+            }
+            explicit_atoms.update(found)
+            if found:
+                resolved_references.add(ref)
+                resolved_reference_map[ref] = sorted(found)
+            else:
+                unresolved_refs.add(ref)
+            continue
+        if ref.startswith("pmid:"):
+            wanted = ref[5:].strip().lower()
+            found = {
+                atom_id for atom_id, item in atom_by_id.items()
+                if any(str(work.get("pmid", "")).strip().lower() == wanted
+                       for work in (item.get("works") or []) if isinstance(work, dict))
+            }
+            explicit_atoms.update(found)
+            if found:
+                resolved_references.add(ref)
+                resolved_reference_map[ref] = sorted(found)
+            else:
+                unresolved_refs.add(ref)
+            continue
+        if ref.startswith("arxiv:"):
+            wanted = ref[6:].strip().lower()
+            found = {
+                atom_id for atom_id, item in atom_by_id.items()
+                if any(str(work.get("arxiv", "")).strip().lower() == wanted
+                       for work in (item.get("works") or []) if isinstance(work, dict))
+            }
+            explicit_atoms.update(found)
+            if found:
+                resolved_references.add(ref)
+            else:
+                unresolved_refs.add(ref)
+            continue
+        if ref.startswith("url:"):
+            wanted = ref[4:].strip().lower()
+            found = {
+                atom_id for atom_id, item in atom_by_id.items()
+                if any(str(work.get("url", "")).strip().lower() == wanted
+                       for work in (item.get("works") or []) if isinstance(work, dict))
+            }
+            explicit_atoms.update(found)
+            if found:
+                resolved_references.add(ref)
+            else:
+                unresolved_refs.add(ref)
+            continue
+        locator_ref = ref
+        if ref.startswith("locator:"):
+            ref = ref[8:].strip()
+        # Literature locator IDs (e.g. L-106) occur as atom kg_ref or work locator.
+        found = {
+            atom_id for atom_id, item in atom_by_id.items()
+            if ref in [str(value) for value in (item.get("kg_ref") or [])]
+            or any(str(work.get("locator", "")) == ref
+                   for work in (item.get("works") or []) if isinstance(work, dict))
+        }
+        explicit_atoms.update(found)
+        if found:
+            resolved_references.add(locator_ref)
+            resolved_reference_map[locator_ref] = sorted(found)
+        elif ref in kg_ids:
+            unmapped_kg_refs.add(ref)
+        else:
+            unresolved_refs.add(ref)
+
+    if len(explicit_atoms) > max_atoms:
+        return {
+            "schema": "marfagenez.literature-context/v1",
+            "status": "LIMIT_EXCEEDED",
+            "requested_refs": cleaned,
+            "resolved_references": sorted(resolved_references),
+            "resolved_atoms": sorted(explicit_atoms),
+            "atoms": [],
+            "edges": [],
+            "explicit_atom_count": len(explicit_atoms),
+            "max_atoms": max_atoms,
+            "reason": "explicit literature references exceed the bounded context limit; split the task",
+        }
+
+    adjacency: dict[str, set[str]] = {}
+    relevant_edge_records = []
+    for edge in edge_records:
+        left, right = edge["from"], edge["to"]
+        if left in atom_by_id and right in atom_by_id:
+            adjacency.setdefault(left, set()).add(right)
+            adjacency.setdefault(right, set()).add(left)
+    included = set(explicit_atoms)
+    for atom_id in sorted(explicit_atoms):
+        included.update(adjacency.get(atom_id, set()))
+    neighbours = sorted(included - explicit_atoms)
+    selected = set(explicit_atoms)
+    selected.update(neighbours[: max(0, max_atoms - len(explicit_atoms))])
+    truncated_neighbours = len(neighbours) > max(0, max_atoms - len(explicit_atoms))
+
+    def bounded_atom(item: dict[str, Any]) -> dict[str, Any]:
+        out = dict(item)
+        for field, limit in (("statement", 1800), ("mechanism", 1200), ("notes", 1200)):
+            value = out.get(field)
+            if isinstance(value, str) and len(value) > limit:
+                out[field] = value[:limit]
+                out[field + "_truncated"] = True
+        conditions = out.get("conditions")
+        if isinstance(conditions, list):
+            out["conditions"] = [str(value)[:300] for value in conditions[:12]]
+            out["conditions_truncated"] = len(conditions) > 12
+        works = out.get("works")
+        if isinstance(works, list):
+            bounded_works = []
+            for work in works[:6]:
+                if not isinstance(work, dict):
+                    continue
+                bounded = dict(work)
+                for field, limit in (("quote", 900), ("locator", 500), ("resolved_title", 400)):
+                    value = bounded.get(field)
+                    if isinstance(value, str) and len(value) > limit:
+                        bounded[field] = value[:limit]
+                        bounded[field + "_truncated"] = True
+                bounded_works.append(bounded)
+            out["works"] = bounded_works
+            out["works_truncated"] = len(works) > 6
+        return out
+
+    atoms_out = [bounded_atom(atom_by_id[atom_id]) for atom_id in sorted(selected)]
+    for edge in edge_records:
+        if edge["from"] in selected and edge["to"] in selected:
+            relevant_edge_records.append(edge)
+    relevant_edge_records.sort(key=lambda e: (e["from"], e["to"], e["type"]))
+    edges_truncated = len(relevant_edge_records) > max_edges
+    return {
+        "schema": "marfagenez.literature-context/v1",
+        "status": "PARTIAL" if unresolved_refs or missing_crosswalk_atoms else "LOADED",
+        "requested_refs": cleaned,
+        "resolved_references": sorted(resolved_references),
+        "resolved_reference_map": resolved_reference_map,
+        "resolved_atoms": sorted(explicit_atoms),
+        "context_atom_ids": sorted(selected),
+        "unresolved_refs": sorted(unresolved_refs),
+        "unmapped_kg_refs": sorted(unmapped_kg_refs),
+        "missing_crosswalk_atoms": sorted(missing_crosswalk_atoms),
+        "atoms": atoms_out,
+        "edges": relevant_edge_records[:max_edges],
+        "neighbour_truncated": truncated_neighbours,
+        "edges_truncated": edges_truncated,
+        "atom_count": len(atom_by_id),
+        "edge_count": len(edge_records),
+        "source_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in raw.items()},
+        "epistemic_note": (
+            "literature atoms retain their own confidence/access/locator fields; "
+            "loading a literature atom does not promote a KG claim, formula or experiment"
+        ),
+    }
+
+
 def resolve_research_references(root: Path, refs: list[str]) -> dict[str, Any]:
-    """Resolve explicit cross-surface IDs using the canonical KG index and one-hop edges."""
+    """Resolve both canonical KG nodes and linked literature-map atoms."""
     from lab.agent_environment import _load_knowledge_context
 
     cleaned = sorted({ref.strip() for ref in refs if isinstance(ref, str) and ref.strip()})
-    return _load_knowledge_context(root, cleaned)
+    kg_context = _load_knowledge_context(root, cleaned)
+    known_kg_ids = {
+        str(item.get("id")) for item in kg_context.get("nodes", [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    literature = load_literature_context(
+        root, cleaned, known_kg_ids=known_kg_ids
+    )
+    if kg_context.get("unresolved_refs") and literature.get("resolved_references"):
+        literature_resolved = set(literature["resolved_references"])
+        kg_context["unresolved_refs"] = [
+            ref for ref in kg_context["unresolved_refs"] if ref not in literature_resolved
+        ]
+        kg_context["literature_resolved_refs"] = sorted(literature_resolved)
+    if kg_context.get("unresolved_refs"):
+        kg_context["unresolved_note"] = (
+            "Некоторые ссылки не разрешились ни как KG-узлы, ни как литература; "
+            "сверьте исходный идентификатор."
+        )
+    return {**kg_context, "literature": literature}
 
 
 def _readonly_connection(db_path: Path) -> sqlite3.Connection:
@@ -194,14 +618,16 @@ def _readonly_connection(db_path: Path) -> sqlite3.Connection:
 def load_agent_inbox(
     conn: sqlite3.Connection,
     agent_id: str,
-    department: str | None,
+    department: str | Iterable[str] | None,
     *,
     limit: int = 20,
+    offset: int = 0,
     now_mono: float | None = None,
 ) -> dict[str, Any]:
-    """Read the existing durable inbox; never marks messages read or acknowledged."""
-    if not agent_id or limit < 1 or limit > 100:
-        raise ValueError("agent_id is required and limit must be between 1 and 100")
+    """Read the existing durable inbox without mutating receipts; counts cover all pages."""
+    if not agent_id or limit < 1 or limit > 100 or offset < 0:
+        raise ValueError("agent_id is required, limit must be 1..100 and offset must be non-negative")
+    departments = _normalise_departments(department)
     names = {row[0] for row in conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table'"
     ).fetchall()}
@@ -210,14 +636,42 @@ def load_agent_inbox(
             "schema": "marfagenez.agent-inbox/v1",
             "status": "UNAVAILABLE",
             "agent_id": agent_id,
+            "departments": departments,
             "messages": [],
             "error": "Control Plane message tables are missing",
         }
-    recipients = [agent_id, "all"]
-    if department:
-        recipients.insert(1, f"department:{department}")
+
+
+    recipients = _recipient_list(agent_id, departments)
     placeholders = ",".join("?" for _ in recipients)
     now = time.monotonic() if now_mono is None else now_mono
+    base = f"""
+        FROM messages m
+        LEFT JOIN message_receipts r
+          ON r.message_id=m.id AND r.agent_id=?
+        WHERE m.recipient IN ({placeholders})
+          AND m.superseded_by IS NULL
+          AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?)
+    """
+    params = (agent_id, *recipients, now)
+    pending = """
+        AND (
+          (m.requires_read=1 AND r.read_at IS NULL)
+          OR (m.requires_ack=1 AND r.ack_at IS NULL)
+          OR m.halt=1 OR m.blocks_claim=1 OR m.blocks_submit=1
+        )
+    """
+    pending_count = int(conn.execute(
+        "SELECT COUNT(*) " + base + pending, params
+    ).fetchone()[0])
+    unread_count = int(conn.execute(
+        "SELECT COUNT(*) " + base + " AND m.requires_read=1 AND r.read_at IS NULL",
+        params,
+    ).fetchone()[0])
+    awaiting_ack_count = int(conn.execute(
+        "SELECT COUNT(*) " + base + " AND m.requires_ack=1 AND r.ack_at IS NULL",
+        params,
+    ).fetchone()[0])
     rows = conn.execute(
         f"""
         SELECT m.id, m.sender, m.recipient, m.kind, m.severity, m.scope,
@@ -225,42 +679,38 @@ def load_agent_inbox(
                m.blocks_claim, m.blocks_submit, m.halt, m.created_at_iso,
                CASE WHEN m.requires_read=1 AND r.read_at IS NULL THEN 1 ELSE 0 END AS unread,
                CASE WHEN m.requires_ack=1 AND r.ack_at IS NULL THEN 1 ELSE 0 END AS awaiting_ack
-        FROM messages m
-        LEFT JOIN message_receipts r
-          ON r.message_id=m.id AND r.agent_id=?
-        WHERE m.recipient IN ({placeholders})
-          AND m.superseded_by IS NULL
-          AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?)
-          AND (
-            (m.requires_read=1 AND r.read_at IS NULL)
-            OR (m.requires_ack=1 AND r.ack_at IS NULL)
-            OR m.halt=1 OR m.blocks_claim=1 OR m.blocks_submit=1
-          )
+        {base}
+        {pending}
         ORDER BY
           CASE m.severity WHEN 'critical' THEN 0 WHEN 'urgent' THEN 1 ELSE 2 END,
           m.created_at ASC, m.id ASC
-        LIMIT ?
+        LIMIT ? OFFSET ?
         """,
-        (agent_id, *recipients, now, limit + 1),
+        (*params, limit, offset),
     ).fetchall()
-    truncated = len(rows) > limit
     messages = []
-    for row in rows[:limit]:
+    for row in rows:
         item = dict(row)
         item["body_truncated"] = len(str(item["body"])) > 4000
         item["body"] = str(item["body"])[:4000]
         messages.append(item)
+    next_offset = offset + len(messages) if offset + len(messages) < pending_count else None
     return {
         "schema": "marfagenez.agent-inbox/v1",
         "status": "AVAILABLE",
         "agent_id": agent_id,
-        "department": department,
-        "unread_count": sum(int(bool(item["unread"])) for item in messages),
-        "awaiting_ack_count": sum(int(bool(item["awaiting_ack"])) for item in messages),
+        "departments": departments,
+        "unread_count": unread_count,
+        "awaiting_ack_count": awaiting_ack_count,
+        "pending_count": pending_count,
         "message_count": len(messages),
-        "truncated": truncated,
+        "offset": offset,
+        "limit": limit,
+        "next_offset": next_offset,
+        "truncated": next_offset is not None,
         "messages": messages,
         "semantics": {
+            "counts_cover_all_pages": True,
             "read_is_not_ack": True,
             "listing_does_not_change_receipts": True,
             "message_does_not_preempt_current_atomic_step": True,
@@ -269,12 +719,11 @@ def load_agent_inbox(
     }
 
 
-
 def get_agent_message(
     conn: sqlite3.Connection,
     agent_id: str,
     message_id: str,
-    department: str | None = None,
+    department: str | Iterable[str] | None = None,
     *,
     now_mono: float | None = None,
 ) -> dict[str, Any]:
@@ -292,9 +741,7 @@ def get_agent_message(
             "message_id": message_id,
             "error": "Control Plane message tables are missing",
         }
-    recipients = [agent_id, "all"]
-    if department:
-        recipients.append(f"department:{department}")
+    recipients = _recipient_list(agent_id, department)
     placeholders = ",".join("?" for _ in recipients)
     now = time.monotonic() if now_mono is None else now_mono
     row = conn.execute(
@@ -341,7 +788,7 @@ def read_agent_message(
     db_path: Path,
     agent_id: str,
     message_id: str,
-    department: str | None = None,
+    department: str | Iterable[str] | None = None,
 ) -> dict[str, Any]:
     try:
         conn = _readonly_connection(db_path)
@@ -368,7 +815,8 @@ def read_agent_message(
 
 
 def read_agent_inbox(
-    db_path: Path, agent_id: str, department: str | None, *, limit: int = 20
+    db_path: Path, agent_id: str, department: str | Iterable[str] | None, *,
+    limit: int = 20, offset: int = 0,
 ) -> dict[str, Any]:
     try:
         conn = _readonly_connection(db_path)
@@ -381,7 +829,7 @@ def read_agent_inbox(
             "error": f"{type(exc).__name__}: {str(exc)[:500]}",
         }
     try:
-        return load_agent_inbox(conn, agent_id, department, limit=limit)
+        return load_agent_inbox(conn, agent_id, department, limit=limit, offset=offset)
     except sqlite3.Error as exc:
         return {
             "schema": "marfagenez.agent-inbox/v1",
