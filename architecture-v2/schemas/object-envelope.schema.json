@@ -9,7 +9,7 @@
     "id": { "type": "string", "minLength": 1 },
     "type": {
       "type": "string",
-      "enum": ["source", "passage", "observation", "measurement", "claim", "model", "derivation", "experiment_design", "run", "artifact", "analysis", "review", "decision"]
+      "enum": ["source", "passage", "observation", "measurement", "claim", "model", "derivation", "experiment_design", "run", "artifact", "analysis", "review", "decision", "task"]
     },
     "schema_version": { "type": "integer", "minimum": 1 },
     "created_at": { "type": "string", "format": "date-time" },
