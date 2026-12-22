@@ -50,6 +50,8 @@ class AgentEnvironmentTests(unittest.TestCase):
             path.write_text("fixture\n")
         (self.root / "docs/MATH-CONTOUR-ROLE-001.md").write_text(
             "# MATH-CONTOUR-ROLE-001 — North Star\n\n"
+            "## 0. Текущая фаза внедрения — только обвязка\n\n"
+            "Сейчас только подготовка инфраструктуры; научные действия заблокированы до решения main.\n\n"
             "## 1. Главная цель, которую агент должен видеть\n\n"
             "Строим математическую картину явления: систему законов, ограничений, "
             "зависимостей, инвариантов и границ применимости. Математика помогает "
@@ -769,6 +771,7 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertEqual(source["sha256"], x["north_star"]["sha256"])
         terminal = render_text(x)
         self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
+        self.assertIn("## 0. Текущая фаза внедрения — только обвязка", terminal)
         self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
         self.assertIn("Строим математическую картину явления:", terminal)
         self.assertIn("=== ROLE CONTRACT — lab/workcells/coder/ROLE.md ===", terminal)
