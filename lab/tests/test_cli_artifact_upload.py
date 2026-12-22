@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from lab.cli.main import build_parser, run
-from lab.service.control import BadRequest, _canon, _sha
+from lab.service.control import BadRequest, Conflict, _canon, _sha
 from lab.service.v2_ops import ControlPlane2
 
 
@@ -66,7 +66,7 @@ class ArtifactUploadCliTests(unittest.TestCase):
         }))
         self.assertEqual(hashed["bundle_sha256"], expected)
 
-        with self.assertRaisesRegex(Exception, "upload уже закрыт"):
+        with self.assertRaisesRegex(Conflict, "upload уже закрыт"):
             self.invoke([
                 "upload-put", "--upload", upload_id, "--agent", "formulas-1",
                 "--file", str(source), "--path", "evidence/late.json",
