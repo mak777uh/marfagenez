@@ -1,61 +1,73 @@
 # Architecture v2 — decision ledger
 
-This ledger converts the technical audit into explicit architectural decisions. "Accept" means accept the problem or design direction, not blindly implement the audit's proposed patch.
+This ledger records accepted problems and architectural decisions. An accepted finding is not automatically an instruction to implement the auditor's proposed patch.
 
-| Audit item | Decision | V2 treatment | Reason / constraint |
+| Audit item | Decision | Treatment | Reason / constraint |
 |---|---|---|---|
-| F-01 duplicated Lean build | Defer old-path optimization; redesign | Formal jobs become dependency-aware, cached, and scoped by changed proof graph | The current second build also supports axiom checking; removing it without equivalent dependency closure is unsafe. |
-| F-02 broad CI cancellation | Accept concern | Separate ephemeral validation from durable research runs; only superseded checks may cancel | Never cancel a unique experiment or artifact-producing run because a newer commit arrived. |
-| F-03 role-card / instruction lint | Redesign | Task contracts are generated from capabilities and schema, not manually synchronized role cards | Preserve useful lint as a consistency check, not as the source of truth. |
-| F-04/F-05 large artifacts and scratch data | Accept; migrate carefully | Content-addressed archive + manifest + retention classes; temporary workspace is separate | No deletion or mass move before reference scan, hash manifest, and restore test. |
-| F-06 script proliferation | Accept root cause | Every executable has an owner, input/output contract, lifecycle, and caller; research tools remain discoverable | "Not in the main runner" does not mean dead. |
-| F-07 stale README counts | Fixed in v1 | Generated counts derive from a single inventory in v2 | Avoid hand-maintained numeric summaries. |
-| F-08 dependency drift | Accept | One declared environment per executable component, lockfiles, reproducible build metadata | CI-only implicit dependencies are forbidden in v2. |
-| F-09 cache-cleaner/worktree race | Accept | Cache entries use leases/locks, atomic publication, and ownership metadata | Cleanup may only remove expired, unleased entries. |
-| F-10 mutating pre-commit hook | Stale finding | No action on current hook based on the audit snapshot | Re-check the live implementation before proposing a change. |
-| F-11 apply_patch rejects Unicode | Accept; fix in v1 | UTF-8 is valid source text; reject invalid encoding, NUL, and CR where policy requires, not all non-ASCII | Russian and scientific text must be editable through the normal mutation path. |
-| F-12 Lean FFI initialization | Accept risk; defer redesign | Isolate FFI lifecycle behind a narrow adapter and document thread/initialization contract | Do not replace initialization without proving lifecycle equivalence. |
-| F-13 separate verification stacks | Accept distinction | Use named validation profiles with explicit scope and evidence | Fast checks and full reproducibility checks answer different questions. |
-| F-14 hard-coded machine paths | Accept | Runtime paths are configuration/discovery results; canon refs are explicit policy values | Machine-local paths must not be mixed with repository identity or canonical branch policy. |
-| F-15 licensing interaction | Defer | Keep licensing as a separate legal workstream with provenance of third-party material | Do not make a license change from a technical audit alone. |
-| F-16 duplicate protocol heading | Stale finding | No action; current source no longer has the described defect | Audit snapshots age; verify against current tree. |
-| F-17 cache TTL | Partially accept | Cache freshness is per data class and consumer; "live" vs "cached" must be visible | A cache is not automatically a false-green if the consumer explicitly asks for cached reproducibility. |
-| F-18 many binaries in one Rust crate | Accept | Split by domain and stable API boundaries after mapping shared types and build costs | Do not split mechanically or create a distributed monolith. |
-| F-19 schema compatibility | Accept | Versioned schemas + explicit migration adapters + historical readers | Old run records must remain readable after schema evolution. |
-| F-20 empty root control.db | Defer / preserve | Do not delete until all readers, writers, and bootstrap assumptions are traced | An empty tracked file may still be a protocol anchor. |
-| F-21 hand-coded theorem counts | Accept | Derive counts from parsed project metadata and report scope | Distinguish declarations, theorems, lemmas, imported declarations, and excluded legacy material. |
-| F-22 fixed judging list | Accept | Review rules are data-driven and versioned, with explicit applicability | A fixed list hides new claim/evidence types and creates silent omissions. |
-| F-23 inaccurate Lean command docs | Fixed in v1 | Agent command docs should be generated or checked against executable command contracts | Documentation drift should be caught locally without a full science run. |
-| F-24 personal filenames in .gitignore | Accept low priority | Move personal/local ignores to global or machine-local excludes when safe | Never remove ignore patterns until the working-tree inventory proves no local files would be exposed. |
+| F-01 duplicated Lean build | Defer old-path optimization; redesign | Formal jobs become dependency-aware and scoped by changed proof graph | The second build also supports axiom checking; removing it without equivalent dependency closure is unsafe. |
+| F-02 broad CI cancellation | Accept concern | Separate ephemeral validation from durable research runs | Never cancel a unique experiment or artifact-producing run because a newer commit arrived. |
+| F-03 role-card / instruction lint | Redesign | Generate task contracts from capabilities and schema | Preserve useful lint as consistency check, not source of truth. |
+| F-04/F-05 large artifacts and scratch data | Accept; migrate carefully | CAS archive + manifest + retention classes | No deletion or mass move before reference scan, hash manifest, and restore test. |
+| F-06 script proliferation | Accept root cause | Every executable has owner, input/output contract, lifecycle, caller | "Not in the main runner" does not mean dead. |
+| F-07 stale README counts | Fixed in v1 | Generated counts derive from one inventory | Avoid hand-maintained numeric summaries. |
+| F-08 dependency drift | Accept | Declared environment per executable component, lockfiles, reproducible metadata | CI-only implicit dependencies are forbidden. |
+| F-09 cache-cleaner/worktree race | Accept | Cache entries use leases/locks, atomic publication, ownership metadata | Cleanup may only remove expired, unleased entries. |
+| F-10 mutating pre-commit hook | **CONFIRMED on current master** | Keep the current behavior explicit in policy; do not describe the hook as pure | Live .githooks/pre-commit invokes live_numbers.py --write, doc_numbers.py --write, and fix_prose_numbers.py --write, then selectively restages. This is intentional mutation, not a stale finding. Any future removal requires an equivalent non-mutating check and a separate migration. |
+| F-11 apply_patch rejects Unicode | Accept; fixed in v1 | UTF-8 is valid; reject invalid encoding/NUL and policy-forbidden controls, not non-ASCII | Russian and scientific text must be editable normally. |
+| F-12 Lean FFI initialization | Accept risk; defer redesign | Isolate FFI lifecycle behind a narrow adapter | Prove lifecycle equivalence before replacement. |
+| F-13 separate verification stacks | Accept distinction | Named validation profiles with explicit scope and evidence | Fast checks and full reproducibility checks answer different questions. |
+| F-14 hard-coded machine paths | Accept | Runtime paths are configuration/discovery results | Machine-local paths must not be mixed with repository identity/canon policy. |
+| F-15 licensing interaction | Defer | Separate legal workstream with provenance of third-party material | Do not make license changes from a technical audit alone. |
+| F-16 duplicate protocol heading | Stale finding | No action unless reproduced on current HEAD | Audit snapshots age. |
+| F-17 cache TTL | Partially accept | Freshness is per data class and consumer; live vs cached visible | Cache is not false-green if consumer explicitly requests cached reproducibility. |
+| F-18 many binaries in one Rust crate | Accept | Split by domain after mapping shared types and build costs | Do not split mechanically or create a distributed monolith. |
+| F-19 schema compatibility | Accept | Versioned schemas + explicit adapters + historical readers | Old run records remain readable. |
+| F-20 empty root control.db | Defer / preserve | Trace readers, writers, and bootstrap assumptions before deletion | Empty marker may be a protocol anchor. |
+| F-21 hand-coded theorem counts | Accept | Derive counts from parsed project metadata and report scope | Distinguish declarations, theorems, lemmas, imports, and exclusions. |
+| F-22 fixed judging list | Accept | Review rules are data-driven and versioned | Fixed lists hide new claim/evidence types. |
+| F-23 inaccurate Lean command docs | Fixed in v1 | Check docs against executable command contracts | Catch drift locally. |
+| F-24 personal filenames in .gitignore | Accept low priority | Move local ignores only after working-tree inventory | Never expose local files by removing ignore patterns. |
 
-## Additional decisions from the scientific objective
+## Scientific and system decisions
 
 ### D-01 — Evidence is immutable, interpretations are versioned
 Original source bytes and run outputs are immutable. Extraction, normalization, model interpretation, and claim synthesis are new records with their own versions and links.
 
-### D-02 — Claims are not nodes with a confidence score alone
-A claim encodes subject, predicate, scope, conditions, quantifiers, units, and falsifier/defeater conditions. Confidence without a support graph is not enough.
+### D-02 — Claims need a support graph
+A claim encodes subject, predicate, scope, conditions, quantifiers, units, and falsifier/defeater conditions. Confidence without provenance is insufficient.
 
 ### D-03 — Literature and experiments share a claim vocabulary, not a trust level
-A paper's statement, an extracted result, a simulation, a formal theorem, and a replicated observation are distinct evidence kinds. They can support the same claim only through explicit mapping.
+A paper assertion, extracted result, simulation, formal theorem, and replicated observation are distinct evidence kinds.
 
 ### D-04 — Formal proof scope is typed
-A Lean theorem proves a statement under its formal definitions and assumptions. It does not by itself prove that the formal model describes biology. Model-to-world links are separate empirical claims.
+A Lean theorem proves a statement under formal definitions and assumptions. It does not prove that the formal model describes biology.
 
 ### D-05 — Experiments are designed around estimands and discriminating predictions
-Before execution, record the target quantity, comparison, expected effect, uncertainty, controls, parameter domain, stopping rule, and what result would change the conclusion. Avoid experiments that only reproduce a trend already guaranteed by construction.
+Record target quantity, comparison, expected effect, uncertainty, controls, parameter domain, stopping rule, and what result would change the conclusion before execution.
 
 ### D-06 — Null results and failures are first-class
-A failed control is a failed measurement system, not a negative scientific result. A negative scientific result is not a broken experiment. Preserve both.
+A failed control is a failed measurement system, not a negative scientific result. A negative scientific result is not a broken experiment.
 
 ### D-07 — Agents cannot self-certify high-impact claims
-The authoring worker may propose; an independent reviewer checks provenance, alternative explanations, and whether the result discriminates among hypotheses. Final state transitions are recorded, not silently inferred.
+The authoring worker may propose; an independent reviewer checks provenance, alternatives, and discrimination. State transitions are explicit events.
 
 ### D-08 — One source of truth per fact
-Do not copy the same mutable fact into README, board, JSON, and task cards. Store it once and render views. Human narrative is allowed, but computed facts are generated.
+Do not copy the same mutable fact into README, board, JSON, and task cards. Store once and render views.
 
 ### D-09 — Research runs are durable jobs
-A research run has its own identity and lifecycle independent of branch CI. It survives branch changes, agent restarts, and UI disconnects.
+A research run has identity and lifecycle independent of branch CI and survives agent restarts.
 
 ### D-10 — Rebuild from the smallest complete vertical slice
-Do not start by porting every v1 subsystem. Build one end-to-end path: source → evidence → claim → model → preregistered experiment → run → analysis → independent review → claim decision. Expand only after this path works.
+Build source → evidence → claim → model → preregistered experiment → run → analysis → independent review → claim decision before broad migration.
+
+### D-11 — lab/ is the only operational runtime
+The current lab/ Control Plane, Context Builder, Verification Plane, and artifact services are the implementation base. architecture-v2/ is contracts and migration documentation, not a parallel runtime. Any proposal to add a second runtime must first demonstrate a concrete unmet requirement and an approved cutover plan.
+
+### D-12 — Technical run state and scientific outcome are orthogonal
+Execution status (completed/failed/cancelled/timed_out/crashed) cannot encode the scientific result. Scientific outcomes remain passed/failed/void/insensitive_by_construction/not_applicable, plus unknown before adjudication. This prevents a crash from being interpreted as a negative scientific result and prevents successful process exit from becoming scientific pass.
+
+### D-13 — Existing scientific controls are inherited, not simplified
+The four controls fires/silent/specific/sham, preregistration/MDE, dynamic arm hashes, limitations, and independent review remain required scientific invariants. A new schema must not narrow the existing passport semantics.
+
+### D-14 — Cutover is gated by parity and rollback
+Legacy writers are disabled one at a time only after representative shadow comparison, lossless ID mapping, complete artifact disposition, restore test, and rollback rehearsal. No bulk deletion or rewrite is part of early architecture work.
