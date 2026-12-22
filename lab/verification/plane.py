@@ -302,11 +302,16 @@ def _check_selection(
             if dependency not in selected:
                 selected.add(dependency)
                 pending.append(dependency)
-    run = sorted(
-        check_id for check_id in selected
-        if TIER_RANK[checks[check_id]["tier"]] <= TIER_RANK[tier]
-    )
-    deferred = sorted(selected - set(run))
+    # Preserve registry order for stable, human-readable receipts; dependencies
+    # are still enforced by the scheduler rather than incidental list ordering.
+    run = [
+        check_id for check_id, item in checks.items()
+        if check_id in selected and TIER_RANK[item["tier"]] <= TIER_RANK[tier]
+    ]
+    deferred = [
+        check_id for check_id in checks
+        if check_id in selected and check_id not in set(run)
+    ]
     return run, deferred
 
 

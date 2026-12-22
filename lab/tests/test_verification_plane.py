@@ -97,7 +97,7 @@ class VerificationPlaneTests(unittest.TestCase):
         return result.stdout.strip()
 
     def test_repository_registry_marks_scientific_changes_for_human_review(self):
-        root = Path(__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parents[2]
         registry, _ = load_registry(root)
         for artifact_id in (
             "literature_map", "experiment_results", "formula_links", "evidence_claims",
@@ -193,7 +193,9 @@ class VerificationPlaneTests(unittest.TestCase):
         self.assertEqual(plan["unmatched_paths"], ["tools_new.py"])
 
     def test_unmapped_scientific_data_change_blocks_selective_pass(self):
-        (self.root / "literature/unregistered/new-experiment.csv").write_text("x,y\n1,2\n", encoding="utf-8")
+        path = self.root / "literature/unregistered/new-experiment.csv"
+        path.parent.mkdir(parents=True)
+        path.write_text("x,y\n1,2\n", encoding="utf-8")
         plan = build_plan(self.root, base_ref=self.base)
         self.assertEqual(plan["status"], "BLOCKED")
         self.assertIn("literature/unregistered/new-experiment.csv", plan["unmatched_paths"])
@@ -265,7 +267,7 @@ do_lab() {
         self.assertFalse(quoted["cacheable"])
 
     def test_inventory_defaults_to_bounded_command_listing(self):
-        run_sh = "\\n".join(
+        run_sh = "\n".join(
             f"preflight_check check_{i} python3 checks/check_{i}.py"
             for i in range(30)
         )
