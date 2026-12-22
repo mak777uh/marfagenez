@@ -287,6 +287,27 @@ def _validate_task_schema(payload: dict) -> None:
     task_schema, common_schema = _task_schemas()
     try:
         _validate_schema_subset(payload, task_schema, task_schema, common_schema)
+        validators = payload.get("validators") or []
+        cycle_profiles = {
+            "experiments-cycle-v1", "formulas-cycle-v1",
+            "knowledge-cycle-v1", "code-cycle-v1",
+        }
+        department = payload.get("department")
+        for item in validators:
+            if not isinstance(item, dict) or item.get("profile") not in cycle_profiles:
+                continue
+            expected_profile = f"{department}-cycle-v1"
+            if item["profile"] != expected_profile:
+                raise _TaskSchemaError(
+                    f"$.validators: cycle profile {item['profile']!r} "
+                    f"does not match task department {department!r}"
+                )
+            receipt_path = "research-cycle/receipt.json"
+            if receipt_path not in (payload.get("write_scope") or []):
+                raise _TaskSchemaError(
+                    f"$.write_scope: {item['profile']} requires exact scope entry "
+                    f"{receipt_path!r}"
+                )
     except _TaskSchemaError as exc:
         raise BadRequest(f"task/v1 validation failed: {exc}") from exc
 
