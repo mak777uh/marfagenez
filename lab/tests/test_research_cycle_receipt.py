@@ -428,5 +428,29 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
         self.assertEqual(result["rc"], 1)
         self.assertIn("does not match the task department", result["evidence"])
 
+    def test_changed_evidence_bytes_in_new_commit_are_rejected(self):
+        (self.root / "evidence" / "query-log.json").write_text(
+            '{"query":"tampered"}\\n', encoding="utf-8"
+        )
+        subprocess.run(["git", "-C", str(self.root), "add", "evidence/query-log.json"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "tamper evidence"],
+                       check=True, capture_output=True)
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("committed bytes", result["evidence"])
+
+    def test_symlink_evidence_is_rejected(self):
+        evidence_path = self.root / "evidence" / "query-log.json"
+        evidence_path.unlink()
+        evidence_path.symlink_to("search-index-snapshot.json")
+        subprocess.run(["git", "-C", str(self.root), "add", "-A", "evidence/query-log.json"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "replace evidence with symlink"],
+                       check=True, capture_output=True)
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("symlink", result["evidence"])
+
 if __name__ == "__main__":
     unittest.main()
