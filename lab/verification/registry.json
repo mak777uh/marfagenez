@@ -17,6 +17,18 @@
       "description": "Verification registry, planner, CLI and regression tests."
     },
     {
+      "id": "verification_architecture",
+      "kind": "policy",
+      "paths": [
+        "docs/VERIFICATION-ARCHITECTURE.md"
+      ],
+      "depends_on": [
+        "verification_plane"
+      ],
+      "manual_review": true,
+      "description": "Target architecture and migration contract for the scientific execution plane; changes require explicit review."
+    },
+    {
       "id": "agent_environment",
       "kind": "runtime",
       "paths": [
