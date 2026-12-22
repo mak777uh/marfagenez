@@ -57,7 +57,7 @@
         "tools/lean_impact.py",
         "tools/lean_changed.sh",
         "lab/lean_formula_index.py",
-        "lab/lean-index-export.py"
+        "lab/lean_index_export.py"
       ],
       "depends_on": [],
       "description": "Lean source modules and their dependency tooling."
@@ -92,7 +92,12 @@
       "paths": [
         "docs/prereg/**",
         "lab/schemas/v2/experiment-*",
-        "lab/validators/experiment_spec_check.py"
+        "lab/validators/experiment_spec_check.py",
+        "lab/formula_context_builder.py",
+        "lab/formula_opportunity_detector.py",
+        "lab/math_graph_scout.py",
+        "lab/schemas/v1/formula-context-input.schema.json",
+        "lab/schemas/v1/formula-context.schema.json"
       ],
       "depends_on": [],
       "manual_review": true,
@@ -260,8 +265,8 @@
       "command": [
         "{python}",
         "tools/lean_impact.py",
-        "--base",
-        "{base}",
+        "--changed",
+        "{changed:lean}",
         "--run",
         "fast"
       ],

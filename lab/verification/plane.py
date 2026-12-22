@@ -191,6 +191,8 @@ def validate_registry(document: Any) -> dict[str, Any]:
     always_ids = document.get("always_checks", [])
     if not isinstance(always_ids, list) or any(x not in checks for x in always_ids):
         raise VerificationError("always_checks contains an unknown check ID")
+    for check_id in always_ids:
+        checks[check_id]["always"] = True
     return {
         "schema": REGISTRY_SCHEMA,
         "version": 1,
@@ -330,6 +332,24 @@ def _requires_full_gate(path: str) -> bool:
     )
 
 
+def _working_tree_fingerprint(root: Path) -> str:
+    """Pin staged, unstaged and untracked files between plan and execution."""
+    rows = collect_changes(root, None)["changed_paths"]
+    material = []
+    for row in rows:
+        path = root / row["path"]
+        if path.is_symlink():
+            detail = {"kind": "symlink", "target": os.readlink(path)}
+        elif path.is_file():
+            detail = {"kind": "file", "sha256": sha256(path.read_bytes())}
+        elif path.exists():
+            detail = {"kind": "other"}
+        else:
+            detail = {"kind": "deleted"}
+        material.append({"path": row["path"], "status": row["status"], **detail})
+    return sha256(canonical_json(material))
+
+
 def build_plan(
     root: Path, *, base_ref: str | None = "origin/master", tier: str = "targeted"
 ) -> dict[str, Any]:
@@ -404,6 +424,19 @@ def build_plan(
     else:
         status = "READY"
 
+    working_tree_fingerprint = _working_tree_fingerprint(root)
+    symlink_changes = [
+        row["path"] for row in changes["changed_paths"]
+        if (root / row["path"]).is_symlink()
+    ]
+    if symlink_changes:
+        blockers.append({
+            "code": "changed_symlink",
+            "paths": symlink_changes,
+            "reason": "Changed symlink paths are not accepted by selective verification.",
+        })
+        status = "BLOCKED"
+
     payload = {
         "schema": PLAN_SCHEMA,
         "status": status,
@@ -414,6 +447,7 @@ def build_plan(
         "base_commit": changes["base_commit"],
         "registry_sha256": registry_sha,
         "changed_paths": changes["changed_paths"],
+        "working_tree_fingerprint": working_tree_fingerprint,
         "path_artifacts": path_artifacts,
         "impacted_artifacts": sorted(impacted),
         "selected_checks": selected,
@@ -455,20 +489,34 @@ def explain_path(root: Path, path: str) -> dict[str, Any]:
     }
 
 
-def _resolve_command(check: dict[str, Any], root: Path, base_commit: str | None) -> list[str]:
+def _resolve_command(
+    check: dict[str, Any], root: Path, base_commit: str | None,
+    changed_paths: list[dict[str, str]] | None = None,
+) -> list[str]:
     replacements = {
         "{python}": sys.executable,
         "{root}": str(root),
         "{base}": base_commit or "",
     }
-    command = [replacements.get(part, part) for part in check["command"]]
+    command: list[str] = []
+    for part in check["command"]:
+        if part == "{changed:lean}":
+            command.extend(
+                row["path"] for row in (changed_paths or [])
+                if row["path"].startswith("laws/") and row["path"].endswith(".lean")
+            )
+        else:
+            command.append(replacements.get(part, part))
     if any(not part for part in command):
         raise VerificationError(f"{check['id']}: command has an unresolved placeholder")
     return command
 
 
-def _run_one(root: Path, check: dict[str, Any], base_commit: str | None) -> dict[str, Any]:
-    command = _resolve_command(check, root, base_commit)
+def _run_one(
+    root: Path, check: dict[str, Any], base_commit: str | None,
+    changed_paths: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    command = _resolve_command(check, root, base_commit, changed_paths)
     cwd = (root / check.get("cwd", ".")).resolve()
     try:
         cwd.relative_to(root.resolve())
@@ -513,9 +561,9 @@ def _run_one(root: Path, check: dict[str, Any], base_commit: str | None) -> dict
 def run_selected(
     root: Path, plan: dict[str, Any], *, max_workers: int = 4
 ) -> dict[str, Any]:
-    if plan.get("status") != "READY":
+    if plan.get("status") not in {"READY", "NO_CHANGES"}:
         raise VerificationError(
-            f"selective run requires READY plan; current status is {plan.get('status')}"
+            f"selective run requires READY or NO_CHANGES plan; current status is {plan.get('status')}"
         )
     if not 1 <= max_workers <= 16:
         raise VerificationError("max_workers must be between 1 and 16")
@@ -582,7 +630,10 @@ def run_selected(
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(wave)) as pool:
             futures = {
-                pool.submit(_run_one, root, checks[check_id], plan.get("base_commit")): check_id
+                pool.submit(
+                    _run_one, root, checks[check_id], plan.get("base_commit"),
+                    plan.get("changed_paths", []),
+                ): check_id
                 for check_id in wave
             }
             wave_results = {futures[future]: future.result() for future in futures}
@@ -593,7 +644,8 @@ def run_selected(
             pending.remove(check_id)
 
     after_head = _git(root, "rev-parse", "HEAD").strip()
-    if after_head != plan["head_commit"]:
+    after_fingerprint = _working_tree_fingerprint(root)
+    if after_head != plan["head_commit"] or after_fingerprint != plan.get("working_tree_fingerprint"):
         for result in ordered_results:
             if result["result"] == "PASS":
                 result["result"] = "STALE"
