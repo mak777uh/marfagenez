@@ -1,0 +1,99 @@
+# Build artifacts
+target/
+core/target
+.lake/
+*.olean
+*.ilean
+*.c
+*.trace
+*.hash
+__pycache__/
+*.pyc
+node_modules/
+
+# Raw traces are artifacts, not records. A single sighted trace is 66-177 MB;
+# seven of them broke the GitHub push on 2026-11-13 (GH001, one file over the
+# 100 MB hard limit). The record of a run is the run-*.json under results/,
+# which carries the trace's hash. The trace itself is reproducible from the
+# command in that file. PROTOCOL.md: do not commit artifacts.
+results/*/trace-*.json
+results/*/trace-*.jsonl
+# The same rule for the crate-local staging copy that `trace --out` writes
+# before exp05_frozen.py moves it into results/frozen-ceiling/.
+core/results/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local
+.env
+*.local
+
+# Agent scratch
+.dsh-switchman/
+# Скачанные фуллтексты и разовые выгрузки агентов: 161 МБ на 05.12, восстановимы.
+# Дерево не должно их видеть — иначе `git status` утопает в 1100 файлах.
+/scratch/
+
+
+.tmp_*
+results/_verify_default.log
+
+# gate output, never a deliverable
+.gate.log
+.exp.log
+
+# shared HTTP cache of the search runner: derived, rebuilt on demand
+literature/cache/
+literature/fulltext/*
+!literature/fulltext/hordijk12-inhibition.pdf
+
+# Одноразовые скрипты: кладём в scratch/, а не в корень.
+/_dip*
+/_d3*
+/verify_*
+/fetch_*
+/patch_*
+/fix_*
+/wire_*
+/get_*
+/find_*
+/hunt_*
+/grep_*
+/synth*
+/dip[0-9]*_
+/doc6map.py
+/add_elephant.py
+/record319.py
+/superagent_decision.py
+
+# координация: производные и служебные каталоги
+.coord/graveyard/
+.coord/locks/
+.coord/gens/
+.coord/STATUS.md
+.coord/mail/
+.coord/board.md
+.coord/backups/
+
+# Логи прогонов гейта: вывод проверки, а не результат
+scratch/*.log
+
+# Кэш моделей эмбеддингов: производное, качается заново
+.cache/
+
+# runtime-маркер свежести эмбеддингов (kg.py build ставит, build_embeddings снимает) — НЕ коммитить
+kg/.embeddings_dirty
+
+# Файлы-копии почты: содержимое живёт в lab/state/control.db (источник истины),
+# дайджест пишет tools/inbox_sync.py. Новые копии не коммитить (P-077).
+docs/agent/MSG-*.json
+
+# Скомпилированные дифференциальные порты (M-TOOL-05): источник — .rs, бинарь локальный
+tools/mutation/budget_port

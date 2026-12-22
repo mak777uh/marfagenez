@@ -1,0 +1,19 @@
+name: Windows native contract
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-contract:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify Windows-only boundary and immutable archive
+        shell: pwsh
+        run: ./run.ps1 verify

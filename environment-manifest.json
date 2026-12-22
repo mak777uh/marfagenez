@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "declared_not_yet_observed_on_user_machine",
+  "platform": {
+    "mode": "windows_only",
+    "target_os": "Windows 11 x64",
+    "shell": "PowerShell 7.x",
+    "ci_runner": "windows-latest",
+    "additional_os_targets": []
+  },
+  "toolchain": {
+    "orchestrator": "C# / .NET 10 LTS",
+    "science": "CPython 3.14 x64",
+    "formal": "Lean 4 + mathlib (exact toolchain pin pending P0)",
+    "exact_patches": "captured by P0 on the target machine"
+  },
+  "storage": {
+    "database": "SQLite",
+    "blobs": "content-addressed filesystem",
+    "authoritative_filesystem": "local NTFS",
+    "data_root_environment_variable": "MARFAGENEZ_HOME",
+    "sqlite_writer_policy": "single writer; concurrent readers",
+    "wal_scope": "same-host local processes only",
+    "network_or_cloud_sync_paths_authoritative": false
+  },
+  "archive": {
+    "path": "marfagenez1",
+    "commit_sha": "6cacb8f7d13f7c2675c3c529e033e4782a521ccb",
+    "tree_sha": "9b873e3ba446b1f8f33e2a19b80f55d4795318fc",
+    "immutable": true
+  },
+  "ci": {
+    "workflow": ".github/workflows/windows-ci.yml",
+    "local_windows_11_validation": "pending",
+    "first_github_actions_run": "pending"
+  }
+}
