@@ -4,7 +4,7 @@
 Вход (stdin или --file): JSON {"file": "...", "old": "...", "new": "...",
 "expect_count": 1, "actor": "..."}.
 Отказ rc=1 с именованной причиной: old встречается != expect_count раз;
-old/new не-ASCII или CRLF; файл не существует. Запись атомарная (tmp + os.replace),
+некорректный UTF-8, NUL или CR; файл не существует. Запись атомарная (tmp + os.replace),
 квитанция в lab/state/mutations.jsonl (append-only).
 
 `--adopt FILE --reason "..."`: квитанция на правку, которая уже сделана (RU-текст и
@@ -42,16 +42,24 @@ def apply_patch(file, old, new, expect_count=1, actor="main"):
     if not p.is_file():
         return 1, f"нет файла: {file}"
     for label, s in (("old", old), ("new", new)):
-        if any(ord(ch) > 127 for ch in s):
-            return 1, f"не-ASCII в {label} — отказ (порча полезной нагрузки не проходит через этот прибор)"
+        try:
+            s.encode("utf-8", errors="strict")
+        except UnicodeEncodeError:
+            return 1, f"{label} содержит некорректный Unicode — отказ"
+        if "\x00" in s:
+            return 1, f"NUL в {label} — отказ"
         if "\r" in s:
-            return 1, f"CRLF в {label} — отказ"
+            return 1, f"CR в {label} — отказ"
     data = p.read_bytes()
     before = sha(data)
-    n = data.decode("utf-8").count(old)
+    try:
+        text = data.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        return 1, f"файл не является корректным UTF-8: {file}"
+    n = text.count(old)
     if n != expect_count:
         return 1, f"old встречается {n} раз, ожидалось {expect_count} — файл не тронут"
-    replaced = data.decode("utf-8").replace(old, new)
+    replaced = text.replace(old, new)
     after = sha(replaced.encode("utf-8"))
     tmp = p.with_suffix(p.suffix + f".tmp.{os.getpid()}")
     tmp.write_text(replaced, encoding="utf-8")
@@ -139,11 +147,16 @@ def selftest():
         receipt_ok = receipt.is_file() and _json.loads(
             receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
         no_receipt_before_fail = not (PATCHES / receipt_name('absent.py')).exists()
-        rc2, _ = apply_patch('code.py', 'НЕТ ТАКОЙ СТРОКИ', 'x')
+        rc2, _ = apply_patch('code.py', 'MISSING STRING', 'x')
         untouched = f.read_text(encoding='utf-8') == 'alpha = 2\n'
         rc3, _ = apply_patch('code.py', 'alpha', 'beta', expect_count=5)
         no_write = f.read_text(encoding='utf-8') == 'alpha = 2\n'
         receipt_unchanged = _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
+        rc_unicode, _ = apply_patch('code.py', 'alpha = 2', 'значение = "живое"')
+        unicode_applied = (rc_unicode == 0
+                           and f.read_text(encoding='utf-8') == 'значение = "живое"\\n'
+                           and _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after']
+                           == __import__('hashlib').sha256(f.read_bytes()).hexdigest())
 
         # adopt: правка уже в файле. Три стороны -- нет изменения, нет причины,
         # настоящая RU-правка.
@@ -168,7 +181,7 @@ def selftest():
     ROOT, RECEIPT, PATCHES = old_root, old_receipt, old_patches
     ok = (rc1 == 0 and same and receipt_ok and no_receipt_before_fail
           and rc2 == 1 and untouched and rc3 == 1 and no_write and receipt_unchanged
-          and no_receipt_for_unchanged and short_reason_blocked and adopted)
+          and no_receipt_for_unchanged and short_reason_blocked and adopted and unicode_applied)
     print('SELFTEST', 'OK' if ok else 'FAIL')
     return 0 if ok else 1
 
