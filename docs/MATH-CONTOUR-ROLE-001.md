@@ -102,7 +102,7 @@ Knowledge/literature role не ограничивается выполнение
 - не запускать GPU просто потому, что он доступен: для маленьких задач CPU часто быстрее из-за overhead; не запускать CPU по привычке, если массивная векторная операция лучше на GPU;
 - не менять MDE, controls, seed plan или stopping rule ради экономии после начала. Экономить на дизайне и реализации до заморозки постановки, а не на доказательности.
 
-В карточке дизайна сохранять: `compute_target` (cpu/gpu/auto/not_applicable), `compute_reason`, `estimated_cost`, `measured_cost` (если есть), `memory_estimate`, `transfer_overhead_considered`, `smallest_sufficient_test`, `cheaper_alternatives`. Если существующая schema не поддерживает эти поля, сначала добавить обратно совместимое поле/extension и validator; до этого записывать в существующее поле `cost`/design narrative, не нарушая strict schema.
+В карточке experiment-spec/v2 сохранять `cost.compute_placement`: `target` (cpu/gpu/auto/not_applicable), `reason`, `estimated_wall_seconds`, `estimated_peak_memory_bytes`, `compile_overhead_considered`, `transfer_overhead_considered`, `smallest_sufficient_test`, `cheaper_alternatives`; `measured_wall_seconds` и `benchmark_ref` — если доступны. Расширение optional для совместимости со старыми карточками; новые карточки заполняют его.
 
 ## 7. Лестница минимальной стоимости
 
@@ -178,5 +178,5 @@ North Star — компактная панель ориентации, а не �
 - Не все публикации/датасеты открыты; inaccessible remains unavailable.
 - Нельзя обещать, что любой пробел можно закрыть без эксперимента.
 - North Star не заменяет точную GOAL и не даёт новых прав.
-- Новые experiment schema fields требуют backwards-compatible migration и тестов.
+- `cost.compute_placement` добавлен как optional backward-compatible extension и покрыт schema selftest; обязательное требование для всех статусов/старых карточек пока не включено.
 - Реальные работающие терминалы/процессы нужно проверять в поддерживаемом harness runtime; GitHub repository inspection alone не подтверждает, что агентский терминал уже показывает панель.
