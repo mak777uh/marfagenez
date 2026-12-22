@@ -129,7 +129,7 @@ jobs:
       - name: Python dependencies
         # pymupdf нужен checks/anchors (литературный preflight): artifact_text()
         # читает PDF-артефакты; версия закреплена по локально проверенному прогону.
-        run: python3 -m pip install --disable-pip-version-check pyyaml numpy pymupdf==2.1 scipy==1.16.3
+        run: python3 -m pip install --disable-pip-version-check pyyaml numpy pymupdf==2.1 scipy==1.16.3 'jsonschema>=4.19,<5'
 
       - name: Validate workflow contract
         run: python3 checks/ci_workflow.py
