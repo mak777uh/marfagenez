@@ -74,30 +74,53 @@
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   },
   "code_intelligence": {
-    "status": "not_installed_or_accepted",
+    "status": "owned_engine_specified_OWN0_desk_audit_completed_implementation_not_started",
+    "ownership": "first_party_marafagenez_engine",
+    "orchestrator": "C# / .NET 10",
+    "index_storage": "separate rebuildable SQLite index on local NTFS; not authoritative research DB/CAS",
+    "graph_and_index_engine_candidate": {
+      "repository": "https://github.com/sunerpy/codegraph-rust",
+      "source_commit": "7d5423efd90230eaf158fd2ef7236bf16a363009",
+      "version": "0.58.0",
+      "license": "MIT",
+      "status": "candidate_for_same_task_benchmark_not_adopted"
+    },
+    "independent_feature_donor": {
+      "repository": "https://github.com/DeusData/codebase-memory-mcp",
+      "source_commit": "1aa5e2c0648351c4dd0f1ac153008b5be51870e2",
+      "license": "MIT_root_with_per_grammar_licenses",
+      "status": "algorithm_and_feature_reference_not_runtime_dependency"
+    },
+    "parser_substrate": {
+      "repository": "https://github.com/tree-sitter/tree-sitter",
+      "source_commit": "5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc",
+      "license": "MIT_core_each_grammar_reviewed_separately",
+      "status": "candidate_not_imported"
+    },
+    "semantic_adapters": {
+      "csharp": "Roslyn compiler semantic model; MIT; candidate",
+      "powershell": "PowerShell AST/token stream; MIT; candidate",
+      "python": "CPython 3.14 AST; candidate",
+      "lean": "Lean language server for navigation only; pinned Lean replay remains authoritative",
+      "documentation": "first-party Markdown/ADR heading and link parser"
+    },
+    "interchange": {
+      "format": "SCIP",
+      "repository": "https://github.com/scip-code/scip",
+      "source_commit": "cd376cb90e66e8df84f58652b8109d779ef85199",
+      "license": "Apache-2.0",
+      "status": "optional_interchange_format_candidate"
+    },
+    "contract": "spec/OWNED-CODE-INTELLIGENCE.md",
+    "architecture_decision": "ADR/0004-owned-code-intelligence.md",
+    "donor_ledger": "third_party/COMPONENT-LEDGER.json",
+    "donor_audit": "audits/2026-12-23-code-intelligence-donor-audit.md",
+    "donor_gate": "scripts/verify-code-donor-ledger.ps1",
+    "no_donor_sources_imported": true,
     "default_enabled": false,
-    "primary_candidate": "Codebase Memory MCP",
-    "supplemental_candidate": "Serena (read-only LSP profile)",
-    "contract": "spec/CODE-INTELLIGENCE-CONTRACT.md",
-    "open_evaluation_corpus": "evals/code-intelligence/manifest.json",
-    "data_policy": "provider-owned rebuildable index outside repository and authoritative SQLite/CAS",
+    "cli_status": "design_only_not_implemented",
+    "main_harness_mcp": "design_only_not_implemented",
     "scientific_source_of_truth": false,
-    "target_host_validation": "pending_real_Windows_11_x64",
-    "provider_profile": "providers/codebase-memory-mcp.v0.13.0.profile.json",
-    "candidate_version": "0.13.0",
-    "candidate_source_commit": "297cc707df4ec53f54e3abfe4e73713f545602a4",
-    "candidate_artifact": "codebase-memory-mcp-windows-amd64.zip",
-    "candidate_artifact_sha256": "8b73424bf60e94f74ab8a87476d69f999c6285400ef9e3e42cf391e7ad5f5f1e",
-    "broker_allowlist": [
-      "search_graph",
-      "trace_path",
-      "get_file_outline",
-      "get_code_snippet",
-      "get_architecture",
-      "index_status",
-      "check_index_coverage"
-    ],
-    "list_projects_exposed_to_harnesses": false,
-    "provider_adopted": false
+    "target_host_validation": "pending_real_Windows_11_x64"
   }
 }
