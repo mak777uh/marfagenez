@@ -170,6 +170,45 @@ class TestPublishAndIdempotency(Base):
         self.assertEqual(c.execute("SELECT COUNT(*) FROM task_versions").fetchone()[0], 2)
         self.assertInvariants()
 
+    def test_cycle_receipt_profile_requires_exact_write_scope_and_matching_department(self):
+        missing_scope = make_task(
+            "CODE-2026-0999",
+            dept="code",
+            write_scope=["tools/"],
+            spec={
+                "mode": "fix", "statement": "Compile the receipt path contract.",
+                "acceptance_criteria": "Receipt path is explicitly authorized.",
+                "target_file": "tools/receipt_fixture.py",
+            },
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
+        )
+        with self.assertRaisesRegex(BadRequest, "research-cycle/receipt.json"):
+            self.cp.publish_task(missing_scope)
+
+        wrong_department = make_task(
+            "EXP-2026-0999",
+            dept="experiments",
+            write_scope=["research-cycle/receipt.json", "results/"],
+            spec={"mode": "verify_value", "required_evidence": ["quote"]},
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
+        )
+        with self.assertRaisesRegex(BadRequest, "does not match task department"):
+            self.cp.publish_task(wrong_department)
+
+        valid = make_task(
+            "CODE-2026-0999",
+            dept="code",
+            write_scope=["tools/", "research-cycle/receipt.json"],
+            spec={
+                "mode": "fix", "statement": "Compile the receipt path contract.",
+                "acceptance_criteria": "Receipt path is explicitly authorized.",
+                "target_file": "tools/receipt_fixture.py",
+            },
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
+        )
+        published = self.cp.publish_task(valid)
+        self.assertEqual(published["version"], 1)
+
     def test_publish_writes_self_consistent_version_hash(self):
         """Stored identity is computed over immutable content, not a draft self-hash."""
         payload = make_task("KG-2026-0010", task_version_sha256="f" * 64)
