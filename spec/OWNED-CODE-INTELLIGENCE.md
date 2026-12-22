@@ -124,3 +124,37 @@ The first slice must answer: "Which files and declarations are in this exact wor
 ## 11. Current donor-audit status
 
 The desk audit and source pins are in `audits/2026-12-23-code-intelligence-donor-audit.md`; machine-readable ledger: `third_party/COMPONENT-LEDGER.json`. The open import ledger is intentionally empty. `pwsh ./run.ps1 verify` validates the donor ledger. OWN-0 is PASS at the desk-inventory level and UNKNOWN at file-level intake. The CodeGraph-Rust candidate has a known link-following behavior that must be closed by the Marfagenez snapshot walker before it is used on untrusted workspaces.
+
+
+## 12. OWN-1a implementation — workspace snapshot inventory
+
+**Status:** implemented; Windows CI pass on the pinned commit is required for every change. This is a narrow first-party slice, not a complete code graph.
+
+Implemented files:
+- `src/Marfagenez.CodeIntelligence/Program.cs`
+- `src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs`
+- `src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs`
+- `src/Marfagenez.CodeIntelligence/Models.cs`
+- `tests/Marfagenez.CodeIntelligence.Tests/Program.cs`
+- `scripts/verify-code-intelligence-engine.ps1`
+
+Current operator command:
+
+```powershell
+pwsh ./run.ps1 code inventory --workspace "C:\path\to\assigned-workspace"
+```
+
+The command returns JSON on stdout and does not create an index database or write into the workspace. It hashes regular files up to 4 MiB by default; `--max-file-bytes` changes the cap. The manifest contains repository-relative paths, file SHA-256, extension-derived language IDs, a path-hashed WorkspaceId, a content-derived SnapshotId, capture time, declared exclusions and warnings. It does not disclose the absolute root path.
+
+Windows boundary in this slice:
+- accepts only absolute paths on a fixed local drive; rejects UNC/device paths and reparse-point ancestors;
+- skips reparse-point child directories and files;
+- opens candidate files through `CreateFileW` with `FILE_FLAG_OPEN_REPARSE_POINT`, checks the handle's final path against the assigned workspace before hashing, rejects files with multiple hard links, and verifies size/write metadata before and after reading;
+- excludes `marfagenez1/`, VCS/build/dependency/cache directories and a conservative set of credential/secret filenames;
+- reports every deliberate exclusion and read warning; coverage becomes `PARTIAL` or `UNKNOWN` rather than claiming completeness.
+
+Tests currently cover file SHA and language labeling, deterministic repeat snapshot, changed-content identity, size cap, UNC/device rejection, archive and generated-directory exclusion, secret-name exclusions, directory symlink rejection and hard-link rejection. The self-contained test executable has no third-party test-framework package.
+
+**Limitations:** no SQLite persistence, parser/AST, symbols, graph edges, SCIP import, impact queries, incremental generation update, MCP server or main-harness registration yet. Extension-derived language labels are not parser coverage. Filename policy is not a general secret scanner. Directory enumeration uses checked path traversal, while file content is read only after handle-based final-path validation; the full engine still needs ACL, adversarial race, process-identity and real Windows 11 host tests before untrusted autonomous use.
+
+Next OWN-1b: add a first-party SQLite schema for repository snapshots, index generations, files, exclusions and warnings; publish complete generations transactionally and preserve the previous usable generation on crashes. Keep this database outside the source workspace and authoritative research DB/CAS.
