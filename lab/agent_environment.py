@@ -1242,7 +1242,8 @@ def compile_context(
         read_role_audit_status,
     )
     research_cycle = build_research_cycle(
-        department, task_id=task_id, task_spec=payload.get("spec") or {}
+        department, task_id=task_id, task_spec=payload.get("spec") or {},
+        validators=payload.get("validators") or [],
     )
     inbox_departments = departments_for_principal(principal.get("department"))
     if department in {"experiments", "formulas", "knowledge", "code"} and department not in inbox_departments:
@@ -1885,6 +1886,34 @@ def render_text(context: dict[str, Any]) -> str:
     for stage in ("before", "during", "after"):
         for instruction in cycle.get("stages", {}).get(stage, []):
             lines.append(f"RESEARCH-{stage.upper()}: {instruction}")
+    receipt = cycle.get("receipt_contract", {})
+    if receipt.get("required_for_submission"):
+        pinned = receipt.get("pinned_validator") or {}
+        lines.extend([
+            "RESEARCH-RECEIPT-IDENTITY: task="
+            + str(task["id"]) + " version=" + str(task["version"])
+            + " task_version_sha256=" + str(task["version_sha256"])
+            + " agent_id=" + str(agent["agent_id"])
+            + " department=" + str(task["department"])
+            + " base_commit=" + str(task["base_commit"]),
+            "RESEARCH-RECEIPT-REQUIRED: include exactly one content-addressed "
+            + receipt.get("artifact_path_suffix", "research-cycle/receipt.json")
+            + " in this submission bundle.",
+            "RESEARCH-RECEIPT-PROFILE: "
+            + str(pinned.get("profile")) + "@" + str(pinned.get("version")),
+            "RESEARCH-RECEIPT-SCHEMA: " + receipt.get("schema_path", ""),
+            "RESEARCH-RECEIPT-EVIDENCE: each evidence record needs an attached artifact "
+            "and SHA-256; a no-match query also needs a separately pinned source/index snapshot.",
+            "RESEARCH-RECEIPT-HANDOFF: reference real Control Plane MSG IDs to main/all "
+            "bound to this task; explain explicitly when there is no handoff.",
+            "RESEARCH-RECEIPT-BOUNDARY: validation covers process and artifact integrity only; "
+            "it cannot establish or promote scientific validity/status.",
+        ])
+    else:
+        lines.append(
+            "RESEARCH-RECEIPT-OPTIONAL: this TaskVersion does not pin a cycle-receipt "
+            "validator profile; legacy submission requirements remain unchanged."
+        )
     workspace = context.get("workspace", {})
     if workspace.get("dirty"):
         lines.append(
