@@ -266,6 +266,23 @@ do_lab() {
         self.assertEqual(quoted["routing_status"], "legacy_opaque")
         self.assertFalse(quoted["cacheable"])
 
+    def test_legacy_inventory_captures_timed_and_direct_invocations_without_execution(self):
+        run_sh = """#!/bin/bash
+do_example() {
+  run_timed "sample.py" python3 checks/sample.py --selftest || { echo FAIL; }
+  python3 tools/example.py --strict
+  bash tools/example.sh
+}
+"""
+        result = inventory_text(run_sh)
+        self.assertEqual(result["preflight_count"], 0)
+        self.assertEqual(result["run_timed_count"], 1)
+        self.assertEqual(result["direct_count"], 2)
+        self.assertEqual(result["invocation_count"], 3)
+        timed = next(x for x in result["checks"] if x["kind"] == "run_timed")
+        self.assertEqual(timed["argv"], ["python3", "checks/sample.py", "--selftest"])
+        self.assertFalse(any(x["cacheable"] for x in result["checks"]))
+
     def test_inventory_defaults_to_bounded_command_listing(self):
         run_sh = "\n".join(
             f"preflight_check check_{i} python3 checks/check_{i}.py"

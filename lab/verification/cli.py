@@ -36,7 +36,10 @@ def _plan_text(plan: dict[str, Any]) -> str:
         f"selected: {', '.join(plan['selected_checks']) or '(none)'}",
         f"deferred: {', '.join(plan['deferred_checks']) or '(none)'}",
         f"cache: {plan['cache_policy']}",
-        f"legacy gate: {plan['legacy_gate_inventory'].get('preflight_count', 0)} preflight commands / "
+        f"legacy gate: {plan['legacy_gate_inventory'].get('invocation_count', 0)} invocations "
+        f"({plan['legacy_gate_inventory'].get('preflight_count', 0)} preflight + "
+        f"{plan['legacy_gate_inventory'].get('run_timed_count', 0)} timed + "
+        f"{plan['legacy_gate_inventory'].get('direct_count', 0)} direct) / "
         f"{plan['legacy_gate_inventory'].get('section_count', 0)} sections "
         f"(opaque; full-gate owned)",
     ]
