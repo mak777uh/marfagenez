@@ -238,6 +238,26 @@ def build_parser() -> argparse.ArgumentParser:
     rel.add_argument("--agent", required=True)
     rel.add_argument("--reason", default="")
 
+    uo = sub.add_parser("upload-open", help="открыть upload-сессию для артефактов")
+    uo.add_argument("--agent", required=True)
+
+    up = sub.add_parser("upload-put", help="загрузить файл и получить descriptor для submission")
+    up.add_argument("--upload", required=True)
+    up.add_argument("--agent", required=True)
+    up.add_argument("--file", required=True, help="локальный путь к файлу")
+    up.add_argument("--path", required=True, help="относительный POSIX-путь артефакта в bundle/write_scope")
+    up.add_argument("--media-type", default="application/octet-stream")
+    up.add_argument("--max-bytes", type=int, default=None,
+                    help="необязательный локальный предел размера файла")
+
+    uc = sub.add_parser("upload-close", help="закрыть upload-сессию после загрузки всех файлов")
+    uc.add_argument("--upload", required=True)
+    uc.add_argument("--agent", required=True)
+
+    bh = sub.add_parser("bundle-hash", help="вычислить канонический bundle_sha256 для массива descriptors")
+    bh.add_argument("--task", required=True)
+    bh.add_argument("--artifacts", required=True, help="JSON-файл с массивом descriptors")
+
     sb = sub.add_parser("submit", help="отправить submission из JSON-файла")
     sb.add_argument("file")
     sb.add_argument("--idem-key", required=True)
@@ -405,6 +425,63 @@ def run(args, cp) -> dict:
                             department=args.department)
     if cmd == "release":
         return cp.release(args.lease, args.epoch, args.agent, reason=args.reason)
+    if cmd == "upload-open":
+        return {"upload_id": cp.create_upload(args.agent)}
+    if cmd == "upload-put":
+        import os
+        import stat
+        from lab.service.control import _validate_media_type, _validate_relative_path
+        artifact_path = _validate_relative_path(args.path)
+        if args.max_bytes is not None and (
+            isinstance(args.max_bytes, bool) or args.max_bytes < 0
+        ):
+            raise ValueError("--max-bytes должен быть целым числом >= 0")
+        source = Path(args.file)
+        try:
+            mode = source.lstat().st_mode
+            if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
+                raise ValueError("локальный файл должен быть обычным файлом без symlink")
+            if args.max_bytes is not None and source.stat().st_size > args.max_bytes:
+                raise ValueError(f"локальный файл превышает --max-bytes={args.max_bytes}")
+            fd = os.open(str(source), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        except OSError as exc:
+            raise ValueError(f"не удалось безопасно открыть локальный файл: {exc}") from exc
+        try:
+            opened = os.fstat(fd)
+            if not stat.S_ISREG(opened.st_mode):
+                raise ValueError("локальный источник перестал быть обычным файлом")
+            with os.fdopen(fd, "rb") as stream:
+                fd = -1
+                data = stream.read()
+        finally:
+            if fd >= 0:
+                os.close(fd)
+        if args.max_bytes is not None and len(data) > args.max_bytes:
+            raise ValueError(f"локальный файл превышает --max-bytes={args.max_bytes}")
+        media_type = _validate_media_type(args.media_type)
+        blob = cp.put_blob(args.upload, args.agent, data, media_type)
+        return {
+            "artifact": {
+                "path": artifact_path,
+                "sha256": blob["sha256"],
+                "media_type": media_type,
+                "bytes": blob["bytes"],
+            },
+            "upload_id": args.upload,
+        }
+    if cmd == "upload-close":
+        return cp.close_upload(args.upload, args.agent)
+    if cmd == "bundle-hash":
+        from lab.service.control import _canon, _sha
+        artifacts = _json_file(args.artifacts)
+        if not isinstance(artifacts, list) or any(not isinstance(x, dict) for x in artifacts):
+            raise ValueError("--artifacts должен содержать JSON-массив объектов")
+        payload = {"task": args.task, "batch": args.task, "artifacts": artifacts}
+        return {
+            "task_id": args.task,
+            "artifact_count": len(artifacts),
+            "bundle_sha256": _sha(_canon(payload)),
+        }
     if cmd == "submit":
         return cp.submit(_json_file(args.file), idem_key=args.idem_key)
     if cmd == "waiting-main":
