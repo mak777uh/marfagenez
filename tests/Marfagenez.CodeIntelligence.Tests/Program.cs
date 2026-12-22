@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Data.Sqlite;
 using Marfagenez.CodeIntelligence;
 
 internal static class Program
@@ -21,6 +22,7 @@ internal static class Program
             TestUntrustedPathRejection();
             TestReparsePointBoundary(tempRoot, outsideRoot);
             TestHardLinkBoundary(tempRoot, outsideRoot);
+            TestCodeIndexStoreAtomicPublication(tempRoot, outsideRoot);
 
             Console.WriteLine($"PASS: {_assertions} assertions.");
             return 0;
@@ -168,6 +170,90 @@ internal static class Program
                 item.RelativePath == "hard-link.txt" && item.Reason == "hard_link_or_multiple_links"),
             "Hard-link exclusion is explicit.");
         File.Delete(link);
+    }
+
+    private static void TestCodeIndexStoreAtomicPublication(string workspaceRoot, string outsideRoot)
+    {
+        var indexRoot = Path.Combine(outsideRoot, "marfagenez-code-index");
+        var store = new CodeIndexStore(indexRoot, workspaceRoot);
+
+        Assert(!Path.GetRelativePath(workspaceRoot, store.DatabasePath).StartsWith("..", StringComparison.Ordinal),
+            "Index database path is not a child of the source workspace.");
+        Assert(!File.Exists(Path.Combine(workspaceRoot, "code-index.sqlite3")),
+            "No code-index database is written into the source workspace.");
+        Assert(store.GetJournalMode().Equals("wal", StringComparison.OrdinalIgnoreCase),
+            "SQLite uses WAL journal mode.");
+        Assert(store.GetSchemaVersion() == 1, "SQLite schema version is pinned.");
+
+        var firstSnapshot = WorkspaceScanner.Scan(workspaceRoot);
+        var firstStatus = store.PublishSnapshot(firstSnapshot);
+        Assert(firstStatus.HasActiveGeneration && firstStatus.GenerationId.HasValue,
+            "The first complete generation becomes active.");
+        Assert(firstStatus.SnapshotId == firstSnapshot.SnapshotId,
+            "Active generation is bound to the exact snapshot id.");
+        Assert(firstStatus.FileCount == firstSnapshot.FileCount,
+            "Persisted generation file count matches the snapshot.");
+        Assert(store.GetFiles(firstStatus.GenerationId.Value).Count == firstSnapshot.Files.Count,
+            "File rows round-trip through SQLite.");
+        Assert(store.GetExcludedPaths(firstStatus.GenerationId.Value).Any(item => item.RelativePath == "marfagenez1"),
+            "Archive exclusion is persisted with the generation.");
+
+        Write(workspaceRoot, "src/Next.cs", "public sealed class Next { }\n");
+        var secondSnapshot = WorkspaceScanner.Scan(workspaceRoot);
+        var secondStatus = store.PublishSnapshot(secondSnapshot);
+        Assert(secondStatus.GenerationId > firstStatus.GenerationId,
+            "Publishing a new snapshot creates a new generation.");
+        Assert(store.GetStatus().GenerationId == secondStatus.GenerationId,
+            "The active pointer moves to the newest complete generation.");
+        Assert(store.GetFiles(firstStatus.GenerationId.Value).Count == firstSnapshot.Files.Count,
+            "Previous complete generations remain readable.");
+
+        using (var connection = new SqliteConnection($"Data Source={store.DatabasePath};Mode=ReadWrite;Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText =
+                """
+                CREATE TRIGGER reject_planted_file
+                BEFORE INSERT ON files
+                WHEN NEW.relative_path = 'trigger-failure.txt'
+                BEGIN
+                    SELECT RAISE(ABORT, 'planted transaction failure');
+                END;
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        Write(workspaceRoot, "trigger-failure.txt", "abort publication");
+        var failingSnapshot = WorkspaceScanner.Scan(workspaceRoot);
+        var beforeFailedPublish = store.GetStatus();
+        AssertThrows<SqliteException>(() => store.PublishSnapshot(failingSnapshot),
+            "A planted SQLite constraint error aborts generation publication.");
+        var afterFailedPublish = store.GetStatus();
+        Assert(afterFailedPublish.GenerationId == beforeFailedPublish.GenerationId,
+            "A failed transaction leaves the previous active generation unchanged.");
+        Assert(store.GetGenerationCount() == 2,
+            "A failed transaction leaves no partial generation row.");
+
+        using (var connection = new SqliteConnection($"Data Source={store.DatabasePath};Mode=ReadWrite;Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "DROP TRIGGER reject_planted_file;";
+            command.ExecuteNonQuery();
+        }
+
+        Assert(store.VerifyIntegrity().IsValid, "SQLite integrity and foreign-key checks pass.");
+        AssertThrows<ArgumentException>(
+            () => _ = new CodeIndexStore(Path.Combine(workspaceRoot, "embedded-index"), workspaceRoot),
+            "An index root inside the source workspace is rejected.");
+        Assert(!Directory.Exists(Path.Combine(workspaceRoot, "embedded-index")),
+            "Rejected nested index root is not created inside the source workspace.");
+        AssertThrows<ArgumentException>(
+            () => _ = new CodeIndexStore(Path.Combine(outsideRoot, "marfagenez1", "index"), workspaceRoot),
+            "The immutable archive path cannot be used as an index root.");
+        Assert(!Directory.Exists(Path.Combine(outsideRoot, "marfagenez1")),
+            "Rejected archive index path is not created.");
     }
 
     private static void Write(string root, string relativePath, string content)
