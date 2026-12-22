@@ -32,7 +32,7 @@ CODE_SUFFIXES = {
     ".c", ".cc", ".cpp", ".h", ".hpp", ".toml",
 }
 SCIENTIFIC_PREFIXES = (
-    "kg/", "literature/", "papers/", "results/", "docs/prereg/",
+    "kg/", "literature/", "papers/", "results/", "docs/",
     "lab/workcells/experiments/results/", "lab/state/experiment-passports/",
 )
 
@@ -311,9 +311,16 @@ def _check_selection(
 
 
 def _is_code_path(path: str) -> bool:
-    return Path(path).suffix.lower() in CODE_SUFFIXES or path in {
-        "run.sh", "pyproject.toml", "Cargo.toml", "core/Cargo.toml",
-    }
+    # Treat lab/control/tooling trees as executable/configuration surface,
+    # including JSON schemas and registries, not only conventional source files.
+    return (
+        Path(path).suffix.lower() in CODE_SUFFIXES
+        or path.startswith((
+            "lab/", "tools/", "checks/", "core/", "laws/",
+            ".github/", ".githooks/",
+        ))
+        or path in {"run.sh", "pyproject.toml", "Cargo.toml", "core/Cargo.toml"}
+    )
 
 
 def _is_scientific_path(path: str) -> bool:
@@ -326,9 +333,17 @@ def _is_scientific_path(path: str) -> bool:
 def _requires_full_gate(path: str) -> bool:
     return (
         path == "run.sh"
-        or path.startswith("checks/")
-        or path.startswith(".github/workflows/")
-        or path in {"pyproject.toml", "core/Cargo.toml", "laws/lakefile.toml", "laws/lean-toolchain", "laws/lake-manifest.json"}
+        or path.startswith((
+            "checks/", ".github/workflows/", "lab/verification/",
+            "lab/service/", "lab/validators/", "lab/schemas/",
+        ))
+        or path in {
+            "pyproject.toml", "core/Cargo.toml",
+            "laws/lakefile.toml", "laws/lean-toolchain", "laws/lake-manifest.json",
+            "lab/cli/main.py", "lab/agent_environment.py",
+            "lab/tests/test_verification_plane.py",
+            "tools/lean_impact.py",
+        }
     )
 
 
@@ -596,9 +611,14 @@ def run_selected(
     root: Path, plan: dict[str, Any], *, max_workers: int = 4,
     registry_root: Path | None = None,
 ) -> dict[str, Any]:
-    if plan.get("status") not in {"READY", "NO_CHANGES"}:
+    status = plan.get("status")
+    if status == "ESCALATE" and plan.get("full_gate_required_paths"):
         raise VerificationError(
-            f"selective run requires READY or NO_CHANGES plan; current status is {plan.get('status')}"
+            "full-gate escalation requires the canonical full gate; selective execution is disabled"
+        )
+    if status not in {"READY", "NO_CHANGES", "ESCALATE"}:
+        raise VerificationError(
+            f"selective run requires READY, NO_CHANGES or human-review ESCALATE plan; current status is {status}"
         )
     if not 1 <= max_workers <= 16:
         raise VerificationError("max_workers must be between 1 and 16")
@@ -701,6 +721,8 @@ def run_selected(
             overall = "FAIL"
         elif "INCONCLUSIVE" in states:
             overall = "INCONCLUSIVE"
+        elif plan.get("manual_review_required"):
+            overall = "ESCALATED"
         elif plan.get("deferred_checks"):
             overall = "PARTIAL"
         else:
@@ -744,9 +766,15 @@ def write_receipt(root: Path, receipt: dict[str, Any]) -> Path:
     try:
         fd = os.open(path, flags, 0o600)
     except FileExistsError:
+        if path.is_symlink():
+            raise VerificationError("refusing symlink at immutable receipt path")
         existing = json.loads(path.read_text(encoding="utf-8"))
         if existing.get("plan_sha256") != receipt["plan_sha256"]:
             raise VerificationError("receipt path collision")
+        if canonical_json(existing) != canonical_json(receipt):
+            raise VerificationError(
+                "immutable receipt already exists for this plan with different results"
+            )
         return path
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -772,6 +800,8 @@ def list_receipts(root: Path, limit: int = 20) -> list[dict[str, Any]]:
     rows = []
     for path in sorted(directory.glob("*.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True)[:limit]:
         try:
+            if path.is_symlink():
+                continue
             item = json.loads(path.read_text(encoding="utf-8"))
             if item.get("schema") == RECEIPT_SCHEMA:
                 rows.append({

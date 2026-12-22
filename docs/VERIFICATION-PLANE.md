@@ -35,7 +35,12 @@ Routing coverage is not test coverage. It measures only whether changed executab
 - `targeted`: checks directly relevant to the impacted artifact closure.
 - `integration`: adds native Rust tests and reverse-transitive Lean type-checking.
 
-The selective runner accepts only a `READY` plan. `BLOCKED` and `ESCALATE` plans cannot be run as if green. The canonical full repository gate remains authoritative.
+The selective runner accepts `READY`, `NO_CHANGES`, and human-review `ESCALATE` plans. For a human-review plan it may run the registered mechanical checks, but the receipt remains `ESCALATED` and cannot be interpreted as scientific acceptance. A plan with `full_gate_required_paths` is refused by the selective runner and must use the canonical full gate. `BLOCKED` plans cannot be run. The canonical full repository gate remains authoritative.
+
+## Fast feedback
+
+A lightweight GitHub Actions workflow runs the synthetic Verification Plane regression tests before the slower Rust/Lean/Verus/full-repository gate. It is an early failure signal, not a replacement for the canonical gate. The full gate continues to run all existing checks.
+
 
 ## Language boundaries
 

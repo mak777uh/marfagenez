@@ -89,7 +89,7 @@ def main(args, repo_root: Path) -> int:
             receipt_path = write_receipt(repo_root, receipt)
             output = {**receipt, "receipt_path": str(receipt_path.relative_to(repo_root))}
             _print(output, args.json)
-            return 0 if receipt["result"] == "PASS" else 2 if receipt["result"] in {"PARTIAL", "INCONCLUSIVE", "BLOCKED"} else 1
+            return 0 if receipt["result"] == "PASS" else 2 if receipt["result"] in {"PARTIAL", "INCONCLUSIVE", "BLOCKED", "ESCALATED"} else 1
 
         if args.verify_action == "inventory":
             from lab.verification.legacy_inventory import render_inventory

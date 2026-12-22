@@ -196,7 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
     ve = vsub.add_parser("explain", help="explain which verification routes a path activates")
     ve.add_argument("--path", required=True)
     ve.add_argument("--json", action="store_true")
-    vr = vsub.add_parser("run", help="execute only a READY registered plan; write an immutable receipt")
+    vr = vsub.add_parser("run", help="execute a safe registered plan; human-review plans remain ESCALATED, full-gate plans are refused")
     vr.add_argument("--base", default="origin/master")
     vr.add_argument("--no-base", action="store_true")
     vr.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")

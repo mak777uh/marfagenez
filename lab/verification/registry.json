@@ -8,7 +8,10 @@
       "kind": "runtime",
       "paths": [
         "lab/verification/**",
-        "lab/tests/test_verification_plane.py"
+        "lab/tests/test_verification_plane.py",
+        "lab/cli/main.py",
+        "lab/verification/cli.py",
+        "docs/VERIFICATION-PLANE.md"
       ],
       "depends_on": [],
       "description": "Verification registry, planner, CLI and regression tests."
@@ -20,7 +23,8 @@
         "lab/agent_environment.py",
         "tools/agent_enter.py",
         "docs/AGENT-ONBOARDING.md",
-        "lab/workcells/*/ROLE.md"
+        "lab/workcells/*/ROLE.md",
+        "lab/cli/main.py"
       ],
       "depends_on": [],
       "description": "Agent identity, context compilation and role contracts."
@@ -84,7 +88,8 @@
         "literature/doi-cache.json"
       ],
       "depends_on": [],
-      "description": "Literature records, source artifacts, map cells and edges."
+      "description": "Literature records, source artifacts, map cells and edges.",
+      "manual_review": true
     },
     {
       "id": "experiment_design",
@@ -115,7 +120,8 @@
         "rust_model",
         "experiment_design"
       ],
-      "description": "Experiment outputs, analysis artifacts, passports and findings."
+      "description": "Experiment outputs, analysis artifacts, passports and findings.",
+      "manual_review": true
     },
     {
       "id": "formula_links",
@@ -128,7 +134,8 @@
         "knowledge_graph",
         "lean_formal"
       ],
-      "description": "Explicit reviewed relations between KG formulas and Lean declarations."
+      "description": "Explicit reviewed relations between KG formulas and Lean declarations.",
+      "manual_review": true
     },
     {
       "id": "evidence_claims",
@@ -144,7 +151,8 @@
         "experiment_results",
         "formula_links"
       ],
-      "description": "Evidence trails connecting claims to literature, experiments and formal results."
+      "description": "Evidence trails connecting claims to literature, experiments and formal results.",
+      "manual_review": true
     },
     {
       "id": "research_protocol",
@@ -158,7 +166,8 @@
         "lab/MAIN.md",
         "docs/COMMON-OBLIGATIONS.md",
         "docs/TOOLS-REGISTRY.md",
-        "lab/workcells/*/ROLE.md"
+        "lab/workcells/*/ROLE.md",
+        "AGENTS.md"
       ],
       "depends_on": [],
       "manual_review": true,

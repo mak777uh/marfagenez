@@ -17,6 +17,8 @@ from lab.verification.plane import (
     run_selected,
     validate_registry,
     write_receipt,
+    load_registry,
+    _requires_full_gate,
 )
 from lab.verification.legacy_inventory import inventory_text, render_inventory
 
@@ -33,11 +35,13 @@ def registry_fixture() -> dict:
              "depends_on": ["code", "data"]},
             {"id": "gate", "kind": "ci", "paths": ["checks/**", "run.sh"],
              "depends_on": []},
+            {"id": "verification", "kind": "runtime", "paths": ["lab/verification/**"],
+             "depends_on": []},
         ],
         "checks": [
             {"id": "smoke", "tier": "smoke",
              "command": ["{python}", "-c", "print('smoke')"],
-             "watches": [], "timeout_seconds": 5, "parallel_safe": True},
+             "watches": ["verification"], "timeout_seconds": 5, "parallel_safe": True},
             {"id": "code-check", "tier": "targeted",
              "command": ["{python}", "-c", "print('code')"],
              "watches": ["code"], "requires": ["smoke"],
@@ -91,6 +95,24 @@ class VerificationPlaneTests(unittest.TestCase):
             check=True, capture_output=True, text=True, encoding="utf-8",
         )
         return result.stdout.strip()
+
+    def test_repository_registry_marks_scientific_changes_for_human_review(self):
+        root = Path(__file__).resolve().parents[1]
+        registry, _ = load_registry(root)
+        for artifact_id in (
+            "literature_map", "experiment_results", "formula_links", "evidence_claims",
+        ):
+            self.assertTrue(registry["artifacts"][artifact_id]["manual_review"])
+
+    def test_verification_runtime_changes_escalate_to_full_gate(self):
+        for path in (
+            "lab/verification/plane.py",
+            "lab/verification/registry.json",
+            "lab/cli/main.py",
+            "lab/agent_environment.py",
+            "lab/tests/test_verification_plane.py",
+        ):
+            self.assertTrue(_requires_full_gate(path), path)
 
     def test_registry_is_valid_and_always_check_is_enforced(self):
         registry = validate_registry(registry_fixture())
@@ -175,6 +197,20 @@ class VerificationPlaneTests(unittest.TestCase):
         plan = build_plan(self.root, base_ref=self.base)
         self.assertEqual(plan["status"], "BLOCKED")
         self.assertIn("literature/unregistered/new-experiment.csv", plan["unmatched_paths"])
+
+    def test_unmapped_lab_configuration_path_blocks_selective_pass(self):
+        (self.root / "lab/new-policy.json").write_text('{"mode":"new"}\\n', encoding="utf-8")
+        plan = build_plan(self.root, base_ref=self.base)
+        self.assertEqual(plan["status"], "BLOCKED")
+        self.assertEqual(plan["unmatched_paths"], ["lab/new-policy.json"])
+
+    def test_unmapped_scientific_documentation_path_blocks_selective_pass(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "new-finding.md").write_text("# New scientific claim\\n", encoding="utf-8")
+        plan = build_plan(self.root, base_ref=self.base)
+        self.assertEqual(plan["status"], "BLOCKED")
+        self.assertEqual(plan["unmatched_paths"], ["docs/new-finding.md"])
 
     def test_gate_change_requires_full_gate(self):
         (self.root / "checks/new_check.py").write_text("print('check')\n", encoding="utf-8")
@@ -277,6 +313,9 @@ do_lab() {
         self.assertEqual(plan["status"], "BLOCKED")
         blocker = next(x for x in plan["blockers"] if x["code"] == "changed_symlink")
         self.assertIn("src-link", blocker["paths"])
+        link.unlink()
+        (outside / "new.py").unlink()
+        outside.rmdir()
 
     def test_explain_path_shows_downstream_dependencies(self):
         result = explain_path(self.root, "src/model.py")
@@ -319,10 +358,27 @@ do_lab() {
         with self.assertRaisesRegex(VerificationError, "working tree changed after planning"):
             run_selected(self.root, plan)
 
+    def test_human_review_plan_runs_mechanical_checks_but_never_returns_pass(self):
+        document = registry_fixture()
+        next(item for item in document["artifacts"] if item["id"] == "results")["manual_review"] = True
+        (self.root / "lab/verification/registry.json").write_text(
+            json.dumps(document, sort_keys=True), encoding="utf-8"
+        )
+        self.git("add", "lab/verification/registry.json")
+        self.git("commit", "-qm", "manual review baseline")
+        self.base = self.git("rev-parse", "HEAD")
+        (self.root / "src/model.py").write_text("BASE = 12\\n", encoding="utf-8")
+        plan = build_plan(self.root, base_ref=self.base, tier="integration")
+        self.assertEqual(plan["status"], "ESCALATE")
+        self.assertEqual(plan["manual_review_required"], ["results"])
+        receipt = run_selected(self.root, plan, max_workers=2)
+        self.assertEqual(receipt["result"], "ESCALATED")
+        self.assertEqual(receipt["summary"]["passed"], 3)
+
     def test_runner_refuses_gate_escalation(self):
         (self.root / "run.sh").write_text("# changed\n", encoding="utf-8")
         plan = build_plan(self.root, base_ref=self.base)
-        with self.assertRaisesRegex(VerificationError, "requires READY"):
+        with self.assertRaisesRegex(VerificationError, "full-gate escalation"):
             run_selected(self.root, plan)
 
     def test_inconclusive_exit_code_is_not_green(self):
@@ -347,6 +403,11 @@ do_lab() {
         path = write_receipt(self.root, receipt)
         self.assertTrue(path.is_file())
         self.assertEqual(write_receipt(self.root, receipt), path)
+        changed_receipt = {**receipt, "result": "FAIL"}
+        with self.assertRaisesRegex(
+            VerificationError, "immutable receipt already exists"
+        ):
+            write_receipt(self.root, changed_receipt)
         rows = list_receipts(self.root)
         self.assertEqual(rows[0]["plan_sha256"], plan["plan_sha256"])
 
