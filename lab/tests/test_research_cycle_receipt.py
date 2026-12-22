@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import pathlib
+import sqlite3
+import subprocess
+import tempfile
 import unittest
 
 from lab.validators.research_cycle_receipt import (
@@ -158,6 +162,8 @@ class ResearchCycleReceiptTest(unittest.TestCase):
             "reference": "unavailable source",
             "access_level": "metadata_only",
             "summary": "Only metadata was inspected.",
+            "artifact_path": "evidence/query-log.json",
+            "sha256": "c" * 64,
         }]
         self.assertTrue(any("bounded query record" in item for item in self.errors()))
 
@@ -289,6 +295,139 @@ class ResearchCycleReceiptTest(unittest.TestCase):
             self.assertIn("research_cycle_receipt", {x["name"] for x in profile["checks"]})
         self.assertEqual(found, expected)
 
+
+
+class SubmissionReceiptIntegrationTest(unittest.TestCase):
+    """The opt-in path reads trusted TaskVersion, message rows and committed bytes."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        schema_target = self.root / "lab" / "schemas" / "v1"
+        profile_target = self.root / "lab" / "validators" / "profiles"
+        schema_target.mkdir(parents=True)
+        profile_target.mkdir(parents=True)
+        (schema_target / SCHEMA.name).write_bytes(SCHEMA.read_bytes())
+        profile = REPO / "lab" / "validators" / "profiles" / "formulas-cycle-v1-1.0.0.json"
+        (profile_target / profile.name).write_bytes(profile.read_bytes())
+
+        self.receipt, _, _, _ = fixture()
+        self.base_commit = "b" * 40
+        self.task_payload = {
+            "schema": "task/v1",
+            "id": "MATH-2026-0001",
+            "department": "formulas",
+            "version": 2,
+            "base_commit": self.base_commit,
+            "validators": [{"profile": "formulas-cycle-v1", "version": "1.0.0"}],
+        }
+        unsigned = dict(self.task_payload)
+        self.task_sha = hashlib.sha256(json.dumps(
+            unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")).hexdigest()
+        self.task_payload["task_version_sha256"] = self.task_sha
+
+        query_path = self.root / "evidence" / "query-log.json"
+        snapshot_path = self.root / "evidence" / "search-index-snapshot.json"
+        query_path.parent.mkdir(parents=True)
+        query_bytes = b'{"query":"DOI and repair constraint relation"}\\n'
+        snapshot_bytes = b'{"source":"Europe PMC","snapshot":"pinned"}\\n'
+        query_path.write_bytes(query_bytes)
+        snapshot_path.write_bytes(snapshot_bytes)
+        self.receipt_path = self.root / "results" / "MATH-2026-0001" / "research-cycle" / "receipt.json"
+        self.receipt_path.parent.mkdir(parents=True)
+        self.receipt_bytes = json.dumps(
+            self.receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        self.receipt_path.write_bytes(self.receipt_bytes)
+
+        self.artifacts = [
+            {"path": "evidence/query-log.json", "sha256": hashlib.sha256(query_bytes).hexdigest(),
+             "media_type": "application/json", "bytes": len(query_bytes)},
+            {"path": "evidence/search-index-snapshot.json", "sha256": hashlib.sha256(snapshot_bytes).hexdigest(),
+             "media_type": "application/json", "bytes": len(snapshot_bytes)},
+            {"path": "results/MATH-2026-0001/research-cycle/receipt.json",
+             "sha256": hashlib.sha256(self.receipt_bytes).hexdigest(),
+             "media_type": "application/json", "bytes": len(self.receipt_bytes)},
+        ]
+        # Bind the receipt to the actual fixture artifacts, not arbitrary hashes.
+        evidence = self.receipt["surfaces"]["literature"]["evidence"][0]
+        self.artifacts[0]["sha256"] = evidence["sha256"]
+        self.artifacts[1]["sha256"] = evidence["snapshot_sha256"]
+
+        subprocess.run(["git", "init", str(self.root)], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "test@example.invalid"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "Receipt Test"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "."], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "fixture"],
+                       check=True, capture_output=True)
+
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(
+            "CREATE TABLE tasks(id TEXT PRIMARY KEY, department TEXT NOT NULL);"
+            "CREATE TABLE task_versions(task_id TEXT, version INTEGER, task_version_sha256 TEXT, payload_json TEXT);"
+            "CREATE TABLE messages(id TEXT, sender TEXT, recipient TEXT, thread_id TEXT, ref TEXT, created_at_iso TEXT);"
+        )
+        self.conn.execute(
+            "INSERT INTO tasks(id,department) VALUES(?,?)",
+            ("MATH-2026-0001", "formulas"),
+        )
+        self.conn.execute(
+            "INSERT INTO task_versions(task_id,version,task_version_sha256,payload_json) VALUES(?,?,?,?)",
+            ("MATH-2026-0001", 2, self.task_sha, json.dumps(self.task_payload)),
+        )
+        self.conn.execute(
+            "INSERT INTO messages(id,sender,recipient,thread_id,ref,created_at_iso) VALUES(?,?,?,?,?,?)",
+            ("MSG-CYCLE-1", "formulas-1", "main",
+             "research-cycle/MATH-2026-0001", "MATH-2026-0001",
+             "2026-12-22T10:03:30Z"),
+        )
+        self.conn.commit()
+        self.submission = {
+            "task_id": "MATH-2026-0001",
+            "task_version": 2,
+            "task_version_sha256": self.task_sha,
+            "agent_id": "formulas-1",
+            "base_commit": self.base_commit,
+            "artifacts_json": json.dumps(self.artifacts),
+            "submitted_at": "2026-12-22T10:05:00Z",
+        }
+
+    def tearDown(self):
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def check(self, validator=("formulas-cycle-v1", "1.0.0")):
+        return check_submission_receipt(self.root, self.conn, self.submission, validator)
+
+    def test_opt_in_profile_accepts_one_content_addressed_receipt(self):
+        result = self.check()
+        self.assertEqual(result["rc"], 0, result["evidence"])
+
+    def test_opt_in_profile_rejects_missing_receipt(self):
+        self.submission["artifacts_json"] = json.dumps(self.artifacts[:-1])
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("exactly one", result["evidence"])
+
+    def test_opt_in_profile_rejects_corrupted_task_version_payload(self):
+        self.conn.execute(
+            "UPDATE task_versions SET payload_json=? WHERE task_id=? AND version=?",
+            (json.dumps({**self.task_payload, "title": "mutated"}),
+             "MATH-2026-0001", 2),
+        )
+        self.conn.commit()
+        result = self.check()
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("content hash", result["evidence"])
+
+    def test_wrong_department_cycle_profile_fails_closed(self):
+        result = self.check(("knowledge-cycle-v1", "1.0.0"))
+        self.assertEqual(result["rc"], 1)
+        self.assertIn("does not match the task department", result["evidence"])
 
 if __name__ == "__main__":
     unittest.main()
