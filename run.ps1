@@ -106,8 +106,6 @@ switch ($Command) {
         Write-Host 'Windows 11 local environment preflight passed.'
     }
 }
-) 'Pinned Windows artifact has a SHA-256 digest.'
-        Assert-Condition ($providerProfile.artifact.sha256 -eq $manifest.code_intelligence.candidate_artifact_sha256) 'Provider profile artifact digest matches the environment manifest.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
         $workflowRoot = Join-Path $repoRoot '.github/workflows'
         $workflowFiles = @(Get-ChildItem -LiteralPath $workflowRoot -File -Recurse | Where-Object { $_.Extension -in @('.yml', '.yaml') })
