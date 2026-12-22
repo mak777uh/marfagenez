@@ -177,8 +177,9 @@ internal static class Program
         var indexRoot = Path.Combine(outsideRoot, "marfagenez-code-index");
         var store = new CodeIndexStore(indexRoot, workspaceRoot);
 
-        Assert(!Path.GetRelativePath(workspaceRoot, store.DatabasePath).StartsWith("..", StringComparison.Ordinal),
-            "Index database path is not a child of the source workspace.");
+        var indexRelativePath = Path.GetRelativePath(workspaceRoot, store.DatabasePath);
+        Assert(indexRelativePath == ".." || indexRelativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal),
+            "Index database path is outside the source workspace.");
         Assert(!File.Exists(Path.Combine(workspaceRoot, "code-index.sqlite3")),
             "No code-index database is written into the source workspace.");
         Assert(store.GetJournalMode().Equals("wal", StringComparison.OrdinalIgnoreCase),
@@ -201,7 +202,7 @@ internal static class Program
         Write(workspaceRoot, "src/Next.cs", "public sealed class Next { }\n");
         var secondSnapshot = WorkspaceScanner.Scan(workspaceRoot);
         var secondStatus = store.PublishSnapshot(secondSnapshot);
-        Assert(secondStatus.GenerationId > firstStatus.GenerationId,
+        Assert(secondStatus.GenerationId!.Value > firstStatus.GenerationId!.Value,
             "Publishing a new snapshot creates a new generation.");
         Assert(store.GetStatus().GenerationId == secondStatus.GenerationId,
             "The active pointer moves to the newest complete generation.");
