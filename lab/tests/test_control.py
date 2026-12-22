@@ -195,6 +195,23 @@ class TestPublishAndIdempotency(Base):
         with self.assertRaisesRegex(BadRequest, "does not match task department"):
             self.cp.publish_task(wrong_department)
 
+        mixed_profiles = make_task(
+            "CODE-2026-0998",
+            dept="code",
+            write_scope=["tools/", "research-cycle/receipt.json"],
+            spec={
+                "mode": "fix", "statement": "Compile the receipt path contract.",
+                "acceptance_criteria": "Receipt path is explicitly authorized.",
+                "target_file": "tools/receipt_fixture.py",
+            },
+            validators=[
+                {"profile": "code-cycle-v1", "version": "1.0.0"},
+                {"profile": "code-v1", "version": "1.0.0"},
+            ],
+        )
+        with self.assertRaisesRegex(BadRequest, "sole pinned validator"):
+            self.cp.publish_task(mixed_profiles)
+
         valid = make_task(
             "CODE-2026-0999",
             dept="code",
