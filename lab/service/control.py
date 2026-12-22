@@ -1435,12 +1435,58 @@ class ControlPlane:
 
     # ------------------------------------------------------------ submit
     def create_upload(self, agent_id: str) -> str:
+        if not isinstance(agent_id, str) or not agent_id.strip():
+            raise BadRequest("upload.agent_id обязателен")
         now_iso, _ = self._now()
         upload_id = f"UPL-{uuid.uuid4().hex[:12]}"
-        self.connect().execute(
-            "INSERT INTO uploads (upload_id,agent_id,state,created_at) VALUES (?,?, 'open', ?)",
-            (upload_id, agent_id, now_iso))
-        return upload_id
+        c = self.connect()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            c.execute(
+                "INSERT INTO uploads (upload_id,agent_id,state,created_at) VALUES (?,?, 'open', ?)",
+                (upload_id, agent_id, now_iso))
+            self._audit(c, agent_id, "artifact.upload.open", "upload", upload_id, {})
+            c.execute("COMMIT")
+            return upload_id
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
+    def close_upload(self, upload_id: str, agent_id: str) -> dict:
+        """Close an owned upload session; its already stored blobs remain usable by submit."""
+        if not isinstance(upload_id, str) or not upload_id:
+            raise BadRequest("upload_id обязателен")
+        if not isinstance(agent_id, str) or not agent_id.strip():
+            raise BadRequest("agent_id обязателен")
+        now_iso, _ = self._now()
+        c = self.connect()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            row = c.execute(
+                "SELECT state,agent_id FROM uploads WHERE upload_id=?",
+                (upload_id,),
+            ).fetchone()
+            if row is None:
+                raise NotFound(f"нет upload {upload_id}")
+            if row["agent_id"] != agent_id:
+                raise Gone("upload принадлежит другому агенту")
+            if row["state"] == "closed":
+                c.execute("COMMIT")
+                return {"upload_id": upload_id, "state": "closed", "already_closed": True}
+            if row["state"] != "open":
+                raise Conflict(f"upload нельзя закрыть из состояния {row['state']!r}")
+            c.execute(
+                "UPDATE uploads SET state='closed' WHERE upload_id=? AND state='open'",
+                (upload_id,),
+            )
+            if c.execute("SELECT changes()").fetchone()[0] != 1:
+                raise Conflict("upload state changed while closing")
+            self._audit(c, agent_id, "artifact.upload.close", "upload", upload_id, {})
+            c.execute("COMMIT")
+            return {"upload_id": upload_id, "state": "closed", "already_closed": False}
+        except Exception:
+            self._safe_rollback(c)
+            raise
 
     def put_blob(self, upload_id: str, agent_id: str, data: bytes,
                  media_type: str = "application/octet-stream") -> dict:
