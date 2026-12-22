@@ -57,8 +57,8 @@ public static class WorkspaceScanner
             {
                 childDirectories = Directory
                     .EnumerateDirectories(currentDirectory, "*", SearchOption.TopDirectoryOnly)
-                    .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(Path.GetFileName, StringComparer.Ordinal)
+                    .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(path => Path.GetFileName(path), StringComparer.Ordinal)
                     .ToArray();
             }
             catch (UnauthorizedAccessException)
