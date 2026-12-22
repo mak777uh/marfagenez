@@ -351,14 +351,23 @@ def _working_tree_fingerprint(root: Path) -> str:
 
 
 def build_plan(
-    root: Path, *, base_ref: str | None = "origin/master", tier: str = "targeted"
+    root: Path, *, base_ref: str | None = "origin/master", tier: str = "targeted",
+    registry_root: Path | None = None,
 ) -> dict[str, Any]:
     if tier not in TIER_RANK:
         raise VerificationError(f"unknown tier {tier!r}; allowed: {TIERS}")
     root = root.resolve()
-    registry, registry_sha = load_registry(root)
+    trusted_root = (registry_root or root).resolve()
+    try:
+        workspace_git_root = Path(_git(root, "rev-parse", "--show-toplevel").strip()).resolve()
+        trusted_git_root = Path(_git(trusted_root, "rev-parse", "--show-toplevel").strip()).resolve()
+    except (subprocess.SubprocessError, OSError) as exc:
+        raise VerificationError(f"cannot resolve workspace/trusted repository roots: {exc}") from exc
+    if workspace_git_root != trusted_git_root:
+        raise VerificationError("workspace and trusted registry must belong to the same Git repository")
+    registry, registry_sha = load_registry(trusted_root)
     from lab.verification.legacy_inventory import inventory_summary
-    legacy_gate_inventory = inventory_summary(root)
+    legacy_gate_inventory = inventory_summary(trusted_root)
     changes = collect_changes(root, base_ref)
     artifacts = registry["artifacts"]
     changed_paths = [row["path"] for row in changes["changed_paths"]]
@@ -444,6 +453,8 @@ def build_plan(
         "status": status,
         "tier": tier,
         "repository": str(root),
+        "trusted_registry_root": str(trusted_root),
+        "trusted_environment_head": _git(trusted_root, "rev-parse", "HEAD").strip(),
         "head_commit": changes["head_commit"],
         "base_ref": changes["base_ref"],
         "base_commit": changes["base_commit"],
@@ -562,7 +573,8 @@ def _run_one(
 
 
 def run_selected(
-    root: Path, plan: dict[str, Any], *, max_workers: int = 4
+    root: Path, plan: dict[str, Any], *, max_workers: int = 4,
+    registry_root: Path | None = None,
 ) -> dict[str, Any]:
     if plan.get("status") not in {"READY", "NO_CHANGES"}:
         raise VerificationError(
@@ -570,7 +582,15 @@ def run_selected(
         )
     if not 1 <= max_workers <= 16:
         raise VerificationError("max_workers must be between 1 and 16")
-    registry, registry_sha = load_registry(root.resolve())
+    trusted_root = (registry_root or root).resolve()
+    if root.resolve() != trusted_root:
+        raise VerificationError(
+            "registered commands may execute only in the canonical trusted checkout; "
+            "candidate worktrees are plan-only and must use trusted validation"
+        )
+    if Path(plan.get("repository", "")).resolve() != root.resolve():
+        raise VerificationError("plan repository does not match the requested execution root")
+    registry, registry_sha = load_registry(trusted_root)
     if registry_sha != plan["registry_sha256"]:
         raise VerificationError("verification registry changed after planning")
     current_head = _git(root, "rev-parse", "HEAD").strip()

@@ -29,6 +29,7 @@ def _plan_text(plan: dict[str, Any]) -> str:
         f"VERIFICATION PLAN {plan['status']}  tier={plan['tier']}",
         f"plan: {plan['plan_sha256']}",
         f"head: {plan['head_commit']}",
+        f"trusted environment: {plan.get('trusted_environment_head', 'unknown')}",
         f"base: {plan['base_ref']} ({plan['base_commit'] or 'working-tree only'})",
         f"changes: {len(plan['changed_paths'])}; route coverage: {plan['routing_coverage_pct']:.1f}%",
         f"artifacts: {', '.join(plan['impacted_artifacts']) or '(none)'}",
@@ -57,7 +58,14 @@ def main(args, repo_root: Path) -> int:
     base = None if getattr(args, "no_base", False) else getattr(args, "base", "origin/master")
     try:
         if args.verify_action == "plan":
-            plan = build_plan(repo_root, base_ref=base, tier=args.tier)
+            workspace_root = args.workspace_root
+            if workspace_root is not None and not workspace_root.is_absolute():
+                workspace_root = Path.cwd() / workspace_root
+            workspace_root = (workspace_root or repo_root).resolve()
+            plan = build_plan(
+                workspace_root, base_ref=base, tier=args.tier,
+                registry_root=repo_root,
+            )
             if args.json:
                 _print(plan, True)
             else:

@@ -190,6 +190,8 @@ def build_parser() -> argparse.ArgumentParser:
     vp.add_argument("--base", default="origin/master")
     vp.add_argument("--no-base", action="store_true", help="plan only the working tree against HEAD")
     vp.add_argument("--tier", choices=("smoke", "targeted", "integration"), default="targeted")
+    vp.add_argument("--workspace-root", type=Path, default=None,
+                    help="optional same-repository worker worktree; planning only, execution remains trusted-checkout-only")
     vp.add_argument("--json", action="store_true")
     ve = vsub.add_parser("explain", help="explain which verification routes a path activates")
     ve.add_argument("--path", required=True)

@@ -882,6 +882,36 @@ def _load_knowledge_context(root: Path, refs: list[str]) -> dict[str, Any]:
     }
 
 
+def _verification_interface(workspace_root: Path, base_commit: str, *, coordinator: bool = False) -> dict[str, Any]:
+    """Expose the shared plan interface without granting candidate execution authority."""
+    plan_command = (
+        "python3 lab/cli/main.py verify plan "
+        f"--base {base_commit} --workspace-root {workspace_root} --tier targeted"
+    )
+    return {
+        "entrypoint": "python3 lab/cli/main.py verify",
+        "plan_command": plan_command,
+        "explain_command": "python3 lab/cli/main.py verify explain --path <repo-relative-path>",
+        "integration_plan_command": (
+            "python3 lab/cli/main.py verify plan "
+            f"--base {base_commit} --workspace-root {workspace_root} --tier integration"
+        ),
+        "receipt_command": "python3 lab/cli/main.py verify receipts",
+        "execution_policy": (
+            "coordinator may run registered plans only in the canonical trusted checkout"
+            if coordinator else
+            "worker worktrees are plan-only; candidate commands must run through trusted validation"
+        ),
+        "result_semantics": {
+            "READY": "selective plan is complete for its declared tier",
+            "PARTIAL": "selected checks passed but slower checks were deferred",
+            "INCONCLUSIVE": "a check could not decide; never treated as PASS",
+            "BLOCKED": "missing route, stale source, technical error or failed prerequisite",
+            "ESCALATE": "full gate or explicit human review required",
+        },
+    }
+
+
 def compile_context(
     root: Path,
     db_path: Path,
@@ -1118,6 +1148,7 @@ def compile_context(
                 "этот пакет не аутентифицирует процесс и не выдаёт полномочий"
             ),
         },
+        "verification": _verification_interface(workspace_root, resolved_base),
         "task": {
             "id": task_id,
             "version": task["current_version"],
@@ -1452,6 +1483,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
             ),
         },
         "task": None,
+        "verification": _verification_interface(root, head, coordinator=True),
         "authorization": {
             "granted_by_context_compiler": False,
             "operation_authority": "existing Control Plane + trusted runtime + owner approval",
@@ -1496,6 +1528,7 @@ def render_text(context: dict[str, Any]) -> str:
         lines = [
             f"AGENT CONTEXT {context['schema']} — {context['state']} / COORDINATOR",
             f"Agent: {agent['agent_id']} / profile={agent['workcell']['kind']}",
+            f"Verification: {context['verification']['plan_command']}",
             f"Git: {context['workspace']['git_branch']} @ {context['workspace']['git_head']}",
             f"Dirty worktree: {context['workspace']['dirty']} ({len(context['workspace']['dirty_paths'])} paths)",
             f"Ready tasks: {len(cp['ready_tasks'])} (list capped at 50)",
@@ -1538,6 +1571,8 @@ def render_text(context: dict[str, Any]) -> str:
         f"AGENT CONTEXT {context['schema']} — {context['state']}",
         f"Agent: {agent['agent_id']} / workcell={agent['workcell']['department']}",
         f"Task: {task['id']} v{task['version']} — {task['title']}",
+        f"Verification plan: {context['verification']['plan_command']}",
+        f"Verification execution: {context['verification']['execution_policy']}",
         f"Environment: {context['environment']['git_head']} ({context['environment']['git_branch']})",
         f"Task base: {task['base_commit']} (workspace HEAD {context['workspace']['git_head']})",
         f"Lease: {lease['lease_id']} epoch={lease['lease_epoch']} expires={lease['expires_at']}",
