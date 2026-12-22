@@ -214,7 +214,7 @@ def check_submission_receipt(
         "experiments-cycle-v1", "formulas-cycle-v1",
         "knowledge-cycle-v1", "code-cycle-v1",
     }
-    if profile_name not in allowed_profiles or not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", profile_version):
+    if profile_name not in allowed_profiles or not re.fullmatch(r"\d+\.\d+\.\d+", profile_version):
         return failed("unknown or malformed opt-in cycle profile identity")
     profile_path = repo_root / "lab" / "validators" / "profiles" / f"{profile_name}-{profile_version}.json"
     try:
