@@ -457,6 +457,19 @@ class SubmissionReceiptIntegrationTest(unittest.TestCase):
             artifact_store=self.store,
         )
 
+    def test_missing_control_plane_tables_fail_closed_without_crashing(self):
+        broken = sqlite3.connect(":memory:")
+        try:
+            result = check_submission_receipt(
+                self.root, broken, self.submission,
+                ("formulas-cycle-v1", "1.0.0"),
+                artifact_store=self.store,
+            )
+            self.assertEqual(result["rc"], 1)
+            self.assertIn("OperationalError", result["evidence"])
+        finally:
+            broken.close()
+
     def test_opt_in_profile_accepts_uploaded_content_addressed_receipt(self):
         result = self.check()
         self.assertEqual(result["rc"], 0, result["evidence"])
