@@ -767,6 +767,67 @@
         "budget_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "compute_placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "reason",
+            "estimated_wall_seconds",
+            "estimated_peak_memory_bytes",
+            "compile_overhead_considered",
+            "transfer_overhead_considered",
+            "smallest_sufficient_test",
+            "cheaper_alternatives"
+          ],
+          "properties": {
+            "target": {
+              "enum": [
+                "cpu",
+                "gpu",
+                "auto",
+                "not_applicable"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 20
+            },
+            "estimated_wall_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "estimated_peak_memory_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compile_overhead_considered": {
+              "type": "boolean"
+            },
+            "transfer_overhead_considered": {
+              "type": "boolean"
+            },
+            "smallest_sufficient_test": {
+              "type": "string",
+              "minLength": 20
+            },
+            "cheaper_alternatives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "benchmark_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "measured_wall_seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
       }
     },
