@@ -1114,6 +1114,7 @@ def compile_context(
     role_text = role_file.read_text(encoding="utf-8")
     role_sections, role_excerpt = _role_context(role_text)
     operating_frame = _extract_operating_frame(environment_root)
+    north_star = _load_math_north_star(environment_root)
 
     try:
         environment_head = subprocess.run(
@@ -1362,6 +1363,7 @@ def compile_context(
         "agent_inbox": agent_inbox,
         "role_audit": role_audit,
         "operating_frame": operating_frame,
+        "north_star": north_star,
         "sources": source_pins,
         "refresh_conditions": [
             "environment Git HEAD or current policy/rights/role/runtime hashes change",
@@ -1617,6 +1619,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
     role_text = role_file.read_text(encoding="utf-8")
     role_sections, role_excerpt = _role_context(role_text)
     operating_frame = _extract_operating_frame(root)
+    north_star = _load_math_north_star(root)
 
     try:
         head = subprocess.run(
@@ -1695,6 +1698,7 @@ def compile_main_context(root: Path, db_path: Path) -> dict[str, Any]:
         "role_audits": role_audits,
         "role_audit": role_audit,
         "operating_frame": operating_frame,
+        "north_star": north_star,
         "sources": source_pins,
         "refresh_conditions": [
             "task, submission, validation, decision or integration state changes",
