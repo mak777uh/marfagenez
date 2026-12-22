@@ -168,11 +168,54 @@ def load_action_registry(root: Path) -> tuple[dict[str, Any], str]:
 
 def action_registry_report(root: Path) -> dict[str, Any]:
     registry, registry_sha = load_action_registry(root)
+    actions = registry["actions"]
+    dependencies = registry["dependencies"]
+    remaining = set(actions)
+    completed: set[str] = set()
+    layers: list[list[str]] = []
+    while remaining:
+        ready = sorted(
+            action_id for action_id in remaining
+            if set(dependencies[action_id]) <= completed
+        )
+        if not ready:
+            # The validator should make this unreachable; retain a fail-closed
+            # guard at the report boundary in case the normalized model changes.
+            raise ActionContractError("action dependency graph cannot be topologically ordered")
+        layers.append(ready)
+        completed.update(ready)
+        remaining.difference_update(ready)
+
+    summaries = []
+    for action_id in actions:
+        action = actions[action_id]
+        spec_bytes = json.dumps(
+            action, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        summaries.append({
+            "id": action_id,
+            "spec_sha256": hashlib.sha256(spec_bytes).hexdigest(),
+            "spec": action,
+            "dependencies": dependencies[action_id],
+            "derived_dependencies": sorted(
+                set(dependencies[action_id]) - set(action["requires"])
+            ),
+        })
+
     count = registry["action_count"]
-    return {"schema": "marfagenez.action-registry-report/v1",
+    return {
+        "schema": "marfagenez.action-registry-report/v1",
         "status": "VALID_EMPTY" if count == 0 else "VALID_REVIEWED",
-        "registry_sha256": registry_sha, "action_count": count,
+        "registry_sha256": registry_sha,
+        "action_count": count,
         "cache_candidate_count": registry["cache_candidate_count"],
-        "interpretation": ("Registry structure is valid, but no legacy action has yet been promoted "
-            "to a reviewed ActionSpec." if count == 0 else
-            "Only explicitly reviewed ActionSpecs are registered; this is not a blanket migration claim.")}
+        "actions": summaries,
+        "dependencies": dependencies,
+        "topological_layers": layers,
+        "interpretation": (
+            "Registry structure is valid, but no legacy action has yet been promoted "
+            "to a reviewed ActionSpec."
+            if count == 0 else
+            "Only explicitly reviewed ActionSpecs are registered; this is not a blanket migration claim."
+        ),
+    }

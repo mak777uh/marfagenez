@@ -22,3 +22,8 @@ The first version intentionally runs in shadow mode beside `bash run.sh all`. It
 
 - `contracts.py` validates explicit prerequisites and exact producer/consumer path edges, rejects duplicate output owners and cycles, and keeps caching disabled unless the declared contract meets the conservative eligibility rules.
 - `agent_enter` adds a compact verification frontier; workers remain plan-only and an unavailable frontier is not green.
+
+- Section labels are attached only when declared inside the same function as the call site. Helper runtime caller/section context remains unresolved rather than inheriting the nearest textual section.
+
+- `verify actions --json` exposes each reviewed ActionSpec, its SHA-256, explicit/derived dependencies and topological layers; an empty registry yields an explicitly empty DAG.
+- Dynamic `section "$var"` labels are not considered fixed context; they remain unresolved until a trusted runtime call graph is available.

@@ -217,6 +217,13 @@ class LiveRunShAuditTests(unittest.TestCase):
         )
         self.assertTrue(all(not group["migration_eligible"] for group in report["action_candidates"]))
         self.assertTrue(all(not row["cacheable"] for row in report["callsite_records"]))
+        helper_calls = [row for row in report["callsite_records"] if row["function"] == "exp_lane1"]
+        self.assertTrue(helper_calls)
+        self.assertTrue(all(row["section"] is None for row in helper_calls))
+        self.assertTrue(all(
+            row["section_context_status"] == "not_resolved_from_current_function"
+            for row in helper_calls
+        ))
         self.assertEqual(len({row["id"] for row in report["callsite_records"]}),
                          report["callsite_count"])
 
@@ -292,3 +299,69 @@ class ActionDependencyGraphTests(unittest.TestCase):
         with self.assertRaisesRegex(ActionContractError, "declared by both"):
             validate_action_registry({"schema": ACTIONS_SCHEMA, "version": 1,
                                       "actions": [first, second]})
+
+
+    def test_helper_section_is_not_guessed_from_the_callers_lexical_position(self):
+        source = """
+do_parent() {
+  section "Parent section"
+  do_helper
+}
+do_helper() {
+  python3 checks/helper.py
+}
+"""
+        report = audit_text(source)
+        row = report["callsite_records"][0]
+        self.assertEqual(row["function"], "do_helper")
+        self.assertIsNone(row["section"])
+        self.assertEqual(row["section_context_status"], "not_resolved_from_current_function")
+        self.assertEqual(report["action_candidates"][0]["section_context_unresolved_callsites"], 1)
+
+
+class ActionRegistryReportTests(unittest.TestCase):
+    def test_report_exposes_derived_dependency_graph_and_topological_layers(self):
+        producer = minimal_action(
+            id="producer",
+            inputs=[{"path": "checks/producer.py", "mode": "content"}],
+            outputs=[{"path": "results/shared.json", "kind": "dataset"}],
+            cache_policy="disabled",
+        )
+        consumer = minimal_action(
+            id="consumer",
+            inputs=[{"path": "results/shared.json", "mode": "content"}],
+            outputs=[{"path": "reports/consumer.json", "kind": "report"}],
+            cache_policy="disabled",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "lab/verification/actions.json"
+            target.parent.mkdir(parents=True)
+            target.write_text(json.dumps({
+                "schema": ACTIONS_SCHEMA, "version": 1,
+                "actions": [producer, consumer],
+            }), encoding="utf-8")
+            report = action_registry_report(root)
+        self.assertEqual(report["dependencies"]["consumer"], ["producer"])
+        consumer_view = next(item for item in report["actions"] if item["id"] == "consumer")
+        self.assertEqual(consumer_view["spec"]["argv"], ["checks/a.py", "--strict"])
+        self.assertRegex(consumer_view["spec_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(report["topological_layers"], [["producer"], ["consumer"]])
+        self.assertEqual(
+            {item["id"] for item in report["actions"]},
+            {"producer", "consumer"},
+        )
+
+
+class DynamicSectionLabelTests(unittest.TestCase):
+    def test_dynamic_section_label_is_not_promoted_to_literal_context(self):
+        source = """
+do_dynamic() {
+  section "$runtime_section"
+  python3 checks/dynamic.py
+}
+"""
+        report = audit_text(source)
+        row = report["callsite_records"][0]
+        self.assertIsNone(row["section"])
+        self.assertEqual(row["section_context_status"], "not_resolved_from_current_function")

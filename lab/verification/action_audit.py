@@ -44,15 +44,51 @@ def _argv_prefix(command_text: str) -> tuple[list[str], str | None]:
     if not argv: return [], "empty_command_prefix"
     return argv, None
 
+def _function_sections(run_text: str) -> dict[str, list[str]]:
+    """Map literal section() labels declared inside each function.
+
+    A helper called by a section function may run under different callers.
+    Its runtime section cannot be inferred from lexical proximity, so it
+    deliberately remains unresolved.
+    """
+    labels: dict[str, set[str]] = {}
+    current_function: str | None = None
+    for line in run_text.splitlines():
+        function_match = FUNCTION_RE.match(line)
+        if function_match:
+            current_function = function_match.group(1)
+        section_match = SECTION_RE.match(line)
+        if section_match and current_function:
+            label = section_match.group(1)
+            # Dynamic shell expansion is not a literal section identity.
+            if "$" not in label and "`" not in label:
+                labels.setdefault(current_function, set()).add(label)
+        if line == "}":
+            current_function = None
+    return {key: sorted(value) for key, value in labels.items()}
+
+
 def _callsite_records(run_text: str) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     current_function: str | None = None
-    current_section: str | None = None
+    function_sections = _function_sections(run_text)
+
     for line_number, raw_line in enumerate(run_text.splitlines(), 1):
         function_match = FUNCTION_RE.match(raw_line)
-        if function_match: current_function = function_match.group(1)
-        section_match = SECTION_RE.match(raw_line)
-        if section_match: current_section = section_match.group(1)
+        if function_match:
+            current_function = function_match.group(1)
+
+        section_candidates = function_sections.get(current_function or "", [])
+        section = section_candidates[0] if len(section_candidates) == 1 else None
+        if len(section_candidates) > 1:
+            section_status = "multiple_literal_sections_in_current_function"
+        elif len(section_candidates) == 1:
+            section_status = "declared_in_current_function"
+        elif current_function:
+            section_status = "not_resolved_from_current_function"
+        else:
+            section_status = "no_function_context"
+
         code = raw_line.split("#", 1)[0]
         match = PREFLIGHT_RE.match(code)
         if match:
@@ -66,33 +102,54 @@ def _callsite_records(run_text: str) -> list[dict[str, Any]]:
             else:
                 match = DIRECT_RE.match(code)
                 if not match:
-                    if raw_line.strip() == "}": current_function = None
+                    if raw_line == "}":
+                        current_function = None
                     continue
                 executable, tail = match.groups()
                 kind, wrapper = "direct", "shell_direct"
                 label, command_text = f"{executable}:{line_number}", executable + " " + tail
+
         argv, parse_error = _argv_prefix(command_text)
         features = _features(command_text)
-        if parse_error: features.append(parse_error)
+        if parse_error:
+            features.append(parse_error)
         normalized = " ".join(command_text.split())
         handling_signal = (
             "informational_marker" if re.search(r"\b(?:INFO|SKIP|VOID)\b", raw_line)
             else "blocking_marker" if re.search(r"\b(?:FAIL|RED|bad\s*=)\b", raw_line)
-            else "not_resolved")
+            else "not_resolved"
+        )
         records.append({
-            "id": f"{kind}:{line_number}:{label}", "kind": kind, "label": label,
-            "line": line_number, "function": current_function, "section": current_section,
-            "wrapper": wrapper, "command_text": command_text,
-            "normalized_command": normalized, "argv_prefix": argv,
-            "parse_error": parse_error, "shell_features": sorted(set(features)),
+            "id": f"{kind}:{line_number}:{label}",
+            "kind": kind,
+            "label": label,
+            "line": line_number,
+            "function": current_function,
+            "section": section,
+            "section_candidates": section_candidates,
+            "section_context_status": section_status,
+            "wrapper": wrapper,
+            "command_text": command_text,
+            "normalized_command": normalized,
+            "argv_prefix": argv,
+            "parse_error": parse_error,
+            "shell_features": sorted(set(features)),
             "caller_return_semantics": (
                 "preflight_wrapper_and_gate_policy_require_review" if kind == "preflight"
                 else "run_timed_propagates_rc_but_caller_branch_requires_review" if kind == "run_timed"
-                else "direct_shell_status_and_caller_context_require_review"),
-            "caller_signal": handling_signal, "selftest_flag": "--selftest" in argv,
-            "execution_owner": "run.sh", "contract_status": "unreviewed", "cacheable": False})
-        if raw_line.strip() == "}": current_function = None
+                else "direct_shell_status_and_caller_context_require_review"
+            ),
+            "caller_signal": handling_signal,
+            "selftest_flag": "--selftest" in argv,
+            "execution_owner": "run.sh",
+            "contract_status": "unreviewed",
+            "cacheable": False,
+        })
+        if raw_line == "}":
+            current_function = None
+
     return records
+
 
 def audit_text(run_text: str) -> dict[str, Any]:
     legacy = inventory_text(run_text)
@@ -122,6 +179,7 @@ def audit_text(run_text: str) -> dict[str, Any]:
             "wrappers": sorted({x["wrapper"] for x in rows}),
             "functions": sorted({x["function"] for x in rows if x["function"]}),
             "sections": sorted({x["section"] for x in rows if x["section"]}),
+            "section_context_unresolved_callsites": sum(not x["section"] for x in rows),
             "selftest_callsites": sum(bool(x["selftest_flag"]) for x in rows),
             "blocking_signals": sum(x["caller_signal"] == "blocking_marker" for x in rows),
             "informational_signals": sum(x["caller_signal"] == "informational_marker" for x in rows),

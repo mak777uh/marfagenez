@@ -7,12 +7,15 @@
 The first ActionSpec migration instrument is now part of the implementation branch:
 
 - `verify action-audit` groups exact-argv call sites from `run.sh` into stable candidate IDs while preserving wrapper/function/section context and shell-control hints.
+- Section context is attached only when a literal `section "…"` declaration is inside the same function. Helper functions without an explicit local section remain unresolved; dynamic section labels such as `section "$name"` are also not treated as literals. The audit does not infer runtime caller context from nearby source lines.
+- The hosted live audit found 421 call sites and 418 exact-command candidates (3 repeated call sites); this is a candidate grouping count, not a count of semantically distinct executable actions.
 - `verify actions` validates the reviewed contract registry at `lab/verification/actions.json`.
 - The registry deliberately starts empty. The audit cannot promote candidates automatically because inputs, outputs, environment, toolchain, side effects, determinism, exit semantics and positive/negative fixtures still require review.
 - The fast CI lane runs both the existing Verification Plane suite and the new ActionSpec/audit regression suite, then exercises both read-only commands.
 - Plans now expose reasons for each selected/deferred check: directly impacted artifact, always-check obligation, or prerequisite relationship.
 - The agent context compiler now emits a compact `verification_frontier` using the trusted current registry and the worker's immutable task-base worktree. Workers can plan but never execute; unavailable planning is `UNAVAILABLE`, not PASS.
 - ActionSpec contracts include explicit prerequisite IDs plus exact-path producer/consumer dependencies. Duplicate output ownership, unknown prerequisites and cycles are rejected. Glob-based inference is deliberately not guessed.
+- `verify actions --json` returns normalized full ActionSpecs with per-spec SHA-256, explicit and derived dependencies, and stable topological layers. The initial empty registry therefore reports an empty DAG rather than claiming execution readiness.
 
 This is a real instrument and validation boundary, not a claim that the 421 legacy call sites have been migrated. Full-gate ownership remains unchanged.
 
