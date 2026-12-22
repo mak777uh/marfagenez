@@ -1890,6 +1890,12 @@ def render_text(context: dict[str, Any]) -> str:
     if receipt.get("required_for_submission"):
         pinned = receipt.get("pinned_validator") or {}
         lines.extend([
+            "RESEARCH-RECEIPT-IDENTITY: task="
+            + str(task["id"]) + " version=" + str(task["version"])
+            + " task_version_sha256=" + str(task["version_sha256"])
+            + " agent_id=" + str(agent["agent_id"])
+            + " department=" + str(task["department"])
+            + " base_commit=" + str(task["base_commit"]),
             "RESEARCH-RECEIPT-REQUIRED: include exactly one content-addressed "
             + receipt.get("artifact_path_suffix", "research-cycle/receipt.json")
             + " in this submission bundle.",
