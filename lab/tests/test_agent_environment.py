@@ -51,7 +51,10 @@ class AgentEnvironmentTests(unittest.TestCase):
         (self.root / "docs/MATH-CONTOUR-ROLE-001.md").write_text(
             "# MATH-CONTOUR-ROLE-001 — North Star\n\n"
             "## 1. Главная цель, которую агент должен видеть\n\n"
-            "Строим математическую картину явления.\n"
+            "Строим математическую картину явления: систему законов, ограничений, "
+            "зависимостей, инвариантов и границ применимости. Математика помогает "
+            "объяснять и предсказывать наблюдаемое, а эксперименты проверяют соответствие "
+            "этой картины миру и обнаруживают пропущенные механизмы.\n"
         )
         required = {
             "GOAL.md": [
@@ -767,7 +770,7 @@ class AgentEnvironmentTests(unittest.TestCase):
         terminal = render_text(x)
         self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
         self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
-        self.assertIn("Строим математическую картину явления.", terminal)
+        self.assertIn("Строим математическую картину явления:", terminal)
 
     def test_main_context_renders_the_same_mathematical_north_star(self):
         x = compile_main_context(self.root, self.db)
