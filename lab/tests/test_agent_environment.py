@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 from lab.agent_environment import (
-    EnvironmentError, compile_context, compile_main_context, _select_role_profile
+    EnvironmentError, compile_context, compile_main_context, render_text, _select_role_profile
 )
 from lab.service.control import _canon, _sha, _task_schemas, current_boot_id
 
@@ -764,6 +764,10 @@ class AgentEnvironmentTests(unittest.TestCase):
             if item["path"] == "docs/MATH-CONTOUR-ROLE-001.md"
         )
         self.assertEqual(source["sha256"], x["north_star"]["sha256"])
+        terminal = render_text(x)
+        self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
+        self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
+        self.assertIn("Строим математическую картину явления.", terminal)
 
     def test_main_context_renders_the_same_mathematical_north_star(self):
         x = compile_main_context(self.root, self.db)
@@ -772,6 +776,9 @@ class AgentEnvironmentTests(unittest.TestCase):
         )
         self.assertIn("математическую картину", x["north_star"]["content"])
         self.assertTrue(x["north_star"]["sha256"])
+        terminal = render_text(x)
+        self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
+        self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
 
 
 if __name__ == "__main__":
