@@ -22,6 +22,10 @@
                               profile/version; иначе валидация не воспроизводима
                               (P-134: профиль выводился из непустого `task_id`).
 
+  6. `research_cycle_receipt` — только для opt-in профиля `<department>-cycle-v1`:
+                                  receipt/v1 связан с неизменяемой TaskVersion,
+                                  bundle bytes и сообщениями Control Plane.
+
 ЧЕГО НЕ ДЕЛАЕТСЯ: научное решение. Рекомендация здесь — только про форму сдачи:
 `accepted` (все проверки rc=0) или `needs_work` (любая rc=1). `rejected` машинно НЕ
 выставляется никогда — это прерогатива main, и подменять её прибором значит отдавать
@@ -53,6 +57,7 @@ sys.path.insert(0, str(REPO.parent if (REPO.parent / "lab").exists() else REPO))
 sys.path.insert(0, str(REPO))
 
 from lab.service.v2_ops import ControlPlane2  # noqa: E402
+from lab.validators.research_cycle_receipt import check_submission_receipt  # noqa: E402
 
 DB = pathlib.Path(os.environ.get("LAB_DB") or REPO / "lab" / "state" / "control.db")
 
@@ -338,6 +343,10 @@ def main(argv: list[str]) -> int:
     validator = pick_validator(conn, row)
     checks = [check_blobs(row), check_bundle_manifest(row), check_version(conn, row),
               check_write_scope(conn, row), check_finding(row, task_scope(conn, row))]
+    if validator is not None:
+        receipt_check = check_submission_receipt(REPO, conn, row, validator)
+        if receipt_check is not None:
+            checks.append(receipt_check)
     if validator is None:
         checks.append({"name": "validator_pinned", "rc": 1,
                        "evidence": ("версия задачи не объявляет ровно один validator "
