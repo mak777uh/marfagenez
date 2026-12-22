@@ -190,23 +190,27 @@ internal static class Program
         var firstStatus = store.PublishSnapshot(firstSnapshot);
         Assert(firstStatus.HasActiveGeneration && firstStatus.GenerationId.HasValue,
             "The first complete generation becomes active.");
+        var firstGenerationId = firstStatus.GenerationId
+            ?? throw new InvalidOperationException("The first generation id was not assigned.");
         Assert(firstStatus.SnapshotId == firstSnapshot.SnapshotId,
             "Active generation is bound to the exact snapshot id.");
         Assert(firstStatus.FileCount == firstSnapshot.FileCount,
             "Persisted generation file count matches the snapshot.");
-        Assert(store.GetFiles(firstStatus.GenerationId.Value).Count == firstSnapshot.Files.Count,
+        Assert(store.GetFiles(firstGenerationId).Count == firstSnapshot.Files.Count,
             "File rows round-trip through SQLite.");
-        Assert(store.GetExcludedPaths(firstStatus.GenerationId.Value).Any(item => item.RelativePath == "marfagenez1"),
+        Assert(store.GetExcludedPaths(firstGenerationId).Any(item => item.RelativePath == "marfagenez1"),
             "Archive exclusion is persisted with the generation.");
 
         Write(workspaceRoot, "src/Next.cs", "public sealed class Next { }\n");
         var secondSnapshot = WorkspaceScanner.Scan(workspaceRoot);
         var secondStatus = store.PublishSnapshot(secondSnapshot);
-        Assert(secondStatus.GenerationId!.Value > firstStatus.GenerationId!.Value,
+        var secondGenerationId = secondStatus.GenerationId
+            ?? throw new InvalidOperationException("The second generation id was not assigned.");
+        Assert(secondGenerationId > firstGenerationId,
             "Publishing a new snapshot creates a new generation.");
-        Assert(store.GetStatus().GenerationId == secondStatus.GenerationId,
+        Assert(store.GetStatus().GenerationId == secondGenerationId,
             "The active pointer moves to the newest complete generation.");
-        Assert(store.GetFiles(firstStatus.GenerationId.Value).Count == firstSnapshot.Files.Count,
+        Assert(store.GetFiles(firstGenerationId).Count == firstSnapshot.Files.Count,
             "Previous complete generations remain readable.");
 
         using (var connection = new SqliteConnection($"Data Source={store.DatabasePath};Mode=ReadWrite;Pooling=False"))
