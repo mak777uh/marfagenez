@@ -712,7 +712,10 @@ def _load_math_north_star(root: Path) -> dict[str, Any]:
     terminal_text = "\n".join(lines[start:end]).strip()
     if len(terminal_text) < 200:
         raise EnvironmentError(f"mathematical North Star goal section is unexpectedly short: {relpath}")
-    phase_match = re.search(\n        "Сейчас активна фаза `(?:infrastructure_preparation|scientific_work_enabled)`",\n        terminal_text,\n    )
+    phase_match = re.search(
+        "Сейчас активна фаза `(?:infrastructure_preparation|scientific_work_enabled)`",
+        terminal_text,
+    )
     if phase_match is None:
         raise EnvironmentError(f"mathematical North Star has no recognized rollout phase: {relpath}")
     return {
