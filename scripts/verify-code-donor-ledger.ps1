@@ -43,6 +43,21 @@ foreach ($source in @($ledger.sources)) {
 }
 
 Assert-DonorCondition (@($ledger.sources).Count -ge 5) 'Donor ledger contains a meaningful multi-repository comparison.'
+
+$dependencies = @($ledger.build_dependencies)
+Assert-DonorCondition ($dependencies.Count -gt 0) 'Exact build dependency versions and licenses are recorded.'
+$dependencyIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($dependency in $dependencies) {
+    $packageId = [string]$dependency.package_id
+    Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace($packageId)) 'Build dependency has a package id.'
+    Assert-DonorCondition ($dependencyIds.Add($packageId)) "Build dependency id is unique: $packageId"
+    Assert-DonorCondition ([string]$dependency.version -match '^\d+\.\d+\.\d+') "Exact build dependency version is pinned: $packageId"
+    Assert-DonorCondition ($allowed -contains [string]$dependency.license_spdx) "Build dependency license is approved: $packageId"
+    Assert-DonorCondition ([string]$dependency.package_url -match '^https://www\.nuget\.org/packages/') "NuGet package provenance is recorded: $packageId"
+    Assert-DonorCondition ([string]$dependency.license_evidence -match '^https://') "Build dependency license evidence is recorded: $packageId"
+    Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace([string]$dependency.role)) "Build dependency role is described: $packageId"
+    Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace([string]$dependency.reason)) "Build dependency rationale is recorded: $packageId"
+}
 $imports = @($ledger.imports)
 if ($ledger.policy.no_donor_source_copied_yet -eq $true) {
     Assert-DonorCondition ($imports.Count -eq 0) 'Ledger claims no source intake and import list is empty.'
