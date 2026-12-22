@@ -461,7 +461,7 @@ node checks/audit.js
 ```text
 marfagenez/
 ├── core/                      Исполняемое ядро на Rust
-│   ├── src/                    19 Rust-файлов ядра
+│   ├── src/                    Исходники ядра
 │   │   ├── lib.rs               Корень crate
 │   │   ├── organism.rs          Организм и параметры мира
 │   │   ├── field.rs             Ресурсы и забор
@@ -482,11 +482,11 @@ marfagenez/
 │   │   ├── skin.rs              Граница/кожа
 │   │   └── organ.rs             Органы и повреждение
 │   ├── tests/                   Тесты ядра
-│   └── bin/                     9 бинарников: run, trace, ask, compartment,
+│   └── bin/                     Бинарники ядра и экспериментов:
 │                                empty_cell, exp_dq4, exp_dq5, exp_dq6, occupancy
 │
 ├── laws/                      Формализация на Lean 4
-│   ├── Medium/                61 модуль: клетка, организм, среда
+│   ├── Medium/                 Клетка, организм, среда
 │   ├── Legacy/                Стена, гонка, наклон, FFI
 │   ├── lakefile.toml          Зафиксированные версии
 │   └── lean-toolchain
