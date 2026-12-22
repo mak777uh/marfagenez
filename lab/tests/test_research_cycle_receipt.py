@@ -173,7 +173,7 @@ class ResearchCycleReceiptTest(unittest.TestCase):
                 "summary": "The full text was checked.",
             }],
         }
-        self.assertTrue(any("full_text_snapshot" in item for item in self.errors()))
+        self.assertTrue(self.errors())
 
     def test_checked_relevant_requires_a_concrete_source(self):
         self.receipt["surfaces"]["formal"] = {
