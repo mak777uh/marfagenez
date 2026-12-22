@@ -18,13 +18,9 @@
 - **Status:** accepted 2026-12-23; implementation pending H0–H6. See ADR/0002-native-agent-harnesses.md and spec/HARNESS-CONTRACT.md.
 
 
-## DEC-0004 — Optional external code-intelligence providers
-- **Decision:** introduce a provider-neutral, optional CodeIntelligenceProvider boundary. Codebase Memory MCP is the first isolated Windows PoC candidate; Serena is an optional read-only LSP companion (especially Lean 4 / PowerShell).
-- **Not adopted yet:** neither provider is a required runtime dependency; no provider index is scientific or transactional source of truth.
-- **Controls:** separate rebuildable index root on local NTFS; exact source/index provenance; read-only task-scoped broker; v0.13.0 exact tool allowlist pinned in providers/codebase-memory-mcp.v0.13.0.profile.json; list_projects denied because it has no project filter; provider admin/mutation tools blocked; no direct access to authoritative SQLite/CAS, marfagenez1/, credentials or holdout.
-- **Promotion:** only after CI1 Windows host/security tests and CI2 same-task accuracy/cost benchmark; then CI3 optional default-off integration. Defender is never disabled or broadly excluded.
-- **Status:** accepted evaluation policy 2026-12-23; implementation/adoption pending. See ADR-0003 and spec/CODE-INTELLIGENCE-CONTRACT.md.
-
+## DEC-0004 — Optional external code-intelligence providers (superseded)
+- **Status:** superseded by DEC-0005 / ADR-0004 as the target architecture. Retained as an audit of disposable external-provider behavior and MCP tool restrictions.
+- Codebase Memory MCP v0.13.0 and Serena remain external comparators only; neither is a required runtime dependency. The old v0.13.0 broker allowlist remains useful only for an isolated benchmark.
 
 ## DEC-0005 — First-party Code Intelligence Engine
 - **Статус:** принято владельцем 2026-12-23; implementation staged, no engine code accepted yet.
