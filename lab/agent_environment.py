@@ -1108,6 +1108,26 @@ def compile_context(
     )
     payload = task["payload"]
     department = str(task["department"])
+    cycle_profile = f"{department}-cycle-v1"
+    if any(
+        isinstance(item, dict) and item.get("profile") in {
+            "experiments-cycle-v1", "formulas-cycle-v1",
+            "knowledge-cycle-v1", "code-cycle-v1",
+        }
+        for item in (payload.get("validators") or [])
+    ):
+        if not any(
+            isinstance(item, dict) and item.get("profile") == cycle_profile
+            for item in (payload.get("validators") or [])
+        ):
+            raise EnvironmentError(
+                f"opt-in research-cycle validator must match task department {department!r}"
+            )
+        if "research-cycle/receipt.json" not in (payload.get("write_scope") or []):
+            raise EnvironmentError(
+                "opt-in research-cycle task must reserve exact write_scope entry "
+                "'research-cycle/receipt.json' before worker entry"
+            )
     role_path, role_kind = _select_role_profile(
         agent_id, department, payload.get("spec") or {}
     )
