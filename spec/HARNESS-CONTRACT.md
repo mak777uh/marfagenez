@@ -73,6 +73,8 @@ ACP v1 is the initial interoperable path. ACP v2 is currently Preview and not fr
 
 MCP is a task-scoped tool/capability interface, not a substitute for the harness lifecycle API. Marfagenez must not force a harness to use ACP or MCP if a better documented native interface exists.
 
+A third-party code-intelligence MCP server is a separate provider, not part of the harness trust boundary. Harnesses MUST connect only through the Marfagenez read-only broker defined in spec/CODE-INTELLIGENCE-CONTRACT.md. Do not expose raw provider administration/mutation tools or provider-owned index storage.
+
 ## 5. Task envelope
 
 Every HarnessRun receives a signed/hashed envelope containing:
@@ -136,6 +138,8 @@ A harness is trusted to run its own loop, not trusted with unrestricted host aut
 - Codex MXC, Antigravity AppContainer and generic AppContainer are candidate boundaries, each requiring host-specific proof. Do not assume one product's sandbox protects another harness.
 
 When a harness cannot enforce an acceptable OS boundary, it may run only in a low-trust disposable workspace with no sensitive data, no authoritative writes and no unrestricted network.
+
+Optional code-intelligence results supplied through the broker are untrusted derived data. Record provider/version/index/source provenance and coverage; verify source locators before use. A missing or ambiguous graph edge is UNKNOWN, and Lean validity requires pinned Lean replay, not graph navigation.
 
 ## 9. Cross-harness handoff
 

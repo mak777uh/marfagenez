@@ -11,3 +11,13 @@ P0 должен зафиксировать: Windows edition/build, x64, PowerShe
 GPU baseline: модель устройства, версия NVIDIA driver, CUDA runtime, доступная VRAM, краткий smoke-test только для профиля, который реально нужен. Не делать CUDA/PyTorch обязательным условием запуска ядра; на RTX 3070 Laptop с 8 GB VRAM scheduler должен считать VRAM ограниченным общим ресурсом.
 
 Пока нет результата с реальной Windows 11 машины и воспроизводимого GitHub Actions run, environment acceptance остаётся UNKNOWN.
+
+## Code-intelligence baseline (not installed / not accepted)
+
+Initial desk inventory is recorded in audits/2026-12-23-code-intelligence-provider-audit.md. Codebase Memory MCP v0.13.0 is the first Windows PoC candidate; Serena is an optional LSP companion. Target-host status remains UNKNOWN until a real Windows 11 x64 run.
+
+Before promotion, record: product/version/license, exact binary SHA-256 and signature/provenance, Defender result, source commit and dirty-tree manifest, index generation, language/parser/semantic coverage, excluded paths, provider egress, index-root location/size, refresh behavior, process cleanup, ACL and symlink tests.
+
+Frozen benchmark metrics: symbol/reference precision and recall; call/import accuracy; critical-impact recall and false negatives; trace/path accuracy; locator fidelity; index coverage/freshness; p50/p95 query and refresh latency; CPU/RAM/disk; tool calls/tokens/rework; unauthorized path/tool denials and unexpected egress. Compare against source search + exact reads, and Serena/native LSP where applicable.
+
+No provider is required for startup, P0–P7, scientific work or Lean validation. Provider absent/stale means source-only fallback, not blocked progress.

@@ -9,3 +9,5 @@
 `marfagenez1/` — read-only archive: не запускайте оттуда runtime, скрипты или workflow. Новые case cards и импорты должны ссылаться на архивные данные через SHA/provenance.
 
 Научная цель L1–L4 не меняется. Практическая полезность системы, математическая корректность и эмпирическое подтверждение остаются разными классами утверждений.
+
+Для навигации по будущему codebase рассматривается отдельный опциональный слой: Codebase Memory MCP как первый локальный code-graph PoC и Serena как LSP-компаньон для Lean/PowerShell. Ни один из них не является обязательной runtime-зависимостью или научным source of truth; принятие возможно только после Windows 11, security и same-task accuracy gates. См. spec/CODE-INTELLIGENCE-CONTRACT.md и ADR/0003-code-intelligence-providers.md.

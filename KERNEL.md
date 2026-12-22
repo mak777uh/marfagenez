@@ -6,6 +6,8 @@
 ## Модель исполнения
 Агенты работают внутри собственных native harnesses. Marfagenez — внешний research control plane и harness orchestrator, а не agent runtime. Не реализовывать универсальный inner agent loop, context compactor, plugin manager или model gateway для native agents. См. ADR-0002 и spec/HARNESS-CONTRACT.md.
 
+Внешняя кодовая разведка (Codebase Memory MCP/Serena) остаётся optional provider layer, а не частью scientific source of truth. Provider index — rebuildable cache; все результаты untrusted и привязаны к source/index generation. Harness получает только allowlisted read-only broker tools; отсутствие связи = UNKNOWN. Lean proof validity устанавливает pinned Lean replay, не code graph/LSP. См. ADR-0003 и spec/CODE-INTELLIGENCE-CONTRACT.md.
+
 ## Платформа
 Windows 11 x64 native only. PowerShell 7 / `run.ps1`; C#/.NET 10 LTS; CPython 3.14; Lean 4 + mathlib; SQLite + CAS на локальном NTFS. Не использовать WSL2, Linux VM/containers, Docker Desktop Linux backend, bash или POSIX-слои. Текущий контур не поддерживает вторую ОС.
 

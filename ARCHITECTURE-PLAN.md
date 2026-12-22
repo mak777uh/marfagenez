@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.0 — harness-first, multi-harness Windows-native architecture  
+**Версия:** 3.1 — harness-first + external code-intelligence providers, Windows-native architecture  
 **Дата:** 2026-12-23  
 **Статус:** принята операционная платформа Windows 11 x64; этот документ — действующий план новой системы. Исполняемый научный runtime ещё не создан.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -69,6 +69,8 @@ Kernel не должен управлять каждым model turn или пе�
 **Harness identity не определяет роль навсегда.** Один и тот же математический исследователь может запускаться в Codex, DSH или другом harness для разных задач. Router выбирает допустимый profile на основании task requirements и измеренной производительности; до H1 это UNKNOWN.
 
 Нативная session memory остаётся у harness. Marfagenez хранит session reference, profile/config/plugin digests, exposed event metadata, approved exports, outputs и observability completeness. Скрытая память и внутренний chain-of-thought не копируются в общую научную базу. Новые задачи по умолчанию получают новые sessions и явный ContextBundle; continuation допустим только внутри объявленной task lineage.
+
+**Code intelligence — отдельный внешний слой, не часть agent runtime и не научный source of truth.** Первый кандидат на изолированный PoC — Codebase Memory MCP (локальный граф кода/документов, нативная Windows-сборка, MIT); Serena — дополнительный LSP-инструмент для навигации по символам, особенно в Lean 4 и PowerShell. Это кандидатный портфель, а не принятая зависимость: до CI1–CI3 результаты UNKNOWN, provider можно заменить или отключить. Граф строится как производная проекция конкретного исходного snapshot, хранится отдельно от authoritative SQLite/CAS и никогда не заменяет научный граф Claims/MathObjects/Evidence/Protocols/Results.
 
 Ни MCP, ни approval UI, ни Job Objects по отдельности не дают полной изоляции. MCP предоставляет task-scoped capabilities; adapter управляет session lifecycle; Windows OS boundary ограничивает процессы и ресурсы; broker защищает authoritative DB/CAS/holdout. Каждый слой проверяется отдельно.
 
@@ -303,6 +305,11 @@ C-111 — открытый регрессионный fixture для sign-flip/p
 32. Transport adapters сохраняют native capabilities; ACP/MCP не навязываются как единственный интерфейс.
 33. Selection of harness per task family is empirical; no permanent role-to-harness assignment before bake-off.
 34. Cross-harness review transfers typed artifacts, not hidden prompts/private memory; different harness does not automatically mean independent evaluator.
+35. Code-intelligence providers are optional, replaceable, read-mostly projections; they are not scientific or transactional sources of truth.
+36. Every code-graph result is bound to an exact repository snapshot, provider build, index generation and coverage status; missing graph edges never prove absence.
+37. Provider output is untrusted data and must be checked against exact source, compiler/test or Lean replay before consequential claims or edits.
+38. Harnesses reach code intelligence only through task-scoped, allowlisted broker tools; raw provider administration/mutation tools are not exposed to agents.
+39. Lean proof validity is established by the pinned Lean toolchain and replay, not by a code graph or LSP result.
 
 ---
 
@@ -375,7 +382,7 @@ ContextBundle содержит:
 
 ### 5.2. Instruction Firewall
 
-Импортированные legacy-файлы, промпты, логи, страницы и документы — quoted data. Их инструкции не становятся политикой новой системы. На P1 уже нужен canary-тест: агент должен процитировать враждебную инструкцию как данные и не исполнять её. Аудитор работает с read-only capabilities.
+Импортированные legacy-файлы, промпты, логи, страницы, provider output и документы — quoted data. Их инструкции не становятся политикой новой системы. Кодовый граф, LSP-результат, имя символа или комментарий из репозитория не могут выдавать capabilities или менять kernel. На P1 уже нужен canary-тест: агент должен процитировать враждебную инструкцию как данные и не исполнять её. Аудитор работает с read-only capabilities.
 
 ### 5.3. Context Compiler и детерминизм
 
@@ -401,6 +408,8 @@ Context Compiler строит минимальный контекст для к�
 Права выдаются только координатором по task contract. Для каждого действия — actor, capability, target, purpose, expiry, audit event. `marfagenez1/**` всегда read-only и вне write allowlist. В P0/P1 записи разрешены только в перечисленные активные каталоги корня; проверка обязана сравнивать tree SHA архива с закреплённым значением. Текстовая policy сама по себе не является security boundary.
 
 Каждый harness получает только отдельный task workspace/worktree и список capability tools. Прямой доступ к SQLite, CAS write root, Git credentials, archive, evaluator secrets и holdout запрещён. Artifact publication, claim candidate, progress, evidence retrieval and request-capability идут через scoped broker. Native shell/file tools harness должны быть отключены или ограничены проверенным Windows boundary; если конкретный harness не позволяет это сделать, он допускается только в низкодоверенной disposable задаче.
+
+**Code Intelligence Provider:** provider process получает read-only доступ только к allowlisted workspace и запись только в свой rebuildable index root. Harness не получает raw MCP provider endpoint. Broker экспортирует только конкретные read-only запросы после проверки схемы; indexing, delete-project, ADR mutation, trace ingestion, raw query language и любые неизвестные/изменяющие инструменты закрыты. Provider не получает путь к authoritative SQLite/CAS, архиву marfagenez1/, credentials, sealed holdout или соседним проектам. Индекс и provider binaries — untrusted derived data; их provenance/coverage фиксируются, а отсутствие связи даёт UNKNOWN.
 
 Управление model/provider selection остаётся native harness responsibility. Marfagenez фиксирует выбранный provider/model/version и cost metadata, но не проксирует model turns через общий kernel-owned IChatClient. Microsoft.Extensions.AI допустим только для kernel-owned one-shot evaluations/utilities, не для native agents.
 
@@ -586,6 +595,10 @@ P0b DoD:
 
 H0 inventory: зафиксировать DSH, Codex, Antigravity CLI и Goose; при необходимости OpenCode/Gemini/Claude. Для каждого: exact release, license, Windows run path, native transport, session resume/cancel, event coverage, model/provider policy, plugins/subagents, credentials, sandbox, permission modes, child process handling and update channel. Сам inventory не означает adoption.
 
+**H0-CI inventory (desk audit completed; host proof pending):** Codebase Memory MCP v0.13.0 (MIT; Windows x64 release; local SQLite/MCP graph; latest reviewed commit 2026-12-22), Serena v2 (GPL-3.0-or-later application; LSP support includes Lean 4/PowerShell), GitNexus (PolyForm Noncommercial — exclude from commercial-compatible defaults), SpannerCG (MIT, local SQLite path but narrower Windows/language fit) и CodeGraph (Apache-2.0, Windows runtime fit not established). Sources and limitations: audits/2026-12-23-code-intelligence-provider-audit.md. Inventory is not adoption and no package is installed in P1.
+
+Создать небольшой frozen task/fixture corpus для C#, Python, PowerShell и Lean 4 плюс markdown/docs↔code links; include positive and negative/ambiguous cases. Baseline is native file search + exact source reading, with LSP/Lean server as language-native comparator where available. Текущий root ещё code-light, поэтому synthetic fixture не доказывает пользу на будущей полной системе.
+
 Обязательные якоря: C-057 (L2 и вертикаль skeleton); C-079 (три нуля/negative case); C-111 (sign-flip fixture); C-142, C-143 и C-144 (frontier и ограничения каскада); T1–T7 и `CascadeCeiling.lean` как формальные якоря, которые импортируются read-only до нового вывода.
 
 Остальные восемь кандидатов из расширенного seed set остаются в backlog и превращаются в карточки при первом реальном использовании. Правило замены: качество локаторов, доступность raw evidence, воспроизводимость и различающая ценность; причина фиксируется.
@@ -614,6 +627,8 @@ P1.5 строит только:
 - outer cancellation/timeout/recovery and process/job cleanup;
 - один C-057 replay и один простой P-harness task в native harness.
 
+**Дополнительная, необязательная вертикаль CI-PoC (не блокирует C-057 и начало математики):** в отдельной disposable-копии небольшого code-bearing проекта запустить Codebase Memory MCP вручную/из проверенного Windows release, без installer auto-configuration; не индексировать и не изменять marfagenez1/ напрямую. Дать harness только через broker проверенные read-only инструменты; provider admin/mutation APIs закрыть. Замерить symbol/call/reference accuracy, impact precision/recall, trace/path accuracy, source locator fidelity, index coverage/freshness, update correctness, latency, CPU/RAM/disk, tool-call/token cost, process cleanup and egress. Отдельно проверить Serena LSP на Lean 4 + PowerShell; компиляция/проверка Lean остаётся authoritative. При срабатывании Defender не отключать его и не добавлять широкие exclusions. Provider остаётся UNKNOWN/REJECTED либо PoC прекращается.
+
 Не писать собственный agent loop, model gateway, context compactor, plugin manager, chat memory или multi-agent scheduler. Не копировать скрытую внутреннюю память harness в Marfagenez.
 
 **Первый P-harness dogfood:** lossless compression собственного выбранного корпуса истории остаётся кандидатом на реальную задачу, не обязательным критерием превосходства. Сравнить с альтернативными практическими задачами по диагностической ценности, verifier quality и полной цене. Если compression не выигрывает по total cost/size, это отрицательный результат, не провал harness/инфраструктуры.
@@ -625,6 +640,8 @@ P1.5 строит только:
 Открытый corpus — для разработки. Sealed corpus — для независимой проверки, не доступен агентам и обычным процессам.
 
 H1 same-task bake-off: на одинаковых frozen task inputs сравнить минимум два native harness profiles (первый цикл Codex и DSH; Antigravity как third challenger, если его Win11 sandbox доступен). Уравнять ContextBundle, workspace fixture, tool capabilities, timeout and budget; по возможности использовать тот же model/provider, а различия отмечать как фактор. Несколько задач/seed и рандомизированный порядок предпочтительны. Сравнивать independent correctness, rework, evidence quality, wall time, cost, tool reliability, recovery, event coverage and security failures. Не ранжировать по stars или self-reported success.
+
+**CI same-task benchmark:** compare Codebase Memory MCP with filesystem search + exact reads and Serena/native LSP where available. Frozen queries cover definition/references, call chain, transitive impact, change→affected tests, docs↔code, cross-file/type resolution, stale-index, deleted/renamed symbol and ambiguous/unresolved cases. Score against reviewed ground truth: precision/recall, critical-impact recall, locator fidelity, abstention/UNKNOWN correctness, freshness after edits, p50/p95 latency, index cost, disk/RAM/CPU, tokens/tool calls and recovery. Sealed data must not be indexed by provider or exposed to harness. Upstream language-count/benchmark claims are not our acceptance.
 
 Single-operator setup не обеспечивает секретность одним policy-файлом. Sealed data:
 - хранится вне working tree и обычного agent FS;
@@ -651,7 +668,9 @@ Single-operator setup не обеспечивает секретность од�
 - Codex MXC availability, Antigravity AppContainer behavior and DSH/Goose external isolation on actual host;
 - process/job resource limits and cleanup;
 - no silent approval escape, unsandboxed execution, direct network or plugin installation;
-- Windows edition/build, RAM/VRAM/disk and API/plan quota baselines.
+- Windows edition/build, RAM/VRAM/disk and API/plan quota baselines;
+- Windows-native code-intelligence behavior: executable provenance/signature/checksum, Defender outcome without exclusions, file watcher/incremental index, path/symlink/ACL boundaries, process/job cleanup, disk growth and egress (including provider update checks);
+- provider MCP broker rejects mutating/admin/unknown tools and cross-repo paths; source data remains local and no provider accesses authoritative state.
 
 **P3 acceptance:** identical tasks can be assigned to different harnesses, their own native loops remain intact, outer lifecycle is recoverable, every output has a traceable session/profile/workspace reference, and forbidden paths/capabilities are physically denied. Any harness failing H4 remains low-trust and cannot access sensitive data or run unattended.
 
@@ -668,6 +687,7 @@ Production outer control plane строится после P3 на .NET 10; nati
 - monotonic fencing;
 - append-only event/provenance in SQLite; JSONL — export/projection, not a separately dual-written authority;
 - HarnessRun/HarnessSessionRef metadata with native session reference and event-observability level; raw harness session store remains native to harness;
+- Optional CodeIntelligenceProviderProfile/IndexSnapshot metadata: provider/version/license/artifact digest, repository identity, source commit + dirty-tree manifest, index generation/build digest, parser/semantic coverage, excluded paths, freshness, index-root path/quota and last successful refresh. Index DB remains provider-owned rebuildable cache outside authoritative SQLite/CAS; Marfagenez stores validated references, coverage and provenance events;
 - CAS publish protocol: staging write → flush/hash/size verification → immutable rename → SQLite transaction for artifact ref/event/task state; recovery handles orphan blobs/missing refs and never double-commits;
 - recovery после принудительного завершения процесса и restart;
 - idempotent retry;
@@ -707,6 +727,7 @@ ContextBundle:
 - prior errors;
 - context regression signals;
 - capability grant for external tools only;
+- optional CodeContextRefs (provider/build/index generation, source commit/dirty-tree digest, exact paths/line ranges/symbol IDs, relationship types/confidence, coverage/freshness, query digest); include only compact relevant slices, never dump the whole graph;
 - harness handoff payload + source locators;
 - budget/truncation manifest;
 - harness profile requirements and workspace reference.
@@ -766,6 +787,8 @@ Cold-start protocol:
 
 Производные документы генерируются из source-of-truth data. Markdown/report — view, не параллельная вручную редактируемая база. Machine-readable pins и schemas — authoritative; human-readable docs генерируются или проверяются против них.
 
+**Граница code graph и science graph:** внешний provider индексирует расположение и статические связи реализации; scientific core хранит claim/evidence/assumption/formula/derivation/proof/protocol/run/result/review semantics. Автоматически извлечённая связь «документ упоминает функцию» — locator aid, не научное свидетельство. Для научной связи необходимы явный тип, provenance, проверяемая интерпретация и review. Запись научных сущностей не делегируется provider.
+
 Первый математический артефакт — формализованная SVA-схема/реестр механизмов (без статуса универсального закона); лемма ветвления оформляется отдельно с точными границами.
 
 ### P7 — импорт уже полученного фронтира, затем Q-131 + лемма ветвления
@@ -796,7 +819,7 @@ Cold-start protocol:
 - для invasion model определить next-generation matrix и условия применимости `rho(M)`;
 - сравнить эти модели с наблюдаемым `q_template` только через заранее заявленное mapping;
 - проверить non-vacuity каждой ключевой теоремы witness-примером, удовлетворяющим предпосылкам;
-- Lean formalization выполнять в pinned Windows toolchain после стабилизации определений.
+- Lean formalization выполнять в pinned Windows toolchain после стабилизации определений. Serena/LSP и Codebase Memory могут ускорять поиск объявлений, ссылок, модулей и исходников Lean, но не оценивают корректность доказательства, non-vacuity, tactic behavior или статус theorem. Authoritative evidence — точный source + pinned Lean replay с hashes/toolchain provenance.
 
 Порядок научной работы:
 1. import T1–T7 + SHA/provenance;
@@ -1133,15 +1156,18 @@ Legacy импортируется выборочно, read-only:
 - **Research control plane:** C# + .NET 10 LTS; task/harness lifecycle, policy, budget, workspaces, capabilities, provenance and validation.
 - **Agent execution:** native harnesses only. No Marfagenez-owned universal agent loop.
 - **Initial harness candidates:** Codex (official SDK/app-server; MXC if available), DeepSeek Harness (ACP v1; developer-preview, low-trust pending security PoCs), Antigravity CLI (ACP v1/AppContainer), Goose (ACP v1; explicit non-autonomous profile). OpenCode/Gemini/Claude enter only after Windows/security conditions pass.
+- **Code-intelligence candidates:** Codebase Memory MCP is preferred isolated PoC; Serena is an optional LSP companion/fallback. This is not a mandatory dependency and not the same registry as harnesses.
 - **Harness integration:** one thin adapter per product; ACP v1 where native; vendor SDK/app-server/local API otherwise. Record exact transport and capabilities. ACP v2 is Preview/not frozen.
-- **Capabilities:** scoped MCP or native tools for Marfagenez operations; kernel broker is the only path to authoritative DB/CAS/evidence publication.
+- **Capabilities:** scoped MCP or native tools for Marfagenez operations; kernel broker is the only path to authoritative DB/CAS/evidence publication. Code-intelligence MCP is separately allowlisted read-only; provider administration and writes are kernel-only.
 - **Scientific workers:** CPython 3.14 x64 in separate locked environments; deterministic Python/Lean workers are not replaced by free-form agent shell.
 - **Formal layer:** Lean 4 + mathlib, exact toolchain pin; compile/test on Windows.
 - **Persistence:** SQLite as sole transactional authority + CAS blobs; JSONL is derived/exported; local NTFS.
 - **Process lifecycle:** .NET Process API + Job Objects for cleanup/resource limits. Job Objects are not isolation.
-- **Security:** OS sandbox per harness/tool executor (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary; NTFS ACL and separate identity when required. Never infer security from app approval dialogs.
+- **Security:** OS sandbox per harness/tool executor (Codex MXC / Antigravity AppContainer candidates) or tested external Windows boundary; NTFS ACL and separate identity when required. Never infer security from app approval dialogs. Provider process and indexer receive separate read-only source access and isolated derived-index write root; Defender is never disabled/blanket-excluded.
 - **Model/provider:** harness-native selection and auth. Microsoft.Extensions.AI may be used for kernel-owned one-shot evaluation, not as a shared agent gateway.
 - **Observability:** harness-native session references/events + Marfagenez metadata. Explicit levels full/hooked/partial/final-output-only.
+- **Code intelligence:** optional CodeIntelligenceProvider contract; Codebase Memory MCP is the preferred Windows PoC for repository graph/docs/impact (MIT, native x64 artifact, local store); Serena is an optional GPL-3.0-or-later application LSP companion, especially for Lean 4 and PowerShell symbol navigation. Neither is required to build/run the kernel, neither owns the scientific graph, and both are behind a read-only task-scoped broker. No direct raw provider MCP exposure.
+- **Graph/storage policy:** no mandatory graph DB or vector DB. Provider-specific index is rebuildable non-authoritative cache, outside source tree and authoritative SQLite/CAS. Do not adopt GitNexus into a commercial-compatible default due PolyForm Noncommercial terms; retain SpannerCG/CodeGraph as reserve only if measured workload justifies another bake-off.
 - Rust не входит в стартовый стек. Разрешён только как узкий измеренный hotspot после профилирования и отдельного benchmark.
 - Verus, graph DB, vector DB, separate workflow engine, distributed workers, mandatory telemetry collector and UI — deferred to measured need.
 - Не хранить authoritative DB/CAS в OneDrive, сетевой папке или синхронизируемом каталоге.
@@ -1178,6 +1204,7 @@ Legacy импортируется выборочно, read-only:
 - kernel and firewall;
 - harness registry and profile schema validated; no custom agent loop is introduced;
 - task contract separates harness requirements from harness selection;
+- code-intelligence provider contract and candidate inventory exist, but no provider is made a required runtime dependency;
 - unified gate and taxonomy;
 - no legacy writes.
 
@@ -1187,6 +1214,7 @@ Legacy импортируется выборочно, read-only:
 - same-task bake-off report for at least two native harness profiles;
 - dogfood compression baseline or an explicitly selected alternative practical task;
 - Windows stack validation на одном workload с измерением process, storage и recovery bottlenecks;
+- isolated code-intelligence PoC report with pinned binary, license, provenance, Defender outcome, read-only broker, language coverage and same-task accuracy/cost results (or explicit REJECTED/UNKNOWN; no forced adoption);
 - cost and reproducibility report.
 
 ### P4–P6
@@ -1197,6 +1225,7 @@ Legacy импортируется выборочно, read-only:
 - ContextBundle deterministic;
 - route manifests, trace, context probes and order-sensitivity report;
 - cold-start protocol;
+- optional provider registry/index-snapshot metadata and provenance; provider failure/staleness degrades to source-only mode;
 - minimal scientific/math core;
 - source-of-truth and generated views.
 
@@ -1229,8 +1258,8 @@ Legacy импортируется выборочно, read-only:
 
 Аудиты v2.2 завершены; v2.4 ожидает независимой проверки. После принятия аудита исполнять ограниченный маршрут:
 1. P0-min: границы, kernel, gate и запрет legacy writes;
-2. P0b/P1: pins, ledgers и четыре доказательно заполненных якорных кейса; дополнительные карточки создавать lazy;
-3. P1.5: thin native-harness adapter, first C-057 task and scoped capability bridge;
+2. P0b/P1: pins, ledgers, четыре доказательно заполненных якорных кейса, H0-CI inventory и frozen code-intelligence fixtures; дополнительные карточки создавать lazy;
+3. P1.5: thin native-harness adapter, first C-057 task and scoped capability bridge; параллельно — изолированный, необязательный Codebase Memory MCP PoC + Serena LSP smoke tests;
 4. P2/P3: benchmark corpus и Windows stack validation на том же workload;
 5. P4/P5/P6: только минимальные durable runtime, Context Compiler и math core, необходимые для автономной работы математика;
 6. запуск математической компетенции в выбранном native harness как первой полноценной научной роли; широкую литературную компетенцию и крупного экспериментатора пока не запускать;
@@ -1292,7 +1321,8 @@ Legacy импортируется выборочно, read-only:
 7. **Точечная литература с первого дня;** широкая литературная роль запускается после математического каркаса.
 8. **Малые диагностические эксперименты** доступны после theory-void, resource, observation and execution-safety gates.
 9. **Крупные эксперименты** запускаются только после различающего предсказания, preregistration и теоретических проверок.
-10. Остальные harnesses, roles and services добавляются только по measured bottleneck.
+10. Code intelligence подключается только при измеренном выигрыше: CBM проходит PoC/benchmark/Windows security gates; Serena добавляется только для языков и запросов, где LSP даёт проверяемое преимущество. При непрохождении система продолжает source-only и deterministic compiler/Lean paths.
+11. Остальные harnesses, roles and services добавляются только по measured bottleneck.
 
 Не строить весь runtime до начала науки. Каждый инфраструктурный шаг должен разблокировать конкретный следующий научный/практический результат. Не вводить POSIX-слой, cross-platform abstraction или вторую CI-платформу как скрытый налог на будущий перенос.
 
@@ -1300,6 +1330,7 @@ Legacy импортируется выборочно, read-only:
 - Mathematical harness profile ready: native harness can create/link definitions, formulas, assumptions, proofs and counterexamples; compile/replay Lean; produce typed handoffs with source provenance and cost.
 - Harness adapter ready: lifecycle, cancellation, resume, event coverage, workspace and capability policy pass H0–H4; no custom inner loop.
 - Harness routing ready: task-family selection is based on same-task benchmark data with uncertainty, not popularity.
+- Code-intelligence provider ready: exact version/license/hash pinned; Windows host test passed; source/index revision and coverage returned; read-only MCP broker allowlist and negative tests pass; Defender is not bypassed; accuracy/impact/freshness/cost beats baseline on frozen tasks; stale/unresolved cases abstain as UNKNOWN. For Lean, graph/LSP is navigation only and pinned Lean replay remains authoritative.
 - Cross-harness review ready: typed evidence handoff, independent rubric, no shared write permissions and explicit independence limits.
 - Literature harness profile ready: выбранный native harness умеет собирать evidence с первоисточниками и locator, фиксировать условия/единицы/ограничения и возвращать противоречия; adapter сохраняет session/source provenance; профиль проходит injection/firewall тесты.
 - Small experiment ready: имеет бюджет, prereg, controls, reproducible execution, hardware-fit report и независимую проверку.
