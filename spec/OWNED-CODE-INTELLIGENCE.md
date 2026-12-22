@@ -1,6 +1,6 @@
 # Owned Code Intelligence Engine — implementation specification
 
-**Status:** accepted direction / implementation staged  
+**Status:** accepted direction / OWN-0 desk audit completed / file-level intake pending  
 **Target:** Windows 11 x64, C#/.NET 10, local NTFS  
 **Primary ADR:** `ADR/0004-owned-code-intelligence.md`
 
@@ -14,11 +14,20 @@ It does not own scientific claims/formulas/proofs/results, authoritative researc
 
 ## 2. Component reuse and licensing
 
-A donor repository is not a component. Every reuse request names exact repository, commit, file, SPDX license, copyright holder, notice obligations, modifications, transitive dependencies and the benchmark it is expected to improve.
+A donor repository is not a component. Every reuse request names exact repository, commit, file, source SHA-256, SPDX license, copyright holder, notice obligations, modifications, transitive dependencies and the benchmark it is expected to improve. The current component source ledger records reviewed pins and explicitly has an empty imports array.
 
 Default-core intake: MIT, Apache-2.0 and BSD-family components after notice/dependency review; public-domain/CC0 with provenance. GPL/AGPL, PolyForm Noncommercial, source-available custom terms and unknown-license material are excluded from the default distributed core. Do not infer file license from repository badge if grammar/generated files have separate licenses.
 
-Candidate roles:
+Candidate roles (exact source commits and current dispositions are pinned in `third_party/COMPONENT-LEDGER.json` and explained in `audits/2026-12-23-code-intelligence-donor-audit.md`):
+
+- **First engine donor to benchmark — CodeGraph-Rust** (`sunerpy/codegraph-rust`, MIT, workspace v0.58.0, commit `7d5423efd90230eaf158fd2ef7236bf16a363009`). Review its `codegraph-core`, `codegraph-extract`, `codegraph-store`, `codegraph-graph` and `codegraph-resolve` crates. It already combines Tree-sitter 0.27, SQLite/FTS5, typed graph traversal and cross-file resolution in a native Windows build. It is a Rust port of Colby's CodeGraph lineage, not independent evidence. No source intake before Cargo dependency/grammar license review and a Marfagenez path-boundary patch.
+- **Independent feature donor — Codebase Memory MCP** (`DeusData/codebase-memory-mcp`, MIT root, commit `1aa5e2c0648351c4dd0f1ac153008b5be51870e2`). Inspect staged extraction passes, coverage/freshness, doc-to-code links and incremental publication. Nested Tree-sitter runtime/grammars have distinct licenses and local patches documented upstream; never copy them under the root MIT license alone.
+- **SCIP and graph-resolution reference — SpannerCG** (`cloudspannerecosystem/spannercg`, MIT, commit `e647ecc3732369f3ac5bdcbfcb592a780374b997`). Its README explicitly states that it derives from `colbymchenry/codegraph`; treat it as the same lineage. Inspect SCIP ingestion, name-matcher/ambiguity refusal and traversal, not Node/Cloud Spanner as runtime dependencies.
+- **Lineage reference — `colbymchenry/codegraph`** (MIT, commit `6b9839fe13e62d8ea2836f49dbd043b0ef05b398`): TypeScript application plus a Rust N-API extraction kernel. Its N-API boundary is Node-specific, so do not adopt the whole app or count it as a separate graph-engine family.
+- **Separate Rust watchlist — `codegraph-ai/CodeGraph`** (Apache-2.0, commit `ae4b2e54fc8ce1c074523943fc750b20f68bf8aa`): a distinct 27-parser Rust workspace, but its documented RocksDB/HNSW/BGE model auto-download and unverified Windows build path make it a secondary comparator, not the initial engine.
+- **Tree-sitter core** (`tree-sitter/tree-sitter`, MIT, commit `5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc`): preferred generic syntax substrate candidate. Every grammar is an independent license/provenance item.
+- **SCIP protocol** (`scip-code/scip`, Apache-2.0, commit `cd376cb90e66e8df84f58652b8109d779ef85199`): optional interoperable index format, not a required external daemon. Use compiler-indexer provenance to qualify exact semantic edges.
+- **Native semantic adapters:** Roslyn for C#, PowerShell AST/token stream, CPython 3.14 AST, and Lean LSP for navigation. A language server or parser never replaces compiler/Lean replay.
 - **Codebase Memory MCP:** inspect graph/indexing/coverage/locator ideas and selected MIT source files. Do not copy whole app, updater, installer, MCP transport or cache schema.
 - **SpannerCG:** inspect local SQLite adapter, symbol/edge modeling and MCP patterns; selectively reuse MIT files only if they outperform first-party alternatives and npm transitive licenses are acceptable. Do not inherit Node or Cloud Spanner.
 - **CodeGraph:** inspect graph algorithms and MCP design; Apache-2.0 components only after Windows and dependency audit.
@@ -94,7 +103,8 @@ Source workspace is read-only; index root is separately writable and outside rep
 
 ## 9. Gates
 
-- **OWN-0:** pinned donor/component inventory, per-file SPDX, notices, modifications and transitive dependency/license review. No source copy before this.
+- **OWN-0 desk audit:** pinned donor/component inventory, lineage, repository-level license evidence, version/commit and known platform/security limitations. This desk phase is recorded; it does not authorize copying.
+- **OWN-0 intake:** per-file SPDX/copyright, generated grammar provenance, dependency license closure, retained notices, source SHA-256 and exact modification record. This sub-gate remains UNKNOWN until a concrete module is selected; no source copy before it.
 - **OWN-1:** C# solution, CLI, snapshot manifest, SQLite schema, status/coverage.
 - **OWN-2:** small parser slice and exact locators.
 - **OWN-3:** graph edges/queries with explicit UNKNOWN.
@@ -104,7 +114,7 @@ Source workspace is read-only; index root is separately writable and outside rep
 
 ## 10. First vertical slice
 
-1. Complete OWN-0 source/license ledger.
+1. Select the CodeGraph-Rust engine slice for a fair comparison with a minimal first-party .NET slice; complete per-file and Cargo/grammar dependency license closure before importing either.
 2. Create `src/Marfagenez.CodeIntelligence/` and `tests/Marfagenez.CodeIntelligence.Tests/` with .NET 10 pins.
 3. Implement immutable snapshot manifest and path policy.
 4. Implement SQLite schema/migrations and deterministic index generation.
@@ -116,3 +126,8 @@ Source workspace is read-only; index root is separately writable and outside rep
 10. Vendor donor components only when they demonstrate a measured advantage.
 
 The first slice must answer: "Which files and declarations are in this exact workspace snapshot, where are they, and what coverage is known?" It must not pretend to have a complete call graph before resolver coverage exists.
+
+
+## 11. Current donor-audit status
+
+The desk audit and source pins are in `audits/2026-12-23-code-intelligence-donor-audit.md`; machine-readable ledger: `third_party/COMPONENT-LEDGER.json`. The open import ledger is intentionally empty. `pwsh ./run.ps1 verify` validates the donor ledger. OWN-0 is PASS at the desk-inventory level and UNKNOWN at file-level intake. The CodeGraph-Rust candidate has a known link-following behavior that must be closed by the Marfagenez snapshot walker before it is used on untrusted workspaces.
