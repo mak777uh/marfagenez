@@ -192,7 +192,8 @@ def build_research_cycle(
                 {"profile": expected_receipt_profile, "version": receipt_profile.get("version")}
                 if receipt_required else None
             ),
-            "artifact_path_suffix": "research-cycle/receipt.json",
+            "artifact_path": "research-cycle/receipt.json",
+            "write_scope_requirement": "the exact artifact path must be present in immutable TaskVersion.write_scope",
             "media_type": "application/json",
             "schema_path": "lab/schemas/v1/research-cycle-receipt.schema.json",
             "surfaces": ["literature", "formal", "empirical"],
