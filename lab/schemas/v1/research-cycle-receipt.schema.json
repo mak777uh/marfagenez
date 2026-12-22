@@ -261,6 +261,11 @@
           "type": "string",
           "minLength": 3,
           "maxLength": 1000
+        },
+        "snapshot_artifact_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
         }
       },
       "allOf": [
@@ -281,7 +286,8 @@
               "scope",
               "artifact_path",
               "sha256",
-              "snapshot_sha256"
+              "snapshot_sha256",
+              "snapshot_artifact_path"
             ],
             "properties": {
               "access_level": {
