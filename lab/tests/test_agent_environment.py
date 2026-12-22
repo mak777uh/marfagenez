@@ -783,7 +783,8 @@ class AgentEnvironmentTests(unittest.TestCase):
 
     def test_opt_in_cycle_profile_is_visible_with_exact_identity_pins(self):
         self.mutate(lambda p: p.update(
-            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}]
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
+            write_scope=["tools/", "research-cycle/receipt.json"],
         ))
         x = self.run_context()
         self.assertTrue(x["research_cycle"]["receipt_contract"]["required_for_submission"])
@@ -794,6 +795,13 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("agent_id=coder", terminal)
         self.assertIn("artifact and SHA-256", terminal)
         self.assertIn("cannot establish or promote scientific validity/status", terminal)
+
+    def test_opt_in_cycle_profile_is_refused_when_receipt_path_is_not_authorized(self):
+        self.mutate(lambda p: p.update(
+            validators=[{"profile": "code-cycle-v1", "version": "1.0.0"}],
+        ))
+        with self.assertRaisesRegex(EnvironmentError, "exact write_scope entry"):
+            self.run_context()
 
     def test_main_context_renders_the_same_mathematical_north_star(self):
         x = compile_main_context(self.root, self.db)
