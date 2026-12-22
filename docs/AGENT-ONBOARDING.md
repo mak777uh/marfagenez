@@ -47,10 +47,11 @@ The old `.coord/` workflow is archived. Do not use its mutation commands.
 
    `--workspace-root` may be absolute or relative to the current shell directory. Omit it only when intentionally working in the environment checkout itself at the exact task base. JSON is the default output; omit `--format text` when a machine-readable package is needed. The global `--db <path>` option, when required, goes before `enter`: `python3 lab/cli/main.py --db <path> enter ...`. The old `tools/agent_enter.py` path remains only as a compatibility alias to this same CLI command and also accepts `--workspace-root`.
 
-   The coordinator enters the same environment without claiming a worker task:
+   The coordinator enters the same environment without claiming a worker task. Use text format here too, so the shared North Star, current canonical GOAL projection and coordinator role contract are visible in the terminal:
    ```bash
-   python3 lab/cli/main.py enter --agent main
+   python3 lab/cli/main.py enter --agent main --format text
    ```
+   Worker and coordinator text entry render the same current mathematical North Star and pinned GOAL frame, followed by the complete assigned role contract. The JSON form carries the same fields for machine-readable harness integration.
    This returns a read-only snapshot of the existing Control Plane queue, tasks requiring main, active leases, and actionable main-directed messages. Task summaries are marked `verified` only after recomputing the TaskVersion digest and validating its schema. Active leases include a boot/monotonic-expiry health classification; it is diagnostic, not authorization. It does not create a second board or authorize decisions.
 
 ## Verification Plane
