@@ -315,6 +315,38 @@ def _check_selection(
     return run, deferred
 
 
+def _selection_reasons(
+    registry: dict[str, Any], impacted: set[str],
+    selected: list[str], deferred: list[str],
+) -> dict[str, dict[str, Any]]:
+    """Explain direct artifact triggers, always obligations and DAG prerequisites."""
+    checks = registry["checks"]
+    all_ids = set(selected) | set(deferred)
+    result: dict[str, dict[str, Any]] = {}
+    for check_id in selected + deferred:
+        item = checks[check_id]
+        direct = sorted(set(item["watches"]) & impacted)
+        required_by = sorted(
+            consumer_id for consumer_id in all_ids
+            if check_id in checks[consumer_id]["requires"]
+        )
+        reasons = []
+        if direct:
+            reasons.append({"kind": "impacted_artifact", "artifact_ids": direct})
+        if item.get("always"):
+            reasons.append({"kind": "always_check"})
+        if required_by:
+            reasons.append({"kind": "check_dependency", "required_by_checks": required_by})
+        result[check_id] = {
+            "selected": check_id in selected,
+            "deferred": check_id in deferred,
+            "direct_artifacts": direct,
+            "required_by_checks": required_by,
+            "reasons": reasons,
+        }
+    return result
+
+
 def _is_code_path(path: str) -> bool:
     # Treat lab/control/tooling trees as executable/configuration surface,
     # including JSON schemas and registries, not only conventional source files.
@@ -433,6 +465,7 @@ def build_plan(
     initial = {artifact_id for ids in path_artifacts.values() for artifact_id in ids}
     impacted = _artifact_descendants(artifacts, initial)
     selected, deferred = _check_selection(registry, impacted, tier)
+    selection_reasons = _selection_reasons(registry, impacted, selected, deferred)
 
     checks = registry["checks"]
     manual_review = sorted({
@@ -505,6 +538,7 @@ def build_plan(
         "path_artifacts": path_artifacts,
         "impacted_artifacts": sorted(impacted),
         "selected_checks": selected,
+        "check_selection_reasons": selection_reasons,
         "deferred_checks": deferred,
         "manual_review_required": manual_review,
         "unmatched_paths": unmatched,
@@ -531,11 +565,13 @@ def explain_path(root: Path, path: str) -> dict[str, Any]:
     )
     impacted = _artifact_descendants(registry["artifacts"], set(matched))
     run, deferred = _check_selection(registry, impacted, "integration")
+    reasons = _selection_reasons(registry, impacted, run, deferred)
     return {
         "path": normalized,
         "artifacts": matched,
         "downstream_artifacts": sorted(impacted - set(matched)),
         "checks": run,
+        "check_selection_reasons": reasons,
         "deferred_checks": deferred,
         "requires_full_gate": _requires_full_gate(normalized),
         "unmapped": not matched and (_is_code_path(normalized) or _is_scientific_path(normalized)),

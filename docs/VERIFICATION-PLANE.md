@@ -74,3 +74,10 @@ Every executed selective plan can produce a local immutable JSON receipt keyed b
 5. Keep a periodic full-gate audit and retain explicit escalation paths.
 
 Never infer scientific refutation from a technical timeout, missing toolchain, malformed artifact or unavailable source.
+
+
+## Legacy ActionSpec migration
+
+The read-only `verify action-audit` command groups exact command candidates while retaining each call site's wrapper, function, named section, selftest marker and shell-control hints. Shell expansions, control operators, pipelines, redirects and continuations remain opaque. The report is an inventory and review queue, not proof that two call sites are semantically equivalent.
+
+The reviewed action registry is `lab/verification/actions.json`. It intentionally contains zero declarations until every effective input/output, toolchain/environment, side effect, determinism, resource constraint, exit-code meaning and positive/negative fixture have been reviewed. `verify actions` validates those contracts. A valid empty registry is reported as `VALID_EMPTY`, not as a completed migration. Caching is not activated.

@@ -11,7 +11,8 @@
         "lab/tests/test_verification_plane.py",
         "lab/cli/main.py",
         "lab/verification/cli.py",
-        "docs/VERIFICATION-PLANE.md"
+        "docs/VERIFICATION-PLANE.md",
+        "lab/tests/test_action_contracts.py"
       ],
       "depends_on": [],
       "description": "Verification registry, planner, CLI and regression tests."
@@ -214,7 +215,8 @@
         "-m",
         "unittest",
         "-q",
-        "lab.tests.test_verification_plane"
+        "lab.tests.test_verification_plane",
+        "lab.tests.test_action_contracts"
       ],
       "watches": [
         "verification_plane"
@@ -222,7 +224,7 @@
       "timeout_seconds": 30,
       "parallel_safe": true,
       "always": true,
-      "description": "Tests the registry, dependency planner, Git change collection and receipt semantics."
+      "description": "Tests planner, receipts, ActionSpec audit/contract validation and fail-closed semantics."
     },
     {
       "id": "agent-environment-unit",

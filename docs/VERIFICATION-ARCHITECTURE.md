@@ -2,6 +2,18 @@
 
 **Status:** proposal for gradual adoption. `bash run.sh all` remains the canonical gate until shadow-equivalence criteria are met.
 
+## Implemented foundation on the current branch
+
+The first ActionSpec migration instrument is now part of the implementation branch:
+
+- `verify action-audit` groups exact-argv call sites from `run.sh` into stable candidate IDs while preserving wrapper/function/section context and shell-control hints.
+- `verify actions` validates the reviewed contract registry at `lab/verification/actions.json`.
+- The registry deliberately starts empty. The audit cannot promote candidates automatically because inputs, outputs, environment, toolchain, side effects, determinism, exit semantics and positive/negative fixtures still require review.
+- The fast CI lane runs both the existing Verification Plane suite and the new ActionSpec/audit regression suite, then exercises both read-only commands.
+- Plans now expose reasons for each selected/deferred check: directly impacted artifact, always-check obligation, or prerequisite relationship.
+
+This is a real instrument and validation boundary, not a claim that the 421 legacy call sites have been migrated. Full-gate ownership remains unchanged.
+
 ## 1. Decision
 
 Build a small repository-native execution and evidence plane around the existing Verification Plane. Do not replace this repository with Bazel, Pants, Dagster, Temporal, or another agent framework. Do not rewrite orchestration in Rust. Keep the existing Control Plane as the owner of tasks and leases; Python as the planner/orchestrator; Cargo as the Rust build/test engine; Lake as the Lean build engine; and existing scientific checkers as domain-specific executors.

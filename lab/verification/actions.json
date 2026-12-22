@@ -1,0 +1,6 @@
+{
+  "schema": "marfagenez.action-registry/v1",
+  "version": 1,
+  "description": "Reviewed ActionSpec declarations. Empty means no legacy call site has yet been promoted; inventory candidates are not executable contracts.",
+  "actions": []
+}

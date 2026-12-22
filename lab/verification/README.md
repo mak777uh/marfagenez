@@ -10,3 +10,12 @@ This package is the shared planning and execution layer for agent and scientific
 - No result cache is active until exact check inputs and outputs are declared and hashed.
 
 The first version intentionally runs in shadow mode beside `bash run.sh all`. It does not change the authoritative gate or scientific acceptance workflow.
+
+
+## ActionSpec migration
+
+- `action_audit.py` groups legacy `run.sh` command call sites by exact argv candidates while preserving wrapper, function, section and shell-control context.
+- `contracts.py` validates complete, reviewed ActionSpec contracts in `actions.json`.
+- `actions.json` is intentionally empty until a call-site group has a reviewed input/output, environment, toolchain, effect, determinism, resource and exit-semantics contract.
+- Commands: `verify action-audit` and `verify actions`.
+- Inventory is read-only. No legacy command is executed, migrated, selectively gated or cached by discovery alone.

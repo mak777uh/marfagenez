@@ -43,6 +43,17 @@ def _plan_text(plan: dict[str, Any]) -> str:
         f"{plan['legacy_gate_inventory'].get('section_count', 0)} sections "
         f"(opaque; full-gate owned)",
     ]
+    for check_id, detail in plan.get("check_selection_reasons", {}).items():
+        reasons = []
+        for reason in detail.get("reasons", []):
+            if reason["kind"] == "impacted_artifact":
+                reasons.append("changed artifacts: " + ", ".join(reason["artifact_ids"]))
+            elif reason["kind"] == "always_check":
+                reasons.append("always check")
+            elif reason["kind"] == "check_dependency":
+                reasons.append("required by: " + ", ".join(reason["required_by_checks"]))
+        if reasons:
+            lines.append(f"WHY {check_id}: " + "; ".join(reasons))
     if plan["unmatched_paths"]:
         lines.append("UNMAPPED: " + ", ".join(plan["unmatched_paths"]))
     if plan["full_gate_required_paths"]:
@@ -101,6 +112,24 @@ def main(args, repo_root: Path) -> int:
             )
             _print(inventory, args.json)
             return 0 if inventory.get("available") else 2
+
+        if args.verify_action == "action-audit":
+            from lab.verification.action_audit import render_action_audit
+            report = render_action_audit(
+                repo_root, include_all=args.all, limit=args.limit
+            )
+            _print(report, args.json)
+            return 0 if (
+                report["consistency"]["callsite_count_matches_legacy_inventory"]
+                and report["consistency"]["counts_match_legacy_inventory"]
+            ) else 2
+
+        if args.verify_action == "actions":
+            from lab.verification.contracts import action_registry_report
+            report = action_registry_report(repo_root)
+            _print(report, args.json)
+            # VALID_EMPTY is intentional, but it is never described as migrated.
+            return 0
 
         if args.verify_action == "receipts":
             rows = list_receipts(repo_root, args.limit)
