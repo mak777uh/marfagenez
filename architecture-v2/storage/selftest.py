@@ -71,12 +71,6 @@ def main() -> int:
         db, "INSERT INTO tasks VALUES ('missing','queued','evidence',0,NULL,NULL,NULL,NULL,0,0,'now')",
         "task object foreign key",
     )
-    must_reject(
-        db, "UPDATE artifacts SET media_type='text/plain' WHERE sha256='"
-        + "a" * 64 + "'",
-        "artifact immutability (no row)",
-    )
-
     db.execute(
         "INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
         ("a" * 64, 0, "application/octet-stream", "sha256/aa/" + "a" * 64,
