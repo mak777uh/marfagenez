@@ -193,7 +193,7 @@ def _read_git_or_worktree(repo_root: Path, relative_path: str) -> bytes:
         check=False,
     )
     if tree_entry.returncode == 0 and tree_entry.stdout:
-        metadata = tree_entry.stdout.split(b"\\t", 1)[0].split()
+        metadata = tree_entry.stdout.split(b"\t", 1)[0].split()
         if len(metadata) != 3 or metadata[0] == b"120000" or metadata[1] != b"blob":
             raise ValueError("receipt/evidence artifact must be a regular committed file, not a symlink or tree")
     proc = subprocess.run(
@@ -234,6 +234,9 @@ def check_submission_receipt(
     if validator is None:
         return None
     profile_name, profile_version = validator
+    if not isinstance(profile_name, str):
+        return {"name": "research_cycle_receipt", "rc": 1,
+                "evidence": "unknown or malformed opt-in cycle profile identity"}
     if not profile_name.endswith(CYCLE_PROFILE_SUFFIX):
         return None
 
@@ -278,6 +281,8 @@ def check_submission_receipt(
         if task_version is None or task is None:
             return failed("trusted TaskVersion or task record is missing")
         task_payload = json.loads(task_version["payload_json"])
+        if not isinstance(task_payload, dict):
+            return failed("trusted TaskVersion payload must be a JSON object")
         unsigned_task = dict(task_payload)
         declared_task_sha = unsigned_task.pop("task_version_sha256", None)
         calculated_task_sha = hashlib.sha256(
@@ -335,9 +340,16 @@ def check_submission_receipt(
 
         # Verify the actual committed evidence bytes, not only the caller's
         # artifact manifest. check_blobs remains an independent outer gate.
+        receipt_surfaces = receipt.get("surfaces")
+        if not isinstance(receipt_surfaces, dict):
+            return failed("receipt surfaces must be an object")
         for surface_name in ("literature", "formal", "empirical"):
-            surface = (receipt.get("surfaces") or {}).get(surface_name, {})
-            for evidence_index, item in enumerate(surface.get("evidence", [])):
+            surface = receipt_surfaces.get(surface_name)
+            if not isinstance(surface, dict) or not isinstance(surface.get("evidence"), list):
+                return failed(f"{surface_name} surface evidence must be an array")
+            for evidence_index, item in enumerate(surface["evidence"]):
+                if not isinstance(item, dict):
+                    return failed(f"{surface_name}.evidence[{evidence_index}] must be an object")
                 for path_field, hash_field in (
                     ("artifact_path", "sha256"),
                     ("snapshot_artifact_path", "snapshot_sha256"),
@@ -369,10 +381,15 @@ def check_submission_receipt(
                             "does not match the submission manifest"
                         )
 
+        handoff_block = receipt.get("handoffs")
+        if not isinstance(handoff_block, dict) or not isinstance(handoff_block.get("items"), list):
+            return failed("receipt handoffs.items must be an array")
+        if any(not isinstance(item, dict) for item in handoff_block["items"]):
+            return failed("receipt handoff entries must be objects")
         handoff_ids = [
             item.get("message_id")
-            for item in (receipt.get("handoffs") or {}).get("items", [])
-            if isinstance(item, dict) and isinstance(item.get("message_id"), str)
+            for item in handoff_block["items"]
+            if isinstance(item.get("message_id"), str)
         ]
         message_map: dict[str, dict[str, Any]] = {}
         for message_id in handoff_ids:
