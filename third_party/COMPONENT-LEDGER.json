@@ -8,7 +8,8 @@
       "BSD-2-Clause",
       "BSD-3-Clause",
       "ISC",
-      "CC0-1.0"
+      "CC0-1.0",
+      "LicenseRef-SQLite-Public-Domain"
     ],
     "excluded_from_default_core": [
       "GPL-2.0-only",
@@ -294,5 +295,43 @@
       "decision": "Use as a reference and possible offline benchmark producer, not default core."
     }
   ],
-  "imports": []
+  "imports": [],
+  "build_dependencies": [
+    {
+      "package_id": "Microsoft.Data.Sqlite",
+      "version": "10.0.16",
+      "license_spdx": "MIT",
+      "package_url": "https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.16",
+      "license_evidence": "https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.16",
+      "role": "ADO.NET SQLite provider",
+      "reason": "Official .NET provider; uses SQLitePCLRaw bundle for native SQLite. Exact NuGet version is pinned in the engine project."
+    },
+    {
+      "package_id": "SQLitePCLRaw.bundle_e_sqlite3",
+      "version": "3.0.5",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
+      "role": "Native SQLite provider bundle",
+      "reason": "Pinned bundle version; transitive SQLite and config packages are pinned separately."
+    },
+    {
+      "package_id": "SQLitePCLRaw.config.e_sqlite3",
+      "version": "3.0.5",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/3.0.5",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/3.0.5",
+      "role": "Native provider configuration",
+      "reason": "Transitive dependency of SQLitePCLRaw bundle; direct pin prevents floating version."
+    },
+    {
+      "package_id": "SQLite",
+      "version": "3.55.0",
+      "license_spdx": "LicenseRef-SQLite-Public-Domain",
+      "package_url": "https://www.nuget.org/packages/SQLite/3.55.0",
+      "license_evidence": "https://www.nuget.org/packages/SQLite/3.55.0/License",
+      "role": "Bundled native SQLite build",
+      "reason": "SQLite source is dedicated to the public domain; verify native version and compile options at runtime."
+    }
+  ]
 }
