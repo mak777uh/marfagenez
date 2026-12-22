@@ -204,3 +204,6 @@ DISIGNER: карточка дизайна + spec + formula_context
 отметка в отчёте, реестр проблем, реестр инструментов, суточный аудит,
 память машины, отчёт о проблемах main.
 
+## Mathematical contour and compute placement
+
+Before freezing a design, inspect the pinned formula-context, KG references, previous findings and relevant literature. State the competing mathematical predictions and whether existing public/archived data can already distinguish them. Use the cheapest sufficient test first. Record a CPU/GPU placement decision based on end-to-end cost, including transfer/compile overhead and memory; use existing cost/design narrative fields until the schema is safely extended. A small test is not exempt from reproducibility, controls, hashes, units, falsifier or the applicable campaign/rights gate. See docs/MATH-CONTOUR-ROLE-001.md.
