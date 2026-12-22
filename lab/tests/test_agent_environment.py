@@ -773,6 +773,8 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("Строим математическую картину явления:", terminal)
         self.assertIn("=== ROLE CONTRACT — lab/workcells/coder/ROLE.md ===", terminal)
         self.assertIn("## Правила работы", terminal)
+        self.assertIn("=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===", terminal)
+        self.assertIn("## 1. Вопрос", terminal)
 
     def test_main_context_renders_the_same_mathematical_north_star(self):
         x = compile_main_context(self.root, self.db)
@@ -785,6 +787,8 @@ class AgentEnvironmentTests(unittest.TestCase):
         self.assertIn("=== NORTH STAR — CURRENT SHARED SCIENTIFIC GOAL ===", terminal)
         self.assertIn("## 1. Главная цель, которую агент должен видеть", terminal)
         self.assertIn("=== ROLE CONTRACT — lab/MAIN.md ===", terminal)
+        self.assertIn("=== CANONICAL GOAL.md — CURRENT PINNED PROJECTION ===", terminal)
+        self.assertIn("## 1. Вопрос", terminal)
 
 
 if __name__ == "__main__":
