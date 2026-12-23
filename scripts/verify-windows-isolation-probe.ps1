@@ -15,5 +15,11 @@ if ($r.SchemaVersion -ne 1 -or -not $r.TokenIsAppContainer -or -not $r.ProcessIn
     $r.ExpectedPackageSid -ne $r.ActualPackageSid) {
     throw "Acceptance failed: $($r | ConvertTo-Json -Depth 5)"
 }
+if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.WorkspaceWriteSucceeded -or
+    -not $r.WorkspaceAcl.OutsideReadDenied -or -not $r.WorkspaceAcl.OutsideWriteDenied -or
+    -not $r.WorkspaceAcl.OutsideWriteTargetAbsent) {
+    throw "Workspace ACL acceptance failed: $($r.WorkspaceAcl | ConvertTo-Json -Depth 5)"
+}
 Write-Host '[PASS] AppContainer token/package SID and creation-time Job Object membership verified before resume.'
+Write-Host '[PASS] AppContainer can read/write its workspace and is denied read/write access to a protected sibling.'
 Write-Host "[INFO] $($r.Scope)"
