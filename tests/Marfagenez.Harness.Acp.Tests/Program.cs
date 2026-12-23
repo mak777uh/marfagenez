@@ -85,9 +85,9 @@ internal static class Program
                 {
                     ["GOOSE_PATH_ROOT"] = gooseDataRoot,
                     ["GOOSE_TELEMETRY_ENABLED"] = "false",
-                    ["GOOSE_PROVIDER"] = "ollama",
-                    ["GOOSE_MODEL"] = "marfagenez-ci-no-network-fixture",
-                    ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
+                    ["GOOSE_PROVIDER"] = "openai",
+                    ["GOOSE_MODEL"] = "gpt-4o-mini",
+                    ["OPENAI_API_KEY"] = "marfagenez-ci-placeholder-not-a-real-key"
                 },
                 AppContainerContext = context,
                 InitializeTimeout = TimeSpan.FromSeconds(30),
