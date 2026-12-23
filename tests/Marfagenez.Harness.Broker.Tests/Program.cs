@@ -574,7 +574,7 @@ internal static class Program
             await ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
-                VALUES ('agent-main', 1, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                VALUES ('agent-main', 1, $digest, '2026-12-23T00:00:00Z', '2099-12-31T23:59:59Z', 'Active');
                 """, ("$digest", Digest));
             await ExecuteAsync("""
                 UPDATE broker_task_agents SET state = 'Active'
@@ -583,7 +583,7 @@ internal static class Program
             await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
-                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2099-12-31T23:59:59Z', 'Active');
                 """, ("$digest", Digest)), "Only one active session lease can exist per agent.");
             await ExecuteAsync("""
                 UPDATE broker_task_agent_leases SET state = 'Revoked'
@@ -604,7 +604,7 @@ internal static class Program
             await ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
-                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2099-12-31T23:59:59Z', 'Active');
                 """, ("$digest", Digest));
             await ExecuteAsync("""
                 UPDATE broker_task_agents SET state = 'Active'
