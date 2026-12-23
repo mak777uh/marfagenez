@@ -113,6 +113,18 @@ public sealed partial class BrokerIdempotencyLedger
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
         if (changed == 1)
         {
+            await using (var cancelPending = connection.CreateCommand())
+            {
+                cancelPending.Transaction = transaction;
+                cancelPending.CommandText = """
+                    UPDATE broker_outbox
+                    SET state = 'Cancelled', updated_at_utc = $now
+                    WHERE run_id = $run AND state = 'Pending';
+                    """;
+                cancelPending.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                cancelPending.Parameters.AddWithValue("$run", runId);
+                await cancelPending.ExecuteNonQueryAsync(cancellationToken);
+            }
             await using var context = connection.CreateCommand();
             context.Transaction = transaction;
             context.CommandText = "SELECT status, binding_digest FROM broker_runs WHERE run_id = $run_id;";
@@ -153,6 +165,18 @@ public sealed partial class BrokerIdempotencyLedger
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
         if (changed == 1)
         {
+            await using (var cancelPending = connection.CreateCommand())
+            {
+                cancelPending.Transaction = transaction;
+                cancelPending.CommandText = """
+                    UPDATE broker_outbox
+                    SET state = 'Cancelled', updated_at_utc = $now
+                    WHERE run_id = $run AND state = 'Pending';
+                    """;
+                cancelPending.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                cancelPending.Parameters.AddWithValue("$run", runId);
+                await cancelPending.ExecuteNonQueryAsync(cancellationToken);
+            }
             await using var context = connection.CreateCommand();
             context.Transaction = transaction;
             context.CommandText = "SELECT binding_digest, revoked FROM broker_runs WHERE run_id = $run_id;";
