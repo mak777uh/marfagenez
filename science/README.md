@@ -41,9 +41,13 @@ No biological parameter values are claimed. Values are selected to create a tran
 
 `../spec/TASK-JOURNAL-CONTRACT.md` defines the kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs` implements the pure v1 checkpoint validator and state-transition rules. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalSchema.cs` now initializes versioned SQLite tables and constraints for task runs, agent identities/leases, immutable checkpoints/events and file claims; transactional mutation APIs and restart recovery remain unimplemented.
 
+## Experiment 003 — recovery-boundary map
+
+`experiments/EXP-003-recovery-boundary-map.md` registers a 26,244-case finite Cartesian grid. `src/Marfagenez.Science.Core/CycleRecoveryBound.cs` computes a conservative sufficient condition for re-entry and sustained operation; the scientific-core runner compares every positive prediction with the exact simulator over the registered horizon and challenges sustained predictions for an additional observation window. Contradicted positive predictions are failures; recovery outside the sufficient region is a conservative miss, not a contradiction. This remains a finite synthetic model check, not a theorem over all parameter values or biological evidence.
+
 ## Next steps
 
-1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
+1. Extend EXP-003 with adversarial update-order variants, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls; do not silently change the registered v1 model.
 2. Derive and mechanically verify the sufficient recovery conditions for the model; search for counterexamples to necessity claims.
 3. Build the practical agent-task benchmark and test whether a system can restore its own task-execution constraints after real injected failures.
 4. Connect validated formulas and evidence to the research graph and Lean formalization without treating theorem counts as scientific support.
