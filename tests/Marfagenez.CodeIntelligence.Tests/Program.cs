@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
+using System.Text;
 using Marfagenez.CodeIntelligence;
 
 internal static class Program
@@ -316,6 +317,13 @@ internal static class Program
             "    public void Output() => Console.WriteLine(\"ok\");\n" +
             "}\n");
 
+        var bomPath = Path.Combine(workspace, "src/BomType.cs");
+        Directory.CreateDirectory(Path.GetDirectoryName(bomPath)!);
+        var bomBytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetPreamble()
+            .Concat(Encoding.UTF8.GetBytes("public class BomType { }\n"))
+            .ToArray();
+        File.WriteAllBytes(bomPath, bomBytes);
+
         var snapshot = WorkspaceScanner.Scan(workspace);
         var extracted = new CSharpIndexer().Extract(workspace, snapshot);
 
@@ -323,6 +331,8 @@ internal static class Program
             "Roslyn extracts C# type declarations.");
         Assert(extracted.Symbols.Any(symbol => symbol.Name == "Add" && symbol.Kind == "Method"),
             "Roslyn extracts method declarations.");
+        Assert(extracted.Symbols.Any(symbol => symbol.Name == "BomType" && symbol.ByteStart == 3),
+            "Roslyn byte locators include the original UTF-8 BOM byte preamble.");
         Assert(extracted.Symbols.All(symbol =>
                 symbol.ByteStart >= 0 &&
                 symbol.ByteEnd >= symbol.ByteStart &&
@@ -344,9 +354,10 @@ internal static class Program
                 relation.TargetDisplay.Contains("WriteLine", StringComparison.Ordinal) &&
                 relation.ResolutionState == "RESOLVED_EXTERNAL_NOT_INDEXED"),
             "External framework methods are not misrepresented as indexed source targets.");
-        Assert(extracted.Coverage.FilesSeen == 2 &&
-               extracted.Coverage.FilesParsed == 2 &&
-               extracted.Coverage.FilesFailed == 0,
+        Assert(extracted.Coverage.FilesSeen == 3 &&
+               extracted.Coverage.FilesParsed == 3 &&
+               extracted.Coverage.FilesFailed == 0 &&
+               extracted.Coverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY",
             "Roslyn parser coverage reports exact C# file counts.");
         Assert(extracted.Coverage.CallsResolved >= 1 &&
                extracted.Coverage.CallsUnresolved >= 2,
@@ -371,7 +382,8 @@ internal static class Program
 
         var parserCoverage = store.GetParserCoverage(generationId).Single();
         Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
-               parserCoverage.FilesParsed == 2 &&
+               parserCoverage.FilesParsed == 3 &&
+               parserCoverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY" &&
                parserCoverage.CallsResolved == extracted.Coverage.CallsResolved,
             "Roslyn parser provenance and coverage round-trip through SQLite.");
 
