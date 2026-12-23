@@ -438,7 +438,8 @@ internal static class Program
 
         var parserCoverage = store.GetParserCoverage(generationId).Single();
         Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
-               parserCoverage.FilesParsed == 3 &&
+               parserCoverage.FilesSeen == 4 &&
+               parserCoverage.FilesParsed == 4 &&
                parserCoverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY" &&
                parserCoverage.CallsResolved == extracted.Coverage.CallsResolved,
             "Roslyn parser provenance and coverage round-trip through SQLite.");
