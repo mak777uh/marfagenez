@@ -371,12 +371,12 @@ public sealed partial class BrokerIdempotencyLedger
         var requestsUsed = reader.GetInt64(6);
         var bytesUsed = reader.GetInt64(7);
         await reader.DisposeAsync();
+        if (!reserveQuota)
+            return;
         if (maxRequests < 1 || requestsUsed >= maxRequests ||
             declaredBytes > maxPerRequest || declaredBytes > maxTotal ||
             bytesUsed > maxTotal - declaredBytes)
             throw new InvalidOperationException("Artifact capability quota is exhausted.");
-        if (!reserveQuota)
-            return;
         await using var reserve = connection.CreateCommand();
         reserve.Transaction = transaction;
         reserve.CommandText = """
