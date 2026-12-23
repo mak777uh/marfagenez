@@ -273,10 +273,11 @@ internal static class Program
             "An index root inside the source workspace is rejected.");
         Assert(!Directory.Exists(Path.Combine(workspaceRoot, "embedded-index")),
             "Rejected nested index root is not created inside the source workspace.");
+        var archiveIndexRoot = Path.Combine(workspaceRoot, "marfagenez1", "index");
         AssertThrows<ArgumentException>(
-            () => _ = new CodeIndexStore(Path.Combine(outsideRoot, "marfagenez1", "index"), workspaceRoot),
-            "The immutable archive path cannot be used as an index root.");
-        Assert(!Directory.Exists(Path.Combine(outsideRoot, "marfagenez1")),
+            () => _ = new CodeIndexStore(archiveIndexRoot, workspaceRoot),
+            "The immutable archive path inside the workspace cannot be used as an index root.");
+        Assert(!Directory.Exists(archiveIndexRoot),
             "Rejected archive index path is not created.");
     }
 
