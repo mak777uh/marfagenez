@@ -190,17 +190,33 @@ internal static class WorkspaceAclProbe
             start.ArgumentList.Add(descendantReportPath);
             using var descendant = Process.Start(start)
                 ?? throw new InvalidOperationException("AppContainer grandchild process did not start.");
-            WaitForFile(descendantReportPath, TimeSpan.FromSeconds(10));
-            if (!IsProcessInJob(descendant.Handle, IntPtr.Zero, out var descendantInAnyJob))
-                Fail("IsProcessInJob(AppContainer grandchild)");
-            if (!descendant.WaitForExit(15000))
+            var descendantInAnyJob = false;
+            DescendantReport descendantReport;
+            int descendantExitCode;
+            try
             {
-                try { descendant.Kill(entireProcessTree: true); }
-                catch (InvalidOperationException) { }
-                throw new TimeoutException("AppContainer grandchild did not exit within 15 seconds.");
+                WaitForFile(descendantReportPath, TimeSpan.FromSeconds(10));
+                if (!IsProcessInJob(descendant.Handle, IntPtr.Zero, out descendantInAnyJob))
+                    Fail("IsProcessInJob(AppContainer grandchild)");
+                if (!descendant.WaitForExit(15000))
+                    throw new TimeoutException("AppContainer grandchild did not exit within 15 seconds.");
+                descendantExitCode = descendant.ExitCode;
+                descendantReport = JsonSerializer.Deserialize<DescendantReport>(File.ReadAllText(descendantReportPath))
+                    ?? throw new InvalidDataException("AppContainer grandchild token report is invalid.");
             }
-            var descendantReport = JsonSerializer.Deserialize<DescendantReport>(File.ReadAllText(descendantReportPath))
-                ?? throw new InvalidDataException("AppContainer grandchild token report is invalid.");
+            finally
+            {
+                if (!descendant.HasExited)
+                {
+                    try
+                    {
+                        descendant.Kill(entireProcessTree: true);
+                        _ = descendant.WaitForExit(5000);
+                    }
+                    catch (InvalidOperationException) { }
+                    catch (System.ComponentModel.Win32Exception) { }
+                }
+            }
             var packageSidMatches = string.Equals(descendantReport.PackageSid, expectedPackageSid, StringComparison.Ordinal);
             var report = new ChildReport(
                 readSucceeded,
@@ -212,10 +228,10 @@ internal static class WorkspaceAclProbe
                 descendantInAnyJob,
                 descendantReport.TokenIsAppContainer,
                 packageSidMatches,
-                descendant.ExitCode);
+                descendantExitCode);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report));
             return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied &&
-                childInAnyJob && descendantInAnyJob && descendant.ExitCode == 0 &&
+                childInAnyJob && descendantInAnyJob && descendantExitCode == 0 &&
                 descendantReport.TokenIsAppContainer && packageSidMatches ? 0 : 81;
         }
         catch (Exception ex)
