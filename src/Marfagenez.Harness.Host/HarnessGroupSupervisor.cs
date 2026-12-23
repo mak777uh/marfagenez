@@ -247,8 +247,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
     {
         ValidateAgentId(agentId);
         ArgumentNullException.ThrowIfNull(launchSpec);
-        if (launchSpec.AppContainerContext is null)
-            throw new InvalidOperationException("HarnessGroupSupervisor requires a per-agent AppContainer context.");
+        var appContainerContext = launchSpec.AppContainerContext
+            ?? throw new InvalidOperationException("HarnessGroupSupervisor requires a per-agent AppContainer context.");
         ArgumentException.ThrowIfNullOrWhiteSpace(workingDirectory);
         if (!Path.IsPathFullyQualified(workingDirectory) || !Directory.Exists(workingDirectory))
             throw new ArgumentException("Harness working directory must be an existing absolute directory.", nameof(workingDirectory));
@@ -263,7 +263,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         }
         catch
         {
-            launchSpec.AppContainerContext.Dispose();
+            appContainerContext.Dispose();
             throw;
         }
         try
