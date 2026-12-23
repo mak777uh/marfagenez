@@ -60,6 +60,37 @@ foreach ($dependency in $dependencies) {
     Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace([string]$dependency.role)) "Build dependency role is described: $packageId"
     Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace([string]$dependency.reason)) "Build dependency rationale is recorded: $packageId"
 }
+
+$dependencyById = @{}
+foreach ($dependency in $dependencies) {
+    $dependencyById[[string]$dependency.package_id] = [string]$dependency.version
+}
+
+foreach ($lockRelativePath in @(
+    'src/Marfagenez.CodeIntelligence/packages.lock.json',
+    'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json'
+)) {
+    $lockPath = Join-Path $RepoRoot $lockRelativePath
+    Assert-DonorCondition (Test-Path -LiteralPath $lockPath -PathType Leaf) "NuGet lockfile exists: $lockRelativePath"
+    $lock = Get-Content -LiteralPath $lockPath -Raw -Encoding utf8 | ConvertFrom-Json -Depth 100
+    Assert-DonorCondition ($null -ne $lock.dependencies) "NuGet lockfile has dependency graph: $lockRelativePath"
+
+    foreach ($target in $lock.dependencies.PSObject.Properties) {
+        foreach ($packageProperty in $target.Value.PSObject.Properties) {
+            $packageId = [string]$packageProperty.Name
+            $package = $packageProperty.Value
+            if ([string]$package.type -eq 'Project') {
+                continue
+            }
+
+            $resolved = [string]$package.resolved
+            Assert-DonorCondition (-not [string]::IsNullOrWhiteSpace($resolved)) "NuGet lock entry has a resolved version: $packageId"
+            Assert-DonorCondition ($dependencyById.ContainsKey($packageId)) "NuGet lock entry has a reviewed license record: $packageId"
+            Assert-DonorCondition ($dependencyById[$packageId] -eq $resolved) "NuGet lock version matches the reviewed ledger: $packageId / $resolved"
+        }
+    }
+}
+
 $imports = @($ledger.imports)
 if ($ledger.policy.no_donor_source_copied_yet -eq $true) {
     Assert-DonorCondition ($imports.Count -eq 0) 'Ledger claims no source intake and import list is empty.'
