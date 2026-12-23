@@ -88,7 +88,7 @@ This is a sufficient condition under the stated toy-model assumptions, not a gen
 
 ## Limitations
 
-The model is discrete, deterministic, three-process, six-constraint and uses fixed process ordering. It omits spatial structure, stochasticity, process birth/death, adaptation, evolutionary selection, waste, thermodynamic efficiency, multiple resource types, empirical parameter fitting and real organisms. It does not define life.
+The model is discrete, deterministic, three-process, six-constraint and uses fixed process ordering. It includes an energy flux only; it has no explicit material species or mass balance. (C_3) is a proxy for an exchange boundary, not a physical membrane model. It omits spatial structure, stochasticity, process birth/death, adaptation, evolutionary selection, waste, thermodynamic efficiency, multiple resource types, empirical parameter fitting and real organisms. It does not define life.
 
 ## Practical transfer
 
