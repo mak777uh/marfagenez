@@ -103,7 +103,7 @@ public static class BrokerTaskJournalRules
 
         try
         {
-            using var document = JsonDocument.Parse(utf8Json, new JsonDocumentOptions { MaxDepth = 16 });
+            using var document = JsonDocument.Parse(utf8Json.ToArray(), new JsonDocumentOptions { MaxDepth = 16 });
             if (document.RootElement.ValueKind != JsonValueKind.Object ||
                 HasDuplicateProperties(document.RootElement))
                 return BrokerTaskCheckpointValidation.Invalid("CHECKPOINT_JSON_SHAPE");
