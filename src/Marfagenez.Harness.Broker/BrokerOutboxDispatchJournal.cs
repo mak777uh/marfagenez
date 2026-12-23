@@ -283,15 +283,19 @@ public sealed partial class BrokerIdempotencyLedger
             updateOutbox.Transaction = transaction;
             updateOutbox.CommandText = """
                 UPDATE broker_outbox
-                SET state = CASE WHEN EXISTS (
+                SET state = CASE
+                    WHEN NOT EXISTS (
                         SELECT 1 FROM broker_runs r
                         WHERE r.run_id = broker_outbox.run_id
                           AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
-                    ) THEN 'Pending' ELSE 'Cancelled' END,
+                    ) THEN 'Cancelled'
+                    WHEN attempt < $maximum THEN 'Pending'
+                    ELSE 'DeadLetter' END,
                     lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
                 WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $lease;
                 """;
             updateOutbox.Parameters.AddWithValue("$now", now);
+            updateOutbox.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
             updateOutbox.Parameters.AddWithValue("$effect", effectId);
             updateOutbox.Parameters.AddWithValue("$lease", leaseToken);
             if (await updateOutbox.ExecuteNonQueryAsync(cancellationToken) != 1)
