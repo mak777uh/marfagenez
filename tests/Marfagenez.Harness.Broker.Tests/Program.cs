@@ -68,6 +68,14 @@ internal static class Program
             new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
             "name:stream", expectDirectory: false),
             "The relative-open probe rejects alternate data stream syntax.");
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "CON.txt", expectDirectory: false),
+            "The relative-open probe rejects reserved DOS device names.");
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "naïve", expectDirectory: false),
+            "The relative-open probe rejects non-ASCII names until Unicode normalization policy is explicit.");
         if (!OperatingSystem.IsWindows())
         {
             ExpectThrows<PlatformNotSupportedException>(() => WindowsRelativeOpenProbe.OpenChild(
