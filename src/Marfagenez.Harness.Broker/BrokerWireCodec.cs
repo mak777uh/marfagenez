@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -26,6 +28,79 @@ public sealed record BrokerWireRequest(
 
         return new BrokerAuthorizationRequest(
             Operation, OperationId, TaskId, RunId, Attempt, BindingDigest, sourceId, declaredBytes);
+    }
+
+    /// <summary>
+    /// Computes the request digest in the trusted broker from validated fields.
+    /// Object keys are sorted recursively; array order and exact string values are preserved.
+    /// The harness must never supply this digest as an authoritative value.
+    /// </summary>
+    public string ComputeCanonicalDigest()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteNumber("schemaVersion", SchemaVersion);
+            writer.WriteString("taskId", TaskId);
+            writer.WriteString("runId", RunId);
+            writer.WriteNumber("attempt", Attempt);
+            writer.WriteString("operationId", OperationId.ToString("D"));
+            writer.WriteString("bindingDigest", BindingDigest);
+            writer.WriteString("operation", Operation);
+            writer.WritePropertyName("arguments");
+            WriteCanonicalElement(writer, Arguments);
+            writer.WriteEndObject();
+            writer.Flush();
+        }
+        return Convert.ToHexStringLower(SHA256.HashData(buffer.WrittenSpan));
+    }
+
+    public BrokerLedgerRequest ToLedgerRequest() =>
+        new(RunId, OperationId, ComputeCanonicalDigest(), Operation);
+
+    private static void WriteCanonicalElement(Utf8JsonWriter writer, JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                writer.WriteStartObject();
+                foreach (var property in element.EnumerateObject().OrderBy(item => item.Name, StringComparer.Ordinal))
+                {
+                    writer.WritePropertyName(property.Name);
+                    WriteCanonicalElement(writer, property.Value);
+                }
+                writer.WriteEndObject();
+                break;
+            case JsonValueKind.Array:
+                writer.WriteStartArray();
+                foreach (var item in element.EnumerateArray())
+                    WriteCanonicalElement(writer, item);
+                writer.WriteEndArray();
+                break;
+            case JsonValueKind.String:
+                writer.WriteStringValue(element.GetString());
+                break;
+            case JsonValueKind.Number:
+                if (element.TryGetInt64(out var integer))
+                    writer.WriteNumberValue(integer);
+                else if (element.TryGetDecimal(out var decimalValue))
+                    writer.WriteNumberValue(decimalValue);
+                else
+                    writer.WriteNumberValue(element.GetDouble());
+                break;
+            case JsonValueKind.True:
+                writer.WriteBooleanValue(true);
+                break;
+            case JsonValueKind.False:
+                writer.WriteBooleanValue(false);
+                break;
+            case JsonValueKind.Null:
+                writer.WriteNullValue();
+                break;
+            default:
+                throw new InvalidOperationException("Unsupported JSON token in canonical broker request.");
+        }
     }
 }
 
