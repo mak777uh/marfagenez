@@ -360,8 +360,6 @@ internal static class Program
                 await parentClient.ConnectAsync(IPAddress.Loopback, loopbackPort).WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
                 using var accepted = await parentAccept.WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
             }
-            using var childAcceptCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var childAccept = listener.AcceptTcpClientAsync(childAcceptCancellation.Token).AsTask();
             var loopbackReportPath = Path.Combine(workspace, "loopback-report.txt");
             var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -393,20 +391,13 @@ internal static class Program
                     "AppContainer ACP process can write its workspace and is denied a protected sibling.");
 
                 var loopbackStatus = File.ReadAllText(loopbackReportPath).Trim();
+                var childConnected = listener.Pending();
+                if (childConnected)
+                {
+                    using var acceptedChild = listener.AcceptTcpClient();
+                }
                 Assert(loopbackStatus == "DENIED_ACCESS",
                     "AppContainer ACP process is denied loopback access after the parent listener positive control (status: " + loopbackStatus + ").");
-                var childConnected = false;
-                try
-                {
-                    using var acceptedChild = await childAccept.WaitAsync(TimeSpan.FromSeconds(1)).ConfigureAwait(false);
-                    childConnected = true;
-                }
-                catch (TimeoutException)
-                {
-                    childAcceptCancellation.Cancel();
-                    try { using var ignored = await childAccept.ConfigureAwait(false); }
-                    catch (OperationCanceledException) { }
-                }
                 Assert(!childConnected, "No AppContainer loopback connection reached the parent listener.");
 
                 var childPid = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
