@@ -229,7 +229,8 @@ public sealed partial class BrokerIdempotencyLedger
     internal async Task<BrokerLedgerResult> ExecuteAuthorizedAsync(
         BrokerWireRequest wireRequest,
         Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<bool>>? authorizeContext = null)
     {
         ArgumentNullException.ThrowIfNull(wireRequest);
         ArgumentNullException.ThrowIfNull(operation);
@@ -254,6 +255,21 @@ public sealed partial class BrokerIdempotencyLedger
             await transaction.CommitAsync(cancellationToken);
             return new BrokerLedgerResult(
                 BrokerLedgerDisposition.Denied, null, deniedSequence, authorization);
+        }
+
+        // Context authorization runs inside the same write transaction and before
+        // both new execution and idempotent replay. This prevents a stale/revoked
+        // agent session from replaying a previously accepted task mutation.
+        if (authorizeContext is not null &&
+            !await authorizeContext(connection, transaction, cancellationToken))
+        {
+            var contextDenied = BrokerAuthorizationResult.Deny(
+                request.Operation, BrokerDenyReason.AgentSessionMismatch);
+            var contextDeniedSequence = await AppendAuditAsync(
+                connection, transaction, request, "DENIED", null, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new BrokerLedgerResult(
+                BrokerLedgerDisposition.Denied, null, contextDeniedSequence, contextDenied);
         }
 
         if (existing is not null)
