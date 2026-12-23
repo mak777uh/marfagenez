@@ -76,6 +76,42 @@ switch ($Command) {
                          -not $harnessInventory.Collection.SoftwareInstalledOrUpdated -and
                          -not $harnessInventory.Collection.MachineStateChanged) 'Native harness H0 discovery is read-only and performs no execution, credential/config access or network activity.'
         Assert-Condition ($harnessInventoryText -notmatch '(?i)"(password|access_token|refresh_token|client_secret|private_key|api_key)"\s*:') 'Native harness H0 report schema contains no credential-value fields.'
+
+        $harnessInventoryOutputPath = Join-Path $repoRoot (".harness-inventory-output-test-$PID.json")
+        try {
+            if (Test-Path -LiteralPath $harnessInventoryOutputPath) {
+                throw 'H0 inventory output-test path unexpectedly exists.'
+            }
+            $outputInvocation = & $harnessInventoryScript -OutputPath $harnessInventoryOutputPath
+            $outputJson = ($outputInvocation -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop
+            $writtenJson = Get-Content -LiteralPath $harnessInventoryOutputPath -Raw | ConvertFrom-Json -ErrorAction Stop
+            Assert-Condition ($outputJson.SchemaVersion -eq 1 -and $writtenJson.SchemaVersion -eq 1) 'H0 discovery emits valid JSON to stdout and a new local report file.'
+
+            $outputHashBeforeOverwrite = (Get-FileHash -LiteralPath $harnessInventoryOutputPath -Algorithm SHA256).Hash
+            $overwriteRejected = $false
+            try {
+                $null = & $harnessInventoryScript -OutputPath $harnessInventoryOutputPath
+            }
+            catch {
+                $overwriteRejected = $true
+            }
+            $outputHashAfterOverwrite = (Get-FileHash -LiteralPath $harnessInventoryOutputPath -Algorithm SHA256).Hash
+            Assert-Condition ($overwriteRejected -and $outputHashBeforeOverwrite -eq $outputHashAfterOverwrite) 'H0 report output refuses overwrite and preserves existing file bytes.'
+
+            $uncOutputRejected = $false
+            try {
+                $null = & $harnessInventoryScript -OutputPath '\\127.0.0.1\share\harness-inventory.json'
+            }
+            catch {
+                $uncOutputRejected = $true
+            }
+            Assert-Condition $uncOutputRejected 'H0 report output rejects UNC paths before any network access.'
+        }
+        finally {
+            if (Test-Path -LiteralPath $harnessInventoryOutputPath) {
+                Remove-Item -LiteralPath $harnessInventoryOutputPath -Force -ErrorAction SilentlyContinue
+            }
+        }
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
