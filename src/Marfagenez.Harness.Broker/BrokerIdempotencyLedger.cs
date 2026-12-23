@@ -111,7 +111,7 @@ public sealed partial class BrokerIdempotencyLedger
     /// idempotency row and audit row commit atomically. A callback exception rolls
     /// back every database mutation and leaves the key retryable.
     /// </summary>
-    public async Task<BrokerLedgerResult> ExecuteAsync(
+    internal async Task<BrokerLedgerResult> ExecuteAsync(
         BrokerLedgerRequest request,
         Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
         CancellationToken cancellationToken = default)
