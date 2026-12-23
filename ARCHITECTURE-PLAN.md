@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.4 — native suspended ACP launch, AppContainer descendant evidence and remaining H4 gaps  
+**Версия:** 3.5 — optional AppContainer integrated into ACP; N1 loopback runtime probe in validation  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1367,9 +1367,9 @@ Legacy импортируется выборочно, read-only:
 
 | Область | Состояние на 2026-12-23 | Что именно подтверждено | Что НЕ подтверждено |
 |---|---|---|---|
-| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; exact-head CI for PR #69 passed | Master push CI after PR #69 merge (run 51269052875) passed; no local .NET SDK claim |
+| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; PR #71 AppContainer ACP integration exact-head CI and master push CI passed | No local .NET SDK claim; no full H4 workloads |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
-| ACP adapter | DONE/PARTIAL | Native `CreateProcessW` + `CREATE_SUSPENDED` + `PROC_THREAD_ATTRIBUTE_JOB_LIST`; exact Job Object membership checked before `ResumeThread`; explicit sorted stdio `HANDLE_LIST`; filtered environment; root-exit and session-disposal descendant cleanup; 31 ACP assertions passed in Windows CI | AppContainer/LPAC and restricted-token integration, effective token policy, process mitigations/resource limits, hostile-process tests, H4 |
+| ACP adapter | DONE/PARTIAL | Native suspended `CreateProcessW`, creation-time Job Object + exact pre-resume membership, explicit three-handle stdio allowlist, root/descendant teardown; optional zero-capability AppContainer context with package SID/capability/token checks; 39 ACP assertions passed | AppContainer is not yet mandatory/default for untrusted harnesses; LPAC/restricted token, mitigations/resource limits, broker identity, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
 | Durable idempotency/audit | DONE | SQLite WAL/FULL, request digest, replay/conflict, append-only hash-chain audit и тесты | Полная операционная recovery/retention policy на всех crash points |
 | Run authority/quotas | DONE | Durable authority state, capabilities/sources, revoke/CAS, atomic quota reservation, replay reauthorization | Полный broker-to-OS enforcement end-to-end |
@@ -1377,22 +1377,22 @@ Legacy импортируется выборочно, read-only:
 | Evidence snapshots | DONE | Immutable SQLite BLOB snapshots, source allowlist, per-run authorization, bounded reads, digest checks | Реальный безопасный source acquisition/root resolver и parser sandbox |
 | Artifact quarantine | DONE | In-memory и SQLite schema-v7 store, Stage/Validate/Seal/ReadSealed, quota/audit/digest checks | Запуск внешних валидаторов в изоляции; filesystem CAS пока не заменяет SQLite BLOB authority |
 | Windows relative file open | PARTIAL | Узкий NtCreateFile child-open primitive относительно удерживаемого parent handle и тест переименования родителя | Reparse/hardlink policy, descendant handle traversal, safe publish/rename, crash recovery, full artifact-store integration |
-| AppContainer suspended launch | PARTIAL | Disposable probe: `CREATE_SUSPENDED`, AppContainer token/package SID verified before resume, creation-time Job Object membership, child + grandchild inherit the same package SID and are verified against the exact parent-held Job Object | Not integrated into ACP native launcher; no LPAC/restricted token composition, mitigation/resource policy, network/registry/credential denial evidence |
-| Workspace ACL | PARTIAL | Disposable probe proves package SID workspace read/write, protected-sibling read/write denial, and same-package descendant creation under Job Object containment | General filesystem confinement, reparse/hardlink/TOCTOU, registry, other roots, all Windows builds; no production workspace policy |
-| AppContainer network | SPECIFIED | Separate N1 loopback and N2 controlled non-loopback acceptance design, capability inventory | No runtime network-denial test; empty capability list alone is not a network proof |
+| AppContainer suspended launch | PARTIAL | Optional ACP-integrated per-run profile with zero declared capabilities; `TokenIsAppContainer`, exact package SID, zero `TokenCapabilities` and Job Object membership verified before resume; workspace ACL and descendant identity tested | Optional rather than broker-required; no LPAC/restricted-token composition, mitigation/resource policy, full filesystem/registry/credential denial |
+| Workspace ACL | PARTIAL | ACP AppContainer test proves package SID workspace write, protected-sibling read/write denial, descendant package SID + Job membership, and per-run workspace cleanup | Disposable temp workspace only; general filesystem confinement, reparse/hardlink/TOCTOU, other roots, registry, crash recovery and production artifact storage remain open |
+| AppContainer network | IN_PROGRESS | PR #72 adds N1 loopback attempt through ACP with parent listener positive control; only explicit WSAEACCES/AccessDenied counts as denial, timeout/unreachable is inconclusive | Exact-head Windows CI pending at this update; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
 | Scientific core | NOT_STARTED/PARTIAL | Architecture, task/evidence/math contracts and legacy knowledge boundaries exist | New executable scientific runtime, integrated L1–L4 model, reproducible experiment runner and first new scientific result |
 
-Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, hostile-process/breakaway assurance, integrated AppContainer ACP launch, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
+Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
 
 ### 18.3. Главные открытые блокеры
 
-1. **Нет интегрированной H4 launch policy.** ACP post-start Job Object race закрыт native suspended launcher. Осталось объединить этот launcher с per-run AppContainer/LPAC or restricted-token policy, workspace ACL, token verification, mitigations, resource limits and IPC identity binding. Until then ACP is lifecycle transport, not H4.
-2. **Нет end-to-end OS boundary.** AppContainer token/ACL probes — отдельные узкие доказательства. Нет интегрированного профиля, который ограничивает файловую систему, registry, network, process/desktop access, handles и IPC и проверяет всё это adversarial tests.
+1. **Нет broker-required H4 launch policy.** Optional per-run AppContainer profile/workspace is now integrated into ACP and verified before resume. It is not yet mandatory for untrusted profiles; LPAC/restricted-token hardening, mitigations, resource limits, IPC identity binding, network and full filesystem policy remain open. Until those gates pass, ACP is not H4.
+2. **Нет end-to-end OS boundary.** An optional integrated AppContainer path now exists, but it proves only package identity, zero declared capabilities, one workspace ACL boundary and descendant containment. It does not yet constrain/verify all filesystem roots, registry, network, process/desktop access, credentials, handles and IPC under adversarial tests.
 3. **Process-tree evidence is cooperative and partial.** Runtime child/grandchild termination tests now pass for explicit termination and last-handle close, and ACP root exit kills remaining descendants. Breakaway attribution remains inconclusive on hosted CI because the runner is already in an outer Job Object; a runner outside an outer job and hostile-process/orphan suite are still required.
 4. **Нет безопасного production artifact filesystem store.** SQLite BLOB store остаётся authoritative. Handle-relative primitive ещё не является безопасным CAS: необходимы reparse/hardlink/TOCTOU checks, stable file identity, safe publication, crash recovery и согласование filesystem/SQLite.
-5. **Нет реального network denial evidence.** N1 и N2 должны иметь положительные контроли; timeout/DNS failure не выдавать за policy denial. Inconclusive остаётся inconclusive.
+5. **Network denial evidence is incomplete.** PR #72 adds N1 loopback runtime probe with parent positive control; exact-head CI is pending. N2 and other network classes still need controlled fixtures; timeout/DNS/unreachable must remain INCONCLUSIVE, never policy denial.
 6. **Не закрыт broker IPC identity binding.** Нужны per-run endpoint DACL, получение реального caller token/package SID, binding к run, reauthorization каждого сообщения и отрицательные тесты spoof/replay/cross-run.
 7. **Не завершён code-intelligence benchmark.** Нельзя объявить donor/engine победителем без одинакового frozen workload, source-only baseline, точности, coverage, freshness, latency, cost и security gates.
 8. **Не создана научная вертикаль новой системы.** Инфраструктурные PR не являются научным прогрессом. Нужен первый объектный результат: определения → competing hypotheses → различающее предсказание → эксперимент/данные → математический объект → независимая проверка → практическое применение.
@@ -1409,7 +1409,9 @@ Legacy импортируется выборочно, read-only:
 - [x] PR #66 breakaway policy probe merged; hosted-runner result explicitly remains INCONCLUSIVE because the runner is already inside an outer Job Object.
 - [x] PR #68 AppContainer child/grandchild + package SID + exact Job Object membership probe merged after exact-head Windows CI success.
 - [x] PR #69 native suspended ACP launcher and explicit stdio handle list merged after exact-head Windows CI success.
-- [x] Master push CI for PR #69 merge commit `3f89e15521c598fd4d1cbec0a135428054362354` passed on run 51269052875.
+- [x] PR #71 optional per-run zero-capability AppContainer context integrated into ACP; exact-head CI passed with 39 ACP assertions.
+- [x] Master push CI for PR #71 merge commit `e1a71bb411bab2ee7f2a2304bb452ab8ec1fc92f` passed on run 51272902324.
+- [ ] PR #72 N1 loopback denial probe: exact-head Windows CI pending; do not mark network denial proven until its result is inspected.
 - [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
 - [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
@@ -1438,13 +1440,17 @@ Legacy импортируется выборочно, read-only:
 
 #### W3 — довести Windows H4 boundary
 
-- [ ] Выбрать и зафиксировать per-run AppContainer/LPAC strategy; не смешивать совместимость и безопасность.
-- [ ] Реализовать token hardening/restricted token и минимальный integrity level там, где это требуется threat model; проверять фактический token после создания.
-- [ ] Создавать per-run identity, ACL и workspace; проверять все доступные пути, profile/temp/cache, registry и системные каталоги.
+- [x] Integrate an optional per-run regular AppContainer profile into ACP with zero declared capabilities; this is a first enforcement path, not H4 approval.
+- [x] Before resume, verify `TokenIsAppContainer`, exact `TokenAppContainerSid`, zero `TokenCapabilities` and exact Job Object membership.
+- [x] Create per-run workspace/profile-local temp/data paths with explicit ACLs; verify workspace write and protected-sibling read/write denial.
+- [x] Verify an ACP descendant inherits the same package SID and Job Object membership; drain the job before profile/workspace cleanup.
+- [ ] Make AppContainer policy mandatory for untrusted harness profiles through broker-owned policy; no silent current-user fallback for those profiles.
+- [ ] Decide whether LPAC/restricted-token composition and lower integrity are required by the threat model; implement and verify actual token state where required.
+- [ ] Extend the workspace boundary to all approved roots, profile/temp/cache, registry and system directories; add handle-relative/reparse/hardlink/TOCTOU proofs.
 - [ ] Завершить handle-relative filesystem broker: reject reparse points, hardlinks, ADS/path tricks, rename/TOCTOU; проверить stable file IDs и directory ancestry.
 - [ ] Сделать crash-safe publication protocol для content-addressed artifacts и SQLite/filesystem reconciliation. До прохождения acceptance оставить SQLite BLOB authoritative.
-- [ ] Реализовать N1 loopback runtime probe с host positive control; никакого CheckNetIsolation exemption.
-- [ ] Реализовать N2 controlled non-loopback fixture с positive control и policy-specific evidence; если runner не позволяет достоверную проверку — INCONCLUSIVE.
+- [ ] N1 loopback runtime probe added in PR #72 with parent positive control and no CheckNetIsolation exemption; await exact-head CI and inspect socket result.
+- [ ] Реализовать N2 controlled non-loopback/private-network fixture with positive control and policy-specific evidence; if runner cannot prove denial, mark INCONCLUSIVE.
 - [ ] Проверить IPv4/IPv6, DNS, TCP/UDP, proxy bypass, loopback, LAN, metadata endpoints и child-process inheritance в границах доступных controlled fixtures.
 - [ ] Проверить process/desktop/UI/clipboard/window isolation либо явно ограничить threat model и profile scope.
 - [ ] IPC: per-run endpoint DACL, server-side token/package SID binding, message/run binding, size/type bounds, reauthorize each request, replay/cross-run/spoof tests.
@@ -1585,4 +1591,23 @@ PR #66's CI log explicitly says: “Breakaway denial is inconclusive because the
 Master push CI after PR #68 passed on run `51267853690`. Master push CI after PR #69 passed on run `51269052875` for merge commit `3f89e15521c598fd4d1cbec0a135428054362354`.
 
 The ACP launch race described in earlier versions is closed for the ACP adapter path: process creation is suspended, Job Object membership is established at creation, and membership is verified before resume. The security boundary is still incomplete: the process runs as the current Windows identity. Do not approve unattended untrusted harnesses.
+
+
+
+### 18.9. ACP AppContainer integration and N1 network probe (2026-12-23)
+
+**PR #71 — merged**
+- PR head: `db073080dbd3c570f542484052eafe33d0b2faf7`
+- Exact-head Windows CI: run `51272455290`, success.
+- Merge commit: `e1a71bb411bab2ee7f2a2304bb452ab8ec1fc92f`
+- Master push CI: run `51272902324`, success.
+- ACP tests: `39 ACP assertions` passed.
+- Runtime evidence: unique per-run regular AppContainer profile with zero declared capabilities; token's AppContainer flag, exact package SID, zero TokenCapabilities and Job Object membership verified before `ResumeThread`; workspace write succeeds; protected-sibling read/write is denied; ACP descendant has same package SID and Job membership; session teardown drains the process tree and removes the disposable workspace.
+- Boundary: AppContainer context is optional in the public ACP launch spec; omission still means current-user lifecycle-only mode. This is not H4 and is not approved for unattended untrusted harnesses.
+
+**PR #72 — open, N1 loopback probe**
+- Current head: `83c2c6ed62144822d2af6189d483c0963ca7dd80`
+- Windows CI run: `51273210343`, in progress when this plan update was authored.
+- Test design: parent binds a loopback listener and completes a positive-control connection; the AppContainer child attempts the same connection. Only explicit `WSAEACCES` / `SocketError.AccessDenied` is a denial. Connection success fails; timeout, refused or unreachable is INCONCLUSIVE. No loopback exemptions are created.
+- Do not mark N1 passed until exact-head CI logs show the explicit denial result. N1 does not prove N2 non-loopback or Internet egress denial.
 
