@@ -60,6 +60,21 @@ public sealed partial class BrokerIdempotencyLedger
                     FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE RESTRICT
                 ) WITHOUT ROWID;
 
+                CREATE TRIGGER broker_task_run_revision_guard
+                BEFORE UPDATE ON broker_task_runs
+                WHEN NEW.revision <> OLD.revision + 1 OR NOT (
+                    NEW.state = OLD.state OR
+                    (OLD.state = 'Created' AND NEW.state IN ('Planned', 'Cancelled', 'Failed')) OR
+                    (OLD.state = 'Planned' AND NEW.state IN ('Active', 'Cancelled', 'Failed')) OR
+                    (OLD.state = 'Active' AND NEW.state IN ('Paused', 'Verifying', 'Failed', 'Cancelled', 'RecoveryRequired')) OR
+                    (OLD.state = 'Paused' AND NEW.state IN ('Active', 'Cancelled', 'Failed', 'RecoveryRequired')) OR
+                    (OLD.state = 'Verifying' AND NEW.state IN ('Active', 'Completed', 'Failed', 'Cancelled', 'RecoveryRequired')) OR
+                    (OLD.state = 'RecoveryRequired' AND NEW.state IN ('Paused', 'Failed', 'Cancelled'))
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'Invalid task state transition or revision.');
+                END;
+
                 CREATE TABLE broker_task_agents (
                     agent_id TEXT PRIMARY KEY,
                     task_run_id TEXT NOT NULL,
@@ -116,6 +131,19 @@ public sealed partial class BrokerIdempotencyLedger
                 ) WITHOUT ROWID;
                 CREATE INDEX broker_task_leases_active
                     ON broker_task_agent_leases(agent_id, state, expires_at_utc);
+                CREATE UNIQUE INDEX broker_task_one_active_lease
+                    ON broker_task_agent_leases(agent_id) WHERE state = 'Active';
+                CREATE TRIGGER broker_task_lease_identity_immutable
+                BEFORE UPDATE OF agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc
+                ON broker_task_agent_leases
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task agent lease identity is immutable.');
+                END;
+                CREATE TRIGGER broker_task_leases_no_delete
+                BEFORE DELETE ON broker_task_agent_leases
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task agent leases are retained for audit.');
+                END;
 
                 CREATE TABLE broker_task_events (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -139,6 +167,16 @@ public sealed partial class BrokerIdempotencyLedger
                 );
                 CREATE INDEX broker_task_events_by_run
                     ON broker_task_events(task_run_id, sequence);
+                CREATE TRIGGER broker_task_event_actor_guard
+                BEFORE INSERT ON broker_task_events
+                WHEN NEW.actor_agent_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM broker_task_agents AS actor
+                    WHERE actor.agent_id = NEW.actor_agent_id
+                      AND actor.task_run_id = NEW.task_run_id
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task journal actor does not belong to this task run.');
+                END;
 
                 CREATE TRIGGER broker_task_events_no_update
                 BEFORE UPDATE ON broker_task_events
@@ -170,6 +208,19 @@ public sealed partial class BrokerIdempotencyLedger
                 CREATE INDEX broker_task_checkpoints_latest
                     ON broker_task_checkpoints(task_run_id, agent_id, checkpoint_sequence DESC);
 
+                CREATE TRIGGER broker_task_checkpoint_agent_guard
+                BEFORE INSERT ON broker_task_checkpoints
+                WHEN NOT EXISTS (
+                    SELECT 1 FROM broker_task_agents AS agent
+                    WHERE agent.agent_id = NEW.agent_id
+                      AND agent.task_run_id = NEW.task_run_id
+                      AND agent.lease_epoch = NEW.lease_epoch
+                      AND agent.state IN ('Active', 'Waiting')
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'Checkpoint agent, task or lease epoch is not current.');
+                END;
+
                 CREATE TRIGGER broker_task_checkpoints_no_update
                 BEFORE UPDATE ON broker_task_checkpoints
                 BEGIN
@@ -194,6 +245,18 @@ public sealed partial class BrokerIdempotencyLedger
                 ) WITHOUT ROWID;
                 CREATE INDEX broker_task_file_claims_by_agent
                     ON broker_task_file_claims(task_run_id, agent_id);
+
+                CREATE TRIGGER broker_task_file_claim_agent_guard
+                BEFORE INSERT ON broker_task_file_claims
+                WHEN NOT EXISTS (
+                    SELECT 1 FROM broker_task_agents AS agent
+                    WHERE agent.agent_id = NEW.agent_id
+                      AND agent.task_run_id = NEW.task_run_id
+                      AND agent.state IN ('Ready', 'Active', 'Waiting')
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'File claim agent does not belong to an active task run.');
+                END;
 
                 CREATE TRIGGER broker_task_file_claim_conflict
                 BEFORE INSERT ON broker_task_file_claims
