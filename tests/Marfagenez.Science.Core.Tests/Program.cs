@@ -218,7 +218,7 @@ internal static class Program
         Console.WriteLine("[PASS] " + message);
     }
 
-    private sealed record ExperimentDefinition(
+    public sealed record ExperimentDefinition(
         int SchemaVersion,
         string ExperimentId,
         string ModelVersion,
@@ -228,5 +228,5 @@ internal static class Program
         CycleDisturbance Disturbance,
         int MaximumRecoverySteps);
 
-    private sealed record UnitDefinition(string TimeStep, string Integrity, string Energy);
+    public sealed record UnitDefinition(string TimeStep, string Integrity, string Energy);
 }
