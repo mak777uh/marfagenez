@@ -34,7 +34,8 @@ public sealed record CycleParameters(
             Process3EnergyCostMicrojoulesPerStep < 0 ||
             MaximumEnergyMicrojoules <= 0)
             throw new ArgumentOutOfRangeException(nameof(CycleParameters), "Energy values must be non-negative and the capacity must be positive.");
-        if (MaximumEnergyMicrojoules < Process2EnergyCostMicrojoulesPerStep + Process3EnergyCostMicrojoulesPerStep)
+        var completeCycleCost = checked(Process2EnergyCostMicrojoulesPerStep + Process3EnergyCostMicrojoulesPerStep);
+        if (MaximumEnergyMicrojoules < completeCycleCost)
             throw new ArgumentException("Energy capacity must be able to fund one complete P2/P3 cycle.", nameof(MaximumEnergyMicrojoules));
     }
 
@@ -110,6 +111,8 @@ public static class RegenerativeCycleModel
         parameters.Validate();
         state.Validate(parameters);
         disturbance.Validate();
+        if (!Enum.IsDefined(topology))
+            throw new ArgumentOutOfRangeException(nameof(topology));
 
         var allocation = Evaluate(state, parameters);
         var p1Repair = allocation.Activity.P1 ? parameters.Process1RepairPermillePerStep : 0;
@@ -177,8 +180,8 @@ public static class RegenerativeCycleModel
         if (p3)
             energy -= parameters.Process3EnergyCostMicrojoulesPerStep;
 
-        var consumed = (p2 ? parameters.Process2EnergyCostMicrojoulesPerStep : 0) +
-            (p3 ? parameters.Process3EnergyCostMicrojoulesPerStep : 0);
+        var consumed = checked((p2 ? parameters.Process2EnergyCostMicrojoulesPerStep : 0) +
+            (p3 ? parameters.Process3EnergyCostMicrojoulesPerStep : 0));
         return new Allocation(new ProcessActivity(p1, p2, p3), energy, intake, consumed);
     }
 
