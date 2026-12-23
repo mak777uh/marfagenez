@@ -206,6 +206,14 @@ public static class BrokerWireCodec
                        TryString(arguments, "stagingId", 1, 128, out var stagingId) &&
                        IsOpaqueId(stagingId);
 
+            case BrokerOperations.TaskCheckpointAppend:
+                return HasOnlyProperties(arguments, "checkpoint") &&
+                       HasRequiredProperties(arguments, "checkpoint") &&
+                       arguments.TryGetProperty("checkpoint", out var checkpoint) &&
+                       checkpoint.ValueKind == JsonValueKind.Object &&
+                       BrokerTaskJournalRules.ValidateCheckpoint(
+                           Encoding.UTF8.GetBytes(checkpoint.GetRawText())).IsValid;
+
             case BrokerOperations.ProgressAppend:
                 return HasOnlyProperties(arguments, "eventType", "summary", "references") &&
                        HasRequiredProperties(arguments, "eventType", "summary") &&
