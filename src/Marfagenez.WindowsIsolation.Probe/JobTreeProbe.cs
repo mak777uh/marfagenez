@@ -255,6 +255,7 @@ internal static class JobTreeProbe
                     error == 5 ? "denied-as-expected" : "unexpected-create-error");
             }
 
+            var terminated = false;
             try
             {
                 if (!IsProcessInJob(processInfo.Process, IntPtr.Zero, out var inAnyJob))
@@ -263,12 +264,18 @@ internal static class JobTreeProbe
                     Fail("TerminateProcess(breakaway child)");
                 var wait = WaitForSingleObject(processInfo.Process, 5000);
                 if (wait != 0) throw new TimeoutException("Suspended breakaway child did not terminate.");
+                terminated = true;
                 return new BreakawayResult(true, false, 0, inAnyJob, parentInAnyJob,
                     parentInAnyJob ? "inconclusive-parent-already-in-job" :
                     inAnyJob ? "created-but-still-in-a-job" : "breakaway-succeeded");
             }
             finally
             {
+                if (!terminated)
+                {
+                    _ = TerminateProcess(processInfo.Process, 0xE1B0);
+                    _ = WaitForSingleObject(processInfo.Process, 5000);
+                }
                 _ = CloseHandle(processInfo.Thread);
                 _ = CloseHandle(processInfo.Process);
             }
