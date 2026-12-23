@@ -49,6 +49,7 @@ internal static class Program
             await TestDurableArtifactQuarantine();
             await TestLedgerSchemaMigration();
             await TestTaskJournalSchema();
+            await TestTaskJournalV1ToV2Migration();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization, task-journal and ledger assertions.");
             return 0;
@@ -511,7 +512,7 @@ internal static class Program
             }
 
             Assert(Convert.ToInt64(await ScalarAsync(
-                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 1,
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 2,
                 "Opening the broker ledger initializes the independent task-journal schema version.");
 
             await ExecuteAsync("""
@@ -749,8 +750,173 @@ internal static class Program
 
             await BrokerIdempotencyLedger.OpenAsync(databasePath);
             Assert(Convert.ToInt64(await ScalarAsync(
-                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 1,
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 2,
                 "Reopening an existing broker ledger leaves the task-journal schema stable.");
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static async Task TestTaskJournalV1ToV2Migration()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezTaskJournalV1MigrationTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "legacy-journal.db");
+        try
+        {
+            await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await ledger.RegisterRunAsync(CreateBinding(runId: "migration-journal-run"));
+
+            await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await connection.OpenAsync();
+                await using (var pragmas = connection.CreateCommand())
+                {
+                    pragmas.CommandText = "PRAGMA foreign_keys = ON;";
+                    await pragmas.ExecuteNonQueryAsync();
+                }
+
+                async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
+                {
+                    await using var command = connection.CreateCommand();
+                    command.CommandText = sql;
+                    foreach (var parameter in parameters)
+                        command.Parameters.AddWithValue(parameter.Name, parameter.Value);
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                await ExecuteAsync("""
+                    INSERT INTO broker_task_runs
+                        (task_run_id, run_id, task_id, attempt, state, revision, created_at_utc, updated_at_utc)
+                    VALUES ('migration-task-run', 'migration-journal-run', 'task-migration', 1,
+                            'Verifying', 1, '2026-12-24T00:00:00Z', '2026-12-24T00:00:01Z');
+                    """);
+                await ExecuteAsync("""
+                    INSERT INTO broker_task_agents
+                        (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                    VALUES ('migration-agent-main', 'migration-task-run', 'Main', NULL, 'Active', 1,
+                            '2026-12-24T00:00:00Z', '2026-12-24T00:00:01Z');
+                    """);
+                await ExecuteAsync("""
+                    INSERT INTO broker_task_agent_leases
+                        (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
+                    VALUES ('migration-agent-main', 1, $digest, '2026-12-24T00:00:00Z',
+                            '2099-12-31T23:59:59Z', 'Active');
+                    """, ("$digest", Digest));
+                await ExecuteAsync("""
+                    INSERT INTO broker_task_events
+                        (task_run_id, revision, event_type, actor_agent_id, prior_state, next_state,
+                         payload_digest, occurred_at_utc, previous_hash, event_hash)
+                    VALUES ('migration-task-run', 1, 'TASK_STATE_CHANGED', 'migration-agent-main',
+                            'Active', 'Verifying', $digest, '2026-12-24T00:00:01Z', $zero, $event);
+                    """, ("$digest", Digest), ("$zero", new string('0', 64)), ("$event", new string('a', 64)));
+                await ExecuteAsync("""
+                    INSERT INTO broker_task_checkpoints
+                        (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
+                         payload_json, payload_digest, canonical_sha256, created_at_utc,
+                         previous_hash, event_hash)
+                    VALUES ('migration-task-run', 'migration-agent-main', 1, 1, 'verification',
+                            '{}', $digest, $canonical, '2026-12-24T00:00:01Z', $zero, $event);
+                    """, ("$digest", Digest), ("$canonical", new string('b', 64)),
+                    ("$zero", new string('0', 64)), ("$event", new string('c', 64)));
+
+                // Recreate a genuine v1 state: retain all legacy rows, remove only v2 additions.
+                await ExecuteAsync("""
+                    DROP TRIGGER broker_task_events_v1_frozen_insert;
+                    DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
+                    DROP TABLE broker_task_journal_entries;
+                    DROP TABLE broker_task_journal_heads;
+                    UPDATE broker_task_journal_meta SET schema_version = 1 WHERE singleton = 1;
+                    """);
+            }
+
+            var migrated = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await using (var verify = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false
+            }.ToString()))
+            {
+                await verify.OpenAsync();
+                async Task<long> ScalarLong(string sql)
+                {
+                    await using var command = verify.CreateCommand();
+                    command.CommandText = sql;
+                    return Convert.ToInt64(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                Assert(await ScalarLong("SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;") == 2,
+                    "A v1 task-journal schema migrates to v2.");
+                Assert(await ScalarLong("SELECT COUNT(*) FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
+                    "Migration creates one shared-order head for each legacy task run.");
+                Assert(await ScalarLong("SELECT legacy_event_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1 &&
+                       await ScalarLong("SELECT legacy_checkpoint_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
+                    "The baseline records the exact legacy event and checkpoint counts.");
+                Assert(await ScalarLong("SELECT next_sequence FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
+                    "The first v2 suffix sequence starts at one without inventing legacy interleaving.");
+
+                await using var hashCommand = verify.CreateCommand();
+                hashCommand.CommandText = """
+                    SELECT head_hash = legacy_baseline_hash AND length(legacy_baseline_hash) = 64
+                    FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';
+                    """;
+                Assert(Convert.ToInt64(await hashCommand.ExecuteScalarAsync(),
+                    System.Globalization.CultureInfo.InvariantCulture) == 1,
+                    "The migrated head is anchored to a 64-character legacy set-commitment hash.");
+            }
+
+            await using (var frozen = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await frozen.OpenAsync();
+                await using var insert = frozen.CreateCommand();
+                insert.CommandText = """
+                    INSERT INTO broker_task_events
+                        (task_run_id, revision, event_type, actor_agent_id, prior_state, next_state,
+                         payload_digest, occurred_at_utc, previous_hash, event_hash)
+                    VALUES ('migration-task-run', 2, 'TASK_STATE_CHANGED', 'migration-agent-main',
+                            'Verifying', 'Completed', $digest, '2026-12-24T00:00:02Z', $zero, $event);
+                    """;
+                insert.Parameters.AddWithValue("$digest", Digest);
+                insert.Parameters.AddWithValue("$zero", new string('0', 64));
+                insert.Parameters.AddWithValue("$event", new string('d', 64));
+                await ExpectThrowsAsync<SqliteException>(() => insert.ExecuteNonQueryAsync(),
+                    "Legacy v1 event inserts are frozen after migration.");
+            }
+
+            await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await using (var repeat = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false
+            }.ToString()))
+            {
+                await repeat.OpenAsync();
+                await using var command = repeat.CreateCommand();
+                command.CommandText = """
+                    SELECT legacy_baseline_hash FROM broker_task_journal_heads
+                    WHERE task_run_id = 'migration-task-run';
+                    """;
+                var baseline = Convert.ToString(await command.ExecuteScalarAsync(),
+                    System.Globalization.CultureInfo.InvariantCulture);
+                Assert(baseline is { Length: 64 },
+                    "Reopening an already migrated journal preserves its legacy baseline.");
+            }
         }
         finally
         {
