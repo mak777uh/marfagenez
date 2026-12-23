@@ -84,7 +84,10 @@ internal static class Program
                 EnvironmentOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                 {
                     ["GOOSE_PATH_ROOT"] = gooseDataRoot,
-                    ["GOOSE_TELEMETRY_ENABLED"] = "false"
+                    ["GOOSE_TELEMETRY_ENABLED"] = "false",
+                    ["GOOSE_PROVIDER"] = "ollama",
+                    ["GOOSE_MODEL"] = "marfagenez-ci-no-network-fixture",
+                    ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
                 },
                 AppContainerContext = context,
                 InitializeTimeout = TimeSpan.FromSeconds(30),
