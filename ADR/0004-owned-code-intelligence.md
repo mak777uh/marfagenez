@@ -54,6 +54,7 @@ Proposed operator commands:
 
 ```powershell
 pwsh ./run.ps1 code status
+pwsh ./run.ps1 code files --contains "NamespaceOrFileName" --limit 50
 pwsh ./run.ps1 code index --workspace <assigned-workspace>
 pwsh ./run.ps1 code search "symbol or concept"
 pwsh ./run.ps1 code symbol "Namespace.Type.Method"
