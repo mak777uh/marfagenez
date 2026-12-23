@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Marfagenez.Harness.Broker;
 using Microsoft.Data.Sqlite;
 
@@ -42,6 +43,7 @@ internal static class Program
             TestEvidenceSnapshotCatalog();
             TestWireCodec();
             TestResponseCodec();
+            TestTaskJournalRules();
             await TestIdempotencyLedger();
             await TestRunAuthorityStore();
             await TestDurableArtifactQuarantine();
@@ -57,6 +59,74 @@ internal static class Program
         }
     }
 
+
+    private static void TestTaskJournalRules()
+    {
+        var checkpoint = new BrokerTaskCheckpoint(
+            1, "taskrun-1", "task-1", "run-1", 1, "agent-main", "Main",
+            1, 1, "implementation", "Implement bounded recovery",
+            ["inspect contracts"], ["add recovery tests"], ["verify restart semantics"],
+            ["Use broker-owned state"], ["src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs"],
+            ["Windows CI passes"], [new BrokerTaskTestResult("unit", "passed", "evidence-1")],
+            ["evidence-1"], new string('a', 40), new string('b', 64),
+            new BrokerTaskResourceUse(10, 20, 300, 1024),
+            new DateTimeOffset(2026, 12, 23, 3, 0, 0, TimeSpan.Zero));
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+        var json = JsonSerializer.SerializeToUtf8Bytes(checkpoint, options);
+        var valid = BrokerTaskJournalRules.ValidateCheckpoint(json);
+        Assert(valid.IsValid && valid.CanonicalSha256?.Length == 64,
+            "A bounded checkpoint with valid identities, digests and evidence references is accepted and hashed.");
+        using (var document = JsonDocument.Parse(json))
+        {
+            var reordered = new JsonObject();
+            foreach (var property in document.RootElement.EnumerateObject().Reverse())
+                reordered[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            var reorderedBytes = JsonSerializer.SerializeToUtf8Bytes(reordered);
+            var reorderedResult = BrokerTaskJournalRules.ValidateCheckpoint(reorderedBytes);
+            Assert(reorderedResult.IsValid && reorderedResult.CanonicalSha256 == valid.CanonicalSha256,
+                "Canonical checkpoint hashing is invariant to input JSON property order.");
+        }
+
+        Assert(!BrokerTaskJournalRules.ValidateCheckpoint(Encoding.UTF8.GetBytes("{}")).IsValid,
+            "An incomplete checkpoint is rejected.");
+        Assert(!BrokerTaskJournalRules.ValidateCheckpoint(Encoding.UTF8.GetBytes(
+            "{\"schemaVersion\":1,\"schemaVersion\":1}")).IsValid,
+            "Duplicate JSON properties are rejected.");
+        var unknown = Encoding.UTF8.GetString(json).TrimEnd('}') + ",\"unexpected\":true}";
+        Assert(!BrokerTaskJournalRules.ValidateCheckpoint(Encoding.UTF8.GetBytes(unknown)).IsValid,
+            "Unknown checkpoint fields are rejected.");
+        Assert(!BrokerTaskJournalRules.ValidateCheckpoint(new byte[BrokerTaskJournalRules.MaximumCheckpointBytes + 1]).IsValid,
+            "Oversize checkpoint payloads are rejected before parsing.");
+
+        Assert(BrokerTaskJournalRules.IsValidFileClaim("src/module/File.cs"),
+            "A normalized repository-relative file claim is accepted.");
+        Assert(!BrokerTaskJournalRules.IsValidFileClaim("../outside.txt") &&
+               !BrokerTaskJournalRules.IsValidFileClaim("C:/outside.txt") &&
+               !BrokerTaskJournalRules.IsValidFileClaim("src/CON.txt") &&
+               !BrokerTaskJournalRules.IsValidFileClaim("src/file.cs:secret") &&
+               !BrokerTaskJournalRules.IsValidFileClaim("src/naïve.cs"),
+            "Traversal, drive/ADS syntax and DOS device names are rejected.");
+
+        var colliding = checkpoint with
+        {
+            FileClaims = ["src/Module/File.cs", "src/module/file.cs"]
+        };
+        var collidingJson = JsonSerializer.SerializeToUtf8Bytes(colliding, options);
+        Assert(BrokerTaskJournalRules.ValidateCheckpoint(collidingJson).ErrorCode == "CHECKPOINT_FILE_CLAIM_COLLISION",
+            "Case-folding collisions in file claims are rejected.");
+
+        Assert(BrokerTaskJournalRules.CanTransition(BrokerTaskRunState.Active, BrokerTaskRunState.Verifying) &&
+               BrokerTaskJournalRules.CanTransition(BrokerTaskRunState.Verifying, BrokerTaskRunState.Completed),
+            "A task can complete only after entering the verification state.");
+        Assert(!BrokerTaskJournalRules.CanTransition(BrokerTaskRunState.Active, BrokerTaskRunState.Completed) &&
+               !BrokerTaskJournalRules.CanTransition(BrokerTaskRunState.Completed, BrokerTaskRunState.Active),
+            "Direct completion and reopening a terminal task are rejected.");
+        Assert(BrokerTaskJournalRules.CanTransition(BrokerTaskAgentState.Active, BrokerTaskAgentState.LeaseExpired) &&
+               BrokerTaskJournalRules.CanTransition(BrokerTaskAgentState.LeaseExpired, BrokerTaskAgentState.Ready),
+            "A lease-expired agent can be replaced only through the explicit lease renewal transition.");
+        Assert(!BrokerTaskJournalRules.CanTransition(BrokerTaskAgentState.Completed, BrokerTaskAgentState.Ready),
+            "A terminal agent identity cannot be recycled.");
+    }
 
     private static void TestWindowsRelativeOpenProbe()
     {

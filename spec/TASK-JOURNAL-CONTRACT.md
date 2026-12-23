@@ -112,7 +112,7 @@ Validation requirements:
 - Every array and string has a separate explicit count/length limit.
 - Evidence references must resolve to sealed, validated evidence snapshots that remain authorized for the current run.
 - Repository commit and patch digest use strict SHA-1/SHA-256 hex formats as appropriate; no arbitrary filesystem path is stored as a substitute for a digest.
-- fileClaims contain normalized repository-relative paths only; reject absolute paths, traversal, ADS, device names, reparse escape and case-folding collisions.
+- fileClaims contain normalized repository-relative paths only; v1 accepts ASCII paths only until Unicode normalization/case-folding is explicitly specified. Reject absolute paths, traversal, ADS, device names, reparse escape and case-folding collisions.
 - No transcript, prompt history, credentials, API keys, cookies, access tokens, environment variables, arbitrary process dumps or unrestricted command output is accepted.
 - The schema is allowlisted; secret scanning is defense in depth, not the primary control.
 

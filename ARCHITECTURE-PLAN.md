@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.9 — PR74 master CI passed; task-journal state-machine contract refined  
+**Версия:** 4.0 — Task Journal Contract merged; strict checkpoint validation core under implementation  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1651,7 +1651,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - PR head: `a52ff45ffde92e638d89d601cc8a6b2cb1d70a8d`
 - Exact-head Windows CI: run `51276977195`, success; 54 scientific assertions passed.
 - Merge commit: `24532d32e9d3df510acf7ad3badabe6424cbb222`.
-- Master push CI run `51277398230` was in progress when this update was authored; do not mark it passed until polled.
+- Master push CI run `51277398230` passed.
 - Result artifact: `science/results/EXP-001-baseline-run-51276485034.json`; source commit `cf84266d6f5a5cf5e1d352bb58c51cdf6429563c`, config SHA-256 `6ee0ab764fb5b8b3354be739b778b23b0f60e2b9aa77a77ed096dee32c918934`.
 
 **EXP-002 — observational practical-transfer pilot**
@@ -1681,6 +1681,20 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 ### 18.13. Task Journal contract refinement (2026-12-23)
 
 - PR #74 master push CI passed on run `51278134909`.
-- PR #75 adds the Task Journal Contract v1 as a design-only specification; its exact-head Windows CI is pending.
+- PR #75 merged Task Journal Contract v1: exact-head Windows CI run `51278848212` passed; merge commit `bf5f6666e7b0c24674c182c368387faabb8523ed`.
 - State-machine refinement: task completion must pass through Verifying; agent lease expiry is not process death and a replacement lease requires a new epoch plus supervisor reconciliation.
-- No task-journal runtime or restart-recovery guarantee exists yet.
+- No durable task-journal persistence or restart-recovery guarantee exists yet; a pure validation/state-transition core is now under implementation in PR #76.
+
+
+### 18.14. Task Journal validation core (2026-12-23)
+
+**PR #75 — merged**
+- Exact head `248cc4c511e4ce953eeb63033f75fd6284f02e18`; Windows CI run `51278848212` passed.
+- Merge commit: `bf5f6666e7b0c24674c182c368387faabb8523ed`.
+- Master push CI run `51298409923` was queued when this addendum was drafted; poll before recording success.
+
+**PR #76 — implementation foundation, pending CI**
+- Adds `BrokerTaskJournalRules`: bounded strict JSON checkpoint parsing, duplicate/unknown-property rejection, typed checkpoint validation, deterministic canonical SHA-256, repository-relative file-claim validation and case-fold collision detection.
+- Adds explicit task/agent transition tables. Task completion is only allowed from `Verifying`; terminal task/agent identities cannot be reopened.
+- Adds broker test assertions for valid/invalid checkpoints, size, duplicate/unknown fields, path traversal/ADS/device names, case collisions and state transitions.
+- This is a pure validation layer only. No SQLite persistence, authority-bound actor/session registration, lease storage, hash-chain append, recovery or process-liveness proof is implemented yet.
