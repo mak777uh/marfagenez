@@ -261,23 +261,28 @@ public sealed class BrokerIdempotencyLedger
         if (!IsOpaqueId(runId))
             throw new ArgumentException("A valid run ID is required.", nameof(runId));
 
-        var events = await ReadAuditAsync(runId, 0, 4096, cancellationToken);
-        if (events.Count == 4096)
-            throw new InvalidOperationException("Audit verification is bounded to 4096 events per run.");
         var previousHash = new string('0', 64);
-        foreach (var item in events)
+        long afterSequence = 0;
+        while (true)
         {
-            if (!string.Equals(item.PreviousHash, previousHash, StringComparison.Ordinal))
-                return false;
-            var expected = ComputeAuditHash(
-                item.RunId, item.OperationId, item.RequestDigest, item.Operation,
-                item.Outcome, item.ResponseDigest, item.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture),
-                previousHash);
-            if (!string.Equals(item.EventHash, expected, StringComparison.Ordinal))
-                return false;
-            previousHash = item.EventHash;
+            var events = await ReadAuditAsync(runId, afterSequence, 4096, cancellationToken);
+            foreach (var item in events)
+            {
+                if (!string.Equals(item.PreviousHash, previousHash, StringComparison.Ordinal))
+                    return false;
+                var expected = ComputeAuditHash(
+                    item.RunId, item.OperationId, item.RequestDigest, item.Operation,
+                    item.Outcome, item.ResponseDigest, item.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture),
+                    previousHash);
+                if (!string.Equals(item.EventHash, expected, StringComparison.Ordinal))
+                    return false;
+                previousHash = item.EventHash;
+            }
+
+            if (events.Count == 0 || events.Count < 4096)
+                return true;
+            afterSequence = events[events.Count - 1].Sequence;
         }
-        return true;
     }
 
     private async Task<SqliteConnection> OpenConnectionAsync(CancellationToken cancellationToken)
