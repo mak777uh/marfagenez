@@ -38,6 +38,8 @@ internal static class Program
                 "The registered pulse pushes the boundary constraint below its operating threshold.");
             Assert(alignedFirst.TotalRepairOutputPermille == 30,
                 "The regenerative configuration performs 30 permille of total repair work in the pulse step.");
+            Assert(alignedFirst.EnergyIntakeMicrojoules == 50 && alignedFirst.EnergyConsumedMicrojoules == 40,
+                "The pulse step records 50 microjoules of net intake and 40 microjoules of process costs.");
 
             var alignedState = alignedFirst.State;
             var alignedRecoverySteps = 0;
@@ -56,12 +58,16 @@ internal static class Program
                 "The registered boundary pulse recovers in exactly 12 discrete steps.");
             Assert(RegenerativeCycleModel.IsOperational(alignedState, experiment.Parameters),
                 "The aligned system returns to an operational state after recovery.");
+            Assert(alignedState.EnergyMicrojoules == 480,
+                "The aligned recovery trace preserves the expected 480 microjoule reserve.");
 
             var misalignedFirst = RegenerativeCycleModel.Step(
                 experiment.InitialState, experiment.Parameters, experiment.Disturbance,
                 RepairTopology.MisalignedControl);
-            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille,
-                "The misaligned control performs the same total repair work in the pulse step.");
+            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
+                misalignedFirst.EnergyIntakeMicrojoules == alignedFirst.EnergyIntakeMicrojoules &&
+                misalignedFirst.EnergyConsumedMicrojoules == alignedFirst.EnergyConsumedMicrojoules,
+                "The misaligned control performs equal repair work and has the same energy flows in the pulse step.");
 
             var misalignedState = misalignedFirst.State;
             for (var step = 0; step < experiment.MaximumRecoverySteps; step++)
@@ -75,6 +81,8 @@ internal static class Program
                 "Repair redirected to decoy constraints does not restore the boundary constraint.");
             Assert(!RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters),
                 "The equal-work misaligned control does not return to operation within the registered horizon.");
+            Assert(misalignedState.EnergyMicrojoules == 160,
+                "The equal-work control consumes the same energy reserve over the registered 20-step horizon.");
 
             var recoveryGridCases = VerifyAnalyticRecoveryBound();
             var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
