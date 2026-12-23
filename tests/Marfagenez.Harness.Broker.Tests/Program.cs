@@ -1071,6 +1071,21 @@ internal static class Program
         }
     }
 
+    private static async Task<long> ScalarLongForPath(string databasePath, string sql)
+    {
+        await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        }.ToString());
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        return Convert.ToInt64(await command.ExecuteScalarAsync(),
+            System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     private static async Task ExecuteFrozenAsync(
         SqliteConnection connection,
         string sql,
