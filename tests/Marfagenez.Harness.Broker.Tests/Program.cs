@@ -524,6 +524,11 @@ internal static class Program
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
                 VALUES ('agent-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
                 """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-invalid-parent', 'taskrun-1', 'Planner', 'agent-missing', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """), "A subagent cannot be registered without a valid direct main-agent parent.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_agents
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
@@ -562,6 +567,10 @@ internal static class Program
                 UPDATE broker_task_agents SET state = 'Ready'
                 WHERE task_run_id = 'taskrun-1';
                 """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_agents SET state = 'Completed'
+                WHERE agent_id = 'agent-planner';
+                """), "Agent state transitions reject skipping directly from Ready to Completed.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
@@ -576,6 +585,10 @@ internal static class Program
                 UPDATE broker_task_agent_leases SET state = 'Revoked'
                 WHERE agent_id = 'agent-main' AND lease_epoch = 1;
                 """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_agent_leases SET state = 'Active'
+                WHERE agent_id = 'agent-main' AND lease_epoch = 1;
+                """), "A revoked agent lease cannot be reactivated.");
             await ExecuteAsync("""
                 UPDATE broker_task_agents SET state = 'LeaseExpired'
                 WHERE agent_id = 'agent-main';
@@ -624,6 +637,19 @@ internal static class Program
                 WHERE task_run_id = 'taskrun-1';
                 """), "The SQLite task-state guard requires verification before completion.");
 
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_checkpoints
+                    (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
+                     payload_json, payload_digest, canonical_sha256, created_at_utc,
+                     previous_hash, event_hash)
+                VALUES ('taskrun-1', 'agent-main', 1, 1, 'implementation',
+                        '{"ok":true}', $digest, $canonical, '2026-12-23T00:02:00Z', $zero, $event);
+                """,
+                ("$digest", Digest),
+                ("$canonical", new string('b', 64)),
+                ("$zero", new string('0', 64)),
+                ("$event", new string('c', 64))),
+                "A stale lease epoch cannot append a checkpoint.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_checkpoints
                     (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
