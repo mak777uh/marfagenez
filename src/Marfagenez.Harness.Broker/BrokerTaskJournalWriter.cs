@@ -114,12 +114,30 @@ public sealed partial class BrokerIdempotencyLedger
                         throw new InvalidOperationException("Task journal head changed during checkpoint append.");
                 }
 
+                var quota = await ReadTaskCheckpointQuotaAsync(
+                    connection, transaction, wireRequest, token);
                 return JsonSerializer.Serialize(new
                 {
-                    accepted = true,
-                    journalSequence = snapshot.JournalSequence,
-                    checkpointSequence = snapshot.CheckpointSequence,
-                    eventHash
+                    schemaVersion = 1,
+                    operationId = wireRequest.OperationId.ToString("D"),
+                    bindingDigest = wireRequest.BindingDigest,
+                    decision = "allowed",
+                    operation = wireRequest.Operation,
+                    reasonCode = "NONE",
+                    result = new
+                    {
+                        accepted = true,
+                        journalSequence = snapshot.JournalSequence,
+                        checkpointSequence = snapshot.CheckpointSequence,
+                        eventHash
+                    },
+                    quota = new
+                    {
+                        requestsRemaining = quota.RequestsRemaining,
+                        bytesReadRemaining = quota.BytesReadRemaining,
+                        artifactBytesRemaining = quota.ArtifactBytesRemaining,
+                        artifactsRemaining = quota.ArtifactsRemaining
+                    }
                 });
             },
             cancellationToken,
@@ -129,6 +147,32 @@ public sealed partial class BrokerIdempotencyLedger
                     connection, transaction, wireRequest, actorSession, checkpoint, isReplay, token);
                 return actorSnapshot is not null;
             });
+    }
+
+    private static async Task<BrokerQuotaSnapshot> ReadTaskCheckpointQuotaAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        BrokerWireRequest request,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT maximum_requests - requests_used,
+                   maximum_total_bytes - bytes_used
+            FROM broker_run_capabilities
+            WHERE run_id = $run_id AND operation = $operation;
+            """;
+        command.Parameters.AddWithValue("$run_id", request.RunId);
+        command.Parameters.AddWithValue("$operation", request.Operation);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            throw new InvalidOperationException("Task checkpoint capability quota disappeared during the transaction.");
+        return new BrokerQuotaSnapshot(
+            reader.GetInt64(0),
+            reader.GetInt64(1),
+            0,
+            0);
     }
 
     private static async Task<TaskActorSnapshot?> TryLoadTaskActorSnapshotAsync(
