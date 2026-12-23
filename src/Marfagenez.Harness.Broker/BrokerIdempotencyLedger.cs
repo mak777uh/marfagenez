@@ -72,11 +72,16 @@ public sealed class BrokerIdempotencyLedger
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
         if (!Path.IsPathFullyQualified(databasePath) ||
-            databasePath.StartsWith(@"\\", StringComparison.Ordinal))
+            databasePath.StartsWith(@"\\", StringComparison.Ordinal) ||
+            databasePath.StartsWith(@"\??\", StringComparison.Ordinal) ||
+            databasePath.StartsWith(@"\Device\", StringComparison.Ordinal))
             throw new ArgumentException("The broker ledger must use an absolute local filesystem path.", nameof(databasePath));
         var fullPath = Path.GetFullPath(databasePath);
-        if (fullPath.StartsWith(@"\\", StringComparison.Ordinal))
-            throw new ArgumentException("The broker ledger must use an absolute local filesystem path.", nameof(databasePath));
+        var pathRoot = Path.GetPathRoot(fullPath)
+            ?? throw new ArgumentException("The broker ledger path has no volume root.", nameof(databasePath));
+        if (fullPath.StartsWith(@"\\", StringComparison.Ordinal) ||
+            fullPath[pathRoot.Length..].Contains(':', StringComparison.Ordinal))
+            throw new ArgumentException("UNC, device and alternate-data-stream paths are not permitted for the broker ledger.", nameof(databasePath));
 
         var directory = Path.GetDirectoryName(fullPath)
             ?? throw new ArgumentException("The broker ledger path has no parent directory.", nameof(databasePath));
@@ -98,6 +103,8 @@ public sealed class BrokerIdempotencyLedger
     }
 
     /// <summary>
+    /// The caller must evaluate current task/run authorization before every call,
+    /// including retries; this ledger is not an authorization bypass or authority store.
     /// Serializes writers with BEGIN IMMEDIATE. The operation callback, response,
     /// idempotency row and audit row commit atomically. A callback exception rolls
     /// back every database mutation and leaves the key retryable.
