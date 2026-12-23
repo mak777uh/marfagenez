@@ -25,7 +25,7 @@ public sealed record BrokerWireRequest(
                 : Encoding.UTF8.GetByteCount(Arguments.GetRawText());
 
         return new BrokerAuthorizationRequest(
-            Operation, TaskId, RunId, Attempt, BindingDigest, sourceId, declaredBytes);
+            Operation, OperationId, TaskId, RunId, Attempt, BindingDigest, sourceId, declaredBytes);
     }
 }
 
@@ -71,7 +71,7 @@ public static class BrokerWireCodec
                 !TryString(root, "runId", 1, 128, out var runId) || !IsOpaqueId(runId) ||
                 !TryInt32(root, "attempt", out var attempt) || attempt < 1 ||
                 !TryString(root, "operationId", 36, 36, out var operationIdText) ||
-                !Guid.TryParseExact(operationIdText, "D", out var operationId) ||
+                !Guid.TryParseExact(operationIdText, "D", out var operationId) || operationId == Guid.Empty ||
                 !TryString(root, "bindingDigest", 64, 64, out var bindingDigest) || !IsSha256(bindingDigest) ||
                 !TryString(root, "operation", 1, 64, out var operation) ||
                 !BrokerOperations.All.Contains(operation))
