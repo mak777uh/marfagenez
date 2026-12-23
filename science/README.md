@@ -56,3 +56,8 @@ No biological parameter values are claimed. Values are selected to create a tran
 ## EXP-003 indexer regression correction
 
 The repository-wide index smoke test exposed an oversized Roslyn display string for a JsonSerializer.Serialize call whose argument was a large anonymous report type. Relation metadata is now bounded to 1,024 characters at extraction time; symbol IDs, resolution state and source byte/line locators are unchanged. A regression fixture with 80 long anonymous-type properties checks the bound. This is a metadata-size correction, not a relaxation of source validation.
+
+
+## EXP-004 — open-boundary material accounting
+
+The registered four-pool material ledger tracks raw, usable, structural and waste material plus cumulative exported waste, all in integer micrograms. Its exact invariant is initial accounted material plus cumulative intake equals all current pools plus cumulative export. The 250-step deterministic test also checks closed-boundary transfer, zero-yield waste accounting, non-negative pools and overflow rejection. This is bookkeeping validation only: it is not biological evidence and does not yet couple material availability to process activation, energy costs or constraint repair.
