@@ -217,7 +217,7 @@ pwsh ./run.ps1 code coverage --workspace "C:\repo"
 
 These commands query the active SQLite generation only. They do not rescan source files and return freshnessState=NOT_RECHECKED. A stale or unchecked index cannot support negative claims. code index is operator/kernel-only and remains separate from the task-agent read API.
 
-The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. The last confirmed run before SQLite package alignment passed **75 assertions** and the complete CLI smoke flow.
+The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; ambiguous multi-project directory isolation; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. The last confirmed run before SQLite package alignment passed **75 assertions** and the complete CLI smoke flow.
 
 ## 15. Remaining OWN-1 work
 
