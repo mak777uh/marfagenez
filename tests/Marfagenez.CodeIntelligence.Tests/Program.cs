@@ -342,6 +342,17 @@ internal static class Program
             "    public void Output() => Console.WriteLine(\"ok\");\n" +
             "}\n");
 
+        Write(workspace, "src/LongDisplay.cs",
+            "using System.Text.Json;\\n" +
+            "namespace Sample;\\n" +
+            "public class LongDisplay\\n" +
+            "{\\n" +
+            "    public string Serialize() => JsonSerializer.Serialize(new { " +
+            string.Join(", ", Enumerable.Range(0, 80).Select(index =>
+                $"Property{index:D3}WithAnIntentionallyLongNameToExerciseBoundedRoslynDisplay = {index}")) +
+            " });\\n" +
+            "}\\n");
+
         var bomPath = Path.Combine(workspace, "src/BomType.cs");
         Directory.CreateDirectory(Path.GetDirectoryName(bomPath)!);
         var bomBytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetPreamble()
@@ -379,8 +390,10 @@ internal static class Program
                 relation.TargetDisplay.Contains("WriteLine", StringComparison.Ordinal) &&
                 relation.ResolutionState == "RESOLVED_EXTERNAL_NOT_INDEXED"),
             "External framework methods are not misrepresented as indexed source targets.");
-        Assert(extracted.Coverage.FilesSeen == 3 &&
-               extracted.Coverage.FilesParsed == 3 &&
+        Assert(extracted.Relations.All(relation => relation.TargetDisplay.Length <= 1024),
+            "Roslyn relation display metadata is bounded even for very large anonymous generic types.");
+        Assert(extracted.Coverage.FilesSeen == 4 &&
+               extracted.Coverage.FilesParsed == 4 &&
                extracted.Coverage.FilesFailed == 0 &&
                extracted.Coverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY",
             "Roslyn parser coverage reports exact C# file counts.");
