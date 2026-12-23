@@ -150,6 +150,79 @@ internal static class WindowsFileGuard
         }
     }
 
+    public static bool IsRegularFileOrAbsent(
+        string filePath,
+        string workspaceFinalPath,
+        out bool exists,
+        out string? reason)
+    {
+        exists = false;
+        reason = null;
+
+        try
+        {
+            using var handle = CreateHandle(
+                filePath,
+                FileReadAttributes,
+                ShareRead | ShareWrite | ShareDelete,
+                FileFlagOpenReparsePoint);
+
+            exists = true;
+            var attributes = GetAttributes(handle);
+            if ((attributes & FileAttributeReparsePoint) != 0)
+            {
+                reason = "reparse_point";
+                return false;
+            }
+
+            if ((attributes & FileAttributeDirectory) != 0)
+            {
+                reason = "not_a_regular_file";
+                return false;
+            }
+
+            var info = GetFileInformation(handle);
+            if (info.NumberOfLinks != 1)
+            {
+                reason = "hard_link_or_multiple_links";
+                return false;
+            }
+
+            if (!IsWithinWorkspace(GetFinalPath(handle), workspaceFinalPath))
+            {
+                reason = "outside_workspace";
+                return false;
+            }
+
+            return true;
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode is 2 or 3)
+        {
+            // ERROR_FILE_NOT_FOUND / ERROR_PATH_NOT_FOUND: safe absence, including
+            // the case where OPEN_REPARSE_POINT avoids following a dangling link.
+            exists = false;
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            exists = true;
+            reason = "access_denied";
+            return false;
+        }
+        catch (Win32Exception ex)
+        {
+            exists = true;
+            reason = ex.NativeErrorCode == 5 ? "access_denied" : "file_open_failed";
+            return false;
+        }
+        catch (IOException)
+        {
+            exists = true;
+            reason = "file_open_failed";
+            return false;
+        }
+    }
+
     public static bool IsVerifiedRegularFile(
         string filePath,
         string workspaceFinalPath,
