@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Marfagenez.Harness.Broker;
 using Microsoft.Data.Sqlite;
 
@@ -75,6 +76,16 @@ internal static class Program
         var valid = BrokerTaskJournalRules.ValidateCheckpoint(json);
         Assert(valid.IsValid && valid.CanonicalSha256?.Length == 64,
             "A bounded checkpoint with valid identities, digests and evidence references is accepted and hashed.");
+        using (var document = JsonDocument.Parse(json))
+        {
+            var reordered = new JsonObject();
+            foreach (var property in document.RootElement.EnumerateObject().Reverse())
+                reordered[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            var reorderedBytes = JsonSerializer.SerializeToUtf8Bytes(reordered);
+            var reorderedResult = BrokerTaskJournalRules.ValidateCheckpoint(reorderedBytes);
+            Assert(reorderedResult.IsValid && reorderedResult.CanonicalSha256 == valid.CanonicalSha256,
+                "Canonical checkpoint hashing is invariant to input JSON property order.");
+        }
 
         Assert(!BrokerTaskJournalRules.ValidateCheckpoint(Encoding.UTF8.GetBytes("{}")).IsValid,
             "An incomplete checkpoint is rejected.");
@@ -92,7 +103,8 @@ internal static class Program
         Assert(!BrokerTaskJournalRules.IsValidFileClaim("../outside.txt") &&
                !BrokerTaskJournalRules.IsValidFileClaim("C:/outside.txt") &&
                !BrokerTaskJournalRules.IsValidFileClaim("src/CON.txt") &&
-               !BrokerTaskJournalRules.IsValidFileClaim("src/file.cs:secret"),
+               !BrokerTaskJournalRules.IsValidFileClaim("src/file.cs:secret") &&
+               !BrokerTaskJournalRules.IsValidFileClaim("src/naïve.cs"),
             "Traversal, drive/ADS syntax and DOS device names are rejected.");
 
         var colliding = checkpoint with
