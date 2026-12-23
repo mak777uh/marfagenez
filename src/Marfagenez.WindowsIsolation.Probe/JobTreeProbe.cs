@@ -102,7 +102,7 @@ internal static class JobTreeProbe
             arguments.Add("--job-tree-node");
             arguments.Add(directory);
             arguments.Add("root");
-            var commandLine = new StringBuilder(WorkspaceAclProbe.Quote(executable) + " " +
+            var commandLine = new StringBuilder(QuoteArgument(executable) + " " +
                 string.Join(" ", arguments.Select(WorkspaceAclProbe.Quote)));
 
             if (!CreateProcessW(executable, commandLine, IntPtr.Zero, IntPtr.Zero, false,
