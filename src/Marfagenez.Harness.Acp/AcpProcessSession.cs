@@ -138,7 +138,14 @@ public sealed class AcpProcessSession : IAsyncDisposable
             }
             else
             {
-                job?.Dispose();
+                if (job is not null)
+                {
+                    try { job.TerminateAndWait(TimeSpan.FromSeconds(5), 1); }
+                    catch (ObjectDisposedException) { }
+                    catch (Win32Exception) { }
+                    catch (TimeoutException) { }
+                    job.Dispose();
+                }
                 if (launch is not null)
                 {
                     launch.StandardInput.Dispose();
@@ -870,69 +877,69 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
         try
         {
-        try { _input.Dispose(); }
-        catch (ObjectDisposedException) { }
-        catch (IOException) { }
+            try { _input.Dispose(); }
+            catch (ObjectDisposedException) { }
+            catch (IOException) { }
 
-        try
-        {
-            using var gracefulTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-            await _process.WaitForExitAsync(gracefulTimeout.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            // The complete Job Object tree is terminated below after the graceful window.
-        }
-
-        // Terminate and drain the complete process tree before deleting its workspace.
-        try { _job.TerminateAndWait(TimeSpan.FromSeconds(5), 1); }
-        catch (ObjectDisposedException) { }
-        catch (Win32Exception) { }
-        catch (TimeoutException) { }
-        finally { _job.Dispose(); }
-        _process.Exited -= OnRootProcessExited;
-
-        try
-        {
-            using var finalWait = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-            await _process.WaitForExitAsync(finalWait.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); }
-            catch (InvalidOperationException) { }
-            catch (Win32Exception) { }
             try
             {
-                using var killTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await _process.WaitForExitAsync(killTimeout.Token).ConfigureAwait(false);
+                using var gracefulTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                await _process.WaitForExitAsync(gracefulTimeout.Token).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) { }
-        }
+            catch (OperationCanceledException)
+            {
+                // The complete Job Object tree is terminated below after the graceful window.
+            }
 
-        try
-        {
-            _hasExited = _process.HasExited;
-            _exitCode = _hasExited ? _process.ExitCode : null;
-        }
-        catch (InvalidOperationException)
-        {
-            _hasExited = false;
-            _exitCode = null;
-        }
+            // Terminate and drain the complete process tree before deleting its workspace.
+            try { _job.TerminateAndWait(TimeSpan.FromSeconds(5), 1); }
+            catch (ObjectDisposedException) { }
+            catch (Win32Exception) { }
+            catch (TimeoutException) { }
+            finally { _job.Dispose(); }
+            _process.Exited -= OnRootProcessExited;
 
-        _lifetime.Cancel();
-        try { await _readerTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
-        try { await _stderrTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
-        _events.Writer.TryComplete();
-        FailPending(new ObjectDisposedException(nameof(AcpProcessSession)));
-        _input.Dispose();
-        _output.Dispose();
-        _stderrReader.Dispose();
-        _writeLock.Dispose();
-        _promptLock.Dispose();
-        _lifetime.Dispose();
-        _process.Dispose();
+            try
+            {
+                using var finalWait = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                await _process.WaitForExitAsync(finalWait.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { }
+                catch (Win32Exception) { }
+                try
+                {
+                    using var killTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                    await _process.WaitForExitAsync(killTimeout.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) { }
+            }
+
+            try
+            {
+                _hasExited = _process.HasExited;
+                _exitCode = _hasExited ? _process.ExitCode : null;
+            }
+            catch (InvalidOperationException)
+            {
+                _hasExited = false;
+                _exitCode = null;
+            }
+
+            _lifetime.Cancel();
+            try { await _readerTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
+            try { await _stderrTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
+            _events.Writer.TryComplete();
+            FailPending(new ObjectDisposedException(nameof(AcpProcessSession)));
+            _input.Dispose();
+            _output.Dispose();
+            _stderrReader.Dispose();
+            _writeLock.Dispose();
+            _promptLock.Dispose();
+            _lifetime.Dispose();
+            _process.Dispose();
         }
         finally
         {
