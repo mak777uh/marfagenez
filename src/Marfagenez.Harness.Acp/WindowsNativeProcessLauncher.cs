@@ -275,10 +275,33 @@ internal static class WindowsNativeProcessLauncher
             var actualPackageSid = ReadTokenPackageSid(token);
             if (!string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal))
                 throw new InvalidOperationException("The suspended ACP child package SID does not match the run context.");
+            VerifyNoAppContainerCapabilities(token);
         }
         finally
         {
             _ = CloseHandle(token);
+        }
+    }
+
+    private static void VerifyNoAppContainerCapabilities(IntPtr token)
+    {
+        if (GetTokenInformation(token, 30, IntPtr.Zero, 0, out var required))
+            throw new InvalidOperationException("TokenCapabilities unexpectedly succeeded with an empty buffer.");
+        var sizingError = Marshal.GetLastWin32Error();
+        if (sizingError != ErrorInsufficientBuffer || required < sizeof(uint))
+            throw new Win32Exception(sizingError, "TokenCapabilities sizing failed.");
+        var buffer = Marshal.AllocHGlobal(checked((int)required));
+        try
+        {
+            if (!GetTokenInformation(token, 30, buffer, required, out _))
+                Fail("GetTokenInformation(TokenCapabilities)");
+            var capabilityCount = unchecked((uint)Marshal.ReadInt32(buffer));
+            if (capabilityCount != 0)
+                throw new InvalidOperationException($"AppContainer ACP token unexpectedly has {capabilityCount} declared capabilities.");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
         }
     }
 
