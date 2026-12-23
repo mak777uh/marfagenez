@@ -71,7 +71,7 @@ internal static class Program
         }
 
         var operation = args[0].ToLowerInvariant();
-        if (operation is not ("inventory" or "index" or "status" or "files" or "symbols" or "calls" or "references" or "coverage"))
+        if (operation is not ("inventory" or "index" or "status" or "files" or "symbols" or "calls" or "references" or "coverage" or "mcp"))
         {
             Console.Error.WriteLine($"Unknown command: {args[0]}");
             PrintUsage(Console.Error);
@@ -248,6 +248,11 @@ internal static class Program
             Console.Error.WriteLine("coverage does not accept query filters.");
             return 2;
         }
+        if (operation == "mcp" && (sawMaxFileBytes || sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
+        {
+            Console.Error.WriteLine("mcp accepts only --workspace and optional --index-root.");
+            return 2;
+        }
 
         if (operation == "inventory" && (sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
         {
@@ -272,6 +277,11 @@ internal static class Program
 
             var workspaceId = WorkspaceScanner.ComputeWorkspaceId(workspace);
             var indexRoot = ResolveIndexRoot(requestedIndexRoot, workspaceId);
+
+            if (operation == "mcp")
+            {
+                return new CodeIndexMcpServer(indexRoot, workspace).Run();
+            }
 
             if (operation == "status")
             {
@@ -489,6 +499,7 @@ internal static class Program
         writer.WriteLine("  pwsh ./run.ps1 code calls --workspace <absolute-local-workspace> --symbol <qualified-name> [--limit 1..200]");
         writer.WriteLine("  pwsh ./run.ps1 code references --workspace <absolute-local-workspace> --symbol <qualified-name> [--limit 1..200]");
         writer.WriteLine("  pwsh ./run.ps1 code coverage --workspace <absolute-local-workspace>");
+        writer.WriteLine("  pwsh ./run.ps1 code mcp --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
         writer.WriteLine();
         writer.WriteLine("Options:");
         writer.WriteLine("  --workspace, -w       Assigned workspace root on a fixed local Windows drive");
@@ -501,6 +512,6 @@ internal static class Program
         writer.WriteLine("  --kind                 Roslyn symbol kind (symbols only)");
         writer.WriteLine("  --help, -h             Show this help");
         writer.WriteLine();
-        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status, files, symbols, calls, references and coverage read the active index and do not scan source files. index builds syntax and semantic C# data in memory without executing project build targets.");
+        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status, files, symbols, calls, references and coverage read the active index and do not scan source files. index builds syntax and semantic C# data in memory without executing project build targets. mcp starts the read-only stdio server for the assigned workspace; it exposes no index/rebuild tool.");
     }
 }
