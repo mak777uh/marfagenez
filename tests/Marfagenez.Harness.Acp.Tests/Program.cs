@@ -30,6 +30,7 @@ internal static class Program
             await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
             await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
             await TestOnlyExplicitStdioHandlesAreInheritedAsync(root).ConfigureAwait(false);
+            await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -250,6 +251,39 @@ internal static class Program
         Assert(scriptRejected, "Shell scripts and command wrappers are not accepted as ACP executables.");
     }
 
+    private static async Task TestRootExitKillsDescendantsAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "spawn-child-exit").ConfigureAwait(false);
+        var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        Assert(sessionId == "mock-session", "The root-exit fixture completed session/new before exiting.");
+
+        var childProcessId = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
+        using var child = Process.GetProcessById(childProcessId);
+        Assert(!child.HasExited, "The descendant is alive immediately before the ACP root exits.");
+
+        var rootDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!agent.HasExited && DateTime.UtcNow < rootDeadline)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(agent.HasExited, "The mock ACP root process exited without explicit session disposal.");
+
+        await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        Assert(child.HasExited, "The root process exit automatically terminates remaining Job Object descendants.");
+    }
+
+    private static async Task<int> ReadSpawnedChildProcessIdAsync(AcpProcessSession agent)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await foreach (var item in agent.ReadEventsAsync(timeout.Token).ConfigureAwait(false))
+        {
+            if (item.Kind != "agent_message_chunk")
+                continue;
+            var text = item.Payload.GetProperty("update").GetProperty("content").GetProperty("text").GetString();
+            if (int.TryParse(text, out var processId) && processId > 0)
+                return processId;
+        }
+        throw new InvalidOperationException("The mock ACP agent did not report its descendant PID.");
+    }
+
     private static async Task TestDisposeClosesProcessAsync(string root)
     {
         var agent = await StartAgentAsync(root, "idle").ConfigureAwait(false);
@@ -441,7 +475,7 @@ internal static class Program
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
-                if (mode == "spawn-child")
+                if (mode is "spawn-child" or "spawn-child-exit")
                 {
                     var childExecutable = Environment.ProcessPath
                         ?? throw new InvalidOperationException("The mock executable path is unavailable.");
@@ -481,6 +515,11 @@ internal static class Program
                     id = message.GetProperty("id").GetInt64(),
                     result = new { sessionId = "mock-session" }
                 }).ConfigureAwait(false);
+                if (mode == "spawn-child-exit")
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+                    return 0;
+                }
                 continue;
             }
 
