@@ -1,6 +1,6 @@
 ---
 id: TASK-SCOPED-HARNESS-BROKER-v1
-status: contract / implementation-pending
+status: contract / partial implementation
 platform: Windows 11 x64 native only
 ---
 
@@ -166,6 +166,19 @@ No broker release is accepted until these tests run on Windows 11 x64 and the fi
 8. Add Windows handle-relative workspace access and race tests before enabling workspace diff or any filesystem write capability.
 
 Each step must have independent tests and remain disabled by default until its own acceptance gate passes.
+
+## 11.1 Implementation status (2026-12-23)
+
+The first broker implementation slice is present in src/Marfagenez.Harness.Broker/:
+
+- BrokerAuthorization is a pure evaluator over a kernel-loaded binding and authoritative run-state snapshot. It checks task/run/attempt identity, authoritative binding digest, active/revoked/expiry state, operation grants, source allowlisting, request count and byte quotas.
+- BrokerWireCodec rejects oversized/malformed JSON, duplicate properties, unknown envelope or argument fields, unsupported schema versions, invalid identifiers and invalid operation-specific argument shapes. It produces a typed v1 request and can project it into the authorization evaluator's input.
+- tests/Marfagenez.Harness.Broker.Tests/ covers positive authorization, cross-scope substitutions, invalid/unknown/unavailable outcomes, expiry/revocation/state/quota checks, duplicate JSON keys, unknown fields, malformed JSON, operation argument constraints and the wire-to-policy path.
+- scripts/verify-harness-broker.ps1 is part of run.ps1 verify.
+
+This is structural validation implemented in code, not yet an independent JSON Schema validator. The JSON Schema files remain the normative wire contract; CI tests must continue to detect drift between those schemas and the decoder.
+
+**Not implemented and not enabled:** authenticated binding issuance/signature verification, durable idempotency, durable audit, authoritative task/run repository, evidence-source resolver, artifact quarantine/staging/sealing, MCP façade, ACP integration, handle-relative workspace access, and OS isolation. The current binding constructor is a trusted-kernel model boundary, not a cryptographic security boundary. No harness process should consume this library directly as an authority service until the missing kernel-owned layers are implemented and tested.
 
 ## 12. Explicit non-goals
 
