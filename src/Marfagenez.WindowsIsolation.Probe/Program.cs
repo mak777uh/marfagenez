@@ -135,12 +135,12 @@ internal static class Program
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
-                SchemaVersion = 1, WindowsVersion = Environment.OSVersion.Version.ToString(),
+                SchemaVersion = 2, WindowsVersion = Environment.OSVersion.Version.ToString(),
                 ProfileName = name, ExpectedPackageSid = expectedSid, ActualPackageSid = actualSid,
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
-                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; not an H4 approval."
+                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; child and grandchild both observed in a Job Object and the same AppContainer package SID; not an H4 approval."
             };
         }
         finally
