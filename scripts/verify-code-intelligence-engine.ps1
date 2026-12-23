@@ -232,15 +232,15 @@ try {
         ($mcpToolNames -contains 'code.index')) {
         throw 'MCP exposed an incomplete or over-privileged tool list.'
     }
-    $mcpSymbolPayload = $mcpJson[3].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
+    $mcpSymbolPayload = $mcpJson[2].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
     if (-not $mcpSymbolPayload.status.hasActiveGeneration) {
         throw 'MCP code.status did not return the active generation.'
     }
-    $mcpSymbolsPayload = $mcpJson[4].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
+    $mcpSymbolsPayload = $mcpJson[3].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
     if (-not ($mcpSymbolsPayload.symbols | Where-Object { $_.name -eq 'CSharpIndexer' })) {
         throw 'MCP code.symbols did not return the CSharpIndexer declaration.'
     }
-    if (-not $mcpJson[5].result.isError) {
+    if (-not $mcpJson[4].result.isError) {
         throw 'MCP accepted the forbidden code.index administrative tool.'
     }
     if ($mcpStdout.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
