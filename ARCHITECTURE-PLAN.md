@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.0 — Task Journal Contract merged; strict checkpoint validation core under implementation  
+**Версия:** 4.1 — SQLite task-journal schema merged; EXP-003 recovery-bound challenge restored for revalidation  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1710,3 +1710,24 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
 - Tests create a real temporary SQLite database and exercise schema initialization/reopen, task/agent/lease guards, stale lease rejection, checkpoint/event immutability and exclusive/shared-read-only claim behavior.
 - This is schema and constraint foundation only. No public/runtime mutation API, full hash-chain verifier, atomic broker authorization+idempotency+audit transaction, recovery snapshot, workspace reconciliation or process liveness is implemented.
+
+
+### 18.18. EXP-003 restored on current master (2026-12-24)
+
+**PR #78 was closed without merge; its experiment was re-applied rather than treated as accepted.**
+
+**PR #82 — EXP-003 recovery-boundary challenge, fresh branch**
+- Base: current master `3e07881471ea9e45270e3f9e649f16b2e4d2da86`, which includes merged task-journal schema v1 (#79).
+- Branch: `ext/exp003-recovery-boundary-map-rebased-v2`.
+- Restores the conservative `CycleRecoveryBound` analyzer, protocol and machine-readable 26,244-case grid.
+- Reapplies the scientific test runner changes onto the current master science test file, rather than relying on the closed PR's merge status.
+- Adds the new source/config/protocol to the root required-file manifest and science overview.
+- The experiment compares positive sufficient predictions to the exact simulator for up to 1,000 steps and tests sustained-operation predictions for 100 additional steps. Negative bound predictions remain inconclusive; recovery outside the sufficient region is reported as a conservative miss.
+- This is a finite synthetic challenge under one exact update order, not a proof over all parameter values, biological evidence or empirical calibration. No result is accepted until exact-head Windows CI passes and the machine-readable output is reviewed.
+
+**Next scientific discriminators**
+1. Run the finite-grid challenge and inspect all outcome categories, not only the zero-false-positive assertion.
+2. Add metamorphic tests for monotonicity of repair/reserve assumptions and explicit counterexamples where assumptions fail.
+3. Separate re-entry from sustained operation in all reports and avoid treating the sufficient bound as necessary.
+4. Add material species/mass-flow bookkeeping before any biological interpretation; the current model has energy flow only.
+
