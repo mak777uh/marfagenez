@@ -331,16 +331,7 @@
       "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/2.1.14",
       "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/2.1.14",
       "role": "Native SQLite provider bundle",
-      "reason": "Align with Microsoft.Data.Sqlite 10.0.16 supported dependency family; bundle initializes the e_sqlite3 provider."
-    },
-    {
-      "package_id": "SQLitePCLRaw.config.e_sqlite3",
-      "version": "2.1.14",
-      "license_spdx": "Apache-2.0",
-      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/2.1.14",
-      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/2.1.14",
-      "role": "SQLite native provider configuration",
-      "reason": "Transitive provider-bundle dependency, pinned in the lock graph."
+      "reason": "Directly pinned to the same 2.1.14 dependency family declared by Microsoft.Data.Sqlite 10.0.16."
     },
     {
       "package_id": "SQLitePCLRaw.core",
