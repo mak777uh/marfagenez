@@ -29,14 +29,17 @@ public sealed record CycleParameters(
         ValidateIntegrity(Process1RepairPermillePerStep, nameof(Process1RepairPermillePerStep));
         ValidateIntegrity(Process2RepairPermillePerStep, nameof(Process2RepairPermillePerStep));
         ValidateIntegrity(Process3RepairPermillePerStep, nameof(Process3RepairPermillePerStep));
-        if (NetEnergyIntakeMicrojoulesPerStep < 0 ||
-            Process2EnergyCostMicrojoulesPerStep < 0 ||
-            Process3EnergyCostMicrojoulesPerStep < 0 ||
-            MaximumEnergyMicrojoules <= 0)
-            throw new ArgumentOutOfRangeException(nameof(CycleParameters), "Energy values must be non-negative and the capacity must be positive.");
+        if (NetEnergyIntakeMicrojoulesPerStep < 0)
+            throw new ArgumentOutOfRangeException(nameof(NetEnergyIntakeMicrojoulesPerStep));
+        if (Process2EnergyCostMicrojoulesPerStep < 0)
+            throw new ArgumentOutOfRangeException(nameof(Process2EnergyCostMicrojoulesPerStep));
+        if (Process3EnergyCostMicrojoulesPerStep < 0)
+            throw new ArgumentOutOfRangeException(nameof(Process3EnergyCostMicrojoulesPerStep));
+        if (MaximumEnergyMicrojoules <= 0)
+            throw new ArgumentOutOfRangeException(nameof(MaximumEnergyMicrojoules));
         var completeCycleCost = checked(Process2EnergyCostMicrojoulesPerStep + Process3EnergyCostMicrojoulesPerStep);
         if (MaximumEnergyMicrojoules < completeCycleCost)
-            throw new ArgumentException("Energy capacity must be able to fund one complete P2/P3 cycle.", nameof(MaximumEnergyMicrojoules));
+            throw new ArgumentException("Energy capacity must be able to fund one complete P2/P3 cycle.");
     }
 
     private static void ValidateIntegrity(int value, string name, bool allowZero = true)
@@ -53,7 +56,7 @@ public sealed record CycleIntegrity(int C1, int C2, int C3, int D1, int D2, int 
         foreach (var value in new[] { C1, C2, C3, D1, D2, D3 })
         {
             if (value is < 0 or > 1000)
-                throw new ArgumentOutOfRangeException(nameof(CycleIntegrity), "Constraint integrity must be in [0,1000] permille.");
+                throw new ArgumentException("Constraint integrity must be in [0,1000] permille.");
         }
     }
 }
@@ -66,7 +69,7 @@ public sealed record CycleState(CycleIntegrity Integrity, long EnergyMicrojoules
         ArgumentNullException.ThrowIfNull(Integrity);
         Integrity.Validate();
         if (EnergyMicrojoules < 0 || EnergyMicrojoules > parameters.MaximumEnergyMicrojoules)
-            throw new ArgumentOutOfRangeException(nameof(EnergyMicrojoules), "Energy must be within the configured storage capacity.");
+            throw new ArgumentException("Energy must be within the configured storage capacity.");
     }
 }
 
@@ -77,7 +80,7 @@ public sealed record CycleDisturbance(int C1Permille, int C2Permille, int C3Perm
         foreach (var value in new[] { C1Permille, C2Permille, C3Permille })
         {
             if (value is < 0 or > 1000)
-                throw new ArgumentOutOfRangeException(nameof(CycleDisturbance), "Disturbance magnitudes must be in [0,1000] permille.");
+                throw new ArgumentException("Disturbance magnitudes must be in [0,1000] permille.");
         }
     }
 
