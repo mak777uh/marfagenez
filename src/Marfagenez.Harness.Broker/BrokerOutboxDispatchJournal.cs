@@ -306,9 +306,15 @@ public sealed partial class BrokerIdempotencyLedger
             stateQuery.Parameters.AddWithValue("$effect", effectId);
             nextOutboxState = (string)(await stateQuery.ExecuteScalarAsync(cancellationToken)
                 ?? throw new InvalidDataException("Outbox row disappeared after reconciliation."));
+            var outboxEventType = nextOutboxState switch
+            {
+                "Pending" => "RETRY_SCHEDULED",
+                "DeadLetter" => "DEAD_LETTERED",
+                "Cancelled" => "CANCELLED",
+                _ => throw new InvalidDataException("Reconciliation produced an unsupported outbox state.")
+            };
             await AppendCurrentOutboxAuditAsync(connection, transaction, effectId,
-                nextOutboxState == "Pending" ? "RETRY_SCHEDULED" : "CANCELLED",
-                "Leased", cancellationToken);
+                outboxEventType, "Leased", cancellationToken);
         }
 
         await AppendOutboxDispatchEventAsync(connection, transaction, effectId, dispatchToken,
