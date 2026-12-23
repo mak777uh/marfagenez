@@ -336,6 +336,15 @@ internal static class Program
                    evidenceAudit[2].Outcome == "READ" &&
                    await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
                 "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
+            Assert(await restartedLedger.RevokeRunAsync(persistentRun),
+                "The kernel can revoke the evidence-owning run.");
+            var revokedEvidenceRead = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000004"),
+                "source-A", 0, 128));
+            Assert(revokedEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Denied &&
+                   revokedEvidenceRead.DenyReason == BrokerDenyReason.BindingRevoked,
+                "Persistent evidence reads recheck revocation after restart and disclose no bytes.");
 
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
