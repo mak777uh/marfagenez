@@ -423,6 +423,26 @@ internal static class Program
                    await ledger.GetOutboxStateAsync(effectId) == "Delivered",
                 "Only the current lease token can acknowledge delivery.");
 
+            const string retryOperation = "30000000-0000-0000-0000-000000000003";
+            var retryWire = outboxWire.Replace(outboxOperation, retryOperation, StringComparison.Ordinal);
+            var retryEffect = string.Empty;
+            await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(retryWire),
+                async (connection, transaction, token) =>
+                {
+                    retryEffect = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(retryOperation),
+                        "artifact.publish", """{"artifactId":"artifact-retry"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(retryOperation), requestsRemaining: 17);
+                });
+            var retryLease = (await ledger.ClaimOutboxAsync()).Single(item => item.EffectId == retryEffect);
+            Assert(await ledger.FailOutboxAsync(retryEffect, retryLease.LeaseToken, retryable: true) &&
+                   await ledger.GetOutboxStateAsync(retryEffect) == "Pending",
+                "A retryable adapter failure returns an active run's effect to Pending.");
+            var terminalLease = (await ledger.ClaimOutboxAsync()).Single(item => item.EffectId == retryEffect);
+            Assert(await ledger.FailOutboxAsync(retryEffect, terminalLease.LeaseToken, retryable: false) &&
+                   await ledger.GetOutboxStateAsync(retryEffect) == "DeadLetter",
+                "A non-retryable adapter failure moves the effect to DeadLetter.");
+
             const string cancelOperation = "30000000-0000-0000-0000-000000000002";
             var cancelWire = outboxWire.Replace(outboxOperation, cancelOperation, StringComparison.Ordinal);
             var pendingEffect = string.Empty;
