@@ -104,6 +104,8 @@ public sealed class AcpProcessSession : IAsyncDisposable
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(spec);
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("The ACP process adapter is Windows-only.");
         ValidateLaunchSpec(spec);
 
         WindowsJob? job = null;
@@ -857,6 +859,8 @@ public sealed class AcpProcessSession : IAsyncDisposable
             return;
         _disposed = true;
 
+        try
+        {
         try { _input.Dispose(); }
         catch (ObjectDisposedException) { }
         catch (IOException) { }
@@ -919,7 +923,11 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _promptLock.Dispose();
         _lifetime.Dispose();
         _process.Dispose();
-        _appContainerContext?.Dispose();
+        }
+        finally
+        {
+            _appContainerContext?.Dispose();
+        }
     }
 
     private sealed class BoundedLineReader
