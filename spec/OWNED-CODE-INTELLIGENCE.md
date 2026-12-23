@@ -59,6 +59,8 @@ Prefer deterministic IDs derived from snapshot and canonical source identity. Ed
 
 Every result includes repository/snapshot, commit or dirty digest, engine/parser/schema build, index generation, freshness/coverage, exact relative path and line/byte locator, relationship kind and resolution state. Unsupported, stale, ambiguous or incomplete results return UNKNOWN.
 
+The current CLI file-query envelope includes workspace ID, snapshot ID, engine version, index generation and coverage. Its `freshnessState` is explicitly `NOT_RECHECKED`: `code status` and `code files` read the last published generation but do not rescan the current workspace. An empty file-search result is therefore not evidence of absence. A later freshness command or fresh `code index` pass must compare a new source snapshot before any negative claim.
+
 A negative query is only `NO_MATCH_WITHIN_DECLARED_COVERAGE` when scope has complete, current coverage for the relevant language/query class. Otherwise it is UNKNOWN. Critical impact lists unresolved dynamic dispatch and excluded files.
 
 ## 6. Interfaces
