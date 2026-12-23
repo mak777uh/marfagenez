@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Marfagenez.Harness.Broker;
+using Microsoft.Data.Sqlite;
 
 internal static class Program
 {
@@ -106,6 +107,8 @@ internal static class Program
                    audit.Select(item => item.Outcome).SequenceEqual(
                        ["COMPLETED", "REPLAYED", "IDEMPOTENCY_CONFLICT"]),
                 "Completion, replay and digest conflict are durably audited in order.");
+            Assert(await recoveredLedger.VerifyAuditChainAsync(request.RunId),
+                "The per-run audit hash chain verifies after committed operations.");
 
             var concurrentRequest = request with
             {
@@ -156,6 +159,27 @@ internal static class Program
                 Task.FromResult("{\"recovered\":true}"));
             Assert(retried.Disposition == BrokerLedgerDisposition.Executed,
                 "A request whose transaction rolled back can safely retry with the same idempotency key.");
+
+            Assert(await recoveredLedger.VerifyAuditChainAsync(request.RunId),
+                "The audit chain remains valid after concurrent replays and a retried transaction.");
+
+            await using (var tamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await tamperConnection.OpenAsync();
+                await using var tamper = tamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_audit SET outcome = 'REPLAYED'
+                    WHERE sequence = (SELECT MIN(sequence) FROM broker_audit WHERE run_id = 'run-ledger-1');
+                    """;
+                await tamper.ExecuteNonQueryAsync();
+            }
+            Assert(!await recoveredLedger.VerifyAuditChainAsync(request.RunId),
+                "Audit verification detects mutation of a previously committed event.");
 
             await ExpectThrowsAsync<ArgumentException>(
                 () => BrokerIdempotencyLedger.OpenAsync(@"\\server\share\broker.db"),
