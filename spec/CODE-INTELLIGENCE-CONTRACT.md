@@ -6,6 +6,8 @@ platform: Windows 11 x64 native only
 
 # Code Intelligence Provider Contract v1
 
+> **Historical scope:** this file records the earlier external-provider broker contract for disposable Codebase Memory MCP/Serena comparisons. ADR-0004 and `spec/OWNED-CODE-INTELLIGENCE.md` define the current target: the first-party Marfagenez engine. Do not implement the external-provider adapter as the default code-intelligence architecture.
+
 ## 1. Purpose and non-goals
 
 A Code Intelligence Provider supplies optional, source-grounded navigation over a repository: symbols, declarations, references, calls, imports, dependency paths, architecture summaries, documentation links and change-impact candidates.
