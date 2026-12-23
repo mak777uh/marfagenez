@@ -148,7 +148,8 @@ public static class BrokerAuthorization
         BrokerAuthorizationRequest request,
         BrokerRunBinding? binding,
         BrokerRunAuthority? authority,
-        DateTimeOffset nowUtc)
+        DateTimeOffset nowUtc,
+        bool isReplay = false)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -195,17 +196,20 @@ public static class BrokerAuthorization
             !binding.Grants.TryGetValue(request.Operation, out var grant))
             return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.CapabilityNotGranted);
 
-        if (grant.MaximumRequests < 1 || authority.RequestsUsed < 0 ||
-            authority.RequestsUsed >= grant.MaximumRequests)
-            return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.RequestQuotaExceeded);
+        if (!isReplay)
+        {
+            if (grant.MaximumRequests < 1 || authority.RequestsUsed < 0 ||
+                authority.RequestsUsed >= grant.MaximumRequests)
+                return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.RequestQuotaExceeded);
 
-        if (grant.MaximumBytesPerRequest < 0 ||
-            grant.MaximumTotalBytes < 0 ||
-            authority.BytesUsed < 0 ||
-            request.DeclaredBytes > grant.MaximumBytesPerRequest ||
-            request.DeclaredBytes > grant.MaximumTotalBytes ||
-            authority.BytesUsed > grant.MaximumTotalBytes - request.DeclaredBytes)
-            return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.ByteQuotaExceeded);
+            if (grant.MaximumBytesPerRequest < 0 ||
+                grant.MaximumTotalBytes < 0 ||
+                authority.BytesUsed < 0 ||
+                request.DeclaredBytes > grant.MaximumBytesPerRequest ||
+                request.DeclaredBytes > grant.MaximumTotalBytes ||
+                authority.BytesUsed > grant.MaximumTotalBytes - request.DeclaredBytes)
+                return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.ByteQuotaExceeded);
+        }
 
         if (request.Operation == BrokerOperations.EvidenceRead &&
             (string.IsNullOrWhiteSpace(request.SourceId) ||
