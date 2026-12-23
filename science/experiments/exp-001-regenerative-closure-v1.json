@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "experimentId": "EXP-001",
+  "modelVersion": "regenerative-cycle-v1",
+  "units": {
+    "timeStep": "one discrete process step",
+    "integrity": "permille of constraint integrity, 0..1000",
+    "energy": "microjoules"
+  },
+  "parameters": {
+    "thresholdPermille": 500,
+    "damagePermillePerStep": 2,
+    "process1RepairPermillePerStep": 10,
+    "process2RepairPermillePerStep": 10,
+    "process3RepairPermillePerStep": 10,
+    "netEnergyIntakeMicrojoulesPerStep": 50,
+    "process2EnergyCostMicrojoulesPerStep": 20,
+    "process3EnergyCostMicrojoulesPerStep": 20,
+    "maximumEnergyMicrojoules": 1000
+  },
+  "initialState": {
+    "integrity": {
+      "c1": 1000,
+      "c2": 1000,
+      "c3": 1000,
+      "d1": 1000,
+      "d2": 1000,
+      "d3": 1000
+    },
+    "energyMicrojoules": 950
+  },
+  "disturbance": {
+    "c1Permille": 0,
+    "c2Permille": 0,
+    "c3Permille": 600
+  },
+  "maximumRecoverySteps": 20
+}

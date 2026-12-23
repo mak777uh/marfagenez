@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.5 — optional AppContainer integrated into ACP; N1 loopback runtime probe in validation  
+**Версия:** 3.6 — AppContainer N1 result recorded INCONCLUSIVE; first regenerative-closure science vertical added  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1369,7 +1369,7 @@ Legacy импортируется выборочно, read-only:
 |---|---|---|---|
 | Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; PR #71 AppContainer ACP integration exact-head CI and master push CI passed | No local .NET SDK claim; no full H4 workloads |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
-| ACP adapter | DONE/PARTIAL | Native suspended `CreateProcessW`, creation-time Job Object + exact pre-resume membership, explicit three-handle stdio allowlist, root/descendant teardown; optional zero-capability AppContainer context with package SID/capability/token checks; 39 ACP assertions passed | AppContainer is not yet mandatory/default for untrusted harnesses; LPAC/restricted token, mitigations/resource limits, broker identity, hostile-process tests, H4 |
+| ACP adapter | DONE/PARTIAL | Native suspended `CreateProcessW`, creation-time Job Object + exact pre-resume membership, explicit three-handle stdio allowlist, root/descendant teardown; optional zero-capability AppContainer context with package SID/capability/token checks; 40 ACP assertions passed | AppContainer is not yet mandatory/default for untrusted harnesses; LPAC/restricted token, mitigations/resource limits, broker identity, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
 | Durable idempotency/audit | DONE | SQLite WAL/FULL, request digest, replay/conflict, append-only hash-chain audit и тесты | Полная операционная recovery/retention policy на всех crash points |
 | Run authority/quotas | DONE | Durable authority state, capabilities/sources, revoke/CAS, atomic quota reservation, replay reauthorization | Полный broker-to-OS enforcement end-to-end |
@@ -1379,12 +1379,12 @@ Legacy импортируется выборочно, read-only:
 | Windows relative file open | PARTIAL | Узкий NtCreateFile child-open primitive относительно удерживаемого parent handle и тест переименования родителя | Reparse/hardlink policy, descendant handle traversal, safe publish/rename, crash recovery, full artifact-store integration |
 | AppContainer suspended launch | PARTIAL | Optional ACP-integrated per-run profile with zero declared capabilities; `TokenIsAppContainer`, exact package SID, zero `TokenCapabilities` and Job Object membership verified before resume; workspace ACL and descendant identity tested | Optional rather than broker-required; no LPAC/restricted-token composition, mitigation/resource policy, full filesystem/registry/credential denial |
 | Workspace ACL | PARTIAL | ACP AppContainer test proves package SID workspace write, protected-sibling read/write denial, descendant package SID + Job membership, and per-run workspace cleanup | Disposable temp workspace only; general filesystem confinement, reparse/hardlink/TOCTOU, other roots, registry, crash recovery and production artifact storage remain open |
-| AppContainer network | IN_PROGRESS | PR #72 adds N1 loopback attempt through ACP with parent listener positive control; only explicit WSAEACCES/AccessDenied counts as denial, timeout/unreachable is inconclusive | Exact-head Windows CI pending at this update; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
+| AppContainer network | INCONCLUSIVE | PR #72 exact-head Windows CI passed; parent loopback positive control succeeded, but AppContainer connect returned INCONCLUSIVE_TIMEOUT and no child connection reached the listener | No policy-denial proof; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
-| Scientific core | NOT_STARTED/PARTIAL | Architecture, task/evidence/math contracts and legacy knowledge boundaries exist | New executable scientific runtime, integrated L1–L4 model, reproducible experiment runner and first new scientific result |
+| Scientific core | IN_PROGRESS | New deterministic integer fixed-point three-process/six-constraint regenerative-cycle model, machine-readable EXP-001 config, equal-capacity misaligned repair-target control, analytic recovery grid and documented falsifiers added; Windows CI pending | Model implementation is not empirical support; no explicit material mass balance, practical agent-task transfer, Lean proof or independent reproduction yet |
 
-Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
+Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, validated scientific runtime, empirical first-party mathematical corpus, practical task-transfer evidence and independent scientific reproduction.
 
 ### 18.3. Главные открытые блокеры
 
@@ -1392,7 +1392,7 @@ Legacy импортируется выборочно, read-only:
 2. **Нет end-to-end OS boundary.** An optional integrated AppContainer path now exists, but it proves only package identity, zero declared capabilities, one workspace ACL boundary and descendant containment. It does not yet constrain/verify all filesystem roots, registry, network, process/desktop access, credentials, handles and IPC under adversarial tests.
 3. **Process-tree evidence is cooperative and partial.** Runtime child/grandchild termination tests now pass for explicit termination and last-handle close, and ACP root exit kills remaining descendants. Breakaway attribution remains inconclusive on hosted CI because the runner is already in an outer Job Object; a runner outside an outer job and hostile-process/orphan suite are still required.
 4. **Нет безопасного production artifact filesystem store.** SQLite BLOB store остаётся authoritative. Handle-relative primitive ещё не является безопасным CAS: необходимы reparse/hardlink/TOCTOU checks, stable file identity, safe publication, crash recovery и согласование filesystem/SQLite.
-5. **Network denial evidence is incomplete.** PR #72 adds N1 loopback runtime probe with parent positive control; exact-head CI is pending. N2 and other network classes still need controlled fixtures; timeout/DNS/unreachable must remain INCONCLUSIVE, never policy denial.
+5. **Network denial evidence is incomplete.** PR #72 exact-head CI passed, but N1 returned INCONCLUSIVE_TIMEOUT after a successful parent positive control; this is not policy-denial evidence. N2 and other network classes still need controlled fixtures; timeout/DNS/unreachable must remain INCONCLUSIVE, never policy denial.
 6. **Не закрыт broker IPC identity binding.** Нужны per-run endpoint DACL, получение реального caller token/package SID, binding к run, reauthorization каждого сообщения и отрицательные тесты spoof/replay/cross-run.
 7. **Не завершён code-intelligence benchmark.** Нельзя объявить donor/engine победителем без одинакового frozen workload, source-only baseline, точности, coverage, freshness, latency, cost и security gates.
 8. **Не создана научная вертикаль новой системы.** Инфраструктурные PR не являются научным прогрессом. Нужен первый объектный результат: определения → competing hypotheses → различающее предсказание → эксперимент/данные → математический объект → независимая проверка → практическое применение.
@@ -1411,7 +1411,8 @@ Legacy импортируется выборочно, read-only:
 - [x] PR #69 native suspended ACP launcher and explicit stdio handle list merged after exact-head Windows CI success.
 - [x] PR #71 optional per-run zero-capability AppContainer context integrated into ACP; exact-head CI passed with 39 ACP assertions.
 - [x] Master push CI for PR #71 merge commit `e1a71bb411bab2ee7f2a2304bb452ab8ec1fc92f` passed on run 51272902324.
-- [ ] PR #72 N1 loopback denial probe: exact-head Windows CI pending; do not mark network denial proven until its result is inspected.
+- [x] PR #72 N1 loopback probe merged after exact-head Windows CI run 51273833309; observed result is INCONCLUSIVE_TIMEOUT, not a policy-denial proof.
+- [x] Master push CI for PR #72 merge commit `ad8e27c18af0c1ed67deec303d53e30cc72b56ef` passed on run 51274314030.
 - [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
 - [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
@@ -1433,9 +1434,9 @@ Legacy импортируется выборочно, read-only:
 - [x] Add a planted inheritable sentinel-file-handle test; the mock agent confirms the unrelated handle is absent while stdio works.
 - [x] Preserve filtered environment, strict UTF-8 framing, bounded messages, stderr draining, cancellation and ACP request deadlines.
 - [x] Root process exit and explicit session disposal both terminate remaining Job Object descendants.
-- [x] Run full mock ACP E2E suite: 31 assertions; Windows CI exact-head run 51268717162 passed.
-- [ ] Integrate per-run AppContainer/LPAC or restricted-token security capabilities and verify actual token/package SID before resume.
-- [ ] Add process mitigation policy, active-process/resource limits, supervisor crash/guardian semantics and adversarial handle/child-process tests.
+- [x] Run full mock ACP E2E suite: 40 assertions; PR #72 exact-head Windows CI run 51273833309 passed (N1 network sub-result INCONCLUSIVE).
+- [x] Integrate an optional regular AppContainer context with zero declared capabilities and verify actual token/package SID before resume (PR #71); it is not broker-required and is not H4.
+- [ ] Decide and implement LPAC/restricted-token policy where required; add process mitigation policy, active-process/resource limits, supervisor crash/guardian semantics and adversarial handle/child-process tests.
 - [ ] Run the official ACP Test Compatibility Kit or a pinned equivalent and test against installed harness versions.
 
 #### W3 — довести Windows H4 boundary
@@ -1449,7 +1450,7 @@ Legacy импортируется выборочно, read-only:
 - [ ] Extend the workspace boundary to all approved roots, profile/temp/cache, registry and system directories; add handle-relative/reparse/hardlink/TOCTOU proofs.
 - [ ] Завершить handle-relative filesystem broker: reject reparse points, hardlinks, ADS/path tricks, rename/TOCTOU; проверить stable file IDs и directory ancestry.
 - [ ] Сделать crash-safe publication protocol для content-addressed artifacts и SQLite/filesystem reconciliation. До прохождения acceptance оставить SQLite BLOB authoritative.
-- [ ] N1 loopback runtime probe added in PR #72 with parent positive control and no CheckNetIsolation exemption; await exact-head CI and inspect socket result.
+- [x] N1 loopback runtime probe executed in PR #72 with parent positive control and no CheckNetIsolation exemption; exact-head CI passed but child result was INCONCLUSIVE_TIMEOUT, not denial evidence.
 - [ ] Реализовать N2 controlled non-loopback/private-network fixture with positive control and policy-specific evidence; if runner cannot prove denial, mark INCONCLUSIVE.
 - [ ] Проверить IPv4/IPv6, DNS, TCP/UDP, proxy bypass, loopback, LAN, metadata endpoints и child-process inheritance в границах доступных controlled fixtures.
 - [ ] Проверить process/desktop/UI/clipboard/window isolation либо явно ограничить threat model и profile scope.
@@ -1505,15 +1506,20 @@ Legacy импортируется выборочно, read-only:
 
 Инфраструктура не должна бесконечно вытеснять научную работу. W1–W7 идут только в объёме, который разблокирует конкретную научную задачу; научный трек развивается параллельно, как только минимальный безопасный execution path готов.
 
-- [ ] Зафиксировать новый root-level scientific object schema: definitions, quantities/units, assumptions, relations, hypotheses, predictions, protocols, observations, results, proofs, counterexamples, applicability and mappings.
+- [x] Define the first root-level scientific object/evidence discipline in `science/README.md` and the EXP-001 protocol: hypotheses, units, assumptions, predictions, control, falsifiers, results and applicability boundaries. Model code preceded the written protocol; predictions were fixed before first CI execution, not before model coding.
+- [ ] Generalize this into a versioned root-level scientific object schema: definitions, quantities/units, assumptions, relations, hypotheses, predictions, protocols, observations, results, proofs, counterexamples, applicability and mappings.
 - [ ] Импортировать выбранные T1–T7 / другие frontier objects из immutable legacy с source locator, hashes и explicit evidence status; не копировать legacy runtime.
 - [ ] Разобрать определения q_template / R_trace / rho(M), их размерности, семантику, предпосылки, competing formalizations и operational measurability.
-- [ ] Создать минимальный integrated executable model для L1: boundary, material/energy exchange, maintenance/repair, damage, resource constraints, process coupling and failure/death.
+- [x] Add an initial executable mechanism model for boundary-mediated energy intake, maintenance/repair, damage, resource constraints and a three-process dependency cycle. EXP-001 models energy only; explicit material species/mass balance and spatial structure remain absent.
+- [ ] Expand the model toward an integrated L1 system with explicit material and energy exchange, maintenance/repair, damage, resource constraints, process coupling and failure/death.
 - [ ] Разделить system-level survival от process-level persistence; не выводить жизненность из одной метрики/прошлого выживания.
 - [ ] Формализовать рабочую гипотезу: живая организация как открытая материально-энергетическая система, чьи взаимозависимые процессы воспроизводят/восстанавливают ограничения, необходимые для продолжения этих процессов. Держать её гипотезой, пока не пройдёт конкурирующие определения и тесты.
 - [ ] Явно исследовать альтернативы: пассивная устойчивость, внешнее субсидирование, surplus choice, memory-only, selection visibility, resource cap, process coupling and boundary-mediated exchange.
-- [ ] Для каждой гипотезы: operational definition, measurable variables, units, controls, distinct prediction, falsifier and applicability boundary.
-- [ ] Создать deterministic Windows experiment runner: pinned source/toolchain, seed, config, environment, raw output, digest, failure taxonomy and replay.
+- [x] For EXP-001, define an operational model boundary, integer units, equal-capacity misaligned control, differentiating prediction, falsifiers and applicability limits.
+- [ ] Extend this discipline to every hypothesis and model object.
+- [x] Add deterministic Windows CI runner for EXP-001 with machine-readable config, exact config SHA-256, integer arithmetic, JSON output and replayable parameter grid; first exact-head run 51276485034 passed with 54 assertions.
+- [x] Preserve the first run report with source commit, workflow run ID and config digest.
+- [ ] Re-run the final PR head including the committed report; generalize the runner with pinned environment/toolchain metadata, raw-output retention, failure taxonomy and independent replay artifacts.
 - [ ] Развести smoke/small diagnostic/confirmatory/large experiment; preregistration and independent review before confirmatory.
 - [ ] Перенести Lean proofs в единый import-connected graph; устранить disconnected/duplicate theorem surfaces и проверить Rust↔Lean semantic boundary. Ни один theorem count не является мерой научного прогресса.
 - [ ] Для каждого математического объекта фиксировать доказано / вычислительно проверено / эмпирически поддержано / гипотеза / контрпример / UNKNOWN.
@@ -1542,7 +1548,7 @@ Legacy импортируется выборочно, read-only:
 |---|---|---|
 | G0 — repository integrity | Windows CI exact SHA, immutable archive guard, required manifest, no dirty/untracked policy violation | Продолжать разработку |
 | G1 — process lifecycle | Cooperative child/grandchild explicit terminate + last-handle-close tests pass; ACP root-exit cleanup passes; breakaway attribution must be verified outside an outer Job Object and hostile orphan tests remain | Consider native launcher integration; not a hostile-process approval |
-| G2 — ACP transport | Native suspended launcher + exact Job Object verification + explicit stdio handle list + 31 mock ACP assertions + cancellation/root-exit cleanup | Use lifecycle-only ACP adapter; not H4/unattended approval |
+| G2 — ACP transport | Native suspended launcher + exact Job Object verification + explicit stdio handle list + 40 mock ACP assertions + optional zero-capability AppContainer token/workspace/descendant checks + cancellation/root-exit cleanup | Use lifecycle-only or explicitly configured AppContainer ACP mode; not H4/unattended approval |
 | G3 — per-run OS boundary | Verified token, ACL, process/handle/resource controls, filesystem/registry/network evidence, IPC identity binding | Рассматривать конкретный harness profile для H4 review |
 | G4 — independent security review | Adversarial suite, reviewer independent from implementation, exact profile/version/policy pins | Только тогда H4 approval конкретного профиля |
 | G5 — artifact durability | NTFS store crash/recovery and SQLite reconciliation matrix passes | Рассматривать filesystem CAS вместо SQLite BLOB |
@@ -1555,13 +1561,13 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 Ближайший цикл не считается завершённым, пока одновременно не выполнено:
 
-1. PR #65/#66/#68/#69/#71 are merged with exact-head Windows CI success; master push CI after PR #71 passed on run 51272902324.
+1. PR #65/#66/#68/#69/#71/#72 are merged with exact-head Windows CI success; master push CI after PR #71 passed on run 51272902324; PR #72 merge push CI was pending at this update.
 2. Cooperative child/grandchild runtime tests cover both termination semantics and AppContainer descendant identity; breakaway remains inconclusive on the hosted runner.
-3. Native suspended ACP launcher, explicit stdio handle list and optional zero-capability AppContainer context are integrated; 39 ACP assertions pass.
+3. Native suspended ACP launcher, explicit stdio handle list and optional zero-capability AppContainer context are integrated; 40 ACP assertions pass.
 4. AppContainer is not yet a broker-required/default policy for untrusted harnesses; LPAC/restricted token and full H4 boundary remain open.
-5. N1 loopback denial probe is added in PR #72 with parent positive control; exact-head CI is pending. N2 non-loopback/outbound denial remains unproven.
+5. PR #72 N1 loopback probe exact-head CI passed, but the child attempt timed out; status is INCONCLUSIVE, not a denial. N2 non-loopback/outbound denial remains unproven.
 6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
-7. Scientific vertical still needs its first reproducible object-level result, source-linked evidence, competing explanation and differentiating prediction; infrastructure work does not satisfy this.
+7. EXP-001 now has an executable toy model and deterministic tests; its written protocol was fixed before first CI execution but after model coding, so it is not a blind pre-code preregistration. Exact-head CI and independent review are pending. It is not empirical biological evidence. Practical agent-task transfer remains unimplemented.
 8. This plan is updated with exact commits/test evidence and remaining claim boundaries.
 
 ### 18.7. Правило поддержания плана
@@ -1610,3 +1616,24 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Test design: parent binds a loopback listener and completes a positive-control connection; the AppContainer child attempts the same connection. Only explicit `WSAEACCES` / `SocketError.AccessDenied` is a denial. Connection success fails; timeout, refused or unreachable is INCONCLUSIVE. No loopback exemptions are created.
 - Do not mark N1 passed until exact-head CI logs show the explicit denial result. N1 does not prove N2 non-loopback or Internet egress denial.
 
+
+
+### 18.10. N1 outcome and first science vertical (2026-12-23)
+
+**PR #72 — merged; N1 remains INCONCLUSIVE**
+- PR head: `4607aa9da8a0b4aaa2728d7e21e5ffa96a4a8a4e`
+- Exact-head Windows CI: run `51273833309`, success.
+- Merge commit: `ad8e27c18af0c1ed67deec303d53e30cc72b56ef`.
+- ACP suite: `40 ACP assertions` passed.
+- N1 log: parent loopback listener positive control succeeded; AppContainer connection returned `INCONCLUSIVE_TIMEOUT`; no child connection reached the listener. This is not a WFP/policy-denial proof. No loopback exemption was created. Keep N1 INCONCLUSIVE.
+- Master push CI for the merge commit passed on run `51274314030`.
+
+**First scientific vertical — implementation in progress on `ext/science-regenerative-closure-v2`**
+- Added `Marfagenez.Science.Core`: deterministic integer fixed-point model `regenerative-cycle-v1` with three processes, three critical constraints, three decoy constraints, energy store, explicit P1→P2→P3 execution order, damage and pulse disturbance.
+- Added machine-readable EXP-001 configuration and protocol. Model implementation preceded the written protocol; predictions/outcome rules were fixed before the first CI run, so this is not a blind pre-code preregistration. The regenerative topology repairs prerequisites; the equal-capacity control redirects the same per-process repair capacities to non-critical decoys. Cumulative work diverges after process activity diverges.
+- First exact-head Windows CI run on source commit `cf84266d6f5a5cf5e1d352bb58c51cdf6429563c` (run `51276485034`) passed all 54 scientific assertions. Output: aligned topology recovered C3 to 504 permille in 12 steps with 480 microjoules remaining; misaligned control remained at 358 permille after 20 steps with 160 microjoules remaining. Eight recovery-grid cases and the one-microjoule-below-reserve counterexample passed.
+- Preserved report: `science/results/EXP-001-baseline-run-51276485034.json`; config SHA-256 `6ee0ab764fb5b8b3354be739b778b23b0f60e2b9aa77a77ed096dee32c918934`.
+- The current PR head has since been extended to commit the result artifact and update its documentation; its own exact-head Windows CI must pass before merge.
+- The registered scenario predicts 12 post-pulse recovery steps in the aligned topology and no recovery in the misaligned control within 20 steps. A small parameter grid checks the sufficient reserve/recovery bound and a one-unit-below-reserve counterexample.
+- Units: integrity permille, energy microjoules, time one discrete step. No biological parameters are fitted; the model has energy flux only and no explicit material species/mass balance.
+- This is a deterministic model result only. It is not a biological law, a life definition, empirical support or practical agent-task transfer. Exact-head Windows CI is pending.
