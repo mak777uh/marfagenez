@@ -19,6 +19,7 @@ internal static class Program
         try
         {
             TestInventoryAndPolicy(tempRoot);
+            TestArchiveCannotBeWorkspace(tempRoot);
             TestSnapshotDeterminism(tempRoot);
             TestWorkspaceBoundSnapshotIdentity(outsideRoot);
             TestContentChangeCreatesNewSnapshot(tempRoot);
@@ -89,6 +90,15 @@ internal static class Program
                 property.Name.Contains("AbsolutePath", StringComparison.OrdinalIgnoreCase) ||
                 property.Name.Contains("WorkspaceRoot", StringComparison.OrdinalIgnoreCase)),
             "Manifest does not expose an absolute workspace path.");
+    }
+
+    private static void TestArchiveCannotBeWorkspace(string workspaceRoot)
+    {
+        Write(workspaceRoot, ".git/config", "[core]\n");
+        Write(workspaceRoot, "marfagenez1/GOAL.md", "immutable archive marker");
+        var archiveRoot = Path.Combine(workspaceRoot, "marfagenez1");
+        AssertThrows<ArgumentException>(() => WorkspaceScanner.Scan(archiveRoot),
+            "The immutable archive cannot be selected as the workspace root.");
     }
 
     private static void TestSnapshotDeterminism(string root)
