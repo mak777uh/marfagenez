@@ -46,7 +46,8 @@ internal static class Program
             var misalignedFirst = RegenerativeCycleModel.Step(
                 experiment.InitialState, experiment.Parameters, experiment.Disturbance,
                 RepairTopology.MisalignedControl);
-            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
+            Assert(misalignedFirst.Activity == alignedFirst.Activity &&
+                misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
                 misalignedFirst.CriticalRepairOutputPermille == 0 &&
                 misalignedFirst.DecoyRepairOutputPermille == 30,
                 "The control redirects the same 30 permille of pulse-step repair to decoy constraints.");
