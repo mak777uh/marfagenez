@@ -882,6 +882,40 @@ internal static class Program
             Assert(await ScalarLongForPath(databasePath,
                 "SELECT COUNT(*) FROM broker_task_journal_entries WHERE task_run_id = 'migration-task-run';") == 1,
                 "Checkpoint append and replay create exactly one v2 journal entry.");
+
+            var chainVerification = await migrated.VerifyTaskJournalChainAsync("migration-task-run");
+            Assert(chainVerification.IsValid && chainVerification.VerifiedEntries == 1,
+                "The v2 chain verifies its legacy anchor, payload digest, sequence and entry hash.");
+            Assert(await migrated.ClassifyTaskJournalRecoveryAsync("migration-task-run") ==
+                   BrokerTaskJournalRecoveryState.AwaitingHostProcessVerification,
+                "A valid journal with an active lease still requires host process-liveness verification.");
+
+            await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var reopenedVerification = await reopened.VerifyTaskJournalChainAsync("migration-task-run");
+            Assert(reopenedVerification.IsValid && reopenedVerification.VerifiedEntries == 1,
+                "The v2 journal verifies after closing and reopening the broker database.");
+
+            await using (var revoke = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await revoke.OpenAsync();
+                await using var revokeCommand = revoke.CreateCommand();
+                revokeCommand.CommandText = """
+                    UPDATE broker_task_agent_leases SET state = 'Revoked'
+                    WHERE agent_id = 'migration-agent-main' AND lease_epoch = 1;
+                    UPDATE broker_task_agents SET state = 'LeaseExpired'
+                    WHERE agent_id = 'migration-agent-main';
+                    """;
+                await revokeCommand.ExecuteNonQueryAsync();
+            }
+            Assert(await reopened.ClassifyTaskJournalRecoveryAsync("migration-task-run") ==
+                   BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "An intact journal with no active agent lease is classified as requiring recovery.");
             await using (var verify = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = databasePath,
