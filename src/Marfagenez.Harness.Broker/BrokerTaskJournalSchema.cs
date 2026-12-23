@@ -212,10 +212,12 @@ public sealed partial class BrokerIdempotencyLedger
                 BEFORE INSERT ON broker_task_checkpoints
                 WHEN NOT EXISTS (
                     SELECT 1 FROM broker_task_agents AS agent
+                    JOIN broker_task_runs AS task ON task.task_run_id = agent.task_run_id
                     WHERE agent.agent_id = NEW.agent_id
                       AND agent.task_run_id = NEW.task_run_id
                       AND agent.lease_epoch = NEW.lease_epoch
                       AND agent.state IN ('Active', 'Waiting')
+                      AND task.state IN ('Active', 'Paused', 'Verifying', 'RecoveryRequired')
                 )
                 BEGIN
                     SELECT RAISE(ABORT, 'Checkpoint agent, task or lease epoch is not current.');
@@ -250,9 +252,11 @@ public sealed partial class BrokerIdempotencyLedger
                 BEFORE INSERT ON broker_task_file_claims
                 WHEN NOT EXISTS (
                     SELECT 1 FROM broker_task_agents AS agent
+                    JOIN broker_task_runs AS task ON task.task_run_id = agent.task_run_id
                     WHERE agent.agent_id = NEW.agent_id
                       AND agent.task_run_id = NEW.task_run_id
                       AND agent.state IN ('Ready', 'Active', 'Waiting')
+                      AND task.state IN ('Active', 'Paused')
                 )
                 BEGIN
                     SELECT RAISE(ABORT, 'File claim agent does not belong to an active task run.');
