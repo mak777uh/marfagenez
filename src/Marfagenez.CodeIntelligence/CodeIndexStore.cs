@@ -51,6 +51,12 @@ public sealed class CodeIndexStore
         _workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspaceRoot);
 
         var fullIndexRoot = Path.GetFullPath(indexRoot);
+        if (fullIndexRoot.StartsWith("\\\\", StringComparison.Ordinal) ||
+            fullIndexRoot.StartsWith("\\\\.\\", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("UNC and Windows device paths are not accepted as index roots.", nameof(indexRoot));
+        }
+
         if (IsWithin(_workspaceRoot, fullIndexRoot) || IsWithin(fullIndexRoot, _workspaceRoot))
         {
             throw new ArgumentException("The code-index root must be separate from the source workspace.", nameof(indexRoot));
@@ -61,10 +67,7 @@ public sealed class CodeIndexStore
             throw new ArgumentException("The immutable marfagenez1 archive cannot contain code-index data.", nameof(indexRoot));
         }
 
-        Directory.CreateDirectory(fullIndexRoot);
-        _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
-
-        var driveRoot = Path.GetPathRoot(_indexRoot)
+        var driveRoot = Path.GetPathRoot(fullIndexRoot)
             ?? throw new ArgumentException("Index root must be on a local drive.", nameof(indexRoot));
         var drive = new DriveInfo(driveRoot);
         if (drive.DriveType != DriveType.Fixed ||
@@ -72,6 +75,9 @@ public sealed class CodeIndexStore
         {
             throw new ArgumentException("The code-index root must be on a fixed local NTFS volume.", nameof(indexRoot));
         }
+
+        Directory.CreateDirectory(fullIndexRoot);
+        _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
 
         DatabasePath = Path.Combine(_indexRoot, DatabaseFileName);
         _connectionString = new SqliteConnectionStringBuilder
