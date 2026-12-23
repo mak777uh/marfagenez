@@ -4,7 +4,7 @@
 
 ## Question
 
-Does the conservative sufficient recovery bound derived from EXP-001 ever predict re-entry when the actual discrete simulator fails to return to an operational state? How much recovery occurs outside the sufficient region?
+Does the conservative sufficient recovery bound derived from EXP-001 ever predict re-entry when the actual discrete simulator fails to return to an operational state? How much recovery occurs outside the sufficient region, especially when an upstream prerequisite starts below threshold but can be restored by an already-active upstream process?
 
 ## Hypothesis
 
@@ -18,7 +18,7 @@ The model is regenerative-cycle-v1 from EXP-001. It retains the same process pre
 
 ## Registered finite grid
 
-The exact machine-readable values are in exp-003-recovery-boundary-map-v1.json. The Cartesian product contains 6,561 cases:
+The exact machine-readable values are in exp-003-recovery-boundary-map-v1.json. The Cartesian product contains 26,244 cases:
 
 - threshold: 300, 500, 700 permille;
 - baseline damage: 1, 2, 4 permille per step;
@@ -28,7 +28,7 @@ The exact machine-readable values are in exp-003-recovery-boundary-map-v1.json. 
 - net intake while P1 is active: 0, 20, 50 microjoules per step;
 - P2 and P3 energy costs: 10 microjoules each per step;
 - energy capacity: 1,000 microjoules;
-- initial integrity of all six constraints: 1,000 permille;
+- initial C1 and C2 integrity independently: 300 or 1,000 permille;\n- initial C3 and all decoy constraints: 1,000 permille;
 - simulator horizon: 1,000 post-pulse steps;
 - sustained-operation observation: 100 additional steps after any predicted sufficient re-entry.
 
@@ -74,7 +74,7 @@ The runner records:
 - sustained-operation failures (must be zero);
 - exact SHA-256 of this configuration.
 
-A recovery outside the bound is not a failure: it demonstrates that the sufficient conditions are conservative rather than necessary. A contradicted positive prediction falsifies the bound or exposes a simulator/analyzer mismatch.
+The grid also varies initial C1/C2 integrity independently, so it includes cases where not all processes are active before the pulse. A recovery outside the bound is not a failure: it demonstrates that the sufficient conditions are conservative rather than necessary. A contradicted positive prediction falsifies the bound or exposes a simulator/analyzer mismatch.
 
 ## Reproducibility
 
