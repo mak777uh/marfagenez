@@ -1412,7 +1412,7 @@ Legacy импортируется выборочно, read-only:
 - [x] PR #71 optional per-run zero-capability AppContainer context integrated into ACP; exact-head CI passed with 39 ACP assertions.
 - [x] Master push CI for PR #71 merge commit `e1a71bb411bab2ee7f2a2304bb452ab8ec1fc92f` passed on run 51272902324.
 - [x] PR #72 N1 loopback probe merged after exact-head Windows CI run 51273833309; observed result is INCONCLUSIVE_TIMEOUT, not a policy-denial proof.
-- [ ] Master push CI for PR #72 merge commit `ad8e27c18af0c1ed67deec303d53e30cc72b56ef` was still running when this update was authored.
+- [x] Master push CI for PR #72 merge commit `ad8e27c18af0c1ed67deec303d53e30cc72b56ef` passed on run 51274314030.
 - [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
 - [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
@@ -1625,7 +1625,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Merge commit: `ad8e27c18af0c1ed67deec303d53e30cc72b56ef`.
 - ACP suite: `40 ACP assertions` passed.
 - N1 log: parent loopback listener positive control succeeded; AppContainer connection returned `INCONCLUSIVE_TIMEOUT`; no child connection reached the listener. This is not a WFP/policy-denial proof. No loopback exemption was created. Keep N1 INCONCLUSIVE.
-- Master push CI for the merge commit was still running at this update.
+- Master push CI for the merge commit passed on run `51274314030`.
 
 **First scientific vertical — implementation in progress on `ext/science-regenerative-closure-v2`**
 - Added `Marfagenez.Science.Core`: deterministic integer fixed-point model `regenerative-cycle-v1` with three processes, three critical constraints, three decoy constraints, energy store, explicit P1→P2→P3 execution order, damage and pulse disturbance.
