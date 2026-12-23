@@ -1384,7 +1384,7 @@ Legacy импортируется выборочно, read-only:
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
 | Scientific core | NOT_STARTED/PARTIAL | Architecture, task/evidence/math contracts and legacy knowledge boundaries exist | New executable scientific runtime, integrated L1–L4 model, reproducible experiment runner and first new scientific result |
 
-Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, full process-tree cleanup, ACP native suspended launcher, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
+Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, hostile-process/breakaway assurance, integrated AppContainer ACP launch, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
 
 ### 18.3. Главные открытые блокеры
 
