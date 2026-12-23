@@ -399,7 +399,7 @@ public sealed class BrokerIdempotencyLedger
             reader.GetString(3),
             reader.GetString(4),
             reader.GetString(5),
-            DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+            DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.None),
             reader.GetInt64(7));
 
     private static async Task<long> AppendAuditAsync(
