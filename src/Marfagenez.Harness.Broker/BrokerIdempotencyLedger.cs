@@ -105,6 +105,7 @@ public sealed partial class BrokerIdempotencyLedger
         await InitializeOutboxDispatchSchemaAsync(connection, cancellationToken);
         await InitializeEvidenceSnapshotSchemaAsync(connection, cancellationToken);
         await InitializeArtifactQuarantineSchemaAsync(connection, cancellationToken);
+        await ledger.InitializeTaskJournalSchemaAsync(connection, cancellationToken);
         return ledger;
     }
 
