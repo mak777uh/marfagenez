@@ -23,3 +23,18 @@ if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.Workspa
 Write-Host '[PASS] AppContainer token/package SID and creation-time Job Object membership verified before resume.'
 Write-Host '[PASS] AppContainer can read/write its workspace and is denied read/write access to a protected sibling.'
 Write-Host "[INFO] $($r.Scope)"
+
+$treeOutput = & dotnet run --project $project --configuration Release --no-launch-profile -- --job-tree 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Job-tree lifecycle probe failed: $($treeOutput -join [Environment]::NewLine)" }
+$treeJson = @($treeOutput | Where-Object { "$_".TrimStart().StartsWith('{') } | Select-Object -Last 1)
+if ($treeJson.Count -ne 1) { throw "Job-tree probe did not emit one JSON report: $($treeOutput -join [Environment]::NewLine)" }
+$tree = $treeJson[0] | ConvertFrom-Json -ErrorAction Stop
+foreach ($case in @($tree.ExplicitTerminate, $tree.LastJobHandleClose)) {
+    if (-not $case.Passed -or -not $case.ChildObservedInJob -or -not $case.GrandchildObservedInJob -or
+        -not $case.ChildExited -or -not $case.GrandchildExited) {
+        throw "Job-tree lifecycle acceptance failed: $($tree | ConvertTo-Json -Depth 6)"
+    }
+}
+Write-Host '[PASS] TerminateJobObject terminates an observed child and grandchild in the Job Object.'
+Write-Host '[PASS] Closing the last Job Object handle terminates an observed child and grandchild.'
+Write-Host "[INFO] $($tree.Scope)"
