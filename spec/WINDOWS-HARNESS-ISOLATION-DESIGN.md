@@ -83,18 +83,20 @@ Do not run harnesses elevated. The supervisor must not grant privileges to a chi
 
 ### 4.3 Job Object and process creation
 
-The current Process.Start then AssignProcessToJobObject sequence is not acceptable as the final H4 launch path because the initial thread may execute before assignment.
+The ACP adapter no longer uses the post-start Process.Start then AssignProcessToJobObject sequence. Its current native launch path uses CreateProcessW with STARTUPINFOEX, CREATE_SUSPENDED, PROC_THREAD_ATTRIBUTE_JOB_LIST and PROC_THREAD_ATTRIBUTE_HANDLE_LIST. It verifies membership against the exact parent-held Job Object handle before resuming the initial thread. A Windows CI sentinel-handle test confirms that an intentionally inheritable non-stdio file handle is not visible in the child.
 
-Investigate a native CreateProcessW path using STARTUPINFOEX and creation-time attributes:
+This closes the adapter's post-start Job Object assignment window and proves the tested stdio handle allowlist. It is not the final H4 launch path: the current ACP path does not yet compose AppContainer/LPAC or restricted tokens, verify effective token/package identity, set process mitigations, enforce active-process/resource limits, or prove hostile-process resistance.
+
+The remaining H4 launch work must use STARTUPINFOEX and creation-time attributes:
 
 - PROC_THREAD_ATTRIBUTE_JOB_LIST to request Job Object membership during process creation.
 - CREATE_SUSPENDED so the supervisor can inspect the created process before allowing the primary thread to run.
-- PROC_THREAD_ATTRIBUTE_HANDLE_LIST with bInheritHandles=TRUE only when a reviewed, explicit handle allowlist is required. Prefer no inherited handles. The Job Object handle itself must not be inherited.
+- PROC_THREAD_ATTRIBUTE_HANDLE_LIST with bInheritHandles=TRUE only for reviewed, explicit handles. The current ACP transport inherits exactly three stdio pipe ends; all parent pipe ends and the Job Object handle remain non-inheritable. Extend the allowlist only with a documented need.
 - AppContainer / LPAC process attributes and security capabilities as required by the selected launch API.
 - Process mitigation attributes for applicable exploit mitigations.
 - A per-run Job Object with kill-on-last-handle-close, active-process and resource limits, and no breakaway policy.
 
-Before resuming the primary thread, verify process identity, token/package identity, job membership, mitigation policy and inherited-handle policy. Any failed or unavailable check means terminate the suspended process and fail the launch.
+Before resuming the primary thread, the current adapter verifies Job Object membership; the handle-list test checks exclusion of a planted unrelated inheritable file handle. H4 must additionally verify process identity, token/package identity, mitigation policy, resource limits and the complete inherited-handle policy. Any failed or unavailable H4 check means terminate the suspended process and fail the launch.
 
 **Important contract limit:** Microsoft documents PROC_THREAD_ATTRIBUTE_JOB_LIST support on Windows 10 and later / Windows Server 2016 and later, and Microsoft engineering guidance describes job assignment before the initial thread is allowed to run. The public API documentation does not clearly specify the complete cleanup/rollback outcome if the creating supervisor itself terminates while CreateProcessW is still in progress. Treat that interrupted-call result as indeterminate; do not claim a formal all-or-nothing guarantee. Keep the supervisor alive for the entire call, use a separate durable supervisor/guardian if required, and obtain authoritative Windows support clarification if the deployment's safety case depends on that exact failure mode.
 
