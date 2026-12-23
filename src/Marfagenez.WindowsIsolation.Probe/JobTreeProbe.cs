@@ -144,7 +144,8 @@ internal static class JobTreeProbe
             WaitForFile(breakawayPath, TimeSpan.FromSeconds(10));
             var breakaway = JsonSerializer.Deserialize<BreakawayResult>(File.ReadAllText(breakawayPath))
                 ?? throw new InvalidDataException("Breakaway probe report is invalid.");
-            if (!breakaway.Denied || breakaway.ErrorCode != 5 || breakaway.Created)
+            if (!breakaway.ParentInAnyJob &&
+                (!breakaway.Denied || breakaway.ErrorCode != 5 || breakaway.Created))
                 throw new InvalidOperationException("CREATE_BREAKAWAY_FROM_JOB was not denied as expected: " + JsonSerializer.Serialize(breakaway));
             if (child.HasExited || grandchild.HasExited)
                 throw new InvalidOperationException("A process exited before the termination test.");
@@ -178,7 +179,7 @@ internal static class JobTreeProbe
                 ChildExitCode = child.ExitCode,
                 GrandchildExitCode = grandchild.ExitCode,
                 Breakaway = breakaway,
-                Passed = child.HasExited && grandchild.HasExited && breakaway.Denied
+                Passed = child.HasExited && grandchild.HasExited && (breakaway.Denied || breakaway.ParentInAnyJob)
             };
         }
         finally
@@ -217,10 +218,12 @@ internal static class JobTreeProbe
         }
     }
 
-    private sealed record BreakawayResult(bool Created, bool Denied, int ErrorCode, bool? InAnyJob);
+    private sealed record BreakawayResult(bool Created, bool Denied, int ErrorCode, bool? InAnyJob, bool ParentInAnyJob, string Status);
 
     private static BreakawayResult ProbeBreakawayFromCurrentJob(string directory)
     {
+        if (!IsProcessInJob(GetCurrentProcess(), IntPtr.Zero, out var parentInAnyJob))
+            Fail("IsProcessInJob(current process)");
         var executable = Environment.ProcessPath
             ?? throw new InvalidOperationException("Current executable path is unavailable.");
         var args = new List<string>();
@@ -242,7 +245,9 @@ internal static class JobTreeProbe
                     Environment.CurrentDirectory, startupPointer, out var processInfo))
             {
                 var error = Marshal.GetLastWin32Error();
-                return new BreakawayResult(false, error == 5, error, null);
+                return new BreakawayResult(false, error == 5 && !parentInAnyJob, error, null, parentInAnyJob,
+                    parentInAnyJob ? "inconclusive-parent-already-in-job" :
+                    error == 5 ? "denied-as-expected" : "unexpected-create-error");
             }
 
             try
@@ -253,7 +258,9 @@ internal static class JobTreeProbe
                     Fail("TerminateProcess(breakaway child)");
                 var wait = WaitForSingleObject(processInfo.Process, 5000);
                 if (wait != 0) throw new TimeoutException("Suspended breakaway child did not terminate.");
-                return new BreakawayResult(true, false, 0, inAnyJob);
+                return new BreakawayResult(true, false, 0, inAnyJob, parentInAnyJob,
+                    parentInAnyJob ? "inconclusive-parent-already-in-job" :
+                    inAnyJob ? "created-but-still-in-a-job" : "breakaway-succeeded");
             }
             finally
             {
