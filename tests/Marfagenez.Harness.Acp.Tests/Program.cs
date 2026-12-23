@@ -19,6 +19,8 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "--mock-acp-agent")
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+        if (args.Length > 0 && args[0] == "--real-acp-smoke")
+            return await RunRealAcpSmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (!OperatingSystem.IsWindows())
             return 2;
 
@@ -51,6 +53,69 @@ internal static class Program
         {
             try { Directory.Delete(root, recursive: true); } catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private static async Task<int> RunRealAcpSmokeAsync(string[] args)
+    {
+        if (!OperatingSystem.IsWindows() || args.Length != 1)
+            return 2;
+
+        var sourceExecutable = Path.GetFullPath(args[0]);
+        if (!File.Exists(sourceExecutable))
+            throw new FileNotFoundException("Pinned native ACP executable was not found.", sourceExecutable);
+        var sourceDirectory = Path.GetDirectoryName(sourceExecutable)
+            ?? throw new InvalidOperationException("Native ACP executable has no parent directory.");
+
+        WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            var stagedWorkspace = context.WorkspacePath;
+            var stagedDirectory = Path.Combine(stagedWorkspace, "native-harness");
+            CopyDirectory(sourceDirectory, stagedDirectory);
+            var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(sourceExecutable));
+            var agent = await AcpProcessSession.StartAsync(new AcpLaunchSpec
+            {
+                ExecutablePath = stagedExecutable,
+                WorkingDirectory = stagedWorkspace,
+                Arguments = ["acp"],
+                AppContainerContext = context,
+                InitializeTimeout = TimeSpan.FromSeconds(30),
+                RequestTimeout = TimeSpan.FromSeconds(30)
+            }).ConfigureAwait(false);
+            context = null; // ACP session owns and disposes the AppContainer context.
+
+            await using (agent.ConfigureAwait(false))
+            {
+                if (agent.Capabilities?.ProtocolVersion != 1)
+                    throw new InvalidOperationException("Pinned Goose did not negotiate ACP v1.");
+                var sessionId = await agent.CreateSessionAsync(stagedWorkspace).ConfigureAwait(false);
+                if (string.IsNullOrWhiteSpace(sessionId))
+                    throw new InvalidOperationException("Pinned Goose returned an empty native session ID.");
+                Console.WriteLine($"PASS: real Goose ACP v1 initialize/session-new; agent={agent.Capabilities.AgentName ?? "unknown"}; version={agent.Capabilities.AgentVersion ?? "unknown"}.");
+                return 0;
+            }
+        }
+        finally
+        {
+            context?.Dispose();
+        }
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(source, directory);
+            Directory.CreateDirectory(Path.Combine(destination, relative));
+        }
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(source, file);
+            var target = Path.Combine(destination, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target, overwrite: false);
         }
     }
 
