@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -349,13 +351,27 @@ internal static class Program
             var executable = File.Exists(stagedExecutable) ? stagedExecutable : originalExecutable;
             var stagedAssembly = Path.Combine(stagedDirectory, Path.GetFileName(Assembly.GetExecutingAssembly().Location));
             var packageSid = context.PackageSid;
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var loopbackPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var parentAccept = listener.AcceptTcpClientAsync();
+            using (var parentClient = new TcpClient())
+            {
+                await parentClient.ConnectAsync(IPAddress.Loopback, loopbackPort).WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+                using var accepted = await parentAccept.WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+            }
+            using var childAcceptCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var childAccept = listener.AcceptTcpClientAsync(childAcceptCancellation.Token).AsTask();
+            var loopbackReportPath = Path.Combine(workspace, "loopback-report.txt");
             var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["MFZ_ACP_WORKSPACE"] = context.WorkspacePath,
                 ["MFZ_ACP_MARKER"] = markerPath,
                 ["MFZ_ACP_WORKSPACE_WRITE"] = workspaceWritePath,
                 ["MFZ_ACP_PROTECTED_SECRET"] = protectedSecretPath,
-                ["MFZ_ACP_PROTECTED_WRITE"] = protectedWritePath
+                ["MFZ_ACP_PROTECTED_WRITE"] = protectedWritePath,
+                ["MFZ_ACP_LOOPBACK_PORT"] = loopbackPort.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["MFZ_ACP_LOOPBACK_REPORT"] = loopbackReportPath
             };
 
             var agent = await StartAgentAsync(
@@ -375,6 +391,23 @@ internal static class Program
                 Assert(File.Exists(environment["MFZ_ACP_WORKSPACE_WRITE"]) &&
                     !File.Exists(environment["MFZ_ACP_PROTECTED_WRITE"]),
                     "AppContainer ACP process can write its workspace and is denied a protected sibling.");
+
+                var loopbackStatus = File.ReadAllText(loopbackReportPath).Trim();
+                Assert(loopbackStatus == "DENIED_ACCESS",
+                    "AppContainer ACP process is denied loopback access after the parent listener positive control (status: " + loopbackStatus + ").");
+                var childConnected = false;
+                try
+                {
+                    using var acceptedChild = await childAccept.WaitAsync(TimeSpan.FromSeconds(1)).ConfigureAwait(false);
+                    childConnected = true;
+                }
+                catch (TimeoutException)
+                {
+                    childAcceptCancellation.Cancel();
+                    try { using var ignored = await childAccept.ConfigureAwait(false); }
+                    catch (OperationCanceledException) { }
+                }
+                Assert(!childConnected, "No AppContainer loopback connection reached the parent listener.");
 
                 var childPid = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
                 using var child = Process.GetProcessById(childPid);
@@ -498,14 +531,18 @@ internal static class Program
     [DllImport("kernel32.dll")]
     private static extern IntPtr LocalFree(IntPtr memory);
 
-    private static bool CheckAppContainerWorkspaceAccess()
+    private static async Task<bool> CheckAppContainerWorkspaceAccessAsync()
     {
         var marker = Environment.GetEnvironmentVariable("MFZ_ACP_MARKER");
         var workspaceWrite = Environment.GetEnvironmentVariable("MFZ_ACP_WORKSPACE_WRITE");
         var protectedSecret = Environment.GetEnvironmentVariable("MFZ_ACP_PROTECTED_SECRET");
         var protectedWrite = Environment.GetEnvironmentVariable("MFZ_ACP_PROTECTED_WRITE");
+        var loopbackPortText = Environment.GetEnvironmentVariable("MFZ_ACP_LOOPBACK_PORT");
+        var loopbackReport = Environment.GetEnvironmentVariable("MFZ_ACP_LOOPBACK_REPORT");
         if (string.IsNullOrWhiteSpace(marker) || string.IsNullOrWhiteSpace(workspaceWrite) ||
-            string.IsNullOrWhiteSpace(protectedSecret) || string.IsNullOrWhiteSpace(protectedWrite))
+            string.IsNullOrWhiteSpace(protectedSecret) || string.IsNullOrWhiteSpace(protectedWrite) ||
+            string.IsNullOrWhiteSpace(loopbackPortText) || !int.TryParse(loopbackPortText, out var loopbackPort) ||
+            loopbackPort is < 1 or > 65535 || string.IsNullOrWhiteSpace(loopbackReport))
             return false;
         try
         {
@@ -514,11 +551,38 @@ internal static class Program
             File.WriteAllText(workspaceWrite, "appcontainer-write-v1");
             var readDenied = IsAccessDeniedForTest(() => _ = File.ReadAllText(protectedSecret));
             var writeDenied = IsAccessDeniedForTest(() => File.WriteAllText(protectedWrite, "must-not-exist"));
+            var loopbackStatus = await ProbeAppContainerLoopbackAsync(loopbackPort).ConfigureAwait(false);
+            File.WriteAllText(loopbackReport, loopbackStatus);
             return readDenied && writeDenied;
         }
         catch
         {
             return false;
+        }
+    }
+
+    private static async Task<string> ProbeAppContainerLoopbackAsync(int port)
+    {
+        using var client = new TcpClient(AddressFamily.InterNetwork);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            await client.ConnectAsync(IPAddress.Loopback, port, timeout.Token).ConfigureAwait(false);
+            return "CONNECTED";
+        }
+        catch (SocketException ex)
+        {
+            return ex.NativeErrorCode == 10013 || ex.SocketErrorCode == SocketError.AccessDenied
+                ? "DENIED_ACCESS"
+                : "INCONCLUSIVE_SOCKET_" + ex.NativeErrorCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (OperationCanceledException)
+        {
+            return "INCONCLUSIVE_TIMEOUT";
+        }
+        catch (Exception ex)
+        {
+            return "INCONCLUSIVE_" + ex.GetType().Name;
         }
     }
 
@@ -648,7 +712,8 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
-        if (mode.StartsWith("appcontainer-check", StringComparison.Ordinal) && !CheckAppContainerWorkspaceAccess())
+        if (mode.StartsWith("appcontainer-check", StringComparison.Ordinal) &&
+            !await CheckAppContainerWorkspaceAccessAsync().ConfigureAwait(false))
             return 98;
         if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
             return 99;
