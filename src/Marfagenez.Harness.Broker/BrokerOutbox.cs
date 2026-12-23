@@ -395,8 +395,8 @@ public sealed partial class BrokerIdempotencyLedger
     {
         ValidateLeaseIdentity(effectId, leaseToken);
         await using (var dispatchProbe = await OpenConnectionAsync(cancellationToken))
-        await using (var probe = dispatchProbe.CreateCommand())
         {
+            await using var probe = dispatchProbe.CreateCommand();
             probe.CommandText = """
                 SELECT dispatch_token, state FROM broker_outbox_dispatch_attempts
                 WHERE effect_id = $effect AND lease_token = $lease
@@ -404,17 +404,20 @@ public sealed partial class BrokerIdempotencyLedger
                 """;
             probe.Parameters.AddWithValue("$effect", effectId);
             probe.Parameters.AddWithValue("$lease", leaseToken);
-            await using var reader = await probe.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            string? dispatchToken = null;
+            string? dispatchState = null;
+            await using (var reader = await probe.ExecuteReaderAsync(cancellationToken))
             {
-                var dispatchToken = reader.GetString(0);
-                var dispatchState = reader.GetString(1);
-                await reader.DisposeAsync();
-                if (dispatchState == "Started")
-                    _ = await MarkOutboxOutcomeUnknownAsync(effectId, dispatchToken, cancellationToken);
-                if (dispatchState is "Started" or "OutcomeUnknown")
-                    return true;
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    dispatchToken = reader.GetString(0);
+                    dispatchState = reader.GetString(1);
+                }
             }
+            if (dispatchState == "Started" && dispatchToken is not null)
+                _ = await MarkOutboxOutcomeUnknownAsync(effectId, dispatchToken, cancellationToken);
+            if (dispatchState is "Started" or "OutcomeUnknown")
+                return true;
         }
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
