@@ -1,6 +1,6 @@
 # ACP v1 process-adapter slice
 
-**Status:** ACP v1 stdio transport and native suspended Windows launch are implemented. An optional per-run zero-capability AppContainer context is now integrated in the adapter; conformance against installed harnesses, H1 bake-off, H2 broker integration, H3 recovery and complete H4 OS isolation remain pending.
+**Status:** ACP v1 stdio transport and native suspended Windows launch are implemented. An optional per-run zero-capability AppContainer context is integrated. A pinned Goose v1.44.0 real-binary initialize/session-new probe is wired in `spec/NATIVE-HARNESS-CONFORMANCE.md`; its exact-head Windows CI result is pending. Full H1 behavior, H2 broker integration, H3 recovery and complete H4 OS isolation remain pending.
 
 ## Scope
 
@@ -45,7 +45,7 @@ The implementation pins protocol major version 1. It does not silently implement
 
 ## Remaining work
 
-1. Run the exact executable versions found by local H0 discovery in disposable profiles; verify initialize/session methods and native event coverage.
+1. Run the pinned Goose real-binary ACP smoke in Windows CI, then extend the same fixture to native prompt/events/cancellation only when a no-secret deterministic provider is available. The first smoke covers initialize/session-new only.
 2. Add the official ACP Test Compatibility Kit or a pinned equivalent to the adapter test gate, plus planted malformed/oversized frames, server-request interleavings, process crash, stdout contamination and timeout cases.
 3. Implement the task-scoped broker separately from the native ACP session transport, following `spec/TASK-SCOPED-HARNESS-BROKER.md`; start with typed schemas, in-process authorization and idempotency before evidence/artifact APIs.
 4. Make the optional AppContainer context part of a broker-approved per-run policy for untrusted harnesses; add LPAC/restricted-token composition where required, then extend the cooperative probes into hostile-process tests for file access, network access, credentials, registry, handles, process access and recovery.

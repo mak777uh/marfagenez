@@ -358,6 +358,8 @@ internal static class WindowsNativeProcessLauncher
             values["WINDIR"] = systemRoot;
             values["PATH"] = Environment.SystemDirectory;
             values["LOCALAPPDATA"] = appContainerContext.LocalAppDataPath;
+            values["APPDATA"] = appContainerContext.RoamingAppDataPath;
+            values["USERPROFILE"] = appContainerContext.UserProfilePath;
             values["TEMP"] = appContainerContext.TempPath;
             values["TMP"] = appContainerContext.TempPath;
             values["DOTNET_CLI_HOME"] = appContainerContext.LocalAppDataPath;

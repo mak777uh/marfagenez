@@ -466,7 +466,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
             }
 
             if (!_lifetime.IsCancellationRequested && _pending.Count > 0)
-                throw new EndOfStreamException("ACP agent closed stdout while requests were pending.");
+            {
+                var exitCode = _process.HasExited
+                    ? _process.ExitCode.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : "not-exited";
+                throw new EndOfStreamException(
+                    $"ACP agent closed stdout while requests were pending. Exit code: {exitCode}. Agent stderr tail: {GetStderrTail()}");
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -502,6 +508,12 @@ public sealed class AcpProcessSession : IAsyncDisposable
             var description = error.TryGetProperty("message", out var errorMessage)
                 ? errorMessage.GetString() ?? "Unspecified ACP error."
                 : "Unspecified ACP error.";
+            if (error.TryGetProperty("data", out var errorData) && errorData.ValueKind == JsonValueKind.String)
+            {
+                var detail = errorData.GetString();
+                if (!string.IsNullOrWhiteSpace(detail))
+                    description += ": " + detail[..Math.Min(detail.Length, 1024)];
+            }
             completion.TrySetException(new AcpProtocolException(
                 $"ACP agent returned error {code}: {description}. Agent stderr tail: {GetStderrTail()}"));
             return;

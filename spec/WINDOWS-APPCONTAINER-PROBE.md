@@ -33,3 +33,12 @@ Run from Windows PowerShell 7 with .NET 10:
     pwsh ./scripts/verify-windows-isolation-probe.ps1
 
 The repository run.ps1 verify command invokes this as a Windows-only required check. A GitHub Actions result does not imply local Windows 11 validation.
+
+
+## Per-run application profile paths (2026-12-24)
+
+The ACP AppContainer context now creates dedicated package-owned directories for roaming APPDATA and USERPROFILE in addition to LOCALAPPDATA and TEMP. The native process launcher supplies APPDATA, LOCALAPPDATA, USERPROFILE, TEMP and TMP from this per-run context; callers cannot override these protected paths through EnvironmentOverrides. The roaming data directory is below the package-local AC root, and the synthetic user profile is below the per-run workspace. Both receive explicit package-SID modify ACLs; neither points at the runner user's real profile.
+
+This was required by the real Goose ACP probe: Goose's Windows session/log storage defaults to APPDATA and otherwise attempted to create data under the runner user's AppData tree, correctly receiving ACCESS_DENIED from the AppContainer boundary. Harness-specific GOOSE_PATH_ROOT is additionally pinned to a subdirectory inside the workspace. This keeps both generic profile locations and Goose's own data root within disposable run-owned storage.
+
+Acceptance evidence is limited to the explicit path containment assertions and the exact native harness probe. It does not prove that every Windows known-folder API or every third-party application honors these environment variables; a harness that bypasses them and accesses a user-profile known folder must fail closed under the OS ACL boundary.
