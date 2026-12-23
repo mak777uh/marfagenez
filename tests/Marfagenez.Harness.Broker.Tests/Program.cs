@@ -78,23 +78,28 @@ internal static class Program
         }
 
         var root = Path.Combine(Path.GetTempPath(), "marfagenez-relative-open-" + Guid.NewGuid().ToString("N"));
+        var moved = root + "-moved";
         Directory.CreateDirectory(root);
         try
         {
-            var childPath = Path.Combine(root, "probe.txt");
-            File.WriteAllText(childPath, "anchored");
+            File.WriteAllText(Path.Combine(root, "probe.txt"), "anchored");
             using var parent = CreateDirectoryHandleForProbe(root);
+            Directory.Move(root, moved);
+            Directory.CreateDirectory(root);
+            File.WriteAllText(Path.Combine(root, "probe.txt"), "replacement");
+
             using var child = WindowsRelativeOpenProbe.OpenChild(parent, "probe.txt", expectDirectory: false);
             Assert(!child.IsInvalid && !child.IsClosed,
                 "NtCreateFile opens a child relative to a retained directory handle.");
             using var stream = new FileStream(child, FileAccess.Read);
             using var reader = new StreamReader(stream);
             Assert(reader.ReadToEnd() == "anchored",
-                "The relative-open handle refers to the expected child contents.");
+                "Replacing the original directory path cannot redirect an open anchored to its retained handle.");
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(moved)) Directory.Delete(moved, recursive: true);
         }
     }
 
