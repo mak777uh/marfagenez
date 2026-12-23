@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.2 — task-journal schema and transactional contract merged; shared-order migration designed  
+**Версия:** 4.3 — task-journal migration design merged; EXP-003 diagnostic root-cause work  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1742,26 +1742,40 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 
 
 
-### 18.20. Task journal shared-order migration design (2026-12-24)
+### 18.19. Task Journal transaction contract and EXP-003 revalidation (2026-12-24)
 
-**PR #81 — transactional task-journal contract merged**
-- Exact PR head: `52277eaad33c9b0c2a300bb8797275cf7dc226e2`; Windows CI run `51451499075` passed.
-- Merge commit: `d600c339aa01aa9e8e5e795d2826053b28faf8a3`.
-- The contract is present on master; the earlier roadmap section's reference to PR #80 is historical branch context, not the merged PR number.
+**PR #81 — transactional task-journal API contract merged**
+- Exact PR head: 52277eaad33c9b0c2a300bb8797275cf7dc226e2.
+- Exact-head Windows CI run 51451499075: success.
+- Merge commit: d600c339aa01aa9e8e5e795d2826053b28faf8a3.
+- Contract defines broker-derived actor/session identity, closed operation allowlist, current-authority recheck before idempotent replay, one-transaction mutation protocol, quotas, event/checkpoint/audit/idempotency atomicity, hash-chain verification and fail-closed recovery classification.
+- Identifies a required schema migration: current separate event/checkpoint tables do not establish an unambiguous total order. Full chain verification is blocked until a shared sequence is added.
+- Contract only; no runtime mutation API or restart-recovery guarantee is implemented.
 
-**Schema-v1 ordering gap — migration decision**
-- Do not infer cross-table ordering from timestamps. v1 event sequence is database-wide; checkpoint sequence is per agent.
-- Preserve all v1 rows as a deterministic, typed, length-prefixed legacy set commitment per task. The set commitment is explicitly *not* historical interleaving.
-- Start a v2 append-only ordered stream from that legacy baseline hash. New writes go only to v2; v1 tables remain readable and are frozen against new inserts.
-- Recompute the legacy baseline on verification so deletion or alteration of any old row is detected.
-- Migration must be one `BEGIN IMMEDIATE` transaction, idempotent on reopen, with failure injection after every migration step.
-- Detailed design and canonical encoding are in `spec/TASK-JOURNAL-TRANSACTIONAL-API-CONTRACT.md`, section 12.
+**PR #80 — EXP-003 revalidation, current-master branch**
+- Earlier PR #78 was closed without merge. PR #80 also had a Windows CI failure unrelated to the scientific sweep: the code-intelligence repository-index smoke test rejected a C# relation emitted from the enlarged science test file, but the diagnostic did not identify which invariant failed.
+- A follow-up change adds non-weakening diagnostics to CodeIndexStore.ValidateCSharpIndex, reporting evidence path, project root, byte range/file size, source/target symbol binding, relation kind and resolution state. Diagnostic only; validation conditions are unchanged.
+- Rebased the EXP-003 work onto current master after PR #81, on branch ext/exp003-current-master-20261224. The branch contains the bound analyzer, registered protocol/config, exact grid-cardinality assertion, required-file manifest updates and the diagnostic improvement.
+- Do not merge until Windows CI passes on the exact current head and the failing relation is understood or fixed without weakening code-index validation.
 
-**PR #85 — design-only migration specification**
-- Branch: `ext/task-journal-legacy-order-migration-design`.
-- Adds section 12 to the transactional contract with migration transaction, canonical binary encoding, legacy baseline hash, ordered v2 suffix, frozen v1 tables and adversarial acceptance tests.
-- No migration code, journal writer, verifier or recovery implementation is included.
+**EXP-003 scientific boundary**
+- 26,244 deterministic combinations; positive sufficient predictions are compared with the exact simulator over 1,000 steps; predicted sustained cases are challenged for 100 additional steps.
+- Negative bound results remain inconclusive; recovery outside the sufficient region is a conservative miss.
+- This is not a proof over all parameter values, biological evidence, material-balance model or empirical calibration.
 
-**EXP-003 CI status**
-- PR #83's exact-head run `51452116129` failed at the code-index smoke test; the verifier had redirected stderr to null, hiding the diagnostic.
-- PR #84 re-runs the same code with stderr preserved; run `51452494431` is executing on Windows. Do not merge until the exact head passes and all experiment result categories are inspected.
+**Next work**
+1. Diagnose and fix the C# relation mismatch surfaced by EXP-003 without excluding source files or relaxing ValidateCSharpIndex.
+2. Obtain exact-head Windows CI and review the complete EXP-003 result categories and config digest.
+3. Add a shared journal sequence migration and migration/reopen tests before implementing a full task-journal hash-chain verifier.
+4. Add transaction-aware broker authority/audit orchestration; never split checkpoint mutation and audit into separate commits.
+5. Keep practical agent-task recovery evaluation distinct from synthetic scientific model success.
+
+
+
+### 18.22. PR #85 merged; EXP-003 diagnostic retry (2026-12-24)
+
+- PR #85 migration design merged after exact-head Windows CI success. Merge commit: b8fd6db6ae6e5dcd42249014abc743edbdcfb31b.
+- PR #84's exact-head Windows CI failed after passing the code-intelligence test suite and inventory smoke test. The failing operation was the subsequent full repository `code index` smoke test. Its failure surfaced only as a generic `run.ps1` wrapper exception because the wrapper discarded the child .NET output.
+- New branch `ext/exp003-diagnostic-root-cause-v2` is based on the post-#85 master and reapplies EXP-003 plus the non-weakening relation diagnostics.
+- Added a second diagnostic layer in `run.ps1`: capture child .NET stdout/stderr and include the exact diagnostics in the thrown error, while preserving successful command output for JSON consumers. This is diagnostic only; it does not change validation or index semantics.
+- Next CI run must identify the actual failing invariant. Do not remove files from indexing, weaken relation validation, or accept a false-green run.
