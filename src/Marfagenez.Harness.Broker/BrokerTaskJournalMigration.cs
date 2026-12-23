@@ -41,7 +41,13 @@ public sealed partial class BrokerIdempotencyLedger
                 record_type TEXT NOT NULL CHECK(record_type IN ('TASK_EVENT', 'CHECKPOINT')),
                 actor_agent_id TEXT NULL,
                 lease_epoch INTEGER NULL CHECK(lease_epoch IS NULL OR lease_epoch >= 1),
+                checkpoint_sequence INTEGER NULL CHECK(checkpoint_sequence IS NULL OR checkpoint_sequence >= 1),
                 canonical_payload BLOB NOT NULL CHECK(length(canonical_payload) <= 65536),
+                CHECK(
+                    (record_type = 'CHECKPOINT' AND actor_agent_id IS NOT NULL AND
+                     lease_epoch IS NOT NULL AND checkpoint_sequence IS NOT NULL) OR
+                    (record_type = 'TASK_EVENT' AND checkpoint_sequence IS NULL)
+                ),
                 payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
                 previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
                 event_hash TEXT NOT NULL CHECK(length(event_hash) = 64),
@@ -50,6 +56,10 @@ public sealed partial class BrokerIdempotencyLedger
                 FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
                 FOREIGN KEY (task_run_id, actor_agent_id) REFERENCES broker_task_agents(task_run_id, agent_id) ON DELETE RESTRICT
             ) WITHOUT ROWID;
+
+            CREATE UNIQUE INDEX broker_task_journal_entries_checkpoint_sequence
+                ON broker_task_journal_entries(task_run_id, actor_agent_id, checkpoint_sequence)
+                WHERE record_type = 'CHECKPOINT';
 
             CREATE TRIGGER broker_task_journal_entries_no_update
             BEFORE UPDATE ON broker_task_journal_entries
