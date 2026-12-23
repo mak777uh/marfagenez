@@ -175,6 +175,8 @@ internal static class Program
         foreach (var pulse in sweep.Parameters.PulseC3Permille)
         foreach (var initialEnergy in sweep.Parameters.InitialEnergyMicrojoules)
         foreach (var intake in sweep.Parameters.NetEnergyIntakeMicrojoulesPerStep)
+        foreach (var initialC1 in sweep.Parameters.InitialC1Permille)
+        foreach (var initialC2 in sweep.Parameters.InitialC2Permille)
         {
             var parameters = new CycleParameters(
                 threshold, damage, repair1, repair2, repair3, intake,
@@ -184,12 +186,12 @@ internal static class Program
             parameters.Validate();
             var initial = new CycleState(
                 new CycleIntegrity(
-                    sweep.Parameters.InitialIntegrityPermille,
-                    sweep.Parameters.InitialIntegrityPermille,
-                    sweep.Parameters.InitialIntegrityPermille,
-                    sweep.Parameters.InitialIntegrityPermille,
-                    sweep.Parameters.InitialIntegrityPermille,
-                    sweep.Parameters.InitialIntegrityPermille),
+                    initialC1,
+                    initialC2,
+                    sweep.Parameters.InitialC3Permille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille),
                 initialEnergy);
             initial.Validate(parameters);
             var disturbance = new CycleDisturbance(0, 0, pulse);
@@ -390,7 +392,7 @@ internal sealed class RecoverySweepParameters
     public int[] PulseC3Permille { get; set; } = [];
     public long[] InitialEnergyMicrojoules { get; set; } = [];
     public long[] NetEnergyIntakeMicrojoulesPerStep { get; set; } = [];
-    public int InitialIntegrityPermille { get; set; }
+    public int[] InitialC1Permille { get; set; } = [];\n    public int[] InitialC2Permille { get; set; } = [];\n    public int InitialC3Permille { get; set; }\n    public int InitialDecoyIntegrityPermille { get; set; }
     public long Process2EnergyCostMicrojoulesPerStep { get; set; }
     public long Process3EnergyCostMicrojoulesPerStep { get; set; }
     public long MaximumEnergyMicrojoules { get; set; }
