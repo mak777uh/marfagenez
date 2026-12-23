@@ -31,7 +31,18 @@
   },
   "ci": {
     "workflow": ".github/workflows/windows-ci.yml",
-    "local_windows_11_validation": "pending"
+    "local_windows_11_validation": "pending",
+    "latest_confirmed_run": {
+      "workflow": "Windows native contract",
+      "run_number": 215,
+      "run_id": 51214186310,
+      "commit_sha": "50f6952d213f84d07af806d3f358cbe1e3b3815e",
+      "runner": "Microsoft Windows Server 2025 x64 (10.0.26100)",
+      "conclusion": "success",
+      "code_intelligence_assertions": 96,
+      "cli_smoke": "passed",
+      "mcp_process_smoke": "passed"
+    }
   },
   "science_profiles": {
     "core": {
@@ -74,7 +85,7 @@
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   },
   "code_intelligence": {
-    "status": "owned_engine_snapshot_sqlite_v3_roslyn_csharp_and_read_only_mcp_implemented_ci_pending",
+    "status": "owned_engine_snapshot_sqlite_v3_roslyn_csharp_and_read_only_mcp_implemented_windows_server_2025_ci_passed",
     "ownership": "first_party_marafagenez_engine",
     "orchestrator": "C# / .NET 10",
     "index_storage": "separate rebuildable SQLite index on local NTFS; not authoritative research DB/CAS",
@@ -122,7 +133,7 @@
     "main_harness_mcp": "server implemented; profile/connection pending",
     "scientific_source_of_truth": false,
     "target_host_validation": "pending_real_Windows_11_x64",
-    "tests": "Windows hosted runner: 75 assertions passed before read-only MCP process integration; current suite additionally covers read-only SQLite and MCP JSON-RPC stdio allowlist; latest exact run pending",
+    "tests": "Windows Server 2025 GitHub Actions run #215 (51214186310; commit 50f6952d213f84d07af806d3f358cbe1e3b3815e): 96 assertions plus inventory/index/status/files/symbols/calls/coverage/unchanged CLI smoke and read-only MCP process smoke passed; local Windows 11 x64 validation remains pending.",
     "sqlite_schema_version": 3,
     "sqlite_package_pins": {
       "Microsoft.Data.Sqlite": "10.0.16",
@@ -148,6 +159,7 @@
       ],
       "context_states": [
         "PROJECT_CONFIGURATION_NOT_EVALUATED",
+        "PROJECT_BOUNDARY_AMBIGUOUS",
         "RUNTIME_REFERENCES_ONLY"
       ],
       "unsupported": [
@@ -161,7 +173,7 @@
       ]
     },
     "read_only_mcp": {
-      "status": "implemented_protocol_source; latest Windows process CI pending",
+      "status": "implemented_and_process_smoke_passed_on_Windows_Server_2025_CI; main_harness_connection_and_Windows_ACL_pending",
       "protocol_version": "2025-11-25",
       "command": "pwsh ./run.ps1 code mcp --workspace <absolute-path> [--index-root <absolute-ntfs-path>]",
       "tools": [
