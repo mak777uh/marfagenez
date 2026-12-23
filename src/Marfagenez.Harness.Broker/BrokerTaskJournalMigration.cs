@@ -43,15 +43,15 @@ public sealed partial class BrokerIdempotencyLedger
                 lease_epoch INTEGER NULL CHECK(lease_epoch IS NULL OR lease_epoch >= 1),
                 checkpoint_sequence INTEGER NULL CHECK(checkpoint_sequence IS NULL OR checkpoint_sequence >= 1),
                 canonical_payload BLOB NOT NULL CHECK(length(canonical_payload) <= 65536),
+                payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
+                previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                event_hash TEXT NOT NULL CHECK(length(event_hash) = 64),
+                occurred_at_utc TEXT NOT NULL,
                 CHECK(
                     (record_type = 'CHECKPOINT' AND actor_agent_id IS NOT NULL AND
                      lease_epoch IS NOT NULL AND checkpoint_sequence IS NOT NULL) OR
                     (record_type = 'TASK_EVENT' AND checkpoint_sequence IS NULL)
                 ),
-                payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
-                previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
-                event_hash TEXT NOT NULL CHECK(length(event_hash) = 64),
-                occurred_at_utc TEXT NOT NULL,
                 PRIMARY KEY(task_run_id, sequence),
                 FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
                 FOREIGN KEY (task_run_id, actor_agent_id) REFERENCES broker_task_agents(task_run_id, agent_id) ON DELETE RESTRICT
