@@ -411,7 +411,9 @@ internal static class Program
                 if (!GetTokenInformation(token, 31, buffer, required, out _))
                     throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "TokenAppContainerSid query failed.");
                 var sid = Marshal.ReadIntPtr(buffer);
-                if (sid == IntPtr.Zero || !ConvertSidToStringSidW(sid, out var sidText))
+                if (sid == IntPtr.Zero)
+                    throw new InvalidDataException("TokenAppContainerSid returned a null SID.");
+                if (!ConvertSidToStringSidW(sid, out var sidText))
                     throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "ConvertSidToStringSidW failed.");
                 try { return Marshal.PtrToStringUni(sidText) ?? throw new InvalidDataException("Package SID is empty."); }
                 finally { _ = LocalFree(sidText); }
@@ -600,6 +602,11 @@ internal static class Program
             return 98;
         if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
             return 99;
+        if (mode == "hold-open")
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+            return 0;
+        }
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
 
