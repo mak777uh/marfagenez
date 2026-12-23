@@ -14,7 +14,8 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess) return 2;
+        if (!OperatingSystem.IsWindows()) return 2;
+        if (!Environment.Is64BitProcess) return 2;
         if (args.Length > 0 && args[0] == "--acl-child") return WorkspaceAclProbe.Child(args);
         try { Console.WriteLine(JsonSerializer.Serialize(Run())); return 0; }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
