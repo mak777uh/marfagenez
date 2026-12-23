@@ -154,7 +154,7 @@ internal static class Program
 
     private static RecoverySweepResult VerifyRecoveryBoundGrid(RecoverySweepDefinition sweep)
     {
-        if (sweep.SchemaVersion != 1 || sweep.ExperimentId != "EXP-003" ||
+        if (sweep.SchemaVersion != 1 || sweep.ExperimentId != "EXP-003" || sweep.GridCardinality <= 0 ||
             sweep.Parameters.SimulationHorizonSteps < 1000 ||
             sweep.Parameters.SustainabilityObservationSteps < 1)
             throw new InvalidDataException("EXP-003 sweep config identity or horizon is invalid.");
@@ -246,7 +246,7 @@ internal static class Program
             }
         }
 
-        Assert(cases > 0 && predictedReentry > 0,
+        Assert(cases == sweep.GridCardinality,\n            "EXP-003 executes the complete preregistered Cartesian grid cardinality.");\n        Assert(cases > 0 && predictedReentry > 0,
             "EXP-003 evaluates a non-empty grid and exercises positive sufficient recovery predictions.");
         Assert(falsePositive == 0,
             "No sufficient recovery prediction is contradicted by the deterministic simulator on the EXP-003 grid.");
