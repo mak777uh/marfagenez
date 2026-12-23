@@ -34,14 +34,16 @@
     "local_windows_11_validation": "pending",
     "latest_confirmed_run": {
       "workflow": "Windows native contract",
-      "run_number": 215,
-      "run_id": 51214186310,
-      "commit_sha": "50f6952d213f84d07af806d3f358cbe1e3b3815e",
+      "run_number": 221,
+      "run_id": 51214899088,
+      "commit_sha": "8d464de67437ae11a6129c78e8673889f8de40f1",
       "runner": "Microsoft Windows Server 2025 x64 (10.0.26100)",
       "conclusion": "success",
-      "code_intelligence_assertions": 96,
+      "code_intelligence_assertions": 98,
       "cli_smoke": "passed",
-      "mcp_process_smoke": "passed"
+      "mcp_process_smoke": "passed",
+      "archive_index_root_denial": "passed",
+      "status_read_only_sqlite_hash": "passed"
     }
   },
   "science_profiles": {
@@ -133,7 +135,7 @@
     "main_harness_mcp": "server implemented; profile/connection pending",
     "scientific_source_of_truth": false,
     "target_host_validation": "pending_real_Windows_11_x64",
-    "tests": "Windows Server 2025 GitHub Actions run #215 (51214186310; commit 50f6952d213f84d07af806d3f358cbe1e3b3815e): 96 assertions plus inventory/index/status/files/symbols/calls/coverage/unchanged CLI smoke and read-only MCP process smoke passed; local Windows 11 x64 validation remains pending.",
+    "tests": "Windows Server 2025 GitHub Actions run #221 (51214899088; commit 8d464de67437ae11a6129c78e8673889f8de40f1): 98 assertions plus inventory/index/status/files/symbols/calls/coverage/unchanged CLI smoke and read-only MCP process smoke passed. Archive index-root denial and read-only status SQLite hash checks passed; local Windows 11 x64 validation remains pending.",
     "sqlite_schema_version": 3,
     "sqlite_package_pins": {
       "Microsoft.Data.Sqlite": "10.0.16",
@@ -173,7 +175,7 @@
       ]
     },
     "read_only_mcp": {
-      "status": "implemented_and_process_smoke_passed_on_Windows_Server_2025_CI; main_harness_connection_and_Windows_ACL_pending",
+      "status": "implemented_and_process_smoke_passed_on_Windows_Server_2025_CI_run_221; main_harness_connection_and_Windows_ACL_pending",
       "protocol_version": "2025-11-25",
       "command": "pwsh ./run.ps1 code mcp --workspace <absolute-path> [--index-root <absolute-ntfs-path>]",
       "tools": [
