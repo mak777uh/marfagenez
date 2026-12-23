@@ -342,16 +342,18 @@ internal static class Program
             "    public void Output() => Console.WriteLine(\"ok\");\n" +
             "}\n");
 
-        Write(workspace, "src/LongDisplay.cs",
-            "using System.Text.Json;\\n" +
-            "namespace Sample;\\n" +
-            "public class LongDisplay\\n" +
-            "{\\n" +
-            "    public string Serialize() => JsonSerializer.Serialize(new { " +
-            string.Join(", ", Enumerable.Range(0, 80).Select(index =>
-                $"Property{index:D3}WithAnIntentionallyLongNameToExerciseBoundedRoslynDisplay = {index}")) +
-            " });\\n" +
-            "}\\n");
+        var longDisplayProperties = string.Join(", ", Enumerable.Range(0, 80).Select(index =>
+            $"Property{index:D3}WithAnIntentionallyLongNameToExerciseBoundedRoslynDisplay = {index}"));
+        var longDisplaySource = string.Join(Environment.NewLine, new[]
+        {
+            "using System.Text.Json;",
+            "namespace Sample;",
+            "public class LongDisplay",
+            "{",
+            $"    public string Serialize() => JsonSerializer.Serialize(new {{ {longDisplayProperties} }});",
+            "}"
+        });
+        Write(workspace, "src/LongDisplay.cs", longDisplaySource);
 
         var bomPath = Path.Combine(workspace, "src/BomType.cs");
         Directory.CreateDirectory(Path.GetDirectoryName(bomPath)!);
