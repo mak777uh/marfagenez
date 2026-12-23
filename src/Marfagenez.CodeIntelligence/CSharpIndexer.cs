@@ -42,10 +42,18 @@ public sealed class CSharpIndexer
 
         // Each nearest .csproj directory gets a separate in-memory compilation.
         // Project files are never evaluated; build properties and project references remain unknown.
-        var projectRoots = snapshot.Files
+        var projectGroups = snapshot.Files
             .Where(file => file.RelativePath.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-            .Select(file => GetDirectoryName(file.RelativePath))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .GroupBy(file => GetDirectoryName(file.RelativePath), StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var projectRoots = projectGroups
+            .Where(group => group.Count() == 1)
+            .Select(group => group.Key)
+            .OrderBy(root => root, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var ambiguousProjectRoots = projectGroups
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
             .OrderBy(root => root, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -97,7 +105,7 @@ public sealed class CSharpIndexer
                 parseOptions,
                 file.RelativePath);
 
-            parsed.Add((file, GetProjectRoot(file.RelativePath, projectRoots), read.Text, tree, read.BytePreambleLength));
+            parsed.Add((file, GetProjectRoot(file.RelativePath, projectRoots, ambiguousProjectRoots), read.Text, tree, read.BytePreambleLength));
             totalSourceBytes += file.SizeBytes;
         }
 
@@ -340,9 +348,11 @@ public sealed class CSharpIndexer
                 : "NO_GAPS_REPORTED";
 
         var diagnosticsDigest = HashText(string.Join("\n", diagnostics.OrderBy(item => item, StringComparer.Ordinal)));
-        var semanticContextState = projectRoots.Length > 0
-            ? "PROJECT_CONFIGURATION_NOT_EVALUATED"
-            : "RUNTIME_REFERENCES_ONLY";
+        var semanticContextState = ambiguousProjectRoots.Length > 0
+            ? "PROJECT_BOUNDARY_AMBIGUOUS"
+            : projectRoots.Length > 0
+                ? "PROJECT_CONFIGURATION_NOT_EVALUATED"
+                : "RUNTIME_REFERENCES_ONLY";
 
         var coverage = new ParserCoverage(
             "csharp",
@@ -368,15 +378,34 @@ public sealed class CSharpIndexer
         return separator < 0 ? "." : relativePath[..separator];
     }
 
-    private static string GetProjectRoot(string relativePath, IReadOnlyList<string> projectRoots)
+    private static string GetProjectRoot(
+        string relativePath,
+        IReadOnlyList<string> projectRoots,
+        IReadOnlyList<string> ambiguousProjectRoots)
     {
         var directory = GetDirectoryName(relativePath);
-        return projectRoots
+        var nearestProjectRoot = projectRoots
             .Where(root => root == "." ||
                 string.Equals(directory, root, StringComparison.OrdinalIgnoreCase) ||
                 directory.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(root => root.Length)
-            .FirstOrDefault() ?? ".";
+            .FirstOrDefault();
+
+        if (nearestProjectRoot is not null)
+        {
+            return nearestProjectRoot;
+        }
+
+        if (ambiguousProjectRoots.Any(root => root == "." ||
+            string.Equals(directory, root, StringComparison.OrdinalIgnoreCase) ||
+            directory.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase)))
+        {
+            // With multiple project files in the same directory, the owning project
+            // cannot be inferred safely. Compile each source file in isolation.
+            return relativePath;
+        }
+
+        return ".";
     }
 
     private static bool TryGetDeclarationSymbol(
