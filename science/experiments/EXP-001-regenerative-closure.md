@@ -8,7 +8,7 @@ The model code was written before this protocol document. The predictions, contr
 
 ## Question
 
-In a minimal open material-energy system, does directing process output toward constraints required by the process network restore operation after a bounded disturbance more effectively than an equal-work control that directs the same repair output to non-critical decoy constraints?
+In a minimal open material-energy system, does directing process output toward constraints required by the process network restore operation after a bounded disturbance more effectively than an equal-capacity control that directs the same per-process repair capacities to non-critical decoy constraints?
 
 ## Working hypothesis
 
@@ -18,8 +18,8 @@ This is narrower than the project's working hypothesis about living organization
 
 ## Competing hypotheses
 
-- **H1 — regenerative alignment:** at equal process activity, energy costs and total repair work, repair targeted at required constraints restores the cycle after the registered boundary pulse.
-- **H0 — aggregate-work control:** the target of repair output does not materially change recovery when total repair work and energy budget are matched.
+- **H1 — regenerative alignment:** at matched initial state, per-process repair rates, energy costs and first-step repair work, repair targeted at required constraints restores the cycle after the registered boundary pulse.
+- **H0 — aggregate-work control:** repair-target alignment adds no recovery benefit beyond matched per-process repair capacity and initial energy.
 - **H2 — reserve-only:** initial energy reserve, rather than repair alignment, determines recovery.
 
 ## System boundary and variables
@@ -63,7 +63,7 @@ The machine-readable configuration is \`exp-001-regenerative-closure-v1.json\` (
 
 ## Predictions
 
-1. Both topologies have the same active process set and 30 permille total repair output in the pulse step.
+1. Both topologies have the same active process set, energy flows and 30 permille total repair output in the pulse step. During the pre-recovery interval their activity and energy costs remain matched; cumulative work diverges only after the aligned system restores C3 and P1 reactivates.
 2. In the regenerative topology, \(P_3\) continues to repair \(C_3\) while \(P_1\) is inactive; \(P_2\) maintains \(C_2\), while stored energy funds \(P_2/P_3\).
 3. In the registered parameterization, the regenerative topology restores \(C_3\geq500\) in exactly 12 post-pulse steps and returns to an operational state.
 4. In the misaligned control, total repair work is redirected to decoys; \(C_3\) does not recover within 20 steps and the process cycle does not return to operation.
@@ -86,7 +86,7 @@ This is a sufficient condition under the stated toy-model assumptions, not a gen
 
 - If the regenerative topology fails to recover despite the sufficient conditions being met, the implementation or the stated condition is wrong.
 - If the misaligned control recovers without critical repair, the proposed mechanism is falsified for this model.
-- If equal-work topologies recover equally across broader held-out regimes, repair-target alignment has less explanatory value than H1 predicts.
+- If equal-capacity topologies recover equally across broader held-out regimes, repair-target alignment has less explanatory value than H1 predicts.
 - If only a narrow parameter region supports recovery, report that region rather than generalizing.
 - A CI pass confirms deterministic implementation assertions only. It is not a biological observation.
 
