@@ -22,6 +22,7 @@ if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.Workspa
     -not $r.WorkspaceAcl.DescendantInAnyJob -or
     -not $r.WorkspaceAcl.DescendantTokenIsAppContainer -or
     -not $r.WorkspaceAcl.DescendantPackageSidMatches -or
+    -not $r.DescendantInExpectedJob -or
     $r.WorkspaceAcl.DescendantExitCode -ne 0) {
     throw "Workspace ACL acceptance failed: $($r.WorkspaceAcl | ConvertTo-Json -Depth 5)"
 }
