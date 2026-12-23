@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
@@ -402,6 +403,8 @@ internal static class Program
                parserCoverage.CallsResolved == extracted.Coverage.CallsResolved,
             "Roslyn parser provenance and coverage round-trip through SQLite.");
 
+        TestReadOnlyMcpProtocol(workspace, indexRoot, snapshot);
+
         Write(workspace, "src/Broken.cs",
             "namespace Sample; public class Broken { public void Invalid( }\n");
         var malformedSnapshot = WorkspaceScanner.Scan(workspace);
@@ -409,6 +412,79 @@ internal static class Program
         Assert(malformedIndex.Coverage.SyntaxDiagnostics > 0 &&
                malformedIndex.Coverage.CoverageState == "PARTIAL",
             "Syntax errors reduce parser coverage instead of being silently accepted.");
+    }
+
+    private static void TestReadOnlyMcpProtocol(string workspace, string indexRoot, SnapshotManifest snapshot)
+    {
+        var beforeHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(indexRoot, "code-index.sqlite3"))));
+        var server = new CodeIndexMcpServer(indexRoot, workspace);
+
+        using (var initialize = JsonDocument.Parse(server.HandleMessage(
+            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"tests","version":"1"}}}""")!))
+        {
+            Assert(initialize.RootElement.GetProperty("result").GetProperty("protocolVersion").GetString() == "2025-11-25",
+                "MCP initialize negotiates the supported protocol version.");
+        }
+
+        Assert(server.HandleMessage("""{"jsonrpc":"2.0","method":"notifications/initialized"}""") is null,
+            "MCP initialized notification receives no JSON-RPC response.");
+
+        using (var tools = JsonDocument.Parse(server.HandleMessage(
+            """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")!))
+        {
+            var names = tools.RootElement.GetProperty("result").GetProperty("tools")
+                .EnumerateArray()
+                .Select(tool => tool.GetProperty("name").GetString())
+                .ToArray();
+
+            Assert(names.Contains("code.files") &&
+                   names.Contains("code.symbols") &&
+                   names.Contains("code.calls") &&
+                   names.Contains("code.references") &&
+                   names.Contains("code.coverage") &&
+                   names.Contains("code.status"),
+                "MCP exposes the six documented read-only code tools.");
+            Assert(!names.Contains("code.index") && !names.Contains("code.rebuild"),
+                "MCP does not expose indexing or rebuild administration.");
+        }
+
+        const string symbolRequest =
+            """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code.symbols","arguments":{"contains":"Add","kind":"Method","limit":10}}}""";
+        var symbolResponseText = server.HandleMessage(symbolRequest)!;
+        using (var symbolResponse = JsonDocument.Parse(symbolResponseText))
+        {
+            var contentText = symbolResponse.RootElement.GetProperty("result")
+                .GetProperty("content")[0]
+                .GetProperty("text")
+                .GetString()!;
+            using var payload = JsonDocument.Parse(contentText);
+            Assert(payload.RootElement.GetProperty("symbols").EnumerateArray()
+                    .Any(symbol => symbol.GetProperty("name").GetString() == "Add"),
+                "MCP code.symbols returns indexed symbol data.");
+            Assert(payload.RootElement.GetProperty("freshnessState").GetString() == "NOT_RECHECKED",
+                "MCP symbol results explicitly disclose unchecked freshness.");
+            Assert(!contentText.Contains(workspace, StringComparison.OrdinalIgnoreCase) &&
+                   !contentText.Contains(indexRoot, StringComparison.OrdinalIgnoreCase),
+                "MCP query output does not disclose absolute filesystem roots.");
+        }
+
+        using (var unavailable = JsonDocument.Parse(server.HandleMessage(
+            """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code.index","arguments":{}}}""")!))
+        {
+            Assert(unavailable.RootElement.GetProperty("result").GetProperty("isError").GetBoolean(),
+                "MCP rejects attempts to invoke code.index.");
+        }
+
+        using (var badLimit = JsonDocument.Parse(server.HandleMessage(
+            """{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code.files","arguments":{"limit":999999}}}""")!))
+        {
+            Assert(badLimit.RootElement.GetProperty("result").GetProperty("isError").GetBoolean(),
+                "MCP validates bounded query limits.");
+        }
+
+        var afterHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(indexRoot, "code-index.sqlite3"))));
+        Assert(beforeHash == afterHash,
+            "The read-only MCP protocol does not modify the SQLite database.");
     }
 
     private static void TestRoslynProjectBoundary(string outsideRoot)
