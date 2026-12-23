@@ -30,6 +30,38 @@ internal static class Program
         int Limit,
         IReadOnlyList<FileSnapshot> Files);
 
+    private sealed record SymbolSearchCommandResult(
+        string Operation,
+        string WorkspaceId,
+        string? SnapshotId,
+        long? GenerationId,
+        string? EngineVersion,
+        string CoverageState,
+        string FreshnessState,
+        int Limit,
+        IReadOnlyList<SymbolDefinition> Symbols);
+
+    private sealed record RelationSearchCommandResult(
+        string Operation,
+        string WorkspaceId,
+        string? SnapshotId,
+        long? GenerationId,
+        string? EngineVersion,
+        string CoverageState,
+        string FreshnessState,
+        int Limit,
+        IReadOnlyList<RelationQueryResult> Relations);
+
+    private sealed record CoverageCommandResult(
+        string Operation,
+        string WorkspaceId,
+        string? SnapshotId,
+        long? GenerationId,
+        string? EngineVersion,
+        string CoverageState,
+        string FreshnessState,
+        IReadOnlyList<ParserCoverage> Parsers);
+
     public static int Main(string[] args)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h" or "help")
@@ -39,7 +71,7 @@ internal static class Program
         }
 
         var operation = args[0].ToLowerInvariant();
-        if (operation is not ("inventory" or "index" or "status" or "files"))
+        if (operation is not ("inventory" or "index" or "status" or "files" or "symbols" or "calls" or "references" or "coverage"))
         {
             Console.Error.WriteLine($"Unknown command: {args[0]}");
             PrintUsage(Console.Error);
@@ -58,6 +90,10 @@ internal static class Program
         var sawContains = false;
         var sawLanguage = false;
         var sawLimit = false;
+        string? symbol = null;
+        string? kind = null;
+        var sawSymbol = false;
+        var sawKind = false;
 
         for (var index = 1; index < args.Length; index++)
         {
@@ -132,6 +168,28 @@ internal static class Program
 
                 sawLimit = true;
             }
+            else if (argument == "--symbol")
+            {
+                if (sawSymbol || index + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("--symbol must be supplied once with a value.");
+                    return 2;
+                }
+
+                sawSymbol = true;
+                symbol = args[++index];
+            }
+            else if (argument == "--kind")
+            {
+                if (sawKind || index + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("--kind must be supplied at most once with a value.");
+                    return 2;
+                }
+
+                sawKind = true;
+                kind = args[++index];
+            }
             else if (argument is "--help" or "-h")
             {
                 PrintUsage(Console.Out);
@@ -158,21 +216,48 @@ internal static class Program
             return 2;
         }
 
-        if (operation == "status" && (sawMaxFileBytes || sawContains || sawLanguage || sawLimit))
+        if (operation == "status" && (sawMaxFileBytes || sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
         {
-            Console.Error.WriteLine("status does not accept file-search or inventory filters.");
+            Console.Error.WriteLine("status does not accept inventory or query filters.");
             return 2;
         }
 
-        if (operation == "files" && sawMaxFileBytes)
+        if (operation == "files" && (sawMaxFileBytes || sawSymbol || sawKind))
         {
-            Console.Error.WriteLine("--max-file-bytes is not used by files.");
+            Console.Error.WriteLine("files does not accept --max-file-bytes, --symbol or --kind.");
             return 2;
         }
 
-        if (operation != "files" && (sawContains || sawLanguage || sawLimit))
+        if (operation == "symbols" && (sawMaxFileBytes || sawLanguage || sawSymbol))
         {
-            Console.Error.WriteLine("--contains, --language and --limit are only used by files.");
+            Console.Error.WriteLine("symbols accepts --contains, --kind and --limit only.");
+            return 2;
+        }
+
+        if (operation is "calls" or "references")
+        {
+            if (!sawSymbol || sawMaxFileBytes || sawContains || sawLanguage || sawKind)
+            {
+                Console.Error.WriteLine("calls/references require --symbol and accept --limit only otherwise.");
+                return 2;
+            }
+        }
+
+        if (operation == "coverage" && (sawMaxFileBytes || sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
+        {
+            Console.Error.WriteLine("coverage does not accept query filters.");
+            return 2;
+        }
+
+        if (operation == "inventory" && (sawMaxFileBytes == false && sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
+        {
+            Console.Error.WriteLine("inventory does not accept search filters.");
+            return 2;
+        }
+
+        if (operation == "index" && (sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
+        {
+            Console.Error.WriteLine("index does not accept search filters.");
             return 2;
         }
 
@@ -205,31 +290,67 @@ internal static class Program
                 return 0;
             }
 
-            if (operation == "files")
+            if (operation is "files" or "symbols" or "calls" or "references" or "coverage")
             {
                 var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
-                if (!File.Exists(databasePath))
+                var existingStore = File.Exists(databasePath) ? new CodeIndexStore(indexRoot, workspace) : null;
+                var existingStatus = existingStore?.GetStatus()
+                    ?? new CodeIndexStatus(false, null, null, null, 0, 0, null, null);
+
+                if (operation == "files")
                 {
-                    WriteFileSearch("not_indexed", workspaceId, null, null, null, "NOT_INDEXED", limit, Array.Empty<FileSnapshot>());
+                    var results = existingStore?.SearchFiles(contains, language, limit) ?? Array.Empty<FileSnapshot>();
+                    WriteFileSearch(
+                        existingStatus.HasActiveGeneration ? "files" : "not_indexed",
+                        workspaceId,
+                        existingStatus.SnapshotId,
+                        existingStatus.GenerationId,
+                        existingStatus.EngineVersion,
+                        existingStatus.CoverageState ?? "NOT_INDEXED",
+                        limit,
+                        results);
                     return 0;
                 }
 
-                var existingStore = new CodeIndexStore(indexRoot, workspace);
-                var existingStatus = existingStore.GetStatus();
-                var results = existingStore.SearchFiles(contains, language, limit);
-                WriteFileSearch(
-                    existingStatus.HasActiveGeneration ? "files" : "not_indexed",
+                if (operation == "symbols")
+                {
+                    var results = existingStore?.SearchSymbols(contains, kind, limit) ?? Array.Empty<SymbolDefinition>();
+                    WriteSymbolSearch(
+                        existingStatus.HasActiveGeneration ? "symbols" : "not_indexed",
+                        workspaceId,
+                        existingStatus,
+                        limit,
+                        results);
+                    return 0;
+                }
+
+                if (operation is "calls" or "references")
+                {
+                    var relationKind = operation == "calls" ? "CALLS" : "REFERENCES";
+                    var results = existingStore?.SearchIncomingRelations(symbol!, relationKind, limit)
+                        ?? Array.Empty<RelationQueryResult>();
+                    WriteRelationSearch(
+                        existingStatus.HasActiveGeneration ? operation : "not_indexed",
+                        workspaceId,
+                        existingStatus,
+                        limit,
+                        results);
+                    return 0;
+                }
+
+                var coverage = existingStatus.GenerationId.HasValue
+                    ? existingStore!.GetParserCoverage(existingStatus.GenerationId.Value)
+                    : Array.Empty<ParserCoverage>();
+                WriteCoverage(
+                    existingStatus.HasActiveGeneration ? "coverage" : "not_indexed",
                     workspaceId,
-                    existingStatus.SnapshotId,
-                    existingStatus.GenerationId,
-                    existingStatus.EngineVersion,
-                    existingStatus.CoverageState ?? "NOT_INDEXED",
-                    limit,
-                    results);
+                    existingStatus,
+                    coverage);
                 return 0;
             }
 
             var snapshot = WorkspaceScanner.Scan(workspace, maxFileBytes);
+            var csharpIndex = new CSharpIndexer().Extract(workspace, snapshot);
             var store = new CodeIndexStore(indexRoot, workspace);
             var current = store.GetStatus();
 
@@ -242,7 +363,7 @@ internal static class Program
                 return 0;
             }
 
-            var published = store.PublishSnapshot(snapshot);
+            var published = store.PublishSnapshot(snapshot, csharpIndex);
             WriteStatus("indexed", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, published);
             return 0;
         }
@@ -317,6 +438,44 @@ internal static class Program
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
+    private static void WriteSymbolSearch(
+        string operation,
+        string workspaceId,
+        CodeIndexStatus status,
+        int limit,
+        IReadOnlyList<SymbolDefinition> symbols)
+    {
+        var result = new SymbolSearchCommandResult(
+            operation, workspaceId, status.SnapshotId, status.GenerationId, status.EngineVersion,
+            status.CoverageState ?? "NOT_INDEXED", "NOT_RECHECKED", limit, symbols);
+        Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+    }
+
+    private static void WriteRelationSearch(
+        string operation,
+        string workspaceId,
+        CodeIndexStatus status,
+        int limit,
+        IReadOnlyList<RelationQueryResult> relations)
+    {
+        var result = new RelationSearchCommandResult(
+            operation, workspaceId, status.SnapshotId, status.GenerationId, status.EngineVersion,
+            status.CoverageState ?? "NOT_INDEXED", "NOT_RECHECKED", limit, relations);
+        Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+    }
+
+    private static void WriteCoverage(
+        string operation,
+        string workspaceId,
+        CodeIndexStatus status,
+        IReadOnlyList<ParserCoverage> coverage)
+    {
+        var result = new CoverageCommandResult(
+            operation, workspaceId, status.SnapshotId, status.GenerationId, status.EngineVersion,
+            status.CoverageState ?? "NOT_INDEXED", "NOT_RECHECKED", coverage);
+        Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+    }
+
     private static void PrintUsage(TextWriter writer)
     {
         writer.WriteLine("Marfagenez Code Intelligence — Windows-native repository inventory and index");
@@ -326,6 +485,10 @@ internal static class Program
         writer.WriteLine("  pwsh ./run.ps1 code index --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
         writer.WriteLine("  pwsh ./run.ps1 code status --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
         writer.WriteLine("  pwsh ./run.ps1 code files --workspace <absolute-local-workspace> [--contains <path-text>] [--language <language-id>] [--limit 1..200]");
+        writer.WriteLine("  pwsh ./run.ps1 code symbols --workspace <absolute-local-workspace> [--contains <name-text>] [--kind <SymbolKind>] [--limit 1..200]");
+        writer.WriteLine("  pwsh ./run.ps1 code calls --workspace <absolute-local-workspace> --symbol <qualified-name> [--limit 1..200]");
+        writer.WriteLine("  pwsh ./run.ps1 code references --workspace <absolute-local-workspace> --symbol <qualified-name> [--limit 1..200]");
+        writer.WriteLine("  pwsh ./run.ps1 code coverage --workspace <absolute-local-workspace>");
         writer.WriteLine();
         writer.WriteLine("Options:");
         writer.WriteLine("  --workspace, -w       Assigned workspace root on a fixed local Windows drive");
@@ -333,9 +496,11 @@ internal static class Program
         writer.WriteLine($"  --max-file-bytes       Maximum file size to hash (default: {WorkspaceScanner.DefaultMaxFileBytes})");
         writer.WriteLine("  --contains             Case-insensitive repository-relative path substring (files only)");
         writer.WriteLine("  --language             Language id from the current index (files only)");
-        writer.WriteLine("  --limit                Maximum file results, from 1 through 200 (files only)");
+        writer.WriteLine("  --limit                Maximum file/symbol/relation results, from 1 through 200");
+        writer.WriteLine("  --symbol               Exact target qualified name (calls/references only)");
+        writer.WriteLine("  --kind                 Roslyn symbol kind (symbols only)");
         writer.WriteLine("  --help, -h             Show this help");
         writer.WriteLine();
-        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status and files read the active index and do not scan source files.");
+        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status, files, symbols, calls, references and coverage read the active index and do not scan source files. index builds syntax and semantic C# data in memory without executing project build targets.");
     }
 }
