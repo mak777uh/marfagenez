@@ -331,7 +331,7 @@ public sealed class CodeIndexStore
         using var command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT r.source_symbol_id, r.target_symbol_id, r.relation_kind,
+            SELECT DISTINCT r.source_symbol_id, r.target_symbol_id, r.relation_kind,
                    r.resolution_state, r.resolver_id, r.project_root, r.evidence_relative_path,
                    r.byte_start, r.byte_end, r.line_start, r.line_end, r.target_display,
                    source.project_root, source.qualified_name, target.project_root, target.qualified_name
@@ -942,6 +942,11 @@ public sealed class CodeIndexStore
         value is not null &&
         Regex.IsMatch(value, "^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
 
+    private static bool IsWithinProjectRoot(string relativePath, string projectRoot) =>
+        projectRoot == "." ||
+        string.Equals(relativePath, projectRoot, StringComparison.OrdinalIgnoreCase) ||
+        relativePath.StartsWith(projectRoot + "/", StringComparison.OrdinalIgnoreCase);
+
     private static string FormatTimestamp(DateTimeOffset value) =>
         value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 
@@ -1103,12 +1108,13 @@ public sealed class CodeIndexStore
             throw new ArgumentException("C# parser coverage state contradicts its diagnostics.", nameof(index));
         }
 
-        var symbolIds = new HashSet<string>(StringComparer.Ordinal);
+        var symbolProjectRoots = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var symbol in index.Symbols)
         {
             ValidateRelativePath(symbol.ProjectRoot, allowWorkspaceRoot: true);
             ValidateRelativePath(symbol.RelativePath, allowWorkspaceRoot: false);
-            if (!sourceFiles.TryGetValue(symbol.RelativePath, out var file) ||
+            if (!IsWithinProjectRoot(symbol.RelativePath, symbol.ProjectRoot) ||
+                !sourceFiles.TryGetValue(symbol.RelativePath, out var file) ||
                 !IsSha256(symbol.SymbolId) ||
                 string.IsNullOrWhiteSpace(symbol.Name) ||
                 string.IsNullOrWhiteSpace(symbol.QualifiedName) ||
@@ -1123,14 +1129,21 @@ public sealed class CodeIndexStore
                 throw new ArgumentException($"Invalid C# symbol definition: {symbol.RelativePath}", nameof(index));
             }
 
-            symbolIds.Add(symbol.SymbolId);
+            if (symbolProjectRoots.TryGetValue(symbol.SymbolId, out var existingProjectRoot) &&
+                !string.Equals(existingProjectRoot, symbol.ProjectRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("A symbol id is reused across project boundaries.", nameof(index));
+            }
+
+            symbolProjectRoots[symbol.SymbolId] = symbol.ProjectRoot;
         }
 
         foreach (var relation in index.Relations)
         {
             ValidateRelativePath(relation.ProjectRoot, allowWorkspaceRoot: true);
             ValidateRelativePath(relation.EvidenceRelativePath, allowWorkspaceRoot: false);
-            if (!sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file) ||
+            if (!IsWithinProjectRoot(relation.EvidenceRelativePath, relation.ProjectRoot) ||
+                !sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file) ||
                 relation.RelationKind is not ("CALLS" or "REFERENCES") ||
                 relation.ResolutionState is not (
                     "COMPILER_RESOLVED" or
@@ -1146,8 +1159,12 @@ public sealed class CodeIndexStore
                 relation.ByteEnd > file.SizeBytes ||
                 relation.LineStart < 1 ||
                 relation.LineEnd < relation.LineStart ||
-                (relation.SourceSymbolId is not null && !symbolIds.Contains(relation.SourceSymbolId)) ||
-                (relation.TargetSymbolId is not null && !symbolIds.Contains(relation.TargetSymbolId)) ||
+                (relation.SourceSymbolId is not null &&
+                    (!symbolProjectRoots.TryGetValue(relation.SourceSymbolId, out var sourceProjectRoot) ||
+                     !string.Equals(sourceProjectRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase))) ||
+                (relation.TargetSymbolId is not null &&
+                    (!symbolProjectRoots.TryGetValue(relation.TargetSymbolId, out var targetProjectRoot) ||
+                     !string.Equals(targetProjectRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase))) ||
                 (relation.ResolutionState == "COMPILER_RESOLVED" && relation.TargetSymbolId is null))
             {
                 throw new ArgumentException($"Invalid C# relation: {relation.EvidenceRelativePath}", nameof(index));
