@@ -948,12 +948,13 @@ internal static class Program
 
                 await using var hashCommand = verify.CreateCommand();
                 hashCommand.CommandText = """
-                    SELECT head_hash = legacy_baseline_hash AND length(legacy_baseline_hash) = 64
+                    SELECT length(head_hash) = 64 AND length(legacy_baseline_hash) = 64
+                           AND head_hash <> legacy_baseline_hash
                     FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';
                     """;
                 Assert(Convert.ToInt64(await hashCommand.ExecuteScalarAsync(),
                     System.Globalization.CultureInfo.InvariantCulture) == 1,
-                    "The migrated head is anchored to a 64-character legacy set-commitment hash.");
+                    "The first v2 append advances the head while retaining the 64-character legacy baseline.");
             }
 
             await using (var frozen = new SqliteConnection(new SqliteConnectionStringBuilder
