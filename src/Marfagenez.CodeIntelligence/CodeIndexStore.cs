@@ -1038,7 +1038,26 @@ public sealed class CodeIndexStore
                   'parser_coverage'
               );
             """;
-        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 9;
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 9 &&
+               HasColumn(connection, "symbol_definitions", "project_root") &&
+               HasColumn(connection, "code_relations", "project_root") &&
+               HasColumn(connection, "parser_coverage", "semantic_context_state");
+    }
+
+    private static bool HasColumn(SqliteConnection connection, string tableName, string columnName)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = $"PRAGMA table_info({tableName});";
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void InsertFiles(
