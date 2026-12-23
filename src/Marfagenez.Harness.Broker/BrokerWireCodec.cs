@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace Marfagenez.Harness.Broker;
@@ -10,7 +11,23 @@ public sealed record BrokerWireRequest(
     Guid OperationId,
     string BindingDigest,
     string Operation,
-    JsonElement Arguments);
+    JsonElement Arguments)
+{
+    public BrokerAuthorizationRequest ToAuthorizationRequest()
+    {
+        string? sourceId = Arguments.TryGetProperty("sourceId", out var source)
+            ? source.GetString()
+            : null;
+        long declaredBytes = Arguments.TryGetProperty("contentLength", out var contentLength)
+            ? contentLength.GetInt64()
+            : Arguments.TryGetProperty("maxBytes", out var maxBytes)
+                ? maxBytes.GetInt64()
+                : Encoding.UTF8.GetByteCount(Arguments.GetRawText());
+
+        return new BrokerAuthorizationRequest(
+            Operation, TaskId, RunId, Attempt, BindingDigest, sourceId, declaredBytes);
+    }
+}
 
 public sealed record BrokerWireParseResult(BrokerWireRequest? Request, string? ErrorCode)
 {
