@@ -319,10 +319,10 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.calls",
             description = "Find incoming call sites for an exact indexed symbol name or qualified name.",
-            inputSchema = ObjectSchema(
+            inputSchema = ObjectSchemaWithRequired(
+                ["symbol"],
                 ("symbol", StringSchema(512)),
-                ("limit", IntegerSchema(1, 200)),
-                required: ["symbol"])
+                ("limit", IntegerSchema(1, 200)))
         },
         new
         {
@@ -352,6 +352,11 @@ public sealed class CodeIndexMcpServer
             additionalProperties = false
         };
     }
+
+    private static object ObjectSchemaWithRequired(
+        string[] required,
+        params (string Name, object Schema)[] properties) =>
+        ObjectSchema(properties, required);
 
     private static object StringSchema(int maxLength) =>
         new { type = "string", maxLength };
