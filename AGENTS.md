@@ -49,4 +49,5 @@
 - `pwsh ./run.ps1 code inventory --workspace <absolute-path>` is a read-only source scan and does not create an index.
 - `pwsh ./run.ps1 code index --workspace <absolute-path>` writes to the separate local NTFS code-index root. Treat indexing/rebuild as a kernel/operator administrative action; do not invoke it from an ordinary task-agent run.
 - File-search results are locators and hashes, not proof of semantic relationships. Read the exact source and run the relevant compiler/tests before consequential conclusions.
+- The current `code files` result reports `freshnessState=NOT_RECHECKED`. An empty result does not prove a file or dependency is absent; inspect the source workspace or arrange an authorized fresh index before making a negative claim.
 - The current CLI supports file inventory/search only. Do not claim symbol, call-graph, impact, Lean proof or cross-language semantic support until those capabilities exist and pass their own fixtures.
