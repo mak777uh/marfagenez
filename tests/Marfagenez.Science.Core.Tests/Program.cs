@@ -396,7 +396,9 @@ internal sealed class RecoverySweepParameters
     public long[] InitialEnergyMicrojoules { get; set; } = [];
     public long[] NetEnergyIntakeMicrojoulesPerStep { get; set; } = [];
     public int[] InitialC1Permille { get; set; } = [];
-    public int[] InitialC2Permille { get; set; } = [];\n    public int InitialC3Permille { get; set; }\n    public int InitialDecoyIntegrityPermille { get; set; }
+    public int[] InitialC2Permille { get; set; } = [];
+    public int InitialC3Permille { get; set; }
+    public int InitialDecoyIntegrityPermille { get; set; }
     public long Process2EnergyCostMicrojoulesPerStep { get; set; }
     public long Process3EnergyCostMicrojoulesPerStep { get; set; }
     public long MaximumEnergyMicrojoules { get; set; }
