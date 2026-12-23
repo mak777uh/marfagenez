@@ -896,6 +896,21 @@ internal static class Program
                 insert.Parameters.AddWithValue("$event", new string('d', 64));
                 await ExpectThrowsAsync<SqliteException>(() => insert.ExecuteNonQueryAsync(),
                     "Legacy v1 event inserts are frozen after migration.");
+                await using var checkpointInsert = frozen.CreateCommand();
+                checkpointInsert.CommandText = """
+                    INSERT INTO broker_task_checkpoints
+                        (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
+                         payload_json, payload_digest, canonical_sha256, created_at_utc,
+                         previous_hash, event_hash)
+                    VALUES ('migration-task-run', 'migration-agent-main', 2, 1, 'later',
+                            '{}', $digest, $canonical, '2026-12-24T00:00:02Z', $zero, $event);
+                    """;
+                checkpointInsert.Parameters.AddWithValue("$digest", Digest);
+                checkpointInsert.Parameters.AddWithValue("$canonical", new string('b', 64));
+                checkpointInsert.Parameters.AddWithValue("$zero", new string('0', 64));
+                checkpointInsert.Parameters.AddWithValue("$event", new string('e', 64));
+                await ExpectThrowsAsync<SqliteException>(() => checkpointInsert.ExecuteNonQueryAsync(),
+                    "Legacy v1 checkpoint inserts are frozen after migration.");
             }
 
             await BrokerIdempotencyLedger.OpenAsync(databasePath);
@@ -918,6 +933,65 @@ internal static class Program
                     "Reopening an already migrated journal preserves its legacy baseline.");
             }
         }
+        // A malformed legacy timestamp forces failure after v2 DDL begins.
+        // SQLite must roll back both schema and metadata to v1.
+        var rollbackPath = Path.Combine(root, "rollback.db");
+        await BrokerIdempotencyLedger.OpenAsync(rollbackPath);
+        var rollbackLedger = await BrokerIdempotencyLedger.OpenAsync(rollbackPath);
+        await rollbackLedger.RegisterRunAsync(CreateBinding(runId: "rollback-journal-run"));
+        await using (var rollback = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = rollbackPath,
+            Mode = SqliteOpenMode.ReadWrite,
+            Pooling = false
+        }.ToString()))
+        {
+            await rollback.OpenAsync();
+            await using var seed = rollback.CreateCommand();
+            seed.CommandText = """
+                INSERT INTO broker_task_runs
+                    (task_run_id, run_id, task_id, attempt, state, revision, created_at_utc, updated_at_utc)
+                VALUES ('rollback-task-run', 'rollback-journal-run', 'task-rollback', 1,
+                        'Created', 0, '2026-12-24T00:00:00Z', '2026-12-24T00:00:00Z');
+                INSERT INTO broker_task_events
+                    (task_run_id, revision, event_type, actor_agent_id, prior_state, next_state,
+                     payload_digest, occurred_at_utc, previous_hash, event_hash)
+                VALUES ('rollback-task-run', 1, 'TASK_CREATED', NULL, NULL, 'Created',
+                        $digest, 'not-a-timestamp', $zero, $event);
+                DROP TRIGGER broker_task_events_v1_frozen_insert;
+                DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
+                DROP TABLE broker_task_journal_entries;
+                DROP TABLE broker_task_journal_heads;
+                UPDATE broker_task_journal_meta SET schema_version = 1 WHERE singleton = 1;
+                """;
+            seed.Parameters.AddWithValue("$digest", Digest);
+            seed.Parameters.AddWithValue("$zero", new string('0', 64));
+            seed.Parameters.AddWithValue("$event", new string('f', 64));
+            await seed.ExecuteNonQueryAsync();
+        }
+
+        await ExpectThrowsAsync<FormatException>(
+            () => BrokerIdempotencyLedger.OpenAsync(rollbackPath),
+            "Malformed legacy timestamps abort the v1-to-v2 migration.");
+        await using (var rollbackCheck = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = rollbackPath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        }.ToString()))
+        {
+            await rollbackCheck.OpenAsync();
+            await using var check = rollbackCheck.CreateCommand();
+            check.CommandText = """
+                SELECT
+                    (SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1),
+                    (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'broker_task_journal_heads');
+                """;
+            await using var reader = await check.ExecuteReaderAsync();
+            Assert(await reader.ReadAsync() && reader.GetInt64(0) == 1 && reader.GetInt64(1) == 0,
+                "A failed migration rolls back v2 tables and retains schema-v1 metadata atomically.");
+        }
+
         finally
         {
             if (Directory.Exists(root))
