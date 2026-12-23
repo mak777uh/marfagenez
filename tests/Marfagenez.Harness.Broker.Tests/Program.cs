@@ -277,7 +277,7 @@ internal static class Program
         {
             var runId = "run-artifact-durable";
             var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
-            await ledger.RegisterRunAsync(CreateBinding(runId: runId));
+            await ledger.RegisterRunAsync(CreateBinding(runId: runId, grantArtifactSeal: true));
             var bytes = Encoding.UTF8.GetBytes("{\"result\":42}");
             var created = DateTimeOffset.UtcNow;
             var staged = await ledger.StageArtifactAsync(runId, "artifact-durable-1",
@@ -1155,15 +1155,16 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
             [BrokerOperations.TaskDescribe] = new(maximumRequests, 512, 4096),
             [BrokerOperations.EvidenceRead] = new(maximumRequests, 512, 4096),
             [BrokerOperations.ArtifactStage] = new(maximumRequests, 512, 4096),
-            [BrokerOperations.ArtifactSeal] = new(maximumRequests, 0, 0)
         };
+        if (grantArtifactSeal)
+            grants[BrokerOperations.ArtifactSeal] = new(maximumRequests, 0, 0);
         return new BrokerRunBinding(
             "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
             grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
