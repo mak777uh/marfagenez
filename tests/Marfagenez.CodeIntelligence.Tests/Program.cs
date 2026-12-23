@@ -452,6 +452,10 @@ internal static class Program
                 "MCP exposes the six documented read-only code tools.");
             Assert(!names.Contains("code.index") && !names.Contains("code.rebuild"),
                 "MCP does not expose indexing or rebuild administration.");
+            Assert(tools.RootElement.GetProperty("result").GetProperty("tools").EnumerateArray().All(tool =>
+                    tool.GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean() &&
+                    !tool.GetProperty("annotations").GetProperty("destructiveHint").GetBoolean()),
+                "Every MCP tool declares its read-only, non-destructive intent.");
         }
 
         const string symbolRequest =
