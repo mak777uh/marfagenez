@@ -293,7 +293,7 @@ internal static class Program
                     return 0;
                 }
 
-                var existingStore = new CodeIndexStore(indexRoot, workspace);
+                var existingStore = new CodeIndexStore(indexRoot, workspace, readOnly: true);
                 var existingStatus = existingStore.GetStatus();
                 var statusCoverage = existingStatus.CoverageState ?? "NOT_INDEXED";
                 WriteStatus("status", workspaceId, existingStatus.SnapshotId, statusCoverage, existingStatus);
