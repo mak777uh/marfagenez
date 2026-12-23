@@ -576,6 +576,10 @@ internal static class Program
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
                 VALUES ('agent-main', 1, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
                 """, ("$digest", Digest));
+            await ExecuteAsync("""
+                UPDATE broker_task_agents SET state = 'Active'
+                WHERE agent_id = 'agent-main';
+                """);
             await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
