@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.0 — Task Journal Contract merged; strict checkpoint validation core under implementation  
+**Версия:** 4.3 — Task Journal SQLite schema v1 merged; EXP-003 recovery-boundary challenge pending Windows CI  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1382,7 +1382,7 @@ Legacy импортируется выборочно, read-only:
 | AppContainer network | INCONCLUSIVE | PR #72 exact-head Windows CI passed; parent loopback positive control succeeded, but AppContainer connect returned INCONCLUSIVE_TIMEOUT and no child connection reached the listener | No policy-denial proof; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
-| Scientific core | IN_PROGRESS | New deterministic integer fixed-point three-process/six-constraint regenerative-cycle model, machine-readable EXP-001 config, equal-capacity misaligned repair-target control, analytic recovery grid and documented falsifiers added; Windows CI pending | Model implementation is not empirical support; no explicit material mass balance, practical agent-task transfer, Lean proof or independent reproduction yet |
+| Scientific core | IN_PROGRESS | EXP-001 baseline merged; EXP-003 adds a conservative analytical recovery-bound implementation and a registered 26,244-case finite-grid challenge against the deterministic simulator | PR #80 CI pending; results remain synthetic model checks; no explicit material mass balance, empirical calibration, Lean proof or independent reproduction yet |
 
 Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, validated scientific runtime, empirical first-party mathematical corpus, practical task-transfer evidence and independent scientific reproduction.
 
@@ -1693,7 +1693,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 **PR #75 — merged**
 - Exact head `248cc4c511e4ce953eeb63033f75fd6284f02e18`; Windows CI run `51278848212` passed.
 - Merge commit: `bf5f6666e7b0c24674c182c368387faabb8523ed`.
-- Master push CI run `51298409923` was queued when this addendum was drafted; poll before recording success.
+- Master push CI run `51298409923` passed.
 
 **PR #76 — implementation foundation, pending CI**
 - Adds `BrokerTaskJournalRules`: bounded strict JSON checkpoint parsing, duplicate/unknown-property rejection, typed checkpoint validation, deterministic canonical SHA-256, repository-relative file-claim validation and case-fold collision detection.
@@ -1704,9 +1704,22 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 
 ### 18.16. Task Journal SQLite schema v1 foundation (2026-12-23)
 
-**PR #79 — pending Windows CI**
+**PR #79 — merged SQLite schema foundation**
+- Exact head `aed262c3e4442dcbb7b665e73cae82dbcd977fd4`; Windows CI run `51303749044` passed: 40 ACP, 189 broker, 98 code-intelligence and 54 scientific assertions.
+- Merge commit: `3e07881471ea9e45270e3f9e649f16b2e4d2da86`; master push CI run `51304500017` was in progress when this update was authored.
 - Adds a separate versioned schema initializer, called during broker-ledger open, without changing the existing broker schema version.
 - Tables: task runs, broker-issued agent identities, session leases, append-only events/checkpoints, file claims and immutable task-journal idempotency records.
-- SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
+- SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable task/agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
 - Tests create a real temporary SQLite database and exercise schema initialization/reopen, task/agent/lease guards, stale lease rejection, checkpoint/event immutability and exclusive/shared-read-only claim behavior.
 - This is schema and constraint foundation only. No public/runtime mutation API, full hash-chain verifier, atomic broker authorization+idempotency+audit transaction, recovery snapshot, workspace reconciliation or process liveness is implemented.
+
+
+### 18.17. EXP-003 recovery-boundary challenge (2026-12-23)
+
+**PR #80 — pending exact-head Windows CI**
+- Adds CycleRecoveryBound, a one-sided sufficient condition for re-entry and sustained operation under the EXP-001 discrete update order.
+- Registers a 26,244-case Cartesian grid over threshold, damage, three independent repair rates, pulse magnitude, initial energy, boundary intake and independently degraded initial C1/C2 prerequisites.
+- The test runner compares every positive sufficient prediction with the exact simulator over a 1,000-step horizon and then challenges sustained predictions for another 100 steps.
+- A contradicted positive prediction must be zero. Recoveries outside the sufficient region are counted as conservative misses, not contradictions; negative predictions are explicitly inconclusive.
+- This is a finite synthetic model challenge, not biological evidence, not a proof over all parameter values and not empirical calibration.
+- The code-intelligence CLI smoke test had intermittently failed at its index command with diagnostics suppressed. PR #80 carries diagnostic capture and per-command trace markers so the failing native command can be identified without weakening the verification gate.
