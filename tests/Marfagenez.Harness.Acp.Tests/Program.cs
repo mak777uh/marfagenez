@@ -74,11 +74,18 @@ internal static class Program
             var stagedDirectory = Path.Combine(stagedWorkspace, "native-harness");
             CopyDirectory(sourceDirectory, stagedDirectory);
             var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(sourceExecutable));
+            var gooseDataRoot = Path.Combine(stagedWorkspace, "goose-data");
+            Directory.CreateDirectory(gooseDataRoot);
             var agent = await AcpProcessSession.StartAsync(new AcpLaunchSpec
             {
                 ExecutablePath = stagedExecutable,
                 WorkingDirectory = stagedWorkspace,
                 Arguments = ["acp"],
+                EnvironmentOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["GOOSE_PATH_ROOT"] = gooseDataRoot,
+                    ["GOOSE_TELEMETRY_ENABLED"] = "false"
+                },
                 AppContainerContext = context,
                 InitializeTimeout = TimeSpan.FromSeconds(30),
                 RequestTimeout = TimeSpan.FromSeconds(30)
