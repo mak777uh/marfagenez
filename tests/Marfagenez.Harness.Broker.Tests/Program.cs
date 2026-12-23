@@ -62,25 +62,25 @@ internal static class Program
     {
         ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
             new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
-            "../escape", expectDirectory: false),
+            "../escape"),
             "The relative-open probe rejects traversal before calling the native API.");
         ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
             new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
-            "name:stream", expectDirectory: false),
+            "name:stream"),
             "The relative-open probe rejects alternate data stream syntax.");
         ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
             new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
-            "CON.txt", expectDirectory: false),
+            "CON.txt"),
             "The relative-open probe rejects reserved DOS device names.");
         ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
             new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
-            "naïve", expectDirectory: false),
+            "naïve"),
             "The relative-open probe rejects non-ASCII names until Unicode normalization policy is explicit.");
         if (!OperatingSystem.IsWindows())
         {
             ExpectThrows<PlatformNotSupportedException>(() => WindowsRelativeOpenProbe.OpenChild(
                 new Microsoft.Win32.SafeHandles.SafeFileHandle(new IntPtr(1), ownsHandle: false),
-                "child", expectDirectory: false),
+                "child"),
                 "The relative-open primitive fails closed outside Windows.");
             return;
         }
@@ -96,7 +96,7 @@ internal static class Program
             Directory.CreateDirectory(root);
             File.WriteAllText(Path.Combine(root, "probe.txt"), "replacement");
 
-            using var child = WindowsRelativeOpenProbe.OpenChild(parent, "probe.txt", expectDirectory: false);
+            using var child = WindowsRelativeOpenProbe.OpenChild(parent, "probe.txt");
             Assert(!child.IsInvalid && !child.IsClosed,
                 "NtCreateFile opens a child relative to a retained directory handle.");
             using var stream = new FileStream(child, FileAccess.Read);
