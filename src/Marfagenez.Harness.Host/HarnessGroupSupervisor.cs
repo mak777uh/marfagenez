@@ -262,6 +262,14 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         catch (OperationCanceledException) when (_monitorCancellation.IsCancellationRequested)
         {
         }
+        catch (Exception exception)
+        {
+            LastSupervisorError = exception.Message;
+        }
+        finally
+        {
+            _monitorCancellation.Dispose();
+        }
         if (cleanupError is not null)
             throw cleanupError;
     }
