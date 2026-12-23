@@ -229,3 +229,18 @@ Before any live multi-agent task:
 - pass the relevant H4 gates for the chosen threat model.
 
 This contract is not implementation evidence, not a transcript-memory feature, not an OS sandbox, and not approval for unattended execution.
+
+## 14. SQLite schema v1 implementation boundary
+
+The first durable storage foundation uses a separate task-journal schema version table so it can evolve independently of the existing broker ledger schema. The current schema initializer creates:
+
+- task runs bound by foreign key to an existing broker run, with task/run/attempt identity, state and monotonic revision;
+- broker-issued agent identities, role and direct-main parent relationship, bounded team size, explicit state and lease epoch;
+- agent session leases with immutable session-binding digest and issuance/expiry timestamps, one active lease per agent;
+- append-only task events and checkpoints with payload digests, canonical checkpoint digest, previous hash and event hash;
+- file claims with exclusive/shared-read-only modes and a database trigger preventing conflicting owners;
+- immutable per-task idempotency operation records.
+
+Database triggers enforce one main agent, at most four subagents, direct parent binding, agent and task state transitions, monotonic lease epochs, one active lease, active lease/current epoch checks for checkpoint insertion; expiry is re-evaluated by the authorized kernel mutation path inside its transaction, append-only checkpoints/events/idempotency records, and task file-claim conflict rules. Task-run state changes must increment the revision exactly once and follow the declared transition graph.
+
+The schema is not yet a complete task-journal runtime. It does not expose mutation APIs, verify the full hash chain, atomically bind each checkpoint to a broker idempotency/audit record, or implement restart recovery. Those operations must be implemented in kernel-only code using one SQLite transaction and current run authorization. The schema alone does not establish process liveness or OS isolation.

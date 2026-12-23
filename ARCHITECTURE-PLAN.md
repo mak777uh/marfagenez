@@ -1495,8 +1495,10 @@ Legacy импортируется выборочно, read-only:
 
 #### W7 — durable research control plane / multi-agent workflow
 
-- [x] Specify kernel-owned durable task journal v1: task/agent state, bounded structured checkpoints, authority binding, leases, hash-chain, recovery, file claims and acceptance tests. This is a design contract only.
-- [ ] Implement durable task state, workspace/worktree lifecycle, restart recovery, cancellation, retry and idempotent transitions.
+- [x] Specify kernel-owned durable task journal v1: task/agent state, bounded structured checkpoints, authority binding, leases, hash-chain, recovery, file claims and acceptance tests.
+- [x] Add versioned SQLite schema v1 for task runs, agent identities and leases, immutable checkpoints/events/idempotency records, file claims, ownership constraints and state-transition triggers; exact Windows CI pending.
+- [ ] Implement kernel-only transactional mutation APIs with current run authority, dedicated task.checkpoint capability, broker-derived session identity, idempotency and audit in one transaction.
+- [ ] Implement full hash-chain verification, recovery snapshot, workspace/worktree reconciliation and process-liveness checks.
 - [ ] ContextBundle compiler: exact sources, digests, budget, role profile, exclusions, prior decisions and evidence locators.
 - [ ] Handoff format: typed deliverables, assumptions, tests, changed files, claims, uncertainties, provenance and costs.
 - [ ] Разделить owner/main agent, persistent subagents and independent evaluator permissions; no evaluator write access to sealed holdout.
@@ -1698,3 +1700,13 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Adds explicit task/agent transition tables. Task completion is only allowed from `Verifying`; terminal task/agent identities cannot be reopened.
 - Adds broker test assertions for valid/invalid checkpoints, size, duplicate/unknown fields, path traversal/ADS/device names, case collisions and state transitions.
 - This is a pure validation layer only. No SQLite persistence, authority-bound actor/session registration, lease storage, hash-chain append, recovery or process-liveness proof is implemented yet.
+
+
+### 18.16. Task Journal SQLite schema v1 foundation (2026-12-23)
+
+**PR #79 — pending Windows CI**
+- Adds a separate versioned schema initializer, called during broker-ledger open, without changing the existing broker schema version.
+- Tables: task runs, broker-issued agent identities, session leases, append-only events/checkpoints, file claims and immutable task-journal idempotency records.
+- SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
+- Tests create a real temporary SQLite database and exercise schema initialization/reopen, task/agent/lease guards, stale lease rejection, checkpoint/event immutability and exclusive/shared-read-only claim behavior.
+- This is schema and constraint foundation only. No public/runtime mutation API, full hash-chain verifier, atomic broker authorization+idempotency+audit transaction, recovery snapshot, workspace reconciliation or process liveness is implemented.

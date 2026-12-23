@@ -39,7 +39,7 @@ No biological parameter values are claimed. Values are selected to create a tran
 
 ## Durable task state
 
-`../spec/TASK-JOURNAL-CONTRACT.md` defines the kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs` now implements the pure v1 checkpoint validator and state-transition rules; durable SQLite persistence and recovery remain unimplemented.
+`../spec/TASK-JOURNAL-CONTRACT.md` defines the kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs` implements the pure v1 checkpoint validator and state-transition rules. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalSchema.cs` now initializes versioned SQLite tables and constraints for task runs, agent identities/leases, immutable checkpoints/events and file claims; transactional mutation APIs and restart recovery remain unimplemented.
 
 ## Next steps
 
