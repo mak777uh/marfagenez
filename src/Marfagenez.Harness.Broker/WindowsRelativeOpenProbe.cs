@@ -20,6 +20,7 @@ internal static class WindowsRelativeOpenProbe
     private const uint FileOpen = 1;
     private const uint FileOpenReparsePoint = 0x00200000;
     private const uint FileNonDirectoryFile = 0x00000040;
+    private const uint FileSynchronousIoNonAlert = 0x00000020;
     private const uint ObjectCaseInsensitive = 0x00000040;
 
     internal static SafeFileHandle OpenChild(
@@ -74,7 +75,7 @@ internal static class WindowsRelativeOpenProbe
                     0,
                     ShareRead | ShareWrite | ShareDelete,
                     FileOpen,
-                    FileOpenReparsePoint | FileNonDirectoryFile,
+                    FileOpenReparsePoint | FileNonDirectoryFile | FileSynchronousIoNonAlert,
                     IntPtr.Zero,
                     0);
                 if (status < 0)
