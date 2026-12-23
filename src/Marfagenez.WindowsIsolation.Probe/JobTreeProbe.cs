@@ -126,7 +126,10 @@ internal static class JobTreeProbe
             Marshal.FreeHGlobal(startupPointer);
             startupPointer = IntPtr.Zero;
 
-            if (ResumeThread(threadHandle) == uint.MaxValue) Fail("ResumeThread");
+            var previousSuspendCount = ResumeThread(threadHandle);
+            if (previousSuspendCount == uint.MaxValue) Fail("ResumeThread");
+            if (previousSuspendCount != 1)
+                throw new InvalidOperationException("The primary thread did not have the expected single suspended count before resume.");
             if (!CloseHandle(threadHandle)) Fail("CloseHandle(primary thread)");
             threadHandle = IntPtr.Zero;
 
@@ -162,6 +165,8 @@ internal static class JobTreeProbe
                 GrandchildObservedInJob = grandchildInJob,
                 ChildExited = child.HasExited,
                 GrandchildExited = grandchild.HasExited,
+                ChildExitCode = child.ExitCode,
+                GrandchildExitCode = grandchild.ExitCode,
                 Passed = child.HasExited && grandchild.HasExited
             };
         }
