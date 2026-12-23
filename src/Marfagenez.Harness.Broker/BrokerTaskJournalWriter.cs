@@ -123,10 +123,10 @@ public sealed partial class BrokerIdempotencyLedger
                 });
             },
             cancellationToken,
-            async (connection, transaction, token) =>
+            async (connection, transaction, isReplay, token) =>
             {
                 actorSnapshot = await TryLoadTaskActorSnapshotAsync(
-                    connection, transaction, wireRequest, actorSession, checkpoint, token);
+                    connection, transaction, wireRequest, actorSession, checkpoint, isReplay, token);
                 return actorSnapshot is not null;
             });
     }
@@ -137,6 +137,7 @@ public sealed partial class BrokerIdempotencyLedger
         BrokerWireRequest request,
         BrokerTaskActorSession actorSession,
         BrokerTaskCheckpoint checkpoint,
+        bool isReplay,
         CancellationToken cancellationToken)
     {
         string taskRunId;
@@ -239,7 +240,7 @@ public sealed partial class BrokerIdempotencyLedger
                 await sequence.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture) + 1);
         }
 
-        if (checkpoint.CheckpointSequence != expectedCheckpointSequence)
+        if (!isReplay && checkpoint.CheckpointSequence != expectedCheckpointSequence)
             return null;
 
         long journalSequence;
