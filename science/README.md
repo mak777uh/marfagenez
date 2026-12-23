@@ -15,7 +15,7 @@ This is a research hypothesis. The code in this first vertical is a deliberately
 
 ## Experiment 001
 
-\`experiments/EXP-001-regenerative-closure.md\` preregisters a three-process cycle and an equal-work misalignment control. Its machine-readable parameters are in \`experiments/exp-001-regenerative-closure-v1.json\`. The executable model is \`src/Marfagenez.Science.Core/RegenerativeCycleModel.cs\`; its deterministic tests emit a JSON report containing the config SHA-256.
+\`experiments/EXP-001-regenerative-closure.md\` preregisters a three-process cycle and an equal-capacity misalignment control (same per-process rates and pulse-step work). Its machine-readable parameters are in \`experiments/exp-001-regenerative-closure-v1.json\`. The executable model is \`src/Marfagenez.Science.Core/RegenerativeCycleModel.cs\`; its deterministic tests emit a JSON report containing the config SHA-256.
 
 The model uses integer fixed-point state:
 - constraint integrity: permille, 0..1000;
