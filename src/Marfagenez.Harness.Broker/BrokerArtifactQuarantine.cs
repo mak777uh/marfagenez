@@ -76,7 +76,7 @@ public sealed class BrokerArtifactQuarantine
             {
                 var old = existing.Descriptor;
                 if (old.RunId == runId && old.ArtifactClass == artifactClass &&
-                    old.MediaType == mediaType && old.ContentDigest == digest &&
+                    old.MediaType == mediaType && old.CreatedAtUtc == createdAtUtc && old.ContentDigest == digest &&
                     old.ByteLength == bytes.LongLength && existing.Bytes.AsSpan().SequenceEqual(bytes))
                     return old;
                 throw new InvalidOperationException("An artifact ID cannot be rebound to another run, payload, or metadata.");
