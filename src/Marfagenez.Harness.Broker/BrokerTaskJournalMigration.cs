@@ -49,6 +49,8 @@ public sealed partial class BrokerIdempotencyLedger
                 PRIMARY KEY(task_run_id, sequence),
                 FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
                 FOREIGN KEY (actor_agent_id) REFERENCES broker_task_agents(agent_id) ON DELETE RESTRICT
+            ) WITHOUT ROWID;
+
             CREATE TRIGGER broker_task_journal_entries_no_update
             BEFORE UPDATE ON broker_task_journal_entries
             BEGIN
@@ -60,8 +62,6 @@ public sealed partial class BrokerIdempotencyLedger
             BEGIN
                 SELECT RAISE(ABORT, 'Task journal v2 entries are append-only.');
             END;
-
-            ) WITHOUT ROWID;
             """, cancellationToken);
 
         var taskRunIds = new List<string>();
