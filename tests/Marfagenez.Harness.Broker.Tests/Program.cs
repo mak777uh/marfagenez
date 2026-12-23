@@ -101,16 +101,17 @@ internal static class Program
     private static Microsoft.Win32.SafeHandles.SafeFileHandle CreateDirectoryHandleForProbe(string path)
     {
         const uint GenericRead = 0x80000000;
+        const uint FileTraverse = 0x00000020;
         const uint ShareRead = 0x00000001;
         const uint ShareWrite = 0x00000002;
         const uint ShareDelete = 0x00000004;
         const uint OpenExisting = 3;
         const uint BackupSemantics = 0x02000000;
-        return CreateFileForProbe(path, GenericRead, ShareRead | ShareWrite | ShareDelete,
+        return CreateFileForProbe(path, GenericRead | FileTraverse, ShareRead | ShareWrite | ShareDelete,
             IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
     }
 
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
     private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileForProbe(
         string fileName, uint desiredAccess, uint shareMode, IntPtr securityAttributes,
         uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
