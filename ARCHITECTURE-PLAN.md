@@ -1566,7 +1566,7 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 4. AppContainer is not yet a broker-required/default policy for untrusted harnesses; LPAC/restricted token and full H4 boundary remain open.
 5. PR #72 N1 loopback probe exact-head CI passed, but the child attempt timed out; status is INCONCLUSIVE, not a denial. N2 non-loopback/outbound denial remains unproven.
 6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
-7. EXP-001 now has a preregistered executable toy model and deterministic tests in the science vertical; exact-head CI and independent review are pending. It is not empirical biological evidence. Practical agent-task transfer remains unimplemented.
+7. EXP-001 now has an executable toy model and deterministic tests; its written protocol was fixed before first CI execution but after model coding, so it is not a blind pre-code preregistration. Exact-head CI and independent review are pending. It is not empirical biological evidence. Practical agent-task transfer remains unimplemented.
 8. This plan is updated with exact commits/test evidence and remaining claim boundaries.
 
 ### 18.7. Правило поддержания плана
