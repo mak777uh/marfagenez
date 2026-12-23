@@ -172,15 +172,15 @@ try {
 
     $mcpDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
     $mcpDatabaseHashBefore = (Get-FileHash -LiteralPath $mcpDatabasePath -Algorithm SHA256).Hash
-    $engineProject = Join-Path $RepoRoot 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj'
-    $dotnet = (Get-Command dotnet -ErrorAction Stop).Source
+    $entrypoint = Join-Path $RepoRoot 'run.ps1'
+    $pwsh = (Get-Command pwsh -ErrorAction Stop).Source
     $processInfo = [System.Diagnostics.ProcessStartInfo]::new()
-    $processInfo.FileName = $dotnet
+    $processInfo.FileName = $pwsh
     $processInfo.UseShellExecute = $false
     $processInfo.RedirectStandardInput = $true
     $processInfo.RedirectStandardOutput = $true
     $processInfo.RedirectStandardError = $true
-    foreach ($argument in @('run', '--project', $engineProject, '--configuration', 'Release', '--no-launch-profile', '--no-restore', '--no-build', '--', 'mcp', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)) {
+    foreach ($argument in @('-NoLogo', '-NoProfile', '-File', $entrypoint, 'code', 'mcp', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)) {
         [void]$processInfo.ArgumentList.Add($argument)
     }
 
