@@ -36,8 +36,10 @@ internal static class Program
             Assert(alignedFirst.Activity.AllActive, "All three processes operate before the boundary pulse.");
             Assert(alignedFirst.State.Integrity.C3 < experiment.Parameters.ThresholdPermille,
                 "The registered pulse pushes the boundary constraint below its operating threshold.");
-            Assert(alignedFirst.TotalRepairOutputPermille == 30,
-                "The regenerative configuration performs 30 permille of total repair work in the pulse step.");
+            Assert(alignedFirst.TotalRepairOutputPermille == 30 &&
+                alignedFirst.CriticalRepairOutputPermille == 30 &&
+                alignedFirst.DecoyRepairOutputPermille == 0,
+                "The regenerative configuration directs all 30 permille of pulse-step repair to critical constraints.");
             Assert(alignedFirst.EnergyIntakeMicrojoules == 50 && alignedFirst.EnergyConsumedMicrojoules == 40,
                 "The pulse step records 50 microjoules of net intake and 40 microjoules of process costs.");
 
@@ -65,9 +67,12 @@ internal static class Program
                 experiment.InitialState, experiment.Parameters, experiment.Disturbance,
                 RepairTopology.MisalignedControl);
             Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
-                misalignedFirst.EnergyIntakeMicrojoules == alignedFirst.EnergyIntakeMicrojoules &&
+                misalignedFirst.CriticalRepairOutputPermille == 0 &&
+                misalignedFirst.DecoyRepairOutputPermille == 30,
+                "The control redirects the same 30 permille of pulse-step repair to decoy constraints.");
+            Assert(misalignedFirst.EnergyIntakeMicrojoules == alignedFirst.EnergyIntakeMicrojoules &&
                 misalignedFirst.EnergyConsumedMicrojoules == alignedFirst.EnergyConsumedMicrojoules,
-                "The misaligned control performs equal repair work and has the same energy flows in the pulse step.");
+                "Both topologies have identical pulse-step energy intake and process costs.");
 
             var misalignedState = misalignedFirst.State;
             for (var step = 0; step < experiment.MaximumRecoverySteps; step++)
