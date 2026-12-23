@@ -222,7 +222,7 @@ The current Windows hosted-runner suite covers: type/method extraction; same-pro
 ## 15. Remaining OWN-1 work
 
 Not implemented:
-- read-only MCP transport and main-harness registration;
+- main-harness profile/connection and assigned-workspace mapping for the read-only MCP stdio server;
 - kernel-owned ACL and process identity provisioning for the read-only broker;
 - fresh-index staleness recheck and generation retention/GC;
 - bounded outgoing-call, trace and impact queries;
@@ -233,3 +233,30 @@ Not implemented:
 - graph provenance integration with scientific claims/evidence.
 
 Do not expose an MCP tool for re-index/rebuild to ordinary harness tasks. The science graph, formal Lean kernel and evidence database remain separate sources of truth.
+
+
+## 16. OWN-1d — read-only MCP stdio transport
+
+**Status:** protocol implementation exists in source; Windows process-level validation is pending.
+
+The process entrypoint is:
+
+~~~powershell
+pwsh ./run.ps1 code mcp --workspace "C:\assigned\workspace" --index-root "C:\local-index\workspace-id"
+~~~
+
+The MCP server binds one fixed workspace and requires an existing current-schema SQLite index. The store is opened with SQLite ReadOnly mode and connection-level query_only enabled. The stdio server implements initialize, ping, tools/list and tools/call. It accepts newline-delimited JSON-RPC messages, emits JSON-RPC responses only on stdout, and uses stderr for process/runtime diagnostics.
+
+The allowlist is exactly:
+- code.status
+- code.coverage
+- code.files
+- code.symbols
+- code.calls
+- code.references
+
+No arbitrary workspace path, index root, file content read, SQL, query DSL, indexing, rebuild, garbage collection, schema migration or cross-project enumeration parameter is exposed to a tool call. Workspace and index root are supplied only at process launch. Every query is bounded; the server reports source snapshot/generation, coverage and freshnessState=NOT_RECHECKED. Unsupported arguments fail closed.
+
+The process-level acceptance test drives the server through stdin/stdout, checks protocol initialization and tool discovery, invokes code.status and code.symbols, attempts forbidden code.index, and compares the SQLite database hash before and after the read-only session.
+
+**Not yet complete:** no native harness has been connected to this command in its profile; no per-task Windows ACL/worker identity is provisioned yet. Until that is done, the process is a local read-only interface, not a proven isolation boundary. The outer kernel remains responsible for assigning a workspace and index root, launching and terminating the server, recording tool calls and validating result provenance.
