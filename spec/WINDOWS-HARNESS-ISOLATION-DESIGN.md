@@ -87,7 +87,7 @@ The ACP adapter no longer uses the post-start Process.Start then AssignProcessTo
 
 The ACP path also accepts an optional per-run `WindowsAppContainerRunContext`: a unique profile with zero declared capabilities, a workspace DACL, and profile-local temp/data directories. `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` is passed at creation; before resume, the adapter verifies `TokenIsAppContainer`, exact `TokenAppContainerSid`, zero `TokenCapabilities`, and Job Object membership. The test stages the mock agent in the workspace, verifies workspace write/protected-sibling denial, spawns an AppContainer descendant, verifies the same package SID and Job membership, and checks tree cleanup.
 
-This closes the adapter's post-start Job Object assignment window and adds a first integrated AppContainer profile/workspace path. It is not H4: AppContainer use is optional, no LPAC/restricted-token composition or process mitigations/resource limits are present, network/registry/credential denial is not yet demonstrated, and hostile-process/reparse/hardlink/TOCTOU/crash-recovery behavior remains unproven.
+This closes the adapter's post-start Job Object assignment window and adds a first integrated AppContainer profile/workspace path. It is not H4: AppContainer use is optional, no LPAC/restricted-token composition or process mitigations/resource limits are present, N1 loopback denial is now exercised by a parent-positive-control probe but awaits exact-head Windows CI; N2 non-loopback/outbound network denial, registry/credential denial, and hostile-process/reparse/hardlink/TOCTOU/crash-recovery behavior remain unproven.
 
 The remaining H4 launch work must use STARTUPINFOEX and creation-time attributes:
 
