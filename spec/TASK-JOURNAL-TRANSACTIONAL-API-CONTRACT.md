@@ -240,3 +240,13 @@ Required tests:
 - the first v2 append chains from the legacy baseline, not a guessed timestamp interleave.
 
 The v1-to-v2 migration implementation candidate is in branch ext/task-journal-v2-migration. It creates a legacy set baseline and an ordered v2 suffix anchor; tests independently recompute the baseline, detect altered legacy rows, freeze v1 inserts, and verify transaction rollback on malformed legacy timestamps. It still requires exact-head Windows CI. No v2 writer, full-chain verifier or recovery guarantee is implied yet.
+
+
+## v2 checkpoint append implementation candidate
+
+The broker now has an internal task.checkpoint.append operation. Its actor identity comes from a trusted host-supplied internal context, not harness JSON. The context is rechecked against the current agent lease and session-binding digest inside the same SQLite transaction, before both new execution and idempotent replay. The handler appends canonical checkpoint bytes to the v2 shared-order chain, advances the head with compare-and-swap, and relies on the existing transaction to commit idempotency and audit state. This is not yet wired to ACP session creation/routing; the OS process supervisor must supply the trusted context. Full v2 chain verification and restart recovery classification remain separate acceptance work.
+
+
+## V2 verification and recovery classification candidate
+
+The broker can recompute the legacy baseline and verify the ordered v2 suffix (contiguous sequence, canonical payload digest, predecessor hash, entry hash and head). Restart classification is fail-closed: corruption is Corrupt; a terminal task is VerifiedTerminal; a current unexpired agent lease is AwaitingHostProcessVerification; and no current lease is RecoveryRequired. The presence of a lease is not proof that the supervised process is alive. ACP host process/session revalidation is required before any resume action.

@@ -130,6 +130,15 @@ public static class BrokerTaskJournalRules
         }
     }
 
+    public static byte[] SerializeCanonicalCheckpoint(BrokerTaskCheckpoint checkpoint)
+    {
+        ArgumentNullException.ThrowIfNull(checkpoint);
+        var error = Validate(checkpoint);
+        if (error is not null)
+            throw new InvalidDataException($"Checkpoint is invalid: {error}");
+        return JsonSerializer.SerializeToUtf8Bytes(checkpoint, JsonOptions);
+    }
+
     public static bool CanTransition(BrokerTaskRunState from, BrokerTaskRunState to) =>
         (from, to) switch
         {

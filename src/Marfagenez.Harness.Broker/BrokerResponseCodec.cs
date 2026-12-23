@@ -147,6 +147,14 @@ public static class BrokerResponseCodec
                        TryString(result, "validationState", 9, 9, out var validationState) &&
                        validationState == "validated";
 
+            case BrokerOperations.TaskCheckpointAppend:
+                return HasOnlyProperties(result, "accepted", "journalSequence", "checkpointSequence", "eventHash") &&
+                       HasRequiredProperties(result, "accepted", "journalSequence", "checkpointSequence", "eventHash") &&
+                       result.GetProperty("accepted").ValueKind == JsonValueKind.True &&
+                       TryInt64(result, "journalSequence", out var journalSequence) && journalSequence >= 1 &&
+                       TryInt64(result, "checkpointSequence", out var checkpointSequence) && checkpointSequence >= 1 &&
+                       TryString(result, "eventHash", 64, 64, out var eventHash) && IsSha256(eventHash);
+
             case BrokerOperations.ProgressAppend:
                 return HasOnlyProperties(result, "eventSequence") &&
                        HasRequiredProperties(result, "eventSequence") &&
