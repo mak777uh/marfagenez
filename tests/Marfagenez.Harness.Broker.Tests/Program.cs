@@ -200,6 +200,18 @@ internal static class Program
         Assert(parsed.IsValid && parsed.Request?.Operation == BrokerOperations.TaskDescribe,
             "A valid v1 task.describe envelope is decoded.");
 
+        const string reordered = """
+            {"arguments":{},"operation":"task.describe","bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+             "operationId":"00000000-0000-0000-0000-000000000001","attempt":1,"runId":"run-1","taskId":"task-1","schemaVersion":1}
+            """;
+        var reorderedParsed = BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(reordered));
+        Assert(parsed.Request is not null && reorderedParsed.Request is not null &&
+               parsed.Request.ComputeCanonicalDigest() == reorderedParsed.Request.ComputeCanonicalDigest(),
+            "Canonical request digests are independent of JSON property order and whitespace.");
+        Assert(parsed.Request is not null &&
+               parsed.Request.ToLedgerRequest().RequestDigest == parsed.Request.ComputeCanonicalDigest(),
+            "The trusted broker derives the idempotency digest from the validated wire request.");
+
         const string evidence = """
             {"schemaVersion":1,"taskId":"task-1","runId":"run-1","attempt":1,
              "operationId":"00000000-0000-0000-0000-000000000002",
