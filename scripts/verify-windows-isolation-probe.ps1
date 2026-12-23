@@ -29,6 +29,7 @@ if ($LASTEXITCODE -ne 0) { throw "Job-tree lifecycle probe failed: $($treeOutput
 $treeJson = @($treeOutput | Where-Object { "$_".TrimStart().StartsWith('{') } | Select-Object -Last 1)
 if ($treeJson.Count -ne 1) { throw "Job-tree probe did not emit one JSON report: $($treeOutput -join [Environment]::NewLine)" }
 $tree = $treeJson[0] | ConvertFrom-Json -ErrorAction Stop
+$breakawayVerified = $true
 foreach ($case in @($tree.ExplicitTerminate, $tree.LastJobHandleClose)) {
     if (-not $case.Passed -or -not $case.ChildObservedInJob -or -not $case.GrandchildObservedInJob -or
         -not $case.ChildExited -or -not $case.GrandchildExited) {
@@ -38,7 +39,7 @@ foreach ($case in @($tree.ExplicitTerminate, $tree.LastJobHandleClose)) {
         if ($case.Breakaway.Status -ne 'inconclusive-parent-already-in-job') {
             throw "Breakaway result was not conservatively classified: $($case.Breakaway | ConvertTo-Json -Depth 4)"
         }
-        Write-Warning 'Breakaway denial is inconclusive because the CI runner was already inside an outer Job Object.'
+        $breakawayVerified = $false
     }
     elseif (-not $case.Breakaway.Denied -or $case.Breakaway.ErrorCode -ne 5 -or $case.Breakaway.Created) {
         throw "CREATE_BREAKAWAY_FROM_JOB was not denied with ERROR_ACCESS_DENIED: $($case.Breakaway | ConvertTo-Json -Depth 4)"
@@ -48,4 +49,9 @@ Write-Host '[PASS] TerminateJobObject terminates an observed child and grandchil
 Write-Host '[PASS] Closing the last Job Object handle terminates an observed child and grandchild.'
 Write-Host "[INFO] $($tree.Scope)"
 
-Write-Host '[PASS] Breakaway is denied when the runner is not already constrained by an outer Job Object.'
+if ($breakawayVerified) {
+    Write-Host '[PASS] Breakaway is denied when the runner is not already constrained by an outer Job Object.'
+}
+else {
+    Write-Warning 'Breakaway denial is inconclusive because the CI runner was already inside an outer Job Object.'
+}
