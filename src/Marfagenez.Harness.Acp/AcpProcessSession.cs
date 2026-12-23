@@ -21,6 +21,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     private readonly Stream _input;
     private readonly Stream _output;
     private readonly StreamReader _stderrReader;
+    private readonly WindowsAppContainerRunContext? _appContainerContext;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private readonly SemaphoreSlim _promptLock = new(1, 1);
     private readonly ConcurrentDictionary<long, TaskCompletionSource<JsonElement>> _pending = new();
@@ -58,6 +59,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         Stream input,
         Stream output,
         StreamReader stderrReader,
+        WindowsAppContainerRunContext? appContainerContext,
         int maximumMessageBytes,
         TimeSpan requestTimeout,
         TimeSpan permissionPolicyTimeout,
@@ -70,6 +72,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _input = input;
         _output = output;
         _stderrReader = stderrReader;
+        _appContainerContext = appContainerContext;
         _maximumMessageBytes = maximumMessageBytes;
         _requestTimeout = requestTimeout;
         _permissionPolicyTimeout = permissionPolicyTimeout;
@@ -106,6 +109,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         WindowsJob? job = null;
         WindowsProcessLaunch? launch = null;
         AcpProcessSession? session = null;
+        var appContainerContext = spec.AppContainerContext;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -113,17 +117,18 @@ public sealed class AcpProcessSession : IAsyncDisposable
             launch = WindowsNativeProcessLauncher.Start(spec, job);
             session = new AcpProcessSession(launch.Process, job,
                 launch.StandardInput, launch.StandardOutput, launch.StandardError,
-                spec.MaximumMessageBytes, spec.RequestTimeout, spec.PermissionPolicyTimeout,
+                appContainerContext, spec.MaximumMessageBytes, spec.RequestTimeout, spec.PermissionPolicyTimeout,
                 spec.CancellationGracePeriod, permissionPolicy);
             launch = null; // Session now owns the process and all three stdio endpoints.
             job = null; // Session now owns the Job Object.
+            appContainerContext = null; // Session now owns the AppContainer profile/workspace.
 
             using var initializeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             initializeTimeout.CancelAfter(spec.InitializeTimeout);
             await session.InitializeAsync(initializeTimeout.Token).ConfigureAwait(false);
             return session;
         }
-        catch
+        catch (Exception startError)
         {
             if (session is not null)
             {
@@ -146,6 +151,8 @@ public sealed class AcpProcessSession : IAsyncDisposable
                     launch.StandardError.Dispose();
                     launch.Process.Dispose();
                 }
+                try { appContainerContext?.Dispose(); }
+                catch (Exception cleanupError) { throw new AggregateException(startError, cleanupError); }
             }
             throw;
         }
@@ -742,6 +749,31 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
         ValidateExecutable(spec.ExecutablePath);
         ValidateLocalDirectory(spec.WorkingDirectory, nameof(spec.WorkingDirectory));
+        if (spec.AppContainerContext is { } appContainer)
+        {
+            appContainer.EnsureUsable();
+            if (!IsWithinDirectory(spec.WorkingDirectory, appContainer.WorkspacePath))
+                throw new ArgumentException("AppContainer working directory must be inside its per-run workspace.", nameof(spec.WorkingDirectory));
+
+            var executableRoots = new[]
+            {
+                appContainer.WorkspacePath,
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows)
+            }.Where(path => !string.IsNullOrWhiteSpace(path));
+            if (!executableRoots.Any(root => IsWithinDirectory(spec.ExecutablePath, root)))
+                throw new ArgumentException("AppContainer executable must be staged in the run workspace or installed under Program Files/Windows.", nameof(spec.ExecutablePath));
+        }
+    }
+
+    private static bool IsWithinDirectory(string path, string root)
+    {
+        var fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return string.Equals(fullPath, fullRoot, StringComparison.OrdinalIgnoreCase) ||
+            fullPath.StartsWith(fullRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            fullPath.StartsWith(fullRoot + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
 
     private static void ValidateExecutable(string path)
@@ -887,6 +919,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _promptLock.Dispose();
         _lifetime.Dispose();
         _process.Dispose();
+        _appContainerContext?.Dispose();
     }
 
     private sealed class BoundedLineReader
