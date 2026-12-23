@@ -147,6 +147,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         ThrowIfDisposed();
         if (string.IsNullOrWhiteSpace(destinationName) || destinationName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
             destinationName is "." or ".." || destinationName.Contains(':') ||
+            destinationName.Contains(Path.DirectorySeparatorChar) || destinationName.Contains(Path.AltDirectorySeparatorChar) ||
             destinationName.EndsWith(' ') || destinationName.EndsWith('.'))
             throw new ArgumentException("Staging directory name is invalid.", nameof(destinationName));
 
@@ -195,6 +196,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         sid = _sid.DangerousGetHandle();
         return new SidLease(_sid);
     }
+
+    internal void EnsureUsable() => ThrowIfDisposed();
 
     private void ThrowIfDisposed()
     {
