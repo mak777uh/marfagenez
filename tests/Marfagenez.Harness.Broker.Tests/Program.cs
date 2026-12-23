@@ -529,6 +529,11 @@ internal static class Program
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
                 VALUES ('agent-invalid-parent', 'taskrun-1', 'Planner', 'agent-missing', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
                 """), "A subagent cannot be registered without a valid direct main-agent parent.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-second-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """), "The SQLite partial unique index rejects a second main agent.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_agents
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
@@ -557,11 +562,6 @@ internal static class Program
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
                 VALUES ('agent-sixth', 'taskrun-1', 'Planner', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
                 """), "The SQLite guard rejects a sixth agent.");
-            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
-                INSERT INTO broker_task_agents
-                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
-                VALUES ('agent-second-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
-                """), "The SQLite partial unique index rejects a second main agent.");
 
             await ExecuteAsync("""
                 UPDATE broker_task_agents SET state = 'Ready'
