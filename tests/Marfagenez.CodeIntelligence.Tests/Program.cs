@@ -99,6 +99,14 @@ internal static class Program
         var archiveRoot = Path.Combine(workspaceRoot, "marfagenez1");
         AssertThrows<ArgumentException>(() => WorkspaceScanner.Scan(archiveRoot),
             "The immutable archive cannot be selected as the workspace root.");
+
+        var activeWorkspace = Path.Combine(workspaceRoot, "active-workspace");
+        Directory.CreateDirectory(activeWorkspace);
+        var archiveIndexRoot = Path.Combine(archiveRoot, "derived-index");
+        AssertThrows<ArgumentException>(() => new CodeIndexStore(archiveIndexRoot, activeWorkspace),
+            "A code-index root cannot be created inside the immutable archive.");
+        Assert(!Directory.Exists(archiveIndexRoot),
+            "Rejecting an archive index root does not create directories inside the archive.");
     }
 
     private static void TestSnapshotDeterminism(string root)
