@@ -328,6 +328,7 @@ internal static class Program
         WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
         try
         {
+            var workspace = context.WorkspacePath;
             var stagedDirectory = context.StageDirectory(AppContext.BaseDirectory);
             var originalExecutable = Environment.ProcessPath
                 ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -355,7 +356,7 @@ internal static class Program
             context = null; // StartAsync transferred ownership to the session.
             await using (agent.ConfigureAwait(false))
             {
-                var sessionId = await agent.CreateSessionAsync(contextWorkspaceForAgent(agent)).ConfigureAwait(false);
+                var sessionId = await agent.CreateSessionAsync(workspace).ConfigureAwait(false);
                 Assert(sessionId == "mock-session", "ACP session initializes and creates a session inside a zero-capability AppContainer.");
                 Assert(File.Exists(environment["MFZ_ACP_WORKSPACE_WRITE"]) &&
                     !File.Exists(environment["MFZ_ACP_PROTECTED_WRITE"]),
