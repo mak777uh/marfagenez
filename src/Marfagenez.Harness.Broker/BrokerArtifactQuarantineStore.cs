@@ -88,7 +88,7 @@ public sealed partial class BrokerIdempotencyLedger
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
         await EnsureActiveArtifactRunAsync(connection, transaction, runId, BrokerOperations.ArtifactStage,
-            bytes.LongLength, cancellationToken);
+            bytes.LongLength, cancellationToken, reserveQuota: false);
 
         await using (var existing = connection.CreateCommand())
         {
@@ -115,6 +115,8 @@ public sealed partial class BrokerIdempotencyLedger
             }
         }
 
+        await EnsureActiveArtifactRunAsync(connection, transaction, runId, BrokerOperations.ArtifactStage,
+            bytes.LongLength, cancellationToken, reserveQuota: true);
         await using (var quota = connection.CreateCommand())
         {
             quota.Transaction = transaction;
@@ -339,7 +341,7 @@ public sealed partial class BrokerIdempotencyLedger
 
     private static async Task EnsureActiveArtifactRunAsync(
         SqliteConnection connection, SqliteTransaction transaction, string runId,
-        string? operation, long declaredBytes, CancellationToken cancellationToken)
+        string? operation, long declaredBytes, CancellationToken cancellationToken, bool reserveQuota = true)
     {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -373,6 +375,8 @@ public sealed partial class BrokerIdempotencyLedger
             declaredBytes > maxPerRequest || declaredBytes > maxTotal ||
             bytesUsed > maxTotal - declaredBytes)
             throw new InvalidOperationException("Artifact capability quota is exhausted.");
+        if (!reserveQuota)
+            return;
         await using var reserve = connection.CreateCommand();
         reserve.Transaction = transaction;
         reserve.CommandText = """
