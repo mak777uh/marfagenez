@@ -449,7 +449,7 @@ internal static class Program
             Assert(sealedArtifact.State == BrokerArtifactState.Sealed,
                 "A validated durable artifact seals with digest compare-and-swap.");
 
-            await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var recovered = await reopened.ReadSealedArtifactAsync(runId, "artifact-durable-1");
             Assert(recovered.SequenceEqual(bytes),
                 "Sealed artifact bytes and state survive closing and reopening the SQLite ledger.");
