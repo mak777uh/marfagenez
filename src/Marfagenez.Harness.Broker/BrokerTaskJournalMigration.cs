@@ -1,0 +1,284 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Data.Sqlite;
+
+namespace Marfagenez.Harness.Broker;
+
+public sealed partial class BrokerIdempotencyLedger
+{
+    private sealed record LegacyJournalRow(
+        byte RecordClass,
+        string StableIdentity,
+        long LegacySequence,
+        byte[] CanonicalBytes);
+
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+    private static readonly byte[] LegacyBaselineDomain =
+        StrictUtf8.GetBytes("marfagenez.task-journal.legacy-baseline.v1\0");
+
+    private static async Task MigrateTaskJournalV1ToV2Async(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        await ExecuteTaskJournalMigrationSqlAsync(connection, transaction, """
+            CREATE TABLE broker_task_journal_heads (
+                task_run_id TEXT PRIMARY KEY,
+                next_sequence INTEGER NOT NULL CHECK(next_sequence >= 1),
+                head_hash TEXT NOT NULL CHECK(length(head_hash) = 64),
+                legacy_baseline_hash TEXT NOT NULL CHECK(length(legacy_baseline_hash) = 64),
+                legacy_event_count INTEGER NOT NULL CHECK(legacy_event_count >= 0),
+                legacy_checkpoint_count INTEGER NOT NULL CHECK(legacy_checkpoint_count >= 0),
+                migration_version INTEGER NOT NULL CHECK(migration_version = 2),
+                FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT
+            ) WITHOUT ROWID;
+
+            CREATE TABLE broker_task_journal_entries (
+                task_run_id TEXT NOT NULL,
+                sequence INTEGER NOT NULL CHECK(sequence >= 1),
+                record_type TEXT NOT NULL CHECK(record_type IN ('TASK_EVENT', 'CHECKPOINT')),
+                actor_agent_id TEXT NULL,
+                lease_epoch INTEGER NULL CHECK(lease_epoch IS NULL OR lease_epoch >= 1),
+                canonical_payload BLOB NOT NULL,
+                payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
+                previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                event_hash TEXT NOT NULL CHECK(length(event_hash) = 64),
+                occurred_at_utc TEXT NOT NULL,
+                PRIMARY KEY(task_run_id, sequence),
+                FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
+                FOREIGN KEY (actor_agent_id) REFERENCES broker_task_agents(agent_id) ON DELETE RESTRICT
+            ) WITHOUT ROWID;
+            """, cancellationToken);
+
+        var taskRunIds = new List<string>();
+        await using (var command = connection.CreateCommand())
+        {
+            command.Transaction = transaction;
+            command.CommandText = "SELECT task_run_id FROM broker_task_runs ORDER BY task_run_id COLLATE BINARY;";
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                taskRunIds.Add(reader.GetString(0));
+        }
+
+        foreach (var taskRunId in taskRunIds)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var rows = new List<LegacyJournalRow>();
+            var eventCount = await ReadLegacyEventsAsync(
+                connection, transaction, taskRunId, rows, cancellationToken);
+            var checkpointCount = await ReadLegacyCheckpointsAsync(
+                connection, transaction, taskRunId, rows, cancellationToken);
+
+            rows.Sort(static (left, right) =>
+            {
+                var byClass = left.RecordClass.CompareTo(right.RecordClass);
+                if (byClass != 0) return byClass;
+                var byIdentity = StringComparer.Ordinal.Compare(left.StableIdentity, right.StableIdentity);
+                return byIdentity != 0 ? byIdentity : left.LegacySequence.CompareTo(right.LegacySequence);
+            });
+
+            using var baselineInput = new MemoryStream();
+            baselineInput.Write(LegacyBaselineDomain);
+            WriteLengthPrefixed(baselineInput, StrictUtf8.GetBytes(taskRunId));
+            WriteUInt32(baselineInput, checked((uint)rows.Count));
+            foreach (var row in rows)
+                WriteLengthPrefixed(baselineInput, row.CanonicalBytes);
+
+            var baselineHash = Convert.ToHexStringLower(SHA256.HashData(baselineInput.ToArray()));
+            await using var insert = connection.CreateCommand();
+            insert.Transaction = transaction;
+            insert.CommandText = """
+                INSERT INTO broker_task_journal_heads
+                    (task_run_id, next_sequence, head_hash, legacy_baseline_hash,
+                     legacy_event_count, legacy_checkpoint_count, migration_version)
+                VALUES ($task_run_id, 1, $baseline, $baseline, $events, $checkpoints, 2);
+                """;
+            insert.Parameters.AddWithValue("$task_run_id", taskRunId);
+            insert.Parameters.AddWithValue("$baseline", baselineHash);
+            insert.Parameters.AddWithValue("$events", eventCount);
+            insert.Parameters.AddWithValue("$checkpoints", checkpointCount);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await ExecuteTaskJournalMigrationSqlAsync(connection, transaction, """
+            CREATE TRIGGER broker_task_events_v1_frozen_insert
+            BEFORE INSERT ON broker_task_events
+            BEGIN
+                SELECT RAISE(ABORT, 'Schema-v1 task events are frozen after shared-order migration.');
+            END;
+
+            CREATE TRIGGER broker_task_checkpoints_v1_frozen_insert
+            BEFORE INSERT ON broker_task_checkpoints
+            BEGIN
+                SELECT RAISE(ABORT, 'Schema-v1 checkpoints are frozen after shared-order migration.');
+            END;
+
+            UPDATE broker_task_journal_meta
+            SET schema_version = 2
+            WHERE singleton = 1 AND schema_version = 1;
+            """, cancellationToken);
+
+        await using var verify = connection.CreateCommand();
+        verify.Transaction = transaction;
+        verify.CommandText = """
+            SELECT COUNT(*) FROM broker_task_journal_meta
+            WHERE singleton = 1 AND schema_version = 2;
+            """;
+        var migrated = Convert.ToInt64(
+            await verify.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+        if (migrated != 1)
+            throw new InvalidOperationException("Task-journal schema version did not advance atomically to v2.");
+    }
+
+    private static async Task<long> ReadLegacyEventsAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string taskRunId,
+        List<LegacyJournalRow> rows,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT sequence, task_run_id, revision, event_type, actor_agent_id,
+                   prior_state, next_state, payload_digest, occurred_at_utc,
+                   previous_hash, event_hash
+            FROM broker_task_events
+            WHERE task_run_id = $task_run_id
+            ORDER BY sequence;
+            """;
+        command.Parameters.AddWithValue("$task_run_id", taskRunId);
+        long count = 0;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var sequence = reader.GetInt64(0);
+            using var row = new MemoryStream();
+            row.WriteByte(1);
+            WriteInt64Field(row, 1, sequence);
+            WriteStringField(row, 2, reader.GetString(1));
+            WriteInt64Field(row, 3, reader.GetInt64(2));
+            WriteStringField(row, 4, reader.GetString(3));
+            WriteNullableStringField(row, 5, reader.IsDBNull(4) ? null : reader.GetString(4));
+            WriteNullableStringField(row, 6, reader.IsDBNull(5) ? null : reader.GetString(5));
+            WriteNullableStringField(row, 7, reader.IsDBNull(6) ? null : reader.GetString(6));
+            WriteStringField(row, 8, reader.GetString(7));
+            WriteStringField(row, 9, NormalizeLegacyTimestamp(reader.GetString(8)));
+            WriteStringField(row, 10, reader.GetString(9));
+            WriteStringField(row, 11, reader.GetString(10));
+            rows.Add(new LegacyJournalRow(1,
+                reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
+                sequence, row.ToArray()));
+            count++;
+        }
+        return count;
+    }
+
+    private static async Task<long> ReadLegacyCheckpointsAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string taskRunId,
+        List<LegacyJournalRow> rows,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
+                   payload_json, payload_digest, canonical_sha256, created_at_utc,
+                   previous_hash, event_hash
+            FROM broker_task_checkpoints
+            WHERE task_run_id = $task_run_id
+            ORDER BY agent_id COLLATE BINARY, checkpoint_sequence;
+            """;
+        command.Parameters.AddWithValue("$task_run_id", taskRunId);
+        long count = 0;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var agentId = reader.GetString(1);
+            var sequence = reader.GetInt64(2);
+            using var row = new MemoryStream();
+            row.WriteByte(2);
+            WriteStringField(row, 1, reader.GetString(0));
+            WriteStringField(row, 2, agentId);
+            WriteInt64Field(row, 3, sequence);
+            WriteInt64Field(row, 4, reader.GetInt64(3));
+            WriteStringField(row, 5, reader.GetString(4));
+            WriteStringField(row, 6, reader.GetString(5));
+            WriteStringField(row, 7, reader.GetString(6));
+            WriteStringField(row, 8, reader.GetString(7));
+            WriteStringField(row, 9, NormalizeLegacyTimestamp(reader.GetString(8)));
+            WriteStringField(row, 10, reader.GetString(9));
+            WriteStringField(row, 11, reader.GetString(10));
+            rows.Add(new LegacyJournalRow(2, agentId, sequence, row.ToArray()));
+            count++;
+        }
+        return count;
+    }
+
+    private static string NormalizeLegacyTimestamp(string value)
+    {
+        var parsed = DateTimeOffset.Parse(
+            value, CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+        return parsed.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+    }
+
+    private static void WriteStringField(Stream stream, ushort tag, string value) =>
+        WriteField(stream, tag, StrictUtf8.GetBytes(value));
+
+    private static void WriteNullableStringField(Stream stream, ushort tag, string? value) =>
+        WriteField(stream, tag, value is null ? null : StrictUtf8.GetBytes(value));
+
+    private static void WriteInt64Field(Stream stream, ushort tag, long value)
+    {
+        Span<byte> bytes = stackalloc byte[8];
+        BinaryPrimitives.WriteInt64BigEndian(bytes, value);
+        WriteField(stream, tag, bytes);
+    }
+
+    private static void WriteField(Stream stream, ushort tag, ReadOnlySpan<byte>? value)
+    {
+        Span<byte> tagBytes = stackalloc byte[2];
+        BinaryPrimitives.WriteUInt16BigEndian(tagBytes, tag);
+        stream.Write(tagBytes);
+        Span<byte> lengthBytes = stackalloc byte[4];
+        if (value is null)
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, uint.MaxValue);
+            stream.Write(lengthBytes);
+            return;
+        }
+        BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, checked((uint)value.Value.Length));
+        stream.Write(lengthBytes);
+        stream.Write(value.Value);
+    }
+
+    private static void WriteLengthPrefixed(Stream stream, ReadOnlySpan<byte> bytes)
+    {
+        WriteUInt32(stream, checked((uint)bytes.Length));
+        stream.Write(bytes);
+    }
+
+    private static void WriteUInt32(Stream stream, uint value)
+    {
+        Span<byte> bytes = stackalloc byte[4];
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, value);
+        stream.Write(bytes);
+    }
+
+    private static async Task ExecuteTaskJournalMigrationSqlAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string sql,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+}
