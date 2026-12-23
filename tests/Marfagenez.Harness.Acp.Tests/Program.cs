@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Reflection;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
@@ -26,6 +29,7 @@ internal static class Program
             await TestWrongProtocolVersionRejectedAsync(root).ConfigureAwait(false);
             await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
             await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
+            await TestOnlyExplicitStdioHandlesAreInheritedAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -282,12 +286,81 @@ internal static class Program
         Assert(child.HasExited, "Closing the ACP Job Object terminates descendant processes.");
     }
 
+    private static async Task TestOnlyExplicitStdioHandlesAreInheritedAsync(string root)
+    {
+        var sentinelPath = Path.Combine(root, "inheritable-sentinel-" + Guid.NewGuid().ToString("N") + ".bin");
+        await File.WriteAllTextAsync(sentinelPath, "must-not-be-inherited").ConfigureAwait(false);
+        var security = new NativeSecurityAttributes
+        {
+            Length = Marshal.SizeOf<NativeSecurityAttributes>(),
+            InheritHandle = 1
+        };
+        var sentinelHandle = CreateFileW(sentinelPath, 0x80000000, 0x00000007, ref security, 3, 0x00000080, IntPtr.Zero);
+        if (sentinelHandle == new IntPtr(-1))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Could not create inheritable sentinel handle.");
+        try
+        {
+            var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["MFZ_TEST_SENTINEL_HANDLE"] = unchecked((ulong)sentinelHandle.ToInt64()).ToString("X", CultureInfo.InvariantCulture),
+                ["MFZ_TEST_SENTINEL_PATH"] = Path.GetFullPath(sentinelPath)
+            };
+            await using var agent = await StartAgentAsync(root, "verify-handle-list", environmentOverrides: environment).ConfigureAwait(false);
+            var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
+            Assert(sessionId == "mock-session", "Native ACP launcher starts with an inheritable non-stdio sentinel excluded from the child handle table.");
+        }
+        finally
+        {
+            _ = CloseNativeHandle(sentinelHandle);
+        }
+    }
+
+    private static bool IsSentinelHandleInherited()
+    {
+        var handleText = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_HANDLE");
+        var expectedPath = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_PATH");
+        if (string.IsNullOrWhiteSpace(handleText) || string.IsNullOrWhiteSpace(expectedPath) ||
+            !long.TryParse(handleText, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+            return false;
+
+        var buffer = new StringBuilder(4096);
+        var length = GetFinalPathNameByHandleW(new IntPtr(value), buffer, (uint)buffer.Capacity, 0);
+        if (length == 0 || length >= buffer.Capacity)
+            return false;
+
+        var actualPath = buffer.ToString();
+        if (actualPath.StartsWith(@"\\?\", StringComparison.Ordinal))
+            actualPath = actualPath[4..];
+        var normalizedExpected = Path.GetFullPath(expectedPath);
+        return string.Equals(actualPath, normalizedExpected, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeSecurityAttributes
+    {
+        public int Length;
+        public IntPtr SecurityDescriptor;
+        public int InheritHandle;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateFileW(string fileName, uint desiredAccess, uint shareMode,
+        ref NativeSecurityAttributes securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
+
+    [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(IntPtr file, StringBuilder path, uint pathLength, uint flags);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseNativeHandle(IntPtr handle);
+
     private static async Task<AcpProcessSession> StartAgentAsync(
         string root,
         string mode,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? policy = null,
         TimeSpan? requestTimeout = null,
-        TimeSpan? permissionPolicyTimeout = null)
+        TimeSpan? permissionPolicyTimeout = null,
+        IReadOnlyDictionary<string, string>? environmentOverrides = null)
     {
         var executable = Environment.ProcessPath
             ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -303,6 +376,7 @@ internal static class Program
                 ExecutablePath = executable,
                 WorkingDirectory = root,
                 Arguments = arguments,
+                EnvironmentOverrides = environmentOverrides ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                 InitializeTimeout = TimeSpan.FromSeconds(5),
                 RequestTimeout = requestTimeout ?? TimeSpan.FromSeconds(10),
                 PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
@@ -314,6 +388,8 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
+        if (mode == "verify-handle-list" && IsSentinelHandleInherited())
+            return 99;
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
 
