@@ -30,7 +30,7 @@ public sealed record CodeIndexIntegrityReport(
 public sealed class CodeIndexStore
 {
     private const int ApplicationId = 1296126534; // ASCII "MARF"
-    private const int CurrentSchemaVersion = 2;
+    private const int CurrentSchemaVersion = 3;
     private const string DatabaseFileName = "code-index.sqlite3";
 
     private readonly string _workspaceRoot;
@@ -266,7 +266,7 @@ public sealed class CodeIndexStore
         using var command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT s.symbol_id, s.relative_path, s.name, s.qualified_name, s.kind,
+            SELECT s.symbol_id, s.project_root, s.relative_path, s.name, s.qualified_name, s.kind,
                    s.signature, s.documentation_id, s.byte_start, s.byte_end,
                    s.line_start, s.line_end, s.language
             FROM symbol_definitions AS s
@@ -294,12 +294,13 @@ public sealed class CodeIndexStore
                 reader.GetString(3),
                 reader.GetString(4),
                 reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.GetInt32(7),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
                 reader.GetInt32(8),
                 reader.GetInt32(9),
                 reader.GetInt32(10),
-                reader.GetString(11)));
+                reader.GetInt32(11),
+                reader.GetString(12)));
         }
 
         return result;
@@ -331,9 +332,9 @@ public sealed class CodeIndexStore
         command.CommandText =
             """
             SELECT r.source_symbol_id, r.target_symbol_id, r.relation_kind,
-                   r.resolution_state, r.resolver_id, r.evidence_relative_path,
+                   r.resolution_state, r.resolver_id, r.project_root, r.evidence_relative_path,
                    r.byte_start, r.byte_end, r.line_start, r.line_end, r.target_display,
-                   source.qualified_name, target.qualified_name
+                   source.project_root, source.qualified_name, target.project_root, target.qualified_name
             FROM code_relations AS r
             JOIN active_generation AS a ON a.generation_id = r.generation_id
             LEFT JOIN symbol_definitions AS source
@@ -363,17 +364,19 @@ public sealed class CodeIndexStore
                 reader.GetString(2),
                 reader.GetString(3),
                 reader.GetString(4),
-                reader.GetString(5),
-                reader.GetInt32(6),
+                reader.GetString(6),
                 reader.GetInt32(7),
                 reader.GetInt32(8),
                 reader.GetInt32(9),
-                reader.GetString(10));
+                reader.GetInt32(10),
+                reader.GetString(11));
 
             result.Add(new RelationQueryResult(
                 relation,
-                reader.IsDBNull(11) ? null : reader.GetString(11),
-                reader.IsDBNull(12) ? null : reader.GetString(12)));
+                reader.IsDBNull(12) ? null : reader.GetString(12),
+                reader.IsDBNull(13) ? null : reader.GetString(13),
+                reader.IsDBNull(14) ? null : reader.GetString(14),
+                reader.IsDBNull(15) ? null : reader.GetString(15)));
         }
 
         return result;
@@ -386,7 +389,7 @@ public sealed class CodeIndexStore
         using var command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT language, parser_id, files_seen, files_parsed, files_failed,
+            SELECT language, parser_id, semantic_context_state, files_seen, files_parsed, files_failed,
                    syntax_diagnostics, symbols_extracted, calls_resolved,
                    calls_ambiguous, calls_unresolved, coverage_state, diagnostics_digest
             FROM parser_coverage
@@ -402,7 +405,7 @@ public sealed class CodeIndexStore
             result.Add(new ParserCoverage(
                 reader.GetString(0),
                 reader.GetString(1),
-                reader.GetInt64(2),
+                reader.GetString(2),
                 reader.GetInt64(3),
                 reader.GetInt64(4),
                 reader.GetInt64(5),
@@ -410,8 +413,9 @@ public sealed class CodeIndexStore
                 reader.GetInt64(7),
                 reader.GetInt64(8),
                 reader.GetInt64(9),
-                reader.GetString(10),
-                reader.GetString(11)));
+                reader.GetInt64(10),
+                reader.GetString(11),
+                reader.GetString(12)));
         }
 
         return result;
