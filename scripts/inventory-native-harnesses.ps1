@@ -111,6 +111,22 @@ function Get-ExecutableEvidence {
     return [pscustomobject]$record
 }
 
+function Get-OptionalPropertyValue {
+    param(
+        [Parameter(Mandatory)]
+        [object]$InputObject,
+        [Parameter(Mandatory)]
+        [string]$PropertyName
+    )
+
+    $property = $InputObject.PSObject.Properties[$PropertyName]
+    if ($null -eq $property) {
+        return $null
+    }
+
+    return $property.Value
+}
+
 $registryLocations = @(
     'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
     'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
@@ -128,7 +144,7 @@ foreach ($registryLocation in $registryLocations) {
     }
 
     foreach ($entry in $entries) {
-        $displayName = [string]$entry.DisplayName
+        $displayName = [string](Get-OptionalPropertyValue -InputObject $entry -PropertyName 'DisplayName')
         if ([string]::IsNullOrWhiteSpace($displayName)) {
             continue
         }
@@ -138,9 +154,9 @@ foreach ($registryLocation in $registryLocations) {
                 $registeredProducts.Add([pscustomobject]@{
                     CandidateId = $candidate.Id
                     DisplayName = $displayName
-                    DisplayVersion = [string]$entry.DisplayVersion
-                    Publisher = [string]$entry.Publisher
-                    InstallLocation = [string]$entry.InstallLocation
+                    DisplayVersion = [string](Get-OptionalPropertyValue -InputObject $entry -PropertyName 'DisplayVersion')
+                    Publisher = [string](Get-OptionalPropertyValue -InputObject $entry -PropertyName 'Publisher')
+                    InstallLocation = [string](Get-OptionalPropertyValue -InputObject $entry -PropertyName 'InstallLocation')
                     RegistryScope = if ($registryLocation.StartsWith('HKLM:', [StringComparison]::OrdinalIgnoreCase)) { 'HKLM' } else { 'HKCU' }
                 })
                 break
