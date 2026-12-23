@@ -160,6 +160,9 @@ internal static class Program
             Assert(retried.Disposition == BrokerLedgerDisposition.Executed,
                 "A request whose transaction rolled back can safely retry with the same idempotency key.");
 
+            var completeAudit = await recoveredLedger.ReadAuditAsync(request.RunId);
+            Assert(completeAudit.Any(item => item.Outcome == "ABORTED"),
+                "A rolled-back operation attempt is recorded as aborted without consuming its idempotency key.");
             Assert(await recoveredLedger.VerifyAuditChainAsync(request.RunId),
                 "The audit chain remains valid after concurrent replays and a retried transaction.");
 
