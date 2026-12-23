@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Marfagenez.Harness.Broker;
 
-public sealed record BrokerOutboxItem(
+internal sealed record BrokerOutboxItem(
     string EffectId,
     string RunId,
     Guid OperationId,
@@ -95,7 +95,7 @@ public sealed partial class BrokerIdempotencyLedger
     /// Claims bounded pending or expired-lease items for active runs. The returned
     /// lease token must be supplied to acknowledgement/failure; stale workers lose.
     /// </summary>
-    public async Task<IReadOnlyList<BrokerOutboxItem>> ClaimOutboxAsync(
+    internal async Task<IReadOnlyList<BrokerOutboxItem>> ClaimOutboxAsync(
         int maximumItems = 8,
         TimeSpan? leaseDuration = null,
         CancellationToken cancellationToken = default)
@@ -197,7 +197,7 @@ public sealed partial class BrokerIdempotencyLedger
         return claimed;
     }
 
-    public async Task<bool> AcknowledgeOutboxAsync(
+    internal async Task<bool> AcknowledgeOutboxAsync(
         string effectId,
         string leaseToken,
         string adapterReceipt,
@@ -227,7 +227,7 @@ public sealed partial class BrokerIdempotencyLedger
         return changed == 1;
     }
 
-    public async Task<bool> FailOutboxAsync(
+    internal async Task<bool> FailOutboxAsync(
         string effectId,
         string leaseToken,
         bool retryable,
@@ -262,7 +262,7 @@ public sealed partial class BrokerIdempotencyLedger
         return changed == 1;
     }
 
-    public async Task<string?> GetOutboxStateAsync(
+    internal async Task<string?> GetOutboxStateAsync(
         string effectId,
         CancellationToken cancellationToken = default)
     {
