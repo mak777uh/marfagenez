@@ -512,6 +512,11 @@ public sealed class CodeIndexMcpServer
         }, JsonOptions);
     }
 
-    private sealed class UnknownMethodException(string method)
-        : Exception("Method not found: " + method);
+    private sealed class UnknownMethodException : Exception
+    {
+        public UnknownMethodException(string method)
+            : base("Method not found: " + method)
+        {
+        }
+    }
 }
