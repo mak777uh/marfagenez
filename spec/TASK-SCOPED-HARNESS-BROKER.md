@@ -254,3 +254,22 @@ The outbox now has a separate per-effect append-only SHA-256 audit chain. `ENQUE
 - Treating model output, self-evaluation, ACP permission UX or a digest as proof of correctness.
 - Providing a universal filesystem/shell/network bridge.
 - Enabling unattended autonomous execution before H0-H4 evidence exists.
+
+
+## 11.7 External dispatch ambiguity and recovery journal (2026-12-23)
+
+Schema v5 adds a durable dispatch-attempt journal separate from the outbox's lease queue. A worker must call `BeginOutboxDispatchAsync` immediately before crossing the external-effect boundary. That transaction rechecks the active run, current lease and payload digest, creates a unique dispatch token, and records `Started` before any adapter call is permitted.
+
+The protocol deliberately distinguishes these states:
+
+- **Leased, no dispatch attempt:** no external call has been authorized by this protocol; an expired lease may be reclaimed.
+- **Started:** the external call may be in flight. Lease expiry does not permit automatic reclaim.
+- **OutcomeUnknown:** the process may have crashed after the remote system applied the effect but before local acknowledgement. Automatic retry is prohibited.
+- **ResolvedDelivered:** a trusted acknowledgement or reconciliation result records delivery.
+- **ResolvedNotApplied:** a trusted reconciler has authoritative evidence that the remote effect was not applied; the item may return to Pending only if its run remains active and unrevoked.
+
+Startup recovery converts abandoned `Started` attempts to `OutcomeUnknown`. The dispatch journal records a per-effect SHA-256 event chain for start, unknown outcome and explicit resolution. `FailOutboxAsync` does not turn a started dispatch into a retry; it preserves the ambiguous state. Acknowledgement now requires a recorded dispatch attempt. The lease queue excludes unresolved dispatches even after lease expiry.
+
+The resolver is a trusted kernel-side API, not a harness capability. A future adapter must provide remote idempotency keyed by the stable effect ID and/or an authoritative status lookup before a `NotApplied` resolution can be accepted. If the remote system cannot establish the outcome, the effect remains blocked for operator/kernel reconciliation. A receipt string alone is not proof; the caller of the internal resolution API must already have verified the remote evidence.
+
+This closes the local crash window by refusing unsafe retries; it does **not** make a remote side effect exactly-once. A crash can still occur after the remote system applies an action and before local state is committed. The durable journal preserves that ambiguity instead of guessing. No external dispatcher or adapter is enabled by this change.
