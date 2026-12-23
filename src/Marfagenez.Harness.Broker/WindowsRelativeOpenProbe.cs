@@ -19,14 +19,12 @@ internal static class WindowsRelativeOpenProbe
     private const uint ShareDelete = 0x00000004;
     private const uint FileOpen = 1;
     private const uint FileOpenReparsePoint = 0x00200000;
-    private const uint FileDirectoryFile = 0x00000001;
     private const uint FileNonDirectoryFile = 0x00000040;
     private const uint ObjectCaseInsensitive = 0x00000040;
 
     internal static SafeFileHandle OpenChild(
         SafeFileHandle parentDirectory,
-        string component,
-        bool expectDirectory)
+        string component)
     {
         ArgumentNullException.ThrowIfNull(parentDirectory);
         ValidateComponent(component);
@@ -76,7 +74,7 @@ internal static class WindowsRelativeOpenProbe
                     0,
                     ShareRead | ShareWrite | ShareDelete,
                     FileOpen,
-                    FileOpenReparsePoint | (expectDirectory ? FileDirectoryFile : FileNonDirectoryFile),
+                    FileOpenReparsePoint | FileNonDirectoryFile,
                     IntPtr.Zero,
                     0);
                 if (status < 0)
