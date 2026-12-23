@@ -248,7 +248,7 @@ public static class BrokerWireCodec
     private static bool IsMediaType(string value)
     {
         var slash = value.IndexOf('/');
-        return slash > 0 && slash < value.Length - 1 &&
+        return slash > 0 && slash == value.LastIndexOf('/') && slash < value.Length - 1 &&
                value.All(character => character is >= 'a' and <= 'z' or >= '0' and <= '9' or '.' or '+' or '-' or '/');
     }
 
