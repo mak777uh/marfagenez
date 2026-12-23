@@ -300,3 +300,14 @@ The broker ledger now has a schema-v6 SQLite evidence catalog:
 - Evidence read operation IDs are idempotent: the canonical request digest includes the byte offset and maximum range; an exact retry replays the persisted response without reserving quota again, while a changed range under the same ID is an idempotency conflict. Persisted response bytes and metadata are digest-checked before replay.
 
 This closes process-restart durability and atomic SQLite quota/audit accounting for the prototype. It is still a trusted-kernel library API, not an enabled harness endpoint. Intake bytes currently arrive from a trusted caller in memory and are stored as SQLite BLOBs; there is no authenticated source acquisition, filesystem root resolver, Windows handle-relative I/O, ACL/reparse/hard-link/race proof, separate parser sandbox, or H4 isolation. Do not connect real evidence roots or external providers. The next gate is a Windows storage adapter that imports from pre-authorized handles into this immutable catalog, plus adversarial filesystem race tests and crash/recovery validation.
+
+
+## 11.10 Artifact quarantine state machine (2026-12-23)
+
+The first kernel-owned quarantine state machine is implemented in `BrokerArtifactQuarantine` and specified in `spec/ARTIFACT-QUARANTINE-CONTRACT.md`:
+
+- Stage copies bounded bytes, validates opaque IDs and closed metadata vocabularies, computes SHA-256, enforces per-run byte quotas and makes artifact IDs immutable. Exact retries are idempotent; rebinding is rejected.
+- Validation runs only through a trusted kernel-selected callback over a private copy. A digest recheck and state compare-and-swap prevent accepting a changed staged payload. Rejection is terminal.
+- Sealing requires VALIDATED state and the exact expected digest; the broker recomputes the digest at seal. Only SEALED bytes can be read, with another integrity check. Cross-run describe/read attempts fail closed.
+
+This is deliberately an in-process state-machine prototype. It is not durable, has no filesystem quarantine, no authenticated harness upload endpoint, no atomic persistent audit/outbox, and no separate validator sandbox. The callback executes trusted code in-process. It must not be exposed to a harness or used for unattended execution. Next: durable SQLite stage/quota/idempotency/audit transactions, CAS-backed immutable content, Windows handle-relative storage and adversarial filesystem race tests, then an isolated validator process. Sealing is not scientific validation.
