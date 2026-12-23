@@ -99,6 +99,45 @@ try {
         throw 'The status command did not read back the active generation.'
     }
 
+    $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    $coverageOutput = & $entrypoint @coverageArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code coverage failed with exit code $LASTEXITCODE."
+    }
+    $coverage = (($coverageOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    $roslynCoverage = @($coverage.Parsers | Where-Object { $_.ParserId -eq 'roslyn-csharp-5.13.0' })
+    if ($coverage.Operation -ne 'coverage' -or $roslynCoverage.Count -ne 1 -or
+        $roslynCoverage[0].SemanticContextState -ne 'PROJECT_CONFIGURATION_NOT_EVALUATED' -or
+        $roslynCoverage[0].FilesParsed -lt 1) {
+        throw 'Roslyn coverage or project-context provenance is missing.'
+    }
+
+    $symbolsArguments = @('code', 'symbols', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CSharpIndexer', '--kind', 'NamedType', '--limit', '10')
+    $symbolsOutput = & $entrypoint @symbolsArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code symbols failed with exit code $LASTEXITCODE."
+    }
+    $symbols = (($symbolsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    if ($symbols.Operation -ne 'symbols' -or
+        -not ($symbols.Symbols | Where-Object { $_.Name -eq 'CSharpIndexer' -and $_.ProjectRoot -eq 'src/Marfagenez.CodeIntelligence' })) {
+        throw 'Roslyn symbol search did not return the exact type and project locator.'
+    }
+
+    $callsArguments = @('code', 'calls', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--symbol', 'Scan', '--limit', '20')
+    $callsOutput = & $entrypoint @callsArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code calls failed with exit code $LASTEXITCODE."
+    }
+    $calls = (($callsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    if ($calls.Operation -ne 'calls' -or
+        -not ($calls.Relations | Where-Object {
+            $_.Relation.RelationKind -eq 'CALLS' -and
+            $_.Relation.EvidenceRelativePath -eq 'src/Marfagenez.CodeIntelligence/Program.cs' -and
+            $_.Relation.ResolutionState -eq 'COMPILER_RESOLVED'
+        })) {
+        throw 'Roslyn incoming-call query did not return the source-bound compiler-resolved call site.'
+    }
+
     $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
     $filesOutput = & $entrypoint @filesArguments 2>$null
     if ($LASTEXITCODE -ne 0) {
@@ -125,7 +164,7 @@ try {
         throw 'Re-indexing an unchanged snapshot created a redundant generation.'
     }
 
-    Write-Host '[PASS] CLI index/status/file-search/unchanged flow uses the owned SQLite store.'
+    Write-Host '[PASS] CLI index/status/file-search/symbols/calls/coverage/unchanged flow uses the owned SQLite store.'
 }
 finally {
     if (Test-Path -LiteralPath $smokeIndexRoot) {
