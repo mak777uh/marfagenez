@@ -42,7 +42,9 @@ public sealed record BrokerAuditEvent(
     string Operation,
     string Outcome,
     string? ResponseDigest,
-    DateTimeOffset OccurredAtUtc);
+    DateTimeOffset OccurredAtUtc,
+    string PreviousHash,
+    string EventHash);
 
 /// <summary>
 /// Durable idempotency and audit ledger. The caller-owned handler runs inside the
@@ -200,7 +202,7 @@ public sealed class BrokerIdempotencyLedger
         await using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT sequence, run_id, operation_id, request_digest, operation,
-                   outcome, response_digest, occurred_at_utc
+                   outcome, response_digest, occurred_at_utc, previous_hash, event_hash
             FROM broker_audit
             WHERE run_id = $run AND sequence > $after
             ORDER BY sequence
@@ -221,9 +223,37 @@ public sealed class BrokerIdempotencyLedger
                 reader.GetString(4),
                 reader.GetString(5),
                 reader.IsDBNull(6) ? null : reader.GetString(6),
-                DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.None)));
+                DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.None),
+                reader.GetString(8),
+                reader.GetString(9)));
         }
         return events;
+    }
+
+    public async Task<bool> VerifyAuditChainAsync(
+        string runId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsOpaqueId(runId))
+            throw new ArgumentException("A valid run ID is required.", nameof(runId));
+
+        var events = await ReadAuditAsync(runId, 0, 4096, cancellationToken);
+        if (events.Count == 4096)
+            throw new InvalidOperationException("Audit verification is bounded to 4096 events per run.");
+        var previousHash = new string('0', 64);
+        foreach (var item in events)
+        {
+            if (!string.Equals(item.PreviousHash, previousHash, StringComparison.Ordinal))
+                return false;
+            var expected = ComputeAuditHash(
+                item.RunId, item.OperationId, item.RequestDigest, item.Operation,
+                item.Outcome, item.ResponseDigest, item.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture),
+                previousHash);
+            if (!string.Equals(item.EventHash, expected, StringComparison.Ordinal))
+                return false;
+            previousHash = item.EventHash;
+        }
+        return true;
     }
 
     private async Task<SqliteConnection> OpenConnectionAsync(CancellationToken cancellationToken)
@@ -295,7 +325,9 @@ public sealed class BrokerIdempotencyLedger
                     outcome TEXT NOT NULL CHECK(outcome IN
                         ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT')),
                     response_digest TEXT NULL,
-                    occurred_at_utc TEXT NOT NULL
+                    occurred_at_utc TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                    event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
                 );
 
                 CREATE INDEX broker_audit_run_sequence
@@ -349,14 +381,31 @@ public sealed class BrokerIdempotencyLedger
         string? responseDigest,
         CancellationToken cancellationToken)
     {
+        var previousHash = new string('0', 64);
+        await using (var previous = connection.CreateCommand())
+        {
+            previous.Transaction = transaction;
+            previous.CommandText = """
+                SELECT event_hash FROM broker_audit
+                WHERE run_id = $run ORDER BY sequence DESC LIMIT 1;
+                """;
+            previous.Parameters.AddWithValue("$run", request.RunId);
+            var prior = await previous.ExecuteScalarAsync(cancellationToken);
+            if (prior is string hash)
+                previousHash = hash;
+        }
+
+        var occurredAt = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+        var eventHash = ComputeAuditHash(request.RunId, request.OperationId,
+            request.RequestDigest, request.Operation, outcome, responseDigest, occurredAt, previousHash);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO broker_audit
                 (run_id, operation_id, request_digest, operation, outcome,
-                 response_digest, occurred_at_utc)
+                 response_digest, occurred_at_utc, previous_hash, event_hash)
             VALUES ($run, $operation_id, $request_digest, $operation, $outcome,
-                    $response_digest, $occurred_at);
+                    $response_digest, $occurred_at, $previous_hash, $event_hash);
             SELECT last_insert_rowid();
             """;
         command.Parameters.AddWithValue("$run", request.RunId);
@@ -365,8 +414,28 @@ public sealed class BrokerIdempotencyLedger
         command.Parameters.AddWithValue("$operation", request.Operation);
         command.Parameters.AddWithValue("$outcome", outcome);
         command.Parameters.AddWithValue("$response_digest", (object?)responseDigest ?? DBNull.Value);
-        command.Parameters.AddWithValue("$occurred_at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$occurred_at", occurredAt);
+        command.Parameters.AddWithValue("$previous_hash", previousHash);
+        command.Parameters.AddWithValue("$event_hash", eventHash);
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+    }
+
+    private static string ComputeAuditHash(
+        string runId,
+        Guid operationId,
+        string requestDigest,
+        string operation,
+        string outcome,
+        string? responseDigest,
+        string occurredAt,
+        string previousHash)
+    {
+        var canonical = JsonSerializer.SerializeToUtf8Bytes(new[]
+        {
+            runId, operationId.ToString("D"), requestDigest, operation, outcome,
+            responseDigest ?? string.Empty, occurredAt, previousHash
+        });
+        return Convert.ToHexStringLower(SHA256.HashData(canonical));
     }
 
     private static void ValidateRequest(BrokerLedgerRequest request)
