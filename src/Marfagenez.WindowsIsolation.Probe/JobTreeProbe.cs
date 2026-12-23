@@ -201,6 +201,33 @@ internal static class JobTreeProbe
         }
     }
 
+    private static string QuoteArgument(string value)
+    {
+        var result = new StringBuilder("\"");
+        var slashes = 0;
+        foreach (var ch in value)
+        {
+            if (ch == '\\')
+            {
+                slashes++;
+                continue;
+            }
+            if (ch == '"')
+            {
+                result.Append('\\', slashes * 2 + 1);
+                result.Append('"');
+                slashes = 0;
+                continue;
+            }
+            result.Append('\\', slashes);
+            slashes = 0;
+            result.Append(ch);
+        }
+        result.Append('\\', slashes * 2);
+        result.Append('"');
+        return result.ToString();
+    }
+
     private static ProcessStartInfo CreateSelfStartInfo(params string[] args)
     {
         var executable = Environment.ProcessPath
