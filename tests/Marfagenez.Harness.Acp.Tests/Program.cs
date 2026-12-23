@@ -44,6 +44,7 @@ internal static class Program
         Assert(agent.Capabilities?.ProtocolVersion == 1, "ACP v1 is negotiated explicitly.");
         Assert(agent.Capabilities?.LoadSession == true, "loadSession capability is read from the agent response.");
         Assert(agent.Capabilities?.CanResume == true, "session resume capability is read from the agent response.");
+        Assert(agent.Capabilities?.CanClose == true, "session close capability is read from the agent response.");
 
         var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
         Assert(sessionId == "mock-session", "session/new returns the native session identifier.");
@@ -285,12 +286,12 @@ internal static class Program
                 object capabilities = mode == "no-load"
                     ? new Dictionary<string, object>
                     {
-                        ["sessionCapabilities"] = new { resume = false, close = false }
+                        ["sessionCapabilities"] = new { }
                     }
                     : new Dictionary<string, object>
                     {
                         ["loadSession"] = true,
-                        ["sessionCapabilities"] = new { resume = true, close = true }
+                        ["sessionCapabilities"] = new { resume = new { }, close = new { } }
                     };
                 var version = mode == "wrong-version" ? 2 : 1;
                 await WriteAsync(output, new
