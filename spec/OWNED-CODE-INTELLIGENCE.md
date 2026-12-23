@@ -178,7 +178,7 @@ A dedicated test builds a schema v2 fixture and verifies a transactionally safe 
 
 ## 14. OWN-1c — Roslyn C# semantic slice
 
-**Status:** implemented in source; Windows Server 2025 GitHub Actions run #221 passed 98 assertions plus end-to-end CLI and process-level read-only MCP smoke tests, including archive index-root denial and a read-only `code status` check. This is not local Windows 11 acceptance; that remains UNKNOWN.
+**Status:** implemented in source; Windows Server 2025 GitHub Actions run [#246](https://github.com/mak777uh/marfagenez/actions/runs/51217079551) passed 98 assertions plus end-to-end CLI and process-level read-only MCP smoke tests, including archive index-root denial, read-only `code status`, H0 discovery and guarded report-output tests. This is not local Windows 11 acceptance; that remains UNKNOWN.
 
 Pinned NuGet dependencies:
 - Microsoft.CodeAnalysis.CSharp 5.13.0 — MIT;
@@ -218,7 +218,7 @@ pwsh ./run.ps1 code coverage --workspace "C:\repo"
 
 These commands query the active SQLite generation only. They do not rescan source files and return freshnessState=NOT_RECHECKED. A stale or unchecked index cannot support negative claims. code index is operator/kernel-only and remains separate from the task-agent read API.
 
-The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; ambiguous multi-project directory isolation; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. Windows Server 2025 run #221 (`51214899088`, commit `8d464de67437ae11a6129c78e8673889f8de40f1`) passed **98 assertions**, the complete CLI inventory/index/query/coverage/unchanged flow, and the process-level read-only MCP stdio smoke test. It additionally confirmed archive index-root rejection before directory creation and a read-only CLI status query. Run #217 on the preceding documentation-only manifest commit also passed. Local Windows 11 x64 acceptance remains UNKNOWN.
+The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; ambiguous multi-project directory isolation; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. Windows Server 2025 run #246 (`51217079551`, commit `b3bf370f89537c0e441b8c468885e1e66e4cebb8`) passed **98 assertions**, the complete CLI inventory/index/query/coverage/unchanged flow, and the process-level read-only MCP stdio smoke test. It additionally exercised the H0 inventory utility, including guarded report creation, no-overwrite integrity and UNC rejection. Archive index-root rejection and read-only CLI status remain covered. Local Windows 11 x64 acceptance remains UNKNOWN.
 
 ## 15. Remaining OWN-1 work
 
@@ -238,7 +238,7 @@ Do not expose an MCP tool for re-index/rebuild to ordinary harness tasks. The sc
 
 ## 16. OWN-1d — read-only MCP stdio transport
 
-**Status:** protocol implementation and Windows Server 2025 process-level smoke test passed in run #221; local Windows 11 host acceptance, main-harness registration and OS-level ACL/worker-identity isolation remain pending.
+**Status:** protocol implementation and Windows Server 2025 process-level smoke test passed in run #246; local Windows 11 host acceptance, main-harness registration and OS-level ACL/worker-identity isolation remain pending.
 
 The process entrypoint is:
 
@@ -258,6 +258,6 @@ The allowlist is exactly:
 
 No arbitrary workspace path, index root, file content read, SQL, query DSL, indexing, rebuild, garbage collection, schema migration or cross-project enumeration parameter is exposed to a tool call. Workspace and index root are supplied only at process launch. Every query is bounded; the server reports source snapshot/generation, coverage and freshnessState=NOT_RECHECKED. Unsupported arguments fail closed.
 
-The process-level acceptance test drives the server through stdin/stdout, checks protocol initialization and tool discovery, invokes code.status and code.symbols, attempts forbidden code.index, and compares the SQLite database hash before and after the read-only session. This passed on a Windows Server 2025 runner (run #221). A separate CLI smoke also checks that the code.status command leaves the SQLite main-file SHA-256 unchanged.
+The process-level acceptance test drives the server through stdin/stdout, checks protocol initialization and tool discovery, invokes code.status and code.symbols, attempts forbidden code.index, and compares the SQLite database hash before and after the read-only session. This passed on a Windows Server 2025 runner (run #246). A separate CLI smoke also checks that the code.status command leaves the SQLite main-file SHA-256 unchanged.
 
 **Not yet complete:** no native harness has been connected to this command in its profile; no per-task Windows ACL/worker identity is provisioned yet. Until that is done, the process is a local read-only interface, not a proven isolation boundary. The outer kernel remains responsible for assigning a workspace and index root, launching and terminating the server, recording tool calls and validating result provenance.
