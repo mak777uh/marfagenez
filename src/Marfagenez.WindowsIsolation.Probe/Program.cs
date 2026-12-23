@@ -71,7 +71,21 @@ internal static class Program
             {
                 Marshal.StructureToPtr(si, siPtr, false);
                 var root = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-                var block = string.Join('\0', new[] { "PATH=" + Environment.SystemDirectory, "SystemRoot=" + root, "WINDIR=" + root }) + "\0\0";
+                var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrWhiteSpace(localAppData))
+                    throw new InvalidOperationException("The current user's LOCALAPPDATA path is unavailable.");
+                var appContainerData = Path.Combine(localAppData, "Packages", name, "AC");
+                var appContainerTemp = Path.Combine(appContainerData, "Temp");
+                var environment = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["LOCALAPPDATA"] = appContainerData,
+                    ["PATH"] = Environment.SystemDirectory,
+                    ["SystemRoot"] = root,
+                    ["TEMP"] = appContainerTemp,
+                    ["TMP"] = appContainerTemp,
+                    ["WINDIR"] = root
+                };
+                var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
                 var cmd = new StringBuilder("\"" + exe + "\"");
                 if (!CreateProcessW(exe, cmd, IntPtr.Zero, IntPtr.Zero, false,
