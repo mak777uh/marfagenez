@@ -90,9 +90,13 @@ public sealed class CodeIndexStore
     /// Atomically publishes a complete snapshot generation and changes the active pointer.
     /// A failed transaction leaves the previous active generation unchanged.
     /// </summary>
-    public CodeIndexStatus PublishSnapshot(SnapshotManifest snapshot)
+    public CodeIndexStatus PublishSnapshot(SnapshotManifest snapshot, CSharpIndexResult? csharpIndex = null)
     {
         ValidateSnapshot(snapshot);
+        if (csharpIndex is not null)
+        {
+            ValidateCSharpIndex(snapshot, csharpIndex);
+        }
         EnsureDatabaseArtifactsSafe();
 
         using var connection = OpenConnection();
@@ -151,6 +155,10 @@ public sealed class CodeIndexStore
         InsertFiles(connection, transaction, generationId, snapshot.Files);
         InsertExclusions(connection, transaction, generationId, snapshot.ExcludedPaths);
         InsertWarnings(connection, transaction, generationId, snapshot.Warnings);
+        if (csharpIndex is not null)
+        {
+            InsertCSharpIndex(connection, transaction, generationId, csharpIndex);
+        }
 
         Execute(
             connection,
