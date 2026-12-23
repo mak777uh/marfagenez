@@ -308,6 +308,7 @@ internal static class Program
             "public class Alpha\n" +
             "{\n" +
             "    public int Add(int left, int right) => left + right;\n" +
+            "    public T Echo<T>(T value) => value;\n" +
             "}\n");
 
         Write(workspace, "src/Beta.cs",
@@ -317,6 +318,7 @@ internal static class Program
             "{\n" +
             "    private readonly Alpha _alpha = new();\n" +
             "    public int Run() => _alpha.Add(2, 3);\n" +
+            "    public int GenericRun() => _alpha.Echo<int>(7);\n" +
             "    public object DynamicRun(dynamic target) => target.Run();\n" +
             "    public void Output() => Console.WriteLine(\"ok\");\n" +
             "}\n");
@@ -363,7 +365,7 @@ internal static class Program
                extracted.Coverage.FilesFailed == 0 &&
                extracted.Coverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY",
             "Roslyn parser coverage reports exact C# file counts.");
-        Assert(extracted.Coverage.CallsResolved >= 1 &&
+        Assert(extracted.Coverage.CallsResolved >= 2 &&
                extracted.Coverage.CallsUnresolved >= 2,
             "Roslyn reports resolved and unresolved call coverage separately.");
 
@@ -395,6 +397,10 @@ internal static class Program
                 relation.Relation.EvidenceRelativePath == "src/Beta.cs" &&
                 relation.Relation.ResolutionState == "COMPILER_RESOLVED"),
             "Incoming call queries return exact source locators and a compiler-resolved target.");
+        Assert(store.SearchIncomingRelations("Echo", "CALLS", 20).Any(relation =>
+                relation.Relation.EvidenceRelativePath == "src/Beta.cs" &&
+                relation.Relation.ResolutionState == "COMPILER_RESOLVED"),
+            "Roslyn resolves generic method invocations and preserves their source locator.");
 
         var parserCoverage = store.GetParserCoverage(generationId).Single();
         Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
