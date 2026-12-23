@@ -217,14 +217,23 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         if (hresult < 0 && hresult != unchecked((int)0x80070002))
             cleanupError = Marshal.GetExceptionForHR(hresult) ?? new Win32Exception(hresult);
 
-        try
+        var deleteDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (Directory.Exists(RootPath))
         {
-            if (Directory.Exists(RootPath))
+            try
+            {
                 Directory.Delete(RootPath, recursive: true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            cleanupError ??= ex;
+                break;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (DateTime.UtcNow >= deleteDeadline)
+                {
+                    cleanupError ??= ex;
+                    break;
+                }
+                Thread.Sleep(50);
+            }
         }
         _sid.Dispose();
         if (cleanupError is not null)
