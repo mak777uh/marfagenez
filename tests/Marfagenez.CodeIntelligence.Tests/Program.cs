@@ -25,6 +25,8 @@ internal static class Program
             TestHardLinkBoundary(tempRoot, outsideRoot);
             TestCodeIndexStoreAtomicPublication(tempRoot, outsideRoot);
             TestRoslynSemanticIndexing(outsideRoot);
+            TestRoslynProjectBoundary(outsideRoot);
+            TestSchemaV2Migration(outsideRoot);
 
             Console.WriteLine($"PASS: {_assertions} assertions.");
             return 0;
@@ -204,7 +206,7 @@ internal static class Program
             "No code-index database is written into the source workspace.");
         Assert(store.GetJournalMode().Equals("wal", StringComparison.OrdinalIgnoreCase),
             "SQLite uses WAL journal mode.");
-        Assert(store.GetSchemaVersion() == 2, "SQLite schema version is pinned.");
+        Assert(store.GetSchemaVersion() == 3, "SQLite schema version is pinned.");
 
         var firstSnapshot = WorkspaceScanner.Scan(workspaceRoot);
         var firstStatus = store.PublishSnapshot(firstSnapshot);
@@ -380,6 +382,157 @@ internal static class Program
         Assert(malformedIndex.Coverage.SyntaxDiagnostics > 0 &&
                malformedIndex.Coverage.CoverageState == "PARTIAL",
             "Syntax errors reduce parser coverage instead of being silently accepted.");
+    }
+
+    private static void TestRoslynProjectBoundary(string outsideRoot)
+    {
+        var workspace = Path.Combine(outsideRoot, "roslyn-project-boundary");
+        Write(workspace, "ProjectA/ProjectA.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        Write(workspace, "ProjectA/Shared.cs",
+            "namespace SharedLib; public class Shared { public void Ping() { } }\n");
+        Write(workspace, "ProjectB/ProjectB.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        Write(workspace, "ProjectB/Consumer.cs",
+            "namespace ConsumerLib; public class Consumer { public void Run() { var x = new SharedLib.Shared(); x.Ping(); } }\n");
+
+        var snapshot = WorkspaceScanner.Scan(workspace);
+        var extracted = new CSharpIndexer().Extract(workspace, snapshot);
+
+        Assert(extracted.Coverage.SemanticContextState == "PROJECT_CONFIGURATION_NOT_EVALUATED",
+            "A workspace with project files reports unevaluated project configuration.");
+        Assert(extracted.Symbols.Any(symbol => symbol.ProjectRoot == "ProjectA" && symbol.Name == "Shared"),
+            "Roslyn records the owning project root for source declarations.");
+        Assert(extracted.Symbols.Any(symbol => symbol.ProjectRoot == "ProjectB" && symbol.Name == "Consumer"),
+            "Roslyn indexes a second project in a separate compilation.");
+        Assert(extracted.Relations.Any(relation =>
+                relation.ProjectRoot == "ProjectB" &&
+                relation.EvidenceRelativePath == "ProjectB/Consumer.cs" &&
+                relation.TargetDisplay.Contains("Ping", StringComparison.Ordinal) &&
+                relation.ResolutionState != "COMPILER_RESOLVED"),
+            "Cross-project calls are not resolved without an evaluated project reference.");
+        Assert(!extracted.Relations.Any(relation =>
+                relation.ProjectRoot == "ProjectB" &&
+                relation.EvidenceRelativePath == "ProjectB/Consumer.cs" &&
+                relation.TargetSymbolId == extracted.Symbols.Single(symbol =>
+                    symbol.ProjectRoot == "ProjectA" && symbol.Name == "Ping").SymbolId),
+            "A method from another project is never linked through the synthetic compilation.");
+    }
+
+    private static void TestSchemaV2Migration(string outsideRoot)
+    {
+        var workspace = Path.Combine(outsideRoot, "schema-migration-workspace");
+        Write(workspace, "src/Marker.cs", "public sealed class Marker { }\n");
+        var indexRoot = Path.Combine(outsideRoot, "schema-v2-index");
+        Directory.CreateDirectory(indexRoot);
+        var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
+
+        using (var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadWriteCreate;Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText =
+                """
+                PRAGMA application_id = 1296126534;
+                PRAGMA user_version = 2;
+                CREATE TABLE repository_snapshots (
+                    snapshot_id TEXT PRIMARY KEY NOT NULL,
+                    workspace_id TEXT NOT NULL,
+                    created_at_utc TEXT NOT NULL,
+                    coverage_state TEXT NOT NULL,
+                    engine_version TEXT NOT NULL
+                );
+                CREATE TABLE index_generations (
+                    generation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    snapshot_id TEXT NOT NULL,
+                    schema_version INTEGER NOT NULL,
+                    engine_version TEXT NOT NULL,
+                    created_at_utc TEXT NOT NULL,
+                    coverage_state TEXT NOT NULL,
+                    file_count INTEGER NOT NULL,
+                    bytes_hashed INTEGER NOT NULL,
+                    status TEXT NOT NULL
+                );
+                CREATE TABLE active_generation (
+                    singleton INTEGER PRIMARY KEY,
+                    generation_id INTEGER NOT NULL
+                );
+                CREATE TABLE files (
+                    generation_id INTEGER NOT NULL,
+                    relative_path TEXT NOT NULL,
+                    language TEXT NOT NULL,
+                    size_bytes INTEGER NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    PRIMARY KEY(generation_id, relative_path)
+                );
+                CREATE TABLE excluded_paths (
+                    generation_id INTEGER NOT NULL,
+                    relative_path TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    PRIMARY KEY(generation_id, relative_path)
+                );
+                CREATE TABLE scan_warnings (
+                    generation_id INTEGER NOT NULL,
+                    relative_path TEXT NOT NULL,
+                    code TEXT NOT NULL,
+                    PRIMARY KEY(generation_id, relative_path, code)
+                );
+                CREATE TABLE symbol_definitions (
+                    generation_id INTEGER NOT NULL,
+                    symbol_id TEXT NOT NULL,
+                    relative_path TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    qualified_name TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    signature TEXT NOT NULL,
+                    documentation_id TEXT,
+                    byte_start INTEGER NOT NULL,
+                    byte_end INTEGER NOT NULL,
+                    line_start INTEGER NOT NULL,
+                    line_end INTEGER NOT NULL,
+                    language TEXT NOT NULL,
+                    PRIMARY KEY(generation_id, symbol_id, relative_path, byte_start)
+                );
+                CREATE TABLE code_relations (
+                    relation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    generation_id INTEGER NOT NULL,
+                    source_symbol_id TEXT,
+                    target_symbol_id TEXT,
+                    relation_kind TEXT NOT NULL,
+                    resolution_state TEXT NOT NULL,
+                    resolver_id TEXT NOT NULL,
+                    evidence_relative_path TEXT NOT NULL,
+                    byte_start INTEGER NOT NULL,
+                    byte_end INTEGER NOT NULL,
+                    line_start INTEGER NOT NULL,
+                    line_end INTEGER NOT NULL,
+                    target_display TEXT NOT NULL
+                );
+                CREATE TABLE parser_coverage (
+                    generation_id INTEGER NOT NULL,
+                    language TEXT NOT NULL,
+                    parser_id TEXT NOT NULL,
+                    files_seen INTEGER NOT NULL,
+                    files_parsed INTEGER NOT NULL,
+                    files_failed INTEGER NOT NULL,
+                    syntax_diagnostics INTEGER NOT NULL,
+                    symbols_extracted INTEGER NOT NULL,
+                    calls_resolved INTEGER NOT NULL,
+                    calls_ambiguous INTEGER NOT NULL,
+                    calls_unresolved INTEGER NOT NULL,
+                    coverage_state TEXT NOT NULL,
+                    diagnostics_digest TEXT NOT NULL,
+                    PRIMARY KEY(generation_id, language, parser_id)
+                );
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var migrated = new CodeIndexStore(indexRoot, workspace);
+        Assert(migrated.GetSchemaVersion() == 3,
+            "An existing schema v2 database upgrades to schema v3.");
+        Assert(migrated.VerifyIntegrity().IsValid,
+            "The migrated schema v3 database passes SQLite integrity checks.");
+        Assert(!migrated.GetStatus().HasActiveGeneration,
+            "Schema migration does not invent an active index generation.");
     }
 
     private static void Write(string root, string relativePath, string content)
