@@ -342,6 +342,19 @@ internal static class Program
             "    public void Output() => Console.WriteLine(\"ok\");\n" +
             "}\n");
 
+        var longDisplayProperties = string.Join(", ", Enumerable.Range(0, 80).Select(index =>
+            $"Property{index:D3}WithAnIntentionallyLongNameToExerciseBoundedRoslynDisplay = {index}"));
+        var longDisplaySource = string.Join(Environment.NewLine, new[]
+        {
+            "using System.Text.Json;",
+            "namespace Sample;",
+            "public class LongDisplay",
+            "{",
+            $"    public string Serialize() => JsonSerializer.Serialize(new {{ {longDisplayProperties} }});",
+            "}"
+        });
+        Write(workspace, "src/LongDisplay.cs", longDisplaySource);
+
         var bomPath = Path.Combine(workspace, "src/BomType.cs");
         Directory.CreateDirectory(Path.GetDirectoryName(bomPath)!);
         var bomBytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetPreamble()
@@ -379,8 +392,10 @@ internal static class Program
                 relation.TargetDisplay.Contains("WriteLine", StringComparison.Ordinal) &&
                 relation.ResolutionState == "RESOLVED_EXTERNAL_NOT_INDEXED"),
             "External framework methods are not misrepresented as indexed source targets.");
-        Assert(extracted.Coverage.FilesSeen == 3 &&
-               extracted.Coverage.FilesParsed == 3 &&
+        Assert(extracted.Relations.All(relation => relation.TargetDisplay.Length <= 1024),
+            "Roslyn relation display metadata is bounded even for very large anonymous generic types.");
+        Assert(extracted.Coverage.FilesSeen == 4 &&
+               extracted.Coverage.FilesParsed == 4 &&
                extracted.Coverage.FilesFailed == 0 &&
                extracted.Coverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY",
             "Roslyn parser coverage reports exact C# file counts.");
@@ -423,7 +438,8 @@ internal static class Program
 
         var parserCoverage = store.GetParserCoverage(generationId).Single();
         Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
-               parserCoverage.FilesParsed == 3 &&
+               parserCoverage.FilesSeen == 4 &&
+               parserCoverage.FilesParsed == 4 &&
                parserCoverage.SemanticContextState == "RUNTIME_REFERENCES_ONLY" &&
                parserCoverage.CallsResolved == extracted.Coverage.CallsResolved,
             "Roslyn parser provenance and coverage round-trip through SQLite.");

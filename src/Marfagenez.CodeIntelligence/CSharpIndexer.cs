@@ -275,8 +275,8 @@ public sealed class CSharpIndexer
                     GetUtf8ByteOffset(source.Text, invocation.Span.End) + source.BytePreambleLength,
                     lineSpan.StartLinePosition.Line + 1,
                     lineSpan.EndLinePosition.Line + 1,
-                    target?.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
-                        ?? invocation.Expression.ToString()));
+                    BoundTargetDisplay(target?.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
+                        ?? invocation.Expression.ToString())));
             }
 
             foreach (var identifier in root.DescendantNodes().OfType<IdentifierNameSyntax>())
@@ -315,7 +315,7 @@ public sealed class CSharpIndexer
                     GetUtf8ByteOffset(source.Text, identifier.Span.End) + source.BytePreambleLength,
                     lineSpan.StartLinePosition.Line + 1,
                     lineSpan.EndLinePosition.Line + 1,
-                    target.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)));
+                    BoundTargetDisplay(target.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat))));
             }
         }
 
@@ -370,6 +370,19 @@ public sealed class CSharpIndexer
             diagnosticsDigest);
 
         return new CSharpIndexResult(symbols, relations, coverage);
+    }
+
+    private static string BoundTargetDisplay(string value)
+    {
+        const int maximumLength = 1024;
+        if (value.Length <= maximumLength)
+        {
+            return value;
+        }
+
+        // Roslyn can render very large constructed generic/anonymous types.
+        // Keep persisted diagnostic metadata bounded without changing relation identity.
+        return value[..(maximumLength - 3)] + "...";
     }
 
     private static string GetDirectoryName(string relativePath)
