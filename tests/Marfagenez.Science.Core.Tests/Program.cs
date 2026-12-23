@@ -246,8 +246,8 @@ internal static class Program
             }
         }
 
-        Assert(cases > 0 && predictedReentry > 0,
-            "EXP-003 evaluates a non-empty grid and exercises positive sufficient recovery predictions.");
+        Assert(cases == sweep.GridCardinality && predictedReentry > 0,
+            "EXP-003 evaluates exactly the registered grid cardinality and exercises positive sufficient recovery predictions.");
         Assert(falsePositive == 0,
             "No sufficient recovery prediction is contradicted by the deterministic simulator on the EXP-003 grid.");
         Assert(predictedSustainable > 0 && sustainabilityFailures == 0,
