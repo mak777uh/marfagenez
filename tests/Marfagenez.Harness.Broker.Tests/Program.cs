@@ -247,6 +247,18 @@ internal static class Program
                 "An authorized replay returns the stored response without consuming execution quota.");
 
             Assert(await ledger.RevokeRunAsync(runId), "The kernel can revoke an active run binding.");
+            var lifecycle = await ledger.ReadRunLifecycleAuditAsync(runId);
+            Assert(lifecycle.Count == 2 &&
+                   lifecycle[0].EventType == "REGISTERED" &&
+                   lifecycle[1].EventType == "REVOKED" &&
+                   lifecycle[1].PriorStatus == "Active" &&
+                   lifecycle[1].NextStatus == "Active" &&
+                   lifecycle[1].Revoked &&
+                   await ledger.VerifyRunLifecycleAuditAsync(runId),
+                "Run registration and revocation are atomically recorded in a verifiable lifecycle hash chain.");
+            Assert(!await ledger.RevokeRunAsync(runId) &&
+                   (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
+                "Repeated revocation is idempotent and does not create duplicate lifecycle events.");
             var revokedReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
             {
                 Interlocked.Increment(ref executions);
@@ -325,6 +337,14 @@ internal static class Program
 
             Assert(await ledger.TransitionRunAsync("run-source-1", BrokerRunStatus.Active, BrokerRunStatus.Cancelled),
                 "The kernel can move an active run into a terminal cancelled state.");
+            var transitionAudit = await ledger.ReadRunLifecycleAuditAsync("run-source-1");
+            Assert(transitionAudit.Count == 2 &&
+                   transitionAudit[0].EventType == "REGISTERED" &&
+                   transitionAudit[1].EventType == "STATE_TRANSITION" &&
+                   transitionAudit[1].PriorStatus == "Active" &&
+                   transitionAudit[1].NextStatus == "Cancelled" &&
+                   await ledger.VerifyRunLifecycleAuditAsync("run-source-1"),
+                "State transitions are appended atomically and preserve the previous/next state in the lifecycle chain.");
             var cancelled = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(sourceWire), (_, _, _) =>
                 Task.FromResult("{}"));
             Assert(cancelled.Disposition == BrokerLedgerDisposition.Denied &&
