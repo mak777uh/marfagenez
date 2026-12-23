@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.6 — AppContainer N1 result recorded INCONCLUSIVE; first regenerative-closure science vertical added  
+**Версия:** 3.7 — EXP-001 merged with exact Windows CI; observational practical-transfer pilot recorded  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1533,6 +1533,8 @@ Legacy импортируется выборочно, read-only:
 
 #### W9 — самоэволюция исследовательской системы и практический перенос
 
+- [x] Define a controlled A0/A1/A2 comparison: ephemeral single agent, checkpointed single agent, and main agent plus three persistent subagents; include process termination/context-loss injection and held-out task evaluation.
+- [ ] Pin and host-verify the first native harness, then implement the A0/A1/A2 task runner and failure injection.
 - [ ] Определить measurable system-level variables: task success, durable knowledge delta, correction rate, regression rate, cost/time, recovery and transfer.
 - [ ] Сравнить baseline vs intervention на frozen tasks; разделить improvement, selection bias, evaluator drift and data leakage.
 - [ ] Добавить reflex arcs: failure → typed issue → minimal patch → tests → independent evaluation → merge/rollback → durable learning record.
@@ -1637,3 +1639,20 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - The registered scenario predicts 12 post-pulse recovery steps in the aligned topology and no recovery in the misaligned control within 20 steps. A small parameter grid checks the sufficient reserve/recovery bound and a one-unit-below-reserve counterexample.
 - Units: integrity permille, energy microjoules, time one discrete step. No biological parameters are fitted; the model has energy flux only and no explicit material species/mass balance.
 - This is a deterministic model result only. It is not a biological law, a life definition, empirical support or practical agent-task transfer. Exact-head Windows CI is pending.
+
+
+### 18.11. EXP-001 merge and EXP-002 practical-transfer pilot (2026-12-23)
+
+**PR #73 — merged**
+- PR head: `a52ff45ffde92e638d89d601cc8a6b2cb1d70a8d`
+- Exact-head Windows CI: run `51276977195`, success; 54 scientific assertions passed.
+- Merge commit: `24532d32e9d3df510acf7ad3badabe6424cbb222`.
+- Master push CI run `51277398230` was in progress when this update was authored; do not mark it passed until polled.
+- Result artifact: `science/results/EXP-001-baseline-run-51276485034.json`; source commit `cf84266d6f5a5cf5e1d352bb58c51cdf6429563c`, config SHA-256 `6ee0ab764fb5b8b3354be739b778b23b0f60e2b9aa77a77ed096dee32c918934`.
+
+**EXP-002 — observational practical-transfer pilot**
+- Record: `science/experiments/EXP-002-engineering-loop-recovery-pilot.md`.
+- Uses actual repository tasks from PRs #71, #72 and #73 with exact CI/merge evidence.
+- Observed a real inconclusive network test and correct classification; recorded the task/evidence/verification loop.
+- This is not a controlled experiment, not a local native-harness run, not a subagent comparison and not evidence of autonomous self-evolution.
+- Next controlled design is A0 ephemeral single agent, A1 checkpointed single agent, A2 main agent plus three persistent subagents, with matched real repository tasks and injected process/context loss. It must wait for host-verified harness lifecycle and explicit OS/network policy.
