@@ -101,6 +101,7 @@ public sealed partial class BrokerIdempotencyLedger
         var ledger = new BrokerIdempotencyLedger(builder.ToString());
         await using var connection = await ledger.OpenConnectionAsync(cancellationToken);
         await ledger.InitializeSchemaAsync(connection, cancellationToken);
+        await InitializeOutboxAuditSchemaAsync(connection, cancellationToken);
         return ledger;
     }
 
