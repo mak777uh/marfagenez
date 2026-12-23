@@ -29,6 +29,7 @@ public sealed record SnapshotManifest(
 
 public sealed record SymbolDefinition(
     string SymbolId,
+    string ProjectRoot,
     string RelativePath,
     string Name,
     string QualifiedName,
@@ -47,6 +48,7 @@ public sealed record CodeRelation(
     string RelationKind,
     string ResolutionState,
     string ResolverId,
+    string ProjectRoot,
     string EvidenceRelativePath,
     int ByteStart,
     int ByteEnd,
@@ -57,6 +59,7 @@ public sealed record CodeRelation(
 public sealed record ParserCoverage(
     string Language,
     string ParserId,
+    string SemanticContextState,
     long FilesSeen,
     long FilesParsed,
     long FilesFailed,
@@ -75,5 +78,7 @@ public sealed record CSharpIndexResult(
 
 public sealed record RelationQueryResult(
     CodeRelation Relation,
+    string? SourceProjectRoot,
     string? SourceQualifiedName,
+    string? TargetProjectRoot,
     string? TargetQualifiedName);
