@@ -1,0 +1,38 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+# Pinned, low-trust ACP conformance probe. The binary is executed only inside
+# the adapter's zero-capability AppContainer workspace on an ephemeral runner.
+$version = '1.44.0'
+$archiveUri = 'https://github.com/block/goose/releases/download/v1.44.0/goose-x86_64-pc-windows-msvc.zip'
+$expectedSha256 = '50ed0ee034355036b94718b65aad5b7a2ec4fd6d80f6ae4fc7f26e623aa5b193'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$project = Join-Path $repoRoot 'tests/Marfagenez.Harness.Acp.Tests/Marfagenez.Harness.Acp.Tests.csproj'
+$temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-goose-acp-' + [Guid]::NewGuid().ToString('N'))
+$archivePath = Join-Path $temporaryRoot 'goose.zip'
+$extractPath = Join-Path $temporaryRoot 'extract'
+
+try {
+    New-Item -ItemType Directory -Path $temporaryRoot, $extractPath | Out-Null
+    Invoke-WebRequest -Uri $archiveUri -OutFile $archivePath
+    $actualSha256 = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actualSha256 -ne $expectedSha256) {
+        throw "Pinned Goose $version archive digest mismatch: $actualSha256"
+    }
+    Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
+    $executable = Join-Path $extractPath 'goose-package/goose.exe'
+    if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
+        throw 'Pinned Goose archive did not contain goose-package/goose.exe.'
+    }
+    Write-Host "[INFO] Running Goose $version ACP smoke in a zero-capability AppContainer."
+    & dotnet run --project $project --configuration Release --no-restore -- --real-acp-smoke $executable
+    if ($LASTEXITCODE -ne 0) { throw "Goose ACP smoke failed with exit code $LASTEXITCODE." }
+}
+finally {
+    if (Test-Path -LiteralPath $temporaryRoot) {
+        Remove-Item -LiteralPath $temporaryRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
