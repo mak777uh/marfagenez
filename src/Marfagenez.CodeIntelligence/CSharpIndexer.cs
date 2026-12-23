@@ -412,7 +412,7 @@ public sealed class CSharpIndexer
         return true;
     }
 
-    private static bool IsInvocationTarget(IdentifierNameSyntax identifier)
+    private static bool IsInvocationTarget(SimpleNameSyntax identifier)
     {
         if (identifier.Parent is InvocationExpressionSyntax invocation &&
             invocation.Expression == identifier)
