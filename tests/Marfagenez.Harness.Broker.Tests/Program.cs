@@ -27,6 +27,7 @@ internal static class Program
                 binding, authority, BrokerDenyReason.SourceNotAllowlisted);
             Denied(Request(declaredBytes: 513), binding, authority, BrokerDenyReason.ByteQuotaExceeded);
             Denied(Request(), binding, CreateAuthority(requestsUsed: 20), BrokerDenyReason.RequestQuotaExceeded);
+            Denied(Request(), binding, CreateAuthority(requestsUsed: -1), BrokerDenyReason.RequestQuotaExceeded);
             Denied(Request(), binding, CreateAuthority(bytesUsed: 4097), BrokerDenyReason.ByteQuotaExceeded);
             Denied(Request(), binding, CreateAuthority(revoked: true), BrokerDenyReason.BindingRevoked);
             Denied(Request(), binding, CreateAuthority(status: BrokerRunStatus.Cancelled), BrokerDenyReason.RunNotActive);
