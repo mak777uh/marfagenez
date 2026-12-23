@@ -435,6 +435,27 @@ internal static class Program
             await Task.Delay(20).ConfigureAwait(false);
         Assert(processIds.All(processId => !IsProcessAlive(processId)),
             "Stopping the main agent terminates every worker Job Object process tree.");
+
+        await using var faultGroup = new HarnessGroupSupervisor();
+        var faultMainLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var faultMain = await faultGroup.StartMainAsync("fault-main", faultMainLaunch.Spec, faultMainLaunch.WorkingDirectory).ConfigureAwait(false);
+        var faultWorkerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var faultWorker = await faultGroup.StartWorkerAsync("fault-worker", HarnessAgentRole.Planner, "fault-main",
+            faultWorkerLaunch.Spec, faultWorkerLaunch.WorkingDirectory).ConfigureAwait(false);
+        using (var mainProcess = Process.GetProcessById(faultMain.ProcessId))
+            mainProcess.Kill(entireProcessTree: true);
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            if ((await faultGroup.GetSnapshotAsync().ConfigureAwait(false)).Count == 0)
+                break;
+            await Task.Delay(50).ConfigureAwait(false);
+        }
+        Assert((await faultGroup.GetSnapshotAsync().ConfigureAwait(false)).Count == 0,
+            "Unexpected main process exit automatically tears down all worker sessions.");
+        for (var attempt = 0; attempt < 100 && IsProcessAlive(faultWorker.ProcessId); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(!IsProcessAlive(faultWorker.ProcessId),
+            "Worker process tree does not survive an unexpected main agent exit.");
     }
     private static async Task TestJobObjectKillsDescendantsAsync(string root)
     {
