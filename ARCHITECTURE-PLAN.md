@@ -1369,7 +1369,7 @@ Legacy импортируется выборочно, read-only:
 |---|---|---|---|
 | Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; PR #71 AppContainer ACP integration exact-head CI and master push CI passed | No local .NET SDK claim; no full H4 workloads |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
-| ACP adapter | DONE/PARTIAL | Native suspended `CreateProcessW`, creation-time Job Object + exact pre-resume membership, explicit three-handle stdio allowlist, root/descendant teardown; optional zero-capability AppContainer context with package SID/capability/token checks; 39 ACP assertions passed | AppContainer is not yet mandatory/default for untrusted harnesses; LPAC/restricted token, mitigations/resource limits, broker identity, hostile-process tests, H4 |
+| ACP adapter | DONE/PARTIAL | Native suspended `CreateProcessW`, creation-time Job Object + exact pre-resume membership, explicit three-handle stdio allowlist, root/descendant teardown; optional zero-capability AppContainer context with package SID/capability/token checks; 40 ACP assertions passed | AppContainer is not yet mandatory/default for untrusted harnesses; LPAC/restricted token, mitigations/resource limits, broker identity, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
 | Durable idempotency/audit | DONE | SQLite WAL/FULL, request digest, replay/conflict, append-only hash-chain audit и тесты | Полная операционная recovery/retention policy на всех crash points |
 | Run authority/quotas | DONE | Durable authority state, capabilities/sources, revoke/CAS, atomic quota reservation, replay reauthorization | Полный broker-to-OS enforcement end-to-end |
@@ -1434,7 +1434,7 @@ Legacy импортируется выборочно, read-only:
 - [x] Add a planted inheritable sentinel-file-handle test; the mock agent confirms the unrelated handle is absent while stdio works.
 - [x] Preserve filtered environment, strict UTF-8 framing, bounded messages, stderr draining, cancellation and ACP request deadlines.
 - [x] Root process exit and explicit session disposal both terminate remaining Job Object descendants.
-- [x] Run full mock ACP E2E suite: 31 assertions; Windows CI exact-head run 51268717162 passed.
+- [x] Run full mock ACP E2E suite: 40 assertions; PR #72 exact-head Windows CI run 51273833309 passed (N1 network sub-result INCONCLUSIVE).
 - [x] Integrate an optional regular AppContainer context with zero declared capabilities and verify actual token/package SID before resume (PR #71); it is not broker-required and is not H4.
 - [ ] Decide and implement LPAC/restricted-token policy where required; add process mitigation policy, active-process/resource limits, supervisor crash/guardian semantics and adversarial handle/child-process tests.
 - [ ] Run the official ACP Test Compatibility Kit or a pinned equivalent and test against installed harness versions.
@@ -1560,9 +1560,9 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 Ближайший цикл не считается завершённым, пока одновременно не выполнено:
 
-1. PR #65/#66/#68/#69/#71 are merged with exact-head Windows CI success; master push CI after PR #71 passed on run 51272902324.
+1. PR #65/#66/#68/#69/#71/#72 are merged with exact-head Windows CI success; master push CI after PR #71 passed on run 51272902324; PR #72 merge push CI was pending at this update.
 2. Cooperative child/grandchild runtime tests cover both termination semantics and AppContainer descendant identity; breakaway remains inconclusive on the hosted runner.
-3. Native suspended ACP launcher, explicit stdio handle list and optional zero-capability AppContainer context are integrated; 39 ACP assertions pass.
+3. Native suspended ACP launcher, explicit stdio handle list and optional zero-capability AppContainer context are integrated; 40 ACP assertions pass.
 4. AppContainer is not yet a broker-required/default policy for untrusted harnesses; LPAC/restricted token and full H4 boundary remain open.
 5. PR #72 N1 loopback probe exact-head CI passed, but the child attempt timed out; status is INCONCLUSIVE, not a denial. N2 non-loopback/outbound denial remains unproven.
 6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
