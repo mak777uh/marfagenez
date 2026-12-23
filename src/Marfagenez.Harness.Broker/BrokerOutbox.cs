@@ -197,6 +197,41 @@ public sealed partial class BrokerIdempotencyLedger
         return claimed;
     }
 
+    /// <summary>
+    /// Rechecks authority immediately before a dispatcher invokes an adapter. A lease
+    /// claim alone is not durable permission to perform an external effect.
+    /// </summary>
+    internal async Task<bool> IsOutboxLeaseDispatchableAsync(
+        string effectId,
+        string leaseToken,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateLeaseIdentity(effectId, leaseToken);
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT o.payload_json, o.payload_digest
+            FROM broker_outbox o
+            JOIN broker_runs r ON r.run_id = o.run_id
+            WHERE o.effect_id = $effect AND o.state = 'Leased'
+              AND o.lease_token = $token AND o.lease_expires_at_utc > $now
+              AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now;
+            """;
+        var now = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+        command.Parameters.AddWithValue("$effect", effectId);
+        command.Parameters.AddWithValue("$token", leaseToken);
+        command.Parameters.AddWithValue("$now", now);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return false;
+        var payload = reader.GetString(0);
+        var digest = reader.GetString(1);
+        var actual = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
+        if (!string.Equals(actual, digest, StringComparison.Ordinal))
+            throw new InvalidDataException("Outbox payload digest does not match stored bytes.");
+        return true;
+    }
+
     internal async Task<bool> AcknowledgeOutboxAsync(
         string effectId,
         string leaseToken,
