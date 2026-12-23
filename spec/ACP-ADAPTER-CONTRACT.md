@@ -43,7 +43,7 @@ The implementation pins protocol major version 1. It does not silently implement
 
 1. Run the exact executable versions found by local H0 discovery in disposable profiles; verify initialize/session methods and native event coverage.
 2. Add the official ACP Test Compatibility Kit or a pinned equivalent to the adapter test gate, plus planted malformed/oversized frames, server-request interleavings, process crash, stdout contamination and timeout cases.
-3. Build a task-scoped broker adapter separately from the native ACP session transport.
+3. Implement the task-scoped broker separately from the native ACP session transport, following `spec/TASK-SCOPED-HARNESS-BROKER.md`; start with typed schemas, in-process authorization and idempotency before evidence/artifact APIs.
 4. Replace post-start Job Object assignment with creation-time job-list assignment, then implement a distinct OS isolation mechanism; test normal exit, crash, timeout, forced kill, descendants, file access, network access and credential boundaries.
 5. Add product adapters only after their version-specific native method semantics and profile/permission model are reviewed.
 6. Run the same frozen tasks across at least two eligible harness profiles; keep correctness, cost, recovery, observability and security scores separate.
