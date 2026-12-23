@@ -30,7 +30,7 @@ public sealed record CodeIndexIntegrityReport(
 public sealed class CodeIndexStore
 {
     private const int ApplicationId = 1296126534; // ASCII "MARF"
-    private const int CurrentSchemaVersion = 1;
+    private const int CurrentSchemaVersion = 2;
     private const string DatabaseFileName = "code-index.sqlite3";
 
     private readonly string _workspaceRoot;
@@ -405,13 +405,15 @@ public sealed class CodeIndexStore
             return;
         }
 
-        if (schemaVersion != 0)
+        if (schemaVersion is not (0 or 1))
         {
             throw new InvalidOperationException("No migration path exists for this code-index schema version.");
         }
 
         using var transaction = connection.BeginTransaction(deferred: false);
-        var schemaStatements = new[]
+        if (schemaVersion == 0)
+        {
+            var schemaStatements = new[]
         {
             """
             CREATE TABLE IF NOT EXISTS repository_snapshots (
@@ -477,7 +479,86 @@ public sealed class CodeIndexStore
             """
         };
 
-        foreach (var statement in schemaStatements)
+            foreach (var statement in schemaStatements)
+            {
+                Execute(connection, transaction, statement);
+            }
+        }
+
+        var semanticSchemaStatements = new[]
+        {
+            """
+            CREATE TABLE IF NOT EXISTS symbol_definitions (
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                symbol_id TEXT NOT NULL CHECK(length(symbol_id) = 64),
+                relative_path TEXT NOT NULL,
+                name TEXT NOT NULL,
+                qualified_name TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                signature TEXT NOT NULL,
+                documentation_id TEXT,
+                byte_start INTEGER NOT NULL CHECK(byte_start >= 0),
+                byte_end INTEGER NOT NULL CHECK(byte_end >= byte_start),
+                line_start INTEGER NOT NULL CHECK(line_start >= 1),
+                line_end INTEGER NOT NULL CHECK(line_end >= line_start),
+                language TEXT NOT NULL,
+                PRIMARY KEY(generation_id, symbol_id, relative_path, byte_start)
+            );
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS code_relations (
+                relation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                source_symbol_id TEXT,
+                target_symbol_id TEXT,
+                relation_kind TEXT NOT NULL CHECK(relation_kind IN ('CALLS', 'REFERENCES')),
+                resolution_state TEXT NOT NULL,
+                resolver_id TEXT NOT NULL,
+                evidence_relative_path TEXT NOT NULL,
+                byte_start INTEGER NOT NULL CHECK(byte_start >= 0),
+                byte_end INTEGER NOT NULL CHECK(byte_end >= byte_start),
+                line_start INTEGER NOT NULL CHECK(line_start >= 1),
+                line_end INTEGER NOT NULL CHECK(line_end >= line_start),
+                target_display TEXT NOT NULL
+            );
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS parser_coverage (
+                generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
+                language TEXT NOT NULL,
+                parser_id TEXT NOT NULL,
+                files_seen INTEGER NOT NULL CHECK(files_seen >= 0),
+                files_parsed INTEGER NOT NULL CHECK(files_parsed >= 0),
+                files_failed INTEGER NOT NULL CHECK(files_failed >= 0),
+                syntax_diagnostics INTEGER NOT NULL CHECK(syntax_diagnostics >= 0),
+                symbols_extracted INTEGER NOT NULL CHECK(symbols_extracted >= 0),
+                calls_resolved INTEGER NOT NULL CHECK(calls_resolved >= 0),
+                calls_ambiguous INTEGER NOT NULL CHECK(calls_ambiguous >= 0),
+                calls_unresolved INTEGER NOT NULL CHECK(calls_unresolved >= 0),
+                coverage_state TEXT NOT NULL CHECK(coverage_state IN ('NO_GAPS_REPORTED', 'PARTIAL', 'UNKNOWN')),
+                diagnostics_digest TEXT NOT NULL CHECK(length(diagnostics_digest) = 64),
+                PRIMARY KEY(generation_id, language, parser_id)
+            );
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS ix_symbols_name
+                ON symbol_definitions(generation_id, name COLLATE NOCASE);
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS ix_symbols_qualified_name
+                ON symbol_definitions(generation_id, qualified_name COLLATE NOCASE);
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS ix_relations_target
+                ON code_relations(generation_id, target_symbol_id, relation_kind);
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS ix_relations_source
+                ON code_relations(generation_id, source_symbol_id, relation_kind);
+            """
+        };
+
+        foreach (var statement in semanticSchemaStatements)
         {
             Execute(connection, transaction, statement);
         }
@@ -696,10 +777,13 @@ public sealed class CodeIndexStore
                   'active_generation',
                   'files',
                   'excluded_paths',
-                  'scan_warnings'
+                  'scan_warnings',
+                  'symbol_definitions',
+                  'code_relations',
+                  'parser_coverage'
               );
             """;
-        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 6;
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 9;
     }
 
     private static void InsertFiles(
