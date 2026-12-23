@@ -10,8 +10,8 @@ internal sealed class WindowsJob : IDisposable
 {
     private const int JobObjectBasicAccountingInformationClass = 1;
     private const int JobObjectExtendedLimitInformationClass = 9;
-    private const uint ActiveProcessLimit = 0x00000008;
-    private const uint JobMemoryLimit = 0x00000200;
+    private const uint ActiveProcessLimitFlag = 0x00000008;
+    private const uint JobMemoryLimitFlag = 0x00000200;
     private const uint KillOnJobClose = 0x00002000;
     private SafeJobHandle? _handle;
 
@@ -41,7 +41,7 @@ internal sealed class WindowsJob : IDisposable
             {
                 BasicLimitInformation = new JobObjectBasicLimitInformation
                 {
-                    LimitFlags = KillOnJobClose | ActiveProcessLimit | JobMemoryLimit,
+                    LimitFlags = KillOnJobClose | ActiveProcessLimitFlag | JobMemoryLimitFlag,
                     ActiveProcessLimit = checked((uint)maximumActiveProcesses)
                 },
                 JobMemoryLimit = new UIntPtr(checked((ulong)maximumJobMemoryBytes))
