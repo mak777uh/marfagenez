@@ -20,6 +20,29 @@ $candidates = @(
     [pscustomobject]@{ Id = 'claude-code'; DisplayName = 'Claude Code'; Commands = @('claude'); RegistryPattern = '(?i)claude\s+code' }
 )
 
+function Test-LocalFixedPath {
+    param([string]$Path)
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or
+        -not [System.IO.Path]::IsPathFullyQualified($Path) -or
+        $Path.StartsWith('\\', [StringComparison]::OrdinalIgnoreCase)) {
+        return $false
+    }
+
+    $root = [System.IO.Path]::GetPathRoot($Path)
+    if ([string]::IsNullOrWhiteSpace($root) -or $root -notmatch '^[A-Za-z]:\\$') {
+        return $false
+    }
+
+    try {
+        $drive = [System.IO.DriveInfo]::new($root)
+        return $drive.DriveType -eq [System.IO.DriveType]::Fixed
+    }
+    catch {
+        return $false
+    }
+}
+
 function Get-ExecutableEvidence {
     param(
         [Parameter(Mandatory)]
@@ -45,7 +68,18 @@ function Get-ExecutableEvidence {
         SignerSubject = $null
     }
 
-    if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    if ([string]::IsNullOrWhiteSpace($path)) {
+        $record.HashState = 'PATH_UNAVAILABLE'
+        return [pscustomobject]$record
+    }
+
+    if (-not (Test-LocalFixedPath -Path $path)) {
+        $record.HashState = 'SKIPPED_NONLOCAL_OR_NONFIXED_PATH'
+        $record.SignatureStatus = 'SKIPPED_NONLOCAL_OR_NONFIXED_PATH'
+        return [pscustomobject]$record
+    }
+
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         $record.HashState = 'PATH_NOT_A_FILE'
         return [pscustomobject]$record
     }
@@ -250,3 +284,4 @@ if (-not [string]::IsNullOrWhiteSpace($OutputPath)) {
 }
 
 Write-Output $json
+
