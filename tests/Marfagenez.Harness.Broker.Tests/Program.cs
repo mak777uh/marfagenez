@@ -1023,7 +1023,7 @@ internal static class Program
             Assert(await reader.ReadAsync() && reader.GetInt64(0) == 1 && reader.GetInt64(1) == 0,
                 "A failed migration rolls back v2 tables and retains schema-v1 metadata atomically.");
         }
-
+        }
         finally
         {
             if (Directory.Exists(root))
