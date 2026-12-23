@@ -1575,7 +1575,7 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 | PR | Merge commit | Exact-head Windows CI | Подтверждённое свойство | Остаток |
 |---|---|---|---|---|
-| #65 | `e72e2ca09f5ce16f0f8b6e32a7320a984c4c3ce93` | `51265572639` success | Cooperative child + grandchild; exact Job membership; explicit TerminateJobObject and last-handle-close termination | No hostile process/breakaway attribution |
+| #65 | `e72e2ca09f5ce16f2ad6afb078e30ff3f32f8895` | `51265572639` success | Cooperative child + grandchild; exact Job membership; explicit TerminateJobObject and last-handle-close termination | No hostile process/breakaway attribution |
 | #66 | `5624f4d5476229b06cc41ca0633ef52717a914d5` | `51266323276` success | Attempts CREATE_BREAKAWAY_FROM_JOB; test reports INCONCLUSIVE when hosted runner already belongs to outer Job Object | Must rerun on a runner outside an outer Job Object |
 | #68 | `d068359eeca16c79840cc9c4ed62be1ef946fe57` | `51267224156` success | AppContainer child creates descendant; token/package SID matches; parent verifies descendant against exact Job Object; workspace allow/protected-sibling deny | Disposable fixture only; not ACP integration or full H4 |
 | #69 | `3f89e15521c598fd4d1cbec0a135428054362354` | `51268717162` success | ACP native suspended launch, creation-time Job Object assignment, explicit three-handle stdio allowlist, sentinel non-stdio handle exclusion, root-exit and session-disposal descendant cleanup; 31 ACP assertions | No AppContainer/LPAC integration, restricted token, mitigations, network/registry/credential isolation, hostile process proof |
