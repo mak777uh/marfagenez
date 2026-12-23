@@ -6,7 +6,7 @@ This document defines the security boundary required before Marfagenez may run a
 
 ## 1. Decision and current state
 
-The current ACP launcher starts a process with Process.Start, then attaches it to a Windows Job Object. This creates a post-start interval in which the child may execute before job assignment. The launcher filters inherited environment variables, but that is hygiene rather than a security boundary.
+The ACP launcher now uses native `CreateProcessW` with `CREATE_SUSPENDED` and `PROC_THREAD_ATTRIBUTE_JOB_LIST`, verifies membership against the exact parent-held Job Object handle, and only then calls `ResumeThread`. It also uses `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` to inherit only the three dedicated stdio pipe handles. This removes the adapter’s former post-start Job Object assignment interval and narrows inherited handles; it does not create an AppContainer, restricted token, filesystem/network boundary, or H4 approval. The environment allowlist remains hygiene rather than a security boundary.
 
 The current Job Object is useful for lifecycle management and resource accounting. It does **not** by itself restrict filesystem, registry, network, credentials, process access, UI, or inherited handles.
 
