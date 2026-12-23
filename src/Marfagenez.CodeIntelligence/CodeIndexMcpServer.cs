@@ -84,7 +84,7 @@ public sealed class CodeIndexMcpServer
             object result = method switch
             {
                 "initialize" => HandleInitialize(root),
-                "ping" => new { },
+                "ping" => new Dictionary<string, object?>(),
                 "tools/list" => new { tools = GetTools() },
                 "tools/call" => HandleToolCall(root),
                 _ => throw new UnknownMethodException(method)
