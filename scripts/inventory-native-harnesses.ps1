@@ -261,12 +261,24 @@ $candidateResults = foreach ($candidate in $candidates) {
     }
 }
 
-$os = $null
+$osVersion = [System.Environment]::OSVersion.Version
+$osProductName = 'Windows'
+$osDisplayVersion = $null
+$osBuild = [string]$osVersion.Build
+$osUbr = $null
 try {
-    $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
+    $windowsVersionRegistry = Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' -ErrorAction Stop
+    $registeredProductName = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'ProductName'
+    $registeredDisplayVersion = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'DisplayVersion'
+    $registeredBuild = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'CurrentBuildNumber'
+    $registeredUbr = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'UBR'
+    if (-not [string]::IsNullOrWhiteSpace([string]$registeredProductName)) { $osProductName = [string]$registeredProductName }
+    if (-not [string]::IsNullOrWhiteSpace([string]$registeredDisplayVersion)) { $osDisplayVersion = [string]$registeredDisplayVersion }
+    if (-not [string]::IsNullOrWhiteSpace([string]$registeredBuild)) { $osBuild = [string]$registeredBuild }
+    if ($null -ne $registeredUbr) { $osUbr = [string]$registeredUbr }
 }
 catch {
-    # Preserve the inventory even if WMI/CIM metadata is unavailable.
+    # Runtime OS metadata remains available if this optional local registry read fails.
 }
 
 $report = [ordered]@{
@@ -274,10 +286,12 @@ $report = [ordered]@{
     CapturedAtUtc = [DateTimeOffset]::UtcNow.ToString('O')
     Platform = [ordered]@{
         IsWindows = [System.OperatingSystem]::IsWindows()
-        OSName = if ($null -ne $os) { [string]$os.Caption } else { 'UNKNOWN' }
-        OSVersion = if ($null -ne $os) { [string]$os.Version } else { 'UNKNOWN' }
-        OSBuild = if ($null -ne $os) { [string]$os.BuildNumber } else { 'UNKNOWN' }
-        OSArchitecture = if ($null -ne $os) { [string]$os.OSArchitecture } else { 'UNKNOWN' }
+        OSName = $osProductName
+        OSVersion = $osVersion.ToString()
+        OSBuild = $osBuild
+        OSUpdateBuildRevision = $osUbr
+        OSDisplayVersion = $osDisplayVersion
+        OSArchitecture = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
         ProcessArchitecture = [string][System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
         PowerShellVersion = $PSVersionTable.PSVersion.ToString()
         PowerShellEdition = [string]$PSVersionTable.PSEdition
@@ -292,7 +306,7 @@ $report = [ordered]@{
         NetworkAccessPerformed = $false
         SoftwareInstalledOrUpdated = $false
         MachineStateChanged = $false
-        Evidence = 'PATH command candidates from local fixed non-reparse directories, executable SHA-256/version metadata, and standard HKLM/HKCU uninstall DisplayName/DisplayVersion/Publisher/InstallLocation only.'
+        Evidence = 'local Windows version metadata from .NET and HKLM CurrentVersion, PATH command candidates from local fixed non-reparse directories, executable SHA-256/version metadata, and standard HKLM/HKCU uninstall DisplayName/DisplayVersion/Publisher/InstallLocation only.'
     }
     Candidates = @($candidateResults)
     Limitations = @(
