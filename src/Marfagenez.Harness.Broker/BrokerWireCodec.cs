@@ -189,10 +189,13 @@ public static class BrokerWireCodec
         return value.Length >= min && value.Length <= max;
     }
 
-    private static bool IsStringWithin(JsonElement element, int min, int max) =>
-        element.ValueKind == JsonValueKind.String &&
-        (element.GetString()?.Length ?? -1) is var length &&
-        length >= min && length <= max;
+    private static bool IsStringWithin(JsonElement element, int min, int max)
+    {
+        if (element.ValueKind != JsonValueKind.String)
+            return false;
+        var length = element.GetString()?.Length ?? -1;
+        return length >= min && length <= max;
+    }
 
     private static bool TryInt32(JsonElement element, string name, out int value)
     {
