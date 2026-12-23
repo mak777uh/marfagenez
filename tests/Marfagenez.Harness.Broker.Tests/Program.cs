@@ -449,6 +449,9 @@ internal static class Program
             Assert(firstDispatch.PayloadDigest == firstLease.PayloadDigest &&
                    await ledger.RecoverOutboxDispatchesAsync() == 1,
                 "Startup recovery converts an abandoned dispatch into a durable unknown outcome.");
+            Assert(await ledger.FailOutboxAsync(effectId, firstLease.LeaseToken, retryable: true) &&
+                   await ledger.GetOutboxStateAsync(effectId) == "Leased",
+                "A retryable worker failure cannot requeue an effect after its external dispatch may have started.");
             await Task.Delay(TimeSpan.FromMilliseconds(5200));
             Assert((await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Count == 0,
                 "An expired lease is not reclaimed while an external effect may already have started.");
