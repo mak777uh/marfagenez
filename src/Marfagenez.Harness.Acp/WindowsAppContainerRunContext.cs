@@ -23,7 +23,6 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         SafeSidHandle sid,
         string rootPath,
         string workspacePath,
-        string protectedPath,
         string localAppDataPath,
         string tempPath)
     {
@@ -32,26 +31,16 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         _sid = sid;
         RootPath = rootPath;
         WorkspacePath = workspacePath;
-        ProtectedPath = protectedPath;
         LocalAppDataPath = localAppDataPath;
         TempPath = tempPath;
-        MarkerPath = Path.Combine(workspacePath, "appcontainer-marker.txt");
-        WorkspaceWritePath = Path.Combine(workspacePath, "appcontainer-write.txt");
-        ProtectedSecretPath = Path.Combine(protectedPath, "secret.txt");
-        ProtectedWritePath = Path.Combine(protectedPath, "must-not-create.txt");
     }
 
     public string ProfileName { get; }
     public string PackageSid { get; }
     public string RootPath { get; }
     public string WorkspacePath { get; }
-    public string ProtectedPath { get; }
     public string LocalAppDataPath { get; }
     public string TempPath { get; }
-    public string MarkerPath { get; }
-    public string WorkspaceWritePath { get; }
-    public string ProtectedSecretPath { get; }
-    public string ProtectedWritePath { get; }
 
     [SupportedOSPlatform("windows")]
     public static WindowsAppContainerRunContext Create()
@@ -62,7 +51,6 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         var profileName = "MfzRun_" + Guid.NewGuid().ToString("N");
         var rootPath = Path.Combine(Path.GetTempPath(), "MfzAppContainerRun_" + Guid.NewGuid().ToString("N"));
         var workspacePath = Path.Combine(rootPath, "workspace");
-        var protectedPath = Path.Combine(rootPath, "protected");
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (string.IsNullOrWhiteSpace(localAppData))
             throw new InvalidOperationException("The current user's LocalApplicationData path is unavailable.");
@@ -97,17 +85,12 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 "*S-1-5-32-544:F");
 
             Directory.CreateDirectory(workspacePath);
-            Directory.CreateDirectory(protectedPath);
             ApplyAcl(workspacePath,
                 "*" + userSid + ":(OI)(CI)F",
                 "*" + packageSid + ":(OI)(CI)M",
                 "*S-1-5-18:(OI)(CI)F",
                 "*S-1-5-32-544:(OI)(CI)F");
 
-            ApplyAcl(protectedPath,
-                "*" + userSid + ":(OI)(CI)F",
-                "*S-1-5-18:(OI)(CI)F",
-                "*S-1-5-32-544:(OI)(CI)F");
 
             Directory.CreateDirectory(localAppDataPath);
             Directory.CreateDirectory(tempPath);
@@ -123,10 +106,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 "*S-1-5-32-544:(OI)(CI)F");
 
             var context = new WindowsAppContainerRunContext(profileName, packageSid, safeSid,
-                rootPath, workspacePath, protectedPath, localAppDataPath, tempPath);
+                rootPath, workspacePath, localAppDataPath, tempPath);
             safeSid = null;
-            File.WriteAllText(context.MarkerPath, "appcontainer-workspace-v1");
-            File.WriteAllText(context.ProtectedSecretPath, "appcontainer-protected-v1");
             return context;
         }
         catch
