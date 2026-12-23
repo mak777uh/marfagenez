@@ -213,7 +213,7 @@ public sealed partial class BrokerIdempotencyLedger
 
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
-        await EnsureActiveArtifactRunAsync(connection, transaction, runId, BrokerOperations.ArtifactSeal, 0, cancellationToken);
+        await EnsureActiveArtifactRunAsync(connection, transaction, runId, BrokerOperations.ArtifactSeal, 0, cancellationToken, reserveQuota: false);
         var descriptor = await ReadArtifactDescriptorAsync(connection, transaction, runId, artifactId, cancellationToken)
             ?? throw new KeyNotFoundException("Artifact is unknown to this run.");
         if (!string.Equals(descriptor.ContentDigest, expectedDigest, StringComparison.Ordinal))
@@ -225,6 +225,8 @@ public sealed partial class BrokerIdempotencyLedger
         }
         if (descriptor.State != BrokerArtifactState.Validated)
             throw new InvalidOperationException("Only validated artifacts can be sealed.");
+        await EnsureActiveArtifactRunAsync(connection, transaction, runId,
+            BrokerOperations.ArtifactSeal, 0, cancellationToken, reserveQuota: true);
 
         await using (var verify = connection.CreateCommand())
         {
