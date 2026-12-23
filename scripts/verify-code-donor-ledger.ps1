@@ -43,6 +43,8 @@ foreach ($source in @($ledger.sources)) {
 }
 
 Assert-DonorCondition (@($ledger.sources).Count -ge 5) 'Donor ledger contains a meaningful multi-repository comparison.'
+Assert-DonorCondition (@($ledger.reuse_decisions.PSObject.Properties).Count -ge 8) 'Component-level reuse decisions are recorded for the donor portfolio.'
+Assert-DonorCondition ([string]$ledger.source_reuse_status -match '^No third-party source files have been copied') 'Current source-copy baseline is explicit and auditable.'
 
 $dependencies = @($ledger.build_dependencies)
 Assert-DonorCondition ($dependencies.Count -gt 0) 'Exact build dependency versions and licenses are recorded.'
