@@ -60,6 +60,13 @@ public sealed partial class BrokerIdempotencyLedger
                     FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE RESTRICT
                 ) WITHOUT ROWID;
 
+                CREATE TRIGGER broker_task_run_identity_immutable
+                BEFORE UPDATE OF task_run_id, run_id, task_id, attempt, created_at_utc
+                ON broker_task_runs
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task run identity is immutable.');
+                END;
+
                 CREATE TRIGGER broker_task_run_revision_guard
                 BEFORE UPDATE ON broker_task_runs
                 WHEN NEW.revision <> OLD.revision + 1 OR NOT (
@@ -298,6 +305,12 @@ public sealed partial class BrokerIdempotencyLedger
                 )
                 BEGIN
                     SELECT RAISE(ABORT, 'File claim agent does not belong to an active task run.');
+                END;
+
+                CREATE TRIGGER broker_task_file_claim_identity_immutable
+                BEFORE UPDATE ON broker_task_file_claims
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task file claims must be released and reacquired, not rewritten.');
                 END;
 
                 CREATE TRIGGER broker_task_file_claim_conflict
