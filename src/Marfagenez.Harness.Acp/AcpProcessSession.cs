@@ -115,7 +115,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            job = WindowsJob.CreateConfigured();
+            job = WindowsJob.CreateConfigured(spec.MaximumActiveProcesses, spec.MaximumJobMemoryBytes);
             launch = WindowsNativeProcessLauncher.Start(spec, job);
             session = new AcpProcessSession(launch.Process, job,
                 launch.StandardInput, launch.StandardOutput, launch.StandardError,
@@ -769,6 +769,12 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
         if (spec.MaximumMessageBytes is < 1024 or > 16 * 1024 * 1024)
             throw new ArgumentOutOfRangeException(nameof(spec), "ACP message limit must be between 1 KiB and 16 MiB.");
+        if (spec.MaximumActiveProcesses is < 1 or > 256)
+            throw new ArgumentOutOfRangeException(nameof(spec), "ACP job process limit must be between 1 and 256.");
+        if (spec.MaximumJobMemoryBytes is < 268_435_456 or > 68_719_476_736)
+            throw new ArgumentOutOfRangeException(nameof(spec), "ACP job memory limit must be between 256 MiB and 64 GiB.");
+        if (UIntPtr.Size == 4 && spec.MaximumJobMemoryBytes > uint.MaxValue)
+            throw new PlatformNotSupportedException("The configured ACP job memory limit requires a 64-bit Windows process.");
 
         ValidateExecutable(spec.ExecutablePath);
         ValidateLocalDirectory(spec.WorkingDirectory, nameof(spec.WorkingDirectory));
