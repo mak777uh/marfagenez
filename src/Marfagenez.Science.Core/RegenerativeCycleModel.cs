@@ -62,6 +62,7 @@ public sealed record CycleState(CycleIntegrity Integrity, long EnergyMicrojoules
 {
     public void Validate(CycleParameters parameters)
     {
+        ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(Integrity);
         Integrity.Validate();
         if (EnergyMicrojoules < 0 || EnergyMicrojoules > parameters.MaximumEnergyMicrojoules)
