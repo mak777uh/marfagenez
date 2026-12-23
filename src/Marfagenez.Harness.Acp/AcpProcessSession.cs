@@ -14,6 +14,7 @@ namespace Marfagenez.Harness.Acp;
 /// </summary>
 public sealed class AcpProcessSession : IAsyncDisposable
 {
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly Process _process;
     private readonly WindowsJob _job;
     private readonly int _processId;
