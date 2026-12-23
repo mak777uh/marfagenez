@@ -113,6 +113,16 @@ public sealed partial class BrokerIdempotencyLedger
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
         if (changed == 1)
         {
+            var cancelledEffects = new List<string>();
+            await using (var selectCancelled = connection.CreateCommand())
+            {
+                selectCancelled.Transaction = transaction;
+                selectCancelled.CommandText = "SELECT effect_id FROM broker_outbox WHERE run_id = $run AND state = 'Pending';";
+                selectCancelled.Parameters.AddWithValue("$run", runId);
+                await using var cancelledReader = await selectCancelled.ExecuteReaderAsync(cancellationToken);
+                while (await cancelledReader.ReadAsync(cancellationToken))
+                    cancelledEffects.Add(cancelledReader.GetString(0));
+            }
             await using (var cancelPending = connection.CreateCommand())
             {
                 cancelPending.Transaction = transaction;
@@ -125,6 +135,9 @@ public sealed partial class BrokerIdempotencyLedger
                 cancelPending.Parameters.AddWithValue("$run", runId);
                 await cancelPending.ExecuteNonQueryAsync(cancellationToken);
             }
+            foreach (var effectId in cancelledEffects)
+                await AppendCurrentOutboxAuditAsync(connection, transaction, effectId,
+                    "CANCELLED", "Pending", cancellationToken);
             await using var context = connection.CreateCommand();
             context.Transaction = transaction;
             context.CommandText = "SELECT status, binding_digest FROM broker_runs WHERE run_id = $run_id;";

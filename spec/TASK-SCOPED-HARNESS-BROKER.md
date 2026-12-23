@@ -243,7 +243,9 @@ Schema v4 adds a kernel-owned outbox table. The current implementation provides:
 
 The tests cover atomic enqueue/replay, expired lease reclamation, stale-token rejection, acknowledgement, retry/dead-letter and revocation cancellation. Schema v1/v2/v3 migrations create v4 outbox storage while preserving existing request and lifecycle audit records.
 
-**Not implemented or enabled:** a real external dispatcher/adapter, an independent append-only outbox audit chain, remote idempotency/reconciliation, cancellation of an external effect already in flight, and crash-injection at every delivery boundary. The current API is a storage/state-machine primitive only. It guarantees neither exactly-once external effects nor safe dispatch to arbitrary destinations. The only registered type has no active adapter and must not be interpreted as permission to publish artifacts.
+The outbox now has a separate per-effect append-only SHA-256 audit chain. `ENQUEUED`, `LEASE_ACQUIRED`, `DELIVERED`, `RETRY_SCHEDULED`, `DEAD_LETTERED` and `CANCELLED` are the closed event vocabulary. Enqueue, claim, acknowledgement and worker-reported failure events are appended in the same SQLite transaction as their state mutation. Each event binds the effect/run IDs, transition, attempt, lease expiry, timestamp and previous hash. Verification detects mutation, interior deletion and reordering in the retained per-effect chain. As with the other local chains, tail truncation is not detectable without an external checkpoint, and a principal able to rewrite the complete database can recompute hashes.
+
+**Not implemented or enabled:** a real external dispatcher/adapter, remote idempotency/reconciliation, cancellation of an external effect already in flight, and crash-injection at every delivery boundary. The current API is a storage/state-machine primitive only. It guarantees neither exactly-once external effects nor safe dispatch to arbitrary destinations. The only registered type has no active adapter and must not be interpreted as permission to publish artifacts.
 
 ## 12. Explicit non-goals
 
