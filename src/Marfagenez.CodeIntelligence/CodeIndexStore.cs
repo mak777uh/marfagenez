@@ -62,11 +62,6 @@ public sealed class CodeIndexStore
             throw new ArgumentException("The code-index root must be separate from the source workspace.", nameof(indexRoot));
         }
 
-        if (HasPathSegment(fullIndexRoot, "marfagenez1"))
-        {
-            throw new ArgumentException("The immutable marfagenez1 archive cannot contain code-index data.", nameof(indexRoot));
-        }
-
         var driveRoot = Path.GetPathRoot(fullIndexRoot)
             ?? throw new ArgumentException("Index root must be on a local drive.", nameof(indexRoot));
         var drive = new DriveInfo(driveRoot);
@@ -616,10 +611,6 @@ public sealed class CodeIndexStore
                 (relative != ".." &&
                  !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)));
     }
-
-    private static bool HasPathSegment(string path, string segment) =>
-        path.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar })
-            .Any(part => string.Equals(part, segment, StringComparison.OrdinalIgnoreCase));
 
     private static bool HasUserTables(SqliteConnection connection)
     {
