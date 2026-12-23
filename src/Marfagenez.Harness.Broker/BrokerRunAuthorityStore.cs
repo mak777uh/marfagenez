@@ -136,11 +136,25 @@ public sealed partial class BrokerIdempotencyLedger
     }
 
     /// <summary>
+    /// Parses untrusted harness bytes before entering the authorized broker execution path.
+    /// </summary>
+    public async Task<BrokerLedgerResult> ExecuteAuthorizedAsync(
+        ReadOnlyMemory<byte> utf8Request,
+        Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
+        CancellationToken cancellationToken = default)
+    {
+        var parsed = BrokerWireCodec.Parse(utf8Request);
+        if (!parsed.IsValid || parsed.Request is null)
+            throw new InvalidDataException($"Broker request is invalid: {parsed.ErrorCode ?? "UNKNOWN"}");
+        return await ExecuteAuthorizedAsync(parsed.Request, operation, cancellationToken);
+    }
+
+    /// <summary>
     /// Performs current authorization, quota reservation, handler effects, response,
     /// idempotency and audit in one SQLite write transaction. Replays are reauthorized
     /// but do not consume execution quotas or repeat the handler.
     /// </summary>
-    public async Task<BrokerLedgerResult> ExecuteAuthorizedAsync(
+    internal async Task<BrokerLedgerResult> ExecuteAuthorizedAsync(
         BrokerWireRequest wireRequest,
         Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
         CancellationToken cancellationToken = default)
