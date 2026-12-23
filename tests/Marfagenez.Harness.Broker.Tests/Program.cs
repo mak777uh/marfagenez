@@ -6,6 +6,7 @@ internal static class Program
     private static int _assertions;
     private static readonly DateTimeOffset Now = new(2026, 12, 23, 3, 0, 0, TimeSpan.Zero);
     private const string Digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    private static readonly Guid DefaultOperationId = Guid.Parse("00000000-0000-0000-0000-000000000001");
 
     private static int Main()
     {
@@ -98,6 +99,14 @@ internal static class Program
             "Unknown schema versions are rejected.");
 
         Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000000", StringComparison.Ordinal))).IsValid,
+            "The nil UUID cannot be used as an idempotency key.");
+
+        Denied(Request(operationId: Guid.Empty), CreateBinding(), CreateAuthority(),
+            BrokerDenyReason.InvalidRequest);
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
             "\"arguments\":{}", "\"arguments\":{\"maxBytes\":0}", StringComparison.Ordinal))).IsValid,
             "Arguments are validated against the selected operation, not just the envelope.");
 
@@ -135,8 +144,10 @@ internal static class Program
         int attempt = 1,
         string bindingDigest = Digest,
         string? sourceId = null,
-        long declaredBytes = 0) =>
-        new(operation, taskId, runId, attempt, bindingDigest, sourceId, declaredBytes);
+        long declaredBytes = 0,
+        Guid? operationId = null) =>
+        new(operation, operationId ?? DefaultOperationId, taskId, runId, attempt,
+            bindingDigest, sourceId, declaredBytes);
 
     private static bool Allowed(
         BrokerAuthorizationRequest request,
