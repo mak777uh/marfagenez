@@ -497,8 +497,9 @@ public sealed partial class BrokerIdempotencyLedger
         return await reader.ReadAsync(cancellationToken) ? ReadEntry(reader) : null;
     }
 
-    private static BrokerLedgerEntry ReadEntry(SqliteDataReader reader) =>
-        new(
+    private static BrokerLedgerEntry ReadEntry(SqliteDataReader reader)
+    {
+        var entry = new BrokerLedgerEntry(
             reader.GetString(0),
             Guid.ParseExact(reader.GetString(1), "D"),
             reader.GetString(2),
@@ -507,6 +508,13 @@ public sealed partial class BrokerIdempotencyLedger
             reader.GetString(5),
             DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.None),
             reader.GetInt64(7));
+        ValidateResponse(entry.ResponseJson);
+        var actualDigest = Convert.ToHexStringLower(
+            SHA256.HashData(Encoding.UTF8.GetBytes(entry.ResponseJson)));
+        if (!string.Equals(actualDigest, entry.ResponseDigest, StringComparison.Ordinal))
+            throw new InvalidDataException("Stored broker response digest does not match its persisted response.");
+        return entry;
+    }
 
     private static async Task<long> AppendAuditAsync(
         SqliteConnection connection,
