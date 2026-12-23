@@ -11,7 +11,8 @@ internal sealed record VerifiedTextRead(
     bool IsRead,
     string? Text,
     string? Sha256,
-    string? Reason);
+    string? Reason,
+    int BytePreambleLength);
 
 internal sealed record VerifiedFileRead(
     bool IsHashed,
@@ -498,25 +499,25 @@ internal static class WindowsFileGuard
             if ((attributes & FileAttributeReparsePoint) != 0 ||
                 (attributes & FileAttributeDirectory) != 0)
             {
-                return new VerifiedTextRead(false, null, null, "not_a_regular_file");
+                return new VerifiedTextRead(false, null, null, "not_a_regular_file", 0);
             }
 
             var finalPath = GetFinalPath(handle);
             if (!IsWithinWorkspace(finalPath, workspaceFinalPath))
             {
-                return new VerifiedTextRead(false, null, null, "outside_workspace");
+                return new VerifiedTextRead(false, null, null, "outside_workspace", 0);
             }
 
             var before = GetFileInformation(handle);
             if (before.NumberOfLinks != 1)
             {
-                return new VerifiedTextRead(false, null, null, "hard_link_or_multiple_links");
+                return new VerifiedTextRead(false, null, null, "hard_link_or_multiple_links", 0);
             }
 
             var sizeBefore = CombineFileSize(before);
             if (sizeBefore > maxFileBytes || sizeBefore > int.MaxValue)
             {
-                return new VerifiedTextRead(false, null, null, "file_too_large");
+                return new VerifiedTextRead(false, null, null, "file_too_large", 0);
             }
 
             using var stream = new FileStream(handle, FileAccess.Read, 128 * 1024, isAsync: false);
@@ -527,7 +528,7 @@ internal static class WindowsFileGuard
                 var read = stream.Read(buffer, offset, buffer.Length - offset);
                 if (read == 0)
                 {
-                    return new VerifiedTextRead(false, null, null, "file_changed_during_read");
+                    return new VerifiedTextRead(false, null, null, "file_changed_during_read", 0);
                 }
 
                 offset += read;
@@ -546,36 +547,35 @@ internal static class WindowsFileGuard
                 before.LastWriteTime.dwLowDateTime != after.LastWriteTime.dwLowDateTime ||
                 !IsWithinWorkspace(finalPathAfterRead, workspaceFinalPath))
             {
-                return new VerifiedTextRead(false, null, null, "file_changed_or_moved_during_read");
+                return new VerifiedTextRead(false, null, null, "file_changed_or_moved_during_read", 0);
             }
 
             var digest = Convert.ToHexString(SHA256.HashData(buffer)).ToLowerInvariant();
             if (!string.Equals(digest, expectedSha256, StringComparison.Ordinal))
             {
-                return new VerifiedTextRead(false, null, digest, "snapshot_hash_mismatch");
+                return new VerifiedTextRead(false, null, digest, "snapshot_hash_mismatch", 0);
             }
 
             var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-            // Preserve a UTF-8 BOM as U+FEFF so Roslyn character spans still map to
-            // the original byte offsets in the source file.
-            var text = encoding.GetString(buffer);
-            return new VerifiedTextRead(true, text, digest, null);
+            var bytePreambleLength = buffer.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }) ? 3 : 0;
+            var text = encoding.GetString(buffer, bytePreambleLength, buffer.Length - bytePreambleLength);
+            return new VerifiedTextRead(true, text, digest, null, bytePreambleLength);
         }
         catch (UnauthorizedAccessException)
         {
-            return new VerifiedTextRead(false, null, null, "access_denied");
+            return new VerifiedTextRead(false, null, null, "access_denied", 0);
         }
         catch (DecoderFallbackException)
         {
-            return new VerifiedTextRead(false, null, null, "invalid_utf8");
+            return new VerifiedTextRead(false, null, null, "invalid_utf8", 0);
         }
         catch (Win32Exception ex)
         {
-            return new VerifiedTextRead(false, null, null, ex.NativeErrorCode == 5 ? "access_denied" : "file_open_failed");
+            return new VerifiedTextRead(false, null, null, ex.NativeErrorCode == 5 ? "access_denied" : "file_open_failed", 0);
         }
         catch (IOException)
         {
-            return new VerifiedTextRead(false, null, null, "file_read_failed");
+            return new VerifiedTextRead(false, null, null, "file_read_failed", 0);
         }
     }
 
