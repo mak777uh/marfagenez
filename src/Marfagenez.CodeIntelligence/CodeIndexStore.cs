@@ -467,7 +467,7 @@ public sealed class CodeIndexStore
 
     private void EnsureDatabaseArtifactsSafe()
     {
-        foreach (var path in new[] { DatabasePath, DatabasePath + "-wal", DatabasePath + "-shm" })
+        foreach (var path in new[] { DatabasePath, DatabasePath + "-wal", DatabasePath + "-shm", DatabasePath + "-journal" })
         {
             if (!WindowsFileGuard.IsRegularFileOrAbsent(path, _indexRoot, out _, out var reason))
             {
@@ -539,6 +539,16 @@ public sealed class CodeIndexStore
             if (string.IsNullOrWhiteSpace(warning.Code))
             {
                 throw new ArgumentException("Scan warning code cannot be empty.", nameof(snapshot));
+            }
+        }
+
+        foreach (var file in snapshot.Files)
+        {
+            if (snapshot.ExcludedPaths.Any(excluded =>
+                    string.Equals(file.RelativePath, excluded.RelativePath, StringComparison.OrdinalIgnoreCase) ||
+                    file.RelativePath.StartsWith(excluded.RelativePath + "/", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ArgumentException($"File is covered by an excluded path: {file.RelativePath}", nameof(snapshot));
             }
         }
 
