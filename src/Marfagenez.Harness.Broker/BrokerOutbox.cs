@@ -1,0 +1,289 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace Marfagenez.Harness.Broker;
+
+public sealed record BrokerOutboxItem(
+    string EffectId,
+    string RunId,
+    Guid OperationId,
+    string EffectType,
+    string PayloadJson,
+    string PayloadDigest,
+    string State,
+    int Attempt,
+    string LeaseToken,
+    DateTimeOffset LeaseExpiresAtUtc,
+    DateTimeOffset CreatedAtUtc);
+
+/// <summary>
+/// Durable outbox primitives. Enqueue must run inside the parent broker operation
+/// transaction; claiming and acknowledgement are kernel-dispatcher operations.
+/// No external adapter is implemented or enabled by this type.
+/// </summary>
+public sealed partial class BrokerIdempotencyLedger
+{
+    private const int MaximumOutboxPayloadBytes = 65_536;
+    private const int MaximumOutboxAttempts = 8;
+    private const string ArtifactPublishEffect = "artifact.publish";
+
+    internal static async Task<string> EnqueueOutboxAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string runId,
+        Guid operationId,
+        string effectType,
+        string payloadJson,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentNullException.ThrowIfNull(transaction);
+        if (!IsOpaqueId(runId) || operationId == Guid.Empty ||
+            !string.Equals(effectType, ArtifactPublishEffect, StringComparison.Ordinal))
+            throw new ArgumentException("Outbox identity or effect type is not permitted.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(payloadJson);
+        var payloadBytes = Encoding.UTF8.GetBytes(payloadJson);
+        if (payloadBytes.Length > MaximumOutboxPayloadBytes)
+            throw new InvalidOperationException("Outbox payload exceeds the 64 KiB limit.");
+        using (var document = JsonDocument.Parse(payloadBytes, new JsonDocumentOptions { MaxDepth = 24 }))
+        {
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("Outbox payload must be a JSON object.");
+        }
+
+        await using (var authority = connection.CreateCommand())
+        {
+            authority.Transaction = transaction;
+            authority.CommandText = """
+                SELECT 1 FROM broker_runs
+                WHERE run_id = $run AND status = 'Active' AND revoked = 0
+                  AND expires_at_utc > $now;
+                """;
+            authority.Parameters.AddWithValue("$run", runId);
+            authority.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            if (await authority.ExecuteScalarAsync(cancellationToken) is null)
+                throw new UnauthorizedAccessException("Only an active, unrevoked, unexpired run can enqueue an effect.");
+        }
+
+        var effectId = Guid.NewGuid().ToString("N");
+        var digest = Convert.ToHexStringLower(SHA256.HashData(payloadBytes));
+        var now = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+        await using var insert = connection.CreateCommand();
+        insert.Transaction = transaction;
+        insert.CommandText = """
+            INSERT INTO broker_outbox
+                (effect_id, run_id, operation_id, effect_type, payload_json, payload_digest,
+                 state, attempt, created_at_utc, updated_at_utc)
+            VALUES ($effect, $run, $operation, $type, $payload, $digest,
+                    'Pending', 0, $now, $now);
+            """;
+        insert.Parameters.AddWithValue("$effect", effectId);
+        insert.Parameters.AddWithValue("$run", runId);
+        insert.Parameters.AddWithValue("$operation", operationId.ToString("D"));
+        insert.Parameters.AddWithValue("$type", effectType);
+        insert.Parameters.AddWithValue("$payload", payloadJson);
+        insert.Parameters.AddWithValue("$digest", digest);
+        insert.Parameters.AddWithValue("$now", now);
+        await insert.ExecuteNonQueryAsync(cancellationToken);
+        return effectId;
+    }
+
+    /// <summary>
+    /// Claims bounded pending or expired-lease items for active runs. The returned
+    /// lease token must be supplied to acknowledgement/failure; stale workers lose.
+    /// </summary>
+    public async Task<IReadOnlyList<BrokerOutboxItem>> ClaimOutboxAsync(
+        int maximumItems = 8,
+        TimeSpan? leaseDuration = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (maximumItems is < 1 or > 64)
+            throw new ArgumentOutOfRangeException(nameof(maximumItems));
+        var duration = leaseDuration ?? TimeSpan.FromSeconds(30);
+        if (duration < TimeSpan.FromSeconds(5) || duration > TimeSpan.FromMinutes(5))
+            throw new ArgumentOutOfRangeException(nameof(leaseDuration));
+
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var transaction = connection.BeginTransaction(deferred: false);
+        var now = DateTimeOffset.UtcNow;
+        var nowText = now.ToString("O", CultureInfo.InvariantCulture);
+        await using (var exhaust = connection.CreateCommand())
+        {
+            exhaust.Transaction = transaction;
+            exhaust.CommandText = """
+                UPDATE broker_outbox
+                SET state = 'DeadLetter', lease_token = NULL, lease_expires_at_utc = NULL,
+                    updated_at_utc = $now
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                """;
+            exhaust.Parameters.AddWithValue("$now", nowText);
+            exhaust.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+            await exhaust.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        var candidates = new List<string>();
+        await using (var select = connection.CreateCommand())
+        {
+            select.Transaction = transaction;
+            select.CommandText = """
+                SELECT o.effect_id
+                FROM broker_outbox o
+                JOIN broker_runs r ON r.run_id = o.run_id
+                WHERE (o.state = 'Pending' OR
+                       (o.state = 'Leased' AND o.lease_expires_at_utc <= $now AND o.attempt < $maximum))
+                  AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
+                ORDER BY o.created_at_utc, o.effect_id
+                LIMIT $limit;
+                """;
+            select.Parameters.AddWithValue("$now", nowText);
+            select.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+            select.Parameters.AddWithValue("$limit", maximumItems);
+            await using var reader = await select.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                candidates.Add(reader.GetString(0));
+        }
+
+        var claimed = new List<BrokerOutboxItem>(candidates.Count);
+        foreach (var effectId in candidates)
+        {
+            var token = Guid.NewGuid().ToString("N");
+            var expires = now.Add(duration);
+            await using (var update = connection.CreateCommand())
+            {
+                update.Transaction = transaction;
+                update.CommandText = """
+                    UPDATE broker_outbox
+                    SET state = 'Leased', attempt = attempt + 1, lease_token = $token,
+                        lease_expires_at_utc = $expires, updated_at_utc = $now
+                    WHERE effect_id = $effect
+                      AND (state = 'Pending' OR
+                           (state = 'Leased' AND lease_expires_at_utc <= $now));
+                    """;
+                update.Parameters.AddWithValue("$token", token);
+                update.Parameters.AddWithValue("$expires", expires.ToString("O", CultureInfo.InvariantCulture));
+                update.Parameters.AddWithValue("$now", nowText);
+                update.Parameters.AddWithValue("$effect", effectId);
+                if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+                    continue;
+            }
+
+            var item = await ReadOutboxItemAsync(connection, transaction, effectId, cancellationToken);
+            if (item is not null)
+                claimed.Add(item);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return claimed;
+    }
+
+    public async Task<bool> AcknowledgeOutboxAsync(
+        string effectId,
+        string leaseToken,
+        string adapterReceipt,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateLeaseIdentity(effectId, leaseToken);
+        ArgumentException.ThrowIfNullOrWhiteSpace(adapterReceipt);
+        if (adapterReceipt.Length > 256 || adapterReceipt.Any(char.IsControl))
+            throw new ArgumentException("Adapter receipt is invalid.", nameof(adapterReceipt));
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var transaction = connection.BeginTransaction(deferred: false);
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            UPDATE broker_outbox
+            SET state = 'Delivered', adapter_receipt = $receipt,
+                lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
+            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token
+              AND lease_expires_at_utc > $now;
+            """;
+        command.Parameters.AddWithValue("$receipt", adapterReceipt);
+        command.Parameters.AddWithValue("$effect", effectId);
+        command.Parameters.AddWithValue("$token", leaseToken);
+        command.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<bool> FailOutboxAsync(
+        string effectId,
+        string leaseToken,
+        bool retryable,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateLeaseIdentity(effectId, leaseToken);
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var transaction = connection.BeginTransaction(deferred: false);
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            UPDATE broker_outbox
+            SET state = CASE WHEN $retryable = 1 AND attempt < $maximum THEN 'Pending' ELSE 'DeadLetter' END,
+                lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
+            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token
+              AND lease_expires_at_utc > $now;
+            """;
+        command.Parameters.AddWithValue("$retryable", retryable ? 1 : 0);
+        command.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+        command.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$effect", effectId);
+        command.Parameters.AddWithValue("$token", leaseToken);
+        var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<string?> GetOutboxStateAsync(
+        string effectId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParseExact(effectId, "N", out _))
+            throw new ArgumentException("Outbox effect ID is invalid.", nameof(effectId));
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT state FROM broker_outbox WHERE effect_id = $effect;";
+        command.Parameters.AddWithValue("$effect", effectId);
+        return await command.ExecuteScalarAsync(cancellationToken) as string;
+    }
+
+    private static async Task<BrokerOutboxItem?> ReadOutboxItemAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string effectId,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT effect_id, run_id, operation_id, effect_type, payload_json, payload_digest,
+                   state, attempt, lease_token, lease_expires_at_utc, created_at_utc
+            FROM broker_outbox WHERE effect_id = $effect;
+            """;
+        command.Parameters.AddWithValue("$effect", effectId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+        var payload = reader.GetString(4);
+        var digest = reader.GetString(5);
+        var actual = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
+        if (!string.Equals(actual, digest, StringComparison.Ordinal))
+            throw new InvalidDataException("Outbox payload digest does not match stored bytes.");
+        return new BrokerOutboxItem(
+            reader.GetString(0), reader.GetString(1), Guid.ParseExact(reader.GetString(2), "D"),
+            reader.GetString(3), payload, digest, reader.GetString(6), reader.GetInt32(7),
+            reader.GetString(8),
+            DateTimeOffset.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
+            DateTimeOffset.Parse(reader.GetString(10), CultureInfo.InvariantCulture));
+    }
+
+    private static void ValidateLeaseIdentity(string effectId, string leaseToken)
+    {
+        if (!Guid.TryParseExact(effectId, "N", out _) ||
+            !Guid.TryParseExact(leaseToken, "N", out _))
+            throw new ArgumentException("Outbox effect ID or lease token is invalid.");
+    }
+}
