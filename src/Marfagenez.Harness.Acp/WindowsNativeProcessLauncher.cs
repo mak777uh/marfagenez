@@ -337,6 +337,16 @@ internal static class WindowsNativeProcessLauncher
             values["LOCALAPPDATA"] = appContainerContext.LocalAppDataPath;
             values["TEMP"] = appContainerContext.TempPath;
             values["TMP"] = appContainerContext.TempPath;
+            values["DOTNET_CLI_HOME"] = appContainerContext.LocalAppDataPath;
+            values["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1";
+            values["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+            if (string.Equals(Path.GetFileNameWithoutExtension(spec.ExecutablePath), "dotnet", StringComparison.OrdinalIgnoreCase))
+            {
+                var dotnetRoot = Path.GetDirectoryName(Path.GetFullPath(spec.ExecutablePath))
+                    ?? throw new InvalidOperationException("dotnet.exe has no installation directory.");
+                values["DOTNET_ROOT"] = dotnetRoot;
+                values["DOTNET_ROOT_X64"] = dotnetRoot;
+            }
         }
 
         foreach (var pair in spec.EnvironmentOverrides)
@@ -346,7 +356,7 @@ internal static class WindowsNativeProcessLauncher
                 throw new ArgumentException("Environment overrides contain an invalid key or value.");
             if (appContainerContext is not null &&
                 pair.Key is not null &&
-                new[] { "SystemRoot", "WINDIR", "PATH", "LOCALAPPDATA", "TEMP", "TMP", "USERPROFILE", "APPDATA" }
+                new[] { "SystemRoot", "WINDIR", "PATH", "LOCALAPPDATA", "TEMP", "TMP", "USERPROFILE", "APPDATA", "DOTNET_CLI_HOME", "DOTNET_ROOT", "DOTNET_ROOT_X64" }
                     .Contains(pair.Key, StringComparer.OrdinalIgnoreCase))
                 throw new ArgumentException("AppContainer launch environment cannot override a protected system/profile variable.");
             values[pair.Key] = pair.Value;
