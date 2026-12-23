@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "experimentId": "EXP-004",
+  "modelVersion": "material-pool-ledger-v1",
+  "units": {
+    "material": "micrograms",
+    "time": "discrete process step"
+  },
+  "registeredParameters": {
+    "intakeMicrogramsPerStep": 17,
+    "conversionCapacityMicrogramsPerStep": 13,
+    "conversionYieldPermille": 800,
+    "repairCapacityMicrogramsPerStep": 7,
+    "repairYieldPermille": 600,
+    "wasteExportCapacityMicrogramsPerStep": 2
+  },
+  "initialState": {
+    "rawMicrograms": 31,
+    "usableMicrograms": 11,
+    "structureMicrograms": 5,
+    "wasteMicrograms": 3,
+    "exportedWasteMicrograms": 0
+  },
+  "horizonSteps": 250,
+  "primaryInvariant": "raw + usable + structure + waste + cumulative_export = initial_total + cumulative_intake",
+  "acceptance": {
+    "perStepConservationResidualMicrograms": 0,
+    "negativePoolAllowed": false,
+    "floatingPointAccountingAllowed": false,
+    "overflowIsFailure": true
+  },
+  "claimBoundary": "Exact accounting invariant in an abstract model only; not biological evidence or a sufficient condition for life."
+}
