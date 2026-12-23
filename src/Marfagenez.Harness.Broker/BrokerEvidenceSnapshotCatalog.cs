@@ -85,8 +85,10 @@ public sealed class BrokerEvidenceSnapshotCatalog
         if (string.IsNullOrWhiteSpace(sourceId) || !OpaqueIdPattern.IsMatch(sourceId) ||
             content.Length is < 1 or > MaximumSnapshotBytes ||
             !AllowedMediaTypes.Contains(mediaType) ||
-            string.IsNullOrWhiteSpace(snapshotVersion) || snapshotVersion.Length > 128 ||
-            string.IsNullOrWhiteSpace(provenance) || provenance.Length > 2048 ||
+            string.IsNullOrWhiteSpace(snapshotVersion) || snapshotVersion.Length > 128 || snapshotVersion.Any(char.IsControl) ||
+            string.IsNullOrWhiteSpace(provenance) || provenance.Length > 2048 || provenance.Any(char.IsControl) ||
+            provenance.Contains('\\\\', StringComparison.Ordinal) || Path.IsPathRooted(provenance) ||
+            Regex.IsMatch(provenance, "^[A-Za-z]:", RegexOptions.CultureInvariant) ||
             capturedAtUtc.Offset != TimeSpan.Zero ||
             !string.Equals(validationStatus, "Validated", StringComparison.Ordinal))
             throw new ArgumentException("Evidence snapshot metadata or content bounds are invalid.");
