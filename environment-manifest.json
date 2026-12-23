@@ -74,7 +74,7 @@
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   },
   "code_intelligence": {
-    "status": "owned_engine_snapshot_inventory_implemented_graph_and_sqlite_pending",
+    "status": "owned_engine_snapshot_inventory_and_sqlite_generation_store_implemented_ci_pending",
     "ownership": "first_party_marafagenez_engine",
     "orchestrator": "C# / .NET 10",
     "index_storage": "separate rebuildable SQLite index on local NTFS; not authoritative research DB/CAS",
@@ -118,10 +118,17 @@
     "donor_gate": "scripts/verify-code-donor-ledger.ps1",
     "no_donor_sources_imported": true,
     "default_enabled": false,
-    "cli_status": "implemented_code_inventory; search/symbol/references/trace/impact remain planned",
+    "cli_status": "implemented_code_inventory_index_status; parser_graph_search_trace_impact_pending",
     "main_harness_mcp": "design_only_not_implemented",
     "scientific_source_of_truth": false,
     "target_host_validation": "pending_real_Windows_11_x64",
-    "tests": "26 assertions in self-contained .NET 10 executable; Windows Server 2025 hosted CI; local Windows 11 not yet tested"
+    "tests": "self-contained .NET 10 tests include snapshot/path boundaries, SQLite WAL, atomic generation publication, failed-transaction rollback and CLI index/status flow; current Windows CI pending",
+    "sqlite_schema_version": 1,
+    "sqlite_package_pins": {
+      "Microsoft.Data.Sqlite": "10.0.16",
+      "SQLitePCLRaw.bundle_e_sqlite3": "3.0.5",
+      "SQLitePCLRaw.config.e_sqlite3": "3.0.5",
+      "SQLite": "3.55.0"
+    }
   }
 }
