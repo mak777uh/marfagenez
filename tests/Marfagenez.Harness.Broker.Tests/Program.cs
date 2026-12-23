@@ -62,10 +62,15 @@ internal static class Program
              "operationId":"00000000-0000-0000-0000-000000000002",
              "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
              "operation":"evidence.read",
-             "arguments":{"sourceId":"source-A","startLine":2,"endLine":8,"maxBytes":4096}}
+             "arguments":{"sourceId":"source-A","startLine":2,"endLine":8,"maxBytes":128}}
             """;
-        Assert(BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(evidence)).IsValid,
+        var evidenceParsed = BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(evidence));
+        Assert(evidenceParsed.IsValid,
             "Evidence reads require a bounded opaque source locator and valid line/byte ranges.");
+        Assert(evidenceParsed.Request is not null &&
+               BrokerAuthorization.Evaluate(evidenceParsed.Request.ToAuthorizationRequest(),
+                   CreateBinding(), CreateAuthority(), Now).IsAllowed,
+            "A structurally valid evidence request is passed into the same task-scoped authorization policy.");
 
         Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
             "\"arguments\":{}", "\"arguments\":{},\"extra\":true", StringComparison.Ordinal))).IsValid,
