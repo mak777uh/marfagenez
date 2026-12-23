@@ -1555,11 +1555,11 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 Ближайший цикл не считается завершённым, пока одновременно не выполнено:
 
-1. PR #65/#66/#68/#69 are merged with exact-head Windows CI success; master push CI after PR #69 also passed on run 51269052875.
+1. PR #65/#66/#68/#69/#71 are merged with exact-head Windows CI success; master push CI after PR #71 passed on run 51272902324.
 2. Cooperative child/grandchild runtime tests cover both termination semantics and AppContainer descendant identity; breakaway remains inconclusive on the hosted runner.
-3. Native suspended ACP launcher and explicit stdio handle list are integrated; 31 mock ACP assertions pass.
-4. ACP still has no integrated per-run AppContainer/LPAC or restricted-token policy; no H4 approval is implied.
-5. Network N1 runtime denial is not yet implemented; N2 remains design-only.
+3. Native suspended ACP launcher, explicit stdio handle list and optional zero-capability AppContainer context are integrated; 39 ACP assertions pass.
+4. AppContainer is not yet a broker-required/default policy for untrusted harnesses; LPAC/restricted token and full H4 boundary remain open.
+5. N1 loopback denial probe is added in PR #72 with parent positive control; exact-head CI is pending. N2 non-loopback/outbound denial remains unproven.
 6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
 7. Scientific vertical still needs its first reproducible object-level result, source-linked evidence, competing explanation and differentiating prediction; infrastructure work does not satisfy this.
 8. This plan is updated with exact commits/test evidence and remaining claim boundaries.
