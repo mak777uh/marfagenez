@@ -442,20 +442,36 @@ internal static class Program
                    firstLease.PayloadDigest.Length == 64 &&
                    await ledger.IsOutboxLeaseDispatchableAsync(effectId, firstLease.LeaseToken),
                 "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
+            var firstDispatch = await ledger.BeginOutboxDispatchAsync(effectId, firstLease.LeaseToken);
+            Assert(firstDispatch.PayloadDigest == firstLease.PayloadDigest &&
+                   await ledger.MarkOutboxOutcomeUnknownAsync(effectId, firstDispatch.DispatchToken),
+                "Crossing the external-effect boundary creates a durable dispatch attempt and can mark its result unknown.");
             await Task.Delay(TimeSpan.FromMilliseconds(5200));
+            Assert((await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Count == 0,
+                "An expired lease is not reclaimed while an external effect may already have started.");
+            Assert(await ledger.ResolveOutboxDispatchAsync(effectId, firstDispatch.DispatchToken,
+                       "NotApplied", "reconcile:confirmed-not-applied"),
+                "Only an explicit trusted reconciliation result can release an ambiguous dispatch for retry.");
             var secondLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Single();
             Assert(secondLease.EffectId == effectId && secondLease.Attempt == 2 &&
                    !await ledger.AcknowledgeOutboxAsync(effectId, firstLease.LeaseToken, "stale"),
-                "Expired leases are reclaimed and stale workers cannot acknowledge a newer lease.");
+                "A reconciled non-delivery can be retried, while stale workers cannot acknowledge it.");
+            _ = await ledger.BeginOutboxDispatchAsync(effectId, secondLease.LeaseToken);
             Assert(await ledger.AcknowledgeOutboxAsync(effectId, secondLease.LeaseToken, "fake-adapter-receipt") &&
                    await ledger.GetOutboxStateAsync(effectId) == "Delivered",
-                "Only the current lease token can acknowledge delivery.");
+                "Only a recorded current dispatch attempt can acknowledge delivery.");
 
             var outboxAudit = await ledger.ReadOutboxAuditAsync(effectId);
             Assert(outboxAudit.Select(item => item.EventType).SequenceEqual(
-                       ["ENQUEUED", "LEASE_ACQUIRED", "LEASE_ACQUIRED", "DELIVERED"]) &&
+                       ["ENQUEUED", "LEASE_ACQUIRED", "RETRY_SCHEDULED", "LEASE_ACQUIRED", "DELIVERED"]) &&
                    await ledger.VerifyOutboxAuditChainAsync(effectId),
-                "Enqueue, lease reclamation and delivery are recorded in an ordered per-effect hash chain.");
+                "Enqueue, reconciliation, lease reclamation and delivery are recorded in an ordered per-effect hash chain.");
+            var dispatchEvents = await ledger.ReadOutboxDispatchEventsAsync(effectId);
+            Assert(dispatchEvents.Select(item => item.EventType).SequenceEqual(
+                       ["DISPATCH_STARTED", "OUTCOME_UNKNOWN", "RESOLVED_NOT_APPLIED",
+                        "DISPATCH_STARTED", "RESOLVED_DELIVERED"]) &&
+                   await ledger.VerifyOutboxDispatchJournalAsync(effectId),
+                "Ambiguous dispatch attempts and trusted reconciliation form a verifiable per-effect journal.");
             await using (var outboxTamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = databasePath,
