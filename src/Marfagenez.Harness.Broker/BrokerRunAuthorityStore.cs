@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.Data.Sqlite;
 
 namespace Marfagenez.Harness.Broker;
@@ -198,6 +199,11 @@ public sealed partial class BrokerIdempotencyLedger
                     BrokerLedgerDisposition.Conflict, null, conflictSequence, authorization);
             }
 
+            var replayValidation = BrokerResponseCodec.ValidateForRequest(
+                Encoding.UTF8.GetBytes(existing.ResponseJson), wireRequest);
+            if (!replayValidation.IsValid)
+                throw new InvalidDataException($"Stored broker response is invalid for replay: {replayValidation.ErrorCode}");
+
             var replaySequence = await AppendAuditAsync(
                 connection, transaction, request, "REPLAYED", existing.ResponseDigest, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -216,6 +222,10 @@ public sealed partial class BrokerIdempotencyLedger
         {
             responseJson = await operation(connection, transaction, cancellationToken);
             ValidateResponse(responseJson);
+            var responseValidation = BrokerResponseCodec.ValidateForRequest(
+                Encoding.UTF8.GetBytes(responseJson), wireRequest);
+            if (!responseValidation.IsValid)
+                throw new InvalidOperationException($"Broker handler returned an invalid response: {responseValidation.ErrorCode}");
         }
         catch (Exception operationException)
         {
