@@ -82,6 +82,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 ?? throw new InvalidOperationException("Current user SID is unavailable.");
 
             Directory.CreateDirectory(rootPath);
+            EnsureNoReparseAncestors(rootPath);
             ApplyAcl(rootPath,
                 "*" + userSid + ":F",
                 "*" + packageSid + ":(RX)",
@@ -89,6 +90,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 "*S-1-5-32-544:F");
 
             Directory.CreateDirectory(workspacePath);
+            EnsureNoReparseAncestors(workspacePath);
             ApplyAcl(workspacePath,
                 "*" + userSid + ":(OI)(CI)F",
                 "*" + packageSid + ":(OI)(CI)M",
@@ -98,6 +100,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
 
             Directory.CreateDirectory(localAppDataPath);
             Directory.CreateDirectory(tempPath);
+            EnsureNoReparseAncestors(localAppDataPath);
+            EnsureNoReparseAncestors(tempPath);
             ApplyAcl(localAppDataPath,
                 "*" + userSid + ":(OI)(CI)F",
                 "*" + packageSid + ":(OI)(CI)M",
