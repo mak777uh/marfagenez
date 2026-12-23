@@ -256,6 +256,8 @@ internal static class Program
             "EXP-003 evaluates a non-empty grid and exercises positive sufficient recovery predictions.");
         Assert(falsePositive == 0,
             "No sufficient recovery prediction is contradicted by the deterministic simulator on the EXP-003 grid.");
+        Assert(conservativeMisses > 0 && actualReentry > predictedReentry,
+            "The grid includes actual recoveries outside the sufficient region, confirming that a negative bound result is inconclusive.");
         Assert(predictedSustainable > 0 && sustainabilityFailures == 0,
             "Every predicted sustainable case remains operational throughout the registered post-recovery horizon.");
 
