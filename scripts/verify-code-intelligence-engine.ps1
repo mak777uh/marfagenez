@@ -76,7 +76,12 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code index failed with exit code $LASTEXITCODE."
     }
-    $indexed = (($indexOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    $indexText = $indexOutput -join [Environment]::NewLine
+    $indexed = ($indexText | ConvertFrom-Json -ErrorAction Stop)
+    if ($indexText.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $indexText.Contains($smokeIndexRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Index command output leaked an absolute workspace or index-root path.'
+    }
     if ($indexed.Operation -ne 'indexed' -or -not $indexed.Status.HasActiveGeneration) {
         throw 'The index command did not publish an active generation.'
     }
