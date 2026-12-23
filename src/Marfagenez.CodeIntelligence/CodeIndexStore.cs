@@ -1047,6 +1047,197 @@ public sealed class CodeIndexStore
         }
     }
 
+    private void ValidateCSharpIndex(SnapshotManifest snapshot, CSharpIndexResult index)
+    {
+        var coverage = index.Coverage;
+        if (coverage.Language != "csharp" ||
+            coverage.ParserId != "roslyn-csharp-5.13.0" ||
+            !IsSha256(coverage.DiagnosticsDigest))
+        {
+            throw new ArgumentException("C# parser coverage metadata is invalid.", nameof(index));
+        }
+
+        var sourceFiles = snapshot.Files
+            .Where(file => file.Language == "csharp")
+            .ToDictionary(file => file.RelativePath, StringComparer.OrdinalIgnoreCase);
+
+        if (coverage.FilesSeen != sourceFiles.Count ||
+            coverage.FilesParsed + coverage.FilesFailed != coverage.FilesSeen ||
+            coverage.SymbolsExtracted != index.Symbols.Count ||
+            index.Symbols.Any(symbol => symbol.Language != "csharp"))
+        {
+            throw new ArgumentException("C# parser coverage does not match the source snapshot.", nameof(index));
+        }
+
+        var expectedCoverage = coverage.FilesFailed > 0
+            ? "UNKNOWN"
+            : coverage.SyntaxDiagnostics > 0
+                ? "PARTIAL"
+                : "NO_GAPS_REPORTED";
+        if (coverage.CoverageState != expectedCoverage)
+        {
+            throw new ArgumentException("C# parser coverage state contradicts its diagnostics.", nameof(index));
+        }
+
+        var symbolIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var symbol in index.Symbols)
+        {
+            ValidateRelativePath(symbol.RelativePath, allowWorkspaceRoot: false);
+            if (!sourceFiles.TryGetValue(symbol.RelativePath, out var file) ||
+                !IsSha256(symbol.SymbolId) ||
+                string.IsNullOrWhiteSpace(symbol.Name) ||
+                string.IsNullOrWhiteSpace(symbol.QualifiedName) ||
+                string.IsNullOrWhiteSpace(symbol.Kind) ||
+                string.IsNullOrWhiteSpace(symbol.Signature) ||
+                symbol.ByteStart < 0 ||
+                symbol.ByteEnd < symbol.ByteStart ||
+                symbol.ByteEnd > file.SizeBytes ||
+                symbol.LineStart < 1 ||
+                symbol.LineEnd < symbol.LineStart)
+            {
+                throw new ArgumentException($"Invalid C# symbol definition: {symbol.RelativePath}", nameof(index));
+            }
+
+            symbolIds.Add(symbol.SymbolId);
+        }
+
+        foreach (var relation in index.Relations)
+        {
+            ValidateRelativePath(relation.EvidenceRelativePath, allowWorkspaceRoot: false);
+            if (!sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file) ||
+                relation.RelationKind is not ("CALLS" or "REFERENCES") ||
+                relation.ResolutionState is not (
+                    "COMPILER_RESOLVED" or
+                    "AMBIGUOUS" or
+                    "UNRESOLVED" or
+                    "UNINDEXED_SOURCE_TARGET" or
+                    "RESOLVED_EXTERNAL_NOT_INDEXED") ||
+                string.IsNullOrWhiteSpace(relation.ResolverId) ||
+                string.IsNullOrWhiteSpace(relation.TargetDisplay) ||
+                relation.TargetDisplay.Length > 1024 ||
+                relation.ByteStart < 0 ||
+                relation.ByteEnd < relation.ByteStart ||
+                relation.ByteEnd > file.SizeBytes ||
+                relation.LineStart < 1 ||
+                relation.LineEnd < relation.LineStart ||
+                (relation.SourceSymbolId is not null && !symbolIds.Contains(relation.SourceSymbolId)) ||
+                (relation.TargetSymbolId is not null && !symbolIds.Contains(relation.TargetSymbolId)) ||
+                (relation.ResolutionState == "COMPILER_RESOLVED" && relation.TargetSymbolId is null))
+            {
+                throw new ArgumentException($"Invalid C# relation: {relation.EvidenceRelativePath}", nameof(index));
+            }
+        }
+
+        var calls = index.Relations.Where(relation => relation.RelationKind == "CALLS").ToArray();
+        if (coverage.CallsResolved != calls.LongCount(relation => relation.ResolutionState == "COMPILER_RESOLVED") ||
+            coverage.CallsAmbiguous != calls.LongCount(relation => relation.ResolutionState == "AMBIGUOUS") ||
+            coverage.CallsUnresolved != calls.LongCount(relation =>
+                relation.ResolutionState is "UNRESOLVED" or "UNINDEXED_SOURCE_TARGET" or "RESOLVED_EXTERNAL_NOT_INDEXED"))
+        {
+            throw new ArgumentException("C# call coverage counters do not match call-site records.", nameof(index));
+        }
+    }
+
+    private static void InsertCSharpIndex(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long generationId,
+        CSharpIndexResult index)
+    {
+        using (var command = connection.CreateCommand())
+        {
+            command.Transaction = transaction;
+            command.CommandText =
+                """
+                INSERT INTO symbol_definitions
+                    (generation_id, symbol_id, relative_path, name, qualified_name, kind,
+                     signature, documentation_id, byte_start, byte_end, line_start, line_end, language)
+                VALUES
+                    ($generation_id, $symbol_id, $relative_path, $name, $qualified_name, $kind,
+                     $signature, $documentation_id, $byte_start, $byte_end, $line_start, $line_end, $language);
+                """;
+
+            foreach (var symbol in index.Symbols)
+            {
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("$generation_id", generationId);
+                command.Parameters.AddWithValue("$symbol_id", symbol.SymbolId);
+                command.Parameters.AddWithValue("$relative_path", symbol.RelativePath);
+                command.Parameters.AddWithValue("$name", symbol.Name);
+                command.Parameters.AddWithValue("$qualified_name", symbol.QualifiedName);
+                command.Parameters.AddWithValue("$kind", symbol.Kind);
+                command.Parameters.AddWithValue("$signature", symbol.Signature);
+                command.Parameters.AddWithValue("$documentation_id", (object?)symbol.DocumentationId ?? DBNull.Value);
+                command.Parameters.AddWithValue("$byte_start", symbol.ByteStart);
+                command.Parameters.AddWithValue("$byte_end", symbol.ByteEnd);
+                command.Parameters.AddWithValue("$line_start", symbol.LineStart);
+                command.Parameters.AddWithValue("$line_end", symbol.LineEnd);
+                command.Parameters.AddWithValue("$language", symbol.Language);
+                command.ExecuteNonQuery();
+            }
+        }
+
+        using (var command = connection.CreateCommand())
+        {
+            command.Transaction = transaction;
+            command.CommandText =
+                """
+                INSERT INTO code_relations
+                    (generation_id, source_symbol_id, target_symbol_id, relation_kind, resolution_state,
+                     resolver_id, evidence_relative_path, byte_start, byte_end, line_start, line_end, target_display)
+                VALUES
+                    ($generation_id, $source_symbol_id, $target_symbol_id, $relation_kind, $resolution_state,
+                     $resolver_id, $evidence_relative_path, $byte_start, $byte_end, $line_start, $line_end, $target_display);
+                """;
+
+            foreach (var relation in index.Relations)
+            {
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("$generation_id", generationId);
+                command.Parameters.AddWithValue("$source_symbol_id", (object?)relation.SourceSymbolId ?? DBNull.Value);
+                command.Parameters.AddWithValue("$target_symbol_id", (object?)relation.TargetSymbolId ?? DBNull.Value);
+                command.Parameters.AddWithValue("$relation_kind", relation.RelationKind);
+                command.Parameters.AddWithValue("$resolution_state", relation.ResolutionState);
+                command.Parameters.AddWithValue("$resolver_id", relation.ResolverId);
+                command.Parameters.AddWithValue("$evidence_relative_path", relation.EvidenceRelativePath);
+                command.Parameters.AddWithValue("$byte_start", relation.ByteStart);
+                command.Parameters.AddWithValue("$byte_end", relation.ByteEnd);
+                command.Parameters.AddWithValue("$line_start", relation.LineStart);
+                command.Parameters.AddWithValue("$line_end", relation.LineEnd);
+                command.Parameters.AddWithValue("$target_display", relation.TargetDisplay);
+                command.ExecuteNonQuery();
+            }
+        }
+
+        var coverage = index.Coverage;
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO parser_coverage
+                (generation_id, language, parser_id, files_seen, files_parsed, files_failed,
+                 syntax_diagnostics, symbols_extracted, calls_resolved, calls_ambiguous,
+                 calls_unresolved, coverage_state, diagnostics_digest)
+            VALUES
+                ($generation_id, $language, $parser_id, $files_seen, $files_parsed, $files_failed,
+                 $syntax_diagnostics, $symbols_extracted, $calls_resolved, $calls_ambiguous,
+                 $calls_unresolved, $coverage_state, $diagnostics_digest);
+            """,
+            ("$generation_id", generationId),
+            ("$language", coverage.Language),
+            ("$parser_id", coverage.ParserId),
+            ("$files_seen", coverage.FilesSeen),
+            ("$files_parsed", coverage.FilesParsed),
+            ("$files_failed", coverage.FilesFailed),
+            ("$syntax_diagnostics", coverage.SyntaxDiagnostics),
+            ("$symbols_extracted", coverage.SymbolsExtracted),
+            ("$calls_resolved", coverage.CallsResolved),
+            ("$calls_ambiguous", coverage.CallsAmbiguous),
+            ("$calls_unresolved", coverage.CallsUnresolved),
+            ("$coverage_state", coverage.CoverageState),
+            ("$diagnostics_digest", coverage.DiagnosticsDigest));
+    }
+
     private static void Execute(
         SqliteConnection connection,
         SqliteTransaction? transaction,
