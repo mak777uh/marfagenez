@@ -1706,7 +1706,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 
 **PR #79 — merged SQLite schema foundation**
 - Exact head `aed262c3e4442dcbb7b665e73cae82dbcd977fd4`; Windows CI run `51303749044` passed: 40 ACP, 189 broker, 98 code-intelligence and 54 scientific assertions.
-- Merge commit: `3e07881471ea9e45270e3f9e649f16b2e4d2da86`; master push CI run `51304500017` was in progress when this update was authored.
+- Merge commit: `3e07881471ea9e45270e3f9e649f16b2e4d2da86`; master push CI run `51304500017` passed.
 - Adds a separate versioned schema initializer, called during broker-ledger open, without changing the existing broker schema version.
 - Tables: task runs, broker-issued agent identities, session leases, append-only events/checkpoints, file claims and immutable task-journal idempotency records.
 - SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable task/agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
