@@ -1075,6 +1075,7 @@ public sealed class CodeIndexStore
         var coverage = index.Coverage;
         if (coverage.Language != "csharp" ||
             coverage.ParserId != "roslyn-csharp-5.13.0" ||
+            coverage.SemanticContextState is not ("PROJECT_CONFIGURATION_NOT_EVALUATED" or "RUNTIME_REFERENCES_ONLY") ||
             !IsSha256(coverage.DiagnosticsDigest))
         {
             throw new ArgumentException("C# parser coverage metadata is invalid.", nameof(index));
@@ -1105,6 +1106,7 @@ public sealed class CodeIndexStore
         var symbolIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var symbol in index.Symbols)
         {
+            ValidateRelativePath(symbol.ProjectRoot, allowWorkspaceRoot: true);
             ValidateRelativePath(symbol.RelativePath, allowWorkspaceRoot: false);
             if (!sourceFiles.TryGetValue(symbol.RelativePath, out var file) ||
                 !IsSha256(symbol.SymbolId) ||
@@ -1126,6 +1128,7 @@ public sealed class CodeIndexStore
 
         foreach (var relation in index.Relations)
         {
+            ValidateRelativePath(relation.ProjectRoot, allowWorkspaceRoot: true);
             ValidateRelativePath(relation.EvidenceRelativePath, allowWorkspaceRoot: false);
             if (!sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file) ||
                 relation.RelationKind is not ("CALLS" or "REFERENCES") ||
