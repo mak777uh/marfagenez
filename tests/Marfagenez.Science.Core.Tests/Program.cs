@@ -1,0 +1,224 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Marfagenez.Science.Core;
+
+internal static class Program
+{
+    private static int _assertions;
+
+    private static int Main(string[] args)
+    {
+        try
+        {
+            var configPath = ReadConfigPath(args);
+            var configBytes = File.ReadAllBytes(configPath);
+            var configHash = Convert.ToHexString(SHA256.HashData(configBytes)).ToLowerInvariant();
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            {
+                PropertyNameCaseInsensitive = true
+            };
+            var experiment = JsonSerializer.Deserialize<ExperimentDefinition>(configBytes, options)
+                ?? throw new InvalidDataException("Experiment config deserialized to null.");
+
+            Assert(experiment.SchemaVersion == 1, "Experiment config schema version is 1.");
+            Assert(experiment.ExperimentId == "EXP-001", "Experiment ID is stable.");
+            Assert(experiment.ModelVersion == "regenerative-cycle-v1", "Model version is explicit.");
+            Assert(experiment.Units.TimeStep.Length > 0 && experiment.Units.Integrity.Length > 0 &&
+                experiment.Units.Energy.Length > 0, "All state and flow units are declared.");
+
+            experiment.Parameters.Validate();
+            experiment.InitialState.Validate(experiment.Parameters);
+            experiment.Disturbance.Validate();
+
+            var alignedFirst = RegenerativeCycleModel.Step(
+                experiment.InitialState, experiment.Parameters, experiment.Disturbance,
+                RepairTopology.RegenerativeClosure);
+            Assert(alignedFirst.Activity.AllActive, "All three processes operate before the boundary pulse.");
+            Assert(alignedFirst.State.Integrity.C3 < experiment.Parameters.ThresholdPermille,
+                "The registered pulse pushes the boundary constraint below its operating threshold.");
+            Assert(alignedFirst.TotalRepairOutputPermille == 30,
+                "The regenerative configuration performs 30 permille of total repair work in the pulse step.");
+
+            var alignedState = alignedFirst.State;
+            var alignedRecoverySteps = 0;
+            while (alignedState.Integrity.C3 < experiment.Parameters.ThresholdPermille &&
+                alignedRecoverySteps < experiment.MaximumRecoverySteps)
+            {
+                alignedState = RegenerativeCycleModel.Step(
+                    alignedState, experiment.Parameters, CycleDisturbance.None,
+                    RepairTopology.RegenerativeClosure).State;
+                alignedRecoverySteps++;
+            }
+
+            Assert(alignedState.Integrity.C3 >= experiment.Parameters.ThresholdPermille,
+                "The aligned regenerative loop restores the damaged boundary constraint.");
+            Assert(alignedRecoverySteps == 12,
+                "The registered boundary pulse recovers in exactly 12 discrete steps.");
+            Assert(RegenerativeCycleModel.IsOperational(alignedState, experiment.Parameters),
+                "The aligned system returns to an operational state after recovery.");
+
+            var misalignedFirst = RegenerativeCycleModel.Step(
+                experiment.InitialState, experiment.Parameters, experiment.Disturbance,
+                RepairTopology.MisalignedControl);
+            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille,
+                "The misaligned control performs the same total repair work in the pulse step.");
+
+            var misalignedState = misalignedFirst.State;
+            for (var step = 0; step < experiment.MaximumRecoverySteps; step++)
+            {
+                misalignedState = RegenerativeCycleModel.Step(
+                    misalignedState, experiment.Parameters, CycleDisturbance.None,
+                    RepairTopology.MisalignedControl).State;
+            }
+
+            Assert(misalignedState.Integrity.C3 < experiment.Parameters.ThresholdPermille,
+                "Repair redirected to decoy constraints does not restore the boundary constraint.");
+            Assert(!RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters),
+                "The equal-work misaligned control does not return to operation within the registered horizon.");
+
+            var recoveryGridCases = VerifyAnalyticRecoveryBound();
+            var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
+
+            var report = new
+            {
+                SchemaVersion = 1,
+                ExperimentId = experiment.ExperimentId,
+                ModelVersion = experiment.ModelVersion,
+                ConfigSha256 = configHash,
+                Units = experiment.Units,
+                Parameters = experiment.Parameters,
+                InitialState = experiment.InitialState,
+                Disturbance = experiment.Disturbance,
+                Aligned = new
+                {
+                    RecoverySteps = alignedRecoverySteps,
+                    BoundaryIntegrityPermille = alignedState.Integrity.C3,
+                    EnergyMicrojoules = alignedState.EnergyMicrojoules,
+                    Operational = RegenerativeCycleModel.IsOperational(alignedState, experiment.Parameters)
+                },
+                MisalignedControl = new
+                {
+                    StepsObserved = experiment.MaximumRecoverySteps,
+                    BoundaryIntegrityPermille = misalignedState.Integrity.C3,
+                    EnergyMicrojoules = misalignedState.EnergyMicrojoules,
+                    Operational = RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters)
+                },
+                AnalyticRecoveryGridCases = recoveryGridCases,
+                InsufficientReserveRejected = insufficientReserveRejected,
+                Interpretation = "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; equal total repair work redirected to non-critical decoys does not. This is a model result, not a biological law or empirical claim."
+            };
+            Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            {
+                WriteIndented = true
+            }));
+            Console.WriteLine($"PASS: {_assertions} scientific assertions.");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+            return 1;
+        }
+    }
+
+    private static int VerifyAnalyticRecoveryBound()
+    {
+        var cases = 0;
+        const int threshold = 500;
+        const int damage = 2;
+        const int initialBoundary = 400;
+        const long p2Cost = 20;
+        const long p3Cost = 20;
+        const long cycleCost = p2Cost + p3Cost;
+
+        for (var repair3 = 3; repair3 <= 10; repair3++)
+        {
+            var netRepair = repair3 - damage;
+            var deficit = threshold - initialBoundary;
+            var expectedSteps = (deficit + netRepair - 1) / netRepair;
+            var reserve = checked(expectedSteps * cycleCost);
+            var parameters = new CycleParameters(
+                threshold, damage, 10, 10, repair3, cycleCost, p2Cost, p3Cost,
+                checked(reserve + cycleCost));
+            var state = new CycleState(
+                new CycleIntegrity(900, 900, initialBoundary, 1000, 1000, 1000),
+                reserve);
+
+            var actualSteps = 0;
+            while (state.Integrity.C3 < threshold && actualSteps < expectedSteps + 1)
+            {
+                state = RegenerativeCycleModel.Step(
+                    state, parameters, CycleDisturbance.None,
+                    RepairTopology.RegenerativeClosure).State;
+                actualSteps++;
+            }
+
+            Assert(state.Integrity.C3 >= threshold,
+                $"Boundary repair rate {repair3} recovers with the analytically sufficient reserve.");
+            Assert(actualSteps == expectedSteps,
+                $"Boundary repair rate {repair3} recovers in the predicted {expectedSteps} steps.");
+            Assert(RegenerativeCycleModel.IsOperational(state, parameters),
+                $"Boundary repair rate {repair3} restores an operational process cycle.");
+            cases++;
+        }
+
+        return cases;
+    }
+
+    private static bool VerifyInsufficientReserveIsNotPredictedToRecover()
+    {
+        const int threshold = 500;
+        const int damage = 2;
+        const int repair3 = 10;
+        const int expectedSteps = 13;
+        const long cycleCost = 40;
+        var reserve = checked(expectedSteps * cycleCost - 1);
+        var parameters = new CycleParameters(
+            threshold, damage, 10, 10, repair3, cycleCost, 20, 20, reserve + cycleCost);
+        var state = new CycleState(
+            new CycleIntegrity(900, 900, 400, 1000, 1000, 1000),
+            reserve);
+
+        for (var step = 0; step < expectedSteps + 2; step++)
+        {
+            state = RegenerativeCycleModel.Step(
+                state, parameters, CycleDisturbance.None,
+                RepairTopology.RegenerativeClosure).State;
+        }
+
+        var rejected = state.Integrity.C3 < threshold &&
+            !RegenerativeCycleModel.IsOperational(state, parameters);
+        Assert(rejected, "One microjoule below the sufficient reserve bound does not recover the boundary cycle.");
+        return rejected;
+    }
+
+    private static string ReadConfigPath(string[] args)
+    {
+        if (args.Length != 2 || !string.Equals(args[0], "--config", StringComparison.Ordinal))
+            throw new ArgumentException("Usage: --config <experiment-config.json>");
+        var path = Path.GetFullPath(args[1]);
+        if (!File.Exists(path))
+            throw new FileNotFoundException("Experiment config file was not found.", path);
+        return path;
+    }
+
+    private static void Assert(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException("Assertion failed: " + message);
+        _assertions++;
+        Console.WriteLine("[PASS] " + message);
+    }
+
+    private sealed record ExperimentDefinition(
+        int SchemaVersion,
+        string ExperimentId,
+        string ModelVersion,
+        UnitDefinition Units,
+        CycleParameters Parameters,
+        CycleState InitialState,
+        CycleDisturbance Disturbance,
+        int MaximumRecoverySteps);
+
+    private sealed record UnitDefinition(string TimeStep, string Integrity, string Energy);
+}
