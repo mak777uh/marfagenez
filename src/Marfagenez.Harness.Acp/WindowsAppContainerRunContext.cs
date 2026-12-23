@@ -116,6 +116,11 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 "*" + packageSid + ":(OI)(CI)M",
                 "*S-1-5-18:(OI)(CI)F",
                 "*S-1-5-32-544:(OI)(CI)F");
+            ApplyAcl(tempPath,
+                "*" + userSid + ":(OI)(CI)F",
+                "*" + packageSid + ":(OI)(CI)M",
+                "*S-1-5-18:(OI)(CI)F",
+                "*S-1-5-32-544:(OI)(CI)F");
 
             var context = new WindowsAppContainerRunContext(profileName, packageSid, safeSid,
                 rootPath, workspacePath, protectedPath, localAppDataPath, tempPath);
@@ -148,6 +153,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         var source = Path.GetFullPath(sourceDirectory);
         if (!Directory.Exists(source))
             throw new DirectoryNotFoundException(source);
+        if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Staging refuses a reparse-point source directory.");
         var destination = Path.Combine(WorkspacePath, destinationName);
         if (Directory.Exists(destination) || File.Exists(destination))
             throw new IOException("Staging destination already exists.");
@@ -272,7 +279,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
     private sealed class SafeSidHandle : SafeHandleZeroOrMinusOneIsInvalid
     {
         public SafeSidHandle(IntPtr sid) : base(true) => SetHandle(sid);
-        protected override bool ReleaseHandle() => FreeSid(handle) != IntPtr.Zero;
+        protected override bool ReleaseHandle() => FreeSid(handle) == IntPtr.Zero;
     }
 
     private sealed class SidLease : IDisposable
