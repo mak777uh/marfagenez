@@ -1,6 +1,6 @@
 # Windows Job Object process-tree lifecycle probe
 
-Status: implementation contract; no runtime result is claimed by this document.
+Status: the separate WindowsIsolation JobTreeProbe contains a runtime child/grandchild membership, explicit termination, last-handle-close and breakaway probe. The ACP adapter additionally gains per-harness process and memory limits in this change; exact-head CI evidence is pending.
 
 ## Purpose
 
