@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Marfagenez.Harness.Broker;
 
@@ -8,7 +9,7 @@ internal static class Program
     private const string Digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     private static readonly Guid DefaultOperationId = Guid.Parse("00000000-0000-0000-0000-000000000001");
 
-    private static int Main()
+    private static async Task<int> Main()
     {
         try
         {
@@ -36,6 +37,7 @@ internal static class Program
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
             TestWireCodec();
+            await TestIdempotencyLedger();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization assertions.");
             return 0;
@@ -45,6 +47,145 @@ internal static class Program
             Console.Error.WriteLine(exception);
             return 1;
         }
+    }
+
+    private static async Task TestIdempotencyLedger()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezBrokerLedgerTests", Guid.NewGuid().ToString("N"));
+        var databasePath = Path.Combine(root, "broker.db");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var operationId = Guid.Parse("10000000-0000-0000-0000-000000000001");
+            var request = new BrokerLedgerRequest(
+                "run-ledger-1", operationId, Digest, BrokerOperations.ProgressAppend);
+            var executions = 0;
+
+            var first = await ledger.ExecuteAsync(request, async (connection, transaction, cancellationToken) =>
+            {
+                Interlocked.Increment(ref executions);
+                await using var command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText = """
+                    CREATE TABLE IF NOT EXISTS broker_test_effects (id INTEGER PRIMARY KEY, value TEXT NOT NULL);
+                    INSERT INTO broker_test_effects(value) VALUES ('one');
+                    """;
+                await command.ExecuteNonQueryAsync(cancellationToken);
+                return "{\"ok\":true,\"eventSequence\":1}";
+            });
+            Assert(first.Disposition == BrokerLedgerDisposition.Executed && first.ResponseJson == "{\"ok\":true,\"eventSequence\":1}",
+                "The first operation executes and returns its committed response.");
+
+            var replay = await ledger.ExecuteAsync(request, (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{\"wrong\":true}");
+            });
+            Assert(replay.Disposition == BrokerLedgerDisposition.Replayed &&
+                   replay.ResponseJson == first.ResponseJson && executions == 1,
+                "A duplicate key and digest replays the original response without executing again.");
+
+            var conflict = await ledger.ExecuteAsync(request with { RequestDigest = new string('b', 64) }, (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{\"wrong\":true}");
+            });
+            Assert(conflict.Disposition == BrokerLedgerDisposition.Conflict &&
+                   conflict.ResponseJson is null && executions == 1,
+                "Reusing an operation key with a different digest is a conflict, never a second execution.");
+
+            var recoveredLedger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var recovered = await recoveredLedger.GetAsync(request.RunId, request.OperationId);
+            Assert(recovered is not null && recovered.ResponseJson == first.ResponseJson &&
+                   recovered.RequestDigest == request.RequestDigest,
+                "A committed result survives closing and reopening the broker ledger.");
+
+            var audit = await recoveredLedger.ReadAuditAsync(request.RunId);
+            Assert(audit.Count == 3 &&
+                   audit.Select(item => item.Outcome).SequenceEqual(
+                       ["COMPLETED", "REPLAYED", "IDEMPOTENCY_CONFLICT"]),
+                "Completion, replay and digest conflict are durably audited in order.");
+
+            var concurrentRequest = request with
+            {
+                OperationId = Guid.Parse("10000000-0000-0000-0000-000000000002"),
+                RequestDigest = new string('c', 64)
+            };
+            var concurrentExecutions = 0;
+            var concurrentResults = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+                recoveredLedger.ExecuteAsync(concurrentRequest, async (_, _, cancellationToken) =>
+                {
+                    Interlocked.Increment(ref concurrentExecutions);
+                    await Task.Delay(25, cancellationToken);
+                    return "{\"ok\":true}";
+                })));
+            Assert(concurrentExecutions == 1 &&
+                   concurrentResults.Count(item => item.Disposition == BrokerLedgerDisposition.Executed) == 1 &&
+                   concurrentResults.Count(item => item.Disposition == BrokerLedgerDisposition.Replayed) == 7,
+                "Concurrent duplicate requests serialize to exactly one execution and seven replays.");
+
+            var retryRequest = request with
+            {
+                OperationId = Guid.Parse("10000000-0000-0000-0000-000000000003"),
+                RequestDigest = new string('d', 64)
+            };
+            var rolledBack = false;
+            try
+            {
+                await recoveredLedger.ExecuteAsync(retryRequest, async (connection, transaction, cancellationToken) =>
+                {
+                    await using var command = connection.CreateCommand();
+                    command.Transaction = transaction;
+                    command.CommandText = """
+                        CREATE TABLE IF NOT EXISTS broker_rollback_probe (id INTEGER PRIMARY KEY);
+                        INSERT INTO broker_rollback_probe DEFAULT VALUES;
+                        """;
+                    await command.ExecuteNonQueryAsync(cancellationToken);
+                    throw new InvalidOperationException("Simulated crash before commit.");
+                });
+            }
+            catch (InvalidOperationException exception) when (exception.Message == "Simulated crash before commit.")
+            {
+                rolledBack = true;
+            }
+            Assert(rolledBack && await recoveredLedger.GetAsync(retryRequest.RunId, retryRequest.OperationId) is null,
+                "A handler failure rolls back the idempotency record and transactional side effects.");
+
+            var retried = await recoveredLedger.ExecuteAsync(retryRequest, (_, _, _) =>
+                Task.FromResult("{\"recovered\":true}"));
+            Assert(retried.Disposition == BrokerLedgerDisposition.Executed,
+                "A request whose transaction rolled back can safely retry with the same idempotency key.");
+
+            await ExpectThrowsAsync<ArgumentException>(
+                () => BrokerIdempotencyLedger.OpenAsync(@"\\server\share\broker.db"),
+                "UNC database paths are rejected; the ledger must live on a local kernel-owned volume.");
+            await ExpectThrowsAsync<ArgumentException>(
+                () => recoveredLedger.ExecuteAsync(request with { RequestDigest = "not-a-digest" },
+                    (_, _, _) => Task.FromResult("{}")),
+                "Malformed request digests are rejected before opening a write transaction.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            await action();
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        throw new InvalidOperationException(message);
     }
 
     private static void TestWireCodec()
