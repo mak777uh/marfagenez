@@ -1038,6 +1038,12 @@ internal static class Program
             }
             Assert(!await migrated.VerifyTaskJournalLegacyBaselineAsync("migration-task-run"),
                 "An altered retained v1 event invalidates the recomputed legacy baseline.");
+            var corruptChain = await migrated.VerifyTaskJournalChainAsync("migration-task-run");
+            Assert(!corruptChain.IsValid && corruptChain.ErrorCode == "LEGACY_BASELINE_MISMATCH",
+                "The full v2 verifier fails closed when retained v1 history no longer matches its baseline.");
+            Assert(await migrated.ClassifyTaskJournalRecoveryAsync("migration-task-run") ==
+                   BrokerTaskJournalRecoveryState.Corrupt,
+                "A tampered legacy baseline classifies the task journal as corrupt.");
 
         // A malformed legacy timestamp forces failure after v2 DDL begins.
         // SQLite must roll back both schema and metadata to v1.
