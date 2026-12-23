@@ -328,10 +328,10 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.references",
             description = "Find incoming compiler-resolved source references for an exact indexed symbol name or qualified name.",
-            inputSchema = ObjectSchema(
+            inputSchema = ObjectSchemaWithRequired(
+                ["symbol"],
                 ("symbol", StringSchema(512)),
-                ("limit", IntegerSchema(1, 200)),
-                required: ["symbol"])
+                ("limit", IntegerSchema(1, 200)))
         }
     ];
 
