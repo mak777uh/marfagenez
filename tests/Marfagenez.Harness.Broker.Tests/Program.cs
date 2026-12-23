@@ -91,8 +91,15 @@ internal static class Program
         BrokerDenyReason expected)
     {
         var result = BrokerAuthorization.Evaluate(request, binding, authority, Now);
-        Assert(result.Decision == BrokerDecision.Denied && result.Reason == expected,
-            $"Expected denial reason {expected}, received {result.Decision}/{result.Reason}.");
+        var expectedDecision = expected switch
+        {
+            BrokerDenyReason.UnknownOperation => BrokerDecision.Unknown,
+            BrokerDenyReason.BindingUnavailable => BrokerDecision.Unavailable,
+            BrokerDenyReason.InvalidRequest => BrokerDecision.Invalid,
+            _ => BrokerDecision.Denied
+        };
+        Assert(result.Decision == expectedDecision && result.Reason == expected,
+            $"Expected {expectedDecision}/{expected}, received {result.Decision}/{result.Reason}.");
     }
 
     private static void Assert(bool condition, string message)
