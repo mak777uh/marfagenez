@@ -69,11 +69,11 @@ public sealed class BrokerIdempotencyLedger
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
+        if (!Path.IsPathFullyQualified(databasePath) ||
+            databasePath.StartsWith(@"\\", StringComparison.Ordinal))
+            throw new ArgumentException("The broker ledger must use an absolute local filesystem path.", nameof(databasePath));
         var fullPath = Path.GetFullPath(databasePath);
-        if (!Path.IsPathFullyQualified(fullPath) ||
-            fullPath.StartsWith(@"\\", StringComparison.Ordinal) ||
-            fullPath.StartsWith(@"\?\", StringComparison.Ordinal) ||
-            fullPath.StartsWith(@"\.\", StringComparison.Ordinal))
+        if (fullPath.StartsWith(@"\\", StringComparison.Ordinal))
             throw new ArgumentException("The broker ledger must use an absolute local filesystem path.", nameof(databasePath));
 
         var directory = Path.GetDirectoryName(fullPath)
@@ -220,7 +220,7 @@ public sealed class BrokerIdempotencyLedger
                 reader.GetString(4),
                 reader.GetString(5),
                 reader.IsDBNull(6) ? null : reader.GetString(6),
-                DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)));
+                DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.None)));
         }
         return events;
     }
@@ -396,6 +396,7 @@ public sealed class BrokerIdempotencyLedger
                                character is '.' or '_' or ':' or '-');
 
     private static bool IsSha256(string value) =>
+        !string.IsNullOrEmpty(value) &&
         value.Length == 64 &&
         value.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 }
