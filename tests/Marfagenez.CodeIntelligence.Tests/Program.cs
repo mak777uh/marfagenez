@@ -24,6 +24,7 @@ internal static class Program
             TestReparsePointBoundary(tempRoot, outsideRoot);
             TestHardLinkBoundary(tempRoot, outsideRoot);
             TestCodeIndexStoreAtomicPublication(tempRoot, outsideRoot);
+            TestRoslynSemanticIndexing(outsideRoot);
 
             Console.WriteLine($"PASS: {_assertions} assertions.");
             return 0;
@@ -290,6 +291,92 @@ internal static class Program
             "The immutable archive path inside the workspace cannot be used as an index root.");
         Assert(!Directory.Exists(archiveIndexRoot),
             "Rejected archive index path is not created.");
+    }
+
+    private static void TestRoslynSemanticIndexing(string outsideRoot)
+    {
+        var workspace = Path.Combine(outsideRoot, "roslyn-semantic-workspace");
+        Write(workspace, "src/Alpha.cs",
+            "namespace Sample;\n" +
+            "public class Alpha\n" +
+            "{\n" +
+            "    public int Add(int left, int right) => left + right;\n" +
+            "}\n");
+
+        Write(workspace, "src/Beta.cs",
+            "using System;\n" +
+            "namespace Sample;\n" +
+            "public class Beta\n" +
+            "{\n" +
+            "    private readonly Alpha _alpha = new();\n" +
+            "    public int Run() => _alpha.Add(2, 3);\n" +
+            "    public object DynamicRun(dynamic target) => target.Run();\n" +
+            "    public void Output() => Console.WriteLine(\"ok\");\n" +
+            "}\n");
+
+        var snapshot = WorkspaceScanner.Scan(workspace);
+        var extracted = new CSharpIndexer().Extract(workspace, snapshot);
+
+        Assert(extracted.Symbols.Any(symbol => symbol.Name == "Alpha" && symbol.Kind == "NamedType"),
+            "Roslyn extracts C# type declarations.");
+        Assert(extracted.Symbols.Any(symbol => symbol.Name == "Add" && symbol.Kind == "Method"),
+            "Roslyn extracts method declarations.");
+        Assert(extracted.Symbols.All(symbol =>
+                symbol.ByteStart >= 0 &&
+                symbol.ByteEnd >= symbol.ByteStart &&
+                symbol.LineStart >= 1 &&
+                symbol.LineEnd >= symbol.LineStart),
+            "Roslyn symbol locators contain valid byte and line ranges.");
+        Assert(extracted.Relations.Any(relation =>
+                relation.RelationKind == "CALLS" &&
+                relation.TargetDisplay.Contains("Add", StringComparison.Ordinal) &&
+                relation.ResolutionState == "COMPILER_RESOLVED"),
+            "Roslyn resolves an internal method call through its semantic model.");
+        Assert(extracted.Relations.Any(relation =>
+                relation.RelationKind == "CALLS" &&
+                relation.TargetDisplay.Contains("Run", StringComparison.Ordinal) &&
+                relation.ResolutionState == "UNRESOLVED"),
+            "Dynamic invocation remains explicitly unresolved.");
+        Assert(extracted.Relations.Any(relation =>
+                relation.RelationKind == "CALLS" &&
+                relation.TargetDisplay.Contains("WriteLine", StringComparison.Ordinal) &&
+                relation.ResolutionState == "RESOLVED_EXTERNAL_NOT_INDEXED"),
+            "External framework methods are not misrepresented as indexed source targets.");
+        Assert(extracted.Coverage.FilesSeen == 2 &&
+               extracted.Coverage.FilesParsed == 2 &&
+               extracted.Coverage.FilesFailed == 0,
+            "Roslyn parser coverage reports exact C# file counts.");
+        Assert(extracted.Coverage.CallsResolved >= 1 &&
+               extracted.Coverage.CallsUnresolved >= 2,
+            "Roslyn reports resolved and unresolved call coverage separately.");
+
+        var indexRoot = Path.Combine(outsideRoot, "roslyn-semantic-index");
+        var store = new CodeIndexStore(indexRoot, workspace);
+        var published = store.PublishSnapshot(snapshot, extracted);
+        var generationId = published.GenerationId
+            ?? throw new InvalidOperationException("Roslyn index generation id was not assigned.");
+
+        Assert(store.SearchSymbols("Add", "Method", 20).Any(symbol => symbol.Name == "Add"),
+            "C# symbols are persisted and searchable.");
+        var incomingCalls = store.SearchIncomingRelations("Add", "CALLS", 20);
+        Assert(incomingCalls.Any(relation =>
+                relation.Relation.EvidenceRelativePath == "src/Beta.cs" &&
+                relation.SourceQualifiedName is not null &&
+                relation.SourceQualifiedName.Contains("Beta.Run", StringComparison.Ordinal)),
+            "Incoming call queries return exact source locators and enclosing method identities.");
+        var parserCoverage = store.GetParserCoverage(generationId).Single();
+        Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
+               parserCoverage.FilesParsed == 2 &&
+               parserCoverage.CallsResolved == extracted.Coverage.CallsResolved,
+            "Roslyn parser provenance and coverage round-trip through SQLite.");
+
+        Write(workspace, "src/Broken.cs",
+            "namespace Sample; public class Broken { public void Invalid( }\n");
+        var malformedSnapshot = WorkspaceScanner.Scan(workspace);
+        var malformedIndex = new CSharpIndexer().Extract(workspace, malformedSnapshot);
+        Assert(malformedIndex.Coverage.SyntaxDiagnostics > 0 &&
+               malformedIndex.Coverage.CoverageState == "PARTIAL",
+            "Syntax errors reduce parser coverage instead of being silently accepted.");
     }
 
     private static void Write(string root, string relativePath, string content)
