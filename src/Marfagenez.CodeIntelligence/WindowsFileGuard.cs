@@ -556,8 +556,9 @@ internal static class WindowsFileGuard
             }
 
             var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-            var firstByte = buffer.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }) ? 3 : 0;
-            var text = encoding.GetString(buffer, firstByte, buffer.Length - firstByte);
+            // Preserve a UTF-8 BOM as U+FEFF so Roslyn character spans still map to
+            // the original byte offsets in the source file.
+            var text = encoding.GetString(buffer);
             return new VerifiedTextRead(true, text, digest, null);
         }
         catch (UnauthorizedAccessException)
