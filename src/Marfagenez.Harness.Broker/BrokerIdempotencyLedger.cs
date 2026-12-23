@@ -375,6 +375,7 @@ public sealed class BrokerIdempotencyLedger
         if (!IsOpaqueId(request.RunId) ||
             request.OperationId == Guid.Empty ||
             !IsSha256(request.RequestDigest) ||
+            string.IsNullOrEmpty(request.Operation) ||
             !BrokerOperations.All.Contains(request.Operation))
             throw new ArgumentException("Broker ledger request identity, digest or operation is invalid.", nameof(request));
     }
