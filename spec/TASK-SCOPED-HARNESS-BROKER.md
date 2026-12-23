@@ -118,6 +118,8 @@ Do not log full evidence contents, secrets, environment values, private reasonin
 
 ## 9. Run state and revocation
 
+The kernel-owned authority store appends `REGISTERED`, `REVOKED`, and `STATE_TRANSITION` events in the same SQLite transaction as the corresponding authority mutation. Lifecycle events form a per-run SHA-256 hash chain and expose only run ID, binding digest, state transition, revocation flag, and timestamp. Repeated revocation and compare-and-swap transition failures do not append duplicate events. The chain detects interior modification, deletion, or reordering; it does not detect tail truncation unless a checkpoint is retained outside the ledger. Schema v3 migrates existing v1/v2 ledgers transactionally; historical runs are not backfilled because their original lifecycle events cannot be reconstructed reliably.
+
 The broker accepts operations only while the authoritative run state permits them. Cancellation immediately blocks new mutations; in-flight work is cancelled or reconciled before terminalization. Sealing a run closes staging and write operations. Expiry and revocation are checked on each call, not only at process launch.
 
 A crashed harness does not invalidate already sealed artifacts. Unsealed staged artifacts remain non-authoritative and are reconciled/quarantined during recovery. Retrying work creates a new attempt and binding; it does not silently reuse the prior attempt's write authority.
