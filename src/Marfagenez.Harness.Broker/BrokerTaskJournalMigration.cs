@@ -49,6 +49,18 @@ public sealed partial class BrokerIdempotencyLedger
                 PRIMARY KEY(task_run_id, sequence),
                 FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
                 FOREIGN KEY (actor_agent_id) REFERENCES broker_task_agents(agent_id) ON DELETE RESTRICT
+            CREATE TRIGGER broker_task_journal_entries_no_update
+            BEFORE UPDATE ON broker_task_journal_entries
+            BEGIN
+                SELECT RAISE(ABORT, 'Task journal v2 entries are append-only.');
+            END;
+
+            CREATE TRIGGER broker_task_journal_entries_no_delete
+            BEFORE DELETE ON broker_task_journal_entries
+            BEGIN
+                SELECT RAISE(ABORT, 'Task journal v2 entries are append-only.');
+            END;
+
             ) WITHOUT ROWID;
             """, cancellationToken);
 
