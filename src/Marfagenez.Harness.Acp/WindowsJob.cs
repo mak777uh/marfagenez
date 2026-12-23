@@ -61,7 +61,7 @@ internal sealed class WindowsJob : IDisposable
     public static WindowsJob CreateAndAssign(Process process)
     {
         ArgumentNullException.ThrowIfNull(process);
-        var job = CreateConfigured();
+        var job = CreateConfigured(64, 4L * 1024 * 1024 * 1024);
         try
         {
             job.AssignAndVerify(process.Handle);
