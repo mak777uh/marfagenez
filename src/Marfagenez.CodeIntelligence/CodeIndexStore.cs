@@ -467,32 +467,10 @@ public sealed class CodeIndexStore
     {
         foreach (var path in new[] { DatabasePath, DatabasePath + "-wal", DatabasePath + "-shm" })
         {
-            if (!PathEntryExists(path))
-            {
-                continue;
-            }
-
-            if (!WindowsFileGuard.IsVerifiedRegularFile(path, _indexRoot, out var reason))
+            if (!WindowsFileGuard.IsRegularFileOrAbsent(path, _indexRoot, out _, out var reason))
             {
                 throw new IOException($"SQLite index artifact is outside the safe index root ({reason}).");
             }
-        }
-    }
-
-    private static bool PathEntryExists(string path)
-    {
-        try
-        {
-            _ = File.GetAttributes(path);
-            return true;
-        }
-        catch (FileNotFoundException)
-        {
-            return false;
-        }
-        catch (DirectoryNotFoundException)
-        {
-            return false;
         }
     }
 
