@@ -4,6 +4,8 @@
 
 P0 должен зафиксировать harness inventory: product/version/build, binary hash, adapter/transport version, profile/config/plugin/skill digests, session persistence/resume/cancel, event coverage, permission mode, sandbox tier, credential location (без значений секретов) and child-process behavior. Harness installation alone does not count as validation.
 
+**H0 discovery utility:** `scripts/inventory-native-harnesses.ps1` provides read-only, local-only installation discovery for candidate native harnesses. The latest version through commit `ccfa581882a0086be69ab941a1571a6d59650a88` passed Windows Server 2025 run #238 (98 assertions, including seven candidate IDs, unique identifiers, no launch/config/credential/session/network/state-change declarations and no credential-value fields). This validates the discovery script and CI contract, not the software inventory of the target Windows 11 host. Actual local H0 discovery remains UNKNOWN until run on that host; the tool intentionally does not query product versions, credentials, profiles, native session storage, transport or lifecycle.
+
 P0 должен зафиксировать: Windows edition/build, x64, PowerShell version, .NET SDK/runtime, CPython version, Lean/Mathlib toolchain, SQLite provider/version/compile options, NTFS volume identity/free space, locale, path-length settings, CPU/RAM/VRAM, idle and loaded process counts.
 
 Отдельные workload: один task, 1 000 tasks, 10 workers, 100 000 audit events, repeated crash/restart, deterministic replay, local CAS write/read, backup/restore. Измерять wall-time, p50/p95, CPU, peak RAM/VRAM, disk growth и recovery time.
