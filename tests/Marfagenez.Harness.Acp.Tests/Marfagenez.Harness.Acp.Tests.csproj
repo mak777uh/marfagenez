@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Marfagenez.Harness.Acp/Marfagenez.Harness.Acp.csproj" />
+    <ProjectReference Include="../../src/Marfagenez.Harness.Host/Marfagenez.Harness.Host.csproj" />
   </ItemGroup>
 </Project>
