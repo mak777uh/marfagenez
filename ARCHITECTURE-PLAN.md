@@ -1701,7 +1701,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - This is a pure validation layer only. No SQLite persistence, authority-bound actor/session registration, lease storage, hash-chain append, recovery or process-liveness proof is implemented yet.
 
 
-### 18.16. EXP-003 expanded initial-state grid and PR #76 merge (2026-12-23)
+### 18.15. EXP-003 expanded initial-state grid and PR #76 merge (2026-12-23)
 
 **Task Journal PR #76 — merged**
 - Exact head `e19553ad6f7a917dd3cfff8c91e7531a0a402545`; Windows CI run `51299376045` passed (166 broker assertions).
