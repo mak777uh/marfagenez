@@ -16,12 +16,10 @@ if ($LASTEXITCODE -ne 0 -or (($sdks -join [Environment]::NewLine) -notmatch '(?m
     throw '.NET 10 SDK is required to run the code-intelligence tests.'
 }
 
-& dotnet run --project $project --configuration Release --no-launch-profile
+& dotnet restore $project --force-evaluate
 if ($LASTEXITCODE -ne 0) {
-    throw "Code-intelligence tests failed with exit code $LASTEXITCODE."
+    throw "NuGet restore failed with exit code $LASTEXITCODE."
 }
-
-Write-Host '[PASS] First-party code-intelligence snapshot tests passed.'
 
 $lockFiles = @(
     (Join-Path $RepoRoot 'src/Marfagenez.CodeIntelligence/packages.lock.json'),
@@ -35,6 +33,13 @@ foreach ($lockFile in $lockFiles) {
     Get-Content -LiteralPath $lockFile -Raw -Encoding utf8 | Write-Output
     Write-Host "=== LOCKFILE END ==="
 }
+
+& dotnet run --project $project --configuration Release --no-launch-profile --no-restore
+if ($LASTEXITCODE -ne 0) {
+    throw "Code-intelligence tests failed with exit code $LASTEXITCODE."
+}
+
+Write-Host '[PASS] First-party code-intelligence snapshot tests passed.'
 
 $entrypoint = Join-Path $RepoRoot 'run.ps1'
 $entrypointArguments = @('code', 'inventory', '--workspace', $RepoRoot)
