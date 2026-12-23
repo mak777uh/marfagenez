@@ -23,7 +23,7 @@
 - Codebase Memory MCP v0.13.0 and Serena remain external comparators only; neither is a required runtime dependency. The old v0.13.0 broker allowlist remains useful only for an isolated benchmark.
 
 ## DEC-0005 — First-party Code Intelligence Engine
-- **Статус:** принято владельцем 2026-12-23; OWN-0 desk audit is recorded and OWN-1a snapshot inventory is implemented. Graph/index persistence and harness integration remain pending.
+- **Статус:** принято владельцем 2026-12-23; OWN-0 desk audit, OWN-1a snapshot inventory, OWN-1b SQLite generation store and operator CLI (`code inventory/index/status`) are implemented in source. Exact Windows CI validation is pending; parser graph, query broker and main-harness integration remain pending.
 - **Решение:** Marfagenez owns the code-intelligence engine, normalized graph/index schema, source snapshot binding, provenance, CLI and brokered MCP interface. External repositories are component donors and disposable comparators only; no external provider is a required runtime dependency.
 - **Implementation:** C#/.NET 10 owns the control plane, CLI/MCP broker and provenance; SQLite code index on local NTFS. Select C# vs a vendored Rust extraction/graph worker only after the CodeGraph-Rust-vs-C# same-task benchmark. Keep the Marfagenez-facing schema and lifecycle authoritative.
 - **Reuse policy:** copy only pinned, license-compatible components after per-file license and notice review; retain attribution and modification records. No GPL/AGPL/PolyForm Noncommercial/unknown-license code in the default core. Prefer clean-room reimplementation for small ideas. Do not copy entire apps or inherit their runtimes/installers.
