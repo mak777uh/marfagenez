@@ -5,6 +5,7 @@ namespace Marfagenez.Harness.Broker;
 public static class BrokerOperations
 {
     public const string TaskDescribe = "task.describe";
+    public const string TaskCheckpointAppend = "task.checkpoint.append";
     public const string EvidenceRead = "evidence.read";
     public const string ArtifactStage = "artifact.stage";
     public const string ArtifactSeal = "artifact.seal";
@@ -15,7 +16,7 @@ public static class BrokerOperations
 
     public static ImmutableHashSet<string> All { get; } =
         ImmutableHashSet.Create(StringComparer.Ordinal,
-            TaskDescribe, EvidenceRead, ArtifactStage, ArtifactSeal,
+            TaskDescribe, TaskCheckpointAppend, EvidenceRead, ArtifactStage, ArtifactSeal,
             ProgressAppend, ClaimPropose, RunCancel, WorkspaceDiff);
 }
 
@@ -56,7 +57,8 @@ public enum BrokerDenyReason
     SourceNotAllowlisted,
     SourceNotFound,
     IdempotencyConflict,
-    InvalidRequest
+    InvalidRequest,
+    AgentSessionMismatch
 }
 
 public sealed record BrokerCapabilityGrant(long MaximumRequests, long MaximumBytesPerRequest, long MaximumTotalBytes);
