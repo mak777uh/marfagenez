@@ -34,6 +34,7 @@ public enum BrokerDecision
     Allowed,
     Denied,
     Invalid,
+    Unknown,
     Unavailable
 }
 
