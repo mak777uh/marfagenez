@@ -1173,10 +1173,10 @@ public sealed class CodeIndexStore
             command.CommandText =
                 """
                 INSERT INTO symbol_definitions
-                    (generation_id, symbol_id, relative_path, name, qualified_name, kind,
+                    (generation_id, symbol_id, project_root, relative_path, name, qualified_name, kind,
                      signature, documentation_id, byte_start, byte_end, line_start, line_end, language)
                 VALUES
-                    ($generation_id, $symbol_id, $relative_path, $name, $qualified_name, $kind,
+                    ($generation_id, $symbol_id, $project_root, $relative_path, $name, $qualified_name, $kind,
                      $signature, $documentation_id, $byte_start, $byte_end, $line_start, $line_end, $language);
                 """;
 
@@ -1185,6 +1185,7 @@ public sealed class CodeIndexStore
                 command.Parameters.Clear();
                 command.Parameters.AddWithValue("$generation_id", generationId);
                 command.Parameters.AddWithValue("$symbol_id", symbol.SymbolId);
+                command.Parameters.AddWithValue("$project_root", symbol.ProjectRoot);
                 command.Parameters.AddWithValue("$relative_path", symbol.RelativePath);
                 command.Parameters.AddWithValue("$name", symbol.Name);
                 command.Parameters.AddWithValue("$qualified_name", symbol.QualifiedName);
@@ -1207,10 +1208,10 @@ public sealed class CodeIndexStore
                 """
                 INSERT INTO code_relations
                     (generation_id, source_symbol_id, target_symbol_id, relation_kind, resolution_state,
-                     resolver_id, evidence_relative_path, byte_start, byte_end, line_start, line_end, target_display)
+                     resolver_id, project_root, evidence_relative_path, byte_start, byte_end, line_start, line_end, target_display)
                 VALUES
                     ($generation_id, $source_symbol_id, $target_symbol_id, $relation_kind, $resolution_state,
-                     $resolver_id, $evidence_relative_path, $byte_start, $byte_end, $line_start, $line_end, $target_display);
+                     $resolver_id, $project_root, $evidence_relative_path, $byte_start, $byte_end, $line_start, $line_end, $target_display);
                 """;
 
             foreach (var relation in index.Relations)
@@ -1222,6 +1223,7 @@ public sealed class CodeIndexStore
                 command.Parameters.AddWithValue("$relation_kind", relation.RelationKind);
                 command.Parameters.AddWithValue("$resolution_state", relation.ResolutionState);
                 command.Parameters.AddWithValue("$resolver_id", relation.ResolverId);
+                command.Parameters.AddWithValue("$project_root", relation.ProjectRoot);
                 command.Parameters.AddWithValue("$evidence_relative_path", relation.EvidenceRelativePath);
                 command.Parameters.AddWithValue("$byte_start", relation.ByteStart);
                 command.Parameters.AddWithValue("$byte_end", relation.ByteEnd);
@@ -1238,17 +1240,18 @@ public sealed class CodeIndexStore
             transaction,
             """
             INSERT INTO parser_coverage
-                (generation_id, language, parser_id, files_seen, files_parsed, files_failed,
+                (generation_id, language, parser_id, semantic_context_state, files_seen, files_parsed, files_failed,
                  syntax_diagnostics, symbols_extracted, calls_resolved, calls_ambiguous,
                  calls_unresolved, coverage_state, diagnostics_digest)
             VALUES
-                ($generation_id, $language, $parser_id, $files_seen, $files_parsed, $files_failed,
+                ($generation_id, $language, $parser_id, $semantic_context_state, $files_seen, $files_parsed, $files_failed,
                  $syntax_diagnostics, $symbols_extracted, $calls_resolved, $calls_ambiguous,
                  $calls_unresolved, $coverage_state, $diagnostics_digest);
             """,
             ("$generation_id", generationId),
             ("$language", coverage.Language),
             ("$parser_id", coverage.ParserId),
+            ("$semantic_context_state", coverage.SemanticContextState),
             ("$files_seen", coverage.FilesSeen),
             ("$files_parsed", coverage.FilesParsed),
             ("$files_failed", coverage.FilesFailed),
