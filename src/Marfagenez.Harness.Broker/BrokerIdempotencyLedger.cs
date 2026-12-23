@@ -54,7 +54,7 @@ public sealed record BrokerAuditEvent(
 /// External effects must be represented by an outbox record committed here and
 /// delivered by a separately idempotent worker.
 /// </summary>
-public sealed class BrokerIdempotencyLedger
+public sealed partial class BrokerIdempotencyLedger
 {
     private const int SchemaVersion = 2;
     private const int MaximumResponseBytes = 1_048_576;
