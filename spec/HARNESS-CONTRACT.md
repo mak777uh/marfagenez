@@ -174,3 +174,20 @@ Compare equivalent frozen inputs, context budget, model/provider where practical
 - H6 — science/evolution: reproducible experiment, practical task, independent evaluation, P-world leakage and durable self-improvement.
 
 No harness is approved for unattended autonomous use until the relevant H0–H4 profile gates pass on Windows 11 x64.
+
+
+## 12. Local H0 installation discovery
+
+The first-pass Windows discovery utility is \`scripts/inventory-native-harnesses.ps1\`:
+
+~~~powershell
+pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
+~~~
+
+It is a read-only discovery aid, not a harness adapter or approval gate. It checks a small explicit list of candidate command aliases and standard HKLM/HKCU uninstall metadata. For commands found on PATH it records the command path, file SHA-256 where bounded and readable, file/product version metadata where present, and Authenticode status for supported file types. It does not execute candidate harnesses or invoke \`--version\`.
+
+The inventory deliberately does not read harness configuration, model/provider settings, credentials, API tokens, plugin/skill manifests, conversation/session stores, or native logs. It performs no network access, installation, update, or machine-state change. An optional absolute \`-OutputPath\` writes a UTF-8 JSON copy to an already-existing parent directory; otherwise the report is emitted to stdout.
+
+Candidate aliases and uninstall display names are heuristic. \`NOT_FOUND_BY_THIS_DISCOVERY\` is not proof that a harness is absent. File version metadata is not necessarily the product release version. A discovery result does not establish native transport, session lifecycle, cancellation/resume, event observability, permission behavior, OS isolation or sandbox quality.
+
+This utility only closes the machine-local **installation-discovery portion** of H0. The remaining H0 capability inventory still requires a reviewed, version-specific adapter/API inspection and non-destructive conformance probes. Never promote a harness to unattended use from this inventory alone.
