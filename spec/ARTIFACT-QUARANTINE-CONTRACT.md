@@ -1,6 +1,6 @@
 # Artifact quarantine and sealing contract
 
-Status: in-memory prototype plus durable SQLite kernel-side state store; not a production artifact service.
+Status: in-memory state-machine prototype plus durable SQLite kernel-side state store; neither is a production artifact service.
 
 ## Security boundary
 
@@ -12,8 +12,8 @@ The quarantine implementations accept bytes only through trusted kernel library 
 
 `STAGED -> REJECTED`
 
-- **STAGED**: kernel copied the bytes, checked the opaque run/artifact IDs, artifact class, closed media-type set, UTC timestamp and size bounds, and computed SHA-256. A per-run byte quota is reserved under the same in-process lock as insertion.
-- **VALIDATED**: a kernel-selected validator accepted a private byte copy. The digest is recomputed after validation and the state transition is compare-and-swap guarded. Validator version is recorded.
+- **STAGED**: the kernel copies the bytes, checks the opaque run/artifact IDs, artifact class, closed media-type set, UTC timestamp and size bounds, and computes SHA-256. In the durable implementation, insertion, per-run quota reservation and audit append share one SQLite `BEGIN IMMEDIATE` transaction; the in-memory prototype uses an in-process lock.
+- **VALIDATED**: trusted kernel code records the outcome of validation performed externally on a private byte copy. The durable store records the validator version and guards the state transition; it does not launch or sandbox the validator. The in-memory prototype's validator callback is trusted in-process code.
 - **REJECTED**: a validator rejected the content. Rejected bytes are never publishable.
 - **SEALED**: only a VALIDATED artifact with the exact expected digest can transition to SEALED. The digest is recomputed at seal time. Exact seal retries are idempotent.
 
@@ -22,7 +22,7 @@ Artifact IDs are globally immutable within the quarantine instance. Exact duplic
 ## Limits
 
 - Maximum single artifact: 16 MiB.
-- Default run quarantine budget: 64 MiB (configurable up to 1 GiB).
+- Durable SQLite store: fixed 64 MiB aggregate run budget. The separate in-memory prototype supports a configurable budget; that configurability does not apply to the durable store.
 - Accepted media types: JSON, plain text, Markdown, CSV and PDF.
 - Artifact classes are short identifier tokens, not paths.
 - No archive extraction occurs during staging or validation.
