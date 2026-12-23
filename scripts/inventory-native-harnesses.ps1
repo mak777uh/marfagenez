@@ -97,7 +97,7 @@ function Get-ExecutableEvidence {
     $record = [ordered]@{
         CommandName = $CommandName
         CommandType = 'PATH_FILE'
-        Path = $path
+        Path = $Path
         FileLength = $null
         FileVersion = $null
         ProductVersion = $null
