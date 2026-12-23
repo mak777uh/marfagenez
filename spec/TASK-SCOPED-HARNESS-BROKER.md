@@ -1,0 +1,172 @@
+---
+id: TASK-SCOPED-HARNESS-BROKER-v1
+status: contract / implementation-pending
+platform: Windows 11 x64 native only
+---
+
+# Task-scoped Harness Broker v1
+
+## 1. Purpose
+
+The broker is the only bridge between a native harness run and Marfagenez-owned research state. It grants narrowly scoped operations over one immutable task/run envelope. It is not an agent loop, a shell proxy, a general filesystem API, a Git credential helper, or a replacement for the harness's native tools.
+
+The ACP transport in `Marfagenez.Harness.Acp` owns protocol framing and one child process/session. The broker owns outer authorization, idempotency, task-scoped reads, artifact publication, and audit records. A transport may be ACP, a vendor SDK, app-server, or another reviewed adapter; the same broker contract applies.
+
+## 2. Trust boundaries
+
+- Harness process, native plugins, model output, tool arguments, session IDs, event payloads, and workspace files are untrusted.
+- Broker policy and task/run records are authoritative. Harness self-reports are not.
+- Broker storage credentials, SQLite write handles, CAS administration, Git credentials, evaluator secrets, sealed holdouts, and archive roots never enter the harness process.
+- The broker must not trust a path, task ID, run ID, capability name, digest, or artifact status merely because the harness supplied it.
+- Job Objects provide process-tree lifecycle control only. They do not enforce broker authorization or OS isolation.
+- A broker response is a capability-limited result, not a transferable bearer token. No ambient authority is implied by knowing an ID.
+
+## 3. Immutable run binding
+
+Before launch, the kernel creates a signed/hashed `BrokerRunBinding` containing:
+
+- `task_id`, `run_id`, `attempt`, immutable task-contract digest;
+- workspace identity and canonical root, repository/worktree ref and allowed write root;
+- harness ID, exact version/build, adapter ID/version, profile digest and native session reference (once created);
+- a sorted, explicit capability allowlist with operation-specific limits;
+- read-source manifest: immutable source IDs, permitted ranges/locators and source digests;
+- resource limits: request count, bytes read, artifact count/bytes, wall-clock expiry;
+- broker policy version and creation timestamp.
+
+The binding is created by the kernel, never by the harness. A run cannot change its task, workspace, profile, source manifest, or grants after launch. A changed scope creates a new run binding.
+
+The broker verifies the binding against authoritative kernel state on every operation. A signature/hash detects mutation; it does not replace authorization or revocation checks.
+
+## 4. Minimal operation surface
+
+Only these operation families may be exposed initially:
+
+| Operation | Purpose | Default |
+|---|---|---|
+| `task.describe` | Read immutable objective, scope, acceptance and non-goals | allow |
+| `evidence.read` | Read an explicitly listed immutable source by ID and bounded range | deny unless listed |
+| `artifact.stage` | Submit bounded bytes into a run-scoped quarantine/staging area | allow within quota |
+| `artifact.seal` | Ask kernel to validate, hash and seal a staged artifact | deny until validation |
+| `progress.append` | Append a bounded structured progress event | allow |
+| `claim.propose` | Submit a typed claim candidate with evidence locators and uncertainty | allow as untrusted proposal |
+| `run.cancel` | Request cancellation of this run | allow |
+| `workspace.diff` | Read a bounded, sanitized diff of this run's own workspace | deny until enabled |
+
+No initial operation may:
+- execute arbitrary commands, PowerShell, scripts, SQL, or Git;
+- read arbitrary absolute paths or traverse outside the run workspace;
+- write directly to SQLite, CAS authoritative roots, source corpus, archive or another run;
+- publish to the repository, push branches, merge PRs, or change task grants;
+- read credentials, environment secrets, native session databases, private chain-of-thought, evaluator keys or holdout data;
+- fetch arbitrary URLs or provide a general network proxy.
+
+Unknown operation names, fields, versions, or capability combinations fail closed.
+
+## 5. Authorization and path rules
+
+Authorization is the intersection of:
+1. immutable task contract;
+2. run binding and explicit capability grant;
+3. operation-specific schema and quota;
+4. current run state (not cancelled, expired, sealed, or terminal);
+5. independent kernel-side policy.
+
+A harness cannot grant itself authority by asking for permission, by returning an approval-shaped event, or by selecting an ACP permission option. ACP permission UX and broker authorization are separate layers.
+
+Path-bearing inputs are not accepted by the initial evidence API. Sources are addressed by opaque IDs resolved from the allowlisted manifest. Workspace operations resolve paths relative to a pre-opened run-root handle, reject absolute/UNC/device paths, reject traversal and alternate data streams, reject reparse points at every component, and verify final handle identity remains beneath the root. String-prefix checks are insufficient. If handle-relative resolution and reparse-safe verification are unavailable, the operation returns `UNKNOWN/UNAVAILABLE` rather than falling back to unsafe path checks.
+
+The broker must never resolve paths against the process current directory or a user-controlled environment variable.
+
+## 6. Artifact publication protocol
+
+1. Harness submits bytes and metadata to `artifact.stage`; the broker enforces per-artifact and per-run quotas while streaming.
+2. Bytes are written only to a run-scoped quarantine location inaccessible to other harnesses.
+3. Broker computes SHA-256 itself; caller-supplied digests are comparison hints only.
+4. A validator checks media/type limits, path policy, manifest requirements, and any domain-specific acceptance checks. Untrusted archives are not extracted during intake.
+5. On success, the kernel copies or atomically promotes validated bytes into CAS, records provenance (task/run/attempt, harness/profile, source refs, validator version, digest, size, timestamp), and marks the artifact sealed.
+6. On failure, the staged item remains quarantined or is discarded under retention policy; it never becomes authoritative.
+7. Only the kernel/integrator may attach sealed artifacts to a repository change or scientific result.
+
+A duplicate artifact with the same digest is idempotent only within the same declared content class and provenance policy. A digest collision or metadata mismatch is a hard integrity failure, not a reason to overwrite.
+
+## 7. Idempotency and concurrency
+
+Every mutating request includes `operation_id` (UUID), `task_id`, `run_id`, `attempt`, and `binding_digest`.
+
+The idempotency key is `(run_id, operation_id)`. The kernel stores the request digest and terminal response:
+- same key + same canonical request digest returns the original response;
+- same key + different request digest is rejected as `IDEMPOTENCY_CONFLICT`;
+- concurrent duplicates serialize to one execution;
+- a timed-out client may retry with the same key and must not create a second artifact or progress event.
+
+Operations are bounded and cancellation-aware. A client timeout does not imply the operation failed; query the same idempotency key to recover its recorded outcome. Broker recovery must reconcile staged bytes and authoritative metadata before accepting new writes.
+
+## 8. Audit and observability
+
+For every request, record:
+- task/run/attempt, operation ID and canonical request digest;
+- binding and policy versions;
+- operation name, decision, reason code, quota usage and timing;
+- source/artifact IDs and broker-computed digests where applicable;
+- idempotency outcome, cancellation and terminal result.
+
+Do not log full evidence contents, secrets, environment values, private reasoning, or unrestricted path strings. Logs must distinguish denied, invalid, unavailable, unknown, timed out, staged, validated, sealed and failed. Missing telemetry is explicit; it is not interpreted as no operation.
+
+## 9. Run state and revocation
+
+The broker accepts operations only while the authoritative run state permits them. Cancellation immediately blocks new mutations; in-flight work is cancelled or reconciled before terminalization. Sealing a run closes staging and write operations. Expiry and revocation are checked on each call, not only at process launch.
+
+A crashed harness does not invalidate already sealed artifacts. Unsealed staged artifacts remain non-authoritative and are reconciled/quarantined during recovery. Retrying work creates a new attempt and binding; it does not silently reuse the prior attempt's write authority.
+
+## 10. Required conformance tests
+
+### Authorization
+- task A cannot read task B's source, workspace, run, artifact or session;
+- same task, different attempt cannot mutate a previous attempt;
+- unlisted source ID, forged binding digest, revoked grant and unknown operation are denied;
+- ACP allow-shaped permission event cannot bypass broker policy;
+- expired, cancelled, sealed and terminal runs reject new mutations.
+
+### Filesystem and artifact boundary
+- absolute, UNC, device, traversal, ADS, symlink/junction/reparse, hard-link and race/replacement cases;
+- root rename/replacement and workspace reparse insertion between validation and open;
+- oversized stream, quota exhaustion, truncated upload, malformed metadata, archive bomb and type mismatch;
+- harness cannot read quarantine of another run or authoritative CAS/SQLite roots;
+- caller-supplied digest mismatch and duplicate operation replay.
+
+### Reliability
+- same operation ID with same body returns byte-identical semantic result;
+- same operation ID with different body fails deterministically;
+- concurrent duplicate stage/seal requests create one logical artifact;
+- crash between stage/hash/validate/promote/metadata commit is recovered without publishing partial state;
+- cancellation during upload/validation and client timeout followed by retry;
+- audit record exists for allow, deny, invalid, timeout and recovery paths.
+
+### Scientific integrity
+- claim proposals remain untrusted until evidence locators are resolved and independently checked;
+- evidence absence/ambiguity is UNKNOWN, never a negative finding;
+- artifact sealing never implies scientific validity;
+- evaluator and holdout assets remain inaccessible to harness and broker-facing task tools.
+
+No broker release is accepted until these tests run on Windows 11 x64 and the filesystem race tests exercise the actual supported filesystem configuration.
+
+## 11. Implementation sequence
+
+1. Define typed request/response records and strict versioned JSON schemas; reject unknown fields.
+2. Implement an in-process policy evaluator against authoritative task/run state, with no external side effects.
+3. Add idempotency ledger and bounded audit events.
+4. Add immutable evidence-source resolver (IDs only; no path API).
+5. Add quarantine staging and kernel-owned hash/validation/seal pipeline.
+6. Add a read-only task-scoped MCP façade; do not expose generic filesystem, shell, SQL or network tools.
+7. Integrate with one ACP mock run; then one installed harness in a disposable profile after H0.
+8. Add Windows handle-relative workspace access and race tests before enabling workspace diff or any filesystem write capability.
+
+Each step must have independent tests and remain disabled by default until its own acceptance gate passes.
+
+## 12. Explicit non-goals
+
+- Reimplementing a harness's agent loop, tools, memory, plugins or subagents.
+- Sharing native harness sessions or hidden prompts between agents.
+- Treating model output, self-evaluation, ACP permission UX or a digest as proof of correctness.
+- Providing a universal filesystem/shell/network bridge.
+- Enabling unattended autonomous execution before H0-H4 evidence exists.
