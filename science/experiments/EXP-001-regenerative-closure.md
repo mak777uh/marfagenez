@@ -82,6 +82,17 @@ A sufficient recovery condition for the specified update order is:
 
 This is a sufficient condition under the stated toy-model assumptions, not a general theorem about living systems. The test runner checks a small parameter grid and a one-unit-below-reserve counterexample.
 
+## First execution record
+
+The first exact-head Windows CI execution of the model passed on source commit `cf84266d6f5a5cf5e1d352bb58c51cdf6429563c` (workflow run `51276485034`, conclusion `success`). All 54 scientific assertions passed.
+
+Observed model outputs:
+- regenerative topology: boundary integrity 504 permille after 12 post-pulse steps; energy reserve 480 microjoules; operational state restored;
+- misaligned control: boundary integrity 358 permille after 20 steps; energy reserve 160 microjoules; not operational;
+- eight analytic recovery-grid cases passed; the one-microjoule-below-reserve case was correctly rejected.
+
+The machine-readable result is preserved in `../results/EXP-001-baseline-run-51276485034.json`, including the exact configuration SHA-256. These are outputs of the specified toy model and CI assertions, not measurements of a biological system.
+
 ## Outcomes and falsification
 
 - If the regenerative topology fails to recover despite the sufficient conditions being met, the implementation or the stated condition is wrong.
