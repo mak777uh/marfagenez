@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.0 — Task Journal Contract merged; strict checkpoint validation core under implementation  
+**Версия:** 4.1 — Task Journal validation core merged; EXP-003 recovery-boundary challenge in review  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1382,7 +1382,7 @@ Legacy импортируется выборочно, read-only:
 | AppContainer network | INCONCLUSIVE | PR #72 exact-head Windows CI passed; parent loopback positive control succeeded, but AppContainer connect returned INCONCLUSIVE_TIMEOUT and no child connection reached the listener | No policy-denial proof; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
-| Scientific core | IN_PROGRESS | New deterministic integer fixed-point three-process/six-constraint regenerative-cycle model, machine-readable EXP-001 config, equal-capacity misaligned repair-target control, analytic recovery grid and documented falsifiers added; Windows CI pending | Model implementation is not empirical support; no explicit material mass balance, practical agent-task transfer, Lean proof or independent reproduction yet |
+| Scientific core | IN_PROGRESS | EXP-001 baseline merged; EXP-003 adds a conservative analytical recovery-bound implementation and a registered 26,244-case finite-grid challenge against the deterministic simulator | PR #77 CI pending; results remain synthetic model checks; no explicit material mass balance, empirical calibration, Lean proof or independent reproduction yet |
 
 Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, validated scientific runtime, empirical first-party mathematical corpus, practical task-transfer evidence and independent scientific reproduction.
 
@@ -1691,10 +1691,25 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 **PR #75 — merged**
 - Exact head `248cc4c511e4ce953eeb63033f75fd6284f02e18`; Windows CI run `51278848212` passed.
 - Merge commit: `bf5f6666e7b0c24674c182c368387faabb8523ed`.
-- Master push CI run `51298409923` was queued when this addendum was drafted; poll before recording success.
+- Master push CI run `51298409923` passed.
 
-**PR #76 — implementation foundation, pending CI**
-- Adds `BrokerTaskJournalRules`: bounded strict JSON checkpoint parsing, duplicate/unknown-property rejection, typed checkpoint validation, deterministic canonical SHA-256, repository-relative file-claim validation and case-fold collision detection.
+**PR #76 — merged pure validation foundation**
+- Exact head `e19553ad6f7a917dd3cfff8c91e7531a0a402545`; Windows CI run `51299376045` passed with 166 broker assertions.
+- Merge commit: `a52c41bd561e003203579a492a88b04e8cd58474`; master push CI run `51300136145` passed.
+- Adds `BrokerTaskJournalRules`: bounded strict JSON checkpoint parsing, duplicate/unknown-property rejection, typed checkpoint validation, deterministic canonical SHA-256, ASCII-only repository-relative file claims and case-fold collision detection.
 - Adds explicit task/agent transition tables. Task completion is only allowed from `Verifying`; terminal task/agent identities cannot be reopened.
-- Adds broker test assertions for valid/invalid checkpoints, size, duplicate/unknown fields, path traversal/ADS/device names, case collisions and state transitions.
 - This is a pure validation layer only. No SQLite persistence, authority-bound actor/session registration, lease storage, hash-chain append, recovery or process-liveness proof is implemented yet.
+
+
+### 18.16. EXP-003 expanded initial-state grid and PR #76 merge (2026-12-23)
+
+**Task Journal PR #76 — merged**
+- Exact head `e19553ad6f7a917dd3cfff8c91e7531a0a402545`; Windows CI run `51299376045` passed (166 broker assertions).
+- Merge commit `a52c41bd561e003203579a492a88b04e8cd58474`; master push CI run `51300136145` passed.
+- Checkpoint paths are ASCII-only in v1 until Unicode normalization/case-folding policy is explicit.
+
+**EXP-003 — PR #77 pending validation**
+- The grid was expanded from 6,561 to 26,244 cases by independently varying initial C1 and C2 integrity (300 or 1,000 permille).
+- This adds cases where upstream constraints start below threshold and may be restored by an already-active upstream process. Such recoveries outside the sufficient bound are counted as conservative misses, not contradictions.
+- The registered test must still report zero contradicted positive predictions and zero failures among predicted sustainable cases.
+- PR #77's first CI attempt failed in the pre-existing code-intelligence CLI smoke test after 98 code-intelligence assertions, before the scientific-core stage. The failure occurred at the bounded `code files` command; stderr was suppressed by the verification script, so root cause remains unconfirmed. Do not interpret that run as an EXP-003 failure. Rebase on the new master and rerun the complete gate.
