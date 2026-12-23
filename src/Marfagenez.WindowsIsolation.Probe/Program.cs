@@ -7,7 +7,7 @@ using System.Text.Json;
 internal static class Program
 {
     private const uint Suspended = 4, UnicodeEnvironment = 0x400, ExtendedStartup = 0x80000;
-    private const uint KillOnClose = 0x2000, TokenQuery = 8, InfiniteWait = 0xFFFFFFFF;
+    private const uint KillOnClose = 0x2000, TokenQuery = 8;
     private const int JobExtendedInfo = 9, TokenIsAppContainer = 29, TokenAppContainerSid = 31;
     private static readonly nuint JobListAttribute = (nuint)0x0002000D;
     private static readonly nuint SecurityCapabilitiesAttribute = (nuint)0x00020009;
