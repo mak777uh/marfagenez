@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Security.Principal;
 using System.Text.Json;
+using System.Runtime.Versioning;
 
+[SupportedOSPlatform("windows")]
 internal static class WorkspaceAclProbe
 {
     internal sealed record ProbePaths(
