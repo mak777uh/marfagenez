@@ -56,6 +56,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
             throw new InvalidOperationException("The current user's LocalApplicationData path is unavailable.");
         var localAppDataPath = Path.Combine(localAppData, "Packages", profileName, "AC");
         var tempPath = Path.Combine(localAppDataPath, "Temp");
+        EnsureLocalFixedPath(rootPath);
+        EnsureLocalFixedPath(localAppDataPath);
 
         IntPtr sidPointer = IntPtr.Zero;
         SafeSidHandle? safeSid = null;
@@ -219,6 +221,15 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         _sid.Dispose();
         if (cleanupError is not null)
             throw new InvalidOperationException("AppContainer run-context cleanup was incomplete.", cleanupError);
+    }
+
+    private static void EnsureLocalFixedPath(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        var root = Path.GetPathRoot(fullPath);
+        if (string.IsNullOrWhiteSpace(root) || root.StartsWith(@"\\", StringComparison.Ordinal) ||
+            new DriveInfo(root).DriveType != DriveType.Fixed)
+            throw new IOException("AppContainer workspace and profile data must use local fixed-drive paths.");
     }
 
     private static bool IsWithinPath(string path, string root)
