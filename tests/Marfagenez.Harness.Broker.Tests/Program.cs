@@ -439,7 +439,8 @@ internal static class Program
 
             var firstLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(5))).Single();
             Assert(firstLease.EffectId == effectId && firstLease.Attempt == 1 &&
-                   firstLease.PayloadDigest.Length == 64,
+                   firstLease.PayloadDigest.Length == 64 &&
+                   await ledger.IsOutboxLeaseDispatchableAsync(effectId, firstLease.LeaseToken),
                 "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
             await Task.Delay(TimeSpan.FromMilliseconds(5200));
             var secondLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Single();
@@ -481,9 +482,11 @@ internal static class Program
                         "artifact.publish", """{"artifactId":"artifact-2"}""", token);
                     return TaskDescribeResponse(Guid.Parse(cancelOperation), requestsRemaining: 18);
                 });
+            var leasedBeforeRevocation = (await ledger.ClaimOutboxAsync()).Single(item => item.EffectId == pendingEffect);
             Assert(await ledger.RevokeRunAsync(outboxRun) &&
-                   await ledger.GetOutboxStateAsync(pendingEffect) == "Cancelled",
-                "Revoking a run atomically cancels its pending effects before dispatch.");
+                   !await ledger.IsOutboxLeaseDispatchableAsync(pendingEffect, leasedBeforeRevocation.LeaseToken) &&
+                   await ledger.GetOutboxStateAsync(pendingEffect) == "Leased",
+                "Revocation blocks a leased effect at the final pre-dispatch authorization check.");
 
             await ExpectThrowsAsync<InvalidDataException>(
                 () => ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes("{"), (_, _, _) => Task.FromResult("{}")),
