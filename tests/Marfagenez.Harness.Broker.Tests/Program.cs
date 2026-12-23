@@ -746,7 +746,7 @@ internal static class Program
         {
             await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
-            await ledger.RegisterRunAsync(CreateBinding(runId: "migration-journal-run"));
+            await ledger.RegisterRunAsync(CreateBinding(runId: "migration-journal-run", taskId: "task-migration"));
 
             await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
             {
@@ -825,6 +825,63 @@ internal static class Program
             var migrated = await BrokerIdempotencyLedger.OpenAsync(databasePath);
             Assert(await migrated.VerifyTaskJournalLegacyBaselineAsync("migration-task-run"),
                 "Independent recomputation verifies the migrated legacy event/checkpoint set commitment.");
+
+            var checkpoint = new BrokerTaskCheckpoint(
+                SchemaVersion: 1,
+                TaskRunId: "migration-task-run",
+                TaskId: "task-migration",
+                RunId: "migration-journal-run",
+                Attempt: 1,
+                AgentId: "migration-agent-main",
+                Role: "Main",
+                AgentLeaseEpoch: 1,
+                CheckpointSequence: 2,
+                Phase: "verification",
+                Objective: "Continue the task after the durable migration boundary.",
+                CompletedItems: [],
+                NextActions: ["verify-recovery"],
+                OpenQuestions: [],
+                Decisions: [],
+                FileClaims: [],
+                AcceptanceCriteria: ["checkpoint-is-durable"],
+                TestResults: [],
+                EvidenceSnapshotIds: [],
+                RepositoryCommit: null,
+                WorktreePatchDigest: null,
+                ResourceUse: new BrokerTaskResourceUse(0, 0, 1, 1),
+                CreatedAtUtc: DateTimeOffset.UtcNow);
+            var checkpointEnvelope = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                schemaVersion = 1,
+                taskId = "task-migration",
+                runId = "migration-journal-run",
+                attempt = 1,
+                operationId = Guid.NewGuid(),
+                bindingDigest = Digest,
+                operation = BrokerOperations.TaskCheckpointAppend,
+                arguments = new { checkpoint }
+            }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var parsedCheckpointRequest = BrokerWireCodec.Parse(checkpointEnvelope);
+            Assert(parsedCheckpointRequest.IsValid && parsedCheckpointRequest.Request is not null,
+                "The task checkpoint append wire request passes the strict codec.");
+            var actorSession = new BrokerTaskActorSession("migration-agent-main", Digest);
+            var appendResult = await migrated.AppendTaskCheckpointAsync(
+                parsedCheckpointRequest.Request!, actorSession);
+            Assert(appendResult.Disposition == BrokerLedgerDisposition.Executed,
+                "A current agent session appends a checkpoint through the authorized broker transaction.");
+            var replayResult = await migrated.AppendTaskCheckpointAsync(
+                parsedCheckpointRequest.Request!, actorSession);
+            Assert(replayResult.Disposition == BrokerLedgerDisposition.Replayed,
+                "A checkpoint append replay is idempotent while its agent session remains current.");
+            var staleReplay = await migrated.AppendTaskCheckpointAsync(
+                parsedCheckpointRequest.Request!,
+                new BrokerTaskActorSession("migration-agent-main", new string('9', 64)));
+            Assert(staleReplay.Disposition == BrokerLedgerDisposition.Denied &&
+                   staleReplay.Authorization?.Reason == BrokerDenyReason.AgentSessionMismatch,
+                "A stale session cannot replay a previously accepted checkpoint mutation.");
+            Assert(await ScalarLongForPath(databasePath,
+                "SELECT COUNT(*) FROM broker_task_journal_entries WHERE task_run_id = 'migration-task-run';") == 1,
+                "Checkpoint append and replay create exactly one v2 journal entry.");
             await using (var verify = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = databasePath,
@@ -1853,18 +1910,19 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false, string taskId = "task-1")
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
             [BrokerOperations.TaskDescribe] = new(maximumRequests, 512, 4096),
             [BrokerOperations.EvidenceRead] = new(maximumRequests, 512, 4096),
             [BrokerOperations.ArtifactStage] = new(maximumRequests, 512, 4096),
+            [BrokerOperations.TaskCheckpointAppend] = new(maximumRequests, BrokerTaskJournalRules.MaximumCheckpointBytes, 262_144),
         };
         if (grantArtifactSeal)
             grants[BrokerOperations.ArtifactSeal] = new(maximumRequests, 0, 0);
         return new BrokerRunBinding(
-            "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
+            taskId, runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
             grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
     }
 
