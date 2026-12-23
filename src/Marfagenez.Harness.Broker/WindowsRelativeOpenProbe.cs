@@ -11,6 +11,7 @@ namespace Marfagenez.Harness.Broker;
 /// </summary>
 internal static class WindowsRelativeOpenProbe
 {
+    private const uint FileReadData = 0x00000001;
     private const uint FileReadAttributes = 0x00000080;
     private const uint Synchronize = 0x00100000;
     private const uint ShareRead = 0x00000001;
@@ -62,12 +63,13 @@ internal static class WindowsRelativeOpenProbe
             };
             Marshal.StructureToPtr(attributes, attributesBuffer, false);
 
-            parentDirectory.DangerousAddRef(ref UnsafeDummy.AddRefSucceeded);
+            var addRefSucceeded = false;
+            parentDirectory.DangerousAddRef(ref addRefSucceeded);
             try
             {
                 var status = NtCreateFile(
                     out var rawHandle,
-                    FileReadAttributes | Synchronize,
+                    FileReadData | FileReadAttributes | Synchronize,
                     attributesBuffer,
                     out _,
                     IntPtr.Zero,
@@ -86,7 +88,7 @@ internal static class WindowsRelativeOpenProbe
             }
             finally
             {
-                parentDirectory.DangerousRelease();
+                if (addRefSucceeded) parentDirectory.DangerousRelease();
             }
         }
         finally
@@ -148,11 +150,4 @@ internal static class WindowsRelativeOpenProbe
 
     [DllImport("ntdll.dll")]
     private static extern uint RtlNtStatusToDosError(int status);
-
-    // Kept as a field so DangerousAddRef can be passed by reference without
-    // introducing a mutable local that could be skipped by an exception path.
-    private static class UnsafeDummy
-    {
-        [ThreadStatic] internal static bool AddRefSucceeded;
-    }
 }
