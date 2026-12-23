@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 
 #pragma warning disable CS0649
@@ -10,6 +11,9 @@ internal static class JobTreeProbe
 {
     private const int JobObjectExtendedLimitInformation = 9;
     private const uint KillOnJobClose = 0x00002000;
+    private const uint CreateSuspended = 0x00000004;
+    private const uint ExtendedStartupInfoPresent = 0x00080000;
+    private static readonly nuint JobListAttribute = (nuint)0x0002000D;
 
     public static int Node(string[] args)
     {
@@ -24,14 +28,6 @@ internal static class JobTreeProbe
             return 0;
         }
         if (role != "root") return 64;
-
-        var gate = Path.Combine(directory, "root.go");
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (!File.Exists(gate))
-        {
-            if (DateTime.UtcNow >= deadline) return 65;
-            Thread.Sleep(20);
-        }
 
         var start = CreateSelfStartInfo("--job-tree-node", directory, "leaf");
         using var leaf = Process.Start(start) ?? throw new InvalidOperationException("Grandchild process did not start.");
@@ -51,7 +47,7 @@ internal static class JobTreeProbe
             SchemaVersion = 1,
             ExplicitTerminate = terminate,
             LastJobHandleClose = close,
-            Scope = "Disposable cooperative child/grandchild lifecycle probe. Confirms observed Job membership and both termination mechanisms; not a sandbox, hostile-process test, or H4 approval."
+            Scope = "Disposable cooperative child/grandchild lifecycle probe. Child is created suspended with creation-time Job Object assignment; confirms observed membership and both termination mechanisms. Not a sandbox, hostile-process test, or H4 approval."
         };
     }
 
@@ -59,7 +55,8 @@ internal static class JobTreeProbe
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfz-job-tree-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
-        IntPtr job = IntPtr.Zero;
+        IntPtr job = IntPtr.Zero, attributes = IntPtr.Zero, jobList = IntPtr.Zero;
+        IntPtr startupPointer = IntPtr.Zero, processHandle = IntPtr.Zero, threadHandle = IntPtr.Zero;
         Process? child = null;
         Process? grandchild = null;
         try
@@ -74,14 +71,65 @@ internal static class JobTreeProbe
                     ref limits, (uint)Marshal.SizeOf<JobExtendedLimitInformation>()))
                 Fail("SetInformationJobObject(KILL_ON_JOB_CLOSE)");
 
-            child = Process.Start(CreateSelfStartInfo("--job-tree-node", directory, "root"))
-                ?? throw new InvalidOperationException("Child process did not start.");
-            if (!AssignProcessToJobObject(job, child.Handle))
-                Fail("AssignProcessToJobObject");
-            if (!IsProcessInJob(child.Handle, job, out var childInJob) || !childInJob)
-                throw new InvalidOperationException("Child process is not in the expected Job Object.");
+            nuint attributeBytes = 0;
+            _ = InitializeProcThreadAttributeList(IntPtr.Zero, 1, 0, ref attributeBytes);
+            var sizingError = Marshal.GetLastWin32Error();
+            if (attributeBytes == 0 || sizingError != 122)
+                throw new Win32Exception(sizingError, "Job-list attribute sizing failed.");
+            attributes = Marshal.AllocHGlobal(checked((int)attributeBytes));
+            if (!InitializeProcThreadAttributeList(attributes, 1, 0, ref attributeBytes))
+                Fail("InitializeProcThreadAttributeList");
+            jobList = Marshal.AllocHGlobal(IntPtr.Size);
+            Marshal.WriteIntPtr(jobList, job);
+            if (!UpdateProcThreadAttribute(attributes, 0, JobListAttribute, jobList,
+                    (nuint)IntPtr.Size, IntPtr.Zero, IntPtr.Zero))
+                Fail("UpdateProcThreadAttribute(JOB_LIST)");
 
-            File.WriteAllText(Path.Combine(directory, "root.go"), "go");
+            var startup = new StartupInfoEx
+            {
+                Startup = new StartupInfo { Cb = (uint)Marshal.SizeOf<StartupInfoEx>() },
+                Attributes = attributes
+            };
+            startupPointer = Marshal.AllocHGlobal(Marshal.SizeOf<StartupInfoEx>());
+            Marshal.StructureToPtr(startup, startupPointer, false);
+
+            var executable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("Current executable path is unavailable.");
+            var arguments = new List<string>();
+            if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+                arguments.Add(Assembly.GetEntryAssembly()?.Location
+                    ?? throw new InvalidOperationException("Entry assembly path is unavailable."));
+            arguments.Add("--job-tree-node");
+            arguments.Add(directory);
+            arguments.Add("root");
+            var commandLine = new StringBuilder(WorkspaceAclProbe.Quote(executable) + " " +
+                string.Join(" ", arguments.Select(WorkspaceAclProbe.Quote)));
+
+            if (!CreateProcessW(executable, commandLine, IntPtr.Zero, IntPtr.Zero, false,
+                    CreateSuspended | ExtendedStartupInfoPresent, IntPtr.Zero,
+                    Environment.CurrentDirectory, startupPointer, out var processInfo))
+                Fail("CreateProcessW(CREATE_SUSPENDED + JOB_LIST)");
+            processHandle = processInfo.Process;
+            threadHandle = processInfo.Thread;
+
+            // The child has not executed user-mode instructions yet. Verify creation-time
+            // membership before allowing it to spawn the grandchild.
+            if (!IsProcessInJob(processHandle, job, out var childInJob) || !childInJob)
+                throw new InvalidOperationException("Suspended child is not in the expected Job Object.");
+            child = Process.GetProcessById(checked((int)processInfo.ProcessId));
+
+            DeleteProcThreadAttributeList(attributes);
+            Marshal.FreeHGlobal(attributes);
+            attributes = IntPtr.Zero;
+            Marshal.FreeHGlobal(jobList);
+            jobList = IntPtr.Zero;
+            Marshal.FreeHGlobal(startupPointer);
+            startupPointer = IntPtr.Zero;
+
+            if (ResumeThread(threadHandle) == uint.MaxValue) Fail("ResumeThread");
+            if (!CloseHandle(threadHandle)) Fail("CloseHandle(primary thread)");
+            threadHandle = IntPtr.Zero;
+
             WaitForFile(Path.Combine(directory, "grandchild.pid"), TimeSpan.FromSeconds(10));
             var pidText = File.ReadAllText(Path.Combine(directory, "grandchild.pid")).Trim();
             if (!int.TryParse(pidText, out var grandchildPid) || grandchildPid <= 0)
@@ -131,8 +179,17 @@ internal static class JobTreeProbe
             {
                 try { child.Kill(entireProcessTree: true); }
                 catch (InvalidOperationException) { }
-                catch (System.ComponentModel.Win32Exception) { }
+                catch (Win32Exception) { }
             }
+            if (threadHandle != IntPtr.Zero) _ = CloseHandle(threadHandle);
+            if (processHandle != IntPtr.Zero) _ = CloseHandle(processHandle);
+            if (attributes != IntPtr.Zero)
+            {
+                DeleteProcThreadAttributeList(attributes);
+                Marshal.FreeHGlobal(attributes);
+            }
+            if (jobList != IntPtr.Zero) Marshal.FreeHGlobal(jobList);
+            if (startupPointer != IntPtr.Zero) Marshal.FreeHGlobal(startupPointer);
             child?.Dispose();
             grandchild?.Dispose();
             try { Directory.Delete(directory, recursive: true); }
@@ -180,6 +237,27 @@ internal static class JobTreeProbe
         throw new Win32Exception(Marshal.GetLastWin32Error(), operation + " failed.");
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct StartupInfo
+    {
+        public uint Cb;
+        public IntPtr Reserved, Desktop, Title;
+        public uint X, Y, XSize, YSize, XCountChars, YCountChars, FillAttribute, Flags;
+        public ushort ShowWindow, Reserved2;
+        public IntPtr Reserved2Pointer, StdInput, StdOutput, StdError;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct StartupInfoEx
+    {
+        public StartupInfo Startup;
+        public IntPtr Attributes;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessInformation
+    {
+        public IntPtr Process, Thread;
+        public uint ProcessId, ThreadId;
+    }
+    [StructLayout(LayoutKind.Sequential)]
     private struct JobBasicLimitInformation
     {
         public long PerProcessUserTimeLimit, PerJobUserTimeLimit;
@@ -208,6 +286,19 @@ internal static class JobTreeProbe
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetInformationJobObject(IntPtr job, int informationClass, ref JobExtendedLimitInformation info, uint length);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool InitializeProcThreadAttributeList(IntPtr list, int count, uint flags, ref nuint size);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdateProcThreadAttribute(IntPtr list, uint flags, nuint attribute, IntPtr value, nuint size, IntPtr previous, IntPtr returned);
+    [DllImport("kernel32.dll")]
+    private static extern void DeleteProcThreadAttributeList(IntPtr list);
+    [DllImport("kernel32.dll", EntryPoint = "CreateProcessW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateProcessW(string application, StringBuilder commandLine, IntPtr processAttributes, IntPtr threadAttributes, [MarshalAs(UnmanagedType.Bool)] bool inheritHandles, uint creationFlags, IntPtr environment, string currentDirectory, IntPtr startupInfo, out ProcessInformation processInformation);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint ResumeThread(IntPtr thread);
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
