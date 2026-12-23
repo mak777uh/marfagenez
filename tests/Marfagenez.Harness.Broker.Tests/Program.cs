@@ -153,6 +153,7 @@ internal static class Program
                 await connection.OpenAsync();
                 await using var downgrade = connection.CreateCommand();
                 downgrade.CommandText = """
+                    DROP TABLE broker_run_lifecycle_audit;
                     DROP TABLE broker_run_capabilities;
                     DROP TABLE broker_run_sources;
                     DROP TABLE broker_runs;
@@ -191,6 +192,9 @@ internal static class Program
                 "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
 
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
+            Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
+                   await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),
+                "A v1-to-v3 migrated ledger initializes a valid lifecycle chain for newly registered runs.");
             const string wrongTask = """
                 {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
                  "operationId":"30000000-0000-0000-0000-000000000002",
