@@ -451,6 +451,31 @@ internal static class Program
                    await ledger.GetOutboxStateAsync(effectId) == "Delivered",
                 "Only the current lease token can acknowledge delivery.");
 
+            var outboxAudit = await ledger.ReadOutboxAuditAsync(effectId);
+            Assert(outboxAudit.Select(item => item.EventType).SequenceEqual(
+                       ["ENQUEUED", "LEASE_ACQUIRED", "LEASE_ACQUIRED", "DELIVERED"]) &&
+                   await ledger.VerifyOutboxAuditChainAsync(effectId),
+                "Enqueue, lease reclamation and delivery are recorded in an ordered per-effect hash chain.");
+            await using (var outboxTamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await outboxTamperConnection.OpenAsync();
+                await using var tamper = outboxTamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_outbox_audit SET next_state = 'Pending'
+                    WHERE effect_id = $effect AND sequence = (
+                        SELECT MAX(sequence) FROM broker_outbox_audit WHERE effect_id = $effect);
+                    """;
+                tamper.Parameters.AddWithValue("$effect", effectId);
+                await tamper.ExecuteNonQueryAsync();
+            }
+            Assert(!await ledger.VerifyOutboxAuditChainAsync(effectId),
+                "Outbox audit verification detects mutation of a committed lifecycle event.");
+
             const string retryOperation = "30000000-0000-0000-0000-000000000003";
             var retryWire = outboxWire.Replace(outboxOperation, retryOperation, StringComparison.Ordinal);
             var retryEffect = string.Empty;
