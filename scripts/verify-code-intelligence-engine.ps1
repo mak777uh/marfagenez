@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0 -or (($sdks -join [Environment]::NewLine) -notmatch '(?m
     throw '.NET 10 SDK is required to run the code-intelligence tests.'
 }
 
-& dotnet restore $project --force-evaluate
+& dotnet restore $project
 if ($LASTEXITCODE -ne 0) {
     throw "NuGet restore failed with exit code $LASTEXITCODE."
 }
