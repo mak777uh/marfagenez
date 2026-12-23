@@ -445,6 +445,8 @@ internal static class Program
                    firstLease.PayloadDigest.Length == 64 &&
                    await ledger.IsOutboxLeaseDispatchableAsync(effectId, firstLease.LeaseToken),
                 "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
+            Assert(!await ledger.AcknowledgeOutboxAsync(effectId, firstLease.LeaseToken, "premature"),
+                "A lease alone is not sufficient to acknowledge an external effect as delivered.");
             var firstDispatch = await ledger.BeginOutboxDispatchAsync(effectId, firstLease.LeaseToken);
             Assert(firstDispatch.PayloadDigest == firstLease.PayloadDigest &&
                    await ledger.RecoverOutboxDispatchesAsync() == 1,
