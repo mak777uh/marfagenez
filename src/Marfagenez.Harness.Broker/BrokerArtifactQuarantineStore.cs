@@ -75,9 +75,11 @@ public sealed partial class BrokerIdempotencyLedger
         ReadOnlyMemory<byte> content, DateTimeOffset createdAtUtc,
         CancellationToken cancellationToken = default)
     {
+        var safeArtifactClass = artifactClass ?? string.Empty;
+        var safeMediaType = mediaType ?? string.Empty;
         if (!IsOpaqueId(runId) || !IsOpaqueId(artifactId) ||
-            !ArtifactClassPattern.IsMatch(artifactClass ?? string.Empty) ||
-            !ArtifactMediaTypes.Contains(mediaType ?? string.Empty) ||
+            !ArtifactClassPattern.IsMatch(safeArtifactClass) ||
+            !ArtifactMediaTypes.Contains(safeMediaType) ||
             content.Length is < 1 or > BrokerArtifactQuarantine.MaximumArtifactBytes ||
             createdAtUtc.Offset != TimeSpan.Zero)
             throw new ArgumentException("Artifact staging metadata or content bounds are invalid.");
@@ -102,8 +104,8 @@ public sealed partial class BrokerIdempotencyLedger
             await using var reader = await existing.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
-                var same = reader.GetString(0) == runId && reader.GetString(1) == artifactClass &&
-                    reader.GetString(2) == mediaType && reader.GetString(3) == digest &&
+                var same = reader.GetString(0) == runId && reader.GetString(1) == safeArtifactClass &&
+                    reader.GetString(2) == safeMediaType && reader.GetString(3) == digest &&
                     reader.GetInt64(4) == bytes.LongLength && reader.GetString(7) == captured &&
                     reader.GetFieldValue<byte[]>(8).AsSpan().SequenceEqual(bytes);
                 var descriptor = ReadArtifactDescriptor(artifactId, reader);
@@ -141,8 +143,8 @@ public sealed partial class BrokerIdempotencyLedger
                 """;
             insert.Parameters.AddWithValue("$id", artifactId);
             insert.Parameters.AddWithValue("$run", runId);
-            insert.Parameters.AddWithValue("$class", artifactClass);
-            insert.Parameters.AddWithValue("$media", mediaType);
+            insert.Parameters.AddWithValue("$class", safeArtifactClass);
+            insert.Parameters.AddWithValue("$media", safeMediaType);
             insert.Parameters.AddWithValue("$digest", digest);
             insert.Parameters.AddWithValue("$length", bytes.LongLength);
             insert.Parameters.AddWithValue("$created", captured);
@@ -151,7 +153,7 @@ public sealed partial class BrokerIdempotencyLedger
         }
         await AppendArtifactAuditAsync(connection, transaction, runId, artifactId, "STAGED", digest, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new BrokerArtifactDescriptor(artifactId, runId, artifactClass, mediaType, digest,
+        return new BrokerArtifactDescriptor(artifactId, runId, safeArtifactClass, safeMediaType, digest,
             bytes.LongLength, BrokerArtifactState.Staged, null, createdAtUtc);
     }
 
