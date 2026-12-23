@@ -17,6 +17,7 @@ internal static class Program
         if (!OperatingSystem.IsWindows()) return 2;
         if (!Environment.Is64BitProcess) return 2;
         if (args.Length > 0 && args[0] == "--acl-child") return WorkspaceAclProbe.Child(args);
+        if (args.Length > 0 && args[0] == "--acl-grandchild") return WorkspaceAclProbe.Grandchild(args);
         if (args.Length > 0 && args[0] == "--job-tree-node") return JobTreeProbe.Node(args);
         if (args.Length > 0 && args[0] == "--job-tree")
         {
@@ -99,7 +100,7 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths);
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
                 var cmd = new StringBuilder(commandLine);
@@ -121,12 +122,12 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
-            var wait = WaitForSingleObject(process, 10000);
+            var wait = WaitForSingleObject(process, 20000);
             if (wait == 0x102)
             {
                 _ = TerminateJobObject(job, 0xE001);
                 _ = WaitForSingleObject(process, 5000);
-                throw new TimeoutException("AppContainer ACL child timed out.");
+                throw new TimeoutException("AppContainer ACL child or descendant timed out.");
             }
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
@@ -134,12 +135,12 @@ internal static class Program
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
-                SchemaVersion = 1, WindowsVersion = Environment.OSVersion.Version.ToString(),
+                SchemaVersion = 2, WindowsVersion = Environment.OSVersion.Version.ToString(),
                 ProfileName = name, ExpectedPackageSid = expectedSid, ActualPackageSid = actualSid,
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
-                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; not an H4 approval."
+                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; child and grandchild both observed in a Job Object and the same AppContainer package SID; not an H4 approval."
             };
         }
         finally
