@@ -23,8 +23,8 @@ The journal stores structured task state and references to immutable evidence. I
 2. Task-journal mutations are kernel/broker operations. Harness processes and subagents never receive direct access to the SQLite database or journal file.
 3. Every mutation rechecks current run authority, expiry, revocation, status and the actor's registered membership/lease.
 4. A task checkpoint is state evidence, not an authorization grant. It cannot widen the run's capabilities, source allowlist, byte/request quota or filesystem scope.
-5. The journal must use the existing transactional broker authorization/idempotency path or an equally strict path. Reusing ProgressAppend versus adding a dedicated task-checkpoint capability is an implementation decision that must be resolved before runtime exposure.
-6. External effects remain in the transactional outbox and are never replayed merely because a task checkpoint is replayed.
+5. Checkpoint writes use a dedicated task.checkpoint capability with independent request/byte quotas; do not silently reuse progress.append. Agent registration, lease issue/revocation and task-run lifecycle administration are kernel-only control-plane operations.
+6. Agent identity is derived from the broker-owned ACP/session-to-agent binding. The broker must never trust agentId, role or lease epoch supplied in an untrusted request payload.\n7. External effects remain in the transactional outbox and are never replayed merely because a task checkpoint is replayed.
 
 ## 4. Identity and team shape
 
@@ -32,7 +32,7 @@ The journal stores structured task state and references to immutable evidence. I
 - Exactly one Main agent exists per task run.
 - At most four Subagent identities may be registered; maximum team size is five.
 - Roles are descriptive (Main, Planner, Implementer, Reviewer, Researcher) and do not themselves grant permissions.
-- Every subagent has a parent agent ID; v1 should require the main agent as the direct parent to avoid an unbounded nested delegation tree.
+- Agent IDs are issued by the broker when a session is registered; agents cannot self-select or impersonate another agent.\n- Every subagent has a parent agent ID; v1 should require the main agent as the direct parent to avoid an unbounded nested delegation tree.
 - Each agent has an independent checkpoint sequence, lease epoch and state.
 - Replacing a failed agent creates a new lease epoch; it does not silently reuse the old process identity.
 
@@ -190,7 +190,7 @@ A compaction algorithm must be evaluated for information loss on held-out task r
 - GetRecoverySnapshot
 - VerifyTaskJournal
 
-All mutating APIs require the current run binding, actor identity, expected revision, idempotency operation ID and bounded request digest.
+AppendCheckpoint requires the dedicated task.checkpoint grant and a broker-derived actor/session binding. RegisterAgent, AcquireAgentLease and task-run lifecycle administration are kernel-only. All mutating APIs require the current run binding, actor identity, expected revision, idempotency operation ID and bounded request digest.
 
 ## 12. Required acceptance tests
 
@@ -216,7 +216,7 @@ All mutating APIs require the current run binding, actor identity, expected revi
 ## 13. Implementation gates and explicit non-claims
 
 Before implementation:
-- settle the authorization operation and actor identity model;
+- add the dedicated task.checkpoint capability and broker-derived actor/session identity;
 - define canonical JSON schema and migration/version policy;
 - define exact quota and retention policy;
 - map evidence snapshot IDs to the existing evidence store;
