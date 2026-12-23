@@ -241,9 +241,10 @@ public sealed partial class BrokerIdempotencyLedger
             }
         }
 
-        var bytesReturned = bytes!.LongLength;
+        var resultBytes = bytes ?? Array.Empty<byte>();
+        var bytesReturned = resultBytes.LongLength;
         var returnedDigest = bytesReturned == 0 ? null :
-            Convert.ToHexStringLower(SHA256.HashData(bytes));
+            Convert.ToHexStringLower(SHA256.HashData(resultBytes));
         await AppendEvidenceReadAuditAsync(connection, transaction, request, outcome,
             bytesReturned, returnedDigest, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -256,7 +257,7 @@ public sealed partial class BrokerIdempotencyLedger
         var total = descriptor?.ByteLength ?? 0;
         var complete = descriptor is not null && request.Offset == 0 && bytesReturned == total;
         return new BrokerEvidenceReadResult(BrokerEvidenceReadDisposition.Read, BrokerDenyReason.None,
-            descriptor, request.Offset, bytes, complete, total);
+            descriptor, request.Offset, resultBytes, complete, total);
     }
 
     public async Task<IReadOnlyList<BrokerEvidenceReadAuditEvent>> ReadEvidenceAuditAsync(
