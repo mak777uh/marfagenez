@@ -12,7 +12,6 @@ namespace Marfagenez.Harness.Acp;
 /// Ownership transfers to AcpProcessSession when StartAsync succeeds.
 /// This is an initial AppContainer profile/workspace primitive, not a complete H4 approval.
 /// </summary>
-[SupportedOSPlatform("windows")]
 public sealed class WindowsAppContainerRunContext : IDisposable
 {
     private readonly SafeSidHandle _sid;
@@ -54,6 +53,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
     public string ProtectedSecretPath { get; }
     public string ProtectedWritePath { get; }
 
+    [SupportedOSPlatform("windows")]
     public static WindowsAppContainerRunContext Create()
     {
         if (!OperatingSystem.IsWindows())
