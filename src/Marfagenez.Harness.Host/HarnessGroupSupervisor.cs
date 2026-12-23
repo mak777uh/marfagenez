@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Marfagenez.Harness.Acp;
 
 namespace Marfagenez.Harness.Host;
@@ -41,7 +43,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         string agentId,
         AcpLaunchSpec launchSpec,
         string workingDirectory,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -50,7 +53,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
             if (_mainAgentId is not null)
                 throw new InvalidOperationException("A harness group may contain exactly one main agent.");
             var snapshot = await StartAgentCoreAsync(agentId, HarnessAgentRole.Main, null,
-                launchSpec, workingDirectory, cancellationToken).ConfigureAwait(false);
+                launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
             _mainAgentId = agentId;
             return snapshot;
         }
@@ -66,7 +69,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         string parentAgentId,
         AcpLaunchSpec launchSpec,
         string workingDirectory,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
         if (role == HarnessAgentRole.Main)
             throw new ArgumentException("Worker role cannot be Main.", nameof(role));
@@ -82,7 +86,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
             if (_agents.Values.Any(agent => agent.Role == role))
                 throw new InvalidOperationException($"Worker role {role} is already occupied.");
             return await StartAgentCoreAsync(agentId, role, parentAgentId,
-                launchSpec, workingDirectory, cancellationToken).ConfigureAwait(false);
+                launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -142,6 +146,50 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         }
     }
 
+    public async Task<string> PromptAsync(
+        string agentId,
+        string prompt,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        ArgumentNullException.ThrowIfNull(prompt);
+        AcpProcessSession session;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_agents.TryGetValue(agentId, out var agent))
+                throw new KeyNotFoundException($"Harness agent {agentId} is not registered.");
+            session = agent.Session;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        return await session.PromptAsync(prompt, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async IAsyncEnumerable<AcpSessionEvent> ReadEventsAsync(
+        string agentId,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        AcpProcessSession session;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_agents.TryGetValue(agentId, out var agent))
+                throw new KeyNotFoundException($"Harness agent {agentId} is not registered.");
+            session = agent.Session;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        await foreach (var sessionEvent in session.ReadEventsAsync(cancellationToken).ConfigureAwait(false))
+            yield return sessionEvent;
+    }
     public async Task StopAgentAsync(
         string agentId,
         CancellationToken cancellationToken = default)
@@ -192,6 +240,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         string? parentAgentId,
         AcpLaunchSpec launchSpec,
         string workingDirectory,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy,
         CancellationToken cancellationToken)
     {
         ValidateAgentId(agentId);
@@ -204,7 +253,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         if (_agents.ContainsKey(agentId))
             throw new InvalidOperationException($"Agent ID {agentId} is already registered in this group.");
 
-        var session = await AcpProcessSession.StartAsync(launchSpec, cancellationToken: cancellationToken)
+        var session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
             .ConfigureAwait(false);
         try
         {
