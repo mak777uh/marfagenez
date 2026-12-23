@@ -303,7 +303,7 @@ internal static class Program
             if (operation is "files" or "symbols" or "calls" or "references" or "coverage")
             {
                 var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
-                var existingStore = File.Exists(databasePath) ? new CodeIndexStore(indexRoot, workspace) : null;
+                var existingStore = File.Exists(databasePath) ? new CodeIndexStore(indexRoot, workspace, readOnly: true) : null;
                 var existingStatus = existingStore?.GetStatus()
                     ?? new CodeIndexStatus(false, null, null, null, 0, 0, null, null);
 
