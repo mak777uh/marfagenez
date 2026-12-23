@@ -761,6 +761,14 @@ internal static class Program
                     pragmas.CommandText = "PRAGMA foreign_keys = ON;";
                     await pragmas.ExecuteNonQueryAsync();
                 }
+                await using (var unfreeze = connection.CreateCommand())
+                {
+                    unfreeze.CommandText = """
+                        DROP TRIGGER broker_task_events_v1_frozen_insert;
+                        DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
+                        """;
+                    await unfreeze.ExecuteNonQueryAsync();
+                }
 
                 async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
                 {
@@ -808,8 +816,6 @@ internal static class Program
 
                 // Recreate a genuine v1 state: retain all legacy rows, remove only v2 additions.
                 await ExecuteAsync("""
-                    DROP TRIGGER broker_task_events_v1_frozen_insert;
-                    DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
                     DROP TABLE broker_task_journal_entries;
                     DROP TABLE broker_task_journal_heads;
                     UPDATE broker_task_journal_meta SET schema_version = 1 WHERE singleton = 1;
