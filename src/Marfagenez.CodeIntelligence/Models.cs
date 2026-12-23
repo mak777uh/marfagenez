@@ -26,3 +26,49 @@ public sealed record SnapshotManifest(
     IReadOnlyList<FileSnapshot> Files,
     IReadOnlyList<ExcludedPath> ExcludedPaths,
     IReadOnlyList<ScanWarning> Warnings);
+
+public sealed record SymbolDefinition(
+    string SymbolId,
+    string RelativePath,
+    string Name,
+    string QualifiedName,
+    string Kind,
+    string Signature,
+    string? DocumentationId,
+    int ByteStart,
+    int ByteEnd,
+    int LineStart,
+    int LineEnd,
+    string Language);
+
+public sealed record CodeRelation(
+    string? SourceSymbolId,
+    string? TargetSymbolId,
+    string RelationKind,
+    string ResolutionState,
+    string ResolverId,
+    string EvidenceRelativePath,
+    int ByteStart,
+    int ByteEnd,
+    int LineStart,
+    int LineEnd,
+    string TargetDisplay);
+
+public sealed record ParserCoverage(
+    string Language,
+    string ParserId,
+    long FilesSeen,
+    long FilesParsed,
+    long FilesFailed,
+    long SyntaxDiagnostics,
+    long SymbolsExtracted,
+    long CallsResolved,
+    long CallsAmbiguous,
+    long CallsUnresolved,
+    string CoverageState,
+    string DiagnosticsDigest);
+
+public sealed record CSharpIndexResult(
+    IReadOnlyList<SymbolDefinition> Symbols,
+    IReadOnlyList<CodeRelation> Relations,
+    ParserCoverage Coverage);
