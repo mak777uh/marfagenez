@@ -180,7 +180,7 @@ The first broker implementation slice is present in src/Marfagenez.Harness.Broke
 
 This is structural validation implemented in code, not yet an independent JSON Schema validator. The JSON Schema files remain the normative wire contract; CI tests must continue to detect drift between those schemas and the decoder.
 
-**Not implemented and not enabled:** authenticated binding issuance/signature verification, durable idempotency, durable audit, authoritative task/run repository, evidence-source resolver, artifact quarantine/staging/sealing, MCP façade, ACP integration, handle-relative workspace access, and OS isolation. The current binding constructor is a trusted-kernel model boundary, not a cryptographic security boundary. No harness process should consume this library directly as an authority service until the missing kernel-owned layers are implemented and tested.
+**Not implemented and not enabled:** authenticated binding issuance/signature verification, evidence-source resolver, artifact quarantine/staging/sealing, MCP façade, ACP integration, handle-relative workspace access, and OS isolation. Durable idempotency, request audit, authoritative run state, per-operation capability grants, source-ID allowlisting, strict response validation, and run-lifecycle audit are now implemented as kernel-side storage/policy components, but are not yet wired to a live broker endpoint. The current binding constructor is a trusted-kernel model boundary, not a cryptographic security boundary. No harness process should consume this library directly as an authority service until the missing kernel-owned layers are implemented and tested.
 
 ## 11.2 Durable idempotency and audit implementation (2026-12-23)
 
@@ -195,11 +195,11 @@ The next implementation slice adds `BrokerIdempotencyLedger` backed by the pinne
 
 Conformance tests cover duplicate replay, digest conflict, concurrent duplicate serialization, process-reopen recovery, transactional rollback/retry, ordered audit, audit-chain mutation detection and rejection of UNC paths.
 
-This ledger is not yet wired to an authoritative task/run repository or to a live broker endpoint. Quota reservation must be moved into the same transactional authority store before concurrent runs can safely consume quotas. No external operation or harness process is enabled by this library alone.
+This ledger is not yet wired to a live broker endpoint. Authoritative run state and quota reservation are implemented by `BrokerRunAuthorityStore` in the same transactional SQLite store. No external operation or harness process is enabled by this library alone.
 
 ## 11.3 Kernel-owned run authority and atomic quota reservation (2026-12-23)
 
-The next implementation slice adds schema v2 tables for immutable run bindings, per-operation capability grants and allowlisted source IDs. Existing schema-v1 ledgers are migrated transactionally; existing idempotency responses and audit-chain rows are preserved while the audit outcome constraint is extended for authorization denials.
+The run-authority slice added schema v2 tables for immutable run bindings, per-operation capability grants and allowlisted source IDs. Schema v3 adds the separate lifecycle audit chain. Existing schema-v1 and schema-v2 ledgers are migrated transactionally; existing idempotency responses and request-audit rows are preserved. Historical lifecycle events are not backfilled because they cannot be reconstructed reliably.
 
 - `RegisterRunAsync` is a trusted-kernel operation. It persists task/run/attempt identity, binding digest, expiry, active state, capability limits and source IDs. Duplicate run IDs fail rather than mutate an existing binding.
 - `ExecuteAuthorizedAsync` accepts raw UTF-8 request bytes and parses them before entering the broker path. The typed execution method and unauthenticated low-level ledger method are internal to the broker/test assemblies.
@@ -222,6 +222,14 @@ The broker response schema is now enforced in code by `BrokerResponseCodec`:
 - Stored response JSON is independently checked against its persisted SHA-256 digest on recovery.
 
 The low-level internal ledger primitive retains generic JSON-object validation for isolated storage tests. Harness-facing execution must use the raw-byte authorized entrypoint and strict response contract. Quota values in a response are supplied by the trusted broker handler; the codec validates their structure and non-negativity, while the handler must derive them from authoritative state.
+
+## 11.5 Run lifecycle audit (2026-12-23)
+
+Schema v3 adds a kernel-owned per-run lifecycle audit chain. `REGISTERED`, `REVOKED`, and `STATE_TRANSITION` events are appended in the same SQLite transaction as the corresponding authority mutation. A failed compare-and-swap transition and repeated revocation do not append events. Events expose only run ID, binding digest, prior/next status, revocation state and timestamp; they do not contain request bodies or harness output.
+
+`ReadRunLifecycleAuditAsync` is bounded and returns metadata only. `VerifyRunLifecycleAuditAsync` checks the complete retained per-run chain. As with the request audit, this is tamper-evident rather than tamper-proof: it detects interior modification/deletion/reordering, but cannot detect tail truncation without a checkpoint stored outside the ledger. Schema v1 and v2 migrate transactionally to v3. Existing runs are not assigned fabricated historical lifecycle events; newly registered runs begin a verifiable chain at `REGISTERED`.
+
+The tests cover registration, revocation, duplicate revocation, state transitions, chain verification, and creating a valid lifecycle chain after v1 migration. Windows CI remains the required validation gate.
 
 ## 12. Explicit non-goals
 
