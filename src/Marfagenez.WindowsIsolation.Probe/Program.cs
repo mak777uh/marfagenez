@@ -45,7 +45,8 @@ internal static class Program
                 "Disposable no-capability isolation probe", IntPtr.Zero, 0, out sid);
             if (hr < 0) Marshal.ThrowExceptionForHR(hr);
             profile = true;
-            aclPaths = WorkspaceAclProbe.Prepare(SidString(sid));
+            var expectedSid = SidString(sid);
+            aclPaths = WorkspaceAclProbe.Prepare(expectedSid);
             exe = aclPaths.ChildExecutable;
 
             job = CreateJobObjectW(IntPtr.Zero, null);
@@ -101,7 +102,6 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var expectedSid = SidString(sid);
                 var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
