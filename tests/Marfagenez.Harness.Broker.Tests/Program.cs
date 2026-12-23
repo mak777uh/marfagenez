@@ -96,9 +96,16 @@ internal static class Program
         Assert(oversized.Disposition == BrokerEvidenceReadDisposition.Invalid,
             "Oversized evidence reads are rejected before accessing stored bytes.");
 
+        var unknown = catalog.Resolve(request with { SourceId = "source-missing",
+            OperationId = Guid.Parse("50000000-0000-0000-0000-000000000004") },
+            CreateBinding(allowedSourceIds: ["source-A", "source-missing"]), CreateAuthority(), Now);
+        Assert(unknown.Disposition == BrokerEvidenceReadDisposition.Unknown &&
+               unknown.DenyReason == BrokerDenyReason.SourceNotFound,
+            "An allowlisted but absent source is UNKNOWN, not a negative evidence finding.");
+
         var end = catalog.Resolve(request with { Offset = original.Length, MaximumBytes = 1 },
             CreateBinding(), CreateAuthority(), Now);
-        Assert(end.Disposition == BrokerEvidenceReadDisposition.Read && end.IsComplete &&
+        Assert(end.Disposition == BrokerEvidenceReadDisposition.Read && !end.IsComplete &&
                end.Content.Length == 0,
             "A zero-byte terminal range is explicit and cannot be confused with missing evidence.");
 
