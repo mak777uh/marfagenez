@@ -4,7 +4,7 @@ namespace Marfagenez.Harness.Broker;
 
 public sealed partial class BrokerIdempotencyLedger
 {
-    private const int TaskJournalSchemaVersion = 1;
+    private const int TaskJournalSchemaVersion = 2;
 
     private async Task InitializeTaskJournalSchemaAsync(
         SqliteConnection connection,
@@ -354,6 +354,14 @@ public sealed partial class BrokerIdempotencyLedger
                 """;
             await schema.ExecuteNonQueryAsync(cancellationToken);
         }
+
+        // A fresh database is first materialized using the exact v1 schema, then
+        // migrated in this same BEGIN IMMEDIATE transaction. Existing v1 databases
+        // take the identical migration path; no legacy interleaving is inferred.
+        if (version == 0)
+            version = 1;
+        if (version == 1)
+            await MigrateTaskJournalV1ToV2Async(connection, transaction, cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
     }
