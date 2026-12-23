@@ -247,6 +247,11 @@ public sealed partial class BrokerIdempotencyLedger
                 WHEN NOT EXISTS (
                     SELECT 1 FROM broker_task_agents AS agent
                     JOIN broker_task_runs AS task ON task.task_run_id = agent.task_run_id
+                    JOIN broker_task_agent_leases AS lease
+                      ON lease.agent_id = agent.agent_id
+                     AND lease.lease_epoch = agent.lease_epoch
+                     AND lease.state = 'Active'
+                     AND julianday(lease.expires_at_utc) > julianday('now')
                     WHERE agent.agent_id = NEW.agent_id
                       AND agent.task_run_id = NEW.task_run_id
                       AND agent.lease_epoch = NEW.lease_epoch
