@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
@@ -5,6 +7,7 @@ using Marfagenez.Harness.Acp;
 internal static class Program
 {
     private static int _assertions;
+    private static readonly ConcurrentBag<Process> MockChildProcesses = [];
 
     private static async Task<int> Main(string[] args)
     {
@@ -24,6 +27,7 @@ internal static class Program
             await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
             await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
+            await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
             return 0;
         }
@@ -251,6 +255,33 @@ internal static class Program
         Assert(processId > 0, "The process session exposes its child process identity for outer lifecycle tracking.");
     }
 
+    private static async Task TestJobObjectKillsDescendantsAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "spawn-child").ConfigureAwait(false);
+        await agent.CreateSessionAsync(root).ConfigureAwait(false);
+
+        var childProcessId = 0;
+        using (var eventTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+        {
+            await foreach (var item in agent.ReadEventsAsync(eventTimeout.Token).ConfigureAwait(false))
+            {
+                if (item.Kind != "agent_message_chunk")
+                    continue;
+                var text = item.Payload.GetProperty("update").GetProperty("content").GetProperty("text").GetString();
+                if (int.TryParse(text, out childProcessId))
+                    break;
+            }
+        }
+
+        Assert(childProcessId > 0, "The mock agent spawned and reported a descendant process.");
+        using var child = Process.GetProcessById(childProcessId);
+        Assert(!child.HasExited, "The descendant remains alive before the owning ACP session closes.");
+
+        await agent.DisposeAsync().ConfigureAwait(false);
+        await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        Assert(child.HasExited, "Closing the ACP Job Object terminates descendant processes.");
+    }
+
     private static async Task<AcpProcessSession> StartAgentAsync(
         string root,
         string mode,
@@ -331,6 +362,41 @@ internal static class Program
             {
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+
+                if (mode == "spawn-child")
+                {
+                    var childExecutable = Environment.ProcessPath
+                        ?? throw new InvalidOperationException("The mock executable path is unavailable.");
+                    var childStart = new ProcessStartInfo
+                    {
+                        FileName = childExecutable,
+                        WorkingDirectory = message.GetProperty("params").GetProperty("cwd").GetString()!,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true
+                    };
+                    if (string.Equals(Path.GetFileNameWithoutExtension(childExecutable), "dotnet", StringComparison.OrdinalIgnoreCase))
+                        childStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+                    childStart.ArgumentList.Add("--mock-acp-agent");
+                    childStart.ArgumentList.Add("idle");
+                    var child = Process.Start(childStart)
+                        ?? throw new InvalidOperationException("The mock child process did not start.");
+                    MockChildProcesses.Add(child);
+
+                    await WriteAsync(output, new
+                    {
+                        jsonrpc = "2.0",
+                        method = "session/update",
+                        @params = new
+                        {
+                            sessionId = "mock-session",
+                            update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = child.Id.ToString() } }
+                        }
+                    }).ConfigureAwait(false);
+                }
+
                 await WriteAsync(output, new
                 {
                     jsonrpc = "2.0",

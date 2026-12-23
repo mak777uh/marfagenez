@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -22,6 +23,8 @@ public sealed class AcpProcessSession : IAsyncDisposable
     ];
 
     private readonly Process _process;
+    private readonly WindowsJob _job;
+    private readonly int _processId;
     private readonly Stream _input;
     private readonly Stream _output;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
@@ -57,6 +60,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
     private AcpProcessSession(
         Process process,
+        WindowsJob job,
         int maximumMessageBytes,
         TimeSpan requestTimeout,
         TimeSpan permissionPolicyTimeout,
@@ -64,6 +68,8 @@ public sealed class AcpProcessSession : IAsyncDisposable
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy)
     {
         _process = process;
+        _job = job;
+        _processId = process.Id;
         _input = process.StandardInput.BaseStream;
         _output = process.StandardOutput.BaseStream;
         _maximumMessageBytes = maximumMessageBytes;
@@ -77,9 +83,9 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
     public AcpAgentCapabilities? Capabilities { get; private set; }
     public string? SessionId => _sessionId;
-    public int ProcessId => _process.Id;
-    public bool HasExited => _hasExited || _process.HasExited;
-    public int? ExitCode => _hasExited ? _exitCode : (_process.HasExited ? _process.ExitCode : null);
+    public int ProcessId => _processId;
+    public bool HasExited => _hasExited || (!_disposed && _process.HasExited);
+    public int? ExitCode => _hasExited ? _exitCode : (!_disposed && _process.HasExited ? _process.ExitCode : null);
 
     public static async Task<AcpProcessSession> StartAsync(
         AcpLaunchSpec spec,
@@ -131,35 +137,44 @@ public sealed class AcpProcessSession : IAsyncDisposable
         }
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+        WindowsJob? job = null;
+        AcpProcessSession? session = null;
+        var processStarted = false;
         try
         {
             if (!process.Start())
                 throw new InvalidOperationException("The ACP agent process did not start.");
+            processStarted = true;
 
-            var session = new AcpProcessSession(
-                process,
-                spec.MaximumMessageBytes,
-                spec.RequestTimeout,
-                spec.PermissionPolicyTimeout,
-                spec.CancellationGracePeriod,
-                permissionPolicy);
+            // Attach immediately after Process.Start and before ACP initialization.
+            // This improves lifecycle cleanup but is not a creation-time sandbox boundary.
+            job = WindowsJob.CreateAndAssign(process);
+            session = new AcpProcessSession(process, job, spec.MaximumMessageBytes, spec.RequestTimeout,
+                spec.PermissionPolicyTimeout, spec.CancellationGracePeriod, permissionPolicy);
+            job = null; // Session now owns the Job Object.
 
-            try
-            {
-                using var initializeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                initializeTimeout.CancelAfter(spec.InitializeTimeout);
-                await session.InitializeAsync(initializeTimeout.Token).ConfigureAwait(false);
-                return session;
-            }
-            catch
-            {
-                await session.DisposeAsync().ConfigureAwait(false);
-                throw;
-            }
+            using var initializeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            initializeTimeout.CancelAfter(spec.InitializeTimeout);
+            await session.InitializeAsync(initializeTimeout.Token).ConfigureAwait(false);
+            return session;
         }
         catch
         {
-            process.Dispose();
+            if (session is not null)
+            {
+                await session.DisposeAsync().ConfigureAwait(false);
+            }
+            else
+            {
+                job?.Dispose();
+                if (processStarted)
+                {
+                    try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+                    catch (InvalidOperationException) { }
+                    catch (Win32Exception) { }
+                }
+                process.Dispose();
+            }
             throw;
         }
     }
@@ -720,6 +735,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     {
         _terminalFailure ??= exception;
         try { _lifetime.Cancel(); } catch (ObjectDisposedException) { }
+        try { _job.Terminate(1); } catch (ObjectDisposedException) { } catch (Win32Exception) { }
         FailPending(exception);
     }
 
@@ -848,14 +864,25 @@ public sealed class AcpProcessSession : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            try
-            {
-                if (!_process.HasExited)
-                    _process.Kill(entireProcessTree: true);
-            }
-            catch (InvalidOperationException) { }
-            catch (System.ComponentModel.Win32Exception) { }
+            try { _job.Terminate(1); }
+            catch (ObjectDisposedException) { }
+            catch (Win32Exception) { }
+        }
 
+        // Closing the only non-inheritable Job Object handle kills descendants even
+        // when the root agent has already exited.
+        _job.Dispose();
+
+        try
+        {
+            using var finalWait = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            await _process.WaitForExitAsync(finalWait.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+            catch (Win32Exception) { }
             try
             {
                 using var killTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -864,10 +891,15 @@ public sealed class AcpProcessSession : IAsyncDisposable
             catch (OperationCanceledException) { }
         }
 
-        if (_process.HasExited)
+        try
         {
-            _hasExited = true;
-            _exitCode = _process.ExitCode;
+            _hasExited = _process.HasExited;
+            _exitCode = _hasExited ? _process.ExitCode : null;
+        }
+        catch (InvalidOperationException)
+        {
+            _hasExited = false;
+            _exitCode = null;
         }
 
         _lifetime.Cancel();

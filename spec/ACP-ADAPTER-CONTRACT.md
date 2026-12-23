@@ -15,7 +15,7 @@ The current slice implements:
 - preservation of native session update event types and IDs, while redacting agent_thought_chunk content before it enters the event stream;
 - fail-closed session/request_permission: the default policy chooses only a concrete reject_once option; if no such option is offered or a policy response is invalid, it returns cancelled. It never chooses an allow option;
 - unknown Agent-to-Client methods are answered with JSON-RPC method-not-found; no filesystem/terminal RPC implementation is present;
-- stderr draining with a bounded in-memory tail, deadlines on every request/response exchange and an independently configurable permission-policy callback, a 64-event bounded queue that fails rather than drops on overflow, graceful stdin-close shutdown and best-effort process-tree termination.
+- stderr draining with a bounded in-memory tail, deadlines on every request/response exchange and an independently configurable permission-policy callback, a 64-event bounded queue that fails rather than drops on overflow, and graceful stdin-close shutdown under an unnamed Windows Job Object configured with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`.
 
 The mock agent is a child process (the test executable itself) and exercises real redirected stdin/stdout/stderr process pipes. Request deadlines and permission-policy deadlines are separate settings; a callback that ignores its cancellation token cannot hold the protocol reader indefinitely. No installed agent is launched by CI.
 
@@ -23,7 +23,7 @@ The mock agent is a child process (the test executable itself) and exercises rea
 
 **ACP is a protocol, not a sandbox.** An agent process has the operating-system permissions of the account that launched it. Permission requests are advisory and do not prevent the agent from performing its own operations. The adapter does not prove file, network, credential, plugin, child-process or host isolation. It is therefore not an H4 implementation and must not be used to approve unattended untrusted execution.
 
-The child still runs as the current Windows identity. Filtering environment variables reduces accidental inheritance of unrelated environment secrets, but does not stop access to user-profile files, DPAPI-backed credentials, network resources or other processes. Job Objects are not enabled in this prototype; process-tree kill is only best-effort cleanup, not containment. Before real harness use, a profile must pass an independently verified Windows OS boundary, with authoritative DB/CAS, archive, evaluator secrets and Git credentials outside its reach.
+The child still runs as the current Windows identity. Filtering environment variables reduces accidental inheritance of unrelated environment secrets, but does not stop access to user-profile files, DPAPI-backed credentials, network resources or other processes. The Job Object is assigned immediately after `Process.Start`, not at process creation, so a small launch window remains before membership is established. It is a lifecycle cleanup mechanism only: it is not an H4 security boundary, does not restrict filesystem/network access, and does not prove that the process cannot escape before assignment. No breakaway flags are enabled, so descendants created with the normal Windows process-creation path inherit job membership after assignment. Before real harness use, a profile must pass an independently verified Windows OS boundary, with authoritative DB/CAS, archive, evaluator secrets and Git credentials outside its reach.
 
 No MCP servers are registered in session/new. No arbitrary agent file paths, URLs or content are automatically opened/fetched. Every Agent-originated string, path, permission request and event remains untrusted.
 
@@ -44,7 +44,7 @@ The implementation pins protocol major version 1. It does not silently implement
 1. Run the exact executable versions found by local H0 discovery in disposable profiles; verify initialize/session methods and native event coverage.
 2. Add the official ACP Test Compatibility Kit or a pinned equivalent to the adapter test gate, plus planted malformed/oversized frames, server-request interleavings, process crash, stdout contamination and timeout cases.
 3. Build a task-scoped broker adapter separately from the native ACP session transport.
-4. Implement Windows Job Object lifecycle management and a distinct OS isolation mechanism; test normal exit, crash, timeout, forced kill, descendants, file access, network access and credential boundaries.
+4. Replace post-start Job Object assignment with creation-time job-list assignment, then implement a distinct OS isolation mechanism; test normal exit, crash, timeout, forced kill, descendants, file access, network access and credential boundaries.
 5. Add product adapters only after their version-specific native method semantics and profile/permission model are reviewed.
 6. Run the same frozen tasks across at least two eligible harness profiles; keep correctness, cost, recovery, observability and security scores separate.
 
