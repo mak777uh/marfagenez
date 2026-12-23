@@ -33,6 +33,10 @@ No biological parameter values are claimed. Values are selected to create a tran
 - Literature claims require primary DOI/PMID/arXiv sources, object/number/units/conditions and a verifiable locator.
 - Promote a result only after competing models, held-out parameter regimes and independent reproduction have been tested.
 
+## Practical-transfer pilot
+
+`experiments/EXP-002-engineering-loop-recovery-pilot.md` records an observational analysis of three real repository engineering tasks and their exact CI evidence. It is not a controlled comparison and does not demonstrate autonomous subagent coordination or self-evolution.
+
 ## Next steps
 
 1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
