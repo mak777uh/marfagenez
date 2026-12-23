@@ -15,7 +15,7 @@
 - **Decision:** agents execute inside their own native harnesses; Marfagenez does not build a universal inner agent loop.
 - **Owner control plane:** task lifecycle, permissions, budgets, workspace, artifacts, provenance and evaluation remain in Marfagenez.
 - **Adapters:** ACP v1 where supported; otherwise vendor-native SDK/app-server/API/CLI.
-- **Status:** accepted 2026-12-23. H0 local-only installation-discovery utility is implemented and CI-tested; actual inventory on the target Windows 11 host and the remaining version/protocol/capability parts of H0 are pending. H1 bake-off and H2–H6 implementation/conformance remain pending. See ADR/0002-native-agent-harnesses.md and spec/HARNESS-CONTRACT.md.
+- **Status:** accepted 2026-12-23. H0 local-only installation-discovery utility is implemented and CI-tested; the documentation-backed candidate registry/schema and fail-closed validation are implemented. Actual inventory on the target Windows 11 host and version/protocol/capability conformance remain pending. No adapter/profile is approved; H1 bake-off and H2–H6 implementation/conformance remain pending. See ADR/0002-native-agent-harnesses.md and spec/HARNESS-CONTRACT.md.
 
 
 ## DEC-0004 — Optional external code-intelligence providers (superseded)

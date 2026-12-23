@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mak777uh/marfagenez/blob/master/harness/registry.schema.json",
+  "title": "Marfagenez Native Harness Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "as_of",
+    "platform",
+    "evidence_basis",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "registry_id": {
+      "const": "MARFAGENEZ-NATIVE-HARNESSES"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "platform": {
+      "const": "windows-11-x64"
+    },
+    "evidence_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit",
+        "interpretation"
+      ],
+      "properties": {
+        "audit": {
+          "type": "string",
+          "pattern": "^audits/.+\\.md$"
+        },
+        "interpretation": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "class",
+        "source_urls",
+        "notes"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "enum": [
+            "acp_v1_stdio",
+            "vendor_sdk",
+            "native_app_server",
+            "native_http_api",
+            "cli_stream",
+            "native_cli"
+          ]
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/url"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "evaluation_order",
+        "evaluation_rationale",
+        "transport_candidates",
+        "source_urls",
+        "host_installation_state",
+        "capability_state",
+        "lifecycle_state",
+        "isolation_state",
+        "unattended_approval",
+        "security_note"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluation_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transport_candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/transport"
+          }
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/url"
+          }
+        },
+        "host_installation_state": {
+          "const": "NOT_CHECKED_ON_TARGET_HOST"
+        },
+        "capability_state": {
+          "const": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED"
+        },
+        "lifecycle_state": {
+          "const": "NOT_TESTED"
+        },
+        "isolation_state": {
+          "const": "NOT_VERIFIED"
+        },
+        "unattended_approval": {
+          "const": "NOT_APPROVED"
+        },
+        "security_note": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    }
+  }
+}

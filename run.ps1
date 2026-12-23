@@ -43,6 +43,7 @@ switch ($Command) {
         Assert-Condition ([string]::IsNullOrWhiteSpace($archiveStatus)) 'Archive working tree has no tracked, untracked, or ignored changes.'
         Assert-Condition (@($manifest.platform.additional_os_targets).Count -eq 0) 'No additional operating-system target is declared.'
         foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md', 'ADR/0003-code-intelligence-providers.md', 'ADR/0004-owned-code-intelligence.md', 'spec/CODE-INTELLIGENCE-CONTRACT.md', 'spec/OWNED-CODE-INTELLIGENCE.md', 'evals/code-intelligence/manifest.json', 'scripts/verify-code-intelligence-fixtures.ps1', 'audits/2026-12-23-code-intelligence-donor-audit.md', 'third_party/README.md', 'third_party/COMPONENT-LEDGER.json', 'scripts/verify-code-donor-ledger.ps1', 'scripts/verify-code-intelligence-engine.ps1',
+            'harness/README.md', 'harness/registry.json', 'harness/registry.schema.json', 'scripts/verify-harness-registry.ps1',
             'scripts/inventory-native-harnesses.ps1', 'global.json', 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj', 'src/Marfagenez.CodeIntelligence/Program.cs', 'src/Marfagenez.CodeIntelligence/Models.cs', 'src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs', 'src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs', 'src/Marfagenez.CodeIntelligence/CSharpIndexer.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexMcpServer.cs', 'tests/Marfagenez.CodeIntelligence.Tests/Marfagenez.CodeIntelligence.Tests.csproj', 'tests/Marfagenez.CodeIntelligence.Tests/Program.cs', 'src/Marfagenez.CodeIntelligence/packages.lock.json', 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
@@ -76,6 +77,10 @@ switch ($Command) {
                          -not $harnessInventory.Collection.SoftwareInstalledOrUpdated -and
                          -not $harnessInventory.Collection.MachineStateChanged) 'Native harness H0 discovery is read-only and performs no execution, credential/config access or network activity.'
         Assert-Condition ($harnessInventoryText -notmatch '(?i)"(password|access_token|refresh_token|client_secret|private_key|api_key)"\s*:') 'Native harness H0 report schema contains no credential-value fields.'
+
+        $harnessRegistryVerifier = Join-Path $repoRoot 'scripts/verify-harness-registry.ps1'
+        & $harnessRegistryVerifier -RepoRoot $repoRoot -Inventory $harnessInventory
+        Assert-Condition ($?) 'Native harness registry and fail-closed approval invariants passed.'
 
         $harnessInventoryOutputPath = Join-Path $repoRoot (".harness-inventory-output-test-$PID.json")
         try {

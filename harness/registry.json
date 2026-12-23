@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "registry_id": "MARFAGENEZ-NATIVE-HARNESSES",
+  "as_of": "2026-12-23",
+  "platform": "windows-11-x64",
+  "evidence_basis": {
+    "audit": "audits/2026-12-23-harness-ecosystem-research.md",
+    "interpretation": "Transport and product claims below are documentation-level evidence only. They are not verified capabilities of an installed build on the target host."
+  },
+  "candidates": [
+    {
+      "id": "codex",
+      "name": "Codex",
+      "evaluation_order": 1,
+      "evaluation_rationale": "First coding/control candidate: documented automation SDK and richer app-server; Windows MXC eligibility is host-dependent.",
+      "transport_candidates": [
+        {
+          "name": "Codex automation SDK",
+          "class": "vendor_sdk",
+          "source_urls": [
+            "https://learn.chatgpt.com/docs/codex-sdk"
+          ],
+          "notes": "Preferred first automation surface; exact CLI/SDK compatibility must be pinned."
+        },
+        {
+          "name": "Codex app-server",
+          "class": "native_app_server",
+          "source_urls": [
+            "https://learn.chatgpt.com/docs/app-server"
+          ],
+          "notes": "Use only pinned, documented session methods; preserve native event and approval semantics."
+        }
+      ],
+      "source_urls": [
+        "https://learn.chatgpt.com/docs/windows/windows-sandbox"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "MXC availability depends on the exact Windows build and host capabilities. Verify the actual command execution boundary and descendants; a successful SDK call is not an isolation test."
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "evaluation_order": 2,
+      "evaluation_rationale": "High-value research candidate because of its composable Cordis runtime and native session/event model; preview status requires a strict low-trust evaluation profile.",
+      "transport_candidates": [
+        {
+          "name": "DeepSeek Harness ACP",
+          "class": "acp_v1_stdio",
+          "source_urls": [
+            "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md"
+          ],
+          "notes": "Treat the local ACP process as a trusted child process; verify session behavior and client trust assumptions."
+        }
+      ],
+      "source_urls": [
+        "https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md",
+        "https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/core"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "Upstream safety documentation describes developer-preview software that is not security-audited or production-ready. Never use its approval/sandbox layer as the sole OS boundary."
+    },
+    {
+      "id": "antigravity-cli",
+      "name": "Antigravity CLI",
+      "evaluation_order": 3,
+      "evaluation_rationale": "Strong ACP challenger with structured headless streaming and a documented Windows AppContainer terminal boundary.",
+      "transport_candidates": [
+        {
+          "name": "Antigravity ACP",
+          "class": "acp_v1_stdio",
+          "source_urls": [
+            "https://antigravity.google/docs/cli/acp/"
+          ],
+          "notes": "Prefer the native ACP session process where it exposes the required lifecycle."
+        },
+        {
+          "name": "Antigravity headless stream",
+          "class": "cli_stream",
+          "source_urls": [
+            "https://antigravity.google/docs/cli/headless/"
+          ],
+          "notes": "Use structured output only; do not parse human-oriented terminal text as a protocol."
+        }
+      ],
+      "source_urls": [
+        "https://antigravity.google/docs/sandbox/?tab=cli"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "AppContainer behavior requires local Windows 11 build verification. Profiles must block or explicitly deny unsandboxed command escapes; terminal sandboxing does not prove plugin or credential isolation."
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "evaluation_order": 4,
+      "evaluation_rationale": "Stable open-source ACP/session candidate; useful independent implementation, but application permission mode and OS isolation must be tested separately.",
+      "transport_candidates": [
+        {
+          "name": "Goose ACP",
+          "class": "acp_v1_stdio",
+          "source_urls": [
+            "https://goose-docs.ai/docs/gdk/acp/"
+          ],
+          "notes": "Probe event coverage, resume, cancellation and process cleanup."
+        },
+        {
+          "name": "Goose local server",
+          "class": "native_http_api",
+          "source_urls": [
+            "https://goose-docs.ai/docs/guides/sessions/session-management/"
+          ],
+          "notes": "Only loopback with an authenticated, process-owned endpoint; no exposed unauthenticated server."
+        }
+      ],
+      "source_urls": [
+        "https://goose-docs.ai/docs/guides/goose-permissions/"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "Pin an explicit reviewed permission mode; do not inherit autonomous defaults. Application-level permission prompts are not a Windows security boundary."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "evaluation_order": 5,
+      "evaluation_rationale": "Useful session/event API and SDK comparator for coding workloads; treat its server as a native process boundary, not a sandbox.",
+      "transport_candidates": [
+        {
+          "name": "OpenCode server and SDK",
+          "class": "native_http_api",
+          "source_urls": [
+            "https://opencode.ai/docs/build/sdk/",
+            "https://opencode.ai/docs/"
+          ],
+          "notes": "Pin the exact server build and capture native events; loopback and authentication are mandatory defaults."
+        }
+      ],
+      "source_urls": [
+        "https://opencode.ai/docs/build/sdk/"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "No equivalent native Windows isolation boundary was established in the current review; use an independently verified external boundary."
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "evaluation_order": 6,
+      "evaluation_rationale": "Adds provider and ACP diversity, but the documented Windows Low Integrity Level approach has host-state restoration risks.",
+      "transport_candidates": [
+        {
+          "name": "Gemini CLI ACP",
+          "class": "acp_v1_stdio",
+          "source_urls": [
+            "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/acp-mode.md"
+          ],
+          "notes": "Verify ACP lifecycle and event completeness against the exact CLI release."
+        }
+      ],
+      "source_urls": [
+        "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/sandbox.md"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "Do not approve unattended execution until any Low Integrity Level/ACL side effects are proven to restore after normal exit, crash, cancellation and forced termination."
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "evaluation_order": 7,
+      "evaluation_rationale": "Potential supervised reviewer/provider-diversity candidate; native Windows command sandbox support is a documented blocker for untrusted unattended runs.",
+      "transport_candidates": [
+        {
+          "name": "Claude Code native CLI",
+          "class": "native_cli",
+          "source_urls": [
+            "https://code.claude.com/docs/en/setup"
+          ],
+          "notes": "Use only structured, documented CLI/hooks behavior; do not infer a full lifecycle API from MCP support."
+        }
+      ],
+      "source_urls": [
+        "https://code.claude.com/docs/en/sandboxing"
+      ],
+      "host_installation_state": "NOT_CHECKED_ON_TARGET_HOST",
+      "capability_state": "DOCUMENTATION_REVIEWED_NOT_HOST_VERIFIED",
+      "lifecycle_state": "NOT_TESTED",
+      "isolation_state": "NOT_VERIFIED",
+      "unattended_approval": "NOT_APPROVED",
+      "security_note": "Current reviewed documentation says native Windows command sandboxing is not supported. No untrusted unattended execution until an external Windows boundary passes H4."
+    }
+  ]
+}
