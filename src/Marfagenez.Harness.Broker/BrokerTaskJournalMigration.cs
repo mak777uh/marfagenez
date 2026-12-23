@@ -91,14 +91,7 @@ public sealed partial class BrokerIdempotencyLedger
                 return byIdentity != 0 ? byIdentity : left.LegacySequence.CompareTo(right.LegacySequence);
             });
 
-            using var baselineInput = new MemoryStream();
-            baselineInput.Write(LegacyBaselineDomain);
-            WriteLengthPrefixed(baselineInput, StrictUtf8.GetBytes(taskRunId));
-            WriteUInt32(baselineInput, checked((uint)rows.Count));
-            foreach (var row in rows)
-                WriteLengthPrefixed(baselineInput, row.CanonicalBytes);
-
-            var baselineHash = Convert.ToHexStringLower(SHA256.HashData(baselineInput.ToArray()));
+            var baselineHash = ComputeLegacyBaselineHash(taskRunId, rows);
             await using var insert = connection.CreateCommand();
             insert.Transaction = transaction;
             insert.CommandText = """
@@ -142,6 +135,66 @@ public sealed partial class BrokerIdempotencyLedger
             await verify.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
         if (migrated != 1)
             throw new InvalidOperationException("Task-journal schema version did not advance atomically to v2.");
+    }
+
+    internal async Task<bool> VerifyTaskJournalLegacyBaselineAsync(
+        string taskRunId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(taskRunId);
+        await using var connection = await OpenConnectionAsync(cancellationToken);
+        await using var transaction = connection.BeginTransaction(deferred: true);
+
+        string storedHash;
+        long storedEvents;
+        long storedCheckpoints;
+        await using (var head = connection.CreateCommand())
+        {
+            head.Transaction = transaction;
+            head.CommandText = """
+                SELECT legacy_baseline_hash, legacy_event_count, legacy_checkpoint_count
+                FROM broker_task_journal_heads
+                WHERE task_run_id = $task_run_id AND migration_version = 2;
+                """;
+            head.Parameters.AddWithValue("$task_run_id", taskRunId);
+            await using var reader = await head.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                return false;
+            storedHash = reader.GetString(0);
+            storedEvents = reader.GetInt64(1);
+            storedCheckpoints = reader.GetInt64(2);
+        }
+
+        var rows = new List<LegacyJournalRow>();
+        var eventCount = await ReadLegacyEventsAsync(
+            connection, transaction, taskRunId, rows, cancellationToken);
+        var checkpointCount = await ReadLegacyCheckpointsAsync(
+            connection, transaction, taskRunId, rows, cancellationToken);
+        if (eventCount != storedEvents || checkpointCount != storedCheckpoints)
+            return false;
+
+        rows.Sort(static (left, right) =>
+        {
+            var byClass = left.RecordClass.CompareTo(right.RecordClass);
+            if (byClass != 0) return byClass;
+            var byIdentity = StringComparer.Ordinal.Compare(left.StableIdentity, right.StableIdentity);
+            return byIdentity != 0 ? byIdentity : left.LegacySequence.CompareTo(right.LegacySequence);
+        });
+        var computed = ComputeLegacyBaselineHash(taskRunId, rows);
+        return string.Equals(computed, storedHash, StringComparison.Ordinal);
+    }
+
+    private static string ComputeLegacyBaselineHash(
+        string taskRunId,
+        IReadOnlyList<LegacyJournalRow> rows)
+    {
+        using var baselineInput = new MemoryStream();
+        baselineInput.Write(LegacyBaselineDomain);
+        WriteLengthPrefixed(baselineInput, StrictUtf8.GetBytes(taskRunId));
+        WriteUInt32(baselineInput, checked((uint)rows.Count));
+        foreach (var row in rows)
+            WriteLengthPrefixed(baselineInput, row.CanonicalBytes);
+        return Convert.ToHexStringLower(SHA256.HashData(baselineInput.ToArray()));
     }
 
     private static async Task<long> ReadLegacyEventsAsync(
