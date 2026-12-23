@@ -405,6 +405,25 @@ internal static class Program
             Assert(!await recoveredLedger.VerifyAuditChainAsync(request.RunId),
                 "Audit verification detects mutation of a previously committed event.");
 
+            await using (var responseTamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await responseTamperConnection.OpenAsync();
+                await using var tamper = responseTamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_idempotency SET response_json = '{"tampered":true}'
+                    WHERE run_id = 'run-ledger-1';
+                    """;
+                await tamper.ExecuteNonQueryAsync();
+            }
+            await ExpectThrowsAsync<InvalidDataException>(
+                () => recoveredLedger.GetAsync(request.RunId, request.OperationId),
+                "A modified persisted response is rejected before it can be replayed.");
+
             await ExpectThrowsAsync<ArgumentException>(
                 () => BrokerIdempotencyLedger.OpenAsync(@"\\server\share\broker.db"),
                 "UNC database paths are rejected; the ledger must live on a local kernel-owned volume.");
