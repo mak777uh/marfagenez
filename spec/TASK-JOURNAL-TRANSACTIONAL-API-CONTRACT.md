@@ -239,4 +239,4 @@ Required tests:
 - a crash after migration commit but before the caller receives success is safely retryable;
 - the first v2 append chains from the legacy baseline, not a guessed timestamp interleave.
 
-This design is an acceptance target, not an implemented migration. No runtime journal chain or recovery guarantee is implied until code and exact-head Windows CI pass.
+The v1-to-v2 migration implementation candidate is in branch ext/task-journal-v2-migration. It creates a legacy set baseline and an ordered v2 suffix anchor; tests independently recompute the baseline, detect altered legacy rows, freeze v1 inserts, and verify transaction rollback on malformed legacy timestamps. It still requires exact-head Windows CI. No v2 writer, full-chain verifier or recovery guarantee is implied yet.
