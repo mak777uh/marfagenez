@@ -72,6 +72,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
+        if (!Enum.IsDefined(role))
+            throw new ArgumentOutOfRangeException(nameof(role));
         if (role == HarnessAgentRole.Main)
             throw new ArgumentException("Worker role cannot be Main.", nameof(role));
         ArgumentException.ThrowIfNullOrWhiteSpace(parentAgentId);
@@ -253,8 +255,17 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         if (_agents.ContainsKey(agentId))
             throw new InvalidOperationException($"Agent ID {agentId} is already registered in this group.");
 
-        var session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
-            .ConfigureAwait(false);
+        AcpProcessSession session;
+        try
+        {
+            session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            launchSpec.AppContainerContext.Dispose();
+            throw;
+        }
         try
         {
             var nativeSessionId = await session.CreateSessionAsync(workingDirectory, cancellationToken)
