@@ -12,6 +12,7 @@ internal static class JobTreeProbe
     private const int JobObjectExtendedLimitInformation = 9;
     private const uint KillOnJobClose = 0x00002000;
     private const uint CreateSuspended = 0x00000004;
+    private const uint CreateBreakawayFromJob = 0x01000000;
     private const uint ExtendedStartupInfoPresent = 0x00080000;
     private static readonly nuint JobListAttribute = (nuint)0x0002000D;
 
@@ -28,6 +29,12 @@ internal static class JobTreeProbe
             return 0;
         }
         if (role != "root") return 64;
+
+        var parentJobContext = File.ReadAllText(Path.Combine(directory, "runner-job-context.txt")).Trim();
+        if (!bool.TryParse(parentJobContext, out var runnerAlreadyInJob))
+            throw new InvalidDataException("Runner Job Object context is invalid.");
+        var breakaway = ProbeBreakawayFromCurrentJob(directory, runnerAlreadyInJob);
+        File.WriteAllText(Path.Combine(directory, "breakaway.json"), JsonSerializer.Serialize(breakaway));
 
         var start = CreateSelfStartInfo("--job-tree-node", directory, "leaf");
         using var leaf = Process.Start(start) ?? throw new InvalidOperationException("Grandchild process did not start.");
@@ -55,6 +62,10 @@ internal static class JobTreeProbe
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfz-job-tree-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+        using var runnerProcess = Process.GetCurrentProcess();
+        if (!IsProcessInJob(runnerProcess.Handle, IntPtr.Zero, out var runnerAlreadyInJob))
+            Fail("IsProcessInJob(runner process)");
+        File.WriteAllText(Path.Combine(directory, "runner-job-context.txt"), runnerAlreadyInJob.ToString());
         IntPtr job = IntPtr.Zero, attributes = IntPtr.Zero, jobList = IntPtr.Zero;
         IntPtr startupPointer = IntPtr.Zero, processHandle = IntPtr.Zero, threadHandle = IntPtr.Zero;
         Process? child = null;
@@ -136,6 +147,13 @@ internal static class JobTreeProbe
             var grandchildPid = WaitForProcessId(Path.Combine(directory, "grandchild.pid"), TimeSpan.FromSeconds(10));
             grandchild = Process.GetProcessById(grandchildPid);
             WaitForFile(Path.Combine(directory, "leaf.ready"), TimeSpan.FromSeconds(10));
+            var breakawayPath = Path.Combine(directory, "breakaway.json");
+            WaitForFile(breakawayPath, TimeSpan.FromSeconds(10));
+            var breakaway = JsonSerializer.Deserialize<BreakawayResult>(File.ReadAllText(breakawayPath))
+                ?? throw new InvalidDataException("Breakaway probe report is invalid.");
+            if (!breakaway.ParentInAnyJob &&
+                (!breakaway.Denied || breakaway.ErrorCode != 5 || breakaway.Created))
+                throw new InvalidOperationException("CREATE_BREAKAWAY_FROM_JOB was not denied as expected: " + JsonSerializer.Serialize(breakaway));
             if (child.HasExited || grandchild.HasExited)
                 throw new InvalidOperationException("A process exited before the termination test.");
             if (!IsProcessInJob(child.Handle, job, out childInJob) || !childInJob)
@@ -167,7 +185,8 @@ internal static class JobTreeProbe
                 GrandchildExited = grandchild.HasExited,
                 ChildExitCode = child.ExitCode,
                 GrandchildExitCode = grandchild.ExitCode,
-                Passed = child.HasExited && grandchild.HasExited
+                Breakaway = breakaway,
+                Passed = child.HasExited && grandchild.HasExited && (breakaway.Denied || breakaway.ParentInAnyJob)
             };
         }
         finally
@@ -203,6 +222,67 @@ internal static class JobTreeProbe
             try { Directory.Delete(directory, recursive: true); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private sealed record BreakawayResult(bool Created, bool Denied, int ErrorCode, bool? InAnyJob, bool ParentInAnyJob, string Status);
+
+    private static BreakawayResult ProbeBreakawayFromCurrentJob(string directory, bool parentInAnyJob)
+    {
+        var executable = Environment.ProcessPath
+            ?? throw new InvalidOperationException("Current executable path is unavailable.");
+        var args = new List<string>();
+        if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+            args.Add(Assembly.GetEntryAssembly()?.Location
+                ?? throw new InvalidOperationException("Entry assembly path is unavailable."));
+        args.Add("--job-tree-node");
+        args.Add(directory);
+        args.Add("leaf");
+        var commandLine = new StringBuilder(QuoteArgument(executable) + " " +
+            string.Join(" ", args.Select(QuoteArgument)));
+        var startup = new StartupInfo { Cb = (uint)Marshal.SizeOf<StartupInfo>() };
+        var startupPointer = Marshal.AllocHGlobal(Marshal.SizeOf<StartupInfo>());
+        Marshal.StructureToPtr(startup, startupPointer, false);
+        try
+        {
+            if (!CreateProcessW(executable, commandLine, IntPtr.Zero, IntPtr.Zero, false,
+                    CreateSuspended | CreateBreakawayFromJob, IntPtr.Zero,
+                    Environment.CurrentDirectory, startupPointer, out var processInfo))
+            {
+                var error = Marshal.GetLastWin32Error();
+                return new BreakawayResult(false, error == 5 && !parentInAnyJob, error, null, parentInAnyJob,
+                    parentInAnyJob ? "inconclusive-parent-already-in-job" :
+                    error == 5 ? "denied-as-expected" : "unexpected-create-error");
+            }
+
+            var terminated = false;
+            try
+            {
+                if (!IsProcessInJob(processInfo.Process, IntPtr.Zero, out var inAnyJob))
+                    Fail("IsProcessInJob(breakaway child)");
+                if (!TerminateProcess(processInfo.Process, 0xE1B0))
+                    Fail("TerminateProcess(breakaway child)");
+                var wait = WaitForSingleObject(processInfo.Process, 5000);
+                if (wait != 0) throw new TimeoutException("Suspended breakaway child did not terminate.");
+                terminated = true;
+                return new BreakawayResult(true, false, 0, inAnyJob, parentInAnyJob,
+                    parentInAnyJob ? "inconclusive-parent-already-in-job" :
+                    inAnyJob ? "created-but-still-in-a-job" : "breakaway-succeeded");
+            }
+            finally
+            {
+                if (!terminated)
+                {
+                    _ = TerminateProcess(processInfo.Process, 0xE1B0);
+                    _ = WaitForSingleObject(processInfo.Process, 5000);
+                }
+                _ = CloseHandle(processInfo.Thread);
+                _ = CloseHandle(processInfo.Process);
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(startupPointer);
         }
     }
 
@@ -362,6 +442,11 @@ internal static class JobTreeProbe
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool TerminateJobObject(IntPtr job, uint exitCode);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool TerminateProcess(IntPtr process, uint exitCode);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseHandle(IntPtr handle);
