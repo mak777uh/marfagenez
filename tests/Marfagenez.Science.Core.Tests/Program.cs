@@ -100,7 +100,34 @@ internal static class Program
             Assert(misalignedState.EnergyMicrojoules == 160,
                 "The misaligned control spends 800 microjoules on P2/P3 over the 20-step horizon and retains 160 microjoules.");
 
-            var materialBalanceSteps = VerifyMaterialBalanceConservation();
+            var materialConfigPath = Path.Combine(Path.GetDirectoryName(configPath)!,
+                "exp-004-material-conservation-ledger-v1.json");
+            var materialConfigBytes = File.ReadAllBytes(materialConfigPath);
+            var materialConfigHash = Convert.ToHexString(SHA256.HashData(materialConfigBytes)).ToLowerInvariant();
+            using var materialDocument = JsonDocument.Parse(materialConfigBytes);
+            var materialRoot = materialDocument.RootElement;
+            if (materialRoot.GetProperty("schemaVersion").GetInt32() != 1 ||
+                materialRoot.GetProperty("experimentId").GetString() != "EXP-004" ||
+                materialRoot.GetProperty("modelVersion").GetString() != "material-pool-ledger-v1")
+                throw new InvalidDataException("EXP-004 config identity or schema is invalid.");
+            var materialParametersJson = materialRoot.GetProperty("registeredParameters");
+            var materialParameters = new MaterialBalanceParameters(
+                materialParametersJson.GetProperty("intakeMicrogramsPerStep").GetInt64(),
+                materialParametersJson.GetProperty("conversionCapacityMicrogramsPerStep").GetInt64(),
+                materialParametersJson.GetProperty("conversionYieldPermille").GetInt32(),
+                materialParametersJson.GetProperty("repairCapacityMicrogramsPerStep").GetInt64(),
+                materialParametersJson.GetProperty("repairYieldPermille").GetInt32(),
+                materialParametersJson.GetProperty("wasteExportCapacityMicrogramsPerStep").GetInt64());
+            var materialStateJson = materialRoot.GetProperty("initialState");
+            var materialInitialState = new MaterialBalanceState(
+                materialStateJson.GetProperty("rawMicrograms").GetInt64(),
+                materialStateJson.GetProperty("usableMicrograms").GetInt64(),
+                materialStateJson.GetProperty("structureMicrograms").GetInt64(),
+                materialStateJson.GetProperty("wasteMicrograms").GetInt64(),
+                materialStateJson.GetProperty("exportedWasteMicrograms").GetInt64());
+            var materialHorizon = materialRoot.GetProperty("horizonSteps").GetInt32();
+            var materialBalance = VerifyMaterialBalanceConservation(
+                materialParameters, materialInitialState, materialHorizon);
             var recoveryGridCases = VerifyAnalyticRecoveryBound();
             var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
             var sweepConfigPath = Path.Combine(Path.GetDirectoryName(configPath)!, "exp-003-recovery-boundary-map-v1.json");
@@ -134,7 +161,14 @@ internal static class Program
                     EnergyMicrojoules = misalignedState.EnergyMicrojoules,
                     Operational = RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters)
                 },
-                MaterialBalanceSteps = materialBalanceSteps,
+                MaterialBalance = new
+                {
+                    ConfigSha256 = materialConfigHash,
+                    Steps = materialBalance.Steps,
+                    InitialTotalMicrograms = materialBalance.InitialTotalMicrograms,
+                    CumulativeIntakeMicrograms = materialBalance.CumulativeIntakeMicrograms,
+                    FinalState = materialBalance.FinalState
+                },
                 AnalyticRecoveryGridCases = recoveryGridCases,
                 InsufficientReserveRejected = insufficientReserveRejected,
                 RecoveryBoundGrid = new { ConfigSha256 = sweepConfigHash, Results = recoveryBoundGrid },
@@ -262,19 +296,25 @@ internal static class Program
             sweep.Parameters.SustainabilityObservationSteps);
     }
 
-    private static int VerifyMaterialBalanceConservation()
+    private sealed record MaterialBalanceRunResult(
+        int Steps,
+        long InitialTotalMicrograms,
+        long CumulativeIntakeMicrograms,
+        MaterialBalanceState FinalState);
+
+    private static MaterialBalanceRunResult VerifyMaterialBalanceConservation(
+        MaterialBalanceParameters parameters,
+        MaterialBalanceState initialState,
+        int steps)
     {
-        var parameters = new MaterialBalanceParameters(
-            IntakeMicrogramsPerStep: 17,
-            ConversionCapacityMicrogramsPerStep: 13,
-            ConversionYieldPermille: 800,
-            RepairCapacityMicrogramsPerStep: 7,
-            RepairYieldPermille: 600,
-            WasteExportCapacityMicrogramsPerStep: 2);
-        var state = new MaterialBalanceState(31, 11, 5, 3, 0);
+        parameters.Validate();
+        initialState.Validate();
+        if (steps is < 1 or > 100_000)
+            throw new InvalidDataException("EXP-004 horizon is outside the bounded test range.");
+
+        var state = initialState;
         var initialTotal = state.AccountedMaterialMicrograms;
         var cumulativeIntake = 0L;
-        const int steps = 250;
 
         for (var i = 0; i < steps; i++)
         {
@@ -295,7 +335,7 @@ internal static class Program
 
         Assert(state.ExportedWasteMicrograms > 0,
             "The trace exercises explicit export across the system boundary.");
-        Assert(state.StructureMicrograms > 5,
+        Assert(state.StructureMicrograms > initialState.StructureMicrograms,
             "Conversion and repair transfer material into the structural pool.");
 
         var closedParameters = parameters with
@@ -337,7 +377,7 @@ internal static class Program
         }
         Assert(overflowRejected, "Material arithmetic overflow fails closed.");
 
-        return steps;
+        return new MaterialBalanceRunResult(steps, initialTotal, cumulativeIntake, state);
     }
 
     private static int VerifyAnalyticRecoveryBound()
