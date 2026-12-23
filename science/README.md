@@ -24,6 +24,10 @@ The model uses integer fixed-point state:
 
 No biological parameter values are claimed. Values are selected to create a transparent test case and are not fitted to an organism.
 
+## Experiment 004 — open-boundary material accounting
+
+`experiments/EXP-004-material-conservation-ledger.md` and `experiments/exp-004-material-conservation-ledger-v1.json` register a four-pool material ledger in integer micrograms. The model tracks raw, usable, structural and waste pools plus cumulative exported waste. Its exact invariant is initial accounted material plus cumulative intake equals all current pools plus cumulative export. This is bookkeeping validation only: it does not yet couple material availability to process activation, energy costs or constraint repair, and it is not biological evidence.
+
 ## Evidence discipline
 
 - Keep hypotheses, model assumptions, predictions, observations and interpretations separate.
@@ -44,6 +48,7 @@ No biological parameter values are claimed. Values are selected to create a tran
 ## Next steps
 
 1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
+2. Couple the EXP-004 material ledger to process prerequisites only in a separately preregistered experiment with matched energy/material controls.
 2. Derive and mechanically verify the sufficient recovery conditions for the model; search for counterexamples to necessity claims.
 3. Build the practical agent-task benchmark and test whether a system can restore its own task-execution constraints after real injected failures.
 4. Connect validated formulas and evidence to the research graph and Lean formalization without treating theorem counts as scientific support.
