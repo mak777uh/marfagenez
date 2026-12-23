@@ -16,6 +16,7 @@ internal static class Program
         string WorkspaceId,
         string? SnapshotId,
         string CoverageState,
+        string FreshnessState,
         CodeIndexStatus Status);
 
     private sealed record FileSearchCommandResult(
@@ -25,6 +26,7 @@ internal static class Program
         long? GenerationId,
         string? EngineVersion,
         string CoverageState,
+        string FreshnessState,
         int Limit,
         IReadOnlyList<FileSnapshot> Files);
 
@@ -297,7 +299,7 @@ internal static class Program
         string coverageState,
         CodeIndexStatus status)
     {
-        var result = new IndexCommandResult(operation, workspaceId, snapshotId, coverageState, status);
+        var result = new IndexCommandResult(operation, workspaceId, snapshotId, coverageState, "NOT_RECHECKED", status);
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
@@ -311,7 +313,7 @@ internal static class Program
         int limit,
         IReadOnlyList<FileSnapshot> files)
     {
-        var result = new FileSearchCommandResult(operation, workspaceId, snapshotId, generationId, engineVersion, coverageState, limit, files);
+        var result = new FileSearchCommandResult(operation, workspaceId, snapshotId, generationId, engineVersion, coverageState, "NOT_RECHECKED", limit, files);
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
