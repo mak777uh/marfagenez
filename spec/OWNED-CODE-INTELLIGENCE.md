@@ -191,4 +191,4 @@ Tests added for:
 - rejecting index roots inside the source workspace or archive;
 - binding identical content in two different workspace roots to different snapshot IDs.
 
-**Not yet implemented:** CLI commands for indexing/status, symbol parsing, graph edges, query APIs, brokered MCP tools, ACL provisioning and main-harness registration. The code-index database is currently exercised by tests only; the user-facing `code inventory` command remains read-only. Actual Windows 11 host validation remains separate from Windows hosted-runner CI.
+**Not yet implemented:** parser/AST extraction, symbols, graph edges, semantic resolvers, search/trace/impact queries, brokered MCP tools, ACL provisioning and main-harness registration. Operator CLI commands `code inventory`, `code index` and `code status` are implemented; only `inventory` is read-only, while indexing writes to the separate NTFS code-index root. The CLI and transactional store are subject to the current Windows CI run; actual Windows 11 host validation remains separate from Windows hosted-runner CI.
