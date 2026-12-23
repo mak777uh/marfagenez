@@ -249,6 +249,174 @@ public sealed class CodeIndexStore
         return result;
     }
 
+    public IReadOnlyList<SymbolDefinition> SearchSymbols(string? contains, string? kind, int limit = 50)
+    {
+        if (limit is < 1 or > 200)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit), "Symbol query limit must be between 1 and 200.");
+        }
+
+        if (contains is { Length: > 512 } || kind is { Length: > 64 })
+        {
+            throw new ArgumentException("Symbol query filters exceed their bounded length.");
+        }
+
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT s.symbol_id, s.relative_path, s.name, s.qualified_name, s.kind,
+                   s.signature, s.documentation_id, s.byte_start, s.byte_end,
+                   s.line_start, s.line_end, s.language
+            FROM symbol_definitions AS s
+            JOIN active_generation AS a ON a.generation_id = s.generation_id
+            WHERE a.singleton = 1
+              AND ($contains IS NULL OR
+                   instr(lower(s.name), lower($contains)) > 0 OR
+                   instr(lower(s.qualified_name), lower($contains)) > 0)
+              AND ($kind IS NULL OR lower(s.kind) = lower($kind))
+            ORDER BY s.qualified_name COLLATE NOCASE, s.relative_path COLLATE NOCASE, s.byte_start
+            LIMIT $limit;
+            """;
+        command.Parameters.AddWithValue("$contains", (object?)contains ?? DBNull.Value);
+        command.Parameters.AddWithValue("$kind", (object?)kind ?? DBNull.Value);
+        command.Parameters.AddWithValue("$limit", limit);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<SymbolDefinition>();
+        while (reader.Read())
+        {
+            result.Add(new SymbolDefinition(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.GetInt32(7),
+                reader.GetInt32(8),
+                reader.GetInt32(9),
+                reader.GetInt32(10),
+                reader.GetString(11)));
+        }
+
+        return result;
+    }
+
+    public IReadOnlyList<RelationQueryResult> SearchIncomingRelations(
+        string qualifiedName,
+        string relationKind,
+        int limit = 100)
+    {
+        if (string.IsNullOrWhiteSpace(qualifiedName) || qualifiedName.Length > 512)
+        {
+            throw new ArgumentException("A bounded symbol name is required.", nameof(qualifiedName));
+        }
+
+        if (relationKind is not ("CALLS" or "REFERENCES"))
+        {
+            throw new ArgumentException("Unsupported relation kind.", nameof(relationKind));
+        }
+
+        if (limit is < 1 or > 200)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit), "Relation query limit must be between 1 and 200.");
+        }
+
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT r.source_symbol_id, r.target_symbol_id, r.relation_kind,
+                   r.resolution_state, r.resolver_id, r.evidence_relative_path,
+                   r.byte_start, r.byte_end, r.line_start, r.line_end, r.target_display,
+                   source.qualified_name, target.qualified_name
+            FROM code_relations AS r
+            JOIN active_generation AS a ON a.generation_id = r.generation_id
+            LEFT JOIN symbol_definitions AS source
+              ON source.generation_id = r.generation_id
+             AND source.symbol_id = r.source_symbol_id
+            LEFT JOIN symbol_definitions AS target
+              ON target.generation_id = r.generation_id
+             AND target.symbol_id = r.target_symbol_id
+            WHERE a.singleton = 1
+              AND r.relation_kind = $relation_kind
+              AND (lower(target.qualified_name) = lower($qualified_name)
+                   OR lower(target.name) = lower($qualified_name))
+            ORDER BY r.evidence_relative_path COLLATE NOCASE, r.byte_start
+            LIMIT $limit;
+            """;
+        command.Parameters.AddWithValue("$relation_kind", relationKind);
+        command.Parameters.AddWithValue("$qualified_name", qualifiedName);
+        command.Parameters.AddWithValue("$limit", limit);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<RelationQueryResult>();
+        while (reader.Read())
+        {
+            var relation = new CodeRelation(
+                reader.IsDBNull(0) ? null : reader.GetString(0),
+                reader.IsDBNull(1) ? null : reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.GetString(5),
+                reader.GetInt32(6),
+                reader.GetInt32(7),
+                reader.GetInt32(8),
+                reader.GetInt32(9),
+                reader.GetString(10));
+
+            result.Add(new RelationQueryResult(
+                relation,
+                reader.IsDBNull(11) ? null : reader.GetString(11),
+                reader.IsDBNull(12) ? null : reader.GetString(12)));
+        }
+
+        return result;
+    }
+
+    public IReadOnlyList<ParserCoverage> GetParserCoverage(long generationId)
+    {
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT language, parser_id, files_seen, files_parsed, files_failed,
+                   syntax_diagnostics, symbols_extracted, calls_resolved,
+                   calls_ambiguous, calls_unresolved, coverage_state, diagnostics_digest
+            FROM parser_coverage
+            WHERE generation_id = $generation_id
+            ORDER BY language, parser_id;
+            """;
+        command.Parameters.AddWithValue("$generation_id", generationId);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<ParserCoverage>();
+        while (reader.Read())
+        {
+            result.Add(new ParserCoverage(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetInt64(2),
+                reader.GetInt64(3),
+                reader.GetInt64(4),
+                reader.GetInt64(5),
+                reader.GetInt64(6),
+                reader.GetInt64(7),
+                reader.GetInt64(8),
+                reader.GetInt64(9),
+                reader.GetString(10),
+                reader.GetString(11)));
+        }
+
+        return result;
+    }
+
     public IReadOnlyList<FileSnapshot> GetFiles(long generationId)
     {
         EnsureDatabaseArtifactsSafe();
