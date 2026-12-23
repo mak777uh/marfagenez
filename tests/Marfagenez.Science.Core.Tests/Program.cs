@@ -500,6 +500,7 @@ internal sealed class RecoverySweepDefinition
     public int SchemaVersion { get; set; }
     public string ExperimentId { get; set; } = string.Empty;
     public RecoverySweepParameters Parameters { get; set; } = new();
+    public int GridCardinality { get; set; }
 }
 
 internal sealed class RecoverySweepParameters
