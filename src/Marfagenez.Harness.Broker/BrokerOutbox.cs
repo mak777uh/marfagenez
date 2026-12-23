@@ -110,6 +110,20 @@ public sealed partial class BrokerIdempotencyLedger
         await using var transaction = connection.BeginTransaction(deferred: false);
         var now = DateTimeOffset.UtcNow;
         var nowText = now.ToString("O", CultureInfo.InvariantCulture);
+        await using (var exhaust = connection.CreateCommand())
+        {
+            exhaust.Transaction = transaction;
+            exhaust.CommandText = """
+                UPDATE broker_outbox
+                SET state = 'DeadLetter', lease_token = NULL, lease_expires_at_utc = NULL,
+                    updated_at_utc = $now
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                """;
+            exhaust.Parameters.AddWithValue("$now", nowText);
+            exhaust.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+            await exhaust.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         var candidates = new List<string>();
         await using (var select = connection.CreateCommand())
         {
@@ -119,13 +133,14 @@ public sealed partial class BrokerIdempotencyLedger
                 FROM broker_outbox o
                 JOIN broker_runs r ON r.run_id = o.run_id
                 WHERE (o.state = 'Pending' OR
-                       (o.state = 'Leased' AND o.lease_expires_at_utc <= $now))
+                       (o.state = 'Leased' AND o.lease_expires_at_utc <= $now AND o.attempt < $maximum))
                   AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
                 ORDER BY o.created_at_utc, o.effect_id
-                LIMIT $maximum;
+                LIMIT $limit;
                 """;
             select.Parameters.AddWithValue("$now", nowText);
-            select.Parameters.AddWithValue("$maximum", maximumItems);
+            select.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+            select.Parameters.AddWithValue("$limit", maximumItems);
             await using var reader = await select.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
                 candidates.Add(reader.GetString(0));
@@ -209,7 +224,8 @@ public sealed partial class BrokerIdempotencyLedger
             UPDATE broker_outbox
             SET state = CASE WHEN $retryable = 1 AND attempt < $maximum THEN 'Pending' ELSE 'DeadLetter' END,
                 lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
-            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token;
+            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token
+              AND lease_expires_at_utc > $now;
             """;
         command.Parameters.AddWithValue("$retryable", retryable ? 1 : 0);
         command.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
