@@ -107,8 +107,9 @@ try {
     $filesText = $filesOutput -join [Environment]::NewLine
     $fileSearch = $filesText | ConvertFrom-Json -ErrorAction Stop
     if ($fileSearch.Operation -ne 'files' -or
+        $fileSearch.FreshnessState -ne 'NOT_RECHECKED' -or
         -not ($fileSearch.Files | Where-Object { $_.RelativePath -eq 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs' })) {
-        throw 'The bounded file query did not return the exact expected source locator.'
+        throw 'The bounded file query did not return the expected locator and explicit freshness state.'
     }
     if ($filesText.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
         $filesText.Contains($smokeIndexRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
