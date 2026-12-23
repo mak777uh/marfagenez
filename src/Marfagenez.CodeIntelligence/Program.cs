@@ -22,6 +22,8 @@ internal static class Program
         string Operation,
         string WorkspaceId,
         string? SnapshotId,
+        long? GenerationId,
+        string? EngineVersion,
         string CoverageState,
         int Limit,
         IReadOnlyList<FileSnapshot> Files);
@@ -206,7 +208,7 @@ internal static class Program
                 var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
                 if (!File.Exists(databasePath))
                 {
-                    WriteFileSearch("not_indexed", workspaceId, null, "NOT_INDEXED", limit, Array.Empty<FileSnapshot>());
+                    WriteFileSearch("not_indexed", workspaceId, null, null, null, "NOT_INDEXED", limit, Array.Empty<FileSnapshot>());
                     return 0;
                 }
 
@@ -217,6 +219,8 @@ internal static class Program
                     existingStatus.HasActiveGeneration ? "files" : "not_indexed",
                     workspaceId,
                     existingStatus.SnapshotId,
+                    existingStatus.GenerationId,
+                    existingStatus.EngineVersion,
                     existingStatus.CoverageState ?? "NOT_INDEXED",
                     limit,
                     results);
@@ -301,11 +305,13 @@ internal static class Program
         string operation,
         string workspaceId,
         string? snapshotId,
+        long? generationId,
+        string? engineVersion,
         string coverageState,
         int limit,
         IReadOnlyList<FileSnapshot> files)
     {
-        var result = new FileSearchCommandResult(operation, workspaceId, snapshotId, coverageState, limit, files);
+        var result = new FileSearchCommandResult(operation, workspaceId, snapshotId, generationId, engineVersion, coverageState, limit, files);
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
