@@ -1,6 +1,10 @@
 # EXP-001 — Regenerative closure under a bounded boundary disturbance
 
-**Status:** preregistered mechanism test; deterministic CI run is an implementation check, not empirical biological evidence.
+**Status:** protocol locked before the first Windows CI execution. The model implementation preceded this written protocol, so this is not a blind pre-code preregistration. The deterministic CI run is an implementation check, not empirical biological evidence.
+
+## Protocol timing
+
+The model code was written before this protocol document. The predictions, controls, registered parameterization and outcome rules below were fixed before the first Windows CI execution and before inspecting a CI result. This limits post-result flexibility, but it is not an independent or blind preregistration of the model design.
 
 ## Question
 
