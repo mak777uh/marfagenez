@@ -410,6 +410,32 @@ internal static class Program
             Assert(outboxReplay.Disposition == BrokerLedgerDisposition.Replayed,
                 "Idempotent replay does not repeat the outbox enqueue callback.");
 
+            const string rollbackRun = "run-outbox-rollback";
+            const string rollbackOperation = "30000000-0000-0000-0000-000000000004";
+            await ledger.RegisterRunAsync(CreateBinding(runId: rollbackRun));
+            var rollbackWire = outboxWire
+                .Replace(outboxRun, rollbackRun, StringComparison.Ordinal)
+                .Replace(outboxOperation, rollbackOperation, StringComparison.Ordinal);
+            var rolledBack = false;
+            try
+            {
+                await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(rollbackWire),
+                    async (connection, transaction, token) =>
+                    {
+                        _ = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                            connection, transaction, rollbackRun, Guid.Parse(rollbackOperation),
+                            "artifact.publish", """{"artifactId":"must-rollback"}""", token);
+                        throw new InvalidOperationException("Simulated failure after outbox enqueue.");
+                    });
+            }
+            catch (InvalidOperationException exception) when (
+                exception.Message == "Simulated failure after outbox enqueue.")
+            {
+                rolledBack = true;
+            }
+            Assert(rolledBack && (await ledger.ClaimOutboxAsync()).All(item => item.RunId != rollbackRun),
+                "An outbox intent rolls back with its parent operation when the handler fails.");
+
             var firstLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(5))).Single();
             Assert(firstLease.EffectId == effectId && firstLease.Attempt == 1 &&
                    firstLease.PayloadDigest.Length == 64,
