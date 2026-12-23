@@ -374,15 +374,15 @@ internal static class WindowsNativeProcessLauncher
 
         foreach (var pair in spec.EnvironmentOverrides)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Contains('=') || pair.Key.Contains('\0') ||
-                pair.Value is null || pair.Value.Contains('\0'))
+            var key = pair.Key ?? throw new ArgumentException("Environment override key cannot be null.");
+            var value = pair.Value ?? throw new ArgumentException("Environment override value cannot be null.");
+            if (string.IsNullOrWhiteSpace(key) || key.Contains('=') || key.Contains('\0') || value.Contains('\0'))
                 throw new ArgumentException("Environment overrides contain an invalid key or value.");
             if (appContainerContext is not null &&
-                pair.Key is not null &&
                 new[] { "SystemRoot", "WINDIR", "PATH", "LOCALAPPDATA", "TEMP", "TMP", "USERPROFILE", "APPDATA", "DOTNET_CLI_HOME", "DOTNET_ROOT", "DOTNET_ROOT_X64" }
-                    .Contains(pair.Key, StringComparer.OrdinalIgnoreCase))
+                    .Contains(key, StringComparer.OrdinalIgnoreCase))
                 throw new ArgumentException("AppContainer launch environment cannot override a protected system/profile variable.");
-            values[pair.Key] = pair.Value;
+            values[key] = value;
         }
 
         if (values.Count == 0)
