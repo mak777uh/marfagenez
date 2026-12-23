@@ -80,7 +80,7 @@ public sealed class BrokerIdempotencyLedger
         var pathRoot = Path.GetPathRoot(fullPath)
             ?? throw new ArgumentException("The broker ledger path has no volume root.", nameof(databasePath));
         if (fullPath.StartsWith(@"\\", StringComparison.Ordinal) ||
-            fullPath[pathRoot.Length..].Contains(':', StringComparison.Ordinal))
+            fullPath[pathRoot.Length..].Contains(':'))
             throw new ArgumentException("UNC, device and alternate-data-stream paths are not permitted for the broker ledger.", nameof(databasePath));
 
         var directory = Path.GetDirectoryName(fullPath)
