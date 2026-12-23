@@ -54,7 +54,7 @@ States:
 Allowed transitions:
 - Created -> Planned | Cancelled | Failed
 - Planned -> Active | Cancelled | Failed
-- Active -> Paused | Verifying | Completed | Failed | Cancelled | RecoveryRequired
+- Active -> Paused | Verifying | Failed | Cancelled | RecoveryRequired
 - Paused -> Active | Cancelled | Failed | RecoveryRequired
 - Verifying -> Active | Completed | Failed | Cancelled | RecoveryRequired
 - RecoveryRequired -> Paused | Failed | Cancelled
@@ -72,6 +72,14 @@ States:
 - Failed
 - Cancelled
 - LeaseExpired
+
+Allowed transitions:
+- Registered -> Ready | Cancelled
+- Ready -> Active | Cancelled
+- Active -> Waiting | Completed | Failed | Cancelled | LeaseExpired
+- Waiting -> Active | Completed | Failed | Cancelled | LeaseExpired
+- LeaseExpired -> Ready only after a new lease epoch is issued and the supervisor reconciles the old process identity
+- Completed, Failed and Cancelled are terminal.
 
 A lease expiration is not proof that the underlying process exited. The supervisor must reconcile the process handle and Job Object state separately.
 
