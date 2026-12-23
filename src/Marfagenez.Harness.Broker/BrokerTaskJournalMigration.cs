@@ -61,6 +61,24 @@ public sealed partial class BrokerIdempotencyLedger
                 ON broker_task_journal_entries(task_run_id, actor_agent_id, checkpoint_sequence)
                 WHERE record_type = 'CHECKPOINT';
 
+            CREATE TRIGGER broker_task_journal_heads_advance_guard
+            BEFORE UPDATE ON broker_task_journal_heads
+            WHEN NEW.task_run_id <> OLD.task_run_id OR
+                 NEW.next_sequence <> OLD.next_sequence + 1 OR
+                 NEW.legacy_baseline_hash <> OLD.legacy_baseline_hash OR
+                 NEW.legacy_event_count <> OLD.legacy_event_count OR
+                 NEW.legacy_checkpoint_count <> OLD.legacy_checkpoint_count OR
+                 NEW.migration_version <> OLD.migration_version
+            BEGIN
+                SELECT RAISE(ABORT, 'Task journal head may advance exactly one sequence without rewriting its legacy baseline.');
+            END;
+
+            CREATE TRIGGER broker_task_journal_heads_no_delete
+            BEFORE DELETE ON broker_task_journal_heads
+            BEGIN
+                SELECT RAISE(ABORT, 'Task journal heads are immutable and cannot be deleted.');
+            END;
+
             CREATE TRIGGER broker_task_journal_entries_no_update
             BEFORE UPDATE ON broker_task_journal_entries
             BEGIN
