@@ -68,3 +68,45 @@ if ($jsonText.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase))
 }
 
 Write-Host '[PASS] run.ps1 code inventory returns a source-bound, archive-excluding JSON snapshot.'
+
+$smokeIndexRoot = Join-Path $env:TEMP ("marfagenez-code-index-smoke-" + [Guid]::NewGuid().ToString("N"))
+try {
+    $indexArguments = @('code', 'index', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    $indexOutput = & $entrypoint @indexArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code index failed with exit code $LASTEXITCODE."
+    }
+    $indexed = (($indexOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    if ($indexed.Operation -ne 'indexed' -or -not $indexed.Status.HasActiveGeneration) {
+        throw 'The index command did not publish an active generation.'
+    }
+    if ($indexed.Status.SnapshotId -ne $indexed.SnapshotId) {
+        throw 'The index status is not bound to the returned source snapshot.'
+    }
+
+    $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    $statusOutput = & $entrypoint @statusArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code status failed with exit code $LASTEXITCODE."
+    }
+    $status = (($statusOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    if ($status.Operation -ne 'status' -or $status.Status.GenerationId -ne $indexed.Status.GenerationId) {
+        throw 'The status command did not read back the active generation.'
+    }
+
+    $repeatOutput = & $entrypoint @indexArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE."
+    }
+    $repeated = (($repeatOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    if ($repeated.Operation -ne 'unchanged' -or $repeated.Status.GenerationId -ne $indexed.Status.GenerationId) {
+        throw 'Re-indexing an unchanged snapshot created a redundant generation.'
+    }
+
+    Write-Host '[PASS] CLI index/status/unchanged flow uses the owned SQLite store.'
+}
+finally {
+    if (Test-Path -LiteralPath $smokeIndexRoot) {
+        Remove-Item -LiteralPath $smokeIndexRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
