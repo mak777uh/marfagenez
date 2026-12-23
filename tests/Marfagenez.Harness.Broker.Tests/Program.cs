@@ -187,6 +187,9 @@ internal static class Program
                 () => BrokerIdempotencyLedger.OpenAsync(@"\\server\share\broker.db"),
                 "UNC database paths are rejected; the ledger must live on a local kernel-owned volume.");
             await ExpectThrowsAsync<ArgumentException>(
+                () => BrokerIdempotencyLedger.OpenAsync(databasePath + ":untrusted-stream"),
+                "Alternate data stream paths are rejected for the broker ledger.");
+            await ExpectThrowsAsync<ArgumentException>(
                 () => recoveredLedger.ExecuteAsync(request with { RequestDigest = "not-a-digest" },
                     (_, _, _) => Task.FromResult("{}")),
                 "Malformed request digests are rejected before opening a write transaction.");
