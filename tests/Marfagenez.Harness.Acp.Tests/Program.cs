@@ -325,6 +325,8 @@ internal static class Program
 
     private static async Task TestAppContainerAcpLaunchAsync()
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("The AppContainer ACP integration test requires Windows.");
         WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
         try
         {
