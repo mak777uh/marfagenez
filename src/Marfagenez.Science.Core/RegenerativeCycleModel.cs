@@ -30,13 +30,13 @@ public sealed record CycleParameters(
         ValidateIntegrity(Process2RepairPermillePerStep, nameof(Process2RepairPermillePerStep));
         ValidateIntegrity(Process3RepairPermillePerStep, nameof(Process3RepairPermillePerStep));
         if (NetEnergyIntakeMicrojoulesPerStep < 0)
-            throw new ArgumentOutOfRangeException(nameof(NetEnergyIntakeMicrojoulesPerStep));
+            throw new ArgumentException("Net energy intake cannot be negative.");
         if (Process2EnergyCostMicrojoulesPerStep < 0)
-            throw new ArgumentOutOfRangeException(nameof(Process2EnergyCostMicrojoulesPerStep));
+            throw new ArgumentException("P2 energy cost cannot be negative.");
         if (Process3EnergyCostMicrojoulesPerStep < 0)
-            throw new ArgumentOutOfRangeException(nameof(Process3EnergyCostMicrojoulesPerStep));
+            throw new ArgumentException("P3 energy cost cannot be negative.");
         if (MaximumEnergyMicrojoules <= 0)
-            throw new ArgumentOutOfRangeException(nameof(MaximumEnergyMicrojoules));
+            throw new ArgumentException("Energy capacity must be positive.");
         var completeCycleCost = checked(Process2EnergyCostMicrojoulesPerStep + Process3EnergyCostMicrojoulesPerStep);
         if (MaximumEnergyMicrojoules < completeCycleCost)
             throw new ArgumentException("Energy capacity must be able to fund one complete P2/P3 cycle.");
