@@ -136,6 +136,18 @@ A command-line harness should not need access to the interactive desktop, keyboa
 
 Verify that the harness cannot open or modify other processes, inspect their memory, inject code, access their windows, or inherit handles to them.
 
+### 4.8 Broker IPC and identity binding
+
+The broker channel is part of the attack surface and must not become a general-purpose escape hatch.
+
+- Give each run a distinct local IPC endpoint with a DACL granting access only to the intended run identity and the broker.
+- On connection, the broker obtains the caller's effective Windows token and validates the expected AppContainer/package SID and run binding. Do not authenticate a caller by PID, pipe name, client-supplied run ID, or an unverified bearer string alone.
+- Bind every request to the server-side run record and re-check active status, expiry, capability, source, quotas and request digest at execution time.
+- Expose typed operations only. No arbitrary command execution, generic filesystem path, SQL, process handle, registry path, or unrestricted network relay.
+- Do not let the harness impersonate the broker or ask the broker to duplicate privileged handles into the harness.
+- Bound message size, concurrent requests, queue depth, response size, execution time and per-run resource use. Close the channel on protocol violations and revoke it before process-tree termination.
+- Test endpoint squatting, cross-run connection, replay, confused-deputy inputs, client disconnect, broker restart and stale endpoint reuse.
+
 ## 5. Launch state machine
 
 The launch supervisor must implement an explicit, audited state machine:
