@@ -36,11 +36,13 @@ public sealed class CodeIndexStore
     private readonly string _workspaceRoot;
     private readonly string _indexRoot;
     private readonly string _connectionString;
+    private readonly bool _readOnly;
 
     public string DatabasePath { get; }
 
-    public CodeIndexStore(string indexRoot, string workspaceRoot)
+    public CodeIndexStore(string indexRoot, string workspaceRoot, bool readOnly = false)
     {
+        _readOnly = readOnly;
         if (string.IsNullOrWhiteSpace(indexRoot) || !Path.IsPathFullyQualified(indexRoot))
         {
             throw new ArgumentException("An absolute local index-root path is required.", nameof(indexRoot));
@@ -69,20 +71,36 @@ public sealed class CodeIndexStore
             throw new ArgumentException("The code-index root must be on a fixed local NTFS volume.", nameof(indexRoot));
         }
 
-        Directory.CreateDirectory(fullIndexRoot);
+        if (_readOnly)
+        {
+            if (!Directory.Exists(fullIndexRoot))
+            {
+                throw new DirectoryNotFoundException("The read-only code-index root does not exist.");
+            }
+        }
+        else
+        {
+            Directory.CreateDirectory(fullIndexRoot);
+        }
+
         _indexRoot = WindowsFileGuard.ValidateWorkspaceRoot(fullIndexRoot);
 
         DatabasePath = Path.Combine(_indexRoot, DatabaseFileName);
         _connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = DatabasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
+            Mode = _readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate,
             Cache = SqliteCacheMode.Private,
             Pooling = false,
             DefaultTimeout = 5
         }.ToString();
 
         EnsureDatabaseArtifactsSafe();
+        if (_readOnly && !File.Exists(DatabasePath))
+        {
+            throw new FileNotFoundException("The read-only code-index database does not exist.", DatabasePath);
+        }
+
         InitializeDatabase();
     }
 
@@ -92,6 +110,11 @@ public sealed class CodeIndexStore
     /// </summary>
     public CodeIndexStatus PublishSnapshot(SnapshotManifest snapshot, CSharpIndexResult? csharpIndex = null)
     {
+        if (_readOnly)
+        {
+            throw new InvalidOperationException("The read-only code-index store cannot publish generations.");
+        }
+
         ValidateSnapshot(snapshot);
         if (csharpIndex is not null)
         {
@@ -579,6 +602,17 @@ public sealed class CodeIndexStore
             throw new InvalidOperationException("Refusing to initialize an unversioned SQLite database that already contains user tables.");
         }
 
+        if (_readOnly)
+        {
+            if (applicationId != ApplicationId || schemaVersion != CurrentSchemaVersion || !HasRequiredSchema(connection))
+            {
+                throw new InvalidOperationException("Read-only MCP requires a complete current code-index schema.");
+            }
+
+            ConfigureReadOnlyConnection(connection);
+            return;
+        }
+
         ConfigureConnection(connection);
 
         if (schemaVersion == CurrentSchemaVersion && applicationId == ApplicationId)
@@ -775,7 +809,15 @@ public sealed class CodeIndexStore
 
         try
         {
-            ConfigureConnection(connection);
+            if (_readOnly)
+            {
+                ConfigureReadOnlyConnection(connection);
+            }
+            else
+            {
+                ConfigureConnection(connection);
+            }
+
             return connection;
         }
         catch
@@ -800,6 +842,15 @@ public sealed class CodeIndexStore
         {
             throw new InvalidOperationException($"SQLite WAL mode could not be enabled (reported: {journalMode}).");
         }
+    }
+
+    private static void ConfigureReadOnlyConnection(SqliteConnection connection)
+    {
+        Execute(connection, null, "PRAGMA foreign_keys = ON;");
+        Execute(connection, null, "PRAGMA trusted_schema = OFF;");
+        Execute(connection, null, "PRAGMA recursive_triggers = OFF;");
+        Execute(connection, null, "PRAGMA busy_timeout = 5000;");
+        Execute(connection, null, "PRAGMA query_only = ON;");
     }
 
     private void EnsureDatabaseArtifactsSafe()
