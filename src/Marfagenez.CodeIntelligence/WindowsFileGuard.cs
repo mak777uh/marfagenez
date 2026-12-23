@@ -536,7 +536,7 @@ internal static class WindowsFileGuard
 
             if (stream.ReadByte() != -1)
             {
-                return new VerifiedTextRead(false, null, null, "file_changed_during_read");
+                return new VerifiedTextRead(false, null, null, "file_changed_during_read", 0);
             }
 
             var after = GetFileInformation(stream.SafeFileHandle);
