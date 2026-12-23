@@ -180,6 +180,21 @@ This is structural validation implemented in code, not yet an independent JSON S
 
 **Not implemented and not enabled:** authenticated binding issuance/signature verification, durable idempotency, durable audit, authoritative task/run repository, evidence-source resolver, artifact quarantine/staging/sealing, MCP façade, ACP integration, handle-relative workspace access, and OS isolation. The current binding constructor is a trusted-kernel model boundary, not a cryptographic security boundary. No harness process should consume this library directly as an authority service until the missing kernel-owned layers are implemented and tested.
 
+## 11.2 Durable idempotency and audit implementation (2026-12-23)
+
+The next implementation slice adds `BrokerIdempotencyLedger` backed by the pinned SQLite dependency graph:
+
+- The key is `(run_id, operation_id)`; the broker computes a canonical request digest from the validated wire request (fixed envelope order, recursively sorted object keys, preserved array order and exact strings). The harness does not provide an authoritative digest.
+- Writers use SQLite `BEGIN IMMEDIATE`, WAL journaling, `synchronous=FULL`, a bounded busy timeout and a versioned schema. A same-key/same-digest retry returns the original response; a changed digest or operation is a conflict.
+- The operation callback, response, idempotency record and audit event commit in one SQLite transaction. If the callback throws or cancellation rolls back the transaction, its database mutations and idempotency record are rolled back; the key remains retryable.
+- The callback is restricted to effects in the same SQLite database. It must not perform network, process, filesystem, Git, CAS or other external effects. Such work must be represented by an outbox record committed in the transaction and executed by a separately idempotent worker.
+- Completion, replay and digest conflict are audited. Each run has a SHA-256 hash chain; verification detects event mutation, deletion or reordering within the retained chain. It is tamper-evident, not tamper-proof: a principal able to rewrite the whole database can recompute the chain, and truncation of the tail requires an external checkpoint to detect.
+- Database paths must be absolute local paths. The caller must place the file in a kernel-owned directory with restrictive Windows ACLs and no reparse-point traversal. The library does not itself establish those ACLs or an OS isolation boundary.
+
+Conformance tests cover duplicate replay, digest conflict, concurrent duplicate serialization, process-reopen recovery, transactional rollback/retry, ordered audit, audit-chain mutation detection and rejection of UNC paths.
+
+This ledger is not yet wired to an authoritative task/run repository or to a live broker endpoint. Quota reservation must be moved into the same transactional authority store before concurrent runs can safely consume quotas. No external operation or harness process is enabled by this library alone.
+
 ## 12. Explicit non-goals
 
 - Reimplementing a harness's agent loop, tools, memory, plugins or subagents.
