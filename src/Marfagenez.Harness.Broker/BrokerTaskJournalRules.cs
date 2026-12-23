@@ -157,7 +157,7 @@ public static class BrokerTaskJournalRules
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > 512 ||
             value.StartsWith('/') || value.Contains('\\') || value.Contains(':') ||
-            value.Contains('\0') || value.Any(char.IsControl))
+            value.Contains('\0') || value.Any(character => char.IsControl(character) || !char.IsAscii(character)))
             return false;
 
         var segments = value.Split('/');
