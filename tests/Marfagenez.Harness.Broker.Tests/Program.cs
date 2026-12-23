@@ -964,6 +964,8 @@ internal static class Program
             await rollback.OpenAsync();
             await using var seed = rollback.CreateCommand();
             seed.CommandText = """
+                DROP TRIGGER broker_task_events_v1_frozen_insert;
+                DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
                 INSERT INTO broker_task_runs
                     (task_run_id, run_id, task_id, attempt, state, revision, created_at_utc, updated_at_utc)
                 VALUES ('rollback-task-run', 'rollback-journal-run', 'task-rollback', 1,
@@ -973,8 +975,6 @@ internal static class Program
                      payload_digest, occurred_at_utc, previous_hash, event_hash)
                 VALUES ('rollback-task-run', 1, 'TASK_CREATED', NULL, NULL, 'Created',
                         $digest, 'not-a-timestamp', $zero, $event);
-                DROP TRIGGER broker_task_events_v1_frozen_insert;
-                DROP TRIGGER broker_task_checkpoints_v1_frozen_insert;
                 DROP TABLE broker_task_journal_entries;
                 DROP TABLE broker_task_journal_heads;
                 UPDATE broker_task_journal_meta SET schema_version = 1 WHERE singleton = 1;
