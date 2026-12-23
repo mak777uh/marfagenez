@@ -164,6 +164,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     {
         EnsureActive();
         ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
+        ValidateAppContainerWorkingDirectory(workingDirectory);
 
         var response = await RequestAsync(
             "session/new",
@@ -187,6 +188,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         EnsureActive();
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
         ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
+        ValidateAppContainerWorkingDirectory(workingDirectory);
 
         if (Capabilities?.LoadSession != true)
             throw new NotSupportedException("The ACP agent did not advertise loadSession.");
@@ -767,6 +769,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
             if (!executableRoots.Any(root => IsWithinDirectory(spec.ExecutablePath, root)))
                 throw new ArgumentException("AppContainer executable must be staged in the run workspace or installed under Program Files/Windows.", nameof(spec.ExecutablePath));
         }
+    }
+
+    private void ValidateAppContainerWorkingDirectory(string workingDirectory)
+    {
+        if (_appContainerContext is not null &&
+            !IsWithinDirectory(workingDirectory, _appContainerContext.WorkspacePath))
+            throw new ArgumentException("ACP session working directory must remain inside the AppContainer run workspace.", nameof(workingDirectory));
     }
 
     private static bool IsWithinDirectory(string path, string root)
