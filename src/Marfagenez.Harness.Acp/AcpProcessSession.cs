@@ -881,14 +881,15 @@ public sealed class AcpProcessSession : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            try { _job.Terminate(1); }
-            catch (ObjectDisposedException) { }
-            catch (Win32Exception) { }
+            // The complete Job Object tree is terminated below after the graceful window.
         }
 
-        // Closing the only non-inheritable Job Object handle kills descendants even
-        // when the root agent has already exited.
-        _job.Dispose();
+        // Terminate and drain the complete process tree before deleting its workspace.
+        try { _job.TerminateAndWait(TimeSpan.FromSeconds(5), 1); }
+        catch (ObjectDisposedException) { }
+        catch (Win32Exception) { }
+        catch (TimeoutException) { }
+        finally { _job.Dispose(); }
         _process.Exited -= OnRootProcessExited;
 
         try
