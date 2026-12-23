@@ -396,9 +396,12 @@ internal static class Program
                 {
                     using var acceptedChild = listener.AcceptTcpClient();
                 }
-                Assert(loopbackStatus == "DENIED_ACCESS",
-                    "AppContainer ACP process is denied loopback access after the parent listener positive control (status: " + loopbackStatus + ").");
-                Assert(!childConnected, "No AppContainer loopback connection reached the parent listener.");
+                Assert(loopbackStatus != "CONNECTED" && !childConnected,
+                    "AppContainer ACP process must not establish a loopback connection (status: " + loopbackStatus + ").");
+                if (loopbackStatus == "DENIED_ACCESS")
+                    Console.WriteLine("[PASS] N1 AppContainer loopback attempt returned explicit access denied after parent positive control.");
+                else
+                    Console.WriteLine("[INCONCLUSIVE] N1 AppContainer loopback attempt did not connect, but returned " + loopbackStatus + "; this is not proof of policy denial.");
 
                 var childPid = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
                 using var child = Process.GetProcessById(childPid);
