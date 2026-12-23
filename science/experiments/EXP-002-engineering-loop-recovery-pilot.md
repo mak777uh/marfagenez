@@ -26,7 +26,7 @@ The operational boundary included:
 | PR #72 — N1 loopback probe | Run 51273833309, success | 40 ACP assertions; parent positive control succeeded, AppContainer attempt returned INCONCLUSIVE_TIMEOUT; correctly not counted as policy-denial proof | ad8e27c18af0c1ed67deec303d53e30cc72b56ef |
 | PR #73 — EXP-001 scientific vertical | Run 51276977195, success | 54 scientific assertions; deterministic model report preserved with config digest and source/run identifiers | 24532d32e9d3df510acf7ad3badabe6424cbb222 |
 
-Master push CI after PR #71 passed on run 51272902324; after PR #72 passed on run 51274314030. Master push CI after PR #73 was run 51277398230 and was still in progress when this pilot record was written.
+Master push CI after PR #71 passed on run 51272902324; after PR #72 passed on run 51274314030. Master push CI after PR #73 passed on run 51277398230.
 
 These assertion counts belong to different test suites and must not be added or interpreted as a common performance score.
 
