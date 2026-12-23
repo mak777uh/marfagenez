@@ -237,10 +237,10 @@ public sealed partial class BrokerIdempotencyLedger
     {
         Span<byte> bytes = stackalloc byte[8];
         BinaryPrimitives.WriteInt64BigEndian(bytes, value);
-        WriteField(stream, tag, bytes);
+        WriteField(stream, tag, bytes.ToArray());
     }
 
-    private static void WriteField(Stream stream, ushort tag, ReadOnlySpan<byte>? value)
+    private static void WriteField(Stream stream, ushort tag, byte[]? value)
     {
         Span<byte> tagBytes = stackalloc byte[2];
         BinaryPrimitives.WriteUInt16BigEndian(tagBytes, tag);
@@ -252,9 +252,9 @@ public sealed partial class BrokerIdempotencyLedger
             stream.Write(lengthBytes);
             return;
         }
-        BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, checked((uint)value.Value.Length));
+        BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, checked((uint)value.Length));
         stream.Write(lengthBytes);
-        stream.Write(value.Value);
+        stream.Write(value);
     }
 
     private static void WriteLengthPrefixed(Stream stream, ReadOnlySpan<byte> bytes)
