@@ -383,18 +383,23 @@ internal static class Program
     private static async Task TestHarnessGroupSupervisorAsync(string root)
     {
         await using var group = new HarnessGroupSupervisor();
-        var main = await group.StartMainAsync("main", CreateMockLaunchSpec(root, "normal"), root).ConfigureAwait(false);
+        var mainLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var main = await group.StartMainAsync("main", mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(main.Role == HarnessAgentRole.Main && main.NativeSessionId.Length > 0,
-            "Harness host starts one native main session.");
+            "Harness host starts one native main session inside its own AppContainer.");
 
+        var plannerLaunch = CreateAppContainerMockLaunchSpec("normal");
         var planner = await group.StartWorkerAsync("planner", HarnessAgentRole.Planner, "main",
-            CreateMockLaunchSpec(root, "normal"), root).ConfigureAwait(false);
+            plannerLaunch.Spec, plannerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var implementerLaunch = CreateAppContainerMockLaunchSpec("normal");
         var implementer = await group.StartWorkerAsync("implementer", HarnessAgentRole.Implementer, "main",
-            CreateMockLaunchSpec(root, "normal"), root).ConfigureAwait(false);
+            implementerLaunch.Spec, implementerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var reviewerLaunch = CreateAppContainerMockLaunchSpec("normal");
         var reviewer = await group.StartWorkerAsync("reviewer", HarnessAgentRole.Reviewer, "main",
-            CreateMockLaunchSpec(root, "normal"), root).ConfigureAwait(false);
+            reviewerLaunch.Spec, reviewerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var researcherLaunch = CreateAppContainerMockLaunchSpec("normal");
         var researcher = await group.StartWorkerAsync("researcher", HarnessAgentRole.Researcher, "main",
-            CreateMockLaunchSpec(root, "normal"), root).ConfigureAwait(false);
+            researcherLaunch.Spec, researcherLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(new[] { planner, implementer, reviewer, researcher }.All(agent => agent.ParentAgentId == "main"),
             "All worker harnesses are direct children of the main agent.");
 
@@ -817,6 +822,35 @@ internal static class Program
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseNativeHandle(IntPtr handle);
 
+    private static (AcpLaunchSpec Spec, string WorkingDirectory) CreateAppContainerMockLaunchSpec(string mode)
+    {
+        var context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            CopyDirectory(AppContext.BaseDirectory, context.WorkspacePath);
+            var processPath = Environment.ProcessPath
+                ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+            if (string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The Windows test project must run through its win-x64 apphost for AppContainer host tests.");
+            var executable = Path.Combine(context.WorkspacePath, Path.GetFileName(processPath));
+            return (new AcpLaunchSpec
+            {
+                ExecutablePath = executable,
+                WorkingDirectory = context.WorkspacePath,
+                Arguments = ["--mock-acp-agent", mode],
+                AppContainerContext = context,
+                InitializeTimeout = TimeSpan.FromSeconds(10),
+                RequestTimeout = TimeSpan.FromSeconds(10),
+                PermissionPolicyTimeout = TimeSpan.FromSeconds(5),
+                CancellationGracePeriod = TimeSpan.FromSeconds(5)
+            }, context.WorkspacePath);
+        }
+        catch
+        {
+            context.Dispose();
+            throw;
+        }
+    }
     private static AcpLaunchSpec CreateMockLaunchSpec(string root, string mode)
     {
         var executable = Environment.ProcessPath
