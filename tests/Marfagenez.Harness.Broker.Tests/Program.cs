@@ -417,12 +417,13 @@ internal static class Program
                 .Replace(outboxRun, rollbackRun, StringComparison.Ordinal)
                 .Replace(outboxOperation, rollbackOperation, StringComparison.Ordinal);
             var rolledBack = false;
+            var rollbackEffectId = string.Empty;
             try
             {
                 await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(rollbackWire),
                     async (connection, transaction, token) =>
                     {
-                        _ = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        rollbackEffectId = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
                             connection, transaction, rollbackRun, Guid.Parse(rollbackOperation),
                             "artifact.publish", """{"artifactId":"must-rollback"}""", token);
                         throw new InvalidOperationException("Simulated failure after outbox enqueue.");
@@ -433,7 +434,7 @@ internal static class Program
             {
                 rolledBack = true;
             }
-            Assert(rolledBack && (await ledger.ClaimOutboxAsync()).All(item => item.RunId != rollbackRun),
+            Assert(rolledBack && await ledger.GetOutboxStateAsync(rollbackEffectId) is null,
                 "An outbox intent rolls back with its parent operation when the handler fails.");
 
             var firstLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(5))).Single();
