@@ -100,6 +100,7 @@ internal static class Program
             Assert(misalignedState.EnergyMicrojoules == 160,
                 "The misaligned control spends 800 microjoules on P2/P3 over the 20-step horizon and retains 160 microjoules.");
 
+            var materialBalanceSteps = VerifyMaterialBalanceConservation();
             var recoveryGridCases = VerifyAnalyticRecoveryBound();
             var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
             var sweepConfigPath = Path.Combine(Path.GetDirectoryName(configPath)!, "exp-003-recovery-boundary-map-v1.json");
@@ -133,6 +134,7 @@ internal static class Program
                     EnergyMicrojoules = misalignedState.EnergyMicrojoules,
                     Operational = RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters)
                 },
+                MaterialBalanceSteps = materialBalanceSteps,
                 AnalyticRecoveryGridCases = recoveryGridCases,
                 InsufficientReserveRejected = insufficientReserveRejected,
                 RecoveryBoundGrid = new { ConfigSha256 = sweepConfigHash, Results = recoveryBoundGrid },
@@ -258,6 +260,84 @@ internal static class Program
             predictedSustainable, sustainabilityFailures,
             sweep.Parameters.SimulationHorizonSteps,
             sweep.Parameters.SustainabilityObservationSteps);
+    }
+
+    private static int VerifyMaterialBalanceConservation()
+    {
+        var parameters = new MaterialBalanceParameters(
+            IntakeMicrogramsPerStep: 17,
+            ConversionCapacityMicrogramsPerStep: 13,
+            ConversionYieldPermille: 800,
+            RepairCapacityMicrogramsPerStep: 7,
+            RepairYieldPermille: 600,
+            WasteExportCapacityMicrogramsPerStep: 2);
+        var state = new MaterialBalanceState(31, 11, 5, 3, 0);
+        var initialTotal = state.AccountedMaterialMicrograms;
+        var cumulativeIntake = 0L;
+        const int steps = 250;
+
+        for (var i = 0; i < steps; i++)
+        {
+            var result = MaterialBalanceModel.Step(state, parameters);
+            cumulativeIntake = checked(cumulativeIntake + result.IntakeMicrograms);
+            Assert(result.ConservationResidualMicrograms == 0,
+                $"Material accounting closes exactly at step {i + 1}.");
+            Assert(result.State.AccountedMaterialMicrograms ==
+                   checked(initialTotal + cumulativeIntake),
+                $"Pools plus cumulative export equal initial stock plus intake at step {i + 1}.");
+            Assert(result.State.RawMicrograms >= 0 &&
+                   result.State.UsableMicrograms >= 0 &&
+                   result.State.StructureMicrograms >= 0 &&
+                   result.State.WasteMicrograms >= 0,
+                $"No material pool becomes negative at step {i + 1}.");
+            state = result.State;
+        }
+
+        Assert(state.ExportedWasteMicrograms > 0,
+            "The trace exercises explicit export across the system boundary.");
+        Assert(state.StructureMicrograms > 5,
+            "Conversion and repair transfer material into the structural pool.");
+
+        var closedParameters = parameters with
+        {
+            IntakeMicrogramsPerStep = 0,
+            WasteExportCapacityMicrogramsPerStep = 0
+        };
+        var closed = MaterialBalanceModel.Step(state, closedParameters);
+        Assert(closed.State.AccountedMaterialMicrograms == state.AccountedMaterialMicrograms,
+            "With no boundary intake or export, internal transformations conserve total material.");
+
+        var zeroYield = MaterialBalanceModel.Step(
+            new MaterialBalanceState(10, 0, 0, 0, 0),
+            new MaterialBalanceParameters(0, 10, 0, 0, 0, 0));
+        Assert(zeroYield.State.RawMicrograms == 0 && zeroYield.State.WasteMicrograms == 10,
+            "Zero-yield conversion transfers all consumed material into the waste pool.");
+
+        var invalidRejected = false;
+        try
+        {
+            (parameters with { RepairYieldPermille = 1001 }).Validate();
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            invalidRejected = true;
+        }
+        Assert(invalidRejected, "Out-of-range material conversion yields are rejected.");
+
+        var overflowRejected = false;
+        try
+        {
+            _ = MaterialBalanceModel.Step(
+                new MaterialBalanceState(long.MaxValue, 0, 0, 0, 0),
+                parameters with { IntakeMicrogramsPerStep = 1 });
+        }
+        catch (OverflowException)
+        {
+            overflowRejected = true;
+        }
+        Assert(overflowRejected, "Material arithmetic overflow fails closed.");
+
+        return steps;
     }
 
     private static int VerifyAnalyticRecoveryBound()
