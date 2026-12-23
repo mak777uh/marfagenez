@@ -508,6 +508,12 @@ public sealed class AcpProcessSession : IAsyncDisposable
             var description = error.TryGetProperty("message", out var errorMessage)
                 ? errorMessage.GetString() ?? "Unspecified ACP error."
                 : "Unspecified ACP error.";
+            if (error.TryGetProperty("data", out var errorData) && errorData.ValueKind == JsonValueKind.String)
+            {
+                var detail = errorData.GetString();
+                if (!string.IsNullOrWhiteSpace(detail))
+                    description += ": " + detail[..Math.Min(detail.Length, 1024)];
+            }
             completion.TrySetException(new AcpProtocolException(
                 $"ACP agent returned error {code}: {description}. Agent stderr tail: {GetStderrTail()}"));
             return;
