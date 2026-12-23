@@ -472,6 +472,9 @@ internal static class Program
             var outboxAudit = await ledger.ReadOutboxAuditAsync(effectId);
             Assert(outboxAudit.Select(item => item.EventType).SequenceEqual(
                        ["ENQUEUED", "LEASE_ACQUIRED", "RETRY_SCHEDULED", "LEASE_ACQUIRED", "DELIVERED"]) &&
+                   outboxAudit[1].PriorState == "Pending" &&
+                   outboxAudit[3].PriorState == "Pending" &&
+                   outboxAudit[4].PriorState == "Leased" &&
                    await ledger.VerifyOutboxAuditChainAsync(effectId),
                 "Enqueue, reconciliation, lease reclamation and delivery are recorded in an ordered per-effect hash chain.");
             var dispatchEvents = await ledger.ReadOutboxDispatchEventsAsync(effectId);
