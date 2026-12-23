@@ -89,6 +89,8 @@ public sealed partial class BrokerIdempotencyLedger
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
 
+        await AppendRunLifecycleAuditAsync(connection, transaction, binding.RunId,
+            "REGISTERED", null, BrokerRunStatus.Active.ToString(), false, binding.Digest, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -109,6 +111,21 @@ public sealed partial class BrokerIdempotencyLedger
             """;
         command.Parameters.AddWithValue("$run_id", runId);
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        if (changed == 1)
+        {
+            await using var context = connection.CreateCommand();
+            context.Transaction = transaction;
+            context.CommandText = "SELECT status, binding_digest FROM broker_runs WHERE run_id = $run_id;";
+            context.Parameters.AddWithValue("$run_id", runId);
+            await using var reader = await context.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new InvalidDataException("Revoked run disappeared inside its write transaction.");
+            var status = reader.GetString(0);
+            var digest = reader.GetString(1);
+            await reader.DisposeAsync();
+            await AppendRunLifecycleAuditAsync(connection, transaction, runId,
+                "REVOKED", status, status, true, digest, cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return changed == 1;
     }
@@ -134,6 +151,21 @@ public sealed partial class BrokerIdempotencyLedger
         command.Parameters.AddWithValue("$expected_status", expectedStatus.ToString());
         command.Parameters.AddWithValue("$next_status", nextStatus.ToString());
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        if (changed == 1)
+        {
+            await using var context = connection.CreateCommand();
+            context.Transaction = transaction;
+            context.CommandText = "SELECT binding_digest, revoked FROM broker_runs WHERE run_id = $run_id;";
+            context.Parameters.AddWithValue("$run_id", runId);
+            await using var reader = await context.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new InvalidDataException("Transitioned run disappeared inside its write transaction.");
+            var digest = reader.GetString(0);
+            var revoked = reader.GetInt32(1) != 0;
+            await reader.DisposeAsync();
+            await AppendRunLifecycleAuditAsync(connection, transaction, runId,
+                "STATE_TRANSITION", expectedStatus.ToString(), nextStatus.ToString(), revoked, digest, cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return changed == 1;
     }
