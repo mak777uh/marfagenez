@@ -405,6 +405,12 @@ internal static class Program
         WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
         try
         {
+            Assert(Directory.Exists(context.RoamingAppDataPath) &&
+                   context.RoamingAppDataPath.StartsWith(context.LocalAppDataPath, StringComparison.OrdinalIgnoreCase),
+                "AppContainer roaming application data is rooted under its package-local profile.");
+            Assert(Directory.Exists(context.UserProfilePath) &&
+                   context.UserProfilePath.StartsWith(context.WorkspacePath, StringComparison.OrdinalIgnoreCase),
+                "AppContainer user profile is rooted inside the per-run workspace.");
             var workspace = context.WorkspacePath;
             var runRoot = context.RootPath;
             var protectedPath = Path.Combine(runRoot, "protected");
