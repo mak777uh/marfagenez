@@ -150,8 +150,13 @@ switch ($Command) {
         if (@($CommandArgs).Count -eq 0) { throw 'Use: pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>' }
         $codeProject = Join-Path $repoRoot 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj'
         $dotnetArguments = @('run', '--project', $codeProject, '--configuration', 'Release', '--no-launch-profile', '--') + @($CommandArgs)
-        & dotnet @dotnetArguments
-        if ($LASTEXITCODE -ne 0) { throw "Code-intelligence command failed with exit code $LASTEXITCODE." }
+        $codeOutput = & dotnet @dotnetArguments 2>&1
+        $codeExitCode = $LASTEXITCODE
+        if ($codeExitCode -ne 0) {
+            $diagnostic = $codeOutput -join [Environment]::NewLine
+            throw "Code-intelligence command failed with exit code $codeExitCode. Output: $diagnostic"
+        }
+        $codeOutput
     }
     'doctor' {
         $os = Get-CimInstance -ClassName Win32_OperatingSystem
