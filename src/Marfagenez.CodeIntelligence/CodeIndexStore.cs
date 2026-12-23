@@ -453,6 +453,8 @@ public sealed class CodeIndexStore
     private static void ConfigureConnection(SqliteConnection connection)
     {
         Execute(connection, null, "PRAGMA foreign_keys = ON;");
+        Execute(connection, null, "PRAGMA trusted_schema = OFF;");
+        Execute(connection, null, "PRAGMA recursive_triggers = OFF;");
         Execute(connection, null, "PRAGMA busy_timeout = 5000;");
         Execute(connection, null, "PRAGMA synchronous = FULL;");
 
