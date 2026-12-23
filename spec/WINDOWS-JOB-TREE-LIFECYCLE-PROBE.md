@@ -82,3 +82,8 @@ The native launcher then needs end-to-end ACP tests for initialize, session crea
 ## Non-claims
 
 A pass proves only the tested Windows Job Object process-tree lifecycle behavior on the CI runner and tested process topology. It does not prove AppContainer filesystem or network confinement, restricted-token properties, parser safety, broker IPC authorization, or H4 readiness.
+
+
+## Breakaway probe extension (2026-12-23)
+
+The runtime probe now attempts to create a suspended child with `CREATE_BREAKAWAY_FROM_JOB` from the process already assigned to the probe Job Object. If the original CI runner was not itself in an outer Job Object, the attempt must fail with `ERROR_ACCESS_DENIED (5)`; an unexpected successful creation is terminated while still suspended and fails the gate. If the original runner was already in an outer Job Object, the result is explicitly marked `inconclusive-parent-already-in-job` rather than attributing the denial to the probe Job Object. The outer-job state is sampled by the unsandboxed parent before it creates the probe job. This is a narrow cooperative policy test, not a proof against hostile kernel/native attacks or an H4 boundary.
