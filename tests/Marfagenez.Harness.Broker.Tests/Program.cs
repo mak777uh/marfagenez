@@ -355,8 +355,8 @@ internal static class Program
             Assert(evidenceAudit.Count == 4 &&
                    evidenceAudit[0].Outcome == "READ" &&
                    evidenceAudit[1].Outcome == "UNKNOWN_SOURCE" &&
-                   evidenceAudit[2].Outcome == "CONTENT_INVALID" &&
-                   evidenceAudit[3].Outcome == "READ" &&
+                   evidenceAudit[2].Outcome == "READ" &&
+                   evidenceAudit[3].Outcome == "CONTENT_INVALID" &&
                    await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
                 "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
             Assert(await restartedLedger.RevokeRunAsync(persistentRun),
