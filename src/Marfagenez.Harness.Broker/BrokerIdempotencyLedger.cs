@@ -133,8 +133,32 @@ public sealed class BrokerIdempotencyLedger
 
         // The delegate must not perform network, filesystem, process, CAS or other
         // non-transactional effects. Persist an outbox item instead.
-        var responseJson = await operation(connection, transaction, cancellationToken);
-        ValidateResponse(responseJson);
+        string responseJson;
+        try
+        {
+            responseJson = await operation(connection, transaction, cancellationToken);
+            ValidateResponse(responseJson);
+        }
+        catch (Exception operationException)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            try
+            {
+                await using var auditConnection = await OpenConnectionAsync(CancellationToken.None);
+                await using var auditTransaction = auditConnection.BeginTransaction(deferred: false);
+                await AppendAuditAsync(auditConnection, auditTransaction, request,
+                    "ABORTED", null, CancellationToken.None);
+                await auditTransaction.CommitAsync(CancellationToken.None);
+            }
+            catch (Exception auditException)
+            {
+                throw new AggregateException(
+                    "Broker operation failed and its abort audit event could not be committed.",
+                    operationException, auditException);
+            }
+            throw;
+        }
+
         var responseDigest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(responseJson)));
         var completedAt = DateTimeOffset.UtcNow;
         var auditSequence = await AppendAuditAsync(
@@ -323,7 +347,7 @@ public sealed class BrokerIdempotencyLedger
                     request_digest TEXT NOT NULL,
                     operation TEXT NOT NULL,
                     outcome TEXT NOT NULL CHECK(outcome IN
-                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT')),
+                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED')),
                     response_digest TEXT NULL,
                     occurred_at_utc TEXT NOT NULL,
                     previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
@@ -398,26 +422,32 @@ public sealed class BrokerIdempotencyLedger
         var occurredAt = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
         var eventHash = ComputeAuditHash(request.RunId, request.OperationId,
             request.RequestDigest, request.Operation, outcome, responseDigest, occurredAt, previousHash);
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            INSERT INTO broker_audit
-                (run_id, operation_id, request_digest, operation, outcome,
-                 response_digest, occurred_at_utc, previous_hash, event_hash)
-            VALUES ($run, $operation_id, $request_digest, $operation, $outcome,
-                    $response_digest, $occurred_at, $previous_hash, $event_hash);
-            SELECT last_insert_rowid();
-            """;
-        command.Parameters.AddWithValue("$run", request.RunId);
-        command.Parameters.AddWithValue("$operation_id", request.OperationId.ToString("D"));
-        command.Parameters.AddWithValue("$request_digest", request.RequestDigest);
-        command.Parameters.AddWithValue("$operation", request.Operation);
-        command.Parameters.AddWithValue("$outcome", outcome);
-        command.Parameters.AddWithValue("$response_digest", (object?)responseDigest ?? DBNull.Value);
-        command.Parameters.AddWithValue("$occurred_at", occurredAt);
-        command.Parameters.AddWithValue("$previous_hash", previousHash);
-        command.Parameters.AddWithValue("$event_hash", eventHash);
-        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+        await using (var insert = connection.CreateCommand())
+        {
+            insert.Transaction = transaction;
+            insert.CommandText = """
+                INSERT INTO broker_audit
+                    (run_id, operation_id, request_digest, operation, outcome,
+                     response_digest, occurred_at_utc, previous_hash, event_hash)
+                VALUES ($run, $operation_id, $request_digest, $operation, $outcome,
+                        $response_digest, $occurred_at, $previous_hash, $event_hash);
+                """;
+            insert.Parameters.AddWithValue("$run", request.RunId);
+            insert.Parameters.AddWithValue("$operation_id", request.OperationId.ToString("D"));
+            insert.Parameters.AddWithValue("$request_digest", request.RequestDigest);
+            insert.Parameters.AddWithValue("$operation", request.Operation);
+            insert.Parameters.AddWithValue("$outcome", outcome);
+            insert.Parameters.AddWithValue("$response_digest", (object?)responseDigest ?? DBNull.Value);
+            insert.Parameters.AddWithValue("$occurred_at", occurredAt);
+            insert.Parameters.AddWithValue("$previous_hash", previousHash);
+            insert.Parameters.AddWithValue("$event_hash", eventHash);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using var sequence = connection.CreateCommand();
+        sequence.Transaction = transaction;
+        sequence.CommandText = "SELECT last_insert_rowid();";
+        return Convert.ToInt64(await sequence.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
     }
 
     private static string ComputeAuditHash(
