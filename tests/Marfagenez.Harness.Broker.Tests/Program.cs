@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using Marfagenez.Harness.Broker;
 using Microsoft.Data.Sqlite;
@@ -40,7 +39,7 @@ internal static class Program
             TestWireCodec();
             await TestIdempotencyLedger();
 
-            Console.WriteLine($"PASS: {_assertions} broker authorization assertions.");
+            Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
             return 0;
         }
         catch (Exception exception)
