@@ -130,10 +130,7 @@ internal static class JobTreeProbe
             if (!CloseHandle(threadHandle)) Fail("CloseHandle(primary thread)");
             threadHandle = IntPtr.Zero;
 
-            WaitForFile(Path.Combine(directory, "grandchild.pid"), TimeSpan.FromSeconds(10));
-            var pidText = File.ReadAllText(Path.Combine(directory, "grandchild.pid")).Trim();
-            if (!int.TryParse(pidText, out var grandchildPid) || grandchildPid <= 0)
-                throw new InvalidDataException("Grandchild PID report is invalid.");
+            var grandchildPid = WaitForProcessId(Path.Combine(directory, "grandchild.pid"), TimeSpan.FromSeconds(10));
             grandchild = Process.GetProcessById(grandchildPid);
             WaitForFile(Path.Combine(directory, "leaf.ready"), TimeSpan.FromSeconds(10));
             if (child.HasExited || grandchild.HasExited)
@@ -220,6 +217,25 @@ internal static class JobTreeProbe
                 ?? throw new InvalidOperationException("Entry assembly path is unavailable."));
         foreach (var arg in args) start.ArgumentList.Add(arg);
         return start;
+    }
+
+    private static int WaitForProcessId(string path, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (File.Exists(path))
+            {
+                try
+                {
+                    if (int.TryParse(File.ReadAllText(path).Trim(), out var pid) && pid > 0)
+                        return pid;
+                }
+                catch (IOException) { }
+            }
+            Thread.Sleep(20);
+        }
+        throw new TimeoutException("Timed out waiting for a complete child/grandchild PID report.");
     }
 
     private static void WaitForFile(string path, TimeSpan timeout)
