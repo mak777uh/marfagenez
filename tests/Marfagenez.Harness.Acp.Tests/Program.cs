@@ -383,21 +383,23 @@ internal static class Program
     private static async Task TestHarnessGroupSupervisorAsync(string root)
     {
         await using var group = new HarnessGroupSupervisor();
-        var mainLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var main = await group.StartMainAsync("main", mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(main.Role == HarnessAgentRole.Main && main.NativeSessionId.Length > 0,
             "Harness host starts one native main session inside its own AppContainer.");
+        var promptResult = await group.PromptAsync("main", "host supervisor smoke").ConfigureAwait(false);
+        Assert(promptResult == "end_turn", "Harness host routes prompts to the native main session.");
 
-        var plannerLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var plannerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var planner = await group.StartWorkerAsync("planner", HarnessAgentRole.Planner, "main",
             plannerLaunch.Spec, plannerLaunch.WorkingDirectory).ConfigureAwait(false);
-        var implementerLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var implementerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var implementer = await group.StartWorkerAsync("implementer", HarnessAgentRole.Implementer, "main",
             implementerLaunch.Spec, implementerLaunch.WorkingDirectory).ConfigureAwait(false);
-        var reviewerLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var reviewerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var reviewer = await group.StartWorkerAsync("reviewer", HarnessAgentRole.Reviewer, "main",
             reviewerLaunch.Spec, reviewerLaunch.WorkingDirectory).ConfigureAwait(false);
-        var researcherLaunch = CreateAppContainerMockLaunchSpec("normal");
+        var researcherLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var researcher = await group.StartWorkerAsync("researcher", HarnessAgentRole.Researcher, "main",
             researcherLaunch.Spec, researcherLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(new[] { planner, implementer, reviewer, researcher }.All(agent => agent.ParentAgentId == "main"),
