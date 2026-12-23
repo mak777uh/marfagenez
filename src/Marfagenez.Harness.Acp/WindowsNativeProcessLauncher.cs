@@ -28,6 +28,7 @@ internal static class WindowsNativeProcessLauncher
     private const int ErrorInsufficientBuffer = 122;
     private static readonly nuint JobListAttribute = (nuint)0x0002000D;
     private static readonly nuint HandleListAttribute = (nuint)0x00020002;
+    private static readonly nuint SecurityCapabilitiesAttribute = (nuint)0x00020009;
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     private static readonly string[] InheritedEnvironmentAllowlist =
@@ -50,7 +51,8 @@ internal static class WindowsNativeProcessLauncher
         IntPtr parentStdoutRead = IntPtr.Zero, childStdoutWrite = IntPtr.Zero;
         IntPtr parentStderrRead = IntPtr.Zero, childStderrWrite = IntPtr.Zero;
         IntPtr attributes = IntPtr.Zero, jobList = IntPtr.Zero, handleList = IntPtr.Zero;
-        IntPtr startupPointer = IntPtr.Zero, environmentPointer = IntPtr.Zero;
+        IntPtr startupPointer = IntPtr.Zero, environmentPointer = IntPtr.Zero, securityCapabilitiesPointer = IntPtr.Zero;
+        IDisposable? appContainerSidLease = null;
         IntPtr nativeProcess = IntPtr.Zero, nativeThread = IntPtr.Zero;
         SafeFileHandle? stdinSafe = null, stdoutSafe = null, stderrSafe = null;
         FileStream? stdinStream = null, stdoutStream = null, stderrStream = null;
@@ -81,14 +83,16 @@ internal static class WindowsNativeProcessLauncher
                 Fail("SetHandleInformation(parent stderr)");
 
             using var jobLease = job.AcquireNativeHandle(out var jobHandle);
+            var appContainerContext = spec.AppContainerContext;
+            var attributeCount = appContainerContext is null ? 2 : 3;
             nuint attributeBytes = 0;
-            _ = InitializeProcThreadAttributeList(IntPtr.Zero, 2, 0, ref attributeBytes);
+            _ = InitializeProcThreadAttributeList(IntPtr.Zero, attributeCount, 0, ref attributeBytes);
             var sizingError = Marshal.GetLastWin32Error();
             if (attributeBytes == 0 || sizingError != ErrorInsufficientBuffer)
                 throw new Win32Exception(sizingError, "PROC_THREAD_ATTRIBUTE_LIST sizing failed.");
 
             attributes = Marshal.AllocHGlobal(checked((int)attributeBytes));
-            if (!InitializeProcThreadAttributeList(attributes, 2, 0, ref attributeBytes))
+            if (!InitializeProcThreadAttributeList(attributes, attributeCount, 0, ref attributeBytes))
                 Fail("InitializeProcThreadAttributeList");
             attributeListInitialized = true;
 
@@ -108,6 +112,24 @@ internal static class WindowsNativeProcessLauncher
                     (nuint)(IntPtr.Size * 3), IntPtr.Zero, IntPtr.Zero))
                 Fail("UpdateProcThreadAttribute(HANDLE_LIST)");
 
+            if (appContainerContext is not null)
+            {
+                appContainerSidLease = appContainerContext.AcquireSidHandle(out var packageSid);
+                var securityCapabilities = new SecurityCapabilities
+                {
+                    AppContainerSid = packageSid,
+                    Capabilities = IntPtr.Zero,
+                    CapabilityCount = 0,
+                    Reserved = 0
+                };
+                securityCapabilitiesPointer = Marshal.AllocHGlobal(Marshal.SizeOf<SecurityCapabilities>());
+                Marshal.StructureToPtr(securityCapabilities, securityCapabilitiesPointer, false);
+                if (!UpdateProcThreadAttribute(attributes, 0, SecurityCapabilitiesAttribute,
+                        securityCapabilitiesPointer, (nuint)Marshal.SizeOf<SecurityCapabilities>(),
+                        IntPtr.Zero, IntPtr.Zero))
+                    Fail("UpdateProcThreadAttribute(SECURITY_CAPABILITIES)");
+            }
+
             var startup = new StartupInfoEx
             {
                 Startup = new StartupInfo
@@ -123,7 +145,7 @@ internal static class WindowsNativeProcessLauncher
             startupPointer = Marshal.AllocHGlobal(Marshal.SizeOf<StartupInfoEx>());
             Marshal.StructureToPtr(startup, startupPointer, false);
 
-            var environment = BuildEnvironment(spec);
+            var environment = BuildEnvironment(spec, appContainerContext);
             environmentPointer = Marshal.StringToHGlobalUni(environment);
             var commandLine = BuildCommandLine(executable, spec.Arguments);
 
@@ -139,6 +161,8 @@ internal static class WindowsNativeProcessLauncher
             // The primary thread has not run. Verify membership against the exact
             // parent-owned Job Object before any agent code can execute.
             job.VerifyMembership(nativeProcess);
+            if (appContainerContext is not null)
+                VerifyAppContainerToken(nativeProcess, appContainerContext.PackageSid);
             process = Process.GetProcessById(checked((int)processInfo.ProcessId));
             process.EnableRaisingEvents = true;
 
@@ -224,17 +248,95 @@ internal static class WindowsNativeProcessLauncher
             if (handleList != IntPtr.Zero) Marshal.FreeHGlobal(handleList);
             if (startupPointer != IntPtr.Zero) Marshal.FreeHGlobal(startupPointer);
             if (environmentPointer != IntPtr.Zero) Marshal.FreeHGlobal(environmentPointer);
+            if (securityCapabilitiesPointer != IntPtr.Zero) Marshal.FreeHGlobal(securityCapabilitiesPointer);
+            appContainerSidLease?.Dispose();
         }
     }
 
-    private static string BuildEnvironment(AcpLaunchSpec spec)
+    private static void VerifyAppContainerToken(IntPtr processHandle, string expectedPackageSid)
+    {
+        if (!OpenProcessToken(processHandle, 0x0008, out var token))
+            Fail("OpenProcessToken(suspended ACP child)");
+        try
+        {
+            var appContainerBuffer = Marshal.AllocHGlobal(sizeof(int));
+            try
+            {
+                if (!GetTokenInformation(token, 29, appContainerBuffer, sizeof(int), out _))
+                    Fail("GetTokenInformation(TokenIsAppContainer)");
+                if (Marshal.ReadInt32(appContainerBuffer) == 0)
+                    throw new InvalidOperationException("The suspended ACP child is not running with an AppContainer token.");
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(appContainerBuffer);
+            }
+
+            var actualPackageSid = ReadTokenPackageSid(token);
+            if (!string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal))
+                throw new InvalidOperationException("The suspended ACP child package SID does not match the run context.");
+        }
+        finally
+        {
+            _ = CloseHandle(token);
+        }
+    }
+
+    private static string ReadTokenPackageSid(IntPtr token)
+    {
+        if (GetTokenInformation(token, 31, IntPtr.Zero, 0, out var required))
+            throw new InvalidOperationException("TokenAppContainerSid unexpectedly succeeded with an empty buffer.");
+        var sizingError = Marshal.GetLastWin32Error();
+        if (sizingError != ErrorInsufficientBuffer || required == 0)
+            throw new Win32Exception(sizingError, "TokenAppContainerSid sizing failed.");
+        var buffer = Marshal.AllocHGlobal(checked((int)required));
+        try
+        {
+            if (!GetTokenInformation(token, 31, buffer, required, out _))
+                Fail("GetTokenInformation(TokenAppContainerSid)");
+            var sid = Marshal.ReadIntPtr(buffer);
+            if (sid == IntPtr.Zero)
+                throw new InvalidDataException("TokenAppContainerSid returned a null SID.");
+            if (!ConvertSidToStringSidW(sid, out var text))
+                Fail("ConvertSidToStringSidW");
+            try
+            {
+                return Marshal.PtrToStringUni(text)
+                    ?? throw new InvalidDataException("AppContainer package SID string is empty.");
+            }
+            finally
+            {
+                _ = LocalFree(text);
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    private static string BuildEnvironment(AcpLaunchSpec spec, WindowsAppContainerRunContext? appContainerContext)
     {
         var values = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var name in InheritedEnvironmentAllowlist)
+        if (appContainerContext is null)
         {
-            var value = Environment.GetEnvironmentVariable(name);
-            if (value is not null)
-                values[name] = value;
+            foreach (var name in InheritedEnvironmentAllowlist)
+            {
+                var value = Environment.GetEnvironmentVariable(name);
+                if (value is not null)
+                    values[name] = value;
+            }
+        }
+        else
+        {
+            var systemRoot = Environment.GetEnvironmentVariable("SystemRoot")
+                ?? throw new InvalidOperationException("SystemRoot is unavailable for AppContainer launch.");
+            values["SystemRoot"] = systemRoot;
+            values["WINDIR"] = systemRoot;
+            values["PATH"] = Environment.SystemDirectory;
+            values["LOCALAPPDATA"] = appContainerContext.LocalAppDataPath;
+            values["TEMP"] = appContainerContext.TempPath;
+            values["TMP"] = appContainerContext.TempPath;
         }
 
         foreach (var pair in spec.EnvironmentOverrides)
@@ -242,6 +344,11 @@ internal static class WindowsNativeProcessLauncher
             if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Contains('=') || pair.Key.Contains('\0') ||
                 pair.Value is null || pair.Value.Contains('\0'))
                 throw new ArgumentException("Environment overrides contain an invalid key or value.");
+            if (appContainerContext is not null &&
+                pair.Key is not null &&
+                new[] { "SystemRoot", "WINDIR", "PATH", "LOCALAPPDATA", "TEMP", "TMP", "USERPROFILE", "APPDATA" }
+                    .Contains(pair.Key, StringComparer.OrdinalIgnoreCase))
+                throw new ArgumentException("AppContainer launch environment cannot override a protected system/profile variable.");
             values[pair.Key] = pair.Value;
         }
 
@@ -345,6 +452,15 @@ internal static class WindowsNativeProcessLauncher
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct SecurityCapabilities
+    {
+        public IntPtr AppContainerSid;
+        public IntPtr Capabilities;
+        public uint CapabilityCount;
+        public uint Reserved;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct ProcessInformation
     {
         public IntPtr Process;
@@ -387,6 +503,22 @@ internal static class WindowsNativeProcessLauncher
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool TerminateProcess(IntPtr process, uint exitCode);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetTokenInformation(IntPtr token, int informationClass, IntPtr information,
+        uint length, out uint returnLength);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertSidToStringSidW(IntPtr sid, out IntPtr stringSid);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr memory);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
