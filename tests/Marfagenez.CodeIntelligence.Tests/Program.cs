@@ -425,6 +425,12 @@ internal static class Program
         var beforeHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(indexRoot, "code-index.sqlite3"))));
         var server = new CodeIndexMcpServer(indexRoot, workspace);
 
+        var foreignWorkspace = Path.Combine(Path.GetDirectoryName(indexRoot)!, "foreign-workspace");
+        Write(foreignWorkspace, "src/Foreign.cs", "public sealed class ForeignWorkspace { }\n");
+        AssertThrows<InvalidOperationException>(
+            () => new CodeIndexStore(indexRoot, foreignWorkspace, readOnly: true).GetStatus(),
+            "A code-index database cannot be read through a different workspace identity.");
+
         using (var initialize = JsonDocument.Parse(server.HandleMessage(
             """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"tests","version":"1"}}}""")!))
         {
