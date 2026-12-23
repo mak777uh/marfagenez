@@ -102,14 +102,14 @@ internal static class Program
     }
 
     private static string TaskDescribeResponse(Guid operationId, long requestsRemaining) =>
-        $"""
-        {"schemaVersion":1,"operationId":"{{operationId:D}}",
-         "bindingDigest":"{{Digest}}","decision":"allowed","operation":"task.describe",
-         "reasonCode":"NONE",
-         "result":{"objective":"verified","scope":[],"acceptance":[],"nonGoals":[]},
-         "quota":{"requestsRemaining":{{requestsRemaining}},"bytesReadRemaining":4094,
-                  "artifactBytesRemaining":0,"artifactsRemaining":0}}
-        """;
+        "{\\"schemaVersion\\":1,\\"operationId\\":\\"" + operationId.ToString("D") +
+        "\\",\\"bindingDigest\\":\\"" + Digest +
+        "\\",\\"decision\\":\\"allowed\\",\\"operation\\":\\"task.describe\\"," +
+        "\\"reasonCode\\":\\"NONE\\",\\"result\\":{\\"objective\\":\\"verified\\"," +
+        "\\"scope\\":[],\\"acceptance\\":[],\\"nonGoals\\":[]}," +
+        "\\"quota\\":{\\"requestsRemaining\\":" +
+        requestsRemaining.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+        ",\\"bytesReadRemaining\\":4094,\\"artifactBytesRemaining\\":0,\\"artifactsRemaining\\":0}}";
 
     private static async Task TestLedgerSchemaMigration()
     {
