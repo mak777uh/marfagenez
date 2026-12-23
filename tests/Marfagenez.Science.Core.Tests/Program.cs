@@ -246,7 +246,9 @@ internal static class Program
             }
         }
 
-        Assert(cases == sweep.GridCardinality,\n            "EXP-003 executes the complete preregistered Cartesian grid cardinality.");\n        Assert(cases > 0 && predictedReentry > 0,
+        Assert(cases == sweep.GridCardinality,
+            "EXP-003 executes the complete preregistered Cartesian grid cardinality.");
+        Assert(cases > 0 && predictedReentry > 0,
             "EXP-003 evaluates a non-empty grid and exercises positive sufficient recovery predictions.");
         Assert(falsePositive == 0,
             "No sufficient recovery prediction is contradicted by the deterministic simulator on the EXP-003 grid.");
