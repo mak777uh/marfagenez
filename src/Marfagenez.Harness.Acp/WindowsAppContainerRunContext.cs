@@ -199,9 +199,19 @@ public sealed class WindowsAppContainerRunContext : IDisposable
             return;
 
         Exception? cleanupError = null;
-        var hresult = DeleteAppContainerProfile(ProfileName);
-        if (hresult < 0 && hresult != unchecked((int)0x80070002))
-            cleanupError = Marshal.GetExceptionForHR(hresult) ?? new Win32Exception(hresult);
+        var profileDeleteDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (true)
+        {
+            var hresult = DeleteAppContainerProfile(ProfileName);
+            if (hresult >= 0 || hresult == unchecked((int)0x80070002))
+                break;
+            if (DateTime.UtcNow >= profileDeleteDeadline)
+            {
+                cleanupError = Marshal.GetExceptionForHR(hresult) ?? new Win32Exception(hresult);
+                break;
+            }
+            Thread.Sleep(100);
+        }
 
         var deleteDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
         while (Directory.Exists(RootPath))
