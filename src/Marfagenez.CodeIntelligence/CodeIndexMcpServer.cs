@@ -289,18 +289,21 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.status",
             description = "Read the active index generation, source snapshot and coverage summary. Does not rescan source files.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchema()
         },
         new
         {
             name = "code.coverage",
             description = "Read language/parser coverage and explicit semantic-context limits for the active generation.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchema()
         },
         new
         {
             name = "code.files",
             description = "Search indexed repository-relative file paths. Returns bounded paths, language ids, sizes and SHA-256 values.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchema(
                 ("contains", StringSchema(256)),
                 ("language", StringSchema(64)),
@@ -310,6 +313,7 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.symbols",
             description = "Search indexed source symbol definitions by name or qualified-name substring and optional symbol kind.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchema(
                 ("contains", StringSchema(512)),
                 ("kind", StringSchema(64)),
@@ -319,6 +323,7 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.calls",
             description = "Find incoming call sites for an exact indexed symbol name or qualified name.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchemaWithRequired(
                 ["symbol"],
                 ("symbol", StringSchema(512)),
@@ -328,6 +333,7 @@ public sealed class CodeIndexMcpServer
         {
             name = "code.references",
             description = "Find incoming compiler-resolved source references for an exact indexed symbol name or qualified name.",
+            annotations = ReadOnlyAnnotations(),
             inputSchema = ObjectSchemaWithRequired(
                 ["symbol"],
                 ("symbol", StringSchema(512)),
@@ -357,6 +363,15 @@ public sealed class CodeIndexMcpServer
         string[] required,
         params (string Name, object Schema)[] properties) =>
         ObjectSchema(properties, required);
+
+    private static object ReadOnlyAnnotations() =>
+        new
+        {
+            readOnlyHint = true,
+            destructiveHint = false,
+            idempotentHint = true,
+            openWorldHint = false
+        };
 
     private static object StringSchema(int maxLength) =>
         new { type = "string", maxLength };
