@@ -18,6 +18,14 @@ internal static class Program
         string CoverageState,
         CodeIndexStatus Status);
 
+    private sealed record FileSearchCommandResult(
+        string Operation,
+        string WorkspaceId,
+        string? SnapshotId,
+        string CoverageState,
+        int Limit,
+        IReadOnlyList<FileSnapshot> Files);
+
     public static int Main(string[] args)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h" or "help")
@@ -27,7 +35,7 @@ internal static class Program
         }
 
         var operation = args[0].ToLowerInvariant();
-        if (operation is not ("inventory" or "index" or "status"))
+        if (operation is not ("inventory" or "index" or "status" or "files"))
         {
             Console.Error.WriteLine($"Unknown command: {args[0]}");
             PrintUsage(Console.Error);
@@ -40,6 +48,12 @@ internal static class Program
         var sawWorkspace = false;
         var sawIndexRoot = false;
         var sawMaxFileBytes = false;
+        string? contains = null;
+        string? language = null;
+        var limit = 50;
+        var sawContains = false;
+        var sawLanguage = false;
+        var sawLimit = false;
 
         for (var index = 1; index < args.Length; index++)
         {
@@ -79,6 +93,41 @@ internal static class Program
 
                 sawMaxFileBytes = true;
             }
+            else if (argument == "--contains")
+            {
+                if (sawContains || index + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("--contains must be supplied at most once with a value.");
+                    return 2;
+                }
+
+                sawContains = true;
+                contains = args[++index];
+            }
+            else if (argument == "--language")
+            {
+                if (sawLanguage || index + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("--language must be supplied at most once with a value.");
+                    return 2;
+                }
+
+                sawLanguage = true;
+                language = args[++index];
+            }
+            else if (argument == "--limit")
+            {
+                if (sawLimit ||
+                    index + 1 >= args.Length ||
+                    !int.TryParse(args[++index], NumberStyles.None, CultureInfo.InvariantCulture, out limit) ||
+                    limit is < 1 or > 200)
+                {
+                    Console.Error.WriteLine("--limit must be supplied once as an integer from 1 through 200.");
+                    return 2;
+                }
+
+                sawLimit = true;
+            }
             else if (argument is "--help" or "-h")
             {
                 PrintUsage(Console.Out);
@@ -105,9 +154,21 @@ internal static class Program
             return 2;
         }
 
-        if (operation == "status" && sawMaxFileBytes)
+        if (operation == "status" && (sawMaxFileBytes || sawContains || sawLanguage || sawLimit))
         {
-            Console.Error.WriteLine("--max-file-bytes is not used by status.");
+            Console.Error.WriteLine("status does not accept file-search or inventory filters.");
+            return 2;
+        }
+
+        if (operation == "files" && sawMaxFileBytes)
+        {
+            Console.Error.WriteLine("--max-file-bytes is not used by files.");
+            return 2;
+        }
+
+        if (operation != "files" && (sawContains || sawLanguage || sawLimit))
+        {
+            Console.Error.WriteLine("--contains, --language and --limit are only used by files.");
             return 2;
         }
 
@@ -137,6 +198,28 @@ internal static class Program
                 var existingStatus = existingStore.GetStatus();
                 var statusCoverage = existingStatus.CoverageState ?? "NOT_INDEXED";
                 WriteStatus("status", workspaceId, existingStatus.SnapshotId, statusCoverage, existingStatus);
+                return 0;
+            }
+
+            if (operation == "files")
+            {
+                var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
+                if (!File.Exists(databasePath))
+                {
+                    WriteFileSearch("not_indexed", workspaceId, null, "NOT_INDEXED", limit, Array.Empty<FileSnapshot>());
+                    return 0;
+                }
+
+                var existingStore = new CodeIndexStore(indexRoot, workspace);
+                var existingStatus = existingStore.GetStatus();
+                var results = existingStore.SearchFiles(contains, language, limit);
+                WriteFileSearch(
+                    existingStatus.HasActiveGeneration ? "files" : "not_indexed",
+                    workspaceId,
+                    existingStatus.SnapshotId,
+                    existingStatus.CoverageState ?? "NOT_INDEXED",
+                    limit,
+                    results);
                 return 0;
             }
 
@@ -214,6 +297,18 @@ internal static class Program
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
+    private static void WriteFileSearch(
+        string operation,
+        string workspaceId,
+        string? snapshotId,
+        string coverageState,
+        int limit,
+        IReadOnlyList<FileSnapshot> files)
+    {
+        var result = new FileSearchCommandResult(operation, workspaceId, snapshotId, coverageState, limit, files);
+        Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+    }
+
     private static void PrintUsage(TextWriter writer)
     {
         writer.WriteLine("Marfagenez Code Intelligence — Windows-native repository inventory and index");
@@ -222,13 +317,17 @@ internal static class Program
         writer.WriteLine("  pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>");
         writer.WriteLine("  pwsh ./run.ps1 code index --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
         writer.WriteLine("  pwsh ./run.ps1 code status --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
+        writer.WriteLine("  pwsh ./run.ps1 code files --workspace <absolute-local-workspace> [--contains <path-text>] [--language <language-id>] [--limit 1..200]");
         writer.WriteLine();
         writer.WriteLine("Options:");
         writer.WriteLine("  --workspace, -w       Assigned workspace root on a fixed local Windows drive");
         writer.WriteLine("  --index-root          Separate local NTFS root for the rebuildable SQLite code index");
         writer.WriteLine($"  --max-file-bytes       Maximum file size to hash (default: {WorkspaceScanner.DefaultMaxFileBytes})");
+        writer.WriteLine("  --contains             Case-insensitive repository-relative path substring (files only)");
+        writer.WriteLine("  --language             Language id from the current index (files only)");
+        writer.WriteLine("  --limit                Maximum file results, from 1 through 200 (files only)");
         writer.WriteLine("  --help, -h             Show this help");
         writer.WriteLine();
-        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status does not scan source files.");
+        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status and files read the active index and do not scan source files.");
     }
 }
