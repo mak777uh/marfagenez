@@ -519,7 +519,28 @@ public sealed partial class BrokerIdempotencyLedger
                 );
                 CREATE INDEX broker_run_lifecycle_audit_run_sequence
                     ON broker_run_lifecycle_audit(run_id, sequence);
-                PRAGMA user_version = 3;
+CREATE TABLE broker_outbox (
+                    effect_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    operation_id TEXT NOT NULL,
+                    effect_type TEXT NOT NULL CHECK(effect_type IN ('artifact.publish')),
+                    payload_json TEXT NOT NULL,
+                    payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
+                    state TEXT NOT NULL CHECK(state IN ('Pending', 'Leased', 'Delivered', 'DeadLetter', 'Cancelled')),
+                    attempt INTEGER NOT NULL DEFAULT 0 CHECK(attempt >= 0),
+                    lease_token TEXT NULL,
+                    lease_expires_at_utc TEXT NULL,
+                    adapter_receipt TEXT NULL,
+                    created_at_utc TEXT NOT NULL,
+                    updated_at_utc TEXT NOT NULL,
+                    UNIQUE(run_id, operation_id, effect_id),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id)
+                );
+                CREATE INDEX broker_outbox_dispatch
+                    ON broker_outbox(state, lease_expires_at_utc, created_at_utc);
+                CREATE INDEX broker_outbox_run
+                    ON broker_outbox(run_id, created_at_utc);
+                                PRAGMA user_version = 4;
                 """;
             await migration.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -543,7 +564,28 @@ public sealed partial class BrokerIdempotencyLedger
                 );
                 CREATE INDEX broker_run_lifecycle_audit_run_sequence
                     ON broker_run_lifecycle_audit(run_id, sequence);
-                PRAGMA user_version = 3;
+CREATE TABLE broker_outbox (
+                    effect_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    operation_id TEXT NOT NULL,
+                    effect_type TEXT NOT NULL CHECK(effect_type IN ('artifact.publish')),
+                    payload_json TEXT NOT NULL,
+                    payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
+                    state TEXT NOT NULL CHECK(state IN ('Pending', 'Leased', 'Delivered', 'DeadLetter', 'Cancelled')),
+                    attempt INTEGER NOT NULL DEFAULT 0 CHECK(attempt >= 0),
+                    lease_token TEXT NULL,
+                    lease_expires_at_utc TEXT NULL,
+                    adapter_receipt TEXT NULL,
+                    created_at_utc TEXT NOT NULL,
+                    updated_at_utc TEXT NOT NULL,
+                    UNIQUE(run_id, operation_id, effect_id),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id)
+                );
+                CREATE INDEX broker_outbox_dispatch
+                    ON broker_outbox(state, lease_expires_at_utc, created_at_utc);
+                CREATE INDEX broker_outbox_run
+                    ON broker_outbox(run_id, created_at_utc);
+                                PRAGMA user_version = 4;
                 """;
             await migration.ExecuteNonQueryAsync(cancellationToken);
         }
