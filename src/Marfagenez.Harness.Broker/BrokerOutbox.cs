@@ -28,6 +28,10 @@ public sealed partial class BrokerIdempotencyLedger
 {
     private const int MaximumOutboxPayloadBytes = 65_536;
     private const int MaximumOutboxAttempts = 8;
+    private const int MaximumOutboxItemsPerOperation = 8;
+    private const int MaximumActiveOutboxItemsPerRun = 64;
+    private const int MaximumOutboxRecordsPerRun = 4096;
+    private const long MaximumActiveOutboxBytesPerRun = 4 * 1024 * 1024;
     private const string ArtifactPublishEffect = "artifact.publish";
 
     internal static async Task<string> EnqueueOutboxAsync(
@@ -66,6 +70,32 @@ public sealed partial class BrokerIdempotencyLedger
             authority.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
             if (await authority.ExecuteScalarAsync(cancellationToken) is null)
                 throw new UnauthorizedAccessException("Only an active, unrevoked, unexpired run can enqueue an effect.");
+        }
+
+        await using (var quota = connection.CreateCommand())
+        {
+            quota.Transaction = transaction;
+            quota.CommandText = """
+                SELECT COUNT(*),
+                       COALESCE(SUM(CASE WHEN state IN ('Pending', 'Leased') THEN 1 ELSE 0 END), 0),
+                       COALESCE(SUM(CASE WHEN state IN ('Pending', 'Leased') THEN length(CAST(payload_json AS BLOB)) ELSE 0 END), 0),
+                       COALESCE(SUM(CASE WHEN operation_id = $operation THEN 1 ELSE 0 END), 0)
+                FROM broker_outbox WHERE run_id = $run;
+                """;
+            quota.Parameters.AddWithValue("$run", runId);
+            quota.Parameters.AddWithValue("$operation", operationId.ToString("D"));
+            await using var reader = await quota.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new InvalidDataException("Outbox quota query returned no result.");
+            var totalRecords = reader.GetInt64(0);
+            var activeItems = reader.GetInt64(1);
+            var activeBytes = reader.GetInt64(2);
+            var operationItems = reader.GetInt64(3);
+            if (totalRecords >= MaximumOutboxRecordsPerRun ||
+                activeItems >= MaximumActiveOutboxItemsPerRun ||
+                operationItems >= MaximumOutboxItemsPerOperation ||
+                activeBytes > MaximumActiveOutboxBytesPerRun - payloadBytes.Length)
+                throw new InvalidOperationException("Run outbox quota is exhausted.");
         }
 
         var effectId = Guid.NewGuid().ToString("N");
