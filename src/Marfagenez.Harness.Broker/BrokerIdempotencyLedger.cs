@@ -519,7 +519,7 @@ public sealed partial class BrokerIdempotencyLedger
                 );
                 CREATE INDEX broker_run_lifecycle_audit_run_sequence
                     ON broker_run_lifecycle_audit(run_id, sequence);
-CREATE TABLE broker_outbox (
+                CREATE TABLE broker_outbox (
                     effect_id TEXT PRIMARY KEY,
                     run_id TEXT NOT NULL,
                     operation_id TEXT NOT NULL,
@@ -564,7 +564,7 @@ CREATE TABLE broker_outbox (
                 );
                 CREATE INDEX broker_run_lifecycle_audit_run_sequence
                     ON broker_run_lifecycle_audit(run_id, sequence);
-CREATE TABLE broker_outbox (
+                CREATE TABLE broker_outbox (
                     effect_id TEXT PRIMARY KEY,
                     run_id TEXT NOT NULL,
                     operation_id TEXT NOT NULL,
