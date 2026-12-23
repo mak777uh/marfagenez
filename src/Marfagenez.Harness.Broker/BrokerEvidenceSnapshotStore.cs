@@ -67,9 +67,19 @@ public sealed partial class BrokerIdempotencyLedger
                 created_at_utc TEXT NOT NULL,
                 PRIMARY KEY (run_id, operation_id)
             ) WITHOUT ROWID;
-            PRAGMA user_version = 6;
             """;
         await command.ExecuteNonQueryAsync(cancellationToken);
+        await using (var versionCommand = connection.CreateCommand())
+        {
+            versionCommand.Transaction = transaction;
+            versionCommand.CommandText = "PRAGMA user_version;";
+            var currentVersion = (long)(await versionCommand.ExecuteScalarAsync(cancellationToken) ?? 0L);
+            if (currentVersion < 6)
+            {
+                versionCommand.CommandText = "PRAGMA user_version = 6;";
+                await versionCommand.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
         await transaction.CommitAsync(cancellationToken);
     }
 
