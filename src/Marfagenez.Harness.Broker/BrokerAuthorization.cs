@@ -54,6 +54,7 @@ public enum BrokerDenyReason
     RequestQuotaExceeded,
     ByteQuotaExceeded,
     SourceNotAllowlisted,
+    SourceNotFound,
     InvalidRequest
 }
 
