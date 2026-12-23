@@ -335,6 +335,7 @@ internal static class Program
             var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(originalExecutable));
             var executable = File.Exists(stagedExecutable) ? stagedExecutable : originalExecutable;
             var stagedAssembly = Path.Combine(stagedDirectory, Path.GetFileName(Assembly.GetExecutingAssembly().Location));
+            var packageSid = context.PackageSid;
             var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["MFZ_ACP_WORKSPACE"] = context.WorkspacePath,
@@ -346,7 +347,7 @@ internal static class Program
 
             var agent = await StartAgentAsync(
                 context.WorkspacePath,
-                "appcontainer-check",
+                "appcontainer-check-spawn-child",
                 environmentOverrides: environment,
                 appContainerContext: context,
                 executablePathOverride: executable,
@@ -361,6 +362,18 @@ internal static class Program
                 Assert(File.Exists(environment["MFZ_ACP_WORKSPACE_WRITE"]) &&
                     !File.Exists(environment["MFZ_ACP_PROTECTED_WRITE"]),
                     "AppContainer ACP process can write its workspace and is denied a protected sibling.");
+
+                var childPid = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
+                using var child = Process.GetProcessById(childPid);
+                Assert(!child.HasExited, "The AppContainer ACP descendant remains alive before session teardown.");
+                Assert(IsProcessInJob(child.Handle, IntPtr.Zero, out var childInAnyJob) && childInAnyJob,
+                    "The AppContainer ACP descendant inherits Job Object membership.");
+                Assert(ReadProcessPackageSid(child) == packageSid,
+                    "The AppContainer ACP descendant inherits the exact per-run package SID.");
+
+                await agent.DisposeAsync().ConfigureAwait(false);
+                await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                Assert(child.HasExited, "Disposing the AppContainer ACP session terminates its descendant.");
             }
         }
         finally
@@ -368,6 +381,70 @@ internal static class Program
             context?.Dispose();
         }
     }
+
+    private static string ReadProcessPackageSid(Process process)
+    {
+        if (!OpenProcessToken(process.Handle, 0x0008, out var token))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "OpenProcessToken failed.");
+        try
+        {
+            var appContainerBuffer = Marshal.AllocHGlobal(sizeof(int));
+            try
+            {
+                if (!GetTokenInformation(token, 29, appContainerBuffer, sizeof(int), out _))
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "TokenIsAppContainer query failed.");
+                Assert(Marshal.ReadInt32(appContainerBuffer) != 0, "The ACP descendant token is an AppContainer token.");
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(appContainerBuffer);
+            }
+
+            if (GetTokenInformation(token, 31, IntPtr.Zero, 0, out var required))
+                throw new InvalidOperationException("TokenAppContainerSid unexpectedly succeeded with an empty buffer.");
+            var error = Marshal.GetLastWin32Error();
+            if (error != 122 || required == 0)
+                throw new System.ComponentModel.Win32Exception(error, "TokenAppContainerSid sizing failed.");
+            var buffer = Marshal.AllocHGlobal(checked((int)required));
+            try
+            {
+                if (!GetTokenInformation(token, 31, buffer, required, out _))
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "TokenAppContainerSid query failed.");
+                var sid = Marshal.ReadIntPtr(buffer);
+                if (sid == IntPtr.Zero || !ConvertSidToStringSidW(sid, out var sidText))
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "ConvertSidToStringSidW failed.");
+                try { return Marshal.PtrToStringUni(sidText) ?? throw new InvalidDataException("Package SID is empty."); }
+                finally { _ = LocalFree(sidText); }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+        finally
+        {
+            _ = CloseNativeHandle(token);
+        }
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetTokenInformation(IntPtr token, int informationClass, IntPtr information, uint length, out uint returnLength);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertSidToStringSidW(IntPtr sid, out IntPtr stringSid);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr memory);
 
     private static bool CheckAppContainerWorkspaceAccess()
     {
@@ -519,7 +596,7 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
-        if (mode == "appcontainer-check" && !CheckAppContainerWorkspaceAccess())
+        if (mode.StartsWith("appcontainer-check", StringComparison.Ordinal) && !CheckAppContainerWorkspaceAccess())
             return 98;
         if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
             return 99;
@@ -572,7 +649,7 @@ internal static class Program
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
-                if (mode is "spawn-child" or "spawn-child-exit")
+                if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child")
                 {
                     var childExecutable = Environment.ProcessPath
                         ?? throw new InvalidOperationException("The mock executable path is unavailable.");
