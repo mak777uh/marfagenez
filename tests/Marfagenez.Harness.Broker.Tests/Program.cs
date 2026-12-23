@@ -449,7 +449,7 @@ internal static class Program
             Assert(sealedArtifact.State == BrokerArtifactState.Sealed,
                 "A validated durable artifact seals with digest compare-and-swap.");
 
-            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var recovered = await reopened.ReadSealedArtifactAsync(runId, "artifact-durable-1");
             Assert(recovered.SequenceEqual(bytes),
                 "Sealed artifact bytes and state survive closing and reopening the SQLite ledger.");
@@ -559,6 +559,10 @@ internal static class Program
                 """), "The SQLite partial unique index rejects a second main agent.");
 
             await ExecuteAsync("""
+                UPDATE broker_task_agents SET state = 'Ready'
+                WHERE task_run_id = 'taskrun-1';
+                """);
+            await ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
                 VALUES ('agent-main', 1, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
@@ -573,12 +577,20 @@ internal static class Program
                 WHERE agent_id = 'agent-main' AND lease_epoch = 1;
                 """);
             await ExecuteAsync("""
+                UPDATE broker_task_agents SET state = 'LeaseExpired'
+                WHERE agent_id = 'agent-main';
+                """);
+            await ExecuteAsync("""
+                UPDATE broker_task_agents SET lease_epoch = 2, state = 'Ready'
+                WHERE agent_id = 'agent-main';
+                """);
+            await ExecuteAsync("""
                 INSERT INTO broker_task_agent_leases
                     (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
                 VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
                 """, ("$digest", Digest));
             await ExecuteAsync("""
-                UPDATE broker_task_agents SET lease_epoch = 2, state = 'Active'
+                UPDATE broker_task_agents SET state = 'Active'
                 WHERE agent_id = 'agent-main';
                 """);
             await ExecuteAsync("""
