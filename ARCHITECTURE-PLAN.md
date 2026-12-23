@@ -1533,6 +1533,8 @@ Legacy импортируется выборочно, read-only:
 
 #### W9 — самоэволюция исследовательской системы и практический перенос
 
+- [x] Define a controlled A0/A1/A2 comparison: ephemeral single agent, checkpointed single agent, and main agent plus three persistent subagents; include process termination/context-loss injection and held-out task evaluation.
+- [ ] Pin and host-verify the first native harness, then implement the A0/A1/A2 task runner and failure injection.
 - [ ] Определить measurable system-level variables: task success, durable knowledge delta, correction rate, regression rate, cost/time, recovery and transfer.
 - [ ] Сравнить baseline vs intervention на frozen tasks; разделить improvement, selection bias, evaluator drift and data leakage.
 - [ ] Добавить reflex arcs: failure → typed issue → minimal patch → tests → independent evaluation → merge/rollback → durable learning record.
