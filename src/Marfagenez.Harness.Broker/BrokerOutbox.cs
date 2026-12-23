@@ -228,6 +228,7 @@ public sealed partial class BrokerIdempotencyLedger
                 JOIN broker_runs r ON r.run_id = o.run_id
                 WHERE (o.state = 'Pending' OR
                        (o.state = 'Leased' AND o.lease_expires_at_utc <= $now AND o.attempt < $maximum))
+                  AND o.attempt < $maximum
                   AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
                   AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
                                   WHERE d.effect_id = o.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
