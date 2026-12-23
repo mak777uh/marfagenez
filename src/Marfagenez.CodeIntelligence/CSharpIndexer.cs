@@ -27,7 +27,8 @@ public sealed class CSharpIndexer
         FileSnapshot File,
         string Text,
         SyntaxTree Tree,
-        SemanticModel SemanticModel);
+        SemanticModel SemanticModel,
+        int BytePreambleLength);
 
     public CSharpIndexResult Extract(string workspaceRoot, SnapshotManifest snapshot)
     {
@@ -38,7 +39,7 @@ public sealed class CSharpIndexer
             .ThenBy(file => file.RelativePath, StringComparer.Ordinal)
             .ToArray();
 
-        var parsed = new List<(FileSnapshot File, string Text, SyntaxTree Tree)>();
+        var parsed = new List<(FileSnapshot File, string Text, SyntaxTree Tree, int BytePreambleLength)>();
         var diagnostics = new List<string>();
         long totalSourceBytes = 0;
         long filesFailed = 0;
@@ -86,7 +87,7 @@ public sealed class CSharpIndexer
                 parseOptions,
                 file.RelativePath);
 
-            parsed.Add((file, read.Text, tree));
+            parsed.Add((file, read.Text, tree, read.BytePreambleLength));
             totalSourceBytes += file.SizeBytes;
         }
 
@@ -106,7 +107,8 @@ public sealed class CSharpIndexer
                 item.File,
                 item.Text,
                 item.Tree,
-                compilation.GetSemanticModel(item.Tree, ignoreAccessibility: true)))
+                compilation.GetSemanticModel(item.Tree, ignoreAccessibility: true),
+                item.BytePreambleLength))
             .ToArray();
 
         var symbols = new List<SymbolDefinition>();
@@ -145,8 +147,8 @@ public sealed class CSharpIndexer
                     symbol.Kind.ToString(),
                     symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat),
                     documentationId,
-                    GetUtf8ByteOffset(source.Text, node.SpanStart),
-                    GetUtf8ByteOffset(source.Text, node.Span.End),
+                    GetUtf8ByteOffset(source.Text, node.SpanStart) + source.BytePreambleLength,
+                    GetUtf8ByteOffset(source.Text, node.Span.End) + source.BytePreambleLength,
                     lineSpan.StartLinePosition.Line + 1,
                     lineSpan.EndLinePosition.Line + 1,
                     "csharp"));
@@ -246,8 +248,8 @@ public sealed class CSharpIndexer
                     state,
                     ResolverId,
                     source.File.RelativePath,
-                    GetUtf8ByteOffset(source.Text, invocation.SpanStart),
-                    GetUtf8ByteOffset(source.Text, invocation.Span.End),
+                    GetUtf8ByteOffset(source.Text, invocation.SpanStart) + source.BytePreambleLength,
+                    GetUtf8ByteOffset(source.Text, invocation.Span.End) + source.BytePreambleLength,
                     lineSpan.StartLinePosition.Line + 1,
                     lineSpan.EndLinePosition.Line + 1,
                     target?.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
@@ -285,8 +287,8 @@ public sealed class CSharpIndexer
                     "COMPILER_RESOLVED",
                     ResolverId,
                     source.File.RelativePath,
-                    GetUtf8ByteOffset(source.Text, identifier.SpanStart),
-                    GetUtf8ByteOffset(source.Text, identifier.Span.End),
+                    GetUtf8ByteOffset(source.Text, identifier.SpanStart) + source.BytePreambleLength,
+                    GetUtf8ByteOffset(source.Text, identifier.Span.End) + source.BytePreambleLength,
                     lineSpan.StartLinePosition.Line + 1,
                     lineSpan.EndLinePosition.Line + 1,
                     target.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)));
