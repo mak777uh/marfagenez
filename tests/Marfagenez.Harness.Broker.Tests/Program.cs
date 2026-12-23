@@ -444,8 +444,8 @@ internal static class Program
                 "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
             var firstDispatch = await ledger.BeginOutboxDispatchAsync(effectId, firstLease.LeaseToken);
             Assert(firstDispatch.PayloadDigest == firstLease.PayloadDigest &&
-                   await ledger.MarkOutboxOutcomeUnknownAsync(effectId, firstDispatch.DispatchToken),
-                "Crossing the external-effect boundary creates a durable dispatch attempt and can mark its result unknown.");
+                   await ledger.RecoverOutboxDispatchesAsync() == 1,
+                "Startup recovery converts an abandoned dispatch into a durable unknown outcome.");
             await Task.Delay(TimeSpan.FromMilliseconds(5200));
             Assert((await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Count == 0,
                 "An expired lease is not reclaimed while an external effect may already have started.");
