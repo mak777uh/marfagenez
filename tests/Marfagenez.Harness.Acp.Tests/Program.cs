@@ -398,6 +398,8 @@ internal static class Program
 
     private static void ApplyProtectedTestAcl(string path)
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Protected-sibling ACL test requires Windows.");
         var userSid = WindowsIdentity.GetCurrent().User?.Value
             ?? throw new InvalidOperationException("Current user SID is unavailable for ACL test.");
         var start = new ProcessStartInfo
