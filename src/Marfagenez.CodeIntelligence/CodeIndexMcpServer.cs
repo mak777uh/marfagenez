@@ -24,6 +24,11 @@ public sealed class CodeIndexMcpServer
     {
         _workspaceId = WorkspaceScanner.ComputeWorkspaceId(workspaceRoot);
         _store = new CodeIndexStore(indexRoot, workspaceRoot, readOnly: true);
+        var activeStatus = _store.GetStatus();
+        if (!activeStatus.HasActiveGeneration)
+        {
+            throw new InvalidOperationException("The read-only MCP server requires an active index generation for its assigned workspace.");
+        }
     }
 
     public int Run()
