@@ -222,7 +222,8 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(root, "authority.db"));
+            var databasePath = Path.Combine(root, "authority.db");
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var runId = "run-authority-1";
             await ledger.RegisterRunAsync(CreateBinding(runId: runId));
             const string wire = """
@@ -263,6 +264,9 @@ internal static class Program
             Assert(!await ledger.RevokeRunAsync(runId) &&
                    (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
                 "Repeated revocation is idempotent and does not create duplicate lifecycle events.");
+            Assert(!await ledger.TransitionRunAsync(runId, BrokerRunStatus.Active, BrokerRunStatus.Cancelled) &&
+                   (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
+                "A failed compare-and-swap state transition does not append a false lifecycle event.");
             var revokedReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
             {
                 Interlocked.Increment(ref executions);
@@ -349,6 +353,24 @@ internal static class Program
                    transitionAudit[1].NextStatus == "Cancelled" &&
                    await ledger.VerifyRunLifecycleAuditAsync("run-source-1"),
                 "State transitions are appended atomically and preserve the previous/next state in the lifecycle chain.");
+            await using (var tamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await tamperConnection.OpenAsync();
+                await using var tamper = tamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_run_lifecycle_audit
+                    SET next_status = 'Active'
+                    WHERE run_id = 'run-source-1' AND event_type = 'STATE_TRANSITION';
+                    """;
+                await tamper.ExecuteNonQueryAsync();
+            }
+            Assert(!await ledger.VerifyRunLifecycleAuditAsync("run-source-1"),
+                "Lifecycle hash-chain verification detects mutation of a retained event.");
             var cancelled = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(sourceWire), (_, _, _) =>
                 Task.FromResult("{}"));
             Assert(cancelled.Disposition == BrokerLedgerDisposition.Denied &&
