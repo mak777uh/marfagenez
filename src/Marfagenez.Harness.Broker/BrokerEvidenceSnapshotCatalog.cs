@@ -87,7 +87,7 @@ public sealed class BrokerEvidenceSnapshotCatalog
             !AllowedMediaTypes.Contains(mediaType) ||
             string.IsNullOrWhiteSpace(snapshotVersion) || snapshotVersion.Length > 128 || snapshotVersion.Any(char.IsControl) ||
             string.IsNullOrWhiteSpace(provenance) || provenance.Length > 2048 || provenance.Any(char.IsControl) ||
-            provenance.Contains('\\\\') || Path.IsPathRooted(provenance) ||
+            provenance.Contains('\\') || Path.IsPathRooted(provenance) ||
             Regex.IsMatch(provenance, "^[A-Za-z]:", RegexOptions.CultureInvariant) ||
             capturedAtUtc.Offset != TimeSpan.Zero ||
             !string.Equals(validationStatus, "Validated", StringComparison.Ordinal))
