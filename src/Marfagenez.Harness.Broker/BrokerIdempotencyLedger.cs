@@ -114,7 +114,8 @@ public sealed class BrokerIdempotencyLedger
         var existing = await ReadEntryAsync(connection, transaction, request.RunId, request.OperationId, cancellationToken);
         if (existing is not null)
         {
-            if (!string.Equals(existing.RequestDigest, request.RequestDigest, StringComparison.Ordinal))
+            if (!string.Equals(existing.RequestDigest, request.RequestDigest, StringComparison.Ordinal) ||
+                !string.Equals(existing.Operation, request.Operation, StringComparison.Ordinal))
             {
                 var conflictSequence = await AppendAuditAsync(
                     connection, transaction, request, "IDEMPOTENCY_CONFLICT", null, cancellationToken);
