@@ -99,6 +99,22 @@ try {
         throw 'The status command did not read back the active generation.'
     }
 
+    $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
+    $filesOutput = & $entrypoint @filesArguments 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "run.ps1 code files failed with exit code $LASTEXITCODE."
+    }
+    $filesText = $filesOutput -join [Environment]::NewLine
+    $fileSearch = $filesText | ConvertFrom-Json -ErrorAction Stop
+    if ($fileSearch.Operation -ne 'files' -or
+        -not ($fileSearch.Files | Where-Object { $_.RelativePath -eq 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs' })) {
+        throw 'The bounded file query did not return the exact expected source locator.'
+    }
+    if ($filesText.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $filesText.Contains($smokeIndexRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw 'File search output leaked an absolute workspace or index-root path.'
+    }
+
     $repeatOutput = & $entrypoint @indexArguments 2>$null
     if ($LASTEXITCODE -ne 0) {
         throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE."
@@ -108,7 +124,7 @@ try {
         throw 'Re-indexing an unchanged snapshot created a redundant generation.'
     }
 
-    Write-Host '[PASS] CLI index/status/unchanged flow uses the owned SQLite store.'
+    Write-Host '[PASS] CLI index/status/file-search/unchanged flow uses the owned SQLite store.'
 }
 finally {
     if (Test-Path -LiteralPath $smokeIndexRoot) {
