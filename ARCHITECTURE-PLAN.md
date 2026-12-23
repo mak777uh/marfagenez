@@ -1496,7 +1496,7 @@ Legacy импортируется выборочно, read-only:
 #### W7 — durable research control plane / multi-agent workflow
 
 - [x] Specify kernel-owned durable task journal v1: task/agent state, bounded structured checkpoints, authority binding, leases, hash-chain, recovery, file claims and acceptance tests.
-- [x] Add versioned SQLite schema v1 for task runs, agent identities and leases, immutable checkpoints/events/idempotency records, file claims, ownership constraints and state-transition triggers; exact Windows CI pending.
+- [x] Add versioned SQLite schema v1 for task runs, agent identities and leases, immutable checkpoints/events/idempotency records, file claims, ownership constraints and state-transition triggers; exact-head Windows CI run 51303749044 passed.
 - [ ] Implement kernel-only transactional mutation APIs with current run authority, dedicated task.checkpoint capability, broker-derived session identity, idempotency and audit in one transaction.
 - [ ] Implement full hash-chain verification, recovery snapshot, workspace/worktree reconciliation and process-liveness checks.
 - [ ] ContextBundle compiler: exact sources, digests, budget, role profile, exclusions, prior decisions and evidence locators.
