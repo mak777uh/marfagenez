@@ -1,8 +1,8 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.2 — harness-first + first-party code-intelligence engine, Windows-native architecture  
+**Версия:** 3.3 — execution-state addendum, Windows-native harness isolation and scientific vertical path  
 **Дата:** 2026-12-23  
-**Статус:** принята операционная платформа Windows 11 x64; этот документ — действующий план новой системы. Исполняемый научный runtime ещё не создан.  
+**Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
 **Новая система:** корень репозитория после архивирования прежнего дерева в `marfagenez1/`  
 **Исторический план v2.4:** `marfagenez1/research-system/ARCHITECTURE-PLAN.md`  
@@ -1343,3 +1343,234 @@ Legacy импортируется выборочно, read-only:
 - Large-experiment harness profile ready: native harness управляет исследовательскими инструментами, а детерминированный experiment runner запускает и восстанавливает крупные серии; ресурсы и P-world/P-harness claims разделены.
 - Full autonomous loop ready: система может принять, декомпозировать, выполнить, проверить, зафиксировать и приоритизировать работу без owner prompt, а после cold start восстановить состояние и продолжить.
 
+
+
+---
+
+## 18. Актуализация исполнения и полный остаток работ — 2026-12-23
+
+Этот раздел — операционный addendum к плану v3.2, а не новый независимый roadmap. Он уточняет фактическое состояние корневой Windows-native системы на 2026-12-23. Если старые пункты ниже уже реализованы, они помечаются DONE и не должны повторно выполняться без причины. Если существует только design/spec/probe, это не считается production implementation.
+
+### 18.1. Правила чтения статусов
+
+- **DONE** — код/документ находится в master, обязательный Windows CI прошёл на точном SHA, а заявленный scope проверен.
+- **PARTIAL** — есть рабочая узкая реализация или probe, но не закрыта интеграция/полная acceptance matrix.
+- **SPECIFIED** — контракт/дизайн существует, runtime behavior ещё не реализовано и не проверено.
+- **IN_PROGRESS** — работа находится в открытом PR или выполняющемся CI.
+- **NOT_STARTED** — нет принятой реализации.
+- **UNKNOWN** — данных недостаточно; не превращать в PASS.
+- Успешный тест узкого примитива не повышает автоматически статус всей подсистемы. Например, AppContainer token probe + workspace ACL probe не означают H4.
+
+### 18.2. Что уже сделано в новом корне
+
+Ниже — достигнутые результаты, которые следует сохранять и развивать, а не переписывать:
+
+| Область | Состояние на 2026-12-23 | Что именно подтверждено | Что НЕ подтверждено |
+|---|---|---|---|
+| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; master CI после PR #62 прошёл | Полная локальная проверка на пользовательской машине и все runtime workloads |
+| Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
+| ACP adapter | PARTIAL | ACP session/transport, initialize/session/prompt/event handling и Job Object lifecycle plumbing имеют contract tests | Создание процесса сразу в job, AppContainer, безопасный handle inheritance, H4 |
+| Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
+| Durable idempotency/audit | DONE | SQLite WAL/FULL, request digest, replay/conflict, append-only hash-chain audit и тесты | Полная операционная recovery/retention policy на всех crash points |
+| Run authority/quotas | DONE | Durable authority state, capabilities/sources, revoke/CAS, atomic quota reservation, replay reauthorization | Полный broker-to-OS enforcement end-to-end |
+| Transactional outbox | DONE | Outbox, lifecycle audit, dispatch journal and ambiguity/recovery handling | Полная эксплуатационная интеграция с реальными внешними side effects |
+| Evidence snapshots | DONE | Immutable SQLite BLOB snapshots, source allowlist, per-run authorization, bounded reads, digest checks | Реальный безопасный source acquisition/root resolver и parser sandbox |
+| Artifact quarantine | DONE | In-memory и SQLite schema-v7 store, Stage/Validate/Seal/ReadSealed, quota/audit/digest checks | Запуск внешних валидаторов в изоляции; filesystem CAS пока не заменяет SQLite BLOB authority |
+| Windows relative file open | PARTIAL | Узкий NtCreateFile child-open primitive относительно удерживаемого parent handle и тест переименования родителя | Reparse/hardlink policy, descendant handle traversal, safe publish/rename, crash recovery, full artifact-store integration |
+| AppContainer suspended launch | PARTIAL | Native probe: CreateProcessW + STARTUPINFOEX, AppContainer identity, creation-time Job Object list, CREATE_SUSPENDED, token/package SID + job membership verification before resume | ACP integration, explicit stdio handle-list, restricted token/LPAC, mitigations, full resource limits |
+| Workspace ACL | PARTIAL | Probe proves package SID can access its workspace and is denied access to protected sibling in disposable fixture | General filesystem confinement, reparse/hardlink/TOCTOU, registry, other roots, all Windows builds |
+| AppContainer network | SPECIFIED | Separate N1 loopback and N2 controlled non-loopback acceptance design, capability inventory | No runtime network-denial test; empty capability list alone is not a network proof |
+| Job process-tree lifecycle | IN_PROGRESS | PR #63 specifies child/grandchild topology, explicit termination and last-handle-close acceptance | No runtime child/grandchild test yet; PR #63 CI pending at time of this update |
+| Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
+| Scientific core | NOT_STARTED/PARTIAL | Architecture, task/evidence/math contracts and legacy knowledge boundaries exist | New executable scientific runtime, integrated L1–L4 model, reproducible experiment runner and first new scientific result |
+
+Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, full process-tree cleanup, ACP native suspended launcher, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
+
+### 18.3. Главные открытые блокеры
+
+1. **Launch race в ACP.** Текущий AcpProcessSession использует Process.Start(), затем назначает Job Object. Между этими действиями дочерний процесс уже может исполняться. До устранения этого окна ACP остаётся transport/lifecycle plumbing, не H4.
+2. **Нет end-to-end OS boundary.** AppContainer token/ACL probes — отдельные узкие доказательства. Нет интегрированного профиля, который ограничивает файловую систему, registry, network, process/desktop access, handles и IPC и проверяет всё это adversarial tests.
+3. **Нет доказанного process-tree teardown.** Нужен child + grandchild test для explicit TerminateJobObject и закрытия последнего job handle; отсутствие breakaway и orphan processes обязательно.
+4. **Нет безопасного production artifact filesystem store.** SQLite BLOB store остаётся authoritative. Handle-relative primitive ещё не является безопасным CAS: необходимы reparse/hardlink/TOCTOU checks, stable file identity, safe publication, crash recovery и согласование filesystem/SQLite.
+5. **Нет реального network denial evidence.** N1 и N2 должны иметь положительные контроли; timeout/DNS failure не выдавать за policy denial. Inconclusive остаётся inconclusive.
+6. **Не закрыт broker IPC identity binding.** Нужны per-run endpoint DACL, получение реального caller token/package SID, binding к run, reauthorization каждого сообщения и отрицательные тесты spoof/replay/cross-run.
+7. **Не завершён code-intelligence benchmark.** Нельзя объявить donor/engine победителем без одинакового frozen workload, source-only baseline, точности, coverage, freshness, latency, cost и security gates.
+8. **Не создана научная вертикаль новой системы.** Инфраструктурные PR не являются научным прогрессом. Нужен первый объектный результат: определения → competing hypotheses → различающее предсказание → эксперимент/данные → математический объект → независимая проверка → практическое применение.
+9. **Не доказана автономность после cold start.** Нужны durable task state, handoff/recovery, context reconstruction и продолжение без скрытой зависимости от истории чата.
+10. **Не пройдены H0–H4 harness approvals.** Наличие продукта/ACP транспорта/успешного запуска не означает, что harness безопасен для unattended/untrusted work.
+
+### 18.4. Очередь реализации — строгий порядок зависимостей
+
+Работы можно выполнять параллельно только если они не обходят перечисленные зависимости и имеют независимые acceptance criteria.
+
+#### W0 — закрыть текущие CI и зафиксировать roadmap
+
+- [ ] Дождаться Windows CI PR #63 на точном head SHA; при failure прочитать job logs, исправить причину, повторить.
+- [ ] После success обновить PR info и убедиться, что head SHA не изменился; только затем squash-merge.
+- [ ] Дождаться master push CI для merge commit и проверить точный SHA.
+- [ ] Сверить этот план с фактическим master после merge; не считать PR #63 runtime test.
+- [ ] Вести этот раздел как единую очередь: каждый закрытый пункт получает дату, PR/commit, тестовый evidence и точную границу claim.
+
+#### W1 — реализовать настоящий Job Object process-tree probe
+
+- [ ] Создать отдельный runtime test harness с bounded child/grandchild process modes и уникальным nonce.
+- [ ] Создавать Job Object и задавать JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE до запуска процесса.
+- [ ] Назначать Job Object во время CreateProcessW через PROC_THREAD_ATTRIBUTE_JOB_LIST; child создаётся suspended.
+- [ ] Проверять membership root child и grandchild в одном Job Object.
+- [ ] Проверять explicit TerminateJobObject: оба process handles signaled до deadline.
+- [ ] Проверять close-last-job-handle: оба процесса завершаются без предварительного TerminateJobObject.
+- [ ] Проверять, что job handle не наследуется/не дублируется и breakaway не разрешён.
+- [ ] Сохранять process handles; PID использовать только как диагностическое поле, не единственное доказательство.
+- [ ] Проверить bounded setup/cleanup, timeout cleanup, stale nonce rejection и отсутствие orphan processes.
+- [ ] Отдельно выполнить AppContainer child-spawn case. Если policy блокирует создание grandchild, вернуть blocked/inconclusive, не PASS.
+- [ ] Включить тест в run.ps1 verify и required-file manifest; прогнать Windows CI на точном SHA.
+
+#### W2 — нативный suspended launcher для ACP
+
+Это следующий критический engineering milestone после W1. Не заменять текущий ACP transport, пока native launcher не прошёл отдельные тесты.
+
+- [ ] Спроектировать единый native launch API: executable identity, argv, cwd, minimal environment, AppContainer identity/capabilities, Job Object limits, mitigation policy, stdio transport и cancellation.
+- [ ] Использовать CreateProcessW + STARTUPINFOEX + CREATE_SUSPENDED.
+- [ ] Применять PROC_THREAD_ATTRIBUTE_JOB_LIST при создании процесса, до его исполнения.
+- [ ] Для ACP stdio реализовать anonymous/named pipe handles с PROC_THREAD_ATTRIBUTE_HANDLE_LIST; при bInheritHandles=TRUE наследовать только child stdin/stdout/stderr и необходимые явно описанные дескрипторы.
+- [ ] Доказать, что job/root/database/authority/audit handles не наследуются. Проверить handle list adversarial test.
+- [ ] Правильно закрывать противоположные концы pipe у parent/child; исключить deadlock и зависание EOF; ограничить буферы и drain stderr.
+- [ ] До ResumeThread проверить AppContainer/package SID, job membership, mitigation policy и ожидаемый token state.
+- [ ] Любая ошибка до resume → terminate suspended process, close handles, bounded cleanup, fail closed.
+- [ ] Обеспечить cancellation/timeout/parent crash semantics и descendant cleanup.
+- [ ] Не считать KILL_ON_JOB_CLOSE единственной гарантией при неопределённом состоянии supervisor; определить ownership/guardian strategy и проверить crash cases.
+- [ ] E2E tests: initialize, new session, prompt, notifications, stderr, malformed frames, cancellation, child crash, grandchild cleanup, repeated dispose, concurrent sessions.
+- [ ] Сохранить native harness runtime: Marfagenez управляет outer lifecycle, не реализует свой agent loop.
+- [ ] Только после полного набора тестов подключать launcher к ACP adapter; старый путь оставлять как явно небезопасный/неapproved fallback либо удалить после миграции.
+
+#### W3 — довести Windows H4 boundary
+
+- [ ] Выбрать и зафиксировать per-run AppContainer/LPAC strategy; не смешивать совместимость и безопасность.
+- [ ] Реализовать token hardening/restricted token и минимальный integrity level там, где это требуется threat model; проверять фактический token после создания.
+- [ ] Создавать per-run identity, ACL и workspace; проверять все доступные пути, profile/temp/cache, registry и системные каталоги.
+- [ ] Завершить handle-relative filesystem broker: reject reparse points, hardlinks, ADS/path tricks, rename/TOCTOU; проверить stable file IDs и directory ancestry.
+- [ ] Сделать crash-safe publication protocol для content-addressed artifacts и SQLite/filesystem reconciliation. До прохождения acceptance оставить SQLite BLOB authoritative.
+- [ ] Реализовать N1 loopback runtime probe с host positive control; никакого CheckNetIsolation exemption.
+- [ ] Реализовать N2 controlled non-loopback fixture с positive control и policy-specific evidence; если runner не позволяет достоверную проверку — INCONCLUSIVE.
+- [ ] Проверить IPv4/IPv6, DNS, TCP/UDP, proxy bypass, loopback, LAN, metadata endpoints и child-process inheritance в границах доступных controlled fixtures.
+- [ ] Проверить process/desktop/UI/clipboard/window isolation либо явно ограничить threat model и profile scope.
+- [ ] IPC: per-run endpoint DACL, server-side token/package SID binding, message/run binding, size/type bounds, reauthorize each request, replay/cross-run/spoof tests.
+- [ ] Проверить resource limits: CPU, memory, process count, disk, I/O, wall clock, output and network quotas; fail closed if a limit cannot be applied.
+- [ ] Выполнить adversarial suite из spec/WINDOWS-HARNESS-ISOLATION-DESIGN.md; каждый класс угроз получает evidence и статус.
+- [ ] Независимый security review; только затем присваивать конкретному harness/profile H4. H4 approval не переносится автоматически на другой harness/version/config.
+
+#### W4 — artifact storage и recovery
+
+- [ ] Сохранить SQLite schema-v7 BLOB store как source of truth до полного acceptance filesystem store.
+- [ ] Завершить root-handle-relative directory traversal; проверять каждый компонент и конечный handle, reparse tag, file type, volume/file ID, hard-link policy.
+- [ ] Разработать race-resistant stage → validate → seal → publish; content digest проверяется по bytes после записи/flush.
+- [ ] Проверить ACL inheritance, rename races, delete/recreate, junction/symlink, hardlink, ADS, case/Unicode/reserved names.
+- [ ] Определить transaction protocol между SQLite metadata и NTFS blob publication: intent journal, crash points, orphan reconciliation, retry/idempotency.
+- [ ] Проверить power-loss/process-kill at each transition, disk-full, access denied, corruption, duplicate writes, concurrent readers and GC.
+- [ ] Сравнить BLOB vs filesystem store на same workload; миграция разрешена только при correctness + measurable benefit.
+
+#### W5 — broker end-to-end trust boundary
+
+- [ ] Связать native launcher identity с durable run authority; broker получает реальный Windows caller identity, не доверяет переданному SID/RunId.
+- [ ] Проверять run active/revoked/expired, capability, source, quota, task, profile и artifact state при каждом запросе.
+- [ ] Развести read-only code intelligence, evidence acquisition, artifact staging/sealing, task writes и administrative operations.
+- [ ] Защитить IPC от cross-run confusion, replay, oversized frames, malformed JSON, partial writes, handle smuggling и confused deputy.
+- [ ] Проверить audit chain under crash/restart/tampering и связать внешние effects с transactional outbox.
+- [ ] Проверить revocation propagation: уже запущенный process tree terminated, новые broker calls denied, pending outbox state reconciled.
+- [ ] Выполнить multi-run isolation and concurrency tests; проверить отсутствие shared mutable workspace/identity.
+
+#### W6 — code intelligence completion
+
+- [ ] Завершить frozen corpus для C#, PowerShell, JSON/schema и Lean source/navigation cases.
+- [ ] Установить source-only baseline и frozen task set; определить accuracy, recall/precision, unresolved/UNKNOWN, freshness, latency, memory/disk and maintenance cost.
+- [ ] Провести same-task comparison first-party C# engine vs CodeGraph-Rust candidate and selected donor components; no donor wins by popularity or feature count.
+- [ ] Проверить incremental update, deleted/renamed files, partial parse, generated code, symlinks/reparse, encoding, large files and corrupted index.
+- [ ] Проверить snapshot identity and provenance; every result maps to exact source snapshot and locator.
+- [ ] MCP negative tests: unauthorized path, cross-run read, stale snapshot, write/admin request, path escape and malformed request.
+- [ ] Проверить stale-index fallback to deterministic source-only/Lean path; unknown coverage explicitly reported.
+- [ ] Принять engine decision через ADR и benchmark report; не превращать code graph в научный graph.
+
+#### W7 — durable research control plane / multi-agent workflow
+
+- [ ] Закрыть durable task state, workspace/worktree lifecycle, restart recovery, cancellation, retry and idempotent transitions.
+- [ ] ContextBundle compiler: exact sources, digests, budget, role profile, exclusions, prior decisions and evidence locators.
+- [ ] Handoff format: typed deliverables, assumptions, tests, changed files, claims, uncertainties, provenance and costs.
+- [ ] Разделить owner/main agent, persistent subagents and independent evaluator permissions; no evaluator write access to sealed holdout.
+- [ ] Реализовать native harness delegation without creating a custom agent loop; maintain session references and event coverage.
+- [ ] Same-task harness bake-off, confidence intervals, task-family routing and profile pinning; routing remains UNKNOWN until evidence.
+- [ ] Cold-start recovery test: terminate controller, restart from durable state and continue without relying on chat transcript.
+- [ ] Проверить no lost work, duplicate side effects, stale authority and concurrent write conflicts.
+- [ ] UI/monitoring — only after operational bottleneck is measured; do not make UI a prerequisite for science.
+
+#### W8 — научная и математическая вертикаль (главный смысл проекта)
+
+Инфраструктура не должна бесконечно вытеснять научную работу. W1–W7 идут только в объёме, который разблокирует конкретную научную задачу; научный трек развивается параллельно, как только минимальный безопасный execution path готов.
+
+- [ ] Зафиксировать новый root-level scientific object schema: definitions, quantities/units, assumptions, relations, hypotheses, predictions, protocols, observations, results, proofs, counterexamples, applicability and mappings.
+- [ ] Импортировать выбранные T1–T7 / другие frontier objects из immutable legacy с source locator, hashes и explicit evidence status; не копировать legacy runtime.
+- [ ] Разобрать определения q_template / R_trace / rho(M), их размерности, семантику, предпосылки, competing formalizations и operational measurability.
+- [ ] Создать минимальный integrated executable model для L1: boundary, material/energy exchange, maintenance/repair, damage, resource constraints, process coupling and failure/death.
+- [ ] Разделить system-level survival от process-level persistence; не выводить жизненность из одной метрики/прошлого выживания.
+- [ ] Формализовать рабочую гипотезу: живая организация как открытая материально-энергетическая система, чьи взаимозависимые процессы воспроизводят/восстанавливают ограничения, необходимые для продолжения этих процессов. Держать её гипотезой, пока не пройдёт конкурирующие определения и тесты.
+- [ ] Явно исследовать альтернативы: пассивная устойчивость, внешнее субсидирование, surplus choice, memory-only, selection visibility, resource cap, process coupling and boundary-mediated exchange.
+- [ ] Для каждой гипотезы: operational definition, measurable variables, units, controls, distinct prediction, falsifier and applicability boundary.
+- [ ] Создать deterministic Windows experiment runner: pinned source/toolchain, seed, config, environment, raw output, digest, failure taxonomy and replay.
+- [ ] Развести smoke/small diagnostic/confirmatory/large experiment; preregistration and independent review before confirmatory.
+- [ ] Перенести Lean proofs в единый import-connected graph; устранить disconnected/duplicate theorem surfaces и проверить Rust↔Lean semantic boundary. Ни один theorem count не является мерой научного прогресса.
+- [ ] Для каждого математического объекта фиксировать доказано / вычислительно проверено / эмпирически поддержано / гипотеза / контрпример / UNKNOWN.
+- [ ] Научный граф: literature claims ↔ primary source locators ↔ model variables ↔ formulas ↔ Lean proofs ↔ experiment protocols ↔ raw runs ↔ findings ↔ practical tasks; все edges имеют provenance and mapping semantics.
+- [ ] Literature acquisition: DOI/PMID/arXiv primary source, exact locator, quoted support, object/number/unit/conditions, full text/abstract access status, contradiction search and citation verification.
+- [ ] Не допускать автогенерируемых formula links без semantic audit; отличать theorem name match от модели/семантики.
+- [ ] Первый milestone — один новый объектный результат с различающим экспериментом и независимым воспроизведением; не «полный симулятор жизни».
+- [ ] Проверить перенос принципа на одну реальную практическую задачу отдельным protocol; P-world не использовать как доказательство L1–L4.
+- [ ] Проверить принцип на самой системе: measurable before/after, cold-start persistence, held-out task transfer and cost accounting.
+- [ ] Только после первого научного каркаса расширять литературную и экспериментальную компетенции; роли добавлять по measured bottleneck.
+
+#### W9 — самоэволюция исследовательской системы и практический перенос
+
+- [ ] Определить measurable system-level variables: task success, durable knowledge delta, correction rate, regression rate, cost/time, recovery and transfer.
+- [ ] Сравнить baseline vs intervention на frozen tasks; разделить improvement, selection bias, evaluator drift and data leakage.
+- [ ] Добавить reflex arcs: failure → typed issue → minimal patch → tests → independent evaluation → merge/rollback → durable learning record.
+- [ ] Проверить, что improvement сохраняется после cold start и переносится на новый workload, а не только на тренировочную suite.
+- [ ] Запустить P-harness and P-world как независимые evaluation tracks с отдельными claims/rubrics.
+- [ ] EIG/active learning использовать только при проверяемой оценке неопределённости; не подменять им falsification-first.
+- [ ] Вести стоимость owner review, inference, compute, storage and maintenance; не скрывать человеческую работу.
+- [ ] Автоматические изменения/merge допускаются только в пределах policy, с проверками, traceability и rollback; security/scientific claims требуют независимой проверки.
+
+### 18.5. Гейты и порядок допуска
+
+| Gate | Минимальное условие | Что разрешает |
+|---|---|---|
+| G0 — repository integrity | Windows CI exact SHA, immutable archive guard, required manifest, no dirty/untracked policy violation | Продолжать разработку |
+| G1 — process lifecycle | Child/grandchild tests: explicit terminate + last-handle-close + no orphan + no breakaway | Рассматривать native launcher integration |
+| G2 — ACP transport | Native launcher + explicit stdio handle list + full ACP E2E/cancellation tests | Использовать launcher для harness adapter |
+| G3 — per-run OS boundary | Verified token, ACL, process/handle/resource controls, filesystem/registry/network evidence, IPC identity binding | Рассматривать конкретный harness profile для H4 review |
+| G4 — independent security review | Adversarial suite, reviewer independent from implementation, exact profile/version/policy pins | Только тогда H4 approval конкретного профиля |
+| G5 — artifact durability | NTFS store crash/recovery and SQLite reconciliation matrix passes | Рассматривать filesystem CAS вместо SQLite BLOB |
+| G6 — scientific vertical | Reproducible object-level result + differentiating prediction + independent replay | Расширять scientific workloads |
+| G7 — system evolution | Durable improvement + cold-start persistence + held-out transfer + independent evaluation | Разрешать controlled self-improvement loop |
+
+G1–G5 — security/infrastructure gates; G6–G7 — научно-практические gates. Успех G1 не означает G3; успех G3 не означает G4. Научный трек не должен ждать полной H4 реализации для безопасных локальных диагностических задач, но любой запуск ограничивается реально доказанным уровнем policy.
+
+### 18.6. Definition of Done для ближайшего цикла
+
+Ближайший цикл не считается завершённым, пока одновременно не выполнено:
+
+1. PR #63 либо прошёл exact-SHA Windows CI и влит, либо его failure задокументирован и исправлен; master push CI после merge прошёл.
+2. Runtime child/grandchild probe реализован и проверяет обе termination semantics.
+3. Native suspended launcher design/API and handle inheritance are implemented and covered by Windows tests.
+4. ACP E2E path uses the native launcher only after its full test suite passes; no unsafe fallback silently marked approved.
+5. Network N1 runtime probe exists; N2 has positive control or explicit inconclusive state.
+6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
+7. Scientific vertical has at least one reproducible object-level result, source-linked evidence, competing explanation and differentiating prediction.
+8. Этот план обновлён фактическими commit/test evidence; completed work не оставлен в виде вечного TODO.
+
+### 18.7. Правило поддержания плана
+
+- Этот файл /ARCHITECTURE-PLAN.md — единственный верхнеуровневый архитектурный roadmap нового корня.
+- Новые PR не создают параллельные конкурирующие master plans. Узкие design/spec файлы остаются дочерними контрактами и ссылаются на соответствующие W-items здесь.
+- При каждом merge, который меняет состояние крупного W-item, обновлять таблицу 18.2 и checklist 18.4: дата, PR, commit, exact CI run, scope доказательства и остаток.
+- Не удалять исторические формулировки v3.2 молча; корректировки — датированными addenda.
+- Не оставлять чекбокс отмеченным только потому, что появился design или документ; runtime acceptance требует runtime test.
+- Если работа выявила новый риск, сначала добавить его сюда и связать с конкретным gate; не размножать независимые backlog-файлы.
+- Если работа оказалась не нужна, закрывать пункт с rationale, а не удалять историю.
