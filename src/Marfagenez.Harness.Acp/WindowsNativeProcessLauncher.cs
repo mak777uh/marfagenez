@@ -98,10 +98,12 @@ internal static class WindowsNativeProcessLauncher
                     (nuint)IntPtr.Size, IntPtr.Zero, IntPtr.Zero))
                 Fail("UpdateProcThreadAttribute(JOB_LIST)");
 
-            handleList = Marshal.AllocHGlobal(checked(IntPtr.Size * 3));
-            Marshal.WriteIntPtr(handleList, 0, childStdinRead);
-            Marshal.WriteIntPtr(handleList, IntPtr.Size, childStdoutWrite);
-            Marshal.WriteIntPtr(handleList, IntPtr.Size * 2, childStderrWrite);
+            // Windows requires PROC_THREAD_ATTRIBUTE_HANDLE_LIST entries to be unique and sorted.
+            var inheritedHandles = new[] { childStdinRead, childStdoutWrite, childStderrWrite };
+            Array.Sort(inheritedHandles, static (left, right) => left.ToInt64().CompareTo(right.ToInt64()));
+            handleList = Marshal.AllocHGlobal(checked(IntPtr.Size * inheritedHandles.Length));
+            for (var index = 0; index < inheritedHandles.Length; index++)
+                Marshal.WriteIntPtr(handleList, index * IntPtr.Size, inheritedHandles[index]);
             if (!UpdateProcThreadAttribute(attributes, 0, HandleListAttribute, handleList,
                     (nuint)(IntPtr.Size * 3), IntPtr.Zero, IntPtr.Zero))
                 Fail("UpdateProcThreadAttribute(HANDLE_LIST)");
@@ -261,6 +263,8 @@ internal static class WindowsNativeProcessLauncher
                 throw new ArgumentException("Process arguments must be non-null and cannot contain NUL.");
             commandLine.Append(' ').Append(QuoteArgument(argument));
         }
+        if (commandLine.Length >= 32767)
+            throw new ArgumentException("ACP command line exceeds the Windows CreateProcessW limit.");
         return commandLine;
     }
 
