@@ -121,7 +121,7 @@ switch ($Command) {
         & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-native-goose-acp.ps1')
-        Assert-Condition ($?) 'Pinned real Goose ACP v1 initialize/session-new passed inside zero-capability AppContainer.'
+        Assert-Condition ($?) 'Pinned real Goose ACP v1 initialize handshake passed inside zero-capability AppContainer.'
         & (Join-Path $repoRoot 'scripts/verify-windows-isolation-probe.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Windows AppContainer suspended-launch probe passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
