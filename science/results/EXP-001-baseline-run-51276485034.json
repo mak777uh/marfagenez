@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "resultId": "EXP-001-baseline-run-51276485034",
+  "experimentId": "EXP-001",
+  "modelVersion": "regenerative-cycle-v1",
+  "sourceCommit": "cf84266d6f5a5cf5e1d352bb58c51cdf6429563c",
+  "windowsWorkflowRunId": 51276485034,
+  "windowsWorkflowConclusion": "success",
+  "scientificAssertionsPassed": 54,
+  "configSha256": "6ee0ab764fb5b8b3354be739b778b23b0f60e2b9aa77a77ed096dee32c918934",
+  "units": {
+    "timeStep": "one discrete process step",
+    "integrity": "permille of constraint integrity, 0..1000",
+    "energy": "microjoules"
+  },
+  "parameters": {
+    "thresholdPermille": 500,
+    "damagePermillePerStep": 2,
+    "process1RepairPermillePerStep": 10,
+    "process2RepairPermillePerStep": 10,
+    "process3RepairPermillePerStep": 10,
+    "netEnergyIntakeMicrojoulesPerStep": 50,
+    "process2EnergyCostMicrojoulesPerStep": 20,
+    "process3EnergyCostMicrojoulesPerStep": 20,
+    "maximumEnergyMicrojoules": 1000
+  },
+  "initialState": {
+    "integrity": {
+      "c1": 1000,
+      "c2": 1000,
+      "c3": 1000,
+      "d1": 1000,
+      "d2": 1000,
+      "d3": 1000
+    },
+    "energyMicrojoules": 950
+  },
+  "disturbance": {
+    "c1Permille": 0,
+    "c2Permille": 0,
+    "c3Permille": 600
+  },
+  "aligned": {
+    "recoverySteps": 12,
+    "boundaryIntegrityPermille": 504,
+    "energyMicrojoules": 480,
+    "operational": true
+  },
+  "misalignedControl": {
+    "stepsObserved": 20,
+    "boundaryIntegrityPermille": 358,
+    "energyMicrojoules": 160,
+    "operational": false
+  },
+  "analyticRecoveryGridCases": 8,
+  "insufficientReserveRejected": true,
+  "interpretation": "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; same per-process repair capacities redirected to non-critical decoys do not. This is a model result, not a biological law or empirical claim.",
+  "limitations": [
+    "Deterministic discrete toy model only.",
+    "Energy flux is represented; no explicit material species or mass balance.",
+    "No spatial structure, stochasticity, process birth/death, adaptation or evolutionary selection.",
+    "Parameters are illustrative and not fitted to organisms.",
+    "The written protocol followed model implementation; predictions were fixed before this CI run, not before model coding.",
+    "No practical agent-task transfer or independent scientific reproduction is established."
+  ]
+}
