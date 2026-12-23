@@ -41,7 +41,7 @@ function Get-ExecutableEvidence {
         Sha256 = $null
         HashState = 'NOT_CHECKED'
         IsReparsePoint = $null
-        SignatureStatus = 'NOT_CHECKED'
+        SignatureStatus = 'NOT_CHECKED_NO_TRUST_EVALUATION'
         SignerSubject = $null
     }
 
@@ -88,21 +88,7 @@ function Get-ExecutableEvidence {
             }
         }
 
-        if ($extension -in @('.exe', '.dll', '.ps1', '.psm1')) {
-            try {
-                $signature = Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
-                $record.SignatureStatus = [string]$signature.Status
-                if ($null -ne $signature.SignerCertificate) {
-                    $record.SignerSubject = [string]$signature.SignerCertificate.Subject
-                }
-            }
-            catch {
-                $record.SignatureStatus = 'SIGNATURE_QUERY_ERROR'
-            }
-        }
-        else {
-            $record.SignatureStatus = 'NOT_APPLICABLE'
-        }
+        # Trust-chain and revocation evaluation is intentionally not performed here.
     }
     catch {
         $record.HashState = 'METADATA_ERROR'
