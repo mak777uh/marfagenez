@@ -166,6 +166,13 @@ public sealed partial class BrokerIdempotencyLedger
                 BEGIN
                     SELECT RAISE(ABORT, 'Task agent lease identity is immutable.');
                 END;
+                CREATE TRIGGER broker_task_lease_state_guard
+                BEFORE UPDATE OF state ON broker_task_agent_leases
+                WHEN NEW.state <> OLD.state AND NOT
+                    (OLD.state = 'Active' AND NEW.state IN ('Revoked', 'Expired', 'Replaced'))
+                BEGIN
+                    SELECT RAISE(ABORT, 'Invalid task agent lease state transition.');
+                END;
                 CREATE TRIGGER broker_task_leases_no_delete
                 BEFORE DELETE ON broker_task_agent_leases
                 BEGIN
