@@ -217,6 +217,17 @@ internal static class Program
             "Persisted generation file count matches the snapshot.");
         Assert(store.GetFiles(firstGenerationId).Count == firstSnapshot.Files.Count,
             "File rows round-trip through SQLite.");
+        Assert(store.SearchFiles("hello", null, 20).Any(item => item.RelativePath == "src/Hello.cs"),
+            "Bounded case-insensitive path search returns exact file locators.");
+        var csharpLanguage = firstSnapshot.Files.Single(item => item.RelativePath == "src/Hello.cs").Language;
+        Assert(store.SearchFiles(null, csharpLanguage, 20).Any(item => item.RelativePath == "src/Hello.cs"),
+            "Language-filtered file search returns the matching language.");
+        Assert(store.SearchFiles("not-a-real-file", null, 20).Count == 0,
+            "A query with no matching path returns an empty result.");
+        AssertThrows<ArgumentOutOfRangeException>(() => store.SearchFiles(null, null, 201),
+            "File query result limits are bounded.");
+        Assert(store.GetGenerationCount() == 1,
+            "Read-only file queries do not create index generations.");
         Assert(store.GetExcludedPaths(firstGenerationId).Any(item => item.RelativePath == "marfagenez1"),
             "Archive exclusion is persisted with the generation.");
 
