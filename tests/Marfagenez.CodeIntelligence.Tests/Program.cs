@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
 using System.Text;
@@ -370,6 +371,18 @@ internal static class Program
         var published = store.PublishSnapshot(snapshot, extracted);
         var generationId = published.GenerationId
             ?? throw new InvalidOperationException("Roslyn index generation id was not assigned.");
+
+        var databaseHashBeforeReadOnly = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(store.DatabasePath)));
+        var readOnlyStore = new CodeIndexStore(indexRoot, workspace, readOnly: true);
+        Assert(readOnlyStore.GetStatus().GenerationId == generationId,
+            "The read-only SQLite store sees the active generation.");
+        Assert(readOnlyStore.SearchSymbols("Add", "Method", 20).Any(symbol => symbol.Name == "Add"),
+            "The read-only store can query symbol definitions.");
+        AssertThrows<InvalidOperationException>(() => readOnlyStore.PublishSnapshot(snapshot, extracted),
+            "The read-only store refuses generation publication.");
+        var databaseHashAfterReadOnly = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(store.DatabasePath)));
+        Assert(databaseHashBeforeReadOnly == databaseHashAfterReadOnly,
+            "Read-only store queries do not modify the SQLite database file.");
 
         Assert(store.SearchSymbols("Add", "Method", 20).Any(symbol => symbol.Name == "Add"),
             "C# symbols are persisted and searchable.");
