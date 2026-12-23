@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marfagenez.invalid/schemas/harness-broker-response-v1.schema.json",
+  "title": "Marfagenez Task-scoped Harness Broker Response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operationId",
+    "bindingDigest",
+    "decision",
+    "reasonCode",
+    "result",
+    "quota"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "operationId": { "type": "string", "format": "uuid" },
+    "bindingDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "decision": { "enum": ["allowed", "denied", "invalid", "unknown", "unavailable", "staged", "sealed", "cancelled", "failed"] },
+    "reasonCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "result": { "type": "object" },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestsRemaining", "bytesReadRemaining", "artifactBytesRemaining", "artifactsRemaining"],
+      "properties": {
+        "requestsRemaining": { "type": "integer", "minimum": 0 },
+        "bytesReadRemaining": { "type": "integer", "minimum": 0 },
+        "artifactBytesRemaining": { "type": "integer", "minimum": 0 },
+        "artifactsRemaining": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
