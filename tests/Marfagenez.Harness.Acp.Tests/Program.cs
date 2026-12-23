@@ -16,6 +16,7 @@ internal static class Program
         try
         {
             await TestRoundTripAndFailClosedPermissionsAsync(root).ConfigureAwait(false);
+            await TestResumeSessionAsync(root).ConfigureAwait(false);
             await TestCancellationDuringPermissionAsync(root).ConfigureAwait(false);
             await TestPermissionPolicyTimeoutAsync(root).ConfigureAwait(false);
             await TestUnsupportedLoadSessionAsync(root).ConfigureAwait(false);
@@ -71,6 +72,13 @@ internal static class Program
             "Agent thought chunks are redacted before they enter the event stream.");
         await agent.DisposeAsync().ConfigureAwait(false);
         Assert(agent.HasExited, "Disposing the ACP session closes the native process.");
+    }
+
+    private static async Task TestResumeSessionAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "resume").ConfigureAwait(false);
+        await agent.ResumeSessionAsync("existing-session", root).ConfigureAwait(false);
+        Assert(agent.SessionId == "existing-session", "session/resume restores the requested native session identifier.");
     }
 
     private static async Task TestCancellationDuringPermissionAsync(string root)
@@ -148,6 +156,17 @@ internal static class Program
             rejected = true;
         }
         Assert(rejected, "session/load is not attempted when the capability is absent.");
+
+        var resumeRejected = false;
+        try
+        {
+            await agent.ResumeSessionAsync("must-not-resume", root).ConfigureAwait(false);
+        }
+        catch (NotSupportedException)
+        {
+            resumeRejected = true;
+        }
+        Assert(resumeRejected, "session/resume is not attempted when its capability object is absent.");
     }
 
     private static async Task TestWrongProtocolVersionRejectedAsync(string root)
@@ -323,6 +342,16 @@ internal static class Program
 
             if (method == "session/load" || method == "session/resume")
             {
+                if (method == "session/resume")
+                {
+                    var resumeParameters = message.GetProperty("params");
+                    if (!resumeParameters.TryGetProperty("cwd", out _) ||
+                        !resumeParameters.TryGetProperty("mcpServers", out var mcpServers) ||
+                        mcpServers.ValueKind != JsonValueKind.Array ||
+                        mcpServers.GetArrayLength() != 0)
+                        return 8;
+                }
+
                 await WriteAsync(output, new
                 {
                     jsonrpc = "2.0",

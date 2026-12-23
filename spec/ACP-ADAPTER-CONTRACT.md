@@ -11,7 +11,7 @@ The current slice implements:
 - a filtered child environment (small Windows runtime allowlist plus explicit per-invocation overrides; override values are never written to logs);
 - newline-delimited UTF-8 JSON-RPC 2.0 framing with strict UTF-8, bounded message size, request/response correlation and a bounded event queue that fails rather than silently dropping events;
 - ACP v1 initialization with **no advertised filesystem, terminal, elicitation, subagent, plan or other optional client capabilities**;
-- session/new, session/prompt, capability-gated session/load and session/resume, and session/cancel;
+- session/new, session/prompt, capability-gated session/load and session/resume (including required cwd and MCP server fields), and session/cancel;
 - preservation of native session update event types and IDs, while redacting agent_thought_chunk content before it enters the event stream;
 - fail-closed session/request_permission: the default policy chooses only a concrete reject_once option; if no such option is offered or a policy response is invalid, it returns cancelled. It never chooses an allow option;
 - unknown Agent-to-Client methods are answered with JSON-RPC method-not-found; no filesystem/terminal RPC implementation is present;

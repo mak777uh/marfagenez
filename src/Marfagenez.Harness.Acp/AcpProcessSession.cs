@@ -208,17 +208,26 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _sessionId = sessionId;
     }
 
-    public async Task ResumeSessionAsync(string sessionId, CancellationToken cancellationToken = default)
+    public async Task ResumeSessionAsync(
+        string sessionId,
+        string workingDirectory,
+        CancellationToken cancellationToken = default)
     {
         EnsureActive();
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+        ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
 
         if (Capabilities?.CanResume != true)
             throw new NotSupportedException("The ACP agent did not advertise session resume.");
 
         await RequestAsync(
             "session/resume",
-            new JsonObject { ["sessionId"] = sessionId },
+            new JsonObject
+            {
+                ["sessionId"] = sessionId,
+                ["cwd"] = Path.GetFullPath(workingDirectory),
+                ["mcpServers"] = new JsonArray()
+            },
             cancellationToken).ConfigureAwait(false);
 
         _sessionId = sessionId;
