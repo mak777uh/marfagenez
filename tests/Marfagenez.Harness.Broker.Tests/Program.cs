@@ -383,6 +383,60 @@ internal static class Program
                    await ledger.VerifyAuditChainAsync(quotaRunId),
                 "Authorized aborts, quota denials and successful retries are durably hash-chained.");
 
+            const string outboxRun = "run-outbox-1";
+            const string outboxOperation = "30000000-0000-0000-0000-000000000001";
+            await ledger.RegisterRunAsync(CreateBinding(runId: outboxRun));
+            const string outboxWire = """
+                {"schemaVersion":1,"taskId":"task-1","runId":"run-outbox-1","attempt":1,
+                 "operationId":"30000000-0000-0000-0000-000000000001",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var effectId = string.Empty;
+            var outboxResult = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(outboxWire),
+                async (connection, transaction, token) =>
+                {
+                    effectId = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(outboxOperation),
+                        "artifact.publish", """{"artifactId":"artifact-1"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(outboxOperation), requestsRemaining: 19);
+                });
+            Assert(outboxResult.Disposition == BrokerLedgerDisposition.Executed &&
+                   await ledger.GetOutboxStateAsync(effectId) == "Pending",
+                "An outbox intent is committed with its parent broker operation.");
+            var outboxReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(outboxWire),
+                (_, _, _) => throw new InvalidOperationException("A replay must not enqueue or execute again."));
+            Assert(outboxReplay.Disposition == BrokerLedgerDisposition.Replayed,
+                "Idempotent replay does not repeat the outbox enqueue callback.");
+
+            var firstLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(5))).Single();
+            Assert(firstLease.EffectId == effectId && firstLease.Attempt == 1 &&
+                   firstLease.PayloadDigest.Length == 64,
+                "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
+            await Task.Delay(TimeSpan.FromMilliseconds(5200));
+            var secondLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Single();
+            Assert(secondLease.EffectId == effectId && secondLease.Attempt == 2 &&
+                   !await ledger.AcknowledgeOutboxAsync(effectId, firstLease.LeaseToken, "stale"),
+                "Expired leases are reclaimed and stale workers cannot acknowledge a newer lease.");
+            Assert(await ledger.AcknowledgeOutboxAsync(effectId, secondLease.LeaseToken, "fake-adapter-receipt") &&
+                   await ledger.GetOutboxStateAsync(effectId) == "Delivered",
+                "Only the current lease token can acknowledge delivery.");
+
+            const string cancelOperation = "30000000-0000-0000-0000-000000000002";
+            var cancelWire = outboxWire.Replace(outboxOperation, cancelOperation, StringComparison.Ordinal);
+            var pendingEffect = string.Empty;
+            await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(cancelWire),
+                async (connection, transaction, token) =>
+                {
+                    pendingEffect = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(cancelOperation),
+                        "artifact.publish", """{"artifactId":"artifact-2"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(cancelOperation), requestsRemaining: 18);
+                });
+            Assert(await ledger.RevokeRunAsync(outboxRun) &&
+                   await ledger.GetOutboxStateAsync(pendingEffect) == "Cancelled",
+                "Revoking a run atomically cancels its pending effects before dispatch.");
+
             await ExpectThrowsAsync<InvalidDataException>(
                 () => ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes("{"), (_, _, _) => Task.FromResult("{}")),
                 "Malformed raw harness bytes cannot enter the authorized execution path.");
