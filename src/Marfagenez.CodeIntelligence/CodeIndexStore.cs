@@ -53,6 +53,11 @@ public sealed class CodeIndexStore
         _workspaceId = WorkspaceScanner.ComputeWorkspaceId(_workspaceRoot);
 
         var fullIndexRoot = Path.GetFullPath(indexRoot);
+        if (IsInsideImmutableArchive(fullIndexRoot))
+        {
+            throw new ArgumentException("The code-index root cannot be placed inside the immutable marfagenez1 archive.", nameof(indexRoot));
+        }
+
         if (fullIndexRoot.StartsWith("\\\\", StringComparison.Ordinal) ||
             fullIndexRoot.StartsWith("\\\\.\\", StringComparison.Ordinal))
         {
@@ -1028,6 +1033,30 @@ public sealed class CodeIndexStore
                (relative == "." ||
                 (relative != ".." &&
                  !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)));
+    }
+
+    private static bool IsInsideImmutableArchive(string path)
+    {
+        DirectoryInfo? current = new(Path.GetFullPath(path));
+        while (current is not null)
+        {
+            if (string.Equals(current.Name, "marfagenez1", StringComparison.OrdinalIgnoreCase))
+            {
+                var parent = current.Parent;
+                if (parent is not null)
+                {
+                    var gitEntry = Path.Combine(parent.FullName, ".git");
+                    if (Directory.Exists(gitEntry) || File.Exists(gitEntry))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            current = current.Parent;
+        }
+
+        return false;
     }
 
     private static bool HasUserTables(SqliteConnection connection)
