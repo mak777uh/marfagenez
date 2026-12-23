@@ -17,7 +17,7 @@ The pin is intentionally frozen rather than following latest. A version upgrade 
 
 `scripts/verify-native-goose-acp.ps1` downloads the pinned archive into a temporary directory, verifies SHA-256, extracts it without installing system-wide, and invokes the ACP test executable.
 
-The test copies the application directory into a fresh per-run AppContainer workspace, launches `goose.exe acp` through the first-party `AcpProcessSession`, requires ACP protocol version 1 negotiation, and creates a native session. The adapter supplies a zero-declared-capability AppContainer token and a filtered child environment. Goose receives GOOSE_PATH_ROOT pointing to a dedicated directory inside the AppContainer workspace, and telemetry is disabled; it cannot fall back to the runner user's AppData profile. No model prompt is sent and no provider credentials are supplied.
+The test copies the application directory into a fresh per-run AppContainer workspace, launches `goose.exe acp` through the first-party `AcpProcessSession`, requires ACP protocol version 1 negotiation, and creates a native session. The adapter supplies a zero-declared-capability AppContainer token and a filtered child environment. APPDATA, LOCALAPPDATA and USERPROFILE are mapped to per-run AppContainer-owned directories; Goose receives GOOSE_PATH_ROOT pointing to a dedicated directory inside the AppContainer workspace, and telemetry is disabled. It cannot fall back to the runner user's AppData profile. No model prompt is sent and no provider credentials are supplied.
 
 This is a real executable interoperability check for initialize/session-new, not a mock-agent protocol test.
 
