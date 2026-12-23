@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -122,6 +123,11 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
+            var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
+            using var descendantProcess = Process.GetProcessById(descendantPid);
+            if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
+                throw new InvalidOperationException("AppContainer grandchild is not in the exact Job Object assigned to the initial child.");
+
             var wait = WaitForSingleObject(process, 20000);
             if (wait == 0x102)
             {
@@ -140,7 +146,8 @@ internal static class Program
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
-                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; child and grandchild both observed in a Job Object and the same AppContainer package SID; not an H4 approval."
+                DescendantInExpectedJob = descendantInExpectedJob,
+                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; parent independently verifies the descendant against the exact Job Object handle; descendant token must carry the same AppContainer package SID; not an H4 approval."
             };
         }
         finally
