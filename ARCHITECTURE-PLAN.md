@@ -130,6 +130,12 @@
 21. Retention/GC, storage quotas, observability, diagnostics и operator recovery path.
 
 
+### 0.3.4. Итоговый сквозной acceptance scenario
+
+На чистом Windows runner/ephemeral worker система устанавливается из pinned manifests; запускает один настоящий native harness в доказанном H4 профиле; создаёт main task и до четырёх worker sessions; проводит typed handoffs и checkpoint writes через Broker; сохраняет artifacts/evidence с provenance; запускает независимую проверку; принудительно завершает supervisor/часть worker processes; восстанавливает состояние только после host verification; не повторяет неоднозначные внешние side effects; затем выполняет нейтральную математическую fixture-задачу с Lean verification и durable review. После cold restart весь аудит и результаты доступны без истории чата.
+
+Только exact-head Windows CI + применимые security/integration tests + review evidence закрывают DoD. Аппаратно-зависимые свойства могут быть закрыты подходящим удалённым Windows worker; если он недоступен, они остаются BLOCKED-ON-HARDWARE, не маскируются.
+
 ### 0.3.5. Подтверждённое исполнение после Infrastructure First решения (2026-12-24)
 
 Эта секция фиксирует только подтверждённые результаты. Merge/CI evidence относится к точным SHA, перечисленным ниже.
@@ -163,12 +169,6 @@
 - Windows CI proves the hosted Windows runner only, not the user's Windows 11 machine or every target Windows installation.
 
 Никакие новые научные эксперименты не запускаются и не возвращаются в активную очередь. Следующая реализация — trusted host/Broker/task runtime integration, затем remaining H4 probes. Математический этап по-прежнему закрыт до общего Infrastructure DoD.
-
-### 0.3.4. Итоговый сквозной acceptance scenario
-
-На чистом Windows runner/ephemeral worker система устанавливается из pinned manifests; запускает один настоящий native harness в доказанном H4 профиле; создаёт main task и до четырёх worker sessions; проводит typed handoffs и checkpoint writes через Broker; сохраняет artifacts/evidence с provenance; запускает независимую проверку; принудительно завершает supervisor/часть worker processes; восстанавливает состояние только после host verification; не повторяет неоднозначные внешние side effects; затем выполняет нейтральную математическую fixture-задачу с Lean verification и durable review. После cold restart весь аудит и результаты доступны без истории чата.
-
-Только exact-head Windows CI + применимые security/integration tests + review evidence закрывают DoD. Аппаратно-зависимые свойства могут быть закрыты подходящим удалённым Windows worker; если он недоступен, они остаются BLOCKED-ON-HARDWARE, не маскируются.
 
 ## 0. Краткое решение
 
