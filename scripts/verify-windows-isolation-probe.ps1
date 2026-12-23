@@ -34,7 +34,18 @@ foreach ($case in @($tree.ExplicitTerminate, $tree.LastJobHandleClose)) {
         -not $case.ChildExited -or -not $case.GrandchildExited) {
         throw "Job-tree lifecycle acceptance failed: $($tree | ConvertTo-Json -Depth 6)"
     }
+    if ($case.Breakaway.ParentInAnyJob) {
+        if ($case.Breakaway.Status -ne 'inconclusive-parent-already-in-job') {
+            throw "Breakaway result was not conservatively classified: $($case.Breakaway | ConvertTo-Json -Depth 4)"
+        }
+        Write-Warning 'Breakaway denial is inconclusive because the CI runner was already inside an outer Job Object.'
+    }
+    elseif (-not $case.Breakaway.Denied -or $case.Breakaway.ErrorCode -ne 5 -or $case.Breakaway.Created) {
+        throw "CREATE_BREAKAWAY_FROM_JOB was not denied with ERROR_ACCESS_DENIED: $($case.Breakaway | ConvertTo-Json -Depth 4)"
+    }
 }
 Write-Host '[PASS] TerminateJobObject terminates an observed child and grandchild in the Job Object.'
 Write-Host '[PASS] Closing the last Job Object handle terminates an observed child and grandchild.'
 Write-Host "[INFO] $($tree.Scope)"
+
+Write-Host '[PASS] Breakaway is denied when the runner is not already constrained by an outer Job Object.'
