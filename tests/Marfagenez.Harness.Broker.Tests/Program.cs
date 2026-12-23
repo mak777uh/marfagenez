@@ -37,6 +37,7 @@ internal static class Program
             Denied(Request(), null, authority, BrokerDenyReason.BindingUnavailable);
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
+            TestEvidenceSnapshotCatalog();
             TestWireCodec();
             TestResponseCodec();
             await TestIdempotencyLedger();
@@ -51,6 +52,93 @@ internal static class Program
             Console.Error.WriteLine(exception);
             return 1;
         }
+    }
+
+    private static void TestEvidenceSnapshotCatalog()
+    {
+        var catalog = new BrokerEvidenceSnapshotCatalog();
+        var original = Encoding.UTF8.GetBytes("alpha beta gamma");
+        var descriptor = catalog.RegisterSnapshot("source-A", original, "text/plain",
+            "snapshot-1", "fixture://trusted-intake/alpha", Now);
+        Assert(descriptor.ByteLength == original.Length && descriptor.ContentDigest.Length == 64 &&
+               catalog.Count == 1,
+            "Trusted intake stores an immutable bounded snapshot with a kernel-computed digest.");
+
+        var request = new BrokerEvidenceReadRequest("task-1", "run-1", 1, Digest,
+            Guid.Parse("50000000-0000-0000-0000-000000000001"), "source-A", 0, 512);
+        var full = catalog.Resolve(request, CreateBinding(), CreateAuthority(), Now);
+        Assert(full.Disposition == BrokerEvidenceReadDisposition.Read && full.IsComplete &&
+               full.Content.SequenceEqual(original) && full.Source?.ContentDigest == descriptor.ContentDigest,
+            "An allowlisted active run can resolve the complete immutable snapshot by opaque ID.");
+
+        var partial = catalog.Resolve(request with { Offset = 6, MaximumBytes = 4,
+            OperationId = Guid.Parse("50000000-0000-0000-0000-000000000002") },
+            CreateBinding(), CreateAuthority(), Now);
+        Assert(partial.Disposition == BrokerEvidenceReadDisposition.Read && !partial.IsComplete &&
+               Encoding.UTF8.GetString(partial.Content) == "beta" && partial.Offset == 6 &&
+               partial.TotalLength == original.Length,
+            "A bounded range read is explicitly marked incomplete and retains its source locator.");
+
+        var denied = catalog.Resolve(request with { SourceId = "source-B" },
+            CreateBinding(), CreateAuthority(), Now);
+        Assert(denied.Disposition == BrokerEvidenceReadDisposition.Denied &&
+               denied.DenyReason == BrokerDenyReason.SourceNotAllowlisted,
+            "An opaque source ID outside the run allowlist is denied before content disclosure.");
+
+        var expired = catalog.Resolve(request, CreateBinding(expiresAt: Now),
+            CreateAuthority(), Now);
+        Assert(expired.Disposition == BrokerEvidenceReadDisposition.Denied &&
+               expired.DenyReason == BrokerDenyReason.BindingExpired,
+            "Evidence resolution rechecks current run expiry rather than trusting intake-time authorization.");
+
+        var oversized = catalog.Resolve(request with { MaximumBytes = BrokerEvidenceSnapshotCatalog.MaximumReadBytes + 1 },
+            CreateBinding(), CreateAuthority(), Now);
+        Assert(oversized.Disposition == BrokerEvidenceReadDisposition.Invalid,
+            "Oversized evidence reads are rejected before accessing stored bytes.");
+
+        var unknown = catalog.Resolve(request with { SourceId = "source-missing",
+            OperationId = Guid.Parse("50000000-0000-0000-0000-000000000004") },
+            CreateBinding(allowedSourceIds: ["source-A", "source-missing"]), CreateAuthority(), Now);
+        Assert(unknown.Disposition == BrokerEvidenceReadDisposition.Unknown &&
+               unknown.DenyReason == BrokerDenyReason.SourceNotFound,
+            "An allowlisted but absent source is UNKNOWN, not a negative evidence finding.");
+
+        var end = catalog.Resolve(request with { Offset = original.Length, MaximumBytes = 1 },
+            CreateBinding(), CreateAuthority(), Now);
+        Assert(end.Disposition == BrokerEvidenceReadDisposition.Read && !end.IsComplete &&
+               end.Content.Length == 0,
+            "A zero-byte terminal range is explicit and cannot be confused with missing evidence.");
+
+        var rebindingRejected = false;
+        try
+        {
+            catalog.RegisterSnapshot("source-A", Encoding.UTF8.GetBytes("different bytes"),
+                "text/plain", "snapshot-2", "fixture://trusted-intake/other", Now);
+        }
+        catch (InvalidOperationException)
+        {
+            rebindingRejected = true;
+        }
+        Assert(rebindingRejected && catalog.Count == 1,
+            "A source ID cannot be rebound to different bytes or provenance.");
+
+        var inputCopy = Encoding.UTF8.GetBytes("immutable input");
+        catalog.RegisterSnapshot("source-immutable", inputCopy, "text/plain",
+            "snapshot-immutable", "fixture://trusted-intake/immutable", Now);
+        inputCopy[0] = (byte)'X';
+        var copied = catalog.Resolve(request with { SourceId = "source-immutable",
+            OperationId = Guid.Parse("50000000-0000-0000-0000-000000000003"),
+            MaximumBytes = 512 }, CreateBinding(allowedSourceIds: ["source-A", "source-immutable"]), CreateAuthority(), Now);
+        Assert(copied.Disposition == BrokerEvidenceReadDisposition.Read &&
+               Encoding.UTF8.GetString(copied.Content) == "immutable input",
+            "The catalog copies caller-owned buffers and cannot be mutated through the intake array.");
+
+        ExpectThrows<ArgumentException>(() => catalog.RegisterSnapshot("../escape",
+            original, "text/plain", "snapshot-bad", "fixture://trusted-intake/bad", Now),
+            "Path-like source IDs are rejected at trusted intake.");
+        ExpectThrows<ArgumentException>(() => catalog.RegisterSnapshot("source-unknown-type",
+            original, "application/octet-stream", "snapshot-bad", "fixture://trusted-intake/bad", Now),
+            "Unregistered media types are rejected rather than passed through unchecked.");
     }
 
     private static void TestResponseCodec()
@@ -728,6 +816,21 @@ internal static class Program
         }
     }
 
+    private static void ExpectThrows<TException>(Action action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        throw new InvalidOperationException(message);
+    }
+
     private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
         where TException : Exception
     {
@@ -839,7 +942,7 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
@@ -848,7 +951,7 @@ internal static class Program
         };
         return new BrokerRunBinding(
             "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
-            grants.Keys, grants, ["source-A"]);
+            grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
     }
 
     private static BrokerRunAuthority CreateAuthority(
