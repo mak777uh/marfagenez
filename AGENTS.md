@@ -41,3 +41,12 @@
 - Worker-процессы запускаются через типизированный process contract без shell interpolation.
 - Authoritative state хранится вне Git на локальном NTFS через один writer boundary.
 - Не утверждать, что локальная Windows 11 проверка выполнена, если есть только результат CI.
+
+
+## Code Intelligence (current operator CLI stage)
+
+- For an existing index, use `pwsh ./run.ps1 code status --workspace <absolute-path>` and bounded read-only `pwsh ./run.ps1 code files --workspace <absolute-path> [--contains <path-text>] [--language <language-id>] [--limit 1..200]`.
+- `pwsh ./run.ps1 code inventory --workspace <absolute-path>` is a read-only source scan and does not create an index.
+- `pwsh ./run.ps1 code index --workspace <absolute-path>` writes to the separate local NTFS code-index root. Treat indexing/rebuild as a kernel/operator administrative action; do not invoke it from an ordinary task-agent run.
+- File-search results are locators and hashes, not proof of semantic relationships. Read the exact source and run the relevant compiler/tests before consequential conclusions.
+- The current CLI supports file inventory/search only. Do not claim symbol, call-graph, impact, Lean proof or cross-language semantic support until those capabilities exist and pass their own fixtures.
