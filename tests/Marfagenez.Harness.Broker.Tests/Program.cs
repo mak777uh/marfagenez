@@ -283,6 +283,60 @@ internal static class Program
                    await migrated.VerifyAuditChainAsync(originalRequest.RunId),
                 "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
 
+            var persistentRun = "run-evidence-persistent";
+            await migrated.RegisterRunAsync(CreateBinding(runId: persistentRun,
+                allowedSourceIds: ["source-A", "source-B"]));
+            var evidenceBytes = Encoding.UTF8.GetBytes("alpha beta gamma");
+            var evidenceDescriptor = await migrated.RegisterEvidenceSnapshotAsync(persistentRun,
+                "source-A", evidenceBytes, "text/plain", "snapshot-persist-1",
+                "fixture://trusted-intake/persistent", DateTimeOffset.UtcNow);
+            Assert(evidenceDescriptor.ByteLength == evidenceBytes.Length &&
+                   evidenceDescriptor.ContentDigest.Length == 64,
+                "Persistent evidence intake binds immutable bytes to a kernel-computed digest.");
+            var duplicateEvidence = await migrated.RegisterEvidenceSnapshotAsync(persistentRun,
+                "source-A", evidenceBytes, "text/plain", "snapshot-persist-1",
+                "fixture://trusted-intake/persistent", evidenceDescriptor.CapturedAtUtc);
+            Assert(duplicateEvidence == evidenceDescriptor,
+                "Exact evidence intake retries are idempotent.");
+            await ExpectThrowsAsync<InvalidOperationException>(
+                () => migrated.RegisterEvidenceSnapshotAsync(persistentRun, "source-A",
+                    Encoding.UTF8.GetBytes("different"), "text/plain", "snapshot-persist-2",
+                    "fixture://trusted-intake/changed", evidenceDescriptor.CapturedAtUtc),
+                "Persistent evidence IDs cannot be rebound to changed content or provenance.");
+
+            var firstEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000001"),
+                "source-A", 0, 512));
+            Assert(firstEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   firstEvidenceRead.IsComplete && firstEvidenceRead.Content.SequenceEqual(evidenceBytes),
+                "Persistent evidence reads reauthorize and return a bounded, digest-verified snapshot.");
+
+            var missingEvidence = await migrated.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000002"),
+                "source-B", 0, 128));
+            Assert(missingEvidence.Disposition == BrokerEvidenceReadDisposition.Unknown &&
+                   missingEvidence.DenyReason == BrokerDenyReason.SourceNotFound,
+                "An allowlisted but absent persistent source is UNKNOWN, not a negative evidence result.");
+
+            var restartedLedger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var secondEvidenceRead = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000003"),
+                "source-A", 6, 4));
+            Assert(secondEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   !secondEvidenceRead.IsComplete &&
+                   Encoding.UTF8.GetString(secondEvidenceRead.Content) == "beta",
+                "Evidence snapshots survive ledger reopen and return explicit partial ranges.");
+            var evidenceAudit = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
+            Assert(evidenceAudit.Count == 3 &&
+                   evidenceAudit[0].Outcome == "READ" &&
+                   evidenceAudit[1].Outcome == "UNKNOWN_SOURCE" &&
+                   evidenceAudit[2].Outcome == "READ" &&
+                   await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
+                "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
+
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
                    await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),
