@@ -517,7 +517,7 @@ internal static class Program
                 }).ConfigureAwait(false);
                 if (mode == "spawn-child-exit")
                 {
-                    await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromMilliseconds(1500)).ConfigureAwait(false);
                     return 0;
                 }
                 continue;
