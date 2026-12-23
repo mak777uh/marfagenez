@@ -1,8 +1,8 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.3 — task-journal migration design merged; EXP-003 diagnostic root-cause work  
-**Дата:** 2026-12-23  
-**Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
+**Версия:** 4.4 — infrastructure-first completion order  
+**Дата:** 2026-12-24  
+**Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
 **Новая система:** корень репозитория после архивирования прежнего дерева в `marfagenez1/`  
 **Исторический план v2.4:** `marfagenez1/research-system/ARCHITECTURE-PLAN.md`  
@@ -11,6 +11,129 @@
 **Правило безопасности:** `marfagenez1/` — неизменяемый read-only архив. Новая система не запускает код из архива; переносит только явно выбранные данные и знания с provenance.
 
 ---
+
+## 0.3. ОБЯЗАТЕЛЬНЫЙ ПРИОРИТЕТ: INFRASTRUCTURE FIRST (2026-12-24)
+
+Это решение пользователя имеет приоритет над более ранними формулировками документа о параллельном развитии науки, ранних экспериментах и EXP backlog.
+
+Порядок работ фиксирован:
+1. Завершить новую инфраструктуру и пройти Infrastructure Definition of Done.
+2. Только после этого начать содержательную математическую работу: постановки, определения, формализации, доказательства, контрпримеры и математический review.
+3. Только после математического этапа проектировать и выполнять научные/вычислительные эксперименты.
+
+До прохождения пункта 1 запрещено ставить новые научные эксперименты в активную очередь, запускать EXP-сетки или расширять биологические модели. Уже существующие EXP-артефакты и результаты сохраняются как исторические данные; их нельзя трактовать как текущий приоритет или автоматически продолжать. Инфраструктурные тесты, security probes, CI, crash/recovery tests, harness conformance и benchmarks компонентов разрешены: это проверки системы, а не научные прогоны.
+
+### 0.3.1. Удалённая автономность и честность доказательств
+
+Работа должна максимально выполняться без участия пользователя и без доступа к его Windows-машине. Приоритетные средства: GitHub API, Windows GitHub Actions runners, автоматизированные fixtures, ephemeral Windows workers и подключённые инструменты исполнения, если они реально доступны.
+
+- GitHub-hosted Windows runner доказывает поведение на этом runner, не на пользовательском ПК и не на произвольной Windows 11 установке.
+- Mock ACP peer доказывает protocol behavior, не совместимость с настоящим harness.
+- AppContainer probe доказывает только проверенные свойства конкретного теста; не является полной H4 sandbox сертификацией.
+- Тайм-аут сетевого теста не является доказательством запрета сети.
+- Документ/контракт/схема не являются runtime implementation.
+- Exact-head green CI обязателен для слияния, но не заменяет проверку требований.
+- Если свойство нельзя доказать без пользовательского устройства, оно получает BLOCKED-ON-HARDWARE или NOT-VERIFIED, а не фиктивный PASS.
+
+Не подключать harness к unattended/untrusted исполнению до H4 acceptance. Не запрашивать локальный доступ, пока есть разумный удалённый путь.
+
+### 0.3.2. Infrastructure Definition of Done
+
+Инфраструктура считается готовой только при выполнении всех применимых условий:
+
+**A. Harness integration**
+- [ ] По крайней мере один реальный native harness проходит conformance на Windows runner/ephemeral Windows worker; executable, версия, конфигурация и provenance закреплены.
+- [ ] Проверены start, initialize, task/session lifecycle, events/results, cancellation, timeout, process exit и reconnect/recovery.
+- [ ] Native loop/tools/plugins/subagents остаются внутри harness; Marfagenez управляет outer lifecycle, не реализуя второй agent loop.
+- [ ] Mock tests отдельно помечены как protocol tests.
+
+**B. Windows isolation H4**
+- [ ] Threat model и security profile утверждены как исполнимый policy.
+- [ ] AppContainer/LPAC/restricted-token решение реализовано и протестировано; capabilities deny-by-default.
+- [ ] ACL, handle-relative opens, reparse points, hardlinks, ADS, rename/TOCTOU, file identity и crash-safe publish проверены adversarial tests.
+- [ ] Loopback и outbound network policy доказаны positive controls; inconclusive остаётся inconclusive.
+- [ ] Job Object child/grandchild, breakaway, kill-on-close и resource limits проверены runtime-тестами.
+- [ ] IPC/run identity привязана к реальному broker-issued run/session; spoof/replay/cross-run/handle-smuggling tests.
+- [ ] H4 остаётся BLOCKED до прохождения всех applicable tests.
+
+**C. Broker/runtime integration**
+- [ ] ACP supervisor создаёт broker-owned actor/session context; harness JSON не задаёт trusted actor ID/session digest.
+- [ ] Все task mutations проходят через broker authorization, quota, idempotency, audit и единый SQLite transaction boundary.
+- [ ] Отзыв authority блокирует новые запросы и replay; cancellation останавливает соответствующее process tree.
+- [ ] Outbox, artifact/evidence lifecycle интегрированы в реальный run.
+- [ ] Harness не получает прямого доступа к authoritative DB.
+
+**D. Durable tasks and recovery**
+- [ ] Реальный supervisor связан с task journal v2 writer/verifier.
+- [ ] Recovery сверяется с OS process/job/session handles; lease сама по себе не доказывает liveness.
+- [ ] Crash injection покрывает launch, lease, checkpoint, audit, outbox, artifact seal/publish, cancellation, process exit и restart.
+- [ ] Для внешних side effects явно различаются exactly-once, at-least-once и ambiguous; silent replay запрещён.
+- [ ] После перезапуска задача восстанавливается из durable records и host-verified process state либо fail-closed переходит в recovery-required.
+
+**E. Multi-agent orchestration**
+- [ ] Один main + до четырёх persistent workers, с native sessions внутри harness.
+- [ ] Typed handoff, file claims, ownership, workspace isolation и ContextBundle provenance реализованы.
+- [ ] Independent reviewer/evaluator отделён от исполнителей и не может менять sealed evaluation inputs.
+- [ ] Проверены parallel tasks, конфликтующие claims, worker failure, supervisor restart и cold start.
+- [ ] История чата не требуется для восстановления.
+
+**F. Code and knowledge intelligence**
+- [ ] Code Intelligence incremental index, source locators, freshness, stale/partial parse и impact/trace/search проходят acceptance.
+- [ ] Поддерживаемые языки/форматы перечислены явно; неизвестное покрытие не скрывается.
+- [ ] Code graph отделён от scientific knowledge graph; версионируемые schemas Source/Artifact/Claim/MathObject/Assumption/Derivation/Proof/Review.
+- [ ] Import сохраняет immutable source references, digests и precise locators.
+
+**G. Mathematical workbench readiness — инфраструктура, не содержательная математика**
+- [ ] Lean toolchain/mathlib pin и reproducible Windows verification.
+- [ ] MathObject schema для definitions, symbols, units/dimensions, assumptions, domains, constraints, theorem/proof status, counterexamples и applicability bounds.
+- [ ] Workflow task → ContextBundle → formalization → Lean check → independent review → durable artifact.
+- [ ] Proved/computed/conjecture/unknown не смешиваются; provenance и toolchain digest обязательны.
+- [ ] End-to-end acceptance использует нейтральную synthetic fixture, не научную гипотезу.
+
+**H. Operational reproducibility**
+- [ ] Pinned .NET/PowerShell/Python/Lean/SQLite dependencies, lockfiles, manifests и deterministic preflight.
+- [ ] Fresh Windows runner install/build/test/verify без пользовательских секретов и локальных предпосылок.
+- [ ] Backup/restore, disk-full, corruption, quotas, storage growth, cleanup и diagnostics проверены.
+- [ ] Acceptance report содержит commit SHA, workflow run, runner image, versions, test IDs, evidence digests и exclusions.
+
+### 0.3.3. Приоритетный backlog
+
+**P0 — соединить существующие компоненты**
+1. ACP supervisor ↔ BrokerTaskActorSession: trusted actor/session binding, без значений из harness payload.
+2. Реальное ACP task/session routing ↔ broker task.checkpoint.append; сохранить authority recheck и transaction semantics.
+3. Supervisor process/job identity ↔ journal recovery classifier; AwaitingHostProcessVerification разрешать только после OS process/handle proof.
+4. Broker IPC per-run endpoint, ACL, caller identity, replay/cross-run/handle-smuggling tests.
+5. Интегрировать task creation, agent leases, checkpoints, claims, typed handoff, artifacts/evidence, outbox и cancellation в единый outer run lifecycle.
+6. Fault-injection и cold-restart suite, recovery end-to-end.
+
+**P1 — Windows isolation**
+7. Довести handle-relative NTFS storage primitives до file-boundary acceptance либо оставить SQLite BLOB authoritative.
+8. Завершить AppContainer workspace ACL/reparse/hardlink/ADS/TOCTOU проверки.
+9. Доказательные N1 loopback и N2 outbound probes с positive controls; N3 capability inventory.
+10. Process-tree lifecycle, breakaway runtime probes и resource limits.
+11. Подключить policy enforcement в реальный ACP launch path; до этого никакого unattended untrusted harness.
+
+**P1 — реальный harness**
+12. На основе уже проведённых audits выбрать первый native harness по Windows support, protocol stability, automation, lifecycle, security compatibility и license.
+13. Создать pinned Windows harness fixture/worker, install/build/launch smoke test, protocol conformance и provenance.
+14. Подключить минимум один настоящий native harness; mock-only coverage не закрывает пункт.
+
+**P2 — математическая платформа и knowledge**
+15. Довести Code Intelligence acceptance и read-only MCP интеграцию в native harness.
+16. Версионировать knowledge/math schemas и source locators; provenance graph и immutable references.
+17. Довести Lean reproducibility и MathObject pipeline; только neutral synthetic acceptance fixtures.
+18. ContextBundle compiler, evidence retrieval, independent review и durable result registration.
+
+**P2 — эксплуатация**
+19. Полный Windows runner cold-start/install/restart/backup/restore acceptance.
+20. Единый infrastructure acceptance report и operational runbook; автоматическое обновление статуса в каноническом плане.
+21. Retention/GC, storage quotas, observability, diagnostics и operator recovery path.
+
+### 0.3.4. Итоговый сквозной acceptance scenario
+
+На чистом Windows runner/ephemeral worker система устанавливается из pinned manifests; запускает один настоящий native harness в доказанном H4 профиле; создаёт main task и до четырёх worker sessions; проводит typed handoffs и checkpoint writes через Broker; сохраняет artifacts/evidence с provenance; запускает независимую проверку; принудительно завершает supervisor/часть worker processes; восстанавливает состояние только после host verification; не повторяет неоднозначные внешние side effects; затем выполняет нейтральную математическую fixture-задачу с Lean verification и durable review. После cold restart весь аудит и результаты доступны без истории чата.
+
+Только exact-head Windows CI + применимые security/integration tests + review evidence закрывают DoD. Аппаратно-зависимые свойства могут быть закрыты подходящим удалённым Windows worker; если он недоступен, они остаются BLOCKED-ON-HARDWARE, не маскируются.
 
 ## 0. Краткое решение
 
