@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Marfagenez.Harness.Broker;
 using Microsoft.Data.Sqlite;
 
@@ -37,6 +38,7 @@ internal static class Program
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
             TestWireCodec();
+            TestResponseCodec();
             await TestIdempotencyLedger();
             await TestRunAuthorityStore();
             await TestLedgerSchemaMigration();
@@ -50,6 +52,80 @@ internal static class Program
             return 1;
         }
     }
+
+    private static void TestResponseCodec()
+    {
+        const string wire = """
+            {"schemaVersion":1,"taskId":"task-1","runId":"run-response-1","attempt":1,
+             "operationId":"40000000-0000-0000-0000-000000000001",
+             "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+             "operation":"task.describe","arguments":{}}
+            """;
+        var request = BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(wire)).Request!;
+        var responseJson = TaskDescribeResponse(request.OperationId, requestsRemaining: 19);
+        var parsed = BrokerResponseCodec.ValidateForRequest(Encoding.UTF8.GetBytes(responseJson), request);
+        Assert(parsed.IsValid && parsed.Response?.Quota.RequestsRemaining == 19,
+            "A complete task.describe response is decoded and bound to its originating request.");
+
+        var wrongOperation = responseJson.Replace(
+            request.OperationId.ToString("D"),
+            "40000000-0000-0000-0000-000000000002", StringComparison.Ordinal);
+        Assert(!BrokerResponseCodec.ValidateForRequest(Encoding.UTF8.GetBytes(wrongOperation), request).IsValid,
+            "Responses carrying another operation ID are rejected.");
+
+        var unknownQuota = responseJson.Replace(
+            "\"artifactsRemaining\":0", "\"artifactsRemaining\":0,\"unbounded\":true",
+            StringComparison.Ordinal);
+        Assert(!BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(unknownQuota)).IsValid,
+            "Unknown quota fields are rejected.");
+
+        var malformedResult = responseJson.Replace(
+            "\"nonGoals\":[]", "\"nonGoals\":[],\"extra\":true",
+            StringComparison.Ordinal);
+        Assert(!BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(malformedResult)).IsValid,
+            "Operation-specific result objects reject unknown fields.");
+
+        var emptyErrorResult = responseJson.Replace(
+            "\"decision\":\"allowed\"", "\"decision\":\"denied\"",
+            StringComparison.Ordinal);
+        Assert(!BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(emptyErrorResult)).IsValid,
+            "Error decisions cannot carry success-shaped result payloads.");
+
+        var duplicate = responseJson.Replace(
+            "\"reasonCode\":\"NONE\"", "\"reasonCode\":\"NONE\",\"reasonCode\":\"NONE\"",
+            StringComparison.Ordinal);
+        Assert(!BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(duplicate)).IsValid,
+            "Duplicate response properties are rejected.");
+
+        Assert(!BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(responseJson.Replace(
+            "\"schemaVersion\":1", "\"schemaVersion\":2", StringComparison.Ordinal))).IsValid,
+            "Unsupported response schema versions are rejected.");
+    }
+
+    private static string TaskDescribeResponse(Guid operationId, long requestsRemaining) =>
+        JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            operationId = operationId.ToString("D"),
+            bindingDigest = Digest,
+            decision = "allowed",
+            operation = BrokerOperations.TaskDescribe,
+            reasonCode = "NONE",
+            result = new
+            {
+                objective = "verified",
+                scope = Array.Empty<string>(),
+                acceptance = Array.Empty<string>(),
+                nonGoals = Array.Empty<string>()
+            },
+            quota = new
+            {
+                requestsRemaining,
+                bytesReadRemaining = 4094L,
+                artifactBytesRemaining = 0L,
+                artifactsRemaining = 0L
+            }
+        });
 
     private static async Task TestLedgerSchemaMigration()
     {
@@ -155,7 +231,8 @@ internal static class Program
             var first = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
             {
                 Interlocked.Increment(ref executions);
-                return Task.FromResult("{\"objective\":\"test\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}");
+                return Task.FromResult(TaskDescribeResponse(
+                    Guid.Parse("20000000-0000-0000-0000-000000000001"), requestsRemaining: 19));
             });
             Assert(first.Disposition == BrokerLedgerDisposition.Executed &&
                    first.Authorization?.IsAllowed == true,
@@ -219,7 +296,8 @@ internal static class Program
             Assert(aborted, "A failed authorized handler aborts its transaction.");
 
             var quotaRetry = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(quotaWire), (_, _, _) =>
-                Task.FromResult("{\"objective\":\"quota retry\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}"));
+                Task.FromResult(TaskDescribeResponse(
+                    Guid.Parse("20000000-0000-0000-0000-000000000003"), requestsRemaining: 0)));
             Assert(quotaRetry.Disposition == BrokerLedgerDisposition.Executed,
                 "Quota reservation rolls back with a failed operation, allowing the same idempotency key to retry.");
 

@@ -210,6 +210,17 @@ The tests cover successful registered execution, replay after quota exhaustion, 
 
 This remains a kernel-side storage/policy component, not a complete broker service. Run bindings are trusted database records, not yet cryptographically signed; ACLs/reparse-safe directory establishment, external-effect outbox delivery, response-schema validation, source resolution, artifact staging/sealing, MCP/ACP exposure and H4 OS isolation remain unimplemented. All callers must reauthorize before using `GetAsync` or `ReadAuditAsync` to disclose run-scoped data; those methods are not harness-facing APIs.
 
+## 11.4 Strict response contract (2026-12-23)
+
+The broker response schema is now enforced in code by `BrokerResponseCodec`:
+
+- It rejects oversized or malformed JSON, duplicate keys, unknown envelope/quota/result fields, unsupported schema versions, invalid UUID/digest/reason codes and negative quota values.
+- Each successful operation has a closed, operation-specific result shape. Error decisions require an empty result object.
+- The response must echo the originating `operation_id`, `binding_digest` and operation exactly. The authorized execution path validates this before committing; replay validates the stored response again before returning it.
+- Stored response JSON is independently checked against its persisted SHA-256 digest on recovery.
+
+The low-level internal ledger primitive retains generic JSON-object validation for isolated storage tests. Harness-facing execution must use the raw-byte authorized entrypoint and strict response contract. Quota values in a response are supplied by the trusted broker handler; the codec validates their structure and non-negativity, while the handler must derive them from authoritative state.
+
 ## 12. Explicit non-goals
 
 - Reimplementing a harness's agent loop, tools, memory, plugins or subagents.
