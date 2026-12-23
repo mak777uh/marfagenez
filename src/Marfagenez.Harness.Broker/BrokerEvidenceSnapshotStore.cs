@@ -211,14 +211,49 @@ public sealed partial class BrokerIdempotencyLedger
             return BrokerEvidenceReadResult.Failure(disposition, authorization.Reason);
         }
 
-        var ledgerRequest = wire.ToLedgerRequest();
-        await ReserveQuotaAsync(connection, transaction, ledgerRequest, request.MaximumBytes, cancellationToken);
-
-        byte[]? bytes = null;
-        BrokerEvidenceSourceDescriptor? descriptor = null;
-        string outcome;
+        var requestDigest = ComputeEvidenceRequestDigest(wire, request.Offset, request.MaximumBytes);
+        var existing = await ReadEvidenceOperationAsync(connection, transaction,
+            request.RunId, request.OperationId, cancellationToken);
+        if (existing is not null)
         {
-            await using var read = connection.CreateCommand();
+            if (!string.Equals(existing.RequestDigest, requestDigest, StringComparison.Ordinal))
+            {
+                await AppendEvidenceReadAuditAsync(connection, transaction, request,
+                    "IDEMPOTENCY_CONFLICT", 0, null, cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return BrokerEvidenceReadResult.Failure(BrokerEvidenceReadDisposition.Conflict,
+                    BrokerDenyReason.IdempotencyConflict);
+            }
+            if (!string.Equals(existing.ResponseDigest, ComputeEvidenceResponseDigest(
+                    existing.Disposition, existing.DenyReason, existing.DescriptorJson,
+                    existing.Content, existing.Offset, existing.IsComplete, existing.TotalLength),
+                    StringComparison.Ordinal))
+                throw new InvalidDataException("Persisted evidence read response digest is invalid.");
+
+            await AppendEvidenceReadAuditAsync(connection, transaction, request,
+                "REPLAYED", existing.Content.LongLength,
+                existing.Content.Length == 0 ? null : Convert.ToHexStringLower(SHA256.HashData(existing.Content)),
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new BrokerEvidenceReadResult(existing.Disposition, existing.DenyReason,
+                existing.DescriptorJson is null ? null :
+                    JsonSerializer.Deserialize<BrokerEvidenceSourceDescriptor>(existing.DescriptorJson),
+                existing.Offset, existing.Content, existing.IsComplete, existing.TotalLength, true);
+        }
+
+        await ReserveQuotaAsync(connection, transaction,
+            new BrokerLedgerRequest(request.RunId, request.OperationId, requestDigest, BrokerOperations.EvidenceRead),
+            request.MaximumBytes, cancellationToken);
+
+        byte[] resultBytes = Array.Empty<byte>();
+        BrokerEvidenceSourceDescriptor? resultDescriptor = null;
+        BrokerEvidenceReadDisposition resultDisposition;
+        BrokerDenyReason resultReason;
+        bool complete = false;
+        long total = 0;
+        string auditOutcome;
+        await using (var read = connection.CreateCommand())
+        {
             read.Transaction = transaction;
             read.CommandText = """
                 SELECT content_digest, byte_length, media_type, snapshot_version,
@@ -227,53 +262,131 @@ public sealed partial class BrokerIdempotencyLedger
                 """;
             read.Parameters.AddWithValue("$source", request.SourceId);
             await using var reader = await read.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            if (!await reader.ReadAsync(cancellationToken))
             {
-                var stored = reader.GetFieldValue<byte[]>(7);
-                descriptor = new BrokerEvidenceSourceDescriptor(request.SourceId, reader.GetString(0),
-                    reader.GetInt64(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
-                    DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture),
-                    reader.GetString(6));
-                if (stored.LongLength != descriptor.ByteLength ||
-                    !string.Equals(Convert.ToHexStringLower(SHA256.HashData(stored)), descriptor.ContentDigest, StringComparison.Ordinal) ||
-                    descriptor.ValidationStatus != "Validated")
-                {
-                    outcome = "CONTENT_INVALID";
-                    bytes = Array.Empty<byte>();
-                }
-                else
-                {
-                    outcome = "READ";
-                    var count = request.Offset >= stored.LongLength ? 0 :
-                        (int)Math.Min(request.MaximumBytes, stored.LongLength - request.Offset);
-                    bytes = count == 0 ? Array.Empty<byte>() :
-                        stored.AsSpan(checked((int)request.Offset), count).ToArray();
-                }
+                resultDisposition = BrokerEvidenceReadDisposition.Unknown;
+                resultReason = BrokerDenyReason.SourceNotFound;
+                auditOutcome = "UNKNOWN_SOURCE";
             }
             else
             {
-                outcome = "UNKNOWN_SOURCE";
-                bytes = Array.Empty<byte>();
+                var stored = reader.GetFieldValue<byte[]>(7);
+                resultDescriptor = new BrokerEvidenceSourceDescriptor(request.SourceId, reader.GetString(0),
+                    reader.GetInt64(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
+                    DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture), reader.GetString(6));
+                if (stored.LongLength != resultDescriptor.ByteLength ||
+                    !string.Equals(Convert.ToHexStringLower(SHA256.HashData(stored)),
+                        resultDescriptor.ContentDigest, StringComparison.Ordinal) ||
+                    resultDescriptor.ValidationStatus != "Validated")
+                {
+                    resultDescriptor = null;
+                    resultDisposition = BrokerEvidenceReadDisposition.Unavailable;
+                    resultReason = BrokerDenyReason.BindingUnavailable;
+                    auditOutcome = "CONTENT_INVALID";
+                }
+                else
+                {
+                    total = stored.LongLength;
+                    var count = request.Offset >= stored.LongLength ? 0 :
+                        (int)Math.Min(request.MaximumBytes, stored.LongLength - request.Offset);
+                    resultBytes = count == 0 ? Array.Empty<byte>() :
+                        stored.AsSpan(checked((int)request.Offset), count).ToArray();
+                    complete = request.Offset == 0 && resultBytes.LongLength == total;
+                    resultDisposition = BrokerEvidenceReadDisposition.Read;
+                    resultReason = BrokerDenyReason.None;
+                    auditOutcome = "READ";
+                }
             }
         }
 
-        var resultBytes = bytes ?? Array.Empty<byte>();
-        var bytesReturned = resultBytes.LongLength;
-        var returnedDigest = bytesReturned == 0 ? null :
+        var descriptorJson = resultDescriptor is null ? null : JsonSerializer.Serialize(resultDescriptor);
+        var responseDigest = ComputeEvidenceResponseDigest(resultDisposition, resultReason,
+            descriptorJson, resultBytes, request.Offset, complete, total);
+        await using (var save = connection.CreateCommand())
+        {
+            save.Transaction = transaction;
+            save.CommandText = """
+                INSERT INTO broker_evidence_read_operations
+                    (run_id, operation_id, request_digest, disposition, deny_reason,
+                     descriptor_json, response_content, requested_offset, is_complete,
+                     total_length, response_digest, created_at_utc)
+                VALUES ($run, $operation, $request_digest, $disposition, $reason,
+                        $descriptor, $content, $offset, $complete, $total, $response_digest, $created);
+                """;
+            save.Parameters.AddWithValue("$run", request.RunId);
+            save.Parameters.AddWithValue("$operation", request.OperationId.ToString("D"));
+            save.Parameters.AddWithValue("$request_digest", requestDigest);
+            save.Parameters.AddWithValue("$disposition", resultDisposition.ToString());
+            save.Parameters.AddWithValue("$reason", resultReason.ToString());
+            save.Parameters.AddWithValue("$descriptor", (object?)descriptorJson ?? DBNull.Value);
+            save.Parameters.AddWithValue("$content", resultBytes);
+            save.Parameters.AddWithValue("$offset", request.Offset);
+            save.Parameters.AddWithValue("$complete", complete ? 1 : 0);
+            save.Parameters.AddWithValue("$total", total);
+            save.Parameters.AddWithValue("$response_digest", responseDigest);
+            save.Parameters.AddWithValue("$created", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            await save.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        var fragmentDigest = resultBytes.Length == 0 ? null :
             Convert.ToHexStringLower(SHA256.HashData(resultBytes));
-        await AppendEvidenceReadAuditAsync(connection, transaction, request, outcome,
-            bytesReturned, returnedDigest, cancellationToken);
+        await AppendEvidenceReadAuditAsync(connection, transaction, request,
+            auditOutcome, resultBytes.LongLength, fragmentDigest, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        return new BrokerEvidenceReadResult(resultDisposition, resultReason, resultDescriptor,
+            request.Offset, resultBytes, complete, total);
+    }
 
-        if (outcome == "UNKNOWN_SOURCE")
-            return BrokerEvidenceReadResult.Failure(BrokerEvidenceReadDisposition.Unknown, BrokerDenyReason.SourceNotFound);
-        if (outcome == "CONTENT_INVALID")
-            return BrokerEvidenceReadResult.Failure(BrokerEvidenceReadDisposition.Unavailable, BrokerDenyReason.BindingUnavailable);
+    private sealed record StoredEvidenceOperation(
+        string RequestDigest, BrokerEvidenceReadDisposition Disposition,
+        BrokerDenyReason DenyReason, string? DescriptorJson, byte[] Content,
+        long Offset, bool IsComplete, long TotalLength, string ResponseDigest);
 
-        var total = descriptor?.ByteLength ?? 0;
-        var complete = descriptor is not null && request.Offset == 0 && bytesReturned == total;
-        return new BrokerEvidenceReadResult(BrokerEvidenceReadDisposition.Read, BrokerDenyReason.None,
-            descriptor, request.Offset, resultBytes, complete, total);
+    private static async Task<StoredEvidenceOperation?> ReadEvidenceOperationAsync(
+        SqliteConnection connection, SqliteTransaction transaction, string runId,
+        Guid operationId, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT request_digest, disposition, deny_reason, descriptor_json,
+                   response_content, requested_offset, is_complete, total_length, response_digest
+            FROM broker_evidence_read_operations
+            WHERE run_id = $run AND operation_id = $operation;
+            """;
+        command.Parameters.AddWithValue("$run", runId);
+        command.Parameters.AddWithValue("$operation", operationId.ToString("D"));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        if (!Enum.TryParse<BrokerEvidenceReadDisposition>(reader.GetString(1), out var disposition) ||
+            !Enum.IsDefined(disposition) ||
+            !Enum.TryParse<BrokerDenyReason>(reader.GetString(2), out var reason) ||
+            !Enum.IsDefined(reason))
+            throw new InvalidDataException("Persisted evidence operation state is invalid.");
+        return new StoredEvidenceOperation(reader.GetString(0), disposition, reason,
+            reader.IsDBNull(3) ? null : reader.GetString(3), reader.GetFieldValue<byte[]>(4),
+            reader.GetInt64(5), reader.GetInt32(6) != 0, reader.GetInt64(7), reader.GetString(8));
+    }
+
+    private static string ComputeEvidenceRequestDigest(BrokerWireRequest wire, long offset, int maximumBytes)
+    {
+        var canonical = JsonSerializer.SerializeToUtf8Bytes(new object?[]
+        {
+            wire.ComputeCanonicalDigest(), offset, maximumBytes
+        });
+        return Convert.ToHexStringLower(SHA256.HashData(canonical));
+    }
+
+    private static string ComputeEvidenceResponseDigest(BrokerEvidenceReadDisposition disposition,
+        BrokerDenyReason reason, string? descriptorJson, byte[] content, long offset,
+        bool complete, long totalLength)
+    {
+        var canonical = JsonSerializer.SerializeToUtf8Bytes(new object?[]
+        {
+            disposition.ToString(), reason.ToString(), descriptorJson ?? string.Empty,
+            Convert.ToBase64String(content), offset, complete, totalLength
+        });
+        return Convert.ToHexStringLower(SHA256.HashData(canonical));
     }
 
     public async Task<IReadOnlyList<BrokerEvidenceReadAuditEvent>> ReadEvidenceAuditAsync(
