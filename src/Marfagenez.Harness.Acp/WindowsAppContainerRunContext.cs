@@ -14,6 +14,8 @@ namespace Marfagenez.Harness.Acp;
 /// </summary>
 public sealed class WindowsAppContainerRunContext : IDisposable
 {
+    private const int MaximumStagedFiles = 100_000;
+    private const long MaximumStagedBytes = 1024L * 1024 * 1024;
     private readonly SafeSidHandle _sid;
     private int _disposed;
 
@@ -154,6 +156,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
 
         Directory.CreateDirectory(destination);
         var pending = new Stack<(string Source, string Destination)>();
+        var stagedFiles = 0;
+        long stagedBytes = 0;
         pending.Push((source, destination));
         while (pending.Count > 0)
         {
@@ -171,6 +175,12 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 }
                 else
                 {
+                    var length = new FileInfo(entry).Length;
+                    if (++stagedFiles > MaximumStagedFiles)
+                        throw new IOException("Staging exceeded the per-run file-count limit.");
+                    stagedBytes = checked(stagedBytes + length);
+                    if (stagedBytes > MaximumStagedBytes)
+                        throw new IOException("Staging exceeded the 1 GiB per-run byte limit.");
                     File.Copy(entry, target, overwrite: false);
                 }
             }
