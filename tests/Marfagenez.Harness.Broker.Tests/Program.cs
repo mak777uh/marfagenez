@@ -43,6 +43,7 @@ internal static class Program
             TestResponseCodec();
             await TestIdempotencyLedger();
             await TestRunAuthorityStore();
+            await TestDurableArtifactQuarantine();
             await TestLedgerSchemaMigration();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
@@ -266,6 +267,66 @@ internal static class Program
                 artifactsRemaining = 0L
             }
         });
+
+    private static async Task TestDurableArtifactQuarantine()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezArtifactQuarantineTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "artifacts.db");
+        try
+        {
+            var runId = "run-artifact-durable";
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await ledger.RegisterRunAsync(CreateBinding(runId: runId, grantArtifactSeal: true));
+            var bytes = Encoding.UTF8.GetBytes("{\"result\":42}");
+            var created = DateTimeOffset.UtcNow;
+            var staged = await ledger.StageArtifactAsync(runId, "artifact-durable-1",
+                "report.json", "application/json", bytes, created);
+            Assert(staged.State == BrokerArtifactState.Staged && staged.ContentDigest.Length == 64,
+                "Durable artifact intake persists a staged descriptor and kernel-computed digest.");
+            var duplicate = await ledger.StageArtifactAsync(runId, "artifact-durable-1",
+                "report.json", "application/json", bytes, created);
+            Assert(duplicate == staged,
+                "An exact durable stage retry is idempotent and preserves its current descriptor.");
+            await ExpectThrowsAsync<InvalidOperationException>(
+                () => ledger.StageArtifactAsync(runId, "artifact-durable-1",
+                    "report.json", "application/json", Encoding.UTF8.GetBytes("changed"), created),
+                "Durable artifact IDs cannot be rebound to changed bytes.");
+
+            var validated = await ledger.CompleteArtifactValidationAsync(runId,
+                "artifact-durable-1", "json-validator-v1", true);
+            Assert(validated.State == BrokerArtifactState.Validated,
+                "A trusted external validator result is committed as a durable state transition.");
+            await ExpectThrowsAsync<InvalidOperationException>(
+                () => ledger.SealArtifactAsync(runId, "artifact-durable-1", new string('0', 64)),
+                "Durable sealing rejects an incorrect expected digest.");
+            var sealedArtifact = await ledger.SealArtifactAsync(runId,
+                "artifact-durable-1", staged.ContentDigest);
+            Assert(sealedArtifact.State == BrokerArtifactState.Sealed,
+                "A validated durable artifact seals with digest compare-and-swap.");
+
+            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var recovered = await reopened.ReadSealedArtifactAsync(runId, "artifact-durable-1");
+            Assert(recovered.SequenceEqual(bytes),
+                "Sealed artifact bytes and state survive closing and reopening the SQLite ledger.");
+            var audit = await reopened.ReadArtifactAuditAsync(runId, "artifact-durable-1");
+            Assert(audit.Select(x => x.EventType).SequenceEqual(["STAGED", "VALIDATED", "SEALED", "READ"]) &&
+                   await reopened.VerifyArtifactAuditChainAsync(runId, "artifact-durable-1"),
+                "Durable artifact lifecycle and reads are recorded in a verifiable per-artifact hash chain.");
+
+            await ExpectThrowsAsync<UnauthorizedAccessException>(
+                () => reopened.ReadSealedArtifactAsync("run-other", "artifact-durable-1"),
+                "A different run cannot retrieve durable sealed bytes.");
+            await reopened.RevokeRunAsync(runId);
+            await ExpectThrowsAsync<UnauthorizedAccessException>(
+                () => reopened.ReadSealedArtifactAsync(runId, "artifact-durable-1"),
+                "Revoked runs cannot retrieve previously sealed artifacts.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
+    }
 
     private static async Task TestLedgerSchemaMigration()
     {
@@ -1094,13 +1155,16 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
             [BrokerOperations.TaskDescribe] = new(maximumRequests, 512, 4096),
-            [BrokerOperations.EvidenceRead] = new(maximumRequests, 512, 4096)
+            [BrokerOperations.EvidenceRead] = new(maximumRequests, 512, 4096),
+            [BrokerOperations.ArtifactStage] = new(maximumRequests, 512, 4096),
         };
+        if (grantArtifactSeal)
+            grants[BrokerOperations.ArtifactSeal] = new(maximumRequests, 0, 0);
         return new BrokerRunBinding(
             "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
             grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
