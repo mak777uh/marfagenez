@@ -66,6 +66,7 @@ A negative query is only `NO_MATCH_WITHIN_DECLARED_COVERAGE` when scope has comp
 Operator CLI:
 - `code status`
 - `code index --workspace <assigned-workspace>` (kernel capability only)
+- `code files [--contains <path-text>] [--language <language-id>] [--limit 1..200]`
 - `code search <query>`
 - `code symbol <qualified-name>`
 - `code references <qualified-name>`
@@ -73,7 +74,7 @@ Operator CLI:
 - `code impact --changed <path>`
 - `code coverage`
 
-Harness read-only tools: `code.search`, `code.symbol`, `code.references`, `code.trace`, `code.impact`, `code.status`, `code.coverage`.
+Harness read-only tools: `code.files`, `code.search`, `code.symbol`, `code.references`, `code.trace`, `code.impact`, `code.status`, `code.coverage`.
 
 Kernel-only tools: `code.index`, `code.rebuild`, `code.gc`, schema administration. Do not expose raw SQL, arbitrary query language, arbitrary paths, filesystem writes, project enumeration or command execution. Broker injects assigned workspace and checks returned locators.
 
@@ -191,4 +192,4 @@ Tests added for:
 - rejecting index roots inside the source workspace or archive;
 - binding identical content in two different workspace roots to different snapshot IDs.
 
-**Not yet implemented:** parser/AST extraction, symbols, graph edges, semantic resolvers, search/trace/impact queries, brokered MCP tools, ACL provisioning and main-harness registration. Operator CLI commands `code inventory`, `code index` and `code status` are implemented; only `inventory` is read-only, while indexing writes to the separate NTFS code-index root. The CLI and transactional store are subject to the current Windows CI run; actual Windows 11 host validation remains separate from Windows hosted-runner CI.
+**Not yet implemented:** parser/AST extraction, symbols, graph edges, semantic resolvers, search/trace/impact queries, brokered MCP tools, ACL provisioning and main-harness registration. Operator CLI commands `code inventory`, `code index`, `code status` and bounded `code files` search are implemented; `inventory`, `status` and `files` are read-only, while indexing writes to the separate NTFS code-index root. The CLI and transactional store are subject to the current Windows CI run; actual Windows 11 host validation remains separate from Windows hosted-runner CI.
