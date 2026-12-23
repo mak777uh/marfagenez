@@ -4,22 +4,63 @@
   "modelVersion": "regenerative-cycle-v1",
   "purpose": "Exhaustively challenge a conservative sufficient recovery bound against the deterministic simulator over a finite registered parameter grid.",
   "parameters": {
-    "thresholdPermille": [300, 500, 700],
-    "damagePermillePerStep": [1, 2, 4],
-    "process1RepairPermillePerStep": [1, 3, 6],
-    "process2RepairPermillePerStep": [1, 3, 6],
-    "process3RepairPermillePerStep": [1, 3, 6],
-    "pulseC3Permille": [300, 600, 900],
-    "initialEnergyMicrojoules": [0, 300, 800],
-    "netEnergyIntakeMicrojoulesPerStep": [0, 20, 50],
-    "initialIntegrityPermille": 1000,
+    "thresholdPermille": [
+      300,
+      500,
+      700
+    ],
+    "damagePermillePerStep": [
+      1,
+      2,
+      4
+    ],
+    "process1RepairPermillePerStep": [
+      1,
+      3,
+      6
+    ],
+    "process2RepairPermillePerStep": [
+      1,
+      3,
+      6
+    ],
+    "process3RepairPermillePerStep": [
+      1,
+      3,
+      6
+    ],
+    "pulseC3Permille": [
+      300,
+      600,
+      900
+    ],
+    "initialEnergyMicrojoules": [
+      0,
+      300,
+      800
+    ],
+    "netEnergyIntakeMicrojoulesPerStep": [
+      0,
+      20,
+      50
+    ],
     "process2EnergyCostMicrojoulesPerStep": 10,
     "process3EnergyCostMicrojoulesPerStep": 10,
     "maximumEnergyMicrojoules": 1000,
     "simulationHorizonSteps": 1000,
-    "sustainabilityObservationSteps": 100
+    "sustainabilityObservationSteps": 100,
+    "initialC1Permille": [
+      300,
+      1000
+    ],
+    "initialC2Permille": [
+      300,
+      1000
+    ],
+    "initialC3Permille": 1000,
+    "initialDecoyIntegrityPermille": 1000
   },
-  "gridCardinality": 6561,
+  "gridCardinality": 26244,
   "interpretationLimits": [
     "A positive analytical result is a sufficient condition under the specified update order, not a necessary condition.",
     "A negative analytical result is inconclusive; the simulator may recover outside the sufficient region.",
