@@ -195,7 +195,6 @@ internal static class Program
         var invalidRejected = false;
         try
         {
-            _ = parameters with { RepairYieldPermille = 1001 };
             (parameters with { RepairYieldPermille = 1001 }).Validate();
         }
         catch (ArgumentOutOfRangeException)
