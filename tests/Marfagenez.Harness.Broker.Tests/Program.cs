@@ -37,6 +37,7 @@ internal static class Program
             Denied(Request(), null, authority, BrokerDenyReason.BindingUnavailable);
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
+            TestArtifactQuarantine();
             TestEvidenceSnapshotCatalog();
             TestWireCodec();
             TestResponseCodec();
@@ -52,6 +53,57 @@ internal static class Program
             Console.Error.WriteLine(exception);
             return 1;
         }
+    }
+
+    private static void TestArtifactQuarantine()
+    {
+        var quarantine = new BrokerArtifactQuarantine(maximumRunBytes: 64);
+        var bytes = Encoding.UTF8.GetBytes("{\"answer\":42}");
+        var staged = quarantine.Stage("run-1", "artifact-A", "report.json",
+            "application/json", bytes, Now);
+        Assert(staged.State == BrokerArtifactState.Staged && staged.ContentDigest.Length == 64,
+            "Artifact intake creates a private staged record with a kernel-computed digest.");
+        Assert(quarantine.Stage("run-1", "artifact-A", "report.json",
+            "application/json", bytes, Now) == staged,
+            "Exact duplicate artifact intake is idempotent.");
+        ExpectThrows<InvalidOperationException>(() => quarantine.Stage("run-2", "artifact-A",
+            "report.json", "application/json", bytes, Now),
+            "An artifact ID cannot be rebound across runs.");
+        Assert(quarantine.Describe("run-2", "artifact-A") is null,
+            "A different run cannot discover another run's artifact metadata.");
+        ExpectThrows<UnauthorizedAccessException>(() => quarantine.ReadSealed("run-1", "artifact-A"),
+            "Staged bytes cannot be read before sealing.");
+
+        var validated = quarantine.Validate("run-1", "artifact-A", "json-validator-v1",
+            payload => JsonDocument.Parse(payload).RootElement.GetProperty("answer").GetInt32() == 42);
+        Assert(validated.State == BrokerArtifactState.Validated &&
+               validated.ValidatorVersion == "json-validator-v1",
+            "A trusted validator moves a staged artifact to validated state.");
+        ExpectThrows<InvalidOperationException>(() => quarantine.Seal("run-1", "artifact-A", new string('0', 64)),
+            "Sealing requires an exact compare-and-swap content digest.");
+        var sealedArtifact = quarantine.Seal("run-1", "artifact-A", staged.ContentDigest);
+        Assert(sealedArtifact.State == BrokerArtifactState.Sealed &&
+               quarantine.Seal("run-1", "artifact-A", staged.ContentDigest) == sealedArtifact,
+            "Validated artifacts seal atomically and exact seal retries are idempotent.");
+        Assert(quarantine.ReadSealed("run-1", "artifact-A").SequenceEqual(bytes),
+            "Only sealed bytes are returned, with integrity rechecked at read time.");
+
+        var rejected = quarantine.Stage("run-1", "artifact-B", "report.json",
+            "application/json", Encoding.UTF8.GetBytes("{broken"), Now);
+        var rejectedResult = quarantine.Validate("run-1", "artifact-B", "json-validator-v1",
+            payload => { try { JsonDocument.Parse(payload); return true; } catch (JsonException) { return false; } });
+        Assert(rejected.State == BrokerArtifactState.Staged &&
+               rejectedResult.State == BrokerArtifactState.Rejected,
+            "A failed content validator leaves the artifact quarantined and non-publishable.");
+        ExpectThrows<InvalidOperationException>(() => quarantine.Seal("run-1", "artifact-B", rejected.ContentDigest),
+            "Rejected artifacts cannot be sealed.");
+
+        ExpectThrows<ArgumentException>(() => quarantine.Stage("run-1", "artifact-C",
+            "../escape", "application/json", bytes, Now),
+            "Artifact classes reject path-like values.");
+        ExpectThrows<InvalidOperationException>(() => quarantine.Stage("run-1", "artifact-D",
+            "report.json", "application/json", new byte[50], Now),
+            "Run-scoped quarantine byte quotas are enforced before accepting bytes.");
     }
 
     private static void TestEvidenceSnapshotCatalog()
