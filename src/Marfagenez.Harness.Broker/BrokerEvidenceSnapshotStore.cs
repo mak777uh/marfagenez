@@ -42,7 +42,7 @@ public sealed partial class BrokerIdempotencyLedger
                 source_id TEXT NOT NULL,
                 requested_offset INTEGER NOT NULL CHECK(requested_offset >= 0),
                 requested_maximum_bytes INTEGER NOT NULL CHECK(requested_maximum_bytes > 0),
-                outcome TEXT NOT NULL CHECK(outcome IN ('READ', 'UNKNOWN_SOURCE', 'CONTENT_INVALID', 'DENIED')),
+                outcome TEXT NOT NULL CHECK(outcome IN ('READ', 'UNKNOWN_SOURCE', 'CONTENT_INVALID', 'DENIED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT')),
                 bytes_returned INTEGER NOT NULL CHECK(bytes_returned >= 0),
                 content_digest TEXT NULL,
                 occurred_at_utc TEXT NOT NULL,
@@ -51,6 +51,22 @@ public sealed partial class BrokerIdempotencyLedger
             );
             CREATE INDEX IF NOT EXISTS broker_evidence_read_audit_run_sequence
                 ON broker_evidence_read_audit(run_id, sequence);
+
+            CREATE TABLE IF NOT EXISTS broker_evidence_read_operations (
+                run_id TEXT NOT NULL,
+                operation_id TEXT NOT NULL,
+                request_digest TEXT NOT NULL CHECK(length(request_digest) = 64),
+                disposition TEXT NOT NULL,
+                deny_reason TEXT NOT NULL,
+                descriptor_json TEXT NULL,
+                response_content BLOB NOT NULL,
+                requested_offset INTEGER NOT NULL CHECK(requested_offset >= 0),
+                is_complete INTEGER NOT NULL CHECK(is_complete IN (0, 1)),
+                total_length INTEGER NOT NULL CHECK(total_length >= 0),
+                response_digest TEXT NOT NULL CHECK(length(response_digest) = 64),
+                created_at_utc TEXT NOT NULL,
+                PRIMARY KEY (run_id, operation_id)
+            ) WITHOUT ROWID;
             PRAGMA user_version = 6;
             """;
         await command.ExecuteNonQueryAsync(cancellationToken);
