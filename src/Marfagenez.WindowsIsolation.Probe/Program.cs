@@ -12,27 +12,30 @@ internal static class Program
     private static readonly nuint JobListAttribute = (nuint)0x0002000D;
     private static readonly nuint SecurityCapabilitiesAttribute = (nuint)0x00020009;
 
-    private static int Main()
+    private static int Main(string[] args)
     {
         if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess) return 2;
+        if (args.Length > 0 && args[0] == "--acl-child") return WorkspaceAclProbe.Child(args);
         try { Console.WriteLine(JsonSerializer.Serialize(Run())); return 0; }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
 
     private static object Run()
     {
-        var exe = Path.Combine(Environment.SystemDirectory, "whoami.exe");
-        if (!File.Exists(exe)) throw new FileNotFoundException("Fixed system probe executable missing.", exe);
+        var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Current probe executable path is unavailable.");
+        if (!File.Exists(exe)) throw new FileNotFoundException("Probe executable missing.", exe);
         var name = "MfzProbe_" + Guid.NewGuid().ToString("N");
         IntPtr sid = IntPtr.Zero, job = IntPtr.Zero, attrs = IntPtr.Zero, jobs = IntPtr.Zero;
         IntPtr caps = IntPtr.Zero, env = IntPtr.Zero, process = IntPtr.Zero, thread = IntPtr.Zero, token = IntPtr.Zero;
         bool profile = false, created = false, resumed = false;
+        WorkspaceAclProbe.ProbePaths? aclPaths = null;
         try
         {
             var hr = CreateAppContainerProfile(name, "Marfagenez probe",
                 "Disposable no-capability isolation probe", IntPtr.Zero, 0, out sid);
             if (hr < 0) Marshal.ThrowExceptionForHR(hr);
             profile = true;
+            aclPaths = WorkspaceAclProbe.Prepare(SidString(sid));
 
             job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) Fail("CreateJobObjectW");
@@ -116,13 +119,15 @@ internal static class Program
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
             if (exitCode != 0) throw new InvalidOperationException("AppContainer child exit code: " + exitCode);
+            var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
                 SchemaVersion = 1, WindowsVersion = Environment.OSVersion.Version.ToString(),
                 ProfileName = name, ExpectedPackageSid = expectedSid, ActualPackageSid = actualSid,
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
-                Scope = "No capabilities; no workspace ACL changes; fixed whoami.exe only; not an H4 approval."
+                WorkspaceAcl = aclReport,
+                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; not an H4 approval."
             };
         }
         finally
@@ -140,6 +145,7 @@ internal static class Program
             if (jobs != IntPtr.Zero) Marshal.FreeHGlobal(jobs);
             if (caps != IntPtr.Zero) Marshal.FreeHGlobal(caps);
             if (env != IntPtr.Zero) Marshal.FreeHGlobal(env);
+            if (aclPaths is not null) WorkspaceAclProbe.Cleanup(aclPaths);
             if (sid != IntPtr.Zero) _ = FreeSid(sid);
             if (profile)
             {
