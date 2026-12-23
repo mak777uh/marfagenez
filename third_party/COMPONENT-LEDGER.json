@@ -307,33 +307,6 @@
       "reason": "Official .NET provider; uses SQLitePCLRaw bundle for native SQLite. Exact NuGet version is pinned in the engine project."
     },
     {
-      "package_id": "SQLitePCLRaw.bundle_e_sqlite3",
-      "version": "3.0.5",
-      "license_spdx": "Apache-2.0",
-      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
-      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
-      "role": "Native SQLite provider bundle",
-      "reason": "Pinned bundle version; transitive SQLite and config packages are pinned separately."
-    },
-    {
-      "package_id": "SQLitePCLRaw.config.e_sqlite3",
-      "version": "3.0.5",
-      "license_spdx": "Apache-2.0",
-      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/3.0.5",
-      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/3.0.5",
-      "role": "Native provider configuration",
-      "reason": "Transitive dependency of SQLitePCLRaw bundle; direct pin prevents floating version."
-    },
-    {
-      "package_id": "SQLite",
-      "version": "3.55.0",
-      "license_spdx": "LicenseRef-SQLite-Public-Domain",
-      "package_url": "https://www.nuget.org/packages/SQLite/3.55.0",
-      "license_evidence": "https://www.nuget.org/packages/SQLite/3.55.0/License",
-      "role": "Bundled native SQLite build",
-      "reason": "SQLite source is dedicated to the public domain; verify native version and compile options at runtime."
-    },
-    {
       "package_id": "Microsoft.CodeAnalysis.CSharp",
       "version": "5.13.0",
       "license_spdx": "MIT",
@@ -341,6 +314,78 @@
       "license_evidence": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/5.13.0",
       "role": "Roslyn C# syntax and semantic model",
       "reason": "Official Microsoft compiler platform package; selected stable version 5.13.0 published 2026-12-14. Transitive packages and exact NuGet lock graph must be audited before locked builds."
+    },
+    {
+      "package_id": "Microsoft.Data.Sqlite.Core",
+      "version": "10.0.16",
+      "license_spdx": "MIT",
+      "package_url": "https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/10.0.16",
+      "license_evidence": "https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/10.0.16",
+      "role": "SQLite ADO.NET core",
+      "reason": "Transitive component of Microsoft.Data.Sqlite; exact version is locked with the provider."
+    },
+    {
+      "package_id": "SQLitePCLRaw.bundle_e_sqlite3",
+      "version": "2.1.14",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/2.1.14",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/2.1.14",
+      "role": "Native SQLite provider bundle",
+      "reason": "Align with Microsoft.Data.Sqlite 10.0.16 supported dependency family; bundle initializes the e_sqlite3 provider."
+    },
+    {
+      "package_id": "SQLitePCLRaw.config.e_sqlite3",
+      "version": "2.1.14",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/2.1.14",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/2.1.14",
+      "role": "SQLite native provider configuration",
+      "reason": "Transitive provider-bundle dependency, pinned in the lock graph."
+    },
+    {
+      "package_id": "SQLitePCLRaw.core",
+      "version": "2.1.14",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.core/2.1.14",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.core/2.1.14",
+      "role": "SQLite native provider abstraction",
+      "reason": "Transitive dependency shared by Microsoft.Data.Sqlite and its native provider bundle."
+    },
+    {
+      "package_id": "SQLitePCLRaw.provider.e_sqlite3",
+      "version": "2.1.14",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/2.1.14",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/2.1.14",
+      "role": "e_sqlite3 provider implementation",
+      "reason": "Transitive native-provider implementation, pinned by lock file."
+    },
+    {
+      "package_id": "SQLitePCLRaw.lib.e_sqlite3",
+      "version": "2.1.14",
+      "license_spdx": "Apache-2.0",
+      "package_url": "https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlite3/2.1.14",
+      "license_evidence": "https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlite3/2.1.14",
+      "role": "Bundled native SQLite library",
+      "reason": "Transitive native binary package; SQLite amalgamation itself is public-domain code and its third-party package notice is retained by NuGet."
+    },
+    {
+      "package_id": "Microsoft.CodeAnalysis.Common",
+      "version": "5.13.0",
+      "license_spdx": "MIT",
+      "package_url": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.Common/5.13.0",
+      "license_evidence": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.Common/5.13.0",
+      "role": "Roslyn compiler platform core",
+      "reason": "Transitive dependency of Microsoft.CodeAnalysis.CSharp 5.13.0."
+    },
+    {
+      "package_id": "Microsoft.CodeAnalysis.Analyzers",
+      "version": "5.9.0",
+      "license_spdx": "MIT",
+      "package_url": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.Analyzers/5.9.0",
+      "license_evidence": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.Analyzers/5.9.0",
+      "role": "Roslyn analyzer package",
+      "reason": "Development dependency of the Roslyn compiler platform package."
     }
   ],
   "reuse_decisions": {
