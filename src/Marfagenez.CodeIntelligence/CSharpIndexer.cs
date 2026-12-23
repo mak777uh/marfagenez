@@ -143,7 +143,7 @@ public sealed class CSharpIndexer
                 var identity = !string.IsNullOrWhiteSpace(documentationId)
                     ? documentationId!
                     : symbol.Kind + "|" + qualifiedName + "|" + source.File.RelativePath;
-                var symbolId = HashText(snapshot.WorkspaceId + "\n" + identity);
+                var symbolId = HashText(snapshot.WorkspaceId + "\n" + source.ProjectRoot + "\n" + identity);
 
                 symbolIds[symbol] = symbolId;
                 if (!string.IsNullOrWhiteSpace(documentationId))
@@ -285,14 +285,14 @@ public sealed class CSharpIndexer
                     continue;
                 }
 
-                var targetId = FindSymbolId(target);
+                var targetId = FindSymbolId(target, source.ProjectRoot);
                 if (targetId is null)
                 {
                     continue;
                 }
 
                 var sourceSymbol = source.SemanticModel.GetEnclosingSymbol(identifier.SpanStart);
-                var sourceId = FindSymbolId(sourceSymbol);
+                var sourceId = FindSymbolId(sourceSymbol, source.ProjectRoot);
                 var lineSpan = source.Tree.GetLineSpan(identifier.Span);
 
                 relations.Add(new CodeRelation(
@@ -313,7 +313,8 @@ public sealed class CSharpIndexer
 
         symbols = symbols
             .DistinctBy(item => (item.SymbolId, item.RelativePath, item.ByteStart, item.ByteEnd))
-            .OrderBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item.ProjectRoot, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.RelativePath, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.ByteStart)
             .ThenBy(item => item.SymbolId, StringComparer.Ordinal)
             .ToList();
@@ -326,7 +327,8 @@ public sealed class CSharpIndexer
                 item.ByteEnd,
                 item.TargetSymbolId,
                 item.ResolutionState))
-            .OrderBy(item => item.EvidenceRelativePath, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item.ProjectRoot, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.EvidenceRelativePath, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.ByteStart)
             .ThenBy(item => item.RelationKind, StringComparer.Ordinal)
             .ToList();
