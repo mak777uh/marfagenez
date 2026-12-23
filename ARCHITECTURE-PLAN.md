@@ -1707,6 +1707,6 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 **PR #79 — pending Windows CI**
 - Adds a separate versioned schema initializer, called during broker-ledger open, without changing the existing broker schema version.
 - Tables: task runs, broker-issued agent identities, session leases, append-only events/checkpoints, file claims and immutable task-journal idempotency records.
-- SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease, active unexpired session lease for checkpoint writes, append-only records and conflicting file-claim rejection.
+- SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
 - Tests create a real temporary SQLite database and exercise schema initialization/reopen, task/agent/lease guards, stale lease rejection, checkpoint/event immutability and exclusive/shared-read-only claim behavior.
 - This is schema and constraint foundation only. No public/runtime mutation API, full hash-chain verifier, atomic broker authorization+idempotency+audit transaction, recovery snapshot, workspace reconciliation or process liveness is implemented.
