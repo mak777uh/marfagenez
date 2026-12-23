@@ -122,8 +122,17 @@ public sealed record BrokerAuthorizationResult(
     public static BrokerAuthorizationResult Allow(string operation) =>
         new(BrokerDecision.Allowed, BrokerDenyReason.None, operation);
 
-    public static BrokerAuthorizationResult Deny(string operation, BrokerDenyReason reason) =>
-        new(BrokerDecision.Denied, reason, operation);
+    public static BrokerAuthorizationResult Deny(string operation, BrokerDenyReason reason)
+    {
+        var decision = reason switch
+        {
+            BrokerDenyReason.UnknownOperation => BrokerDecision.Unknown,
+            BrokerDenyReason.BindingUnavailable => BrokerDecision.Unavailable,
+            BrokerDenyReason.InvalidRequest => BrokerDecision.Invalid,
+            _ => BrokerDecision.Denied
+        };
+        return new BrokerAuthorizationResult(decision, reason, operation);
+    }
 }
 
 /// <summary>
@@ -186,7 +195,11 @@ public static class BrokerAuthorization
         if (grant.MaximumRequests < 1 || authority.RequestsUsed >= grant.MaximumRequests)
             return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.RequestQuotaExceeded);
 
-        if (request.DeclaredBytes > grant.MaximumBytesPerRequest ||
+        if (grant.MaximumBytesPerRequest < 0 ||
+            grant.MaximumTotalBytes < 0 ||
+            authority.BytesUsed < 0 ||
+            request.DeclaredBytes > grant.MaximumBytesPerRequest ||
+            request.DeclaredBytes > grant.MaximumTotalBytes ||
             authority.BytesUsed > grant.MaximumTotalBytes - request.DeclaredBytes)
             return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.ByteQuotaExceeded);
 
