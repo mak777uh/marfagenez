@@ -57,7 +57,7 @@ public sealed partial class BrokerIdempotencyLedger
             await run.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        foreach (var capability in binding.Capabilities.Order(StringComparer.Ordinal))
+        foreach (var capability in binding.Capabilities.OrderBy(value => value, StringComparer.Ordinal))
         {
             var grant = binding.Grants[capability];
             await using var insert = connection.CreateCommand();
@@ -75,7 +75,7 @@ public sealed partial class BrokerIdempotencyLedger
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        foreach (var sourceId in binding.AllowedSourceIds.Order(StringComparer.Ordinal))
+        foreach (var sourceId in binding.AllowedSourceIds.OrderBy(value => value, StringComparer.Ordinal))
         {
             await using var insert = connection.CreateCommand();
             insert.Transaction = transaction;
