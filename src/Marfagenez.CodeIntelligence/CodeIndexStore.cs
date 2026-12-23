@@ -1,7 +1,5 @@
 using Microsoft.Data.Sqlite;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Marfagenez.CodeIntelligence;
