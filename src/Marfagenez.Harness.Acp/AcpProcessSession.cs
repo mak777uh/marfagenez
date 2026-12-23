@@ -466,7 +466,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             }
 
             if (!_lifetime.IsCancellationRequested && _pending.Count > 0)
-                throw new EndOfStreamException("ACP agent closed stdout while requests were pending.");
+                throw new EndOfStreamException($"ACP agent closed stdout while requests were pending. Agent stderr tail: {GetStderrTail()}");
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
