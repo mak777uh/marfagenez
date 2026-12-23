@@ -24,7 +24,7 @@ internal static class JobTreeProbe
         if (role == "leaf")
         {
             File.WriteAllText(Path.Combine(directory, "leaf.ready"), Environment.ProcessId.ToString());
-            Thread.Sleep(Timeout.Infinite);
+            Thread.Sleep(TimeSpan.FromSeconds(30));
             return 0;
         }
         if (role != "root") return 64;
@@ -32,7 +32,7 @@ internal static class JobTreeProbe
         var start = CreateSelfStartInfo("--job-tree-node", directory, "leaf");
         using var leaf = Process.Start(start) ?? throw new InvalidOperationException("Grandchild process did not start.");
         File.WriteAllText(Path.Combine(directory, "grandchild.pid"), leaf.Id.ToString());
-        Thread.Sleep(Timeout.Infinite);
+        Thread.Sleep(TimeSpan.FromSeconds(30));
         return 0;
     }
 
