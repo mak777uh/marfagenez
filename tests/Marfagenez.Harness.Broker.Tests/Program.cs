@@ -195,7 +195,7 @@ internal static class Program
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
                    await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),
-                "A v1-to-v4 migrated ledger initializes valid lifecycle and outbox storage for newly registered runs.");
+                "A v1-to-v5 migrated ledger initializes valid lifecycle, outbox and dispatch-recovery storage for newly registered runs.");
             const string wrongTask = """
                 {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
                  "operationId":"30000000-0000-0000-0000-000000000002",
