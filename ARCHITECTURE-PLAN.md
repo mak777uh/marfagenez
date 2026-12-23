@@ -1606,8 +1606,8 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Boundary: AppContainer context is optional in the public ACP launch spec; omission still means current-user lifecycle-only mode. This is not H4 and is not approved for unattended untrusted harnesses.
 
 **PR #72 — open, N1 loopback probe**
-- Current head: `83c2c6ed62144822d2af6189d483c0963ca7dd80`
-- Windows CI run: `51273210343`, in progress when this plan update was authored.
+- Current head: `84f56ee827b71c9ce70fe918888e9215fe2c052e`
+- Exact-head Windows CI run: `51273463884`, in progress when this plan update was authored. Earlier run `51273210343` was for the superseded head and is not acceptance evidence.
 - Test design: parent binds a loopback listener and completes a positive-control connection; the AppContainer child attempts the same connection. Only explicit `WSAEACCES` / `SocketError.AccessDenied` is a denial. Connection success fails; timeout, refused or unreachable is INCONCLUSIVE. No loopback exemptions are created.
 - Do not mark N1 passed until exact-head CI logs show the explicit denial result. N1 does not prove N2 non-loopback or Internet egress denial.
 
