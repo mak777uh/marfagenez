@@ -1367,7 +1367,7 @@ Legacy импортируется выборочно, read-only:
 
 | Область | Состояние на 2026-12-23 | Что именно подтверждено | Что НЕ подтверждено |
 |---|---|---|---|
-| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; exact-head CI for PR #69 passed | Master push CI after PR #69 merge (run 51269052875) was pending at this update; no local .NET SDK claim |
+| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; exact-head CI for PR #69 passed | Master push CI after PR #69 merge (run 51269052875) passed; no local .NET SDK claim |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
 | ACP adapter | DONE/PARTIAL | Native `CreateProcessW` + `CREATE_SUSPENDED` + `PROC_THREAD_ATTRIBUTE_JOB_LIST`; exact Job Object membership checked before `ResumeThread`; explicit sorted stdio `HANDLE_LIST`; filtered environment; root-exit and session-disposal descendant cleanup; 31 ACP assertions passed in Windows CI | AppContainer/LPAC and restricted-token integration, effective token policy, process mitigations/resource limits, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
@@ -1409,7 +1409,7 @@ Legacy импортируется выборочно, read-only:
 - [x] PR #66 breakaway policy probe merged; hosted-runner result explicitly remains INCONCLUSIVE because the runner is already inside an outer Job Object.
 - [x] PR #68 AppContainer child/grandchild + package SID + exact Job Object membership probe merged after exact-head Windows CI success.
 - [x] PR #69 native suspended ACP launcher and explicit stdio handle list merged after exact-head Windows CI success.
-- [ ] Verify master push CI for PR #69 merge commit `3f89e15521c598fd4d1cbec0a135428054362354` (run 51269052875 was pending at the time of this plan update).
+- [x] Master push CI for PR #69 merge commit `3f89e15521c598fd4d1cbec0a135428054362354` passed on run 51269052875.
 - [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
 - [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
@@ -1549,7 +1549,7 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 Ближайший цикл не считается завершённым, пока одновременно не выполнено:
 
-1. PR #65/#66/#68/#69 are merged with exact-head Windows CI success; master push CI after PR #69 is still pending at this update.
+1. PR #65/#66/#68/#69 are merged with exact-head Windows CI success; master push CI after PR #69 also passed on run 51269052875.
 2. Cooperative child/grandchild runtime tests cover both termination semantics and AppContainer descendant identity; breakaway remains inconclusive on the hosted runner.
 3. Native suspended ACP launcher and explicit stdio handle list are integrated; 31 mock ACP assertions pass.
 4. ACP still has no integrated per-run AppContainer/LPAC or restricted-token policy; no H4 approval is implied.
@@ -1582,7 +1582,7 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 PR #66's CI log explicitly says: “Breakaway denial is inconclusive because the CI runner was already inside an outer Job Object.” This is a deliberate fail-closed classification, not a passing breakaway test.
 
-Master push CI after PR #68 passed on run `51267853690`. Master push CI after PR #69 was run `51269052875` and was pending when this addendum was authored; update the status only after its conclusion is confirmed.
+Master push CI after PR #68 passed on run `51267853690`. Master push CI after PR #69 passed on run `51269052875` for merge commit `3f89e15521c598fd4d1cbec0a135428054362354`.
 
 The ACP launch race described in earlier versions is closed for the ACP adapter path: process creation is suspended, Job Object membership is established at creation, and membership is verified before resume. The security boundary is still incomplete: the process runs as the current Windows identity. Do not approve unattended untrusted harnesses.
 
