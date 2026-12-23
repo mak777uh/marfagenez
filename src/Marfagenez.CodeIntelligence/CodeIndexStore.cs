@@ -344,15 +344,20 @@ public sealed class CodeIndexStore
             throw new InvalidOperationException("The code-index schema is newer than this engine supports.");
         }
 
-        if (applicationId == 0 && HasUserTables(connection))
+        if (schemaVersion == 0 && HasUserTables(connection))
         {
-            throw new InvalidOperationException("Refusing to initialize an unrelated SQLite database.");
+            throw new InvalidOperationException("Refusing to initialize an unversioned SQLite database that already contains user tables.");
         }
 
         ConfigureConnection(connection);
 
         if (schemaVersion == CurrentSchemaVersion && applicationId == ApplicationId)
         {
+            if (!HasRequiredSchema(connection))
+            {
+                throw new InvalidOperationException("The code-index database is missing required schema tables.");
+            }
+
             return;
         }
 
@@ -616,6 +621,26 @@ public sealed class CodeIndexStore
         command.CommandText =
             "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';";
         return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
+    }
+
+    private static bool HasRequiredSchema(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT COUNT(*)
+            FROM sqlite_master
+            WHERE type = 'table'
+              AND name IN (
+                  'repository_snapshots',
+                  'index_generations',
+                  'active_generation',
+                  'files',
+                  'excluded_paths',
+                  'scan_warnings'
+              );
+            """;
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 6;
     }
 
     private static void InsertFiles(
