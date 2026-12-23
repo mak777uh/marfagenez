@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -17,6 +18,7 @@ internal static class Program
         if (!OperatingSystem.IsWindows()) return 2;
         if (!Environment.Is64BitProcess) return 2;
         if (args.Length > 0 && args[0] == "--acl-child") return WorkspaceAclProbe.Child(args);
+        if (args.Length > 0 && args[0] == "--acl-grandchild") return WorkspaceAclProbe.Grandchild(args);
         if (args.Length > 0 && args[0] == "--job-tree-node") return JobTreeProbe.Node(args);
         if (args.Length > 0 && args[0] == "--job-tree")
         {
@@ -43,7 +45,8 @@ internal static class Program
                 "Disposable no-capability isolation probe", IntPtr.Zero, 0, out sid);
             if (hr < 0) Marshal.ThrowExceptionForHR(hr);
             profile = true;
-            aclPaths = WorkspaceAclProbe.Prepare(SidString(sid));
+            var expectedSid = SidString(sid);
+            aclPaths = WorkspaceAclProbe.Prepare(expectedSid);
             exe = aclPaths.ChildExecutable;
 
             job = CreateJobObjectW(IntPtr.Zero, null);
@@ -99,7 +102,7 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths);
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
                 var cmd = new StringBuilder(commandLine);
@@ -113,7 +116,6 @@ internal static class Program
             if (!OpenProcessToken(process, TokenQuery, out token)) Fail("OpenProcessToken");
             var appContainer = ReadBoolean(token, TokenIsAppContainer);
             var actualSid = ReadPackageSid(token);
-            var expectedSid = SidString(sid);
             if (!appContainer || actualSid != expectedSid)
                 throw new InvalidOperationException("Suspended process token does not match the requested AppContainer SID.");
             if (!IsProcessInJob(process, job, out var inJob) || !inJob)
@@ -121,12 +123,17 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
-            var wait = WaitForSingleObject(process, 10000);
+            var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
+            using var descendantProcess = Process.GetProcessById(descendantPid);
+            if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
+                throw new InvalidOperationException("AppContainer grandchild is not in the exact Job Object assigned to the initial child.");
+
+            var wait = WaitForSingleObject(process, 20000);
             if (wait == 0x102)
             {
                 _ = TerminateJobObject(job, 0xE001);
                 _ = WaitForSingleObject(process, 5000);
-                throw new TimeoutException("AppContainer ACL child timed out.");
+                throw new TimeoutException("AppContainer ACL child or descendant timed out.");
             }
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
@@ -134,12 +141,13 @@ internal static class Program
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
-                SchemaVersion = 1, WindowsVersion = Environment.OSVersion.Version.ToString(),
+                SchemaVersion = 2, WindowsVersion = Environment.OSVersion.Version.ToString(),
                 ProfileName = name, ExpectedPackageSid = expectedSid, ActualPackageSid = actualSid,
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
-                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; not an H4 approval."
+                DescendantInExpectedJob = descendantInExpectedJob,
+                Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; parent independently verifies the descendant against the exact Job Object handle; descendant token must carry the same AppContainer package SID; not an H4 approval."
             };
         }
         finally

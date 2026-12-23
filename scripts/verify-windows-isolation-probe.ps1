@@ -10,18 +10,25 @@ if ($LASTEXITCODE -ne 0) { throw "Probe failed: $($output -join [Environment]::N
 $json = @($output | Where-Object { "$_".TrimStart().StartsWith('{') } | Select-Object -Last 1)
 if ($json.Count -ne 1) { throw "Probe did not emit one JSON report: $($output -join [Environment]::NewLine)" }
 $r = $json[0] | ConvertFrom-Json -ErrorAction Stop
-if ($r.SchemaVersion -ne 1 -or -not $r.TokenIsAppContainer -or -not $r.ProcessInExpectedJob -or
+if ($r.SchemaVersion -ne 2 -or -not $r.TokenIsAppContainer -or -not $r.ProcessInExpectedJob -or
     -not $r.CreationSuspended -or -not $r.ResumedAfterVerification -or $r.ChildExitCode -ne 0 -or
     $r.ExpectedPackageSid -ne $r.ActualPackageSid) {
     throw "Acceptance failed: $($r | ConvertTo-Json -Depth 5)"
 }
 if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.WorkspaceWriteSucceeded -or
     -not $r.WorkspaceAcl.OutsideReadDenied -or -not $r.WorkspaceAcl.OutsideWriteDenied -or
-    -not $r.WorkspaceAcl.OutsideWriteTargetAbsent) {
+    -not $r.WorkspaceAcl.OutsideWriteTargetAbsent -or
+    -not $r.WorkspaceAcl.ChildInAnyJob -or -not $r.WorkspaceAcl.DescendantCreated -or
+    -not $r.WorkspaceAcl.DescendantInAnyJob -or
+    -not $r.WorkspaceAcl.DescendantTokenIsAppContainer -or
+    -not $r.WorkspaceAcl.DescendantPackageSidMatches -or
+    -not $r.DescendantInExpectedJob -or
+    $r.WorkspaceAcl.DescendantExitCode -ne 0) {
     throw "Workspace ACL acceptance failed: $($r.WorkspaceAcl | ConvertTo-Json -Depth 5)"
 }
 Write-Host '[PASS] AppContainer token/package SID and creation-time Job Object membership verified before resume.'
-Write-Host '[PASS] AppContainer can read/write its workspace and is denied read/write access to a protected sibling.'
+Write-Host '[PASS] AppContainer child can access only its workspace and is denied protected-sibling read/write.'
+Write-Host '[PASS] AppContainer child creates a descendant that remains in a Job Object with the same AppContainer package SID.'
 Write-Host "[INFO] $($r.Scope)"
 
 $treeOutput = & dotnet run --project $project --configuration Release --no-launch-profile -- --job-tree 2>&1
