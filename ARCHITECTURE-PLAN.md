@@ -1810,3 +1810,14 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Freeze v1 event/checkpoint inserts after migration while retaining legacy reads. V2 entries are append-only; journal heads cannot be deleted, their legacy baseline cannot be rewritten, and each head update advances exactly one shared sequence.
 - Add independent baseline recomputation, idempotent reopen, exact legacy counts, v1 write-freeze, event tamper detection and malformed-timestamp transaction-rollback tests.
 - This branch requires exact-head Windows CI. No v2 append writer, full ordered chain verifier, authenticated ACP actor/session binding or recovery orchestration is claimed.
+
+
+### 18.26. Transactional v2 checkpoint append (2026-12-24)
+
+- Added the task.checkpoint.append broker operation and strict wire/response codecs.
+- Added an internal trusted actor-session context; agent ID and session-binding digest are not accepted from harness JSON.
+- The broker rechecks task/run/attempt, agent role/state, lease epoch, active session digest and expiry, checkpoint identity and per-agent checkpoint sequence inside the same SQLite write transaction.
+- The authorization-context predicate executes before both a new operation and idempotent replay, preventing a revoked/stale session from replaying a previously accepted mutation.
+- The append inserts canonical checkpoint bytes into the v2 ordered journal, computes the domain-separated entry hash, advances the shared head with compare-and-swap, and commits through the existing transaction that also stores idempotency and audit records.
+- Tests cover current-session append, one-entry persistence, exact idempotent replay and denial of stale-session replay.
+- This is a broker-internal API primitive. ACP host/session construction and actual harness-to-broker routing remain integration work; process liveness and OS sandbox guarantees are not inferred.
