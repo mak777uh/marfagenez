@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.UTF8Encoding;
 using Microsoft.Win32.SafeHandles;
 
 namespace Marfagenez.Harness.Acp;
@@ -244,6 +243,8 @@ internal static class WindowsNativeProcessLauncher
             values[pair.Key] = pair.Value;
         }
 
+        if (values.Count == 0)
+            return "\0\0";
         var block = new StringBuilder();
         foreach (var pair in values)
             block.Append(pair.Key).Append('=').Append(pair.Value).Append('\0');
