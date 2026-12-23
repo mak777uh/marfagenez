@@ -368,13 +368,13 @@ internal static class Program
                 string.Equals(current.EngineVersion, snapshot.EngineVersion, StringComparison.Ordinal) &&
                 string.Equals(current.CoverageState, snapshot.CoverageState, StringComparison.Ordinal))
             {
-                WriteStatus("unchanged", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, current);
+                WriteStatus("unchanged", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, current, "CHECKED_CURRENT");
                 return 0;
             }
 
             var csharpIndex = new CSharpIndexer().Extract(workspace, snapshot);
             var published = store.PublishSnapshot(snapshot, csharpIndex);
-            WriteStatus("indexed", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, published);
+            WriteStatus("indexed", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, published, "CHECKED_CURRENT");
             return 0;
         }
         catch (Exception exception) when (
@@ -428,9 +428,10 @@ internal static class Program
         string workspaceId,
         string? snapshotId,
         string coverageState,
-        CodeIndexStatus status)
+        CodeIndexStatus status,
+        string freshnessState = "NOT_RECHECKED")
     {
-        var result = new IndexCommandResult(operation, workspaceId, snapshotId, coverageState, "NOT_RECHECKED", status);
+        var result = new IndexCommandResult(operation, workspaceId, snapshotId, coverageState, freshnessState, status);
         Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
     }
 
