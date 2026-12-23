@@ -17,6 +17,7 @@ internal static class Program
         {
             TestInventoryAndPolicy(tempRoot);
             TestSnapshotDeterminism(tempRoot);
+            TestWorkspaceBoundSnapshotIdentity(outsideRoot);
             TestContentChangeCreatesNewSnapshot(tempRoot);
             TestSizeLimit(tempRoot);
             TestUntrustedPathRejection();
@@ -93,6 +94,24 @@ internal static class Program
         Assert(first.Files.Select(file => file.RelativePath).SequenceEqual(
                 second.Files.Select(file => file.RelativePath)),
             "File ordering is deterministic.");
+    }
+
+    private static void TestWorkspaceBoundSnapshotIdentity(string outsideRoot)
+    {
+        var firstRoot = Path.Combine(outsideRoot, "same-content-a");
+        var secondRoot = Path.Combine(outsideRoot, "same-content-b");
+        Write(firstRoot, "src/Sample.cs", "public sealed class Sample { }\n");
+        Write(secondRoot, "src/Sample.cs", "public sealed class Sample { }\n");
+
+        var first = WorkspaceScanner.Scan(firstRoot);
+        var second = WorkspaceScanner.Scan(secondRoot);
+
+        Assert(first.Files.Single().Sha256 == second.Files.Single().Sha256,
+            "Identical file content has the same file hash across workspaces.");
+        Assert(first.WorkspaceId != second.WorkspaceId,
+            "Different local workspace roots have different workspace identities.");
+        Assert(first.SnapshotId != second.SnapshotId,
+            "Snapshot identity is bound to the workspace as well as file content.");
     }
 
     private static void TestContentChangeCreatesNewSnapshot(string root)
