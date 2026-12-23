@@ -101,6 +101,7 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
+                var expectedSid = SidString(sid);
                 var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
@@ -115,7 +116,6 @@ internal static class Program
             if (!OpenProcessToken(process, TokenQuery, out token)) Fail("OpenProcessToken");
             var appContainer = ReadBoolean(token, TokenIsAppContainer);
             var actualSid = ReadPackageSid(token);
-            var expectedSid = SidString(sid);
             if (!appContainer || actualSid != expectedSid)
                 throw new InvalidOperationException("Suspended process token does not match the requested AppContainer SID.");
             if (!IsProcessInJob(process, job, out var inJob) || !inJob)
