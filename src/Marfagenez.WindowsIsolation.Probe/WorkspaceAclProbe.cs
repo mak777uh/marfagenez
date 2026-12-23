@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text.Json;
@@ -16,11 +17,18 @@ internal static class WorkspaceAclProbe
         string Report,
         string ChildExecutable);
 
+    private sealed record DescendantReport(bool TokenIsAppContainer, string PackageSid);
     private sealed record ChildReport(
         bool WorkspaceReadSucceeded,
         bool WorkspaceWriteSucceeded,
         bool OutsideReadDenied,
-        bool OutsideWriteDenied);
+        bool OutsideWriteDenied,
+        bool ChildInAnyJob,
+        bool DescendantCreated,
+        bool DescendantInAnyJob,
+        bool DescendantTokenIsAppContainer,
+        bool DescendantPackageSidMatches,
+        int DescendantExitCode);
 
     internal static ProbePaths Prepare(string packageSid)
     {
@@ -107,14 +115,15 @@ internal static class WorkspaceAclProbe
             throw new InvalidOperationException("icacls.exe failed: " + stdout + Environment.NewLine + stderr);
     }
 
-    internal static string[] BuildArguments(ProbePaths paths) =>
+    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid) =>
     [
         "--acl-child",
         paths.Workspace,
         paths.Marker,
         paths.OutsideSecret,
         paths.OutsideWrite,
-        paths.Report
+        paths.Report,
+        expectedPackageSid
     ];
 
     internal static string Quote(string value)
@@ -146,7 +155,7 @@ internal static class WorkspaceAclProbe
 
     internal static int Child(string[] args)
     {
-        if (args.Length != 6) return 80;
+        if (args.Length != 7) return 80;
         try
         {
             var workspace = args[1];
@@ -154,6 +163,7 @@ internal static class WorkspaceAclProbe
             var outsideSecret = args[3];
             var outsideWrite = args[4];
             var reportPath = args[5];
+            var expectedPackageSid = args[6];
 
             var readSucceeded = File.ReadAllText(marker) == "workspace-marker-v1";
             var childWritePath = Path.Combine(workspace, "child-write.txt");
@@ -161,15 +171,147 @@ internal static class WorkspaceAclProbe
             var workspaceWriteSucceeded = File.Exists(childWritePath);
             var outsideReadDenied = IsAccessDenied(() => _ = File.ReadAllText(outsideSecret));
             var outsideWriteDenied = IsAccessDenied(() => File.WriteAllText(outsideWrite, "must-not-exist"));
-            var report = new ChildReport(readSucceeded, workspaceWriteSucceeded, outsideReadDenied, outsideWriteDenied);
+
+            using var self = Process.GetCurrentProcess();
+            if (!IsProcessInJob(self.Handle, IntPtr.Zero, out var childInAnyJob))
+                Fail("IsProcessInJob(AppContainer child)");
+
+            var descendantReportPath = Path.Combine(workspace, "descendant-report.json");
+            var executable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("AppContainer child executable path is unavailable.");
+            var start = new ProcessStartInfo
+            {
+                FileName = executable,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = workspace
+            };
+            start.ArgumentList.Add("--acl-grandchild");
+            start.ArgumentList.Add(descendantReportPath);
+            using var descendant = Process.Start(start)
+                ?? throw new InvalidOperationException("AppContainer grandchild process did not start.");
+            WaitForFile(descendantReportPath, TimeSpan.FromSeconds(10));
+            if (!IsProcessInJob(descendant.Handle, IntPtr.Zero, out var descendantInAnyJob))
+                Fail("IsProcessInJob(AppContainer grandchild)");
+            if (!descendant.WaitForExit(15000))
+            {
+                try { descendant.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { }
+                throw new TimeoutException("AppContainer grandchild did not exit within 15 seconds.");
+            }
+            var descendantReport = JsonSerializer.Deserialize<DescendantReport>(File.ReadAllText(descendantReportPath))
+                ?? throw new InvalidDataException("AppContainer grandchild token report is invalid.");
+            var packageSidMatches = string.Equals(descendantReport.PackageSid, expectedPackageSid, StringComparison.Ordinal);
+            var report = new ChildReport(
+                readSucceeded,
+                workspaceWriteSucceeded,
+                outsideReadDenied,
+                outsideWriteDenied,
+                childInAnyJob,
+                true,
+                descendantInAnyJob,
+                descendantReport.TokenIsAppContainer,
+                packageSidMatches,
+                descendant.ExitCode);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report));
-            return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied ? 0 : 81;
+            return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied &&
+                childInAnyJob && descendantInAnyJob && descendant.ExitCode == 0 &&
+                descendantReport.TokenIsAppContainer && packageSidMatches ? 0 : 81;
         }
         catch
         {
             return 82;
         }
     }
+
+    internal static int Grandchild(string[] args)
+    {
+        if (args.Length != 2) return 90;
+        try
+        {
+            using var process = Process.GetCurrentProcess();
+            if (!OpenProcessToken(process.Handle, 8, out var token))
+                Fail("OpenProcessToken(AppContainer grandchild)");
+            try
+            {
+                var appContainer = ReadTokenBoolean(token, 29);
+                var packageSid = ReadPackageSid(token);
+                File.WriteAllText(args[1], JsonSerializer.Serialize(new DescendantReport(appContainer, packageSid)));
+                Thread.Sleep(TimeSpan.FromSeconds(5));
+                return appContainer && !string.IsNullOrWhiteSpace(packageSid) ? 0 : 91;
+            }
+            finally
+            {
+                _ = CloseHandle(token);
+            }
+        }
+        catch
+        {
+            return 92;
+        }
+    }
+
+    private static bool ReadTokenBoolean(IntPtr token, int informationClass)
+    {
+        var buffer = Marshal.AllocHGlobal(sizeof(int));
+        try
+        {
+            if (!GetTokenInformation(token, informationClass, buffer, sizeof(int), out _))
+                Fail("GetTokenInformation(AppContainer boolean)");
+            return Marshal.ReadInt32(buffer) != 0;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    private static string ReadPackageSid(IntPtr token)
+    {
+        if (GetTokenInformation(token, 31, IntPtr.Zero, 0, out var required))
+        {
+            throw new InvalidOperationException("TokenAppContainerSid unexpectedly succeeded with an empty buffer.");
+        }
+        var sizingError = Marshal.GetLastWin32Error();
+        if (sizingError != 122 || required == 0)
+            throw new System.ComponentModel.Win32Exception(sizingError, "TokenAppContainerSid sizing failed.");
+        var buffer = Marshal.AllocHGlobal(checked((int)required));
+        try
+        {
+            if (!GetTokenInformation(token, 31, buffer, required, out _))
+                Fail("GetTokenInformation(TokenAppContainerSid)");
+            var sid = Marshal.ReadIntPtr(buffer);
+            if (sid == IntPtr.Zero || !ConvertSidToStringSidW(sid, out var text))
+                Fail("ConvertSidToStringSidW");
+            try
+            {
+                return Marshal.PtrToStringUni(text)
+                    ?? throw new InvalidDataException("Package SID string is empty.");
+            }
+            finally
+            {
+                _ = LocalFree(text);
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    private static void WaitForFile(string path, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (!File.Exists(path))
+        {
+            if (DateTime.UtcNow >= deadline)
+                throw new TimeoutException("Timed out waiting for AppContainer grandchild report.");
+            Thread.Sleep(20);
+        }
+    }
+
+    private static void Fail(string operation) =>
+        throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), operation + " failed.");
 
     private static bool IsAccessDenied(Action action)
     {
@@ -197,7 +339,9 @@ internal static class WorkspaceAclProbe
         var workspaceWrite = Path.Combine(paths.Workspace, "child-write.txt");
         if (!report.WorkspaceReadSucceeded || !report.WorkspaceWriteSucceeded ||
             !report.OutsideReadDenied || !report.OutsideWriteDenied ||
-            !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
+            !report.ChildInAnyJob || !report.DescendantCreated || !report.DescendantInAnyJob ||
+            !report.DescendantTokenIsAppContainer || !report.DescendantPackageSidMatches ||
+            report.DescendantExitCode != 0 || !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
             throw new InvalidOperationException("AppContainer workspace ACL acceptance failed: " +
                 JsonSerializer.Serialize(report));
         return new
@@ -206,9 +350,36 @@ internal static class WorkspaceAclProbe
             report.WorkspaceWriteSucceeded,
             report.OutsideReadDenied,
             report.OutsideWriteDenied,
+            report.ChildInAnyJob,
+            report.DescendantCreated,
+            report.DescendantInAnyJob,
+            report.DescendantTokenIsAppContainer,
+            report.DescendantPackageSidMatches,
+            report.DescendantExitCode,
             OutsideWriteTargetAbsent = !File.Exists(paths.OutsideWrite)
         };
     }
+
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetTokenInformation(IntPtr token, int informationClass, IntPtr information, uint length, out uint returnLength);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertSidToStringSidW(IntPtr sid, out IntPtr stringSid);
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr memory);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
 
     internal static void Cleanup(ProbePaths paths)
     {
