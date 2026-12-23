@@ -42,7 +42,7 @@ public sealed partial class BrokerIdempotencyLedger
                 source_id TEXT NOT NULL,
                 requested_offset INTEGER NOT NULL CHECK(requested_offset >= 0),
                 requested_maximum_bytes INTEGER NOT NULL CHECK(requested_maximum_bytes > 0),
-                outcome TEXT NOT NULL CHECK(outcome IN ('READ', 'UNKNOWN_SOURCE', 'CONTENT_INVALID')),
+                outcome TEXT NOT NULL CHECK(outcome IN ('READ', 'UNKNOWN_SOURCE', 'CONTENT_INVALID', 'DENIED')),
                 bytes_returned INTEGER NOT NULL CHECK(bytes_returned >= 0),
                 content_digest TEXT NULL,
                 occurred_at_utc TEXT NOT NULL,
@@ -182,6 +182,8 @@ public sealed partial class BrokerIdempotencyLedger
             DateTimeOffset.UtcNow);
         if (!authorization.IsAllowed)
         {
+            await AppendEvidenceReadAuditAsync(connection, transaction, request,
+                "DENIED", 0, null, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             var disposition = authorization.Decision switch
             {
