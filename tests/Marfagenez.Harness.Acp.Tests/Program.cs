@@ -329,6 +329,7 @@ internal static class Program
         try
         {
             var workspace = context.WorkspacePath;
+            var runRoot = context.RootPath;
             var stagedDirectory = context.StageDirectory(AppContext.BaseDirectory);
             var originalExecutable = Environment.ProcessPath
                 ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -374,6 +375,7 @@ internal static class Program
                 await agent.DisposeAsync().ConfigureAwait(false);
                 await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
                 Assert(child.HasExited, "Disposing the AppContainer ACP session terminates its descendant.");
+                Assert(!Directory.Exists(runRoot), "Disposing the ACP session removes its disposable AppContainer workspace.");
             }
         }
         finally
