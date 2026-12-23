@@ -12,7 +12,9 @@ Prove a narrow Windows launch sequence on the Windows CI runner:
 5. Before resuming, inspect the child token and verify AppContainer status, exact package SID, and expected Job Object membership.
 6. Resume only after every check passes, wait for a successful exit, close handles, and delete the disposable profile.
 
-The child receives a minimal environment (SystemRoot, WINDIR, PATH), no inherited handles, no broker endpoint, no workspace access and no network capability grant.
+The child receives a sorted minimal Unicode environment block with the AppContainer-local LOCALAPPDATA path (Packages/<profile>/AC), TEMP/TMP redirected to that profile's Temp directory, and only PATH/SystemRoot/WINDIR otherwise. This is required for Windows AppContainer process initialization; omitting LOCALAPPDATA can make CreateProcessW fail with ERROR_ENVVAR_NOT_FOUND (203). No inherited handles, broker endpoint, workspace access or network capability grant is provided.
+
+Microsoft references: [Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer) and [CreateProcessW](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw).
 
 ## Non-goals
 
