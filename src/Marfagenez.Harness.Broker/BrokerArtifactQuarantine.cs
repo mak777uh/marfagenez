@@ -61,9 +61,11 @@ public sealed class BrokerArtifactQuarantine
         string runId, string artifactId, string artifactClass, string mediaType,
         ReadOnlySpan<byte> content, DateTimeOffset createdAtUtc)
     {
+        var safeArtifactClass = artifactClass ?? string.Empty;
+        var safeMediaType = mediaType ?? string.Empty;
         if (!IsOpaqueId(runId) || !IsOpaqueId(artifactId) ||
-            !ArtifactClassPattern.IsMatch(artifactClass ?? string.Empty) ||
-            !AllowedMediaTypes.Contains(mediaType ?? string.Empty) ||
+            !ArtifactClassPattern.IsMatch(safeArtifactClass) ||
+            !AllowedMediaTypes.Contains(safeMediaType) ||
             content.Length is < 1 or > MaximumArtifactBytes ||
             createdAtUtc.Offset != TimeSpan.Zero)
             throw new ArgumentException("Artifact staging metadata or content bounds are invalid.");
@@ -75,8 +77,8 @@ public sealed class BrokerArtifactQuarantine
             if (_entries.TryGetValue(artifactId, out var existing))
             {
                 var old = existing.Descriptor;
-                if (old.RunId == runId && old.ArtifactClass == artifactClass &&
-                    old.MediaType == mediaType && old.CreatedAtUtc == createdAtUtc && old.ContentDigest == digest &&
+                if (old.RunId == runId && old.ArtifactClass == safeArtifactClass &&
+                    old.MediaType == safeMediaType && old.CreatedAtUtc == createdAtUtc && old.ContentDigest == digest &&
                     old.ByteLength == bytes.LongLength && existing.Bytes.AsSpan().SequenceEqual(bytes))
                     return old;
                 throw new InvalidOperationException("An artifact ID cannot be rebound to another run, payload, or metadata.");
@@ -86,8 +88,8 @@ public sealed class BrokerArtifactQuarantine
             if (used > _maximumRunBytes - bytes.LongLength)
                 throw new InvalidOperationException("The run-scoped quarantine byte quota is exhausted.");
 
-            var descriptor = new BrokerArtifactDescriptor(artifactId, runId, artifactClass,
-                mediaType, digest, bytes.LongLength, BrokerArtifactState.Staged, null, createdAtUtc);
+            var descriptor = new BrokerArtifactDescriptor(artifactId, runId, safeArtifactClass,
+                safeMediaType, digest, bytes.LongLength, BrokerArtifactState.Staged, null, createdAtUtc);
             _entries.Add(artifactId, new Entry { Descriptor = descriptor, Bytes = bytes });
             _runBytes[runId] = used + bytes.LongLength;
             return descriptor;
