@@ -113,15 +113,15 @@ internal static class Program
 
         try
         {
-            var workspaceId = WorkspaceScanner.ComputeWorkspaceId(workspace);
-            var indexRoot = ResolveIndexRoot(requestedIndexRoot, workspaceId);
-
             if (operation == "inventory")
             {
                 var manifest = WorkspaceScanner.Scan(workspace, maxFileBytes);
                 Console.Out.WriteLine(JsonSerializer.Serialize(manifest, JsonOptions));
                 return 0;
             }
+
+            var workspaceId = WorkspaceScanner.ComputeWorkspaceId(workspace);
+            var indexRoot = ResolveIndexRoot(requestedIndexRoot, workspaceId);
 
             if (operation == "status")
             {
