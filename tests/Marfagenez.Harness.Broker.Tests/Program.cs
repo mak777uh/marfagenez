@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Marfagenez.Harness.Broker;
 using Microsoft.Data.Sqlite;
 
@@ -102,14 +103,29 @@ internal static class Program
     }
 
     private static string TaskDescribeResponse(Guid operationId, long requestsRemaining) =>
-        "{\\"schemaVersion\\":1,\\"operationId\\":\\"" + operationId.ToString("D") +
-        "\\",\\"bindingDigest\\":\\"" + Digest +
-        "\\",\\"decision\\":\\"allowed\\",\\"operation\\":\\"task.describe\\"," +
-        "\\"reasonCode\\":\\"NONE\\",\\"result\\":{\\"objective\\":\\"verified\\"," +
-        "\\"scope\\":[],\\"acceptance\\":[],\\"nonGoals\\":[]}," +
-        "\\"quota\\":{\\"requestsRemaining\\":" +
-        requestsRemaining.ToString(System.Globalization.CultureInfo.InvariantCulture) +
-        ",\\"bytesReadRemaining\\":4094,\\"artifactBytesRemaining\\":0,\\"artifactsRemaining\\":0}}";
+        JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            operationId = operationId.ToString("D"),
+            bindingDigest = Digest,
+            decision = "allowed",
+            operation = BrokerOperations.TaskDescribe,
+            reasonCode = "NONE",
+            result = new
+            {
+                objective = "verified",
+                scope = Array.Empty<string>(),
+                acceptance = Array.Empty<string>(),
+                nonGoals = Array.Empty<string>()
+            },
+            quota = new
+            {
+                requestsRemaining,
+                bytesReadRemaining = 4094L,
+                artifactBytesRemaining = 0L,
+                artifactsRemaining = 0L
+            }
+        });
 
     private static async Task TestLedgerSchemaMigration()
     {
