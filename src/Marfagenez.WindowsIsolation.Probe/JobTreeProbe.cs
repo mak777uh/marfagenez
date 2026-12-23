@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
+#pragma warning disable CS0649
+
 internal static class JobTreeProbe
 {
     private const int JobObjectExtendedLimitInformation = 9;
