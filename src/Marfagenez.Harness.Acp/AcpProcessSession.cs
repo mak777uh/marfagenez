@@ -75,8 +75,18 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _permissionPolicyTimeout = permissionPolicyTimeout;
         _cancellationGracePeriod = cancellationGracePeriod;
         _permissionPolicy = permissionPolicy ?? DefaultPermissionPolicyAsync;
+        _process.Exited += OnRootProcessExited;
+        if (_process.HasExited)
+            OnRootProcessExited(_process, EventArgs.Empty);
         _readerTask = Task.Run(ReadLoopAsync);
         _stderrTask = Task.Run(DrainStderrAsync);
+    }
+
+    private void OnRootProcessExited(object? sender, EventArgs args)
+    {
+        try { _job.Terminate(0xE0AC); }
+        catch (ObjectDisposedException) { }
+        catch (Win32Exception) { }
     }
 
     public AcpAgentCapabilities? Capabilities { get; private set; }
@@ -834,6 +844,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         // Closing the only non-inheritable Job Object handle kills descendants even
         // when the root agent has already exited.
         _job.Dispose();
+        _process.Exited -= OnRootProcessExited;
 
         try
         {
