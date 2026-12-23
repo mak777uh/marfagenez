@@ -171,8 +171,6 @@ internal static class Program
                     CumulativeIntakeMicrograms = materialBalance.CumulativeIntakeMicrograms,
                     FinalState = materialBalance.FinalState
                 },
-                AnalyticRecoveryGridCases = recoveryGridCases,
-                InsufficientReserveRejected = insufficientReserveRejected,
                 RecoveryBoundGrid = new { ConfigSha256 = sweepConfigHash, Results = recoveryBoundGrid },
                 Interpretation = "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; same per-process repair capacities redirected to non-critical decoys do not. This is a model result, not a biological law or empirical claim."
             };
