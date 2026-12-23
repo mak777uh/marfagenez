@@ -39,6 +39,11 @@ public static class WorkspaceScanner
         }
 
         var workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspacePath);
+        if (IsImmutableArchiveWorkspace(workspaceRoot))
+        {
+            throw new ArgumentException("The immutable marfagenez1 archive cannot be indexed as a workspace.", nameof(workspacePath));
+        }
+
         var workspaceId = HashText(workspaceRoot.ToUpperInvariant());
 
         var files = new List<FileSnapshot>();
