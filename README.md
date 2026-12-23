@@ -8,6 +8,14 @@
 
 `marfagenez1/` — read-only archive: не запускайте оттуда runtime, скрипты или workflow. Новые case cards и импорты должны ссылаться на архивные данные через SHA/provenance.
 
+Первичная локальная инвентаризация установленных native harnesses (H0 discovery, только чтение):
+
+```powershell
+pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
+```
+
+Команда проверяет только известные алиасы в локальных фиксированных каталогах PATH и стандартные uninstall-записи HKLM/HKCU; записывает локальные пути, SHA-256 и доступные version metadata. Она не запускает harnesses, не вызывает `--version`, не читает их конфиги, credentials, сессии, plugins или skills, не выполняет Authenticode trust/revocation evaluation и не делает сетевых запросов. Имена и uninstall-записи — эвристика: `NOT_FOUND_BY_THIS_DISCOVERY` не доказывает отсутствие продукта. Отчёт может содержать локальные пути; не коммить его в репозиторий. Это только установка/discovery часть H0, не одобрение harness для автономной работы.
+
 Научная цель L1–L4 не меняется. Практическая полезность системы, математическая корректность и эмпирическое подтверждение остаются разными классами утверждений.
 
 Marfagenez строит собственный Code Intelligence Engine на C#/.NET 10 + SQLite: собственные граф, индекс, provenance, CLI и brokered MCP-интерфейс для native harnesses. Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter, SCIP и LSP-проекты — возможные доноры отдельных компонентов/форматов, а не обязательные runtime-зависимости. Каждый заимствованный компонент проходит pinned-source, per-file license, attribution и Windows/accuracy/security gates. См. spec/OWNED-CODE-INTELLIGENCE.md и ADR/0004-owned-code-intelligence.md.
