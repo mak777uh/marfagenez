@@ -1789,3 +1789,14 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added a regression fixture with 80 long anonymous-type properties and asserts every extracted relation display stays within the storage contract.
 - Reapplied EXP-003 on this branch and retained both diagnostic layers. The index validator remains strict; no files or relation checks are excluded or weakened.
 - Require fresh Windows CI for the exact new head. Merge only after full CI passes and scientific output is inspected.
+
+
+### 18.25. Task-journal schema v2 migration implementation candidate (2026-12-24)
+
+- Advance task-journal schema to v2 in the existing SQLite BEGIN IMMEDIATE initialization transaction. Fresh databases are initialized through the same v1-to-v2 path.
+- Preserve v1 event/checkpoint history as a deterministic, explicitly unordered per-task set commitment; no historical cross-table interleaving is inferred from timestamps.
+- Encode typed canonical legacy rows with strict UTF-8, tagged length-prefixed fields, big-endian integers, null/empty distinction and normalized UTC round-trip timestamps.
+- Create per-task journal heads and a shared-order v2 entries table; anchor the initial head to the legacy baseline hash and start next_sequence at 1.
+- Freeze v1 event/checkpoint inserts after migration while retaining legacy reads; v2 entries are append-only and actor references are constrained to the same task.
+- Add independent baseline recomputation, idempotent reopen, exact legacy counts, v1 write-freeze, event tamper detection and malformed-timestamp transaction-rollback tests.
+- This branch still requires exact-head Windows CI. No v2 append writer, full ordered chain verifier, authenticated ACP actor/session binding or recovery orchestration is claimed.
