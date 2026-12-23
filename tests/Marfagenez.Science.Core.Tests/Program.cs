@@ -218,15 +218,27 @@ internal static class Program
         Console.WriteLine("[PASS] " + message);
     }
 
-    public sealed record ExperimentDefinition(
-        int SchemaVersion,
-        string ExperimentId,
-        string ModelVersion,
-        UnitDefinition Units,
-        CycleParameters Parameters,
-        CycleState InitialState,
-        CycleDisturbance Disturbance,
-        int MaximumRecoverySteps);
+}
 
-    public sealed record UnitDefinition(string TimeStep, string Integrity, string Energy);
+internal sealed class ExperimentDefinition
+{
+    public ExperimentDefinition() { }
+
+    public int SchemaVersion { get; set; }
+    public string ExperimentId { get; set; } = string.Empty;
+    public string ModelVersion { get; set; } = string.Empty;
+    public UnitDefinition Units { get; set; } = new();
+    public CycleParameters Parameters { get; set; } = null!;
+    public CycleState InitialState { get; set; } = null!;
+    public CycleDisturbance Disturbance { get; set; } = null!;
+    public int MaximumRecoverySteps { get; set; }
+}
+
+internal sealed class UnitDefinition
+{
+    public UnitDefinition() { }
+
+    public string TimeStep { get; set; } = string.Empty;
+    public string Integrity { get; set; } = string.Empty;
+    public string Energy { get; set; } = string.Empty;
 }
