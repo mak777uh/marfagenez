@@ -36,8 +36,14 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<string, ManagedAgent> _agents = new(StringComparer.Ordinal);
+    private readonly CancellationTokenSource _monitorCancellation = new();
+    private readonly Task _monitorTask;
     private string? _mainAgentId;
     private bool _disposed;
+
+    public HarnessGroupSupervisor() => _monitorTask = Task.Run(MonitorMainAsync);
+
+    public string? LastSupervisorError { get; private set; }
 
     public async Task<HarnessAgentSnapshot> StartMainAsync(
         string agentId,
@@ -205,8 +211,14 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
                 return;
             if (string.Equals(agentId, _mainAgentId, StringComparison.Ordinal))
             {
-                await DisposeAgentsCoreAsync().ConfigureAwait(false);
-                _mainAgentId = null;
+                try
+                {
+                    await DisposeAgentsCoreAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    _mainAgentId = null;
+                }
                 return;
             }
             var agent = _agents[agentId];
@@ -221,19 +233,37 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        Exception? cleanupError = null;
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
             if (_disposed)
                 return;
             _disposed = true;
-            await DisposeAgentsCoreAsync().ConfigureAwait(false);
+            _monitorCancellation.Cancel();
+            try
+            {
+                await DisposeAgentsCoreAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                cleanupError = exception;
+            }
             _mainAgentId = null;
         }
         finally
         {
             _gate.Release();
         }
+        try
+        {
+            await _monitorTask.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_monitorCancellation.IsCancellationRequested)
+        {
+        }
+        if (cleanupError is not null)
+            throw cleanupError;
     }
 
     private async Task<HarnessAgentSnapshot> StartAgentCoreAsync(
@@ -288,10 +318,59 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 
     private async Task DisposeAgentsCoreAsync()
     {
+        List<Exception>? errors = null;
         foreach (var agent in _agents.Values.Reverse().ToArray())
         {
             _agents.Remove(agent.AgentId);
-            await agent.Session.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                await agent.Session.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (errors ??= []).Add(exception);
+            }
+        }
+        if (errors is not null)
+            throw new AggregateException("One or more harness sessions failed to dispose cleanly.", errors);
+    }
+
+    private async Task MonitorMainAsync()
+    {
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(250), _monitorCancellation.Token).ConfigureAwait(false);
+                await _gate.WaitAsync(_monitorCancellation.Token).ConfigureAwait(false);
+                try
+                {
+                    if (_disposed)
+                        return;
+                    if (_mainAgentId is not null && _agents.TryGetValue(_mainAgentId, out var main) && main.Session.HasExited)
+                    {
+                        try
+                        {
+                            await DisposeAgentsCoreAsync().ConfigureAwait(false);
+                        }
+                        catch (Exception exception)
+                        {
+                            LastSupervisorError = exception.Message;
+                        }
+                        finally
+                        {
+                            _mainAgentId = null;
+                        }
+                    }
+                }
+                finally
+                {
+                    _gate.Release();
+                }
+            }
+        }
+        catch (OperationCanceledException) when (_monitorCancellation.IsCancellationRequested)
+        {
         }
     }
 
