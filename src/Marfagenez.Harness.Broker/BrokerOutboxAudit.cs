@@ -46,6 +46,41 @@ public sealed partial class BrokerIdempotencyLedger
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    private static async Task AppendCurrentOutboxAuditAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string effectId,
+        string? eventType,
+        string priorState,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT run_id, state, attempt, lease_expires_at_utc
+            FROM broker_outbox WHERE effect_id = $effect;
+            """;
+        command.Parameters.AddWithValue("$effect", effectId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            throw new InvalidDataException("Outbox item disappeared before its audit event was appended.");
+        var runId = reader.GetString(0);
+        var nextState = reader.GetString(1);
+        var attempt = reader.GetInt32(2);
+        var leaseExpiry = reader.IsDBNull(3) ? null : reader.GetString(3);
+        await reader.DisposeAsync();
+        var resolvedType = eventType ?? nextState switch
+        {
+            "Pending" => "RETRY_SCHEDULED",
+            "DeadLetter" => "DEAD_LETTERED",
+            "Cancelled" => "CANCELLED",
+            "Delivered" => "DELIVERED",
+            _ => throw new InvalidDataException("Unsupported outbox audit transition.")
+        };
+        await AppendOutboxAuditAsync(connection, transaction, effectId, runId,
+            resolvedType, priorState, nextState, attempt, leaseExpiry, cancellationToken);
+    }
+
     private static async Task AppendOutboxAuditAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
