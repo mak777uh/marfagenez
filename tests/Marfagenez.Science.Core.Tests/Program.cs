@@ -203,11 +203,15 @@ internal static class Program
 
             while (!recovered && observedSteps < sweep.Parameters.SimulationHorizonSteps)
             {
-                state = RegenerativeCycleModel.Step(
+                var recoveryStep = RegenerativeCycleModel.Step(
                     state, parameters, CycleDisturbance.None,
-                    RepairTopology.RegenerativeClosure).State;
+                    RepairTopology.RegenerativeClosure);
+                state = recoveryStep.State;
                 observedSteps++;
                 recovered = RegenerativeCycleModel.IsOperational(state, parameters);
+                if (!recovered && !recoveryStep.Activity.P1 &&
+                    !recoveryStep.Activity.P2 && !recoveryStep.Activity.P3)
+                    break;
             }
 
             cases++;
