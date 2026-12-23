@@ -56,7 +56,7 @@ public sealed record BrokerAuditEvent(
 /// </summary>
 public sealed partial class BrokerIdempotencyLedger
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
     private const int MaximumResponseBytes = 1_048_576;
     private readonly string _connectionString;
     private static readonly Lazy<bool> SqliteProvider = new(() =>
@@ -402,7 +402,23 @@ public sealed partial class BrokerIdempotencyLedger
                     FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE CASCADE
                 ) WITHOUT ROWID;
 
-                PRAGMA user_version = 2;
+
+                CREATE TABLE broker_run_lifecycle_audit (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    event_type TEXT NOT NULL CHECK(event_type IN ('REGISTERED', 'REVOKED', 'STATE_TRANSITION')),
+                    prior_status TEXT NULL,
+                    next_status TEXT NULL,
+                    revoked INTEGER NOT NULL CHECK(revoked IN (0, 1)),
+                    binding_digest TEXT NOT NULL CHECK(length(binding_digest) = 64),
+                    occurred_at_utc TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                    event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                );
+                CREATE INDEX broker_run_lifecycle_audit_run_sequence
+                    ON broker_run_lifecycle_audit(run_id, sequence);
+
+                PRAGMA user_version = 3;
                 """;
             await schema.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -469,6 +485,30 @@ public sealed partial class BrokerIdempotencyLedger
                 ) WITHOUT ROWID;
 
                 PRAGMA user_version = 2;
+                """;
+            await migration.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        else if (version == 2)
+        {
+            await using var migration = connection.CreateCommand();
+            migration.Transaction = transaction;
+            migration.CommandText = """
+                CREATE TABLE broker_run_lifecycle_audit (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    event_type TEXT NOT NULL CHECK(event_type IN ('REGISTERED', 'REVOKED', 'STATE_TRANSITION')),
+                    prior_status TEXT NULL,
+                    next_status TEXT NULL,
+                    revoked INTEGER NOT NULL CHECK(revoked IN (0, 1)),
+                    binding_digest TEXT NOT NULL CHECK(length(binding_digest) = 64),
+                    occurred_at_utc TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                    event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                );
+                CREATE INDEX broker_run_lifecycle_audit_run_sequence
+                    ON broker_run_lifecycle_audit(run_id, sequence);
+                PRAGMA user_version = 3;
                 """;
             await migration.ExecuteNonQueryAsync(cancellationToken);
         }
