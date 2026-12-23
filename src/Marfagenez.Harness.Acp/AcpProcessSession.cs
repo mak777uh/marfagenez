@@ -124,6 +124,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
                 if (launch is not null)
                 {
                     launch.StandardInput.Dispose();
+                    try { await launch.Process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false); }
+                    catch (TimeoutException)
+                    {
+                        try { if (!launch.Process.HasExited) launch.Process.Kill(entireProcessTree: true); }
+                        catch (InvalidOperationException) { }
+                        catch (Win32Exception) { }
+                    }
                     launch.StandardOutput.Dispose();
                     launch.StandardError.Dispose();
                     launch.Process.Dispose();
