@@ -85,7 +85,9 @@ Do not run harnesses elevated. The supervisor must not grant privileges to a chi
 
 The ACP adapter no longer uses the post-start Process.Start then AssignProcessToJobObject sequence. Its current native launch path uses CreateProcessW with STARTUPINFOEX, CREATE_SUSPENDED, PROC_THREAD_ATTRIBUTE_JOB_LIST and PROC_THREAD_ATTRIBUTE_HANDLE_LIST. It verifies membership against the exact parent-held Job Object handle before resuming the initial thread. A Windows CI sentinel-handle test confirms that an intentionally inheritable non-stdio file handle is not visible in the child.
 
-This closes the adapter's post-start Job Object assignment window and proves the tested stdio handle allowlist. It is not the final H4 launch path: the current ACP path does not yet compose AppContainer/LPAC or restricted tokens, verify effective token/package identity, set process mitigations, enforce active-process/resource limits, or prove hostile-process resistance.
+The ACP path also accepts an optional per-run `WindowsAppContainerRunContext`: a unique profile with zero declared capabilities, a workspace DACL, and profile-local temp/data directories. `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` is passed at creation; before resume, the adapter verifies `TokenIsAppContainer`, exact `TokenAppContainerSid`, zero `TokenCapabilities`, and Job Object membership. The test stages the mock agent in the workspace, verifies workspace write/protected-sibling denial, spawns an AppContainer descendant, verifies the same package SID and Job membership, and checks tree cleanup.
+
+This closes the adapter's post-start Job Object assignment window and adds a first integrated AppContainer profile/workspace path. It is not H4: AppContainer use is optional, no LPAC/restricted-token composition or process mitigations/resource limits are present, network/registry/credential denial is not yet demonstrated, and hostile-process/reparse/hardlink/TOCTOU/crash-recovery behavior remains unproven.
 
 The remaining H4 launch work must use STARTUPINFOEX and creation-time attributes:
 

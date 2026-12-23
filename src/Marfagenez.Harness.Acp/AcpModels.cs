@@ -9,6 +9,13 @@ public sealed record AcpLaunchSpec
     public IReadOnlyList<string> Arguments { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, string> EnvironmentOverrides { get; init; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Optional per-run AppContainer profile/workspace. After launch validation, StartAsync
+    /// consumes the context: it is disposed on launch failure or with the returned session.
+    /// Without this property the process runs as the current Windows identity and is not sandboxed.
+    /// </summary>
+    public WindowsAppContainerRunContext? AppContainerContext { get; init; }
     public TimeSpan InitializeTimeout { get; init; } = TimeSpan.FromSeconds(20);
     public TimeSpan RequestTimeout { get; init; } = TimeSpan.FromMinutes(30);
     public TimeSpan PermissionPolicyTimeout { get; init; } = TimeSpan.FromSeconds(30);
