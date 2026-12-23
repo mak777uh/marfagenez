@@ -23,6 +23,7 @@ internal static class Program
 
     private static object Run()
     {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The isolation probe is Windows-only.");
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Current probe executable path is unavailable.");
         if (!File.Exists(exe)) throw new FileNotFoundException("Probe executable missing.", exe);
         var name = "MfzProbe_" + Guid.NewGuid().ToString("N");
