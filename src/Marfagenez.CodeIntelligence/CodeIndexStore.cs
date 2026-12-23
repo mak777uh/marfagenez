@@ -1261,8 +1261,16 @@ public sealed class CodeIndexStore
         {
             ValidateRelativePath(relation.ProjectRoot, allowWorkspaceRoot: true);
             ValidateRelativePath(relation.EvidenceRelativePath, allowWorkspaceRoot: false);
+            var evidenceFileFound = sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file);
+            var sourceSymbolKnown = relation.SourceSymbolId is null ||
+                (symbolProjectRoots.TryGetValue(relation.SourceSymbolId, out var sourceRoot) &&
+                 string.Equals(sourceRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase));
+            var targetSymbolKnown = relation.TargetSymbolId is null ||
+                (symbolProjectRoots.TryGetValue(relation.TargetSymbolId, out var targetRoot) &&
+                 string.Equals(targetRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase));
+            var evidenceFileBytes = evidenceFileFound ? file!.SizeBytes : -1;
             if (!IsWithinProjectRoot(relation.EvidenceRelativePath, relation.ProjectRoot) ||
-                !sourceFiles.TryGetValue(relation.EvidenceRelativePath, out var file) ||
+                !evidenceFileFound ||
                 relation.RelationKind is not ("CALLS" or "REFERENCES") ||
                 relation.ResolutionState is not (
                     "COMPILER_RESOLVED" or
@@ -1275,18 +1283,19 @@ public sealed class CodeIndexStore
                 relation.TargetDisplay.Length > 1024 ||
                 relation.ByteStart < 0 ||
                 relation.ByteEnd < relation.ByteStart ||
-                relation.ByteEnd > file.SizeBytes ||
+                relation.ByteEnd > evidenceFileBytes ||
                 relation.LineStart < 1 ||
                 relation.LineEnd < relation.LineStart ||
-                (relation.SourceSymbolId is not null &&
-                    (!symbolProjectRoots.TryGetValue(relation.SourceSymbolId, out var sourceProjectRoot) ||
-                     !string.Equals(sourceProjectRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase))) ||
-                (relation.TargetSymbolId is not null &&
-                    (!symbolProjectRoots.TryGetValue(relation.TargetSymbolId, out var targetProjectRoot) ||
-                     !string.Equals(targetProjectRoot, relation.ProjectRoot, StringComparison.OrdinalIgnoreCase))) ||
+                !sourceSymbolKnown ||
+                !targetSymbolKnown ||
                 (relation.ResolutionState == "COMPILER_RESOLVED" && relation.TargetSymbolId is null))
             {
-                throw new ArgumentException($"Invalid C# relation: {relation.EvidenceRelativePath}", nameof(index));
+                throw new ArgumentException(
+                    $"Invalid C# relation: {relation.EvidenceRelativePath}; project={relation.ProjectRoot}; " +
+                    $"range={relation.ByteStart}..{relation.ByteEnd}; fileBytes={evidenceFileBytes}; " +
+                    $"sourceKnown={sourceSymbolKnown}; targetKnown={targetSymbolKnown}; " +
+                    $"kind={relation.RelationKind}; state={relation.ResolutionState}; target={relation.TargetDisplay}",
+                    nameof(index));
             }
         }
 
