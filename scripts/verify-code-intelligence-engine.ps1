@@ -94,6 +94,8 @@ try {
         throw 'The index status is not bound to the returned source snapshot.'
     }
 
+    $statusDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
+    $statusHashBefore = (Get-FileHash -LiteralPath $statusDatabasePath -Algorithm SHA256).Hash
     $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
     $statusOutput = & $entrypoint @statusArguments 2>$null
     if ($LASTEXITCODE -ne 0) {
@@ -102,6 +104,11 @@ try {
     $status = (($statusOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($status.Operation -ne 'status' -or $status.Status.GenerationId -ne $indexed.Status.GenerationId) {
         throw 'The status command did not read back the active generation.'
+    }
+
+    $statusHashAfter = (Get-FileHash -LiteralPath $statusDatabasePath -Algorithm SHA256).Hash
+    if ($statusHashBefore -ne $statusHashAfter) {
+        throw 'The status command changed the SQLite database file.'
     }
 
     $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
