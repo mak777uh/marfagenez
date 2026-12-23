@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.0 — Task Journal Contract merged; strict checkpoint validation core under implementation  
+**Версия:** 4.1 — SQLite task-journal schema merged; transactional API contract specified  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1710,3 +1710,33 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - SQLite constraints/triggers enforce one main agent plus at most four direct subagents, immutable agent identity, explicit task/agent/lease transitions, monotonic lease epochs, one active lease and active current-epoch session lease for checkpoint writes (expiry remains an in-transaction kernel authorization check), append-only records and conflicting file-claim rejection.
 - Tests create a real temporary SQLite database and exercise schema initialization/reopen, task/agent/lease guards, stale lease rejection, checkpoint/event immutability and exclusive/shared-read-only claim behavior.
 - This is schema and constraint foundation only. No public/runtime mutation API, full hash-chain verifier, atomic broker authorization+idempotency+audit transaction, recovery snapshot, workspace reconciliation or process liveness is implemented.
+
+
+### 18.17. Task Journal transactional API contract (2026-12-24)
+
+**PR #79 — SQLite schema v1 merged**
+- Exact PR head: `aed262c3e4442dcbb7b665e73cae82dbcd977fd4`.
+- Exact-head Windows CI: run `51304500017`, success; job `windows-contract` completed successfully.
+- Merge commit: `3e07881471ea9e45270e3f9e649f16b2e4d2da86`.
+- Schema initialization is separate from the existing broker schema version. Temporary-SQLite tests cover reopen, identity/parent/team limits, task/agent/lease transitions, monotonic lease epochs, active-lease checkpoint guards, append-only records and file-claim conflicts.
+- Explicit limit: schema and database constraints only; no authorized runtime mutation API, full journal verifier, atomic broker audit/idempotency integration, workspace reconciliation or restart recovery.
+
+**PR #78 — EXP-003 was closed without merge**
+- The 26,244-case recovery-bound challenge is not present in the current master tree and must not be reported as accepted scientific evidence.
+- Reopen it from current master as a fresh PR after reviewing the diff and reconciling its experiment/config/result artifacts. Preserve its claim boundary: a deterministic finite-grid challenge, not a proof over all parameter values or biological evidence.
+
+**PR #80 — transactional API contract, implementation proposal**
+- Branch: `ext/task-journal-transaction-api-contract`.
+- Adds `spec/TASK-JOURNAL-TRANSACTIONAL-API-CONTRACT.md`, defining broker-derived actor identity, closed operation allowlist, current-authority recheck before idempotent replay, `BEGIN IMMEDIATE` mutation protocol, atomic quotas/event/checkpoint/audit/idempotency, domain-separated hash-chain verification, and fail-closed recovery classification.
+- Identifies a concrete schema-v1 gap: separate event and checkpoint tables do not establish an unambiguous total order. A shared journal sequence or migration is required before full-chain verification.
+- Adds the contract to `run.ps1 verify` required-file manifest.
+- This PR is design/acceptance clarification only; no runtime API or recovery capability is claimed.
+
+**Next implementation sequence**
+1. Review and add a shared journal sequence migration with crash-safe migration tests.
+2. Add a transaction-aware broker authorization/audit primitive; do not call the existing audit API in a second transaction.
+3. Implement task creation and broker-issued agent/session leases first, then checkpoint append with current lease revalidation.
+4. Add full chain verifier and tamper/truncation tests before exposing journal reads.
+5. Implement recovery as classification/reconciliation only; process liveness comes from Windows Job/process handles, never lease timestamps.
+6. In parallel, re-open EXP-003 from master; keep scientific model challenges separate from agent-infrastructure acceptance.
+
