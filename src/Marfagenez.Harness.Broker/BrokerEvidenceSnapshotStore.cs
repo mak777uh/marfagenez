@@ -159,7 +159,8 @@ public sealed partial class BrokerIdempotencyLedger
         if (request.OperationId == Guid.Empty || request.Offset < 0 ||
             request.MaximumBytes is < 1 or > BrokerEvidenceSnapshotCatalog.MaximumReadBytes ||
             string.IsNullOrWhiteSpace(request.SourceId) ||
-            request.Offset > long.MaxValue - request.MaximumBytes)
+            request.Offset > long.MaxValue - request.MaximumBytes ||
+            request.Offset > BrokerEvidenceSnapshotCatalog.MaximumSnapshotBytes)
             return BrokerEvidenceReadResult.Failure(BrokerEvidenceReadDisposition.Invalid, BrokerDenyReason.InvalidRequest);
 
         var synthetic = JsonSerializer.SerializeToUtf8Bytes(new
@@ -198,12 +199,6 @@ public sealed partial class BrokerIdempotencyLedger
         byte[]? bytes = null;
         BrokerEvidenceSourceDescriptor? descriptor = null;
         string outcome;
-        if (request.Offset > BrokerEvidenceSnapshotCatalog.MaximumSnapshotBytes)
-        {
-            outcome = "READ";
-            bytes = Array.Empty<byte>();
-        }
-        else
         {
             await using var read = connection.CreateCommand();
             read.Transaction = transaction;
