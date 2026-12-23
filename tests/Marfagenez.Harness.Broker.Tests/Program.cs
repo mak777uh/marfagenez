@@ -121,7 +121,7 @@ internal static class Program
         inputCopy[0] = (byte)'X';
         var copied = catalog.Resolve(request with { SourceId = "source-immutable",
             OperationId = Guid.Parse("50000000-0000-0000-0000-000000000003"),
-            MaximumBytes = 512 }, CreateBinding(), CreateAuthority(), Now);
+            MaximumBytes = 512 }, CreateBinding(allowedSourceIds: ["source-A", "source-immutable"]), CreateAuthority(), Now);
         Assert(copied.Disposition == BrokerEvidenceReadDisposition.Read &&
                Encoding.UTF8.GetString(copied.Content) == "immutable input",
             "The catalog copies caller-owned buffers and cannot be mutated through the intake array.");
@@ -809,6 +809,21 @@ internal static class Program
         }
     }
 
+    private static void ExpectThrows<TException>(Action action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        throw new InvalidOperationException(message);
+    }
+
     private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
         where TException : Exception
     {
@@ -920,7 +935,7 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
@@ -929,7 +944,7 @@ internal static class Program
         };
         return new BrokerRunBinding(
             "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
-            grants.Keys, grants, ["source-A"]);
+            grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
     }
 
     private static BrokerRunAuthority CreateAuthority(
