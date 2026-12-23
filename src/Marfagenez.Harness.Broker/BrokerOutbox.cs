@@ -142,6 +142,24 @@ public sealed partial class BrokerIdempotencyLedger
         await using var transaction = connection.BeginTransaction(deferred: false);
         var now = DateTimeOffset.UtcNow;
         var nowText = now.ToString("O", CultureInfo.InvariantCulture);
+        var unavailableEffects = new List<string>();
+        await using (var selectUnavailable = connection.CreateCommand())
+        {
+            selectUnavailable.Transaction = transaction;
+            selectUnavailable.CommandText = """
+                SELECT o.effect_id FROM broker_outbox o
+                WHERE o.state IN ('Pending', 'Leased')
+                  AND (o.state = 'Pending' OR o.lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM broker_runs r
+                      WHERE r.run_id = o.run_id
+                        AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now);
+                """;
+            selectUnavailable.Parameters.AddWithValue("$now", nowText);
+            await using var unavailableReader = await selectUnavailable.ExecuteReaderAsync(cancellationToken);
+            while (await unavailableReader.ReadAsync(cancellationToken))
+                unavailableEffects.Add(unavailableReader.GetString(0));
+        }
         await using (var cancelUnavailable = connection.CreateCommand())
         {
             cancelUnavailable.Transaction = transaction;
@@ -159,7 +177,24 @@ public sealed partial class BrokerIdempotencyLedger
             cancelUnavailable.Parameters.AddWithValue("$now", nowText);
             await cancelUnavailable.ExecuteNonQueryAsync(cancellationToken);
         }
+        foreach (var unavailableEffect in unavailableEffects)
+            await AppendCurrentOutboxAuditAsync(connection, transaction, unavailableEffect,
+                "CANCELLED", null, cancellationToken);
 
+        var exhaustedEffects = new List<string>();
+        await using (var selectExhausted = connection.CreateCommand())
+        {
+            selectExhausted.Transaction = transaction;
+            selectExhausted.CommandText = """
+                SELECT effect_id FROM broker_outbox
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                """;
+            selectExhausted.Parameters.AddWithValue("$now", nowText);
+            selectExhausted.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
+            await using var exhaustedReader = await selectExhausted.ExecuteReaderAsync(cancellationToken);
+            while (await exhaustedReader.ReadAsync(cancellationToken))
+                exhaustedEffects.Add(exhaustedReader.GetString(0));
+        }
         await using (var exhaust = connection.CreateCommand())
         {
             exhaust.Transaction = transaction;
@@ -173,6 +208,9 @@ public sealed partial class BrokerIdempotencyLedger
             exhaust.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
             await exhaust.ExecuteNonQueryAsync(cancellationToken);
         }
+        foreach (var exhaustedEffect in exhaustedEffects)
+            await AppendCurrentOutboxAuditAsync(connection, transaction, exhaustedEffect,
+                "DEAD_LETTERED", "Leased", cancellationToken);
 
         var candidates = new List<string>();
         await using (var select = connection.CreateCommand())
@@ -224,7 +262,7 @@ public sealed partial class BrokerIdempotencyLedger
             if (item is not null)
             {
                 await AppendOutboxAuditAsync(connection, transaction, item.EffectId, item.RunId,
-                    "LEASE_ACQUIRED", null, "Leased", item.Attempt,
+                    "LEASE_ACQUIRED", item.Attempt == 1 ? "Pending" : "Leased", "Leased", item.Attempt,
                     item.LeaseExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture), cancellationToken);
                 claimed.Add(item);
             }
