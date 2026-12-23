@@ -1517,8 +1517,9 @@ Legacy импортируется выборочно, read-only:
 - [ ] Явно исследовать альтернативы: пассивная устойчивость, внешнее субсидирование, surplus choice, memory-only, selection visibility, resource cap, process coupling and boundary-mediated exchange.
 - [x] For EXP-001, define an operational model boundary, integer units, equal-capacity misaligned control, differentiating prediction, falsifiers and applicability limits.
 - [ ] Extend this discipline to every hypothesis and model object.
-- [x] Add deterministic Windows CI runner for EXP-001 with machine-readable config, exact config SHA-256, integer arithmetic, JSON output and replayable parameter grid.
-- [ ] Generalize the runner with pinned environment/toolchain metadata, raw-output retention, failure taxonomy and independent replay artifacts.
+- [x] Add deterministic Windows CI runner for EXP-001 with machine-readable config, exact config SHA-256, integer arithmetic, JSON output and replayable parameter grid; first exact-head run 51276485034 passed with 54 assertions.
+- [x] Preserve the first run report with source commit, workflow run ID and config digest.
+- [ ] Re-run the final PR head including the committed report; generalize the runner with pinned environment/toolchain metadata, raw-output retention, failure taxonomy and independent replay artifacts.
 - [ ] Развести smoke/small diagnostic/confirmatory/large experiment; preregistration and independent review before confirmatory.
 - [ ] Перенести Lean proofs в единый import-connected graph; устранить disconnected/duplicate theorem surfaces и проверить Rust↔Lean semantic boundary. Ни один theorem count не является мерой научного прогресса.
 - [ ] Для каждого математического объекта фиксировать доказано / вычислительно проверено / эмпирически поддержано / гипотеза / контрпример / UNKNOWN.
@@ -1630,6 +1631,9 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 **First scientific vertical — implementation in progress on `ext/science-regenerative-closure-v2`**
 - Added `Marfagenez.Science.Core`: deterministic integer fixed-point model `regenerative-cycle-v1` with three processes, three critical constraints, three decoy constraints, energy store, explicit P1→P2→P3 execution order, damage and pulse disturbance.
 - Added machine-readable EXP-001 configuration and protocol. Model implementation preceded the written protocol; predictions/outcome rules were fixed before the first CI run, so this is not a blind pre-code preregistration. The regenerative topology repairs prerequisites; the equal-capacity control redirects the same per-process repair capacities to non-critical decoys. Cumulative work diverges after process activity diverges.
+- First exact-head Windows CI run on source commit `cf84266d6f5a5cf5e1d352bb58c51cdf6429563c` (run `51276485034`) passed all 54 scientific assertions. Output: aligned topology recovered C3 to 504 permille in 12 steps with 480 microjoules remaining; misaligned control remained at 358 permille after 20 steps with 160 microjoules remaining. Eight recovery-grid cases and the one-microjoule-below-reserve counterexample passed.
+- Preserved report: `science/results/EXP-001-baseline-run-51276485034.json`; config SHA-256 `6ee0ab764fb5b8b3354be739b778b23b0f60e2b9aa77a77ed096dee32c918934`.
+- The current PR head has since been extended to commit the result artifact and update its documentation; its own exact-head Windows CI must pass before merge.
 - The registered scenario predicts 12 post-pulse recovery steps in the aligned topology and no recovery in the misaligned control within 20 steps. A small parameter grid checks the sufficient reserve/recovery bound and a one-unit-below-reserve counterexample.
 - Units: integrity permille, energy microjoules, time one discrete step. No biological parameters are fitted; the model has energy flux only and no explicit material species/mass balance.
 - This is a deterministic model result only. It is not a biological law, a life definition, empirical support or practical agent-task transfer. Exact-head Windows CI is pending.
