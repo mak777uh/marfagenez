@@ -37,6 +37,10 @@ No biological parameter values are claimed. Values are selected to create a tran
 
 `experiments/EXP-002-engineering-loop-recovery-pilot.md` records an observational analysis of three real repository engineering tasks and their exact CI evidence. It is not a controlled comparison and does not demonstrate autonomous subagent coordination or self-evolution.
 
+## Experiment 003 — recovery-boundary challenge
+
+The EXP-003 protocol and 26,244-case finite-grid config challenge a conservative analytical recovery bound against the exact simulator. It reports contradicted sufficient predictions separately from recoveries outside the sufficient region; the latter are conservative misses, not failures. This remains a synthetic model check, not biological evidence.
+
 ## Durable task state
 
 `../spec/TASK-JOURNAL-CONTRACT.md` defines the kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs` implements the pure v1 checkpoint validator and state-transition rules. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalSchema.cs` now initializes versioned SQLite tables and constraints for task runs, agent identities/leases, immutable checkpoints/events and file claims; transactional mutation APIs and restart recovery remain unimplemented.
