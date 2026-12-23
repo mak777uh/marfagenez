@@ -39,6 +39,7 @@ internal static class Program
             TestWireCodec();
             await TestIdempotencyLedger();
             await TestRunAuthorityStore();
+            await TestLedgerSchemaMigration();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
             return 0;
@@ -47,6 +48,91 @@ internal static class Program
         {
             Console.Error.WriteLine(exception);
             return 1;
+        }
+    }
+
+    private static async Task TestLedgerSchemaMigration()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezBrokerMigrationTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "migration.db");
+        try
+        {
+            var original = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var originalRequest = new BrokerLedgerRequest(
+                "run-migrated", Guid.Parse("30000000-0000-0000-0000-000000000001"),
+                Digest, BrokerOperations.TaskDescribe);
+            var originalResult = await original.ExecuteAsync(originalRequest, (_, _, _) =>
+                Task.FromResult("{\"objective\":\"preserved\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}"));
+            Assert(originalResult.Disposition == BrokerLedgerDisposition.Executed,
+                "A pre-migration ledger fixture is populated with a committed response and audit event.");
+
+            await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await connection.OpenAsync();
+                await using var downgrade = connection.CreateCommand();
+                downgrade.CommandText = """
+                    DROP TABLE broker_run_capabilities;
+                    DROP TABLE broker_run_sources;
+                    DROP TABLE broker_runs;
+
+                    ALTER TABLE broker_audit RENAME TO broker_audit_v2;
+                    CREATE TABLE broker_audit (
+                        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                        run_id TEXT NOT NULL,
+                        operation_id TEXT NOT NULL,
+                        request_digest TEXT NOT NULL,
+                        operation TEXT NOT NULL,
+                        outcome TEXT NOT NULL CHECK(outcome IN
+                            ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED')),
+                        response_digest TEXT NULL,
+                        occurred_at_utc TEXT NOT NULL,
+                        previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                        event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                    );
+                    INSERT INTO broker_audit
+                        (sequence, run_id, operation_id, request_digest, operation, outcome,
+                         response_digest, occurred_at_utc, previous_hash, event_hash)
+                    SELECT sequence, run_id, operation_id, request_digest, operation, outcome,
+                           response_digest, occurred_at_utc, previous_hash, event_hash
+                    FROM broker_audit_v2;
+                    DROP TABLE broker_audit_v2;
+                    CREATE INDEX broker_audit_run_sequence ON broker_audit(run_id, sequence);
+                    PRAGMA user_version = 1;
+                    """;
+                await downgrade.ExecuteNonQueryAsync();
+            }
+
+            var migrated = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var recovered = await migrated.GetAsync(originalRequest.RunId, originalRequest.OperationId);
+            Assert(recovered is not null && recovered.ResponseJson == originalResult.ResponseJson &&
+                   await migrated.VerifyAuditChainAsync(originalRequest.RunId),
+                "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
+
+            await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
+            const string wrongTask = """
+                {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
+                 "operationId":"30000000-0000-0000-0000-000000000002",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var denied = await migrated.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wrongTask), (_, _, _) =>
+                Task.FromResult("{}"));
+            Assert(denied.Disposition == BrokerLedgerDisposition.Denied &&
+                   denied.Authorization?.Reason == BrokerDenyReason.TaskMismatch &&
+                   await migrated.VerifyAuditChainAsync("run-migrated"),
+                "The migrated audit constraint accepts new authorization-denial events.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 
