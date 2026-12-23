@@ -72,3 +72,8 @@ public sealed record CSharpIndexResult(
     IReadOnlyList<SymbolDefinition> Symbols,
     IReadOnlyList<CodeRelation> Relations,
     ParserCoverage Coverage);
+
+public sealed record RelationQueryResult(
+    CodeRelation Relation,
+    string? SourceQualifiedName,
+    string? TargetQualifiedName);
