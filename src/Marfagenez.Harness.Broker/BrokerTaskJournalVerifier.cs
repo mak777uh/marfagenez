@@ -74,8 +74,8 @@ public sealed partial class BrokerIdempotencyLedger
 
                 var recordType = ReadStrictText(reader, 1);
                 var actorAgentId = ReadStrictNullableText(reader, 2);
-                var leaseEpoch = reader.IsDBNull(3) ? null : reader.GetInt64(3);
-                var checkpointSequence = reader.IsDBNull(4) ? null : reader.GetInt64(4);
+                long? leaseEpoch = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+                long? checkpointSequence = reader.IsDBNull(4) ? null : reader.GetInt64(4);
                 var payload = (byte[])reader.GetValue(5);
                 var payloadDigest = ReadStrictText(reader, 6);
                 var previous = ReadStrictText(reader, 7);
