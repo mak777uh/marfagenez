@@ -564,6 +564,11 @@ public sealed class CodeIndexStore
             throw new InvalidOperationException("The SQLite file belongs to another application.");
         }
 
+        if (schemaVersion > 0 && applicationId != ApplicationId)
+        {
+            throw new InvalidOperationException("A versioned code-index database has an unexpected application id.");
+        }
+
         if (schemaVersion > CurrentSchemaVersion)
         {
             throw new InvalidOperationException("The code-index schema is newer than this engine supports.");
@@ -586,7 +591,7 @@ public sealed class CodeIndexStore
             return;
         }
 
-        if (schemaVersion is not (0 or 1))
+        if (schemaVersion is not (0 or 1 or 2))
         {
             throw new InvalidOperationException("No migration path exists for this code-index schema version.");
         }
@@ -672,6 +677,7 @@ public sealed class CodeIndexStore
             CREATE TABLE IF NOT EXISTS symbol_definitions (
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
                 symbol_id TEXT NOT NULL CHECK(length(symbol_id) = 64),
+                project_root TEXT NOT NULL DEFAULT '.',
                 relative_path TEXT NOT NULL,
                 name TEXT NOT NULL,
                 qualified_name TEXT NOT NULL,
@@ -695,6 +701,7 @@ public sealed class CodeIndexStore
                 relation_kind TEXT NOT NULL CHECK(relation_kind IN ('CALLS', 'REFERENCES')),
                 resolution_state TEXT NOT NULL,
                 resolver_id TEXT NOT NULL,
+                project_root TEXT NOT NULL DEFAULT '.',
                 evidence_relative_path TEXT NOT NULL,
                 byte_start INTEGER NOT NULL CHECK(byte_start >= 0),
                 byte_end INTEGER NOT NULL CHECK(byte_end >= byte_start),
@@ -708,6 +715,7 @@ public sealed class CodeIndexStore
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
                 language TEXT NOT NULL,
                 parser_id TEXT NOT NULL,
+                semantic_context_state TEXT NOT NULL DEFAULT 'PROJECT_CONFIGURATION_NOT_EVALUATED',
                 files_seen INTEGER NOT NULL CHECK(files_seen >= 0),
                 files_parsed INTEGER NOT NULL CHECK(files_parsed >= 0),
                 files_failed INTEGER NOT NULL CHECK(files_failed >= 0),
@@ -742,6 +750,16 @@ public sealed class CodeIndexStore
         foreach (var statement in semanticSchemaStatements)
         {
             Execute(connection, transaction, statement);
+        }
+
+        if (schemaVersion == 2)
+        {
+            Execute(connection, transaction,
+                "ALTER TABLE symbol_definitions ADD COLUMN project_root TEXT NOT NULL DEFAULT '.';");
+            Execute(connection, transaction,
+                "ALTER TABLE code_relations ADD COLUMN project_root TEXT NOT NULL DEFAULT '.';");
+            Execute(connection, transaction,
+                "ALTER TABLE parser_coverage ADD COLUMN semantic_context_state TEXT NOT NULL DEFAULT 'PROJECT_CONFIGURATION_NOT_EVALUATED';");
         }
 
         Execute(connection, transaction, $"PRAGMA application_id = {ApplicationId};");
