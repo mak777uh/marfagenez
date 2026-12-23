@@ -14,9 +14,8 @@ internal sealed class WindowsJob : IDisposable
 
     private WindowsJob(SafeJobHandle handle) => _handle = handle;
 
-    public static WindowsJob CreateAndAssign(Process process)
+    public static WindowsJob CreateConfigured()
     {
-        ArgumentNullException.ThrowIfNull(process);
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Windows Job Objects require Windows.");
 
@@ -36,18 +35,58 @@ internal sealed class WindowsJob : IDisposable
             var size = checked((uint)Marshal.SizeOf<JobObjectExtendedLimitInformation>());
             if (!SetInformationJobObject(handle, JobObjectExtendedLimitInformationClass, ref limits, size))
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "SetInformationJobObject failed.");
-            if (!AssignProcessToJobObject(handle, process.Handle))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "AssignProcessToJobObject failed.");
-            if (!IsProcessInJob(process.Handle, handle, out var inJob) || !inJob)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "ACP Job Object membership could not be verified.");
             return new WindowsJob(handle);
         }
         catch
         {
-            // KILL_ON_JOB_CLOSE also cleans up a process assigned before a later check failed.
             handle.Dispose();
             throw;
         }
+    }
+
+    public static WindowsJob CreateAndAssign(Process process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        var job = CreateConfigured();
+        try
+        {
+            job.AssignAndVerify(process.Handle);
+            return job;
+        }
+        catch
+        {
+            job.Dispose();
+            throw;
+        }
+    }
+
+    internal void AssignAndVerify(IntPtr processHandle)
+    {
+        using var lease = AcquireNativeHandle(out var jobHandle);
+        if (!AssignProcessToJobObject(jobHandle, processHandle))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "AssignProcessToJobObject failed.");
+        if (!IsProcessInJob(processHandle, jobHandle, out var inJob) || !inJob)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "ACP Job Object membership could not be verified.");
+    }
+
+    internal void VerifyMembership(IntPtr processHandle)
+    {
+        using var lease = AcquireNativeHandle(out var jobHandle);
+        if (!IsProcessInJob(processHandle, jobHandle, out var inJob) || !inJob)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "ACP Job Object membership could not be verified.");
+    }
+
+    internal IDisposable AcquireNativeHandle(out IntPtr nativeHandle)
+    {
+        var handle = _handle;
+        if (handle is null || handle.IsClosed || handle.IsInvalid)
+            throw new ObjectDisposedException(nameof(WindowsJob));
+        var added = false;
+        handle.DangerousAddRef(ref added);
+        if (!added)
+            throw new ObjectDisposedException(nameof(WindowsJob));
+        nativeHandle = handle.DangerousGetHandle();
+        return new HandleLease(handle);
     }
 
     public void Terminate(uint exitCode)
@@ -55,7 +94,8 @@ internal sealed class WindowsJob : IDisposable
         var handle = _handle;
         if (handle is null || handle.IsClosed || handle.IsInvalid)
             return;
-        if (!TerminateJobObject(handle, exitCode))
+        using var lease = AcquireNativeHandle(out var nativeHandle);
+        if (!TerminateJobObject(nativeHandle, exitCode))
         {
             var error = Marshal.GetLastWin32Error();
             if (error is not (5 or 6)) // concurrent teardown / invalid handle
@@ -67,6 +107,13 @@ internal sealed class WindowsJob : IDisposable
     {
         var handle = Interlocked.Exchange(ref _handle, null);
         handle?.Dispose();
+    }
+
+    private sealed class HandleLease : IDisposable
+    {
+        private SafeJobHandle? _handle;
+        public HandleLease(SafeJobHandle handle) => _handle = handle;
+        public void Dispose() => Interlocked.Exchange(ref _handle, null)?.DangerousRelease();
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -120,15 +167,15 @@ internal sealed class WindowsJob : IDisposable
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool AssignProcessToJobObject(SafeJobHandle job, IntPtr process);
+    private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsProcessInJob(IntPtr process, SafeJobHandle job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool TerminateJobObject(SafeJobHandle job, uint exitCode);
+    private static extern bool TerminateJobObject(IntPtr job, uint exitCode);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
