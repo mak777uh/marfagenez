@@ -12,7 +12,7 @@ GPU baseline: модель устройства, версия NVIDIA driver, CUD
 
 Пока нет результата с реальной Windows 11 машины и воспроизводимого GitHub Actions run, environment acceptance остаётся UNKNOWN.
 
-## Owned code-intelligence baseline (not implemented / no donor source imported)
+## Owned code-intelligence baseline (OWN-0/OWN-1; no donor source imported)
 
 OWN-0 desk inventory is recorded in `audits/2026-12-23-code-intelligence-donor-audit.md`; exact repository commits and top-level license evidence are in `third_party/COMPONENT-LEDGER.json`. CodeGraph-Rust is the first engine donor candidate for a same-task benchmark, Codebase Memory MCP is the independent pipeline/coverage/doc-link donor, Tree-sitter is the generic parser candidate, and SCIP is the optional compiler-index interchange format. SpannerCG and Colby CodeGraph are one lineage, not independent graph engines. The donor ledger currently has zero imports.
 
@@ -23,6 +23,12 @@ Frozen benchmark metrics: symbol/reference precision and recall; call/import acc
 The owned engine is not required for startup, scientific work or Lean validation. Missing/stale graph means source-only fallback; Lean proof validity remains a pinned compiler replay.
 
 
-### OWN-1a snapshot inventory baseline
+### OWN-1a/1b/1c code engine baseline
 
-The first-party Windows snapshot inventory, transactional SQLite generation store and operator CLI (`code inventory/index/status/files`) and bounded read-only path/language search are implemented in source. The Windows native contract CI invokes the self-contained .NET 10 test executable, snapshot inventory and CLI index/status smoke tests; the exact current run is pending. Tests include symlink/hard-link path boundaries, workspace-bound snapshots, WAL, rollback after a planted SQLite trigger and index-root separation. Hosted-runner success will still not establish actual Windows 11 host acceptance. Parser graph, semantic resolver, MCP broker and main-harness integration remain unimplemented.
+The first-party Windows snapshot inventory, transactional SQLite v3 generation store, and Roslyn 5.13.0 C# extraction of declarations, same-project calls and references are implemented. Operator/read-only CLI commands are code inventory/index/status/files/symbols/calls/references/coverage. A Windows hosted-runner run passed 75 assertions plus end-to-end CLI smoke tests for index/status/files/symbols/calls/coverage/unchanged. This is a Windows Server 2025 runner result, not a local Windows 11 acceptance test.
+
+Tests include symlink/hard-link and path boundaries; workspace-bound snapshot identities; UTF-8 BOM byte offsets; C# project isolation without MSBuild evaluation; conservative treatment of cross-project calls as unresolved without an evaluated project reference; SQLite WAL/integrity and planted-trigger rollback; v2-to-v3 migration; bounded file/symbol/relation queries; and absolute-path non-disclosure.
+
+Roslyn 5.13.0 is bound to the reviewed MIT package; project configuration, project references, NuGet assets, source generators, conditional compilation symbols and target frameworks are not evaluated. Query results expose PROJECT_CONFIGURATION_NOT_EVALUATED and NOT_RECHECKED; these are material epistemic limits, not decorative metadata. The latest CI after simplifying the SQLitePCLRaw package graph remains pending. Real Windows 11 x64 host acceptance remains UNKNOWN.
+
+Not yet implemented: read-only MCP transport and harness connection, capability/ACL provisioning, stale-index recheck, trace/impact analysis, SCIP import, PowerShell/Python semantic adapters, Lean language navigation and graph-to-science provenance. The source index remains a rebuildable projection, not the scientific source of truth.
