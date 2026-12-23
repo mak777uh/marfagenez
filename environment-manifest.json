@@ -74,7 +74,7 @@
     "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
   },
   "code_intelligence": {
-    "status": "owned_engine_snapshot_inventory_and_sqlite_generation_store_implemented_ci_pending",
+    "status": "owned_engine_snapshot_sqlite_v3_roslyn_csharp_and_read_only_mcp_implemented_ci_pending",
     "ownership": "first_party_marafagenez_engine",
     "orchestrator": "C# / .NET 10",
     "index_storage": "separate rebuildable SQLite index on local NTFS; not authoritative research DB/CAS",
@@ -118,17 +118,63 @@
     "donor_gate": "scripts/verify-code-donor-ledger.ps1",
     "no_donor_sources_imported": true,
     "default_enabled": false,
-    "cli_status": "implemented_code_inventory_index_status_and_bounded_files_search; semantic_graph_and_MCP_pending",
-    "main_harness_mcp": "design_only_not_implemented",
+    "cli_status": "implemented_code_inventory_index_status_files_symbols_calls_references_coverage_mcp",
+    "main_harness_mcp": "server implemented; profile/connection pending",
     "scientific_source_of_truth": false,
     "target_host_validation": "pending_real_Windows_11_x64",
-    "tests": "self-contained .NET 10 win-x64 tests include workspace/symlink/hard-link boundaries, workspace-bound snapshots, SQLite WAL, atomic generation publication, planted-trigger rollback, bounded file search and CLI index/status/files flow; current Windows CI pending",
-    "sqlite_schema_version": 1,
+    "tests": "Windows hosted runner: 75 assertions passed before read-only MCP process integration; current suite additionally covers read-only SQLite and MCP JSON-RPC stdio allowlist; latest exact run pending",
+    "sqlite_schema_version": 3,
     "sqlite_package_pins": {
       "Microsoft.Data.Sqlite": "10.0.16",
-      "SQLitePCLRaw.bundle_e_sqlite3": "3.0.5",
-      "SQLitePCLRaw.config.e_sqlite3": "3.0.5",
-      "SQLite": "3.55.0"
+      "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
+      "Microsoft.CodeAnalysis.CSharp": "5.13.0"
+    },
+    "semantic_index": {
+      "parser": "Roslyn C# 5.13.0",
+      "source_scope": "separate in-memory compilation per nearest csproj; no MSBuild evaluation; runtime trusted assemblies only",
+      "symbols": [
+        "type",
+        "method",
+        "constructor",
+        "property",
+        "field",
+        "event",
+        "enum_member",
+        "local_function"
+      ],
+      "relations": [
+        "CALLS",
+        "REFERENCES"
+      ],
+      "context_states": [
+        "PROJECT_CONFIGURATION_NOT_EVALUATED",
+        "RUNTIME_REFERENCES_ONLY"
+      ],
+      "unsupported": [
+        "cross-project references without evaluated project reference",
+        "NuGet/project references",
+        "source generators",
+        "target-specific defines",
+        "PowerShell",
+        "Python",
+        "Lean"
+      ]
+    },
+    "read_only_mcp": {
+      "status": "implemented_protocol_source; latest Windows process CI pending",
+      "protocol_version": "2025-11-25",
+      "command": "pwsh ./run.ps1 code mcp --workspace <absolute-path> [--index-root <absolute-ntfs-path>]",
+      "tools": [
+        "code.status",
+        "code.coverage",
+        "code.files",
+        "code.symbols",
+        "code.calls",
+        "code.references"
+      ],
+      "admin_tools_exposed": false,
+      "main_harness_connected": false,
+      "os_acl_provisioned": false
     }
   }
 }
