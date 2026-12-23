@@ -48,6 +48,7 @@ internal static class Program
             await TestRunAuthorityStore();
             await TestDurableArtifactQuarantine();
             await TestLedgerSchemaMigration();
+            await TestTaskJournalSchema();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
             return 0;
@@ -468,6 +469,235 @@ internal static class Program
         finally
         {
             try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    private static async Task TestTaskJournalSchema()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezTaskJournalSchemaTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "journal.db");
+        try
+        {
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await ledger.RegisterRunAsync(CreateBinding(runId: "journal-run"));
+            await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString());
+            await connection.OpenAsync();
+            await using (var pragmas = connection.CreateCommand())
+            {
+                pragmas.CommandText = "PRAGMA foreign_keys = ON;";
+                await pragmas.ExecuteNonQueryAsync();
+            }
+
+            async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
+            {
+                await using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                foreach (var parameter in parameters)
+                    command.Parameters.AddWithValue(parameter.Name, parameter.Value);
+                await command.ExecuteNonQueryAsync();
+            }
+
+            async Task<object?> ScalarAsync(string sql)
+            {
+                await using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                return await command.ExecuteScalarAsync();
+            }
+
+            Assert(Convert.ToInt64(await ScalarAsync(
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 1,
+                "Opening the broker ledger initializes the independent task-journal schema version.");
+
+            await ExecuteAsync("""
+                INSERT INTO broker_task_runs
+                    (task_run_id, run_id, task_id, attempt, state, revision, created_at_utc, updated_at_utc)
+                VALUES ('taskrun-1', 'journal-run', 'task-1', 1, 'Created', 0, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-planner', 'taskrun-1', 'Planner', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-implementer', 'taskrun-1', 'Implementer', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-reviewer', 'taskrun-1', 'Reviewer', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-researcher', 'taskrun-1', 'Researcher', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """);
+            Assert(Convert.ToInt64(await ScalarAsync(
+                "SELECT COUNT(*) FROM broker_task_agents WHERE task_run_id = 'taskrun-1';")) == 5,
+                "The task journal stores one main agent and four direct subagents.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-sixth', 'taskrun-1', 'Planner', 'agent-main', 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """), "The SQLite guard rejects a sixth agent.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_agents
+                    (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
+                VALUES ('agent-second-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
+                """), "The SQLite partial unique index rejects a second main agent.");
+
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agent_leases
+                    (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
+                VALUES ('agent-main', 1, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                """, ("$digest", Digest));
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_agent_leases
+                    (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
+                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                """, ("$digest", Digest)), "Only one active session lease can exist per agent.");
+            await ExecuteAsync("""
+                UPDATE broker_task_agent_leases SET state = 'Revoked'
+                WHERE agent_id = 'agent-main' AND lease_epoch = 1;
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_agent_leases
+                    (agent_id, lease_epoch, session_binding_digest, issued_at_utc, expires_at_utc, state)
+                VALUES ('agent-main', 2, $digest, '2026-12-23T00:00:00Z', '2026-12-23T01:00:00Z', 'Active');
+                """, ("$digest", Digest));
+            await ExecuteAsync("""
+                UPDATE broker_task_agents SET lease_epoch = 2, state = 'Active'
+                WHERE agent_id = 'agent-main';
+                """);
+            await ExecuteAsync("""
+                UPDATE broker_task_agents SET state = 'Active'
+                WHERE task_run_id = 'taskrun-1' AND role <> 'Main';
+                """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_agent_leases SET session_binding_digest = $digest
+                WHERE agent_id = 'agent-main' AND lease_epoch = 2;
+                """, ("$digest", new string('b', 64))),
+                "A lease's session identity and expiry cannot be rewritten after issuance.");
+
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Completed', revision = 1,
+                    updated_at_utc = '2026-12-23T00:01:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """), "The SQLite task-state guard rejects direct Created-to-Completed transition.");
+            await ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Planned', revision = 1,
+                    updated_at_utc = '2026-12-23T00:01:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """);
+            await ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Active', revision = 2,
+                    updated_at_utc = '2026-12-23T00:02:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Completed', revision = 3,
+                    updated_at_utc = '2026-12-23T00:03:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """), "The SQLite task-state guard requires verification before completion.");
+
+            await ExecuteAsync("""
+                INSERT INTO broker_task_checkpoints
+                    (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
+                     payload_json, payload_digest, canonical_sha256, created_at_utc,
+                     previous_hash, event_hash)
+                VALUES ('taskrun-1', 'agent-main', 1, 2, 'implementation',
+                        '{"ok":true}', $digest, $canonical, '2026-12-23T00:02:00Z', $zero, $event);
+                """,
+                ("$digest", Digest),
+                ("$canonical", new string('b', 64)),
+                ("$zero", new string('0', 64)),
+                ("$event", new string('c', 64)));
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_checkpoints SET phase = 'tampered'
+                WHERE task_run_id = 'taskrun-1' AND agent_id = 'agent-main' AND checkpoint_sequence = 1;
+                """), "Persisted task checkpoints cannot be updated.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                DELETE FROM broker_task_checkpoints
+                WHERE task_run_id = 'taskrun-1' AND agent_id = 'agent-main' AND checkpoint_sequence = 1;
+                """), "Persisted task checkpoints cannot be deleted.");
+
+            await ExecuteAsync("""
+                INSERT INTO broker_task_file_claims
+                    (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
+                VALUES ('taskrun-1', 'SRC/FILE.CS', 'src/file.cs', 'agent-main', 'Exclusive', '2026-12-23T00:02:00Z');
+                """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                INSERT INTO broker_task_file_claims
+                    (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
+                VALUES ('taskrun-1', 'SRC/FILE.CS', 'src/file.cs', 'agent-planner', 'SharedReadOnly', '2026-12-23T00:02:00Z');
+                """), "An exclusive file claim blocks another agent's shared read claim.");
+            await ExecuteAsync("""
+                INSERT INTO broker_task_file_claims
+                    (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
+                VALUES ('taskrun-1', 'DOCS/PLAN.MD', 'docs/plan.md', 'agent-main', 'SharedReadOnly', '2026-12-23T00:02:00Z');
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_file_claims
+                    (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
+                VALUES ('taskrun-1', 'DOCS/PLAN.MD', 'docs/plan.md', 'agent-planner', 'SharedReadOnly', '2026-12-23T00:02:00Z');
+                """);
+            Assert(Convert.ToInt64(await ScalarAsync("""
+                SELECT COUNT(*) FROM broker_task_file_claims
+                WHERE task_run_id = 'taskrun-1' AND path_key = 'DOCS/PLAN.MD';
+                """)) == 2, "Multiple agents may hold a shared-read-only file claim.");
+
+            await ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Verifying', revision = 3,
+                    updated_at_utc = '2026-12-23T00:03:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """);
+            await ExecuteAsync("""
+                INSERT INTO broker_task_events
+                    (task_run_id, revision, event_type, actor_agent_id, prior_state, next_state,
+                     payload_digest, occurred_at_utc, previous_hash, event_hash)
+                VALUES ('taskrun-1', 3, 'TASK_STATE_CHANGED', 'agent-main', 'Active', 'Verifying',
+                        $digest, '2026-12-23T00:03:00Z', $zero, $event);
+                """, ("$digest", Digest), ("$zero", new string('0', 64)), ("$event", new string('d', 64)));
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_events SET event_type = 'TAMPERED' WHERE task_run_id = 'taskrun-1';
+                """), "Task journal events are append-only.");
+            await ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Completed', revision = 4,
+                    updated_at_utc = '2026-12-23T00:04:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_runs SET state = 'Active', revision = 5,
+                    updated_at_utc = '2026-12-23T00:05:00Z'
+                WHERE task_run_id = 'taskrun-1';
+                """), "A terminal task run cannot be reopened.");
+
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_journal_operations SET response_json = '{}'
+                WHERE task_run_id = 'taskrun-1';
+                """), "Task-journal idempotency records are immutable.");
+
+            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            Assert(Convert.ToInt64(await ScalarAsync(
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 1,
+                "Reopening an existing broker ledger leaves the task-journal schema stable.");
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
         }
     }
 
