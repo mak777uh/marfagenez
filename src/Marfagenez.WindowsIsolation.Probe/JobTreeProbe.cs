@@ -85,6 +85,7 @@ internal static class JobTreeProbe
             if (!int.TryParse(pidText, out var grandchildPid) || grandchildPid <= 0)
                 throw new InvalidDataException("Grandchild PID report is invalid.");
             grandchild = Process.GetProcessById(grandchildPid);
+            WaitForFile(Path.Combine(directory, "leaf.ready"), TimeSpan.FromSeconds(10));
             if (child.HasExited || grandchild.HasExited)
                 throw new InvalidOperationException("A process exited before the termination test.");
             if (!IsProcessInJob(child.Handle, job, out childInJob) || !childInJob)
