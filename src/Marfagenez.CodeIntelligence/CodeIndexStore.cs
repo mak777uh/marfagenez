@@ -195,7 +195,7 @@ public sealed class CodeIndexStore
             reader.GetInt64(3),
             reader.GetInt64(4),
             reader.GetString(5),
-            DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+            DateTimeOffset.ParseExact(reader.GetString(6), "O", CultureInfo.InvariantCulture, DateTimeStyles.None));
     }
 
     public IReadOnlyList<FileSnapshot> GetFiles(long generationId)
@@ -570,6 +570,7 @@ public sealed class CodeIndexStore
         }
 
         var expectedSnapshotId = WorkspaceScanner.ComputeSnapshotId(
+            snapshot.WorkspaceId,
             snapshot.Files,
             snapshot.ExcludedPaths,
             snapshot.Warnings);
