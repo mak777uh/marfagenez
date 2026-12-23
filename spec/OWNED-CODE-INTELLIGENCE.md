@@ -178,7 +178,7 @@ A dedicated test builds a schema v2 fixture and verifies a transactionally safe 
 
 ## 14. OWN-1c — Roslyn C# semantic slice
 
-**Status:** implemented in source; Windows hosted CI has passed the 75-assertion run before the last SQLite package alignment. A fresh CI run after that dependency change is pending.
+**Status:** implemented in source; Windows Server 2025 GitHub Actions run #215 passed 96 assertions plus end-to-end CLI and process-level read-only MCP smoke tests. This is not local Windows 11 acceptance; that remains UNKNOWN.
 
 Pinned NuGet dependencies:
 - Microsoft.CodeAnalysis.CSharp 5.13.0 — MIT;
@@ -194,14 +194,15 @@ CSharpIndexer:
 1. selects only snapshot files with C# language id;
 2. re-opens each file through a Windows handle, rejects reparse/hard links and paths outside the workspace, reads strict UTF-8 and verifies the content hash still equals the snapshot;
 3. strips a UTF-8 BOM for parsing while retaining its three-byte offset in all returned byte locators;
-4. groups files by their nearest .csproj directory and creates a separate in-memory Roslyn compilation per project root;
+4. groups files by their nearest .csproj directory and creates a separate in-memory Roslyn compilation per unambiguous project root; if multiple .csproj files share one directory, it isolates files one-by-one and records PROJECT_BOUNDARY_AMBIGUOUS to avoid inventing cross-project bindings;
 5. builds references only from the .NET runtime's trusted platform assemblies;
 6. extracts type, method, constructor, property, field, event, enum member and local-function declarations;
 7. extracts statically bound in-source references and invocation sites with separate resolution states;
 8. persists symbols, edges and parser coverage in the same SQLite generation transaction.
 
 The engine does **not** evaluate MSBuild, load project files as executable build logic, resolve ProjectReference, restore NuGet, read generated obj/ global usings, run source generators, select target-framework-specific preprocessor symbols or compile project assemblies. Each nearest-project-root is therefore a source grouping boundary, not a fully reproduced project build. Parser coverage carries SemanticContextState:
-- PROJECT_CONFIGURATION_NOT_EVALUATED when one or more project files are present;
+- PROJECT_CONFIGURATION_NOT_EVALUATED when one unambiguous project root is used (MSBuild configuration still is not evaluated);
+- PROJECT_BOUNDARY_AMBIGUOUS when multiple .csproj files share a directory and files are indexed in isolated single-file contexts;
 - RUNTIME_REFERENCES_ONLY when no .csproj is present.
 
 Calls and references between different project roots are not linked by the synthetic compilation. Dynamic dispatch, ambiguous candidates, unresolved names and external targets that have no source declaration in the assigned workspace are never treated as compiler-resolved source edges. A COMPILER_RESOLVED edge means Roslyn bound the symbol in this limited in-memory compilation; it is not proof that the actual project build succeeds.
@@ -217,7 +218,7 @@ pwsh ./run.ps1 code coverage --workspace "C:\repo"
 
 These commands query the active SQLite generation only. They do not rescan source files and return freshnessState=NOT_RECHECKED. A stale or unchecked index cannot support negative claims. code index is operator/kernel-only and remains separate from the task-agent read API.
 
-The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; ambiguous multi-project directory isolation; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. The last confirmed run before SQLite package alignment passed **75 assertions** and the complete CLI smoke flow.
+The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; ambiguous multi-project directory isolation; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. Windows Server 2025 run #215 (`51214186310`, commit `50f6952d213f84d07af806d3f358cbe1e3b3815e`) passed **96 assertions**, the complete CLI inventory/index/query/coverage/unchanged flow, and the process-level read-only MCP stdio smoke test. Run #217 on the subsequent documentation-only manifest commit also passed. Local Windows 11 x64 acceptance remains UNKNOWN.
 
 ## 15. Remaining OWN-1 work
 
@@ -237,7 +238,7 @@ Do not expose an MCP tool for re-index/rebuild to ordinary harness tasks. The sc
 
 ## 16. OWN-1d — read-only MCP stdio transport
 
-**Status:** protocol implementation exists in source; Windows process-level validation is pending.
+**Status:** protocol implementation and Windows Server 2025 process-level smoke test passed in run #215; local Windows 11 host acceptance, main-harness registration and OS-level ACL/worker-identity isolation remain pending.
 
 The process entrypoint is:
 
@@ -257,6 +258,6 @@ The allowlist is exactly:
 
 No arbitrary workspace path, index root, file content read, SQL, query DSL, indexing, rebuild, garbage collection, schema migration or cross-project enumeration parameter is exposed to a tool call. Workspace and index root are supplied only at process launch. Every query is bounded; the server reports source snapshot/generation, coverage and freshnessState=NOT_RECHECKED. Unsupported arguments fail closed.
 
-The process-level acceptance test drives the server through stdin/stdout, checks protocol initialization and tool discovery, invokes code.status and code.symbols, attempts forbidden code.index, and compares the SQLite database hash before and after the read-only session.
+The process-level acceptance test drives the server through stdin/stdout, checks protocol initialization and tool discovery, invokes code.status and code.symbols, attempts forbidden code.index, and compares the SQLite database hash before and after the read-only session. This passed on a Windows Server 2025 runner (run #215). A separate CLI smoke also checks that the code.status command leaves the SQLite main-file SHA-256 unchanged.
 
 **Not yet complete:** no native harness has been connected to this command in its profile; no per-task Windows ACL/worker identity is provisioned yet. Until that is done, the process is a local read-only interface, not a proven isolation boundary. The outer kernel remains responsible for assigning a workspace and index root, launching and terminating the server, recording tool calls and validating result provenance.
