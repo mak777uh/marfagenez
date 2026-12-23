@@ -102,6 +102,12 @@ internal static class Program
 
             var recoveryGridCases = VerifyAnalyticRecoveryBound();
             var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
+            var sweepConfigPath = Path.Combine(Path.GetDirectoryName(configPath)!, "exp-003-recovery-boundary-map-v1.json");
+            var sweepConfigBytes = File.ReadAllBytes(sweepConfigPath);
+            var sweepConfigHash = Convert.ToHexString(SHA256.HashData(sweepConfigBytes)).ToLowerInvariant();
+            var sweepConfig = JsonSerializer.Deserialize<RecoverySweepDefinition>(sweepConfigBytes, options)
+                ?? throw new InvalidDataException("EXP-003 sweep config deserialized to null.");
+            var recoveryBoundGrid = VerifyRecoveryBoundGrid(sweepConfig);
 
             var report = new
             {
@@ -129,6 +135,7 @@ internal static class Program
                 },
                 AnalyticRecoveryGridCases = recoveryGridCases,
                 InsufficientReserveRejected = insufficientReserveRejected,
+                RecoveryBoundGrid = new { ConfigSha256 = sweepConfigHash, Results = recoveryBoundGrid },
                 Interpretation = "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; same per-process repair capacities redirected to non-critical decoys do not. This is a model result, not a biological law or empirical claim."
             };
             Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -143,6 +150,114 @@ internal static class Program
             Console.Error.WriteLine(ex);
             return 1;
         }
+    }
+
+    private static RecoverySweepResult VerifyRecoveryBoundGrid(RecoverySweepDefinition sweep)
+    {
+        if (sweep.SchemaVersion != 1 || sweep.ExperimentId != "EXP-003" ||
+            sweep.Parameters.SimulationHorizonSteps < 1000 ||
+            sweep.Parameters.SustainabilityObservationSteps < 1)
+            throw new InvalidDataException("EXP-003 sweep config identity or horizon is invalid.");
+
+        var cases = 0;
+        var predictedReentry = 0;
+        var actualReentry = 0;
+        var falsePositive = 0;
+        var conservativeMisses = 0;
+        var predictedSustainable = 0;
+        var sustainabilityFailures = 0;
+
+        foreach (var threshold in sweep.Parameters.ThresholdPermille)
+        foreach (var damage in sweep.Parameters.DamagePermillePerStep)
+        foreach (var repair1 in sweep.Parameters.Process1RepairPermillePerStep)
+        foreach (var repair2 in sweep.Parameters.Process2RepairPermillePerStep)
+        foreach (var repair3 in sweep.Parameters.Process3RepairPermillePerStep)
+        foreach (var pulse in sweep.Parameters.PulseC3Permille)
+        foreach (var initialEnergy in sweep.Parameters.InitialEnergyMicrojoules)
+        foreach (var intake in sweep.Parameters.NetEnergyIntakeMicrojoulesPerStep)
+        foreach (var initialC1 in sweep.Parameters.InitialC1Permille)
+        foreach (var initialC2 in sweep.Parameters.InitialC2Permille)
+        {
+            var parameters = new CycleParameters(
+                threshold, damage, repair1, repair2, repair3, intake,
+                sweep.Parameters.Process2EnergyCostMicrojoulesPerStep,
+                sweep.Parameters.Process3EnergyCostMicrojoulesPerStep,
+                sweep.Parameters.MaximumEnergyMicrojoules);
+            parameters.Validate();
+            var initial = new CycleState(
+                new CycleIntegrity(
+                    initialC1,
+                    initialC2,
+                    sweep.Parameters.InitialC3Permille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille,
+                    sweep.Parameters.InitialDecoyIntegrityPermille),
+                initialEnergy);
+            initial.Validate(parameters);
+            var disturbance = new CycleDisturbance(0, 0, pulse);
+            var bound = CycleRecoveryBound.Analyze(initial, parameters, disturbance);
+            var state = RegenerativeCycleModel.Step(
+                initial, parameters, disturbance, RepairTopology.RegenerativeClosure).State;
+            var recovered = RegenerativeCycleModel.IsOperational(state, parameters);
+            var observedSteps = 0;
+
+            while (!recovered && observedSteps < sweep.Parameters.SimulationHorizonSteps)
+            {
+                state = RegenerativeCycleModel.Step(
+                    state, parameters, CycleDisturbance.None,
+                    RepairTopology.RegenerativeClosure).State;
+                observedSteps++;
+                recovered = RegenerativeCycleModel.IsOperational(state, parameters);
+            }
+
+            cases++;
+            if (recovered)
+                actualReentry++;
+
+            if (bound.SufficientForReentry)
+            {
+                predictedReentry++;
+                if (!recovered || observedSteps != bound.RecoverySteps)
+                    falsePositive++;
+            }
+            else if (recovered)
+            {
+                conservativeMisses++;
+            }
+
+            if (bound.SufficientForSustainedOperation)
+            {
+                predictedSustainable++;
+                var remainedOperational = true;
+                for (var step = 0; step < sweep.Parameters.SustainabilityObservationSteps; step++)
+                {
+                    state = RegenerativeCycleModel.Step(
+                        state, parameters, CycleDisturbance.None,
+                        RepairTopology.RegenerativeClosure).State;
+                    if (!RegenerativeCycleModel.IsOperational(state, parameters))
+                    {
+                        remainedOperational = false;
+                        break;
+                    }
+                }
+
+                if (!remainedOperational)
+                    sustainabilityFailures++;
+            }
+        }
+
+        Assert(cases == sweep.GridCardinality && predictedReentry > 0,
+            "EXP-003 evaluates exactly the registered grid cardinality and exercises positive sufficient recovery predictions.");
+        Assert(falsePositive == 0,
+            "No sufficient recovery prediction is contradicted by the deterministic simulator on the EXP-003 grid.");
+        Assert(predictedSustainable > 0 && sustainabilityFailures == 0,
+            "Every predicted sustainable case remains operational throughout the registered post-recovery horizon.");
+
+        return new RecoverySweepResult(
+            cases, predictedReentry, actualReentry, falsePositive, conservativeMisses,
+            predictedSustainable, sustainabilityFailures,
+            sweep.Parameters.SimulationHorizonSteps,
+            sweep.Parameters.SustainabilityObservationSteps);
     }
 
     private static int VerifyAnalyticRecoveryBound()
@@ -258,3 +373,41 @@ internal sealed class UnitDefinition
     public string Integrity { get; set; } = string.Empty;
     public string Energy { get; set; } = string.Empty;
 }
+
+
+internal sealed class RecoverySweepDefinition
+{
+    public int SchemaVersion { get; set; }
+    public string ExperimentId { get; set; } = string.Empty;
+    public RecoverySweepParameters Parameters { get; set; } = new();
+}
+
+internal sealed class RecoverySweepParameters
+{
+    public int[] ThresholdPermille { get; set; } = [];
+    public int[] DamagePermillePerStep { get; set; } = [];
+    public int[] Process1RepairPermillePerStep { get; set; } = [];
+    public int[] Process2RepairPermillePerStep { get; set; } = [];
+    public int[] Process3RepairPermillePerStep { get; set; } = [];
+    public int[] PulseC3Permille { get; set; } = [];
+    public long[] InitialEnergyMicrojoules { get; set; } = [];
+    public long[] NetEnergyIntakeMicrojoulesPerStep { get; set; } = [];
+    public int[] InitialC1Permille { get; set; } = [];
+    public int[] InitialC2Permille { get; set; } = [];\n    public int InitialC3Permille { get; set; }\n    public int InitialDecoyIntegrityPermille { get; set; }
+    public long Process2EnergyCostMicrojoulesPerStep { get; set; }
+    public long Process3EnergyCostMicrojoulesPerStep { get; set; }
+    public long MaximumEnergyMicrojoules { get; set; }
+    public int SimulationHorizonSteps { get; set; }
+    public int SustainabilityObservationSteps { get; set; }
+}
+
+internal sealed record RecoverySweepResult(
+    int Cases,
+    int SufficientReentryPredictions,
+    int ActualReentries,
+    int ContradictedSufficientPredictions,
+    int RecoveriesOutsideSufficientBound,
+    int SufficientSustainabilityPredictions,
+    int SustainabilityFailures,
+    int SimulationHorizonSteps,
+    int SustainabilityObservationSteps);
