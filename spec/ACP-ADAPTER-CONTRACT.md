@@ -17,9 +17,9 @@ The current slice implements:
 - unknown Agent-to-Client methods are answered with JSON-RPC method-not-found; no filesystem/terminal RPC implementation is present;
 - `CREATE_SUSPENDED` plus `PROC_THREAD_ATTRIBUTE_JOB_LIST`: the child is assigned to its Job Object at process creation and membership is verified against the exact parent-held handle before `ResumeThread`;
 - dedicated stdin/stdout/stderr pipes with `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`; only the three child-side stdio handles are inherited, parent pipe ends are non-inheritable, and the Job Object handle is not inherited;
-- stderr draining with a bounded in-memory tail, deadlines on every request/response exchange and an independently configurable permission-policy callback, a 64-event bounded queue that fails rather than drops on overflow, and graceful stdin-close shutdown under an unnamed Windows Job Object configured with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`.
+- stderr draining with a bounded in-memory tail, deadlines on every request/response exchange and an independently configurable permission-policy callback, a 64-event bounded queue that fails rather than drops on overflow, and graceful stdin-close shutdown under an unnamed Windows Job Object configured with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`; root-process exit also triggers Job Object termination so surviving descendants do not outlive the ACP root.
 
-The mock agent is a child process (the test executable itself) and exercises real native stdin/stdout/stderr pipes, creation-time Job Object assignment and the explicit inherited-handle allowlist. Request deadlines and permission-policy deadlines are separate settings; a callback that ignores its cancellation token cannot hold the protocol reader indefinitely. No installed agent is launched by CI.
+The mock agent is a child process (the test executable itself) and exercises real native stdin/stdout/stderr pipes, creation-time Job Object assignment, the explicit inherited-handle allowlist, root-exit descendant cleanup, and session-disposal descendant cleanup. Request deadlines and permission-policy deadlines are separate settings; a callback that ignores its cancellation token cannot hold the protocol reader indefinitely. No installed agent is launched by CI.
 
 ## Security boundary and residual risk
 
