@@ -264,7 +264,7 @@ internal static class Program
             Assert(!await ledger.RevokeRunAsync(runId) &&
                    (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
                 "Repeated revocation is idempotent and does not create duplicate lifecycle events.");
-            Assert(!await ledger.TransitionRunAsync(runId, BrokerRunStatus.Active, BrokerRunStatus.Cancelled) &&
+            Assert(!await ledger.TransitionRunAsync(runId, BrokerRunStatus.Completed, BrokerRunStatus.Sealed) &&
                    (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
                 "A failed compare-and-swap state transition does not append a false lifecycle event.");
             var revokedReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
