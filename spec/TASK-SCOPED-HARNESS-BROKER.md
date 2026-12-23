@@ -195,6 +195,21 @@ Conformance tests cover duplicate replay, digest conflict, concurrent duplicate 
 
 This ledger is not yet wired to an authoritative task/run repository or to a live broker endpoint. Quota reservation must be moved into the same transactional authority store before concurrent runs can safely consume quotas. No external operation or harness process is enabled by this library alone.
 
+## 11.3 Kernel-owned run authority and atomic quota reservation (2026-12-23)
+
+The next implementation slice adds schema v2 tables for immutable run bindings, per-operation capability grants and allowlisted source IDs. Existing schema-v1 ledgers are migrated transactionally; existing idempotency responses and audit-chain rows are preserved while the audit outcome constraint is extended for authorization denials.
+
+- `RegisterRunAsync` is a trusted-kernel operation. It persists task/run/attempt identity, binding digest, expiry, active state, capability limits and source IDs. Duplicate run IDs fail rather than mutate an existing binding.
+- `ExecuteAuthorizedAsync` accepts raw UTF-8 request bytes and parses them before entering the broker path. The typed execution method and unauthenticated low-level ledger method are internal to the broker/test assemblies.
+- Within one `BEGIN IMMEDIATE` transaction, the broker loads current run state, capability grant and source membership; evaluates task/run/attempt/digest/status/revocation/expiry/capability policy; checks the idempotency key; reserves per-operation request and byte quota; runs the database-only handler; and commits the response, idempotency row and audit event.
+- A duplicate is reauthorized against current run state before replay. A completed replay does not consume execution quota. The stored response is revalidated and its SHA-256 digest is checked before it can be returned. Revocation, expiry or terminal state therefore blocks even a previously completed replay.
+- Quota reservation is in the same transaction as handler effects and idempotency. An aborted handler rolls back both reservation and database effects, records an `ABORTED` audit event separately, and leaves the operation key retryable.
+- Run revocation and compare-and-swap state transitions are kernel-owned operations. Allowed transitions are intentionally narrow; terminal states cannot return to Active.
+
+The tests cover successful registered execution, replay after quota exhaustion, revoked replay denial, unlisted source denial, request-quota exhaustion, quota rollback/retry, terminal-state denial, malformed raw input and migration from the schema-v1 audit format.
+
+This remains a kernel-side storage/policy component, not a complete broker service. Run bindings are trusted database records, not yet cryptographically signed; ACLs/reparse-safe directory establishment, external-effect outbox delivery, response-schema validation, source resolution, artifact staging/sealing, MCP/ACP exposure and H4 OS isolation remain unimplemented. All callers must reauthorize before using `GetAsync` or `ReadAuditAsync` to disclose run-scoped data; those methods are not harness-facing APIs.
+
 ## 12. Explicit non-goals
 
 - Reimplementing a harness's agent loop, tools, memory, plugins or subagents.

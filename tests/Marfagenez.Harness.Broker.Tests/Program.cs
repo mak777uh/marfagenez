@@ -38,6 +38,8 @@ internal static class Program
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
             TestWireCodec();
             await TestIdempotencyLedger();
+            await TestRunAuthorityStore();
+            await TestLedgerSchemaMigration();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
             return 0;
@@ -46,6 +48,226 @@ internal static class Program
         {
             Console.Error.WriteLine(exception);
             return 1;
+        }
+    }
+
+    private static async Task TestLedgerSchemaMigration()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezBrokerMigrationTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "migration.db");
+        try
+        {
+            var original = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var originalRequest = new BrokerLedgerRequest(
+                "run-migrated", Guid.Parse("30000000-0000-0000-0000-000000000001"),
+                Digest, BrokerOperations.TaskDescribe);
+            var originalResult = await original.ExecuteAsync(originalRequest, (_, _, _) =>
+                Task.FromResult("{\"objective\":\"preserved\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}"));
+            Assert(originalResult.Disposition == BrokerLedgerDisposition.Executed,
+                "A pre-migration ledger fixture is populated with a committed response and audit event.");
+
+            await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await connection.OpenAsync();
+                await using var downgrade = connection.CreateCommand();
+                downgrade.CommandText = """
+                    DROP TABLE broker_run_capabilities;
+                    DROP TABLE broker_run_sources;
+                    DROP TABLE broker_runs;
+
+                    ALTER TABLE broker_audit RENAME TO broker_audit_v2;
+                    CREATE TABLE broker_audit (
+                        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                        run_id TEXT NOT NULL,
+                        operation_id TEXT NOT NULL,
+                        request_digest TEXT NOT NULL,
+                        operation TEXT NOT NULL,
+                        outcome TEXT NOT NULL CHECK(outcome IN
+                            ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED')),
+                        response_digest TEXT NULL,
+                        occurred_at_utc TEXT NOT NULL,
+                        previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                        event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                    );
+                    INSERT INTO broker_audit
+                        (sequence, run_id, operation_id, request_digest, operation, outcome,
+                         response_digest, occurred_at_utc, previous_hash, event_hash)
+                    SELECT sequence, run_id, operation_id, request_digest, operation, outcome,
+                           response_digest, occurred_at_utc, previous_hash, event_hash
+                    FROM broker_audit_v2;
+                    DROP TABLE broker_audit_v2;
+                    CREATE INDEX broker_audit_run_sequence ON broker_audit(run_id, sequence);
+                    PRAGMA user_version = 1;
+                    """;
+                await downgrade.ExecuteNonQueryAsync();
+            }
+
+            var migrated = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var recovered = await migrated.GetAsync(originalRequest.RunId, originalRequest.OperationId);
+            Assert(recovered is not null && recovered.ResponseJson == originalResult.ResponseJson &&
+                   await migrated.VerifyAuditChainAsync(originalRequest.RunId),
+                "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
+
+            await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
+            const string wrongTask = """
+                {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
+                 "operationId":"30000000-0000-0000-0000-000000000002",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var denied = await migrated.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wrongTask), (_, _, _) =>
+                Task.FromResult("{}"));
+            Assert(denied.Disposition == BrokerLedgerDisposition.Denied &&
+                   denied.Authorization?.Reason == BrokerDenyReason.TaskMismatch &&
+                   await migrated.VerifyAuditChainAsync("run-migrated"),
+                "The migrated audit constraint accepts new authorization-denial events.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private static async Task TestRunAuthorityStore()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezBrokerAuthorityTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(root, "authority.db"));
+            var runId = "run-authority-1";
+            await ledger.RegisterRunAsync(CreateBinding(runId: runId));
+            const string wire = """
+                {"schemaVersion":1,"taskId":"task-1","runId":"run-authority-1","attempt":1,
+                 "operationId":"20000000-0000-0000-0000-000000000001",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var executions = 0;
+            var first = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{\"objective\":\"test\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}");
+            });
+            Assert(first.Disposition == BrokerLedgerDisposition.Executed &&
+                   first.Authorization?.IsAllowed == true,
+                "A registered active run authorizes and executes an explicitly granted operation.");
+
+            var replay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{}");
+            });
+            Assert(replay.Disposition == BrokerLedgerDisposition.Replayed && executions == 1,
+                "An authorized replay returns the stored response without consuming execution quota.");
+
+            Assert(await ledger.RevokeRunAsync(runId), "The kernel can revoke an active run binding.");
+            var revokedReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{}");
+            });
+            Assert(revokedReplay.Disposition == BrokerLedgerDisposition.Denied &&
+                   revokedReplay.Authorization?.Reason == BrokerDenyReason.BindingRevoked &&
+                   executions == 1,
+                "Revocation is checked before replay and blocks even a previously completed operation.");
+
+            const string sourceWire = """
+                {"schemaVersion":1,"taskId":"task-1","runId":"run-source-1","attempt":1,
+                 "operationId":"20000000-0000-0000-0000-000000000002",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"evidence.read",
+                 "arguments":{"sourceId":"source-B","startLine":1,"endLine":2,"maxBytes":64}}
+                """;
+            await ledger.RegisterRunAsync(CreateBinding(runId: "run-source-1"));
+            var sourceDenied = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(sourceWire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("{}");
+            });
+            Assert(sourceDenied.Disposition == BrokerLedgerDisposition.Denied &&
+                   sourceDenied.Authorization?.Reason == BrokerDenyReason.SourceNotAllowlisted &&
+                   executions == 1,
+                "The authority store denies evidence IDs that are not in the immutable run source manifest.");
+
+            var quotaRunId = "run-quota-1";
+            await ledger.RegisterRunAsync(CreateBinding(runId: quotaRunId, maximumRequests: 1));
+            const string quotaWire = """
+                {"schemaVersion":1,"taskId":"task-1","runId":"run-quota-1","attempt":1,
+                 "operationId":"20000000-0000-0000-0000-000000000003",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var aborted = false;
+            try
+            {
+                await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(quotaWire), (_, _, _) =>
+                    throw new InvalidOperationException("Simulated authorized handler failure."));
+            }
+            catch (InvalidOperationException exception) when (exception.Message == "Simulated authorized handler failure.")
+            {
+                aborted = true;
+            }
+            Assert(aborted, "A failed authorized handler aborts its transaction.");
+
+            var quotaRetry = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(quotaWire), (_, _, _) =>
+                Task.FromResult("{\"objective\":\"quota retry\",\"scope\":[],\"acceptance\":[],\"nonGoals\":[]}"));
+            Assert(quotaRetry.Disposition == BrokerLedgerDisposition.Executed,
+                "Quota reservation rolls back with a failed operation, allowing the same idempotency key to retry.");
+
+            var exhaustedWire = quotaWire.Replace(
+                "20000000-0000-0000-0000-000000000003",
+                "20000000-0000-0000-0000-000000000004", StringComparison.Ordinal);
+            var quotaExecutions = 0;
+            var exhausted = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(exhaustedWire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref quotaExecutions);
+                return Task.FromResult("{}");
+            });
+            Assert(exhausted.Disposition == BrokerLedgerDisposition.Denied &&
+                   exhausted.Authorization?.Reason == BrokerDenyReason.RequestQuotaExceeded &&
+                   quotaExecutions == 0,
+                "A new operation is denied when the registered per-operation request quota is exhausted.");
+
+            var quotaReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(quotaWire), (_, _, _) =>
+            {
+                Interlocked.Increment(ref quotaExecutions);
+                return Task.FromResult("{}");
+            });
+            Assert(quotaReplay.Disposition == BrokerLedgerDisposition.Replayed && quotaExecutions == 0,
+                "A completed operation remains recoverable by idempotent replay after its execution quota is exhausted.");
+
+            Assert(await ledger.TransitionRunAsync("run-source-1", BrokerRunStatus.Active, BrokerRunStatus.Cancelled),
+                "The kernel can move an active run into a terminal cancelled state.");
+            var cancelled = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(sourceWire), (_, _, _) =>
+                Task.FromResult("{}"));
+            Assert(cancelled.Disposition == BrokerLedgerDisposition.Denied &&
+                   cancelled.Authorization?.Reason == BrokerDenyReason.RunNotActive,
+                "Terminal run state blocks subsequent broker operations.");
+
+            var audit = await ledger.ReadAuditAsync(quotaRunId);
+            Assert(audit.Any(item => item.Outcome == "ABORTED") &&
+                   audit.Any(item => item.Outcome == "DENIED") &&
+                   await ledger.VerifyAuditChainAsync(quotaRunId),
+                "Authorized aborts, quota denials and successful retries are durably hash-chained.");
+
+            await ExpectThrowsAsync<InvalidDataException>(
+                () => ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes("{"), (_, _, _) => Task.FromResult("{}")),
+                "Malformed raw harness bytes cannot enter the authorized execution path.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 
@@ -183,6 +405,25 @@ internal static class Program
             Assert(!await recoveredLedger.VerifyAuditChainAsync(request.RunId),
                 "Audit verification detects mutation of a previously committed event.");
 
+            await using (var responseTamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await responseTamperConnection.OpenAsync();
+                await using var tamper = responseTamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_idempotency SET response_json = '{"tampered":true}'
+                    WHERE run_id = 'run-ledger-1';
+                    """;
+                await tamper.ExecuteNonQueryAsync();
+            }
+            await ExpectThrowsAsync<InvalidDataException>(
+                () => recoveredLedger.GetAsync(request.RunId, request.OperationId),
+                "A modified persisted response is rejected before it can be replayed.");
+
             await ExpectThrowsAsync<ArgumentException>(
                 () => BrokerIdempotencyLedger.OpenAsync(@"\\server\share\broker.db"),
                 "UNC database paths are rejected; the ledger must live on a local kernel-owned volume.");
@@ -313,15 +554,15 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null)
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
-            [BrokerOperations.TaskDescribe] = new(20, 512, 4096),
-            [BrokerOperations.EvidenceRead] = new(20, 512, 4096)
+            [BrokerOperations.TaskDescribe] = new(maximumRequests, 512, 4096),
+            [BrokerOperations.EvidenceRead] = new(maximumRequests, 512, 4096)
         };
         return new BrokerRunBinding(
-            "task-1", "run-1", 1, Digest, expiresAt ?? Now.AddHours(1),
+            "task-1", runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
             grants.Keys, grants, ["source-A"]);
     }
 

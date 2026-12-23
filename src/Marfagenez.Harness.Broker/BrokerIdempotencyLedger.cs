@@ -10,7 +10,8 @@ public enum BrokerLedgerDisposition
 {
     Executed,
     Replayed,
-    Conflict
+    Conflict,
+    Denied
 }
 
 public sealed record BrokerLedgerRequest(
@@ -22,7 +23,8 @@ public sealed record BrokerLedgerRequest(
 public sealed record BrokerLedgerResult(
     BrokerLedgerDisposition Disposition,
     string? ResponseJson,
-    long AuditSequence);
+    long AuditSequence,
+    BrokerAuthorizationResult? Authorization = null);
 
 public sealed record BrokerLedgerEntry(
     string RunId,
@@ -52,9 +54,9 @@ public sealed record BrokerAuditEvent(
 /// External effects must be represented by an outbox record committed here and
 /// delivered by a separately idempotent worker.
 /// </summary>
-public sealed class BrokerIdempotencyLedger
+public sealed partial class BrokerIdempotencyLedger
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
     private const int MaximumResponseBytes = 1_048_576;
     private readonly string _connectionString;
     private static readonly Lazy<bool> SqliteProvider = new(() =>
@@ -109,7 +111,7 @@ public sealed class BrokerIdempotencyLedger
     /// idempotency row and audit row commit atomically. A callback exception rolls
     /// back every database mutation and leaves the key retryable.
     /// </summary>
-    public async Task<BrokerLedgerResult> ExecuteAsync(
+    internal async Task<BrokerLedgerResult> ExecuteAsync(
         BrokerLedgerRequest request,
         Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
         CancellationToken cancellationToken = default)
@@ -359,7 +361,7 @@ public sealed class BrokerIdempotencyLedger
                     request_digest TEXT NOT NULL,
                     operation TEXT NOT NULL,
                     outcome TEXT NOT NULL CHECK(outcome IN
-                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED')),
+                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED', 'DENIED')),
                     response_digest TEXT NULL,
                     occurred_at_utc TEXT NOT NULL,
                     previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
@@ -369,9 +371,106 @@ public sealed class BrokerIdempotencyLedger
                 CREATE INDEX broker_audit_run_sequence
                     ON broker_audit(run_id, sequence);
 
-                PRAGMA user_version = 1;
+                CREATE TABLE broker_runs (
+                    run_id TEXT PRIMARY KEY,
+                    task_id TEXT NOT NULL,
+                    attempt INTEGER NOT NULL CHECK(attempt >= 1),
+                    binding_digest TEXT NOT NULL CHECK(length(binding_digest) = 64),
+                    expires_at_utc TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN
+                        ('Active', 'Cancelling', 'Cancelled', 'Sealed', 'Completed', 'Failed')),
+                    revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0, 1)),
+                    created_at_utc TEXT NOT NULL
+                );
+
+                CREATE TABLE broker_run_capabilities (
+                    run_id TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    maximum_requests INTEGER NOT NULL CHECK(maximum_requests > 0),
+                    maximum_bytes_per_request INTEGER NOT NULL CHECK(maximum_bytes_per_request >= 0),
+                    maximum_total_bytes INTEGER NOT NULL CHECK(maximum_total_bytes >= 0),
+                    requests_used INTEGER NOT NULL DEFAULT 0 CHECK(requests_used >= 0),
+                    bytes_used INTEGER NOT NULL DEFAULT 0 CHECK(bytes_used >= 0),
+                    PRIMARY KEY (run_id, operation),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE CASCADE
+                ) WITHOUT ROWID;
+
+                CREATE TABLE broker_run_sources (
+                    run_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+                    PRIMARY KEY (run_id, source_id),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE CASCADE
+                ) WITHOUT ROWID;
+
+                PRAGMA user_version = 2;
                 """;
             await schema.ExecuteNonQueryAsync(cancellationToken);
+        }
+        else if (version == 1)
+        {
+            await using var migration = connection.CreateCommand();
+            migration.Transaction = transaction;
+            migration.CommandText = """
+                ALTER TABLE broker_audit RENAME TO broker_audit_v1;
+
+                CREATE TABLE broker_audit (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    operation_id TEXT NOT NULL,
+                    request_digest TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    outcome TEXT NOT NULL CHECK(outcome IN
+                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED', 'DENIED')),
+                    response_digest TEXT NULL,
+                    occurred_at_utc TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                    event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                );
+
+                INSERT INTO broker_audit
+                    (sequence, run_id, operation_id, request_digest, operation, outcome,
+                     response_digest, occurred_at_utc, previous_hash, event_hash)
+                SELECT sequence, run_id, operation_id, request_digest, operation, outcome,
+                       response_digest, occurred_at_utc, previous_hash, event_hash
+                FROM broker_audit_v1;
+
+                DROP TABLE broker_audit_v1;
+                CREATE INDEX broker_audit_run_sequence ON broker_audit(run_id, sequence);
+
+                CREATE TABLE broker_runs (
+                    run_id TEXT PRIMARY KEY,
+                    task_id TEXT NOT NULL,
+                    attempt INTEGER NOT NULL CHECK(attempt >= 1),
+                    binding_digest TEXT NOT NULL CHECK(length(binding_digest) = 64),
+                    expires_at_utc TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN
+                        ('Active', 'Cancelling', 'Cancelled', 'Sealed', 'Completed', 'Failed')),
+                    revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0, 1)),
+                    created_at_utc TEXT NOT NULL
+                );
+
+                CREATE TABLE broker_run_capabilities (
+                    run_id TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    maximum_requests INTEGER NOT NULL CHECK(maximum_requests > 0),
+                    maximum_bytes_per_request INTEGER NOT NULL CHECK(maximum_bytes_per_request >= 0),
+                    maximum_total_bytes INTEGER NOT NULL CHECK(maximum_total_bytes >= 0),
+                    requests_used INTEGER NOT NULL DEFAULT 0 CHECK(requests_used >= 0),
+                    bytes_used INTEGER NOT NULL DEFAULT 0 CHECK(bytes_used >= 0),
+                    PRIMARY KEY (run_id, operation),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE CASCADE
+                ) WITHOUT ROWID;
+
+                CREATE TABLE broker_run_sources (
+                    run_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+                    PRIMARY KEY (run_id, source_id),
+                    FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE CASCADE
+                ) WITHOUT ROWID;
+
+                PRAGMA user_version = 2;
+                """;
+            await migration.ExecuteNonQueryAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -398,8 +497,9 @@ public sealed class BrokerIdempotencyLedger
         return await reader.ReadAsync(cancellationToken) ? ReadEntry(reader) : null;
     }
 
-    private static BrokerLedgerEntry ReadEntry(SqliteDataReader reader) =>
-        new(
+    private static BrokerLedgerEntry ReadEntry(SqliteDataReader reader)
+    {
+        var entry = new BrokerLedgerEntry(
             reader.GetString(0),
             Guid.ParseExact(reader.GetString(1), "D"),
             reader.GetString(2),
@@ -408,6 +508,13 @@ public sealed class BrokerIdempotencyLedger
             reader.GetString(5),
             DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.None),
             reader.GetInt64(7));
+        ValidateResponse(entry.ResponseJson);
+        var actualDigest = Convert.ToHexStringLower(
+            SHA256.HashData(Encoding.UTF8.GetBytes(entry.ResponseJson)));
+        if (!string.Equals(actualDigest, entry.ResponseDigest, StringComparison.Ordinal))
+            throw new InvalidDataException("Stored broker response digest does not match its persisted response.");
+        return entry;
+    }
 
     private static async Task<long> AppendAuditAsync(
         SqliteConnection connection,
