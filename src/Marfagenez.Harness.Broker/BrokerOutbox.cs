@@ -110,6 +110,24 @@ public sealed partial class BrokerIdempotencyLedger
         await using var transaction = connection.BeginTransaction(deferred: false);
         var now = DateTimeOffset.UtcNow;
         var nowText = now.ToString("O", CultureInfo.InvariantCulture);
+        await using (var cancelUnavailable = connection.CreateCommand())
+        {
+            cancelUnavailable.Transaction = transaction;
+            cancelUnavailable.CommandText = """
+                UPDATE broker_outbox
+                SET state = 'Cancelled', lease_token = NULL, lease_expires_at_utc = NULL,
+                    updated_at_utc = $now
+                WHERE state IN ('Pending', 'Leased')
+                  AND (state = 'Pending' OR lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM broker_runs r
+                      WHERE r.run_id = broker_outbox.run_id
+                        AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now);
+                """;
+            cancelUnavailable.Parameters.AddWithValue("$now", nowText);
+            await cancelUnavailable.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         await using (var exhaust = connection.CreateCommand())
         {
             exhaust.Transaction = transaction;
@@ -222,7 +240,14 @@ public sealed partial class BrokerIdempotencyLedger
         command.Transaction = transaction;
         command.CommandText = """
             UPDATE broker_outbox
-            SET state = CASE WHEN $retryable = 1 AND attempt < $maximum THEN 'Pending' ELSE 'DeadLetter' END,
+            SET state = CASE
+                    WHEN NOT EXISTS (
+                        SELECT 1 FROM broker_runs r
+                        JOIN broker_outbox o ON o.run_id = r.run_id
+                        WHERE o.effect_id = $effect AND r.status = 'Active'
+                          AND r.revoked = 0 AND r.expires_at_utc > $now) THEN 'Cancelled'
+                    WHEN $retryable = 1 AND attempt < $maximum THEN 'Pending'
+                    ELSE 'DeadLetter' END,
                 lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
             WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token
               AND lease_expires_at_utc > $now;
