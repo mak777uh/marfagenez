@@ -11,7 +11,8 @@ internal static class WorkspaceAclProbe
         string Marker,
         string OutsideSecret,
         string OutsideWrite,
-        string Report);
+        string Report,
+        string ChildExecutable);
 
     private sealed record ChildReport(
         bool WorkspaceReadSucceeded,
@@ -33,7 +34,8 @@ internal static class WorkspaceAclProbe
             Path.Combine(workspace, "marker.txt"),
             Path.Combine(protectedDirectory, "secret.txt"),
             Path.Combine(protectedDirectory, "must-not-create.txt"),
-            Path.Combine(workspace, "child-report.json"));
+            Path.Combine(workspace, "child-report.json"),
+            Path.Combine(workspace, "bin", "Marfagenez.WindowsIsolation.Probe.exe"));
 
         Directory.CreateDirectory(root);
         try
@@ -48,6 +50,12 @@ internal static class WorkspaceAclProbe
 
             Directory.CreateDirectory(workspace);
             Directory.CreateDirectory(protectedDirectory);
+            var childDirectory = Path.Combine(workspace, "bin");
+            Directory.CreateDirectory(childDirectory);
+            foreach (var source in Directory.GetFiles(AppContext.BaseDirectory))
+                File.Copy(source, Path.Combine(childDirectory, Path.GetFileName(source)), overwrite: false);
+            if (!File.Exists(paths.ChildExecutable))
+                throw new FileNotFoundException("Apphost was not copied into the package-readable workspace.", paths.ChildExecutable);
 
             ApplyAcl(workspace,
                 "*" + userSid + ":(OI)(CI)F",
