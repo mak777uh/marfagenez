@@ -20,7 +20,7 @@ $candidates = @(
     [pscustomobject]@{ Id = 'claude-code'; DisplayName = 'Claude Code'; Commands = @('claude'); RegistryPattern = '(?i)claude\s+code' }
 )
 
-function Test-LocalFixedPath {
+function Test-LocalFixedDirectory {
     param([string]$Path)
 
     if ([string]::IsNullOrWhiteSpace($Path) -or
@@ -29,14 +29,58 @@ function Test-LocalFixedPath {
         return $false
     }
 
-    $root = [System.IO.Path]::GetPathRoot($Path)
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $root = [System.IO.Path]::GetPathRoot($fullPath)
     if ([string]::IsNullOrWhiteSpace($root) -or $root -notmatch '^[A-Za-z]:\\$') {
         return $false
     }
 
     try {
         $drive = [System.IO.DriveInfo]::new($root)
-        return $drive.DriveType -eq [System.IO.DriveType]::Fixed
+        if ($drive.DriveType -ne [System.IO.DriveType]::Fixed) {
+            return $false
+        }
+
+        $current = [System.IO.DirectoryInfo]::new($fullPath)
+        while ($null -ne $current) {
+            $attributes = [System.IO.File]::GetAttributes($current.FullName)
+            if (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or
+                ($attributes -band [System.IO.FileAttributes]::Directory) -eq 0) {
+                return $false
+            }
+
+            if ([string]::Equals($current.FullName.TrimEnd('\'), $root.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+                return $true
+            }
+
+            $current = $current.Parent
+        }
+    }
+    catch {
+        return $false
+    }
+
+    return $false
+}
+
+function Test-LocalFixedFile {
+    param([string]$Path)
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or
+        -not [System.IO.Path]::IsPathFullyQualified($Path)) {
+        return $false
+    }
+
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $parent = [System.IO.Path]::GetDirectoryName($fullPath)
+    if (-not (Test-LocalFixedDirectory -Path $parent)) {
+        return $false
+    }
+
+    try {
+        $attributes = [System.IO.File]::GetAttributes($fullPath)
+        return (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0) -and
+               (($attributes -band [System.IO.FileAttributes]::Directory) -eq 0)
     }
     catch {
         return $false
@@ -46,17 +90,13 @@ function Test-LocalFixedPath {
 function Get-ExecutableEvidence {
     param(
         [Parameter(Mandatory)]
-        [System.Management.Automation.CommandInfo]$Command
+        [string]$CommandName,
+        [string]$Path
     )
 
-    $path = [string]$Command.Path
-    if ([string]::IsNullOrWhiteSpace($path)) {
-        $path = [string]$Command.Source
-    }
-
     $record = [ordered]@{
-        CommandName = [string]$Command.Name
-        CommandType = [string]$Command.CommandType
+        CommandName = $CommandName
+        CommandType = 'PATH_FILE'
         Path = $path
         FileLength = $null
         FileVersion = $null
@@ -68,21 +108,18 @@ function Get-ExecutableEvidence {
         SignerSubject = $null
     }
 
-    if ([string]::IsNullOrWhiteSpace($path)) {
+    if ([string]::IsNullOrWhiteSpace($Path)) {
         $record.HashState = 'PATH_UNAVAILABLE'
         return [pscustomobject]$record
     }
 
-    if (-not (Test-LocalFixedPath -Path $path)) {
-        $record.HashState = 'SKIPPED_NONLOCAL_OR_NONFIXED_PATH'
-        $record.SignatureStatus = 'SKIPPED_NONLOCAL_OR_NONFIXED_PATH'
+    if (-not (Test-LocalFixedFile -Path $Path)) {
+        $record.HashState = 'SKIPPED_NONLOCAL_REPARSE_OR_MISSING_PATH'
+        $record.SignatureStatus = 'SKIPPED_NONLOCAL_REPARSE_OR_MISSING_PATH'
         return [pscustomobject]$record
     }
 
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        $record.HashState = 'PATH_NOT_A_FILE'
-        return [pscustomobject]$record
-    }
+    $path = [System.IO.Path]::GetFullPath($Path)
 
     try {
         $attributes = [System.IO.File]::GetAttributes($path)
@@ -185,30 +222,34 @@ foreach ($registryLocation in $registryLocations) {
     }
 }
 
+$commandExtensions = @('.exe', '.cmd', '.bat', '.com', '.ps1')
+$pathDirectorySet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$safePathDirectories = [System.Collections.Generic.List[string]]::new()
+foreach ($pathEntry in ([string]$env:PATH -split [System.IO.Path]::PathSeparator)) {
+    $directory = ([string]$pathEntry).Trim().Trim('"')
+    if (-not [string]::IsNullOrWhiteSpace($directory) -and
+        (Test-LocalFixedDirectory -Path $directory)) {
+        $fullDirectory = [System.IO.Path]::GetFullPath($directory)
+        if ($pathDirectorySet.Add($fullDirectory)) {
+            $safePathDirectories.Add($fullDirectory)
+        }
+    }
+}
+
 $candidateResults = foreach ($candidate in $candidates) {
     $commandEvidence = [System.Collections.Generic.List[object]]::new()
     $seenPaths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 
     foreach ($commandName in $candidate.Commands) {
-        $resolvedCommands = @()
-        try {
-            $resolvedCommands = @(
-                Get-Command -Name $commandName -All -ErrorAction SilentlyContinue |
-                    Where-Object { $_.CommandType -in @('Application', 'ExternalScript') }
-            )
-        }
-        catch {
-            $resolvedCommands = @()
-        }
-
-        foreach ($resolvedCommand in $resolvedCommands) {
-            $resolvedPath = [string]$resolvedCommand.Path
-            if ([string]::IsNullOrWhiteSpace($resolvedPath)) {
-                $resolvedPath = [string]$resolvedCommand.Source
-            }
-
-            if (-not [string]::IsNullOrWhiteSpace($resolvedPath) -and $seenPaths.Add($resolvedPath)) {
-                $commandEvidence.Add((Get-ExecutableEvidence -Command $resolvedCommand))
+        foreach ($pathDirectory in $safePathDirectories) {
+            foreach ($extension in $commandExtensions) {
+                $candidatePath = Join-Path $pathDirectory ($commandName + $extension)
+                if (Test-LocalFixedFile -Path $candidatePath) {
+                    $resolvedPath = [System.IO.Path]::GetFullPath($candidatePath)
+                    if ($seenPaths.Add($resolvedPath)) {
+                        $commandEvidence.Add((Get-ExecutableEvidence -CommandName $commandName -Path $resolvedPath))
+                    }
+                }
             }
         }
     }
