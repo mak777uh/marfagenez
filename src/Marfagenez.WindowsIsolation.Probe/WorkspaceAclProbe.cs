@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text.Json;
 
+[SupportedOSPlatform("windows")]
 internal static class WorkspaceAclProbe
 {
     internal sealed record ProbePaths(
@@ -40,8 +42,6 @@ internal static class WorkspaceAclProbe
         Directory.CreateDirectory(root);
         try
         {
-            // The package SID gets traversal/read on the test root only.
-            // No package SID ACE is placed on the protected sibling.
             ApplyAcl(root,
                 "*" + userSid + ":F",
                 "*" + packageSid + ":(RX)",
@@ -156,12 +156,14 @@ internal static class WorkspaceAclProbe
             var reportPath = args[5];
 
             var readSucceeded = File.ReadAllText(marker) == "workspace-marker-v1";
-            File.WriteAllText(Path.Combine(workspace, "child-write.txt"), "workspace-write-v1");
+            var childWritePath = Path.Combine(workspace, "child-write.txt");
+            File.WriteAllText(childWritePath, "workspace-write-v1");
+            var workspaceWriteSucceeded = File.Exists(childWritePath);
             var outsideReadDenied = IsAccessDenied(() => _ = File.ReadAllText(outsideSecret));
             var outsideWriteDenied = IsAccessDenied(() => File.WriteAllText(outsideWrite, "must-not-exist"));
-            var report = new ChildReport(readSucceeded, true, outsideReadDenied, outsideWriteDenied);
+            var report = new ChildReport(readSucceeded, workspaceWriteSucceeded, outsideReadDenied, outsideWriteDenied);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report));
-            return readSucceeded && outsideReadDenied && outsideWriteDenied ? 0 : 81;
+            return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied ? 0 : 81;
         }
         catch
         {
