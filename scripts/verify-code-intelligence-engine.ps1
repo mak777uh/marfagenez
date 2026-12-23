@@ -98,7 +98,7 @@ try {
     $statusDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
     $statusHashBefore = (Get-FileHash -LiteralPath $statusDatabasePath -Algorithm SHA256).Hash
     $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $statusOutput = & $entrypoint @statusArguments 2>$null
+    $statusOutput = & $entrypoint @statusArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code status failed with exit code $LASTEXITCODE."
     }
@@ -113,7 +113,7 @@ try {
     }
 
     $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $coverageOutput = & $entrypoint @coverageArguments 2>$null
+    $coverageOutput = & $entrypoint @coverageArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code coverage failed with exit code $LASTEXITCODE."
     }
@@ -126,7 +126,7 @@ try {
     }
 
     $symbolsArguments = @('code', 'symbols', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CSharpIndexer', '--kind', 'NamedType', '--limit', '10')
-    $symbolsOutput = & $entrypoint @symbolsArguments 2>$null
+    $symbolsOutput = & $entrypoint @symbolsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code symbols failed with exit code $LASTEXITCODE."
     }
@@ -137,7 +137,7 @@ try {
     }
 
     $callsArguments = @('code', 'calls', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--symbol', 'Scan', '--limit', '20')
-    $callsOutput = & $entrypoint @callsArguments 2>$null
+    $callsOutput = & $entrypoint @callsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code calls failed with exit code $LASTEXITCODE."
     }
@@ -152,7 +152,7 @@ try {
     }
 
     $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
-    $filesOutput = & $entrypoint @filesArguments 2>$null
+    $filesOutput = & $entrypoint @filesArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "run.ps1 code files failed with exit code $LASTEXITCODE."
     }
@@ -168,9 +168,10 @@ try {
         throw 'File search output leaked an absolute workspace or index-root path.'
     }
 
-    $repeatOutput = & $entrypoint @indexArguments 2>$null
+    $repeatOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE."
+        $diagnostic = $repeatOutput -join [Environment]::NewLine
+        throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $repeated = (($repeatOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($repeated.Operation -ne 'unchanged' -or $repeated.Status.GenerationId -ne $indexed.Status.GenerationId) {
