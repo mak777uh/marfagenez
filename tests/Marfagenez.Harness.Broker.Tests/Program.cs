@@ -153,6 +153,7 @@ internal static class Program
                 await connection.OpenAsync();
                 await using var downgrade = connection.CreateCommand();
                 downgrade.CommandText = """
+                    DROP TABLE broker_outbox;
                     DROP TABLE broker_run_lifecycle_audit;
                     DROP TABLE broker_run_capabilities;
                     DROP TABLE broker_run_sources;
@@ -194,7 +195,7 @@ internal static class Program
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
                    await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),
-                "A v1-to-v3 migrated ledger initializes a valid lifecycle chain for newly registered runs.");
+                "A v1-to-v4 migrated ledger initializes valid lifecycle and outbox storage for newly registered runs.");
             const string wrongTask = """
                 {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
                  "operationId":"30000000-0000-0000-0000-000000000002",
@@ -382,6 +383,107 @@ internal static class Program
                    audit.Any(item => item.Outcome == "DENIED") &&
                    await ledger.VerifyAuditChainAsync(quotaRunId),
                 "Authorized aborts, quota denials and successful retries are durably hash-chained.");
+
+            const string outboxRun = "run-outbox-1";
+            const string outboxOperation = "30000000-0000-0000-0000-000000000001";
+            await ledger.RegisterRunAsync(CreateBinding(runId: outboxRun));
+            const string outboxWire = """
+                {"schemaVersion":1,"taskId":"task-1","runId":"run-outbox-1","attempt":1,
+                 "operationId":"30000000-0000-0000-0000-000000000001",
+                 "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 "operation":"task.describe","arguments":{}}
+                """;
+            var effectId = string.Empty;
+            var outboxResult = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(outboxWire),
+                async (connection, transaction, token) =>
+                {
+                    effectId = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(outboxOperation),
+                        "artifact.publish", """{"artifactId":"artifact-1"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(outboxOperation), requestsRemaining: 19);
+                });
+            Assert(outboxResult.Disposition == BrokerLedgerDisposition.Executed &&
+                   await ledger.GetOutboxStateAsync(effectId) == "Pending",
+                "An outbox intent is committed with its parent broker operation.");
+            var outboxReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(outboxWire),
+                (_, _, _) => throw new InvalidOperationException("A replay must not enqueue or execute again."));
+            Assert(outboxReplay.Disposition == BrokerLedgerDisposition.Replayed,
+                "Idempotent replay does not repeat the outbox enqueue callback.");
+
+            const string rollbackRun = "run-outbox-rollback";
+            const string rollbackOperation = "30000000-0000-0000-0000-000000000004";
+            await ledger.RegisterRunAsync(CreateBinding(runId: rollbackRun));
+            var rollbackWire = outboxWire
+                .Replace(outboxRun, rollbackRun, StringComparison.Ordinal)
+                .Replace(outboxOperation, rollbackOperation, StringComparison.Ordinal);
+            var rolledBack = false;
+            var rollbackEffectId = string.Empty;
+            try
+            {
+                await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(rollbackWire),
+                    async (connection, transaction, token) =>
+                    {
+                        rollbackEffectId = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                            connection, transaction, rollbackRun, Guid.Parse(rollbackOperation),
+                            "artifact.publish", """{"artifactId":"must-rollback"}""", token);
+                        throw new InvalidOperationException("Simulated failure after outbox enqueue.");
+                    });
+            }
+            catch (InvalidOperationException exception) when (
+                exception.Message == "Simulated failure after outbox enqueue.")
+            {
+                rolledBack = true;
+            }
+            Assert(rolledBack && await ledger.GetOutboxStateAsync(rollbackEffectId) is null,
+                "An outbox intent rolls back with its parent operation when the handler fails.");
+
+            var firstLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(5))).Single();
+            Assert(firstLease.EffectId == effectId && firstLease.Attempt == 1 &&
+                   firstLease.PayloadDigest.Length == 64,
+                "The dispatcher claims a bounded payload with a stable effect ID and payload digest.");
+            await Task.Delay(TimeSpan.FromMilliseconds(5200));
+            var secondLease = (await ledger.ClaimOutboxAsync(leaseDuration: TimeSpan.FromSeconds(30))).Single();
+            Assert(secondLease.EffectId == effectId && secondLease.Attempt == 2 &&
+                   !await ledger.AcknowledgeOutboxAsync(effectId, firstLease.LeaseToken, "stale"),
+                "Expired leases are reclaimed and stale workers cannot acknowledge a newer lease.");
+            Assert(await ledger.AcknowledgeOutboxAsync(effectId, secondLease.LeaseToken, "fake-adapter-receipt") &&
+                   await ledger.GetOutboxStateAsync(effectId) == "Delivered",
+                "Only the current lease token can acknowledge delivery.");
+
+            const string retryOperation = "30000000-0000-0000-0000-000000000003";
+            var retryWire = outboxWire.Replace(outboxOperation, retryOperation, StringComparison.Ordinal);
+            var retryEffect = string.Empty;
+            await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(retryWire),
+                async (connection, transaction, token) =>
+                {
+                    retryEffect = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(retryOperation),
+                        "artifact.publish", """{"artifactId":"artifact-retry"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(retryOperation), requestsRemaining: 17);
+                });
+            var retryLease = (await ledger.ClaimOutboxAsync()).Single(item => item.EffectId == retryEffect);
+            Assert(await ledger.FailOutboxAsync(retryEffect, retryLease.LeaseToken, retryable: true) &&
+                   await ledger.GetOutboxStateAsync(retryEffect) == "Pending",
+                "A retryable adapter failure returns an active run's effect to Pending.");
+            var terminalLease = (await ledger.ClaimOutboxAsync()).Single(item => item.EffectId == retryEffect);
+            Assert(await ledger.FailOutboxAsync(retryEffect, terminalLease.LeaseToken, retryable: false) &&
+                   await ledger.GetOutboxStateAsync(retryEffect) == "DeadLetter",
+                "A non-retryable adapter failure moves the effect to DeadLetter.");
+
+            const string cancelOperation = "30000000-0000-0000-0000-000000000002";
+            var cancelWire = outboxWire.Replace(outboxOperation, cancelOperation, StringComparison.Ordinal);
+            var pendingEffect = string.Empty;
+            await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(cancelWire),
+                async (connection, transaction, token) =>
+                {
+                    pendingEffect = await BrokerIdempotencyLedger.EnqueueOutboxAsync(
+                        connection, transaction, outboxRun, Guid.Parse(cancelOperation),
+                        "artifact.publish", """{"artifactId":"artifact-2"}""", token);
+                    return TaskDescribeResponse(Guid.Parse(cancelOperation), requestsRemaining: 18);
+                });
+            Assert(await ledger.RevokeRunAsync(outboxRun) &&
+                   await ledger.GetOutboxStateAsync(pendingEffect) == "Cancelled",
+                "Revoking a run atomically cancels its pending effects before dispatch.");
 
             await ExpectThrowsAsync<InvalidDataException>(
                 () => ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes("{"), (_, _, _) => Task.FromResult("{}")),
