@@ -131,7 +131,7 @@ The desk audit and source pins are in `audits/2026-12-23-code-intelligence-donor
 
 ## 12. OWN-1a implementation — workspace snapshot inventory
 
-**Status:** implemented; Windows CI pass on the pinned commit is required for every change. This is a narrow first-party slice, not a complete code graph.
+**Status:** implemented; current Windows CI runs the self-contained test executable and CLI smoke tests.
 
 Implemented files:
 - `src/Marfagenez.CodeIntelligence/Program.cs`
@@ -141,57 +141,95 @@ Implemented files:
 - `tests/Marfagenez.CodeIntelligence.Tests/Program.cs`
 - `scripts/verify-code-intelligence-engine.ps1`
 
-Current operator command:
+Operator CLI:
 
 ```powershell
 pwsh ./run.ps1 code inventory --workspace "C:\path\to\assigned-workspace"
+pwsh ./run.ps1 code index --workspace "C:\path\to\assigned-workspace"
+pwsh ./run.ps1 code status --workspace "C:\path\to\assigned-workspace"
+pwsh ./run.ps1 code files --workspace "C:\path\to\assigned-workspace" --contains "CodeIndexStore"
 ```
 
-The command returns JSON on stdout and does not create an index database or write into the workspace. It hashes regular files up to 4 MiB by default; `--max-file-bytes` changes the cap. The manifest contains repository-relative paths, file SHA-256, extension-derived language IDs, a path-hashed WorkspaceId, a content-derived SnapshotId, capture time, declared exclusions and warnings. It does not disclose the absolute root path.
+The snapshot manifest contains repository-relative paths, file SHA-256, extension-derived language IDs, a path-hashed WorkspaceId, a content-derived SnapshotId, capture time, declared exclusions and warnings. It does not disclose the absolute root path.
 
 Windows boundary in this slice:
 - accepts only absolute paths on a fixed local drive; rejects UNC/device paths and reparse-point ancestors;
 - skips reparse-point child directories and files;
-- opens candidate files through `CreateFileW` with `FILE_FLAG_OPEN_REPARSE_POINT`, checks the handle's final path against the assigned workspace before hashing, rejects files with multiple hard links, and verifies size/write metadata before and after reading;
-- excludes `marfagenez1/`, VCS/build/dependency/cache directories and a conservative set of credential/secret filenames;
-- reports every deliberate exclusion and read warning; coverage becomes `PARTIAL` or `UNKNOWN` rather than claiming completeness.
+- opens candidate files through CreateFileW with FILE_FLAG_OPEN_REPARSE_POINT, checks the handle's final path against the assigned workspace before hashing, rejects files with multiple hard links, and verifies size/write metadata before and after reading;
+- excludes marfagenez1/, VCS/build/dependency/cache directories and a conservative set of credential/secret filenames;
+- reports every deliberate exclusion and read warning; coverage becomes PARTIAL or UNKNOWN rather than claiming completeness.
 
-Tests currently cover file SHA and language labeling, deterministic repeat snapshot, changed-content identity, size cap, UNC/device rejection, archive and generated-directory exclusion, secret-name exclusions, directory symlink rejection and hard-link rejection. The self-contained test executable has no third-party test-framework package.
+## 13. OWN-1b — SQLite generation store
 
-**Limitations:** no SQLite persistence, parser/AST, symbols, graph edges, SCIP import, impact queries, incremental generation update, MCP server or main-harness registration yet. Extension-derived language labels are not parser coverage. Filename policy is not a general secret scanner. Directory enumeration uses checked path traversal, while file content is read only after handle-based final-path validation; the full engine still needs ACL, adversarial race, process-identity and real Windows 11 host tests before untrusted autonomous use.
+Implemented in src/Marfagenez.CodeIntelligence/CodeIndexStore.cs.
 
-Next OWN-1b: add a first-party SQLite schema for repository snapshots, index generations, files, exclusions and warnings; publish complete generations transactionally and preserve the previous usable generation on crashes. Keep this database outside the source workspace and authoritative research DB/CAS.
+Schema v3:
+- repository_snapshots: workspace-bound snapshot digest, coverage and engine version;
+- index_generations: immutable complete-generation records;
+- active_generation: singleton pointer to current complete generation;
+- files, excluded_paths, scan_warnings: generation-scoped inventory rows;
+- symbol_definitions, code_relations, parser_coverage: project-scoped semantic records and parser coverage.
 
+Publication uses an immediate SQLite transaction. Snapshot and generation metadata, all file/exclusion/warning rows, semantic symbols/relations/parser coverage and the active pointer are committed together. A row failure rolls the transaction back, leaving the previous complete generation active. Each connection enables WAL, FULL synchronous mode, foreign keys, a bounded busy timeout, trusted_schema=OFF and recursive_triggers=OFF. SQLite database, WAL, SHM and rollback-journal paths are checked through Windows handles; hard links, reparse points and paths outside the dedicated index root are rejected.
 
-## 13. OWN-1b — SQLite generation store (implementation staged)
+The index root must be separate from both sides of the source-workspace path relation, outside marfagenez1/, and on a fixed local NTFS volume. This database remains a rebuildable projection and is not the authoritative research DB/CAS.
 
-The first-party store is implemented in `src/Marfagenez.CodeIntelligence/CodeIndexStore.cs`; Windows CI validation for the exact current commit is the acceptance gate.
+A dedicated test builds a schema v2 fixture and verifies a transactionally safe migration to v3 without inventing an active generation.
 
-Pinned package set:
-- `Microsoft.Data.Sqlite 10.0.16` — MIT;
-- `SQLitePCLRaw.bundle_e_sqlite3 3.0.5` and `SQLitePCLRaw.config.e_sqlite3 3.0.5` — Apache-2.0;
-- `SQLite 3.55.0` — SQLite public-domain dedication, represented in the component ledger as `LicenseRef-SQLite-Public-Domain`.
+## 14. OWN-1c — Roslyn C# semantic slice
 
-Package versions and license evidence are recorded in `third_party/COMPONENT-LEDGER.json`. NuGet lockfiles are generated by restore and must be committed before locked-mode builds are enabled; the exact resolved transitive graph is therefore still a required supply-chain check.
+**Status:** implemented in source; Windows hosted CI has passed the 75-assertion run before the last SQLite package alignment. A fresh CI run after that dependency change is pending.
 
-Schema v1:
-- `repository_snapshots`: workspace-bound snapshot digest, coverage and engine version;
-- `index_generations`: immutable complete-generation records;
-- `active_generation`: a singleton pointer to the current complete generation;
-- `files`, `excluded_paths`, `scan_warnings`: generation-scoped inventory rows.
+Pinned NuGet dependencies:
+- Microsoft.CodeAnalysis.CSharp 5.13.0 — MIT;
+- Microsoft.CodeAnalysis.Common 5.13.0 and Microsoft.CodeAnalysis.Analyzers 5.9.0 — MIT;
+- Microsoft.Data.Sqlite 10.0.16 — MIT;
+- SQLitePCLRaw.bundle_e_sqlite3 2.1.14 and its transitive native provider components — Apache-2.0.
 
-Publication uses an immediate SQLite transaction. Snapshot and generation metadata, all file/exclusion/warning rows and the active pointer are committed together. A failure during any row insert rolls the transaction back, leaving the prior complete generation active. Each connection enables WAL, FULL synchronous mode, foreign keys, a bounded busy timeout, `trusted_schema=OFF` and `recursive_triggers=OFF`. The database and WAL/SHM sidecars are checked through Windows file handles; hard links, reparse points and paths outside the dedicated index root are rejected.
+Exact package resolution is recorded in NuGet lockfiles; those lockfiles are committed and locked restore enabled only after their package/license closure is reviewed.
 
-The index root must be separate from both sides of the source-workspace path relation, outside `marfagenez1/`, and on a fixed local NTFS volume. This database remains a rebuildable projection and is not the authoritative research DB/CAS.
+### Analysis method and scope
 
-Tests added for:
-- publishing and reading a generation;
-- persisting exclusions;
-- WAL and schema pin checks;
-- retaining an older generation after a new one is published;
-- a planted SQLite trigger aborting publication mid-write, with no partial generation and no active-pointer change;
-- SQLite integrity and foreign-key checks;
-- rejecting index roots inside the source workspace or archive;
-- binding identical content in two different workspace roots to different snapshot IDs.
+CSharpIndexer:
+1. selects only snapshot files with C# language id;
+2. re-opens each file through a Windows handle, rejects reparse/hard links and paths outside the workspace, reads strict UTF-8 and verifies the content hash still equals the snapshot;
+3. strips a UTF-8 BOM for parsing while retaining its three-byte offset in all returned byte locators;
+4. groups files by their nearest .csproj directory and creates a separate in-memory Roslyn compilation per project root;
+5. builds references only from the .NET runtime's trusted platform assemblies;
+6. extracts type, method, constructor, property, field, event, enum member and local-function declarations;
+7. extracts statically bound in-source references and invocation sites with separate resolution states;
+8. persists symbols, edges and parser coverage in the same SQLite generation transaction.
 
-**Not yet implemented:** parser/AST extraction, symbols, graph edges, semantic resolvers, search/trace/impact queries, brokered MCP tools, ACL provisioning and main-harness registration. Operator CLI commands `code inventory`, `code index`, `code status` and bounded `code files` search are implemented; `inventory`, `status` and `files` are read-only, while indexing writes to the separate NTFS code-index root. The CLI and transactional store are subject to the current Windows CI run; actual Windows 11 host validation remains separate from Windows hosted-runner CI.
+The engine does **not** evaluate MSBuild, load project files as executable build logic, resolve ProjectReference, restore NuGet, read generated obj/ global usings, run source generators, select target-framework-specific preprocessor symbols or compile project assemblies. Each nearest-project-root is therefore a source grouping boundary, not a fully reproduced project build. Parser coverage carries SemanticContextState:
+- PROJECT_CONFIGURATION_NOT_EVALUATED when one or more project files are present;
+- RUNTIME_REFERENCES_ONLY when no .csproj is present.
+
+Calls and references between different project roots are not linked by the synthetic compilation. Dynamic dispatch, ambiguous candidates, unresolved names and external targets that have no source declaration in the assigned workspace are never treated as compiler-resolved source edges. A COMPILER_RESOLVED edge means Roslyn bound the symbol in this limited in-memory compilation; it is not proof that the actual project build succeeds.
+
+### Read-only CLI
+
+```powershell
+pwsh ./run.ps1 code symbols --workspace "C:\repo" --contains CSharpIndexer --kind NamedType --limit 20
+pwsh ./run.ps1 code calls --workspace "C:\repo" --symbol Scan --limit 50
+pwsh ./run.ps1 code references --workspace "C:\repo" --symbol CSharpIndexer --limit 50
+pwsh ./run.ps1 code coverage --workspace "C:\repo"
+```
+
+These commands query the active SQLite generation only. They do not rescan source files and return freshnessState=NOT_RECHECKED. A stale or unchecked index cannot support negative claims. code index is operator/kernel-only and remains separate from the task-agent read API.
+
+The current Windows hosted-runner suite covers: type/method extraction; same-project compiler-resolved call; unresolved dynamic dispatch; external framework calls marked not-indexed; C# parser coverage and project-context state; project root separation; refusal to synthesize cross-project edges without an evaluated project reference; UTF-8 BOM byte offsets; symbol and incoming-call queries; SQLite persistence; and schema v2-to-v3 migration. The last confirmed run before SQLite package alignment passed **75 assertions** and the complete CLI smoke flow.
+
+## 15. Remaining OWN-1 work
+
+Not implemented:
+- read-only MCP transport and main-harness registration;
+- kernel-owned ACL and process identity provisioning for the read-only broker;
+- fresh-index staleness recheck and generation retention/GC;
+- bounded outgoing-call, trace and impact queries;
+- exact C# project context import that does not execute build targets;
+- SCIP importer;
+- PowerShell AST, CPython AST and Lean navigation adapters;
+- markdown/ADR links persisted into the semantic graph;
+- graph provenance integration with scientific claims/evidence.
+
+Do not expose an MCP tool for re-index/rebuild to ordinary harness tasks. The science graph, formal Lean kernel and evidence database remain separate sources of truth.
