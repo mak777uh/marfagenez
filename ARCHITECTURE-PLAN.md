@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.1 — SQLite task-journal schema merged; transactional API contract specified  
+**Версия:** 4.2 — task-journal transaction contract merged; EXP-003 revalidation in progress  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1739,4 +1739,34 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 4. Add full chain verifier and tamper/truncation tests before exposing journal reads.
 5. Implement recovery as classification/reconciliation only; process liveness comes from Windows Job/process handles, never lease timestamps.
 6. In parallel, re-open EXP-003 from master; keep scientific model challenges separate from agent-infrastructure acceptance.
+
+
+
+### 18.19. Task Journal transaction contract and EXP-003 revalidation (2026-12-24)
+
+**PR #81 — transactional task-journal API contract merged**
+- Exact PR head: 52277eaad33c9b0c2a300bb8797275cf7dc226e2.
+- Exact-head Windows CI run 51451499075: success.
+- Merge commit: d600c339aa01aa9e8e5e795d2826053b28faf8a3.
+- Contract defines broker-derived actor/session identity, closed operation allowlist, current-authority recheck before idempotent replay, one-transaction mutation protocol, quotas, event/checkpoint/audit/idempotency atomicity, hash-chain verification and fail-closed recovery classification.
+- Identifies a required schema migration: current separate event/checkpoint tables do not establish an unambiguous total order. Full chain verification is blocked until a shared sequence is added.
+- Contract only; no runtime mutation API or restart-recovery guarantee is implemented.
+
+**PR #80 — EXP-003 revalidation, current-master branch**
+- Earlier PR #78 was closed without merge. PR #80 also had a Windows CI failure unrelated to the scientific sweep: the code-intelligence repository-index smoke test rejected a C# relation emitted from the enlarged science test file, but the diagnostic did not identify which invariant failed.
+- A follow-up change adds non-weakening diagnostics to CodeIndexStore.ValidateCSharpIndex, reporting evidence path, project root, byte range/file size, source/target symbol binding, relation kind and resolution state. Diagnostic only; validation conditions are unchanged.
+- Rebased the EXP-003 work onto current master after PR #81, on branch ext/exp003-current-master-20261224. The branch contains the bound analyzer, registered protocol/config, exact grid-cardinality assertion, required-file manifest updates and the diagnostic improvement.
+- Do not merge until Windows CI passes on the exact current head and the failing relation is understood or fixed without weakening code-index validation.
+
+**EXP-003 scientific boundary**
+- 26,244 deterministic combinations; positive sufficient predictions are compared with the exact simulator over 1,000 steps; predicted sustained cases are challenged for 100 additional steps.
+- Negative bound results remain inconclusive; recovery outside the sufficient region is a conservative miss.
+- This is not a proof over all parameter values, biological evidence, material-balance model or empirical calibration.
+
+**Next work**
+1. Diagnose and fix the C# relation mismatch surfaced by EXP-003 without excluding source files or relaxing ValidateCSharpIndex.
+2. Obtain exact-head Windows CI and review the complete EXP-003 result categories and config digest.
+3. Add a shared journal sequence migration and migration/reopen tests before implementing a full task-journal hash-chain verifier.
+4. Add transaction-aware broker authority/audit orchestration; never split checkpoint mutation and audit into separate commits.
+5. Keep practical agent-task recovery evaluation distinct from synthetic scientific model success.
 
