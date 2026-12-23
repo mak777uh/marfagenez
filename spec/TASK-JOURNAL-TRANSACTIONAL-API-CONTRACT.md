@@ -187,3 +187,56 @@ It may **not** claim:
 - successful multi-agent productivity or autonomous self-evolution.
 
 A later milestone must add the missing shared journal sequence/migration, transaction-aware broker authorization/audit interface, quota accounting, recovery reconciliation and independent security review. Keep the existing SQLite BLOB evidence/artifact stores authoritative until separate filesystem durability and Windows handle-relative acceptance gates pass.
+
+
+## 12. Schema-v1 to v2 shared-order migration decision
+
+Schema v1 contains two append-only collections with independent order domains:
+- `broker_task_events.sequence` is a database-wide AUTOINCREMENT value;
+- `broker_task_checkpoints.checkpoint_sequence` is per agent.
+
+Timestamps are not a valid substitute for a shared order. The migration must therefore **not** invent an interleaving for existing rows.
+
+### 12.1 Preserve legacy history as an explicitly unordered baseline
+
+In one `BEGIN IMMEDIATE` transaction, for every task run:
+1. Read all v1 event and checkpoint rows.
+2. Encode every row using a versioned, typed, length-prefixed binary canonical format. Include every persisted field, including legacy sequence values, actor/agent identity, payload and canonical digests, timestamps, predecessor and stored hash.
+3. Sort canonical rows by a documented bytewise key: record class, then stable task/agent identity, then the legacy sequence within that class. This sort is only for a deterministic *set commitment*; it must never be represented as historical cross-table order.
+4. Compute `legacyBaselineHash = SHA256(UTF8("marfagenez.task-journal.legacy-baseline.v1\\0") || taskRunIdBytes || lengthPrefixedSortedRows)`.
+5. Store one `broker_task_journal_heads` row per task run with `next_sequence = 1`, `head_hash = legacyBaselineHash`, `legacy_baseline_hash`, `legacy_event_count`, `legacy_checkpoint_count`, and migration version.
+6. Create an append-only `broker_task_journal_entries` table keyed by `(task_run_id, sequence)`. Each new row carries record type, broker-derived actor, lease epoch, canonical payload bytes/digest, previous hash, computed event hash and UTC timestamp.
+7. Freeze inserts into the v1 event/checkpoint tables after migration. Keep them readable as legacy history; new writes go only to v2 entries. Existing update/delete protections remain.
+8. Commit the new schema version and all head/baseline rows atomically. Any failure rolls the entire migration back.
+
+The first v2 entry uses the baseline hash as its predecessor. Subsequent entries use the preceding v2 entry hash. Thus the chain proves integrity of the v1 *set* plus an ordered v2 suffix, without falsely claiming to reconstruct v1 event/checkpoint interleaving.
+
+### 12.2 Canonical encoding requirements
+
+The binary encoding must be unambiguous and versioned:
+- fixed record-type byte;
+- each field encoded as a fixed-width field tag, unsigned length, then exact UTF-8 or fixed-width integer bytes;
+- null distinct from empty string;
+- integers in a single documented byte order;
+- timestamps normalized to UTC RFC 3339 with fixed fractional precision;
+- strings validated as strict UTF-8; no Unicode normalization unless explicitly versioned;
+- no dependence on SQL row order, locale, current culture, JSON property order or floating-point formatting.
+
+The verifier recomputes the legacy baseline from the retained v1 rows and compares it with the stored baseline before trusting any v2 suffix. It then verifies contiguous v2 sequence numbers, predecessor links, record hashes, payload digests, lease snapshots and legal state transitions. Missing or altered legacy rows invalidate the baseline.
+
+### 12.3 Migration and failure tests
+
+Required tests:
+- migrate empty v1 task and populated v1 task;
+- deterministic baseline across reopen and query-plan/order variation;
+- distinguish null from empty and reject malformed UTF-8;
+- fail after each DDL/data step and prove transaction rollback leaves schema v1 usable;
+- concurrent opens serialize and only one migration commits;
+- duplicate migration is idempotent and preserves the exact baseline;
+- altered/deleted legacy row fails baseline verification;
+- altered v2 entry, predecessor, payload or sequence gap fails at the first affected sequence;
+- v1 inserts after migration fail closed while reads remain available;
+- a crash after migration commit but before the caller receives success is safely retryable;
+- the first v2 append chains from the legacy baseline, not a guessed timestamp interleave.
+
+This design is an acceptance target, not an implemented migration. No runtime journal chain or recovery guarantee is implied until code and exact-head Windows CI pass.
