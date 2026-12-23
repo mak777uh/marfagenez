@@ -56,7 +56,7 @@ public sealed record BrokerAuditEvent(
 /// </summary>
 public sealed partial class BrokerIdempotencyLedger
 {
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 6;
     private const int MaximumResponseBytes = 1_048_576;
     private readonly string _connectionString;
     private static readonly Lazy<bool> SqliteProvider = new(() =>
@@ -103,6 +103,7 @@ public sealed partial class BrokerIdempotencyLedger
         await ledger.InitializeSchemaAsync(connection, cancellationToken);
         await InitializeOutboxAuditSchemaAsync(connection, cancellationToken);
         await InitializeOutboxDispatchSchemaAsync(connection, cancellationToken);
+        await InitializeEvidenceSnapshotSchemaAsync(connection, cancellationToken);
         return ledger;
     }
 
