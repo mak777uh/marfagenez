@@ -21,6 +21,10 @@ The ACP transport in `Marfagenez.Harness.Acp` owns protocol framing and one chil
 - Job Objects provide process-tree lifecycle control only. They do not enforce broker authorization or OS isolation.
 - A broker response is a capability-limited result, not a transferable bearer token. No ambient authority is implied by knowing an ID.
 
+## 2.1 Wire schemas
+
+The initial strict request and response envelopes are defined in `harness/broker/request.schema.json` and `harness/broker/response.schema.json` (JSON Schema Draft 2020-12). Both close the top-level object; request arguments are closed per operation; successful response payloads are operation-specific. Schema validation is only structural: the kernel must still verify binding authenticity, current task/run state, capability grants, source membership, quotas, and semantic constraints. JSON Schema `format` checks must be configured as assertions for UUID fields, not treated as annotations.
+
 ## 3. Immutable run binding
 
 Before launch, the kernel creates a signed/hashed `BrokerRunBinding` containing:
