@@ -28,6 +28,7 @@ internal static class WorkspaceAclProbe
         bool DescendantInAnyJob,
         bool DescendantTokenIsAppContainer,
         bool DescendantPackageSidMatches,
+        int DescendantProcessId,
         int DescendantExitCode);
 
     internal static ProbePaths Prepare(string packageSid)
@@ -190,6 +191,7 @@ internal static class WorkspaceAclProbe
             start.ArgumentList.Add(descendantReportPath);
             using var descendant = Process.Start(start)
                 ?? throw new InvalidOperationException("AppContainer grandchild process did not start.");
+            File.WriteAllText(Path.Combine(workspace, "descendant-pid.txt"), descendant.Id.ToString());
             var descendantInAnyJob = false;
             DescendantReport descendantReport;
             int descendantExitCode;
@@ -228,6 +230,7 @@ internal static class WorkspaceAclProbe
                 descendantInAnyJob,
                 descendantReport.TokenIsAppContainer,
                 packageSidMatches,
+                descendant.Id,
                 descendantExitCode);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report));
             return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied &&
@@ -254,7 +257,7 @@ internal static class WorkspaceAclProbe
                 var appContainer = ReadTokenBoolean(token, 29);
                 var packageSid = ReadPackageSid(token);
                 File.WriteAllText(args[1], JsonSerializer.Serialize(new DescendantReport(appContainer, packageSid)));
-                Thread.Sleep(TimeSpan.FromSeconds(5));
+                Thread.Sleep(TimeSpan.FromSeconds(8));
                 return appContainer && !string.IsNullOrWhiteSpace(packageSid) ? 0 : 91;
             }
             finally
@@ -333,6 +336,26 @@ internal static class WorkspaceAclProbe
     private static void Fail(string operation) =>
         throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), operation + " failed.");
 
+    internal static int WaitForDescendantProcessId(ProbePaths paths)
+    {
+        var path = Path.Combine(paths.Workspace, "descendant-pid.txt");
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (File.Exists(path))
+            {
+                try
+                {
+                    if (int.TryParse(File.ReadAllText(path).Trim(), out var pid) && pid > 0)
+                        return pid;
+                }
+                catch (IOException) { }
+            }
+            Thread.Sleep(20);
+        }
+        throw new TimeoutException("Timed out waiting for AppContainer descendant PID.");
+    }
+
     private static bool IsAccessDenied(Action action)
     {
         try
@@ -361,7 +384,7 @@ internal static class WorkspaceAclProbe
             !report.OutsideReadDenied || !report.OutsideWriteDenied ||
             !report.ChildInAnyJob || !report.DescendantCreated || !report.DescendantInAnyJob ||
             !report.DescendantTokenIsAppContainer || !report.DescendantPackageSidMatches ||
-            report.DescendantExitCode != 0 || !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
+            report.DescendantProcessId <= 0 || report.DescendantExitCode != 0 || !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
             throw new InvalidOperationException("AppContainer workspace ACL acceptance failed: " +
                 JsonSerializer.Serialize(report));
         return new
@@ -375,6 +398,7 @@ internal static class WorkspaceAclProbe
             report.DescendantInAnyJob,
             report.DescendantTokenIsAppContainer,
             report.DescendantPackageSidMatches,
+            report.DescendantProcessId,
             report.DescendantExitCode,
             OutsideWriteTargetAbsent = !File.Exists(paths.OutsideWrite)
         };
