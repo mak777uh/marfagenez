@@ -241,6 +241,6 @@ The first durable storage foundation uses a separate task-journal schema version
 - file claims with exclusive/shared-read-only modes and a database trigger preventing conflicting owners;
 - immutable per-task idempotency operation records.
 
-Database triggers enforce one main agent, at most four subagents, direct parent binding, agent and task state transitions, monotonic lease epochs, one active lease, active/unexpired lease checks for checkpoint insertion, append-only checkpoints/events/idempotency records, and task file-claim conflict rules. Task-run state changes must increment the revision exactly once and follow the declared transition graph.
+Database triggers enforce one main agent, at most four subagents, direct parent binding, agent and task state transitions, monotonic lease epochs, one active lease, active lease/current epoch checks for checkpoint insertion; expiry is re-evaluated by the authorized kernel mutation path inside its transaction, append-only checkpoints/events/idempotency records, and task file-claim conflict rules. Task-run state changes must increment the revision exactly once and follow the declared transition graph.
 
 The schema is not yet a complete task-journal runtime. It does not expose mutation APIs, verify the full hash chain, atomically bind each checkpoint to a broker idempotency/audit record, or implement restart recovery. Those operations must be implemented in kernel-only code using one SQLite transaction and current run authorization. The schema alone does not establish process liveness or OS isolation.
