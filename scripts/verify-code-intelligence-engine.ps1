@@ -77,6 +77,7 @@ Write-Host '[PASS] run.ps1 code inventory returns a source-bound, archive-exclud
 $smokeIndexRoot = Join-Path $env:TEMP ("marfagenez-code-index-smoke-" + [Guid]::NewGuid().ToString("N"))
 try {
     $indexArguments = @('code', 'index', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    Write-Host '[TRACE] code index smoke command.'
     $indexOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $indexOutput -join [Environment]::NewLine
@@ -98,6 +99,7 @@ try {
     $statusDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
     $statusHashBefore = (Get-FileHash -LiteralPath $statusDatabasePath -Algorithm SHA256).Hash
     $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    Write-Host '[TRACE] code status smoke command.'
     $statusOutput = & $entrypoint @statusArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $statusOutput -join [Environment]::NewLine
@@ -114,6 +116,7 @@ try {
     }
 
     $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
+    Write-Host '[TRACE] code coverage smoke command.'
     $coverageOutput = & $entrypoint @coverageArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $coverageOutput -join [Environment]::NewLine
@@ -128,6 +131,7 @@ try {
     }
 
     $symbolsArguments = @('code', 'symbols', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CSharpIndexer', '--kind', 'NamedType', '--limit', '10')
+    Write-Host '[TRACE] code symbols smoke command.'
     $symbolsOutput = & $entrypoint @symbolsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $symbolsOutput -join [Environment]::NewLine
@@ -140,6 +144,7 @@ try {
     }
 
     $callsArguments = @('code', 'calls', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--symbol', 'Scan', '--limit', '20')
+    Write-Host '[TRACE] code calls smoke command.'
     $callsOutput = & $entrypoint @callsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $callsOutput -join [Environment]::NewLine
@@ -156,6 +161,7 @@ try {
     }
 
     $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
+    Write-Host '[TRACE] code files smoke command.'
     $filesOutput = & $entrypoint @filesArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $filesOutput -join [Environment]::NewLine
@@ -173,6 +179,7 @@ try {
         throw 'File search output leaked an absolute workspace or index-root path.'
     }
 
+    Write-Host '[TRACE] repeated code index smoke command.'
     $repeatOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         $diagnostic = $repeatOutput -join [Environment]::NewLine
