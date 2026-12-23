@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.8 — EXP-002 pilot merged; durable task-journal contract specified  
+**Версия:** 3.9 — PR74 master CI passed; task-journal state-machine contract refined  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1415,7 +1415,7 @@ Legacy импортируется выборочно, read-only:
 - [x] Master push CI for PR #72 merge commit `ad8e27c18af0c1ed67deec303d53e30cc72b56ef` passed on run 51274314030.
 - [x] PR #73 EXP-001 scientific vertical merged; exact-head CI run 51276977195 passed with 54 assertions; master push CI run 51277398230 passed.
 - [x] PR #74 EXP-002 observational pilot and A0/A1/A2 design merged after exact-head CI run 51277692712 passed.
-- [ ] Master push CI for PR #74 merge commit `f70d1115f8d13b25c6772d5e2667ec227ab20335` is pending on run 51278134909.
+- [x] Master push CI for PR #74 merge commit `f70d1115f8d13b25c6772d5e2667ec227ab20335` passed on run 51278134909.
 - [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
 - [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
@@ -1668,7 +1668,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - PR head: `20e6d2cf999099815e19f850c383d92cfa6f44f9`
 - Exact-head Windows CI: run `51277692712`, success.
 - Merge commit: `f70d1115f8d13b25c6772d5e2667ec227ab20335`.
-- Master push CI: run `51278134909`, in progress when this update was authored.
+- Master push CI: run `51278134909`, success.
 - EXP-002 is an observational pilot only; it records real PR/CI evidence but no causal agent comparison or autonomous self-evolution.
 
 **Task Journal Contract v1 — design only**
@@ -1676,3 +1676,11 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Defines a kernel-owned journal bound to existing BrokerRunBinding, with one main agent and up to four subagents, explicit state machines, bounded structured checkpoints, lease epochs, append-only hash-chain, CAS/idempotency, evidence references, file claims, compaction and fail-closed recovery.
 - Requires no raw transcripts/secrets and no direct database access from harness processes.
 - Implementation remains NOT_STARTED. The authorization operation/actor model, canonical schema, quotas and retention policy must be resolved before runtime exposure.
+
+
+### 18.13. Task Journal contract refinement (2026-12-23)
+
+- PR #74 master push CI passed on run `51278134909`.
+- PR #75 adds the Task Journal Contract v1 as a design-only specification; its exact-head Windows CI is pending.
+- State-machine refinement: task completion must pass through Verifying; agent lease expiry is not process death and a replacement lease requires a new epoch plus supervisor reconciliation.
+- No task-journal runtime or restart-recovery guarantee exists yet.
