@@ -157,10 +157,18 @@ internal static class Program
     }
     private static string ReadPackageSid(IntPtr token)
     {
-        var p = Marshal.AllocHGlobal(IntPtr.Size);
+        // TokenAppContainerSid is variable-sized from the caller's perspective:
+        // ask Windows for the exact required buffer size instead of assuming
+        // that a pointer-sized allocation is sufficient.
+        _ = GetTokenInformation(token, TokenAppContainerSid, IntPtr.Zero, 0, out var required);
+        var sizingError = Marshal.GetLastWin32Error();
+        if (required < (uint)IntPtr.Size || sizingError != 122)
+            throw new Win32Exception(sizingError, "GetTokenInformation(AppContainerSid) sizing failed.");
+        var p = Marshal.AllocHGlobal(checked((int)required));
         try
         {
-            if (!GetTokenInformation(token, TokenAppContainerSid, p, (uint)IntPtr.Size, out _)) Fail("GetTokenInformation(AppContainerSid)");
+            if (!GetTokenInformation(token, TokenAppContainerSid, p, required, out _))
+                Fail("GetTokenInformation(AppContainerSid)");
             var sid = Marshal.ReadIntPtr(p);
             if (sid == IntPtr.Zero) throw new InvalidOperationException("Token has no package SID.");
             return SidString(sid);
