@@ -954,7 +954,7 @@ internal static class Program
             }
             Assert(!await migrated.VerifyTaskJournalLegacyBaselineAsync("migration-task-run"),
                 "An altered retained v1 event invalidates the recomputed legacy baseline.");
-        }
+
         // A malformed legacy timestamp forces failure after v2 DDL begins.
         // SQLite must roll back both schema and metadata to v1.
         var rollbackPath = Path.Combine(root, "rollback.db");
