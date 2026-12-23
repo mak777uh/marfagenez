@@ -43,11 +43,13 @@
 - Не утверждать, что локальная Windows 11 проверка выполнена, если есть только результат CI.
 
 
-## Code Intelligence (current operator CLI stage)
+## Code Intelligence (current first-party operator/query stage)
 
-- For an existing index, use `pwsh ./run.ps1 code status --workspace <absolute-path>` and bounded read-only `pwsh ./run.ps1 code files --workspace <absolute-path> [--contains <path-text>] [--language <language-id>] [--limit 1..200]`.
-- `pwsh ./run.ps1 code inventory --workspace <absolute-path>` is a read-only source scan and does not create an index.
+- For an existing index, the bounded read-only commands are `code status`, `code files`, `code symbols`, `code calls`, `code references` and `code coverage`. Every command must be bound to the task's assigned absolute workspace.
+- `pwsh ./run.ps1 code inventory --workspace <absolute-path>` is a read-only inventory scan; it does not create or update the SQLite index.
 - `pwsh ./run.ps1 code index --workspace <absolute-path>` writes to the separate local NTFS code-index root. Treat indexing/rebuild as a kernel/operator administrative action; do not invoke it from an ordinary task-agent run.
-- File-search results are locators and hashes, not proof of semantic relationships. Read the exact source and run the relevant compiler/tests before consequential conclusions.
-- The current `code files` result reports `freshnessState=NOT_RECHECKED`. An empty result does not prove a file or dependency is absent; inspect the source workspace or arrange an authorized fresh index before making a negative claim.
-- The current CLI supports file inventory/search only. Do not claim symbol, call-graph, impact, Lean proof or cross-language semantic support until those capabilities exist and pass their own fixtures.
+- C# declarations and same-project call/reference edges come from Roslyn 5.13.0. Read-only result locators carry project root, relative file path, byte offsets and line ranges. Always open the exact source before making edits or consequential claims.
+- Roslyn compiles each nearest `.csproj` directory separately, but does not evaluate MSBuild, define constants, load project references, NuGet assets, source generators or target-specific configuration. `semanticContextState=PROJECT_CONFIGURATION_NOT_EVALUATED` means cross-project and dependency edges must remain UNKNOWN unless independently established.
+- Dynamic calls, ambiguous calls, external targets without indexed source and unresolved names must not be upgraded to compiler-resolved relationships. A successful Roslyn binding within this limited synthetic compilation is not proof that the full project build succeeds.
+- Query results report `freshnessState=NOT_RECHECKED`. An empty result does not prove absence; run an authorized fresh index before making negative claims.
+- No impact/trace engine, SCIP importer, PowerShell/Python semantic adapter, Lean prover interface or main-harness MCP transport is accepted yet. Do not claim those capabilities.
