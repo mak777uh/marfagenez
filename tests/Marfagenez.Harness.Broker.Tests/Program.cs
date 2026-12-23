@@ -37,6 +37,7 @@ internal static class Program
             Denied(Request(), null, authority, BrokerDenyReason.BindingUnavailable);
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
+            TestWindowsRelativeOpenProbe();
             TestArtifactQuarantine();
             TestEvidenceSnapshotCatalog();
             TestWireCodec();
@@ -55,6 +56,78 @@ internal static class Program
             return 1;
         }
     }
+
+
+    private static void TestWindowsRelativeOpenProbe()
+    {
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "../escape"),
+            "The relative-open probe rejects traversal before calling the native API.");
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "name:stream"),
+            "The relative-open probe rejects alternate data stream syntax.");
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "CON.txt"),
+            "The relative-open probe rejects reserved DOS device names.");
+        ExpectThrows<ArgumentException>(() => WindowsRelativeOpenProbe.OpenChild(
+            new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false),
+            "naïve"),
+            "The relative-open probe rejects non-ASCII names until Unicode normalization policy is explicit.");
+        if (!OperatingSystem.IsWindows())
+        {
+            ExpectThrows<PlatformNotSupportedException>(() => WindowsRelativeOpenProbe.OpenChild(
+                new Microsoft.Win32.SafeHandles.SafeFileHandle(new IntPtr(1), ownsHandle: false),
+                "child"),
+                "The relative-open primitive fails closed outside Windows.");
+            return;
+        }
+
+        var root = Path.Combine(Path.GetTempPath(), "marfagenez-relative-open-" + Guid.NewGuid().ToString("N"));
+        var moved = root + "-moved";
+        Directory.CreateDirectory(root);
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "probe.txt"), "anchored");
+            using var parent = CreateDirectoryHandleForProbe(root);
+            Directory.Move(root, moved);
+            Directory.CreateDirectory(root);
+            File.WriteAllText(Path.Combine(root, "probe.txt"), "replacement");
+
+            using var child = WindowsRelativeOpenProbe.OpenChild(parent, "probe.txt");
+            Assert(!child.IsInvalid && !child.IsClosed,
+                "NtCreateFile opens a child relative to a retained directory handle.");
+            using var stream = new FileStream(child, FileAccess.Read);
+            using var reader = new StreamReader(stream);
+            Assert(reader.ReadToEnd() == "anchored",
+                "Replacing the original directory path cannot redirect an open anchored to its retained handle.");
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(moved)) Directory.Delete(moved, recursive: true);
+        }
+    }
+
+    private static Microsoft.Win32.SafeHandles.SafeFileHandle CreateDirectoryHandleForProbe(string path)
+    {
+        const uint GenericRead = 0x80000000;
+        const uint FileTraverse = 0x00000020;
+        const uint ShareRead = 0x00000001;
+        const uint ShareWrite = 0x00000002;
+        const uint ShareDelete = 0x00000004;
+        const uint OpenExisting = 3;
+        const uint BackupSemantics = 0x02000000;
+        return CreateFileForProbe(path, GenericRead | FileTraverse, ShareRead | ShareWrite | ShareDelete,
+            IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileForProbe(
+        string fileName, uint desiredAccess, uint shareMode, IntPtr securityAttributes,
+        uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
 
     private static void TestArtifactQuarantine()
     {
