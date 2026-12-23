@@ -218,8 +218,9 @@ internal static class WorkspaceAclProbe
                 childInAnyJob && descendantInAnyJob && descendant.ExitCode == 0 &&
                 descendantReport.TokenIsAppContainer && packageSidMatches ? 0 : 81;
         }
-        catch
+        catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             return 82;
         }
     }
@@ -245,8 +246,9 @@ internal static class WorkspaceAclProbe
                 _ = CloseHandle(token);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             return 92;
         }
     }
@@ -281,7 +283,9 @@ internal static class WorkspaceAclProbe
             if (!GetTokenInformation(token, 31, buffer, required, out _))
                 Fail("GetTokenInformation(TokenAppContainerSid)");
             var sid = Marshal.ReadIntPtr(buffer);
-            if (sid == IntPtr.Zero || !ConvertSidToStringSidW(sid, out var text))
+            if (sid == IntPtr.Zero)
+                throw new InvalidDataException("TokenAppContainerSid returned a null SID.");
+            if (!ConvertSidToStringSidW(sid, out var text))
                 Fail("ConvertSidToStringSidW");
             try
             {
@@ -361,8 +365,6 @@ internal static class WorkspaceAclProbe
     }
 
 
-    [DllImport("kernel32.dll")]
-    private static extern IntPtr GetCurrentProcess();
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
