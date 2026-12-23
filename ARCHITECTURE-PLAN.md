@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.4 — infrastructure-first completion order  
+**Версия:** 4.5 — infrastructure-first completion order with verified Windows harness/security increments  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -129,11 +129,46 @@
 20. Единый infrastructure acceptance report и operational runbook; автоматическое обновление статуса в каноническом плане.
 21. Retention/GC, storage quotas, observability, diagnostics и operator recovery path.
 
+
 ### 0.3.4. Итоговый сквозной acceptance scenario
 
 На чистом Windows runner/ephemeral worker система устанавливается из pinned manifests; запускает один настоящий native harness в доказанном H4 профиле; создаёт main task и до четырёх worker sessions; проводит typed handoffs и checkpoint writes через Broker; сохраняет artifacts/evidence с provenance; запускает независимую проверку; принудительно завершает supervisor/часть worker processes; восстанавливает состояние только после host verification; не повторяет неоднозначные внешние side effects; затем выполняет нейтральную математическую fixture-задачу с Lean verification и durable review. После cold restart весь аудит и результаты доступны без истории чата.
 
 Только exact-head Windows CI + применимые security/integration tests + review evidence закрывают DoD. Аппаратно-зависимые свойства могут быть закрыты подходящим удалённым Windows worker; если он недоступен, они остаются BLOCKED-ON-HARDWARE, не маскируются.
+
+### 0.3.5. Подтверждённое исполнение после Infrastructure First решения (2026-12-24)
+
+Эта секция фиксирует только подтверждённые результаты. Merge/CI evidence относится к точным SHA, перечисленным ниже.
+
+**PR #94 — canonical infrastructure-first priority**
+- Merge commit: `00b812bb76020ad686bd53b7ec12c61ef7d2a080`.
+- Exact-head Windows CI run `51462683133` succeeded for head `07e9f0f8f5a495b03cf2df918456ec1360b3b6a9`.
+- Зафиксирован порядок: infrastructure → substantive mathematics → scientific/compute experiments. Эксперименты не являются активным приоритетом до прохождения Infrastructure DoD.
+
+**PR #95 — real Goose ACP initialize probe**
+- Merge commit: `ee254faaded55711a06c8ead4c99bbcef7f420e0`.
+- Exact-head Windows CI run `51465554829` succeeded for head `5f4c512a54ae3a642040cb01e6bcbb32091f9308`.
+- Windows x64 Goose v1.44.0 binary is pinned by archive SHA-256 and launched through first-party ACP process transport inside a fresh zero-capability AppContainer.
+- Confirmed: real binary starts, negotiates ACP v1 initialize, and returns native agent identity/version. Per-run APPDATA, LOCALAPPDATA, USERPROFILE, TEMP/TMP and GOOSE_PATH_ROOT prevent fallback to the runner user's profile.
+- Explicit limit: only initialize is accepted. `session/new` attempts without a reachable deterministic provider fixture returned internal errors or timed out. Native session lifecycle, prompt, event stream, cancellation, resume, Broker routing and H4 are not proven.
+
+**PR #96 — per-harness Windows Job Object resource limits**
+- Merge commit: `e93687b7b96486c5d675ff780acee67f58095123`.
+- Exact-head Windows CI run `51466523156` succeeded for head `247adf7b768d2f1d75ab99692698f31a00ba5970`.
+- ACP Job Objects now configure KILL_ON_JOB_CLOSE, ACTIVE_PROCESS and JOB_MEMORY. Default policy: maximum 64 active processes and 4 GiB job memory; validated configuration bounds are 1–256 processes and 256 MiB–64 GiB.
+- Runtime test with active-process limit 1 confirms Windows denies a descendant process creation. Memory limit is configured but does not yet have a dedicated memory-pressure acceptance test.
+- This remains process-tree lifecycle/resource containment, not complete H4 sandbox proof.
+
+**Current verified gaps — remain open and must not be marked complete**
+- Native Goose `session/new`, prompt, event stream, cancellation, resume/reconnect and native worker/subagent lifecycle; a deterministic no-network provider fixture is still needed.
+- Trusted ACP supervisor → BrokerTaskActorSession issuance and task.checkpoint.append routing. The broker actor context is internal and harness JSON cannot forge it, but no production trusted host caller yet creates it.
+- Broker task bootstrap/agent registration, v2 task-state/event append API, durable leases and integrated recovery/cancellation; current tests still seed some task-journal rows directly.
+- H4 N1 loopback remains INCONCLUSIVE_TIMEOUT, not a denial proof. N2 outbound denial is not yet demonstrated with positive controls and WFP/socket evidence.
+- Handle-relative artifact store is still a primitive/design path; SQLite BLOB store remains authoritative. Reparse/hardlink/ADS/TOCTOU and crash-safe filesystem publication are not fully accepted.
+- Job memory enforcement needs an independent pressure test; CPU/time/disk/I/O quotas are not yet proven end-to-end.
+- Windows CI proves the hosted Windows runner only, not the user's Windows 11 machine or every target Windows installation.
+
+Никакие новые научные эксперименты не запускаются и не возвращаются в активную очередь. Следующая реализация — trusted host/Broker/task runtime integration, затем remaining H4 probes. Математический этап по-прежнему закрыт до общего Infrastructure DoD.
 
 ## 0. Краткое решение
 
