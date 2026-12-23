@@ -15,18 +15,12 @@ namespace Marfagenez.Harness.Acp;
 public sealed class AcpProcessSession : IAsyncDisposable
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
-    private static readonly string[] InheritedEnvironmentAllowlist =
-    [
-        "SystemRoot", "WINDIR", "TEMP", "TMP", "PATH", "PATHEXT",
-        "COMSPEC", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
-        "DOTNET_ROOT", "DOTNET_ROOT_X64", "DOTNET_MULTILEVEL_LOOKUP"
-    ];
-
     private readonly Process _process;
     private readonly WindowsJob _job;
     private readonly int _processId;
     private readonly Stream _input;
     private readonly Stream _output;
+    private readonly StreamReader _stderrReader;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private readonly SemaphoreSlim _promptLock = new(1, 1);
     private readonly ConcurrentDictionary<long, TaskCompletionSource<JsonElement>> _pending = new();
@@ -61,6 +55,9 @@ public sealed class AcpProcessSession : IAsyncDisposable
     private AcpProcessSession(
         Process process,
         WindowsJob job,
+        Stream input,
+        Stream output,
+        StreamReader stderrReader,
         int maximumMessageBytes,
         TimeSpan requestTimeout,
         TimeSpan permissionPolicyTimeout,
@@ -70,15 +67,26 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _process = process;
         _job = job;
         _processId = process.Id;
-        _input = process.StandardInput.BaseStream;
-        _output = process.StandardOutput.BaseStream;
+        _input = input;
+        _output = output;
+        _stderrReader = stderrReader;
         _maximumMessageBytes = maximumMessageBytes;
         _requestTimeout = requestTimeout;
         _permissionPolicyTimeout = permissionPolicyTimeout;
         _cancellationGracePeriod = cancellationGracePeriod;
         _permissionPolicy = permissionPolicy ?? DefaultPermissionPolicyAsync;
+        _process.Exited += OnRootProcessExited;
+        if (_process.HasExited)
+            OnRootProcessExited(_process, EventArgs.Empty);
         _readerTask = Task.Run(ReadLoopAsync);
         _stderrTask = Task.Run(DrainStderrAsync);
+    }
+
+    private void OnRootProcessExited(object? sender, EventArgs args)
+    {
+        try { _job.Terminate(0xE0AC); }
+        catch (ObjectDisposedException) { }
+        catch (Win32Exception) { }
     }
 
     public AcpAgentCapabilities? Capabilities { get; private set; }
@@ -95,62 +103,19 @@ public sealed class AcpProcessSession : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(spec);
         ValidateLaunchSpec(spec);
 
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = Path.GetFullPath(spec.ExecutablePath),
-            WorkingDirectory = Path.GetFullPath(spec.WorkingDirectory),
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardInputEncoding = StrictUtf8,
-            StandardOutputEncoding = StrictUtf8,
-            StandardErrorEncoding = StrictUtf8
-        };
-
-        // Avoid inheriting arbitrary parent-process variables, which may contain unrelated tokens.
-        // This is hygiene, not a credential or filesystem security boundary.
-        startInfo.Environment.Clear();
-        foreach (var name in InheritedEnvironmentAllowlist)
-        {
-            var value = Environment.GetEnvironmentVariable(name);
-            if (value is not null)
-                startInfo.Environment[name] = value;
-        }
-
-        foreach (var pair in spec.EnvironmentOverrides)
-        {
-            if (string.IsNullOrWhiteSpace(pair.Key) ||
-                pair.Key.Contains('=') ||
-                pair.Key.Contains('\0') ||
-                pair.Value.Contains('\0'))
-                throw new ArgumentException("Environment overrides contain an invalid key or value.");
-            startInfo.Environment[pair.Key] = pair.Value;
-        }
-
-        foreach (var argument in spec.Arguments)
-        {
-            if (argument is null || argument.Contains('\0'))
-                throw new ArgumentException("Process arguments must be non-null and cannot contain NUL.");
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         WindowsJob? job = null;
+        WindowsProcessLaunch? launch = null;
         AcpProcessSession? session = null;
-        var processStarted = false;
         try
         {
-            if (!process.Start())
-                throw new InvalidOperationException("The ACP agent process did not start.");
-            processStarted = true;
-
-            // Attach immediately after Process.Start and before ACP initialization.
-            // This improves lifecycle cleanup but is not a creation-time sandbox boundary.
-            job = WindowsJob.CreateAndAssign(process);
-            session = new AcpProcessSession(process, job, spec.MaximumMessageBytes, spec.RequestTimeout,
-                spec.PermissionPolicyTimeout, spec.CancellationGracePeriod, permissionPolicy);
+            cancellationToken.ThrowIfCancellationRequested();
+            job = WindowsJob.CreateConfigured();
+            launch = WindowsNativeProcessLauncher.Start(spec, job);
+            session = new AcpProcessSession(launch.Process, job,
+                launch.StandardInput, launch.StandardOutput, launch.StandardError,
+                spec.MaximumMessageBytes, spec.RequestTimeout, spec.PermissionPolicyTimeout,
+                spec.CancellationGracePeriod, permissionPolicy);
+            launch = null; // Session now owns the process and all three stdio endpoints.
             job = null; // Session now owns the Job Object.
 
             using var initializeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -167,13 +132,20 @@ public sealed class AcpProcessSession : IAsyncDisposable
             else
             {
                 job?.Dispose();
-                if (processStarted)
+                if (launch is not null)
                 {
-                    try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
-                    catch (InvalidOperationException) { }
-                    catch (Win32Exception) { }
+                    launch.StandardInput.Dispose();
+                    try { await launch.Process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false); }
+                    catch (TimeoutException)
+                    {
+                        try { if (!launch.Process.HasExited) launch.Process.Kill(entireProcessTree: true); }
+                        catch (InvalidOperationException) { }
+                        catch (Win32Exception) { }
+                    }
+                    launch.StandardOutput.Dispose();
+                    launch.StandardError.Dispose();
+                    launch.Process.Dispose();
                 }
-                process.Dispose();
             }
             throw;
         }
@@ -700,7 +672,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
     private async Task DrainStderrAsync()
     {
-        var reader = _process.StandardError;
+        var reader = _stderrReader;
         var buffer = new char[2048];
         try
         {
@@ -853,7 +825,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             return;
         _disposed = true;
 
-        try { _process.StandardInput.Close(); }
+        try { _input.Dispose(); }
         catch (ObjectDisposedException) { }
         catch (IOException) { }
 
@@ -872,6 +844,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         // Closing the only non-inheritable Job Object handle kills descendants even
         // when the root agent has already exited.
         _job.Dispose();
+        _process.Exited -= OnRootProcessExited;
 
         try
         {
@@ -909,6 +882,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         FailPending(new ObjectDisposedException(nameof(AcpProcessSession)));
         _input.Dispose();
         _output.Dispose();
+        _stderrReader.Dispose();
         _writeLock.Dispose();
         _promptLock.Dispose();
         _lifetime.Dispose();

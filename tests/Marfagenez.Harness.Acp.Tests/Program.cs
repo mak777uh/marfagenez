@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Reflection;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
@@ -26,6 +29,8 @@ internal static class Program
             await TestWrongProtocolVersionRejectedAsync(root).ConfigureAwait(false);
             await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
             await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
+            await TestOnlyExplicitStdioHandlesAreInheritedAsync(root).ConfigureAwait(false);
+            await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -246,6 +251,39 @@ internal static class Program
         Assert(scriptRejected, "Shell scripts and command wrappers are not accepted as ACP executables.");
     }
 
+    private static async Task TestRootExitKillsDescendantsAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "spawn-child-exit").ConfigureAwait(false);
+        var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        Assert(sessionId == "mock-session", "The root-exit fixture completed session/new before exiting.");
+
+        var childProcessId = await ReadSpawnedChildProcessIdAsync(agent).ConfigureAwait(false);
+        using var child = Process.GetProcessById(childProcessId);
+        Assert(!child.HasExited, "The descendant is alive immediately before the ACP root exits.");
+
+        var rootDeadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!agent.HasExited && DateTime.UtcNow < rootDeadline)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(agent.HasExited, "The mock ACP root process exited without explicit session disposal.");
+
+        await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        Assert(child.HasExited, "The root process exit automatically terminates remaining Job Object descendants.");
+    }
+
+    private static async Task<int> ReadSpawnedChildProcessIdAsync(AcpProcessSession agent)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await foreach (var item in agent.ReadEventsAsync(timeout.Token).ConfigureAwait(false))
+        {
+            if (item.Kind != "agent_message_chunk")
+                continue;
+            var text = item.Payload.GetProperty("update").GetProperty("content").GetProperty("text").GetString();
+            if (int.TryParse(text, out var processId) && processId > 0)
+                return processId;
+        }
+        throw new InvalidOperationException("The mock ACP agent did not report its descendant PID.");
+    }
+
     private static async Task TestDisposeClosesProcessAsync(string root)
     {
         var agent = await StartAgentAsync(root, "idle").ConfigureAwait(false);
@@ -282,12 +320,83 @@ internal static class Program
         Assert(child.HasExited, "Closing the ACP Job Object terminates descendant processes.");
     }
 
+    private static async Task TestOnlyExplicitStdioHandlesAreInheritedAsync(string root)
+    {
+        var sentinelPath = Path.Combine(root, "inheritable-sentinel-" + Guid.NewGuid().ToString("N") + ".bin");
+        await File.WriteAllTextAsync(sentinelPath, "must-not-be-inherited").ConfigureAwait(false);
+        var security = new NativeSecurityAttributes
+        {
+            Length = Marshal.SizeOf<NativeSecurityAttributes>(),
+            InheritHandle = 1
+        };
+        var sentinelHandle = CreateFileW(sentinelPath, 0x80000000, 0x00000007, ref security, 3, 0x00000080, IntPtr.Zero);
+        if (sentinelHandle == new IntPtr(-1))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Could not create inheritable sentinel handle.");
+        try
+        {
+            var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["MFZ_TEST_SENTINEL_HANDLE"] = unchecked((ulong)sentinelHandle.ToInt64()).ToString("X", CultureInfo.InvariantCulture),
+                ["MFZ_TEST_SENTINEL_PATH"] = Path.GetFullPath(sentinelPath)
+            };
+            await using var agent = await StartAgentAsync(root, "verify-handle-list", environmentOverrides: environment).ConfigureAwait(false);
+            var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
+            Assert(sessionId == "mock-session", "Native ACP launcher starts with an inheritable non-stdio sentinel excluded from the child handle table.");
+        }
+        finally
+        {
+            _ = CloseNativeHandle(sentinelHandle);
+        }
+    }
+
+    private static bool? IsSentinelHandleInherited()
+    {
+        var handleText = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_HANDLE");
+        var expectedPath = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_PATH");
+        if (string.IsNullOrWhiteSpace(handleText) || string.IsNullOrWhiteSpace(expectedPath) ||
+            !long.TryParse(handleText, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+            return null;
+
+        var buffer = new StringBuilder(4096);
+        var length = GetFinalPathNameByHandleW(new IntPtr(value), buffer, (uint)buffer.Capacity, 0);
+        if (length == 0)
+            return Marshal.GetLastWin32Error() == 6 ? false : null;
+        if (length >= buffer.Capacity)
+            return null;
+
+        var actualPath = buffer.ToString();
+        if (actualPath.StartsWith(@"\\?\", StringComparison.Ordinal))
+            actualPath = actualPath[4..];
+        var normalizedExpected = Path.GetFullPath(expectedPath);
+        return string.Equals(actualPath, normalizedExpected, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeSecurityAttributes
+    {
+        public int Length;
+        public IntPtr SecurityDescriptor;
+        public int InheritHandle;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateFileW(string fileName, uint desiredAccess, uint shareMode,
+        ref NativeSecurityAttributes securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
+
+    [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(IntPtr file, StringBuilder path, uint pathLength, uint flags);
+
+    [DllImport("kernel32.dll", EntryPoint = "CloseHandle", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseNativeHandle(IntPtr handle);
+
     private static async Task<AcpProcessSession> StartAgentAsync(
         string root,
         string mode,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? policy = null,
         TimeSpan? requestTimeout = null,
-        TimeSpan? permissionPolicyTimeout = null)
+        TimeSpan? permissionPolicyTimeout = null,
+        IReadOnlyDictionary<string, string>? environmentOverrides = null)
     {
         var executable = Environment.ProcessPath
             ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -303,6 +412,7 @@ internal static class Program
                 ExecutablePath = executable,
                 WorkingDirectory = root,
                 Arguments = arguments,
+                EnvironmentOverrides = environmentOverrides ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                 InitializeTimeout = TimeSpan.FromSeconds(5),
                 RequestTimeout = requestTimeout ?? TimeSpan.FromSeconds(10),
                 PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
@@ -314,6 +424,8 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
+        if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
+            return 99;
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
 
@@ -363,7 +475,7 @@ internal static class Program
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
-                if (mode == "spawn-child")
+                if (mode is "spawn-child" or "spawn-child-exit")
                 {
                     var childExecutable = Environment.ProcessPath
                         ?? throw new InvalidOperationException("The mock executable path is unavailable.");
@@ -403,6 +515,11 @@ internal static class Program
                     id = message.GetProperty("id").GetInt64(),
                     result = new { sessionId = "mock-session" }
                 }).ConfigureAwait(false);
+                if (mode == "spawn-child-exit")
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(1500)).ConfigureAwait(false);
+                    return 0;
+                }
                 continue;
             }
 
