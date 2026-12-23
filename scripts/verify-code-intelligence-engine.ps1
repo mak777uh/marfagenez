@@ -77,9 +77,10 @@ Write-Host '[PASS] run.ps1 code inventory returns a source-bound, archive-exclud
 $smokeIndexRoot = Join-Path $env:TEMP ("marfagenez-code-index-smoke-" + [Guid]::NewGuid().ToString("N"))
 try {
     $indexArguments = @('code', 'index', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $indexOutput = & $entrypoint @indexArguments 2>$null
+    $indexOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code index failed with exit code $LASTEXITCODE."
+        $diagnostic = $indexOutput -join [Environment]::NewLine
+        throw "run.ps1 code index failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $indexText = $indexOutput -join [Environment]::NewLine
     $indexed = ($indexText | ConvertFrom-Json -ErrorAction Stop)
