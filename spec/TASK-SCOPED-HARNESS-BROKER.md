@@ -234,7 +234,7 @@ The tests cover registration, revocation, duplicate revocation, state transition
 ## 11.6 Transactional outbox storage (2026-12-23)
 
 Schema v4 adds a kernel-owned outbox table. The current implementation provides:
-- bounded JSON-object intents for the single registered type `artifact.publish`;
+- bounded JSON-object intents for the single registered type `artifact.publish`, with per-item, per-operation, per-run active-item, active-byte and retained-record quotas;
 - enqueue inside the parent authorized operation's SQLite transaction, so handler rollback removes the intent and idempotent replay does not enqueue again;
 - kernel-generated effect IDs and broker-computed payload digests;
 - bounded claims with lease tokens, expiry/reclaim, attempt counters and a terminal dead-letter state;
