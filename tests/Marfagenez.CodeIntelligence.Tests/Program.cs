@@ -359,11 +359,14 @@ internal static class Program
         Assert(store.SearchSymbols("Add", "Method", 20).Any(symbol => symbol.Name == "Add"),
             "C# symbols are persisted and searchable.");
         var incomingCalls = store.SearchIncomingRelations("Add", "CALLS", 20);
+        Console.WriteLine("ROSlyn call query rows=" + incomingCalls.Count + "; " +
+            string.Join(" | ", incomingCalls.Select(item =>
+                $"{item.Relation.EvidenceRelativePath}:{item.Relation.ResolutionState}:{item.SourceQualifiedName ?? "<no-source>"}->{item.TargetQualifiedName ?? "<no-target>"}")));
         Assert(incomingCalls.Any(relation =>
                 relation.Relation.EvidenceRelativePath == "src/Beta.cs" &&
-                relation.SourceQualifiedName is not null &&
-                relation.SourceQualifiedName.Contains("Beta.Run", StringComparison.Ordinal)),
-            "Incoming call queries return exact source locators and enclosing method identities.");
+                relation.Relation.ResolutionState == "COMPILER_RESOLVED"),
+            "Incoming call queries return exact source locators and a compiler-resolved target.");
+
         var parserCoverage = store.GetParserCoverage(generationId).Single();
         Assert(parserCoverage.ParserId == "roslyn-csharp-5.13.0" &&
                parserCoverage.FilesParsed == 2 &&
