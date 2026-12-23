@@ -190,6 +190,12 @@ internal static class JobTreeProbe
             }
             if (jobList != IntPtr.Zero) Marshal.FreeHGlobal(jobList);
             if (startupPointer != IntPtr.Zero) Marshal.FreeHGlobal(startupPointer);
+            if (grandchild is { HasExited: false })
+            {
+                try { grandchild.Kill(); }
+                catch (InvalidOperationException) { }
+                catch (Win32Exception) { }
+            }
             child?.Dispose();
             grandchild?.Dispose();
             try { Directory.Delete(directory, recursive: true); }
