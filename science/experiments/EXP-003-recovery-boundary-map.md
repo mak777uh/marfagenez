@@ -28,7 +28,8 @@ The exact machine-readable values are in exp-003-recovery-boundary-map-v1.json. 
 - net intake while P1 is active: 0, 20, 50 microjoules per step;
 - P2 and P3 energy costs: 10 microjoules each per step;
 - energy capacity: 1,000 microjoules;
-- initial C1 and C2 integrity independently: 300 or 1,000 permille;\n- initial C3 and all decoy constraints: 1,000 permille;
+- initial C1 and C2 integrity independently: 300 or 1,000 permille;
+- initial C3 and all decoy constraints: 1,000 permille;
 - simulator horizon: 1,000 post-pulse steps;
 - sustained-operation observation: 100 additional steps after any predicted sufficient re-entry.
 
