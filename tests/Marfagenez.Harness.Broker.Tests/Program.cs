@@ -659,28 +659,7 @@ internal static class Program
                 ("$canonical", new string('b', 64)),
                 ("$zero", new string('0', 64)),
                 ("$event", new string('c', 64))),
-                "A stale lease epoch cannot append a checkpoint.");
-            await ExecuteAsync("""
-                INSERT INTO broker_task_checkpoints
-                    (task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
-                     payload_json, payload_digest, canonical_sha256, created_at_utc,
-                     previous_hash, event_hash)
-                VALUES ('taskrun-1', 'agent-main', 1, 2, 'implementation',
-                        '{"ok":true}', $digest, $canonical, '2026-12-23T00:02:00Z', $zero, $event);
-                """,
-                ("$digest", Digest),
-                ("$canonical", new string('b', 64)),
-                ("$zero", new string('0', 64)),
-                ("$event", new string('c', 64)));
-            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
-                UPDATE broker_task_checkpoints SET phase = 'tampered'
-                WHERE task_run_id = 'taskrun-1' AND agent_id = 'agent-main' AND checkpoint_sequence = 1;
-                """), "Persisted task checkpoints cannot be updated.");
-            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
-                DELETE FROM broker_task_checkpoints
-                WHERE task_run_id = 'taskrun-1' AND agent_id = 'agent-main' AND checkpoint_sequence = 1;
-                """), "Persisted task checkpoints cannot be deleted.");
-
+                "The v1 checkpoint table is frozen after schema-v2 migration.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_file_claims
                     (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
@@ -715,16 +694,14 @@ internal static class Program
                     updated_at_utc = '2026-12-23T00:03:00Z'
                 WHERE task_run_id = 'taskrun-1';
                 """);
-            await ExecuteAsync("""
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
                 INSERT INTO broker_task_events
                     (task_run_id, revision, event_type, actor_agent_id, prior_state, next_state,
                      payload_digest, occurred_at_utc, previous_hash, event_hash)
                 VALUES ('taskrun-1', 3, 'TASK_STATE_CHANGED', 'agent-main', 'Active', 'Verifying',
                         $digest, '2026-12-23T00:03:00Z', $zero, $event);
-                """, ("$digest", Digest), ("$zero", new string('0', 64)), ("$event", new string('d', 64)));
-            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
-                UPDATE broker_task_events SET event_type = 'TAMPERED' WHERE task_run_id = 'taskrun-1';
-                """), "Task journal events are append-only.");
+                """, ("$digest", Digest), ("$zero", new string('0', 64)), ("$event", new string('d', 64))),
+                "The v1 event table is frozen after schema-v2 migration.");
             await ExecuteAsync("""
                 UPDATE broker_task_runs SET state = 'Completed', revision = 4,
                     updated_at_utc = '2026-12-23T00:04:00Z'
