@@ -1382,7 +1382,7 @@ Legacy импортируется выборочно, read-only:
 | AppContainer network | INCONCLUSIVE | PR #72 exact-head Windows CI passed; parent loopback positive control succeeded, but AppContainer connect returned INCONCLUSIVE_TIMEOUT and no child connection reached the listener | No policy-denial proof; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
-| Scientific core | IN_PROGRESS | EXP-001 baseline merged; EXP-003 adds a conservative analytical recovery-bound implementation and a registered 6,561-case finite-grid challenge against the deterministic simulator | EXP-003 PR/CI pending; all results remain synthetic model checks; no explicit material mass balance, empirical calibration, Lean proof or independent reproduction yet |
+| Scientific core | IN_PROGRESS | EXP-001 baseline merged; EXP-003 adds a conservative analytical recovery-bound implementation and a registered 26,244-case finite-grid challenge against the deterministic simulator | EXP-003 PR/CI pending; all results remain synthetic model checks; no explicit material mass balance, empirical calibration, Lean proof or independent reproduction yet |
 
 Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, validated scientific runtime, empirical first-party mathematical corpus, practical task-transfer evidence and independent scientific reproduction.
 
@@ -1690,7 +1690,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 
 **PR #77 — pending Windows CI**
 - Adds `CycleRecoveryBound`, a one-sided sufficient condition for re-entry and sustained operation under the EXP-001 discrete update order.
-- Registers `science/experiments/EXP-003-recovery-boundary-map-v1.json`: 6,561 parameter combinations spanning threshold, damage, three independent repair rates, pulse magnitude, initial energy and boundary intake.
+- Registers `science/experiments/EXP-003-recovery-boundary-map-v1.json`: 26,244 parameter combinations spanning threshold, damage, three independent repair rates, pulse magnitude, initial energy and boundary intake.
 - The test runner compares every positive sufficient prediction with the exact simulator over a 1,000-step horizon and then challenges sustained predictions for another 100 steps.
 - A contradicted positive prediction must be zero. Recoveries outside the sufficient region are counted as conservative misses, not failures; negative predictions are explicitly inconclusive.
 - This is a finite synthetic model challenge, not biological evidence, not an exhaustive proof over all parameters and not an empirical calibration.
