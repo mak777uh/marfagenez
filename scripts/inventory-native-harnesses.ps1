@@ -267,7 +267,7 @@ $osDisplayVersion = $null
 $osBuild = [string]$osVersion.Build
 $osUbr = $null
 try {
-    $windowsVersionRegistry = Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' -ErrorAction Stop
+    $windowsVersionRegistry = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop
     $registeredProductName = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'ProductName'
     $registeredDisplayVersion = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'DisplayVersion'
     $registeredBuild = Get-OptionalPropertyValue -InputObject $windowsVersionRegistry -PropertyName 'CurrentBuildNumber'
