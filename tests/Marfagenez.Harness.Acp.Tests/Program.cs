@@ -427,9 +427,14 @@ internal static class Program
         await group.StopAgentAsync("reviewer").ConfigureAwait(false);
         Assert((await group.GetSnapshotAsync().ConfigureAwait(false)).Count == 4,
             "Harness host can stop one worker without stopping the group.");
+        var processIds = snapshot.Select(agent => agent.ProcessId).ToArray();
         await group.StopAgentAsync("main").ConfigureAwait(false);
         Assert((await group.GetSnapshotAsync().ConfigureAwait(false)).Count == 0,
-            "Stopping the main agent tears down all worker process trees.");
+            "Stopping the main agent clears the managed group.");
+        for (var attempt = 0; attempt < 100 && processIds.Any(IsProcessAlive); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(processIds.All(processId => !IsProcessAlive(processId)),
+            "Stopping the main agent terminates every worker Job Object process tree.");
     }
     private static async Task TestJobObjectKillsDescendantsAsync(string root)
     {
@@ -1182,6 +1187,22 @@ internal static class Program
     private static Task WriteAsync(StreamWriter output, object message) =>
         output.WriteLineAsync(JsonSerializer.Serialize(message));
 
+    private static bool IsProcessAlive(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
     private static void Assert(bool condition, string message)
     {
         _assertions++;
