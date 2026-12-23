@@ -11,8 +11,8 @@ public sealed record AcpLaunchSpec
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Optional per-run AppContainer profile/workspace. Ownership transfers to the
-    /// AcpProcessSession when StartAsync succeeds; the context is disposed with the session.
+    /// Optional per-run AppContainer profile/workspace. After launch validation, StartAsync
+    /// consumes the context: it is disposed on launch failure or with the returned session.
     /// Without this property the process runs as the current Windows identity and is not sandboxed.
     /// </summary>
     public WindowsAppContainerRunContext? AppContainerContext { get; init; }
