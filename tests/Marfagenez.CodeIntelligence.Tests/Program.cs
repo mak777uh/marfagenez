@@ -207,7 +207,9 @@ internal static class Program
             "No code-index database is written into the source workspace.");
         Assert(store.GetJournalMode().Equals("wal", StringComparison.OrdinalIgnoreCase),
             "SQLite uses WAL journal mode.");
-        Assert(store.GetSchemaVersion() == 3, "SQLite schema version is pinned.");
+        var activeSchemaVersion = store.GetSchemaVersion();
+        Console.WriteLine("SQLite active schema version=" + activeSchemaVersion);
+        Assert(activeSchemaVersion == 3, "SQLite schema version is pinned.");
 
         var firstSnapshot = WorkspaceScanner.Scan(workspaceRoot);
         var firstStatus = store.PublishSnapshot(firstSnapshot);
