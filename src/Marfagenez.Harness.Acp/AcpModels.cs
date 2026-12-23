@@ -21,6 +21,10 @@ public sealed record AcpLaunchSpec
     public TimeSpan PermissionPolicyTimeout { get; init; } = TimeSpan.FromSeconds(30);
     public TimeSpan CancellationGracePeriod { get; init; } = TimeSpan.FromSeconds(10);
     public int MaximumMessageBytes { get; init; } = 1_048_576;
+    /// <summary>Maximum number of processes allowed in this harness job tree.</summary>
+    public int MaximumActiveProcesses { get; init; } = 64;
+    /// <summary>Hard commit limit for total private memory charged to this harness job tree.</summary>
+    public long MaximumJobMemoryBytes { get; init; } = 4L * 1024 * 1024 * 1024;
 }
 
 public enum AcpPermissionDecisionKind
