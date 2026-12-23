@@ -73,7 +73,7 @@ ACP v1 is the initial interoperable path. ACP v2 is currently Preview and not fr
 
 MCP is a task-scoped tool/capability interface, not a substitute for the harness lifecycle API. Marfagenez must not force a harness to use ACP or MCP if a better documented native interface exists.
 
-A third-party code-intelligence MCP server is a separate provider, not part of the harness trust boundary. Harnesses MUST connect only through the Marfagenez read-only broker defined in spec/CODE-INTELLIGENCE-CONTRACT.md. Do not expose raw provider administration/mutation tools or provider-owned index storage.
+The optional code-intelligence MCP is the first-party Marfagenez read-only server backed by the owned rebuildable source index described in `spec/OWNED-CODE-INTELLIGENCE.md` and ADR-0004. A harness may receive only that fixed-workspace read-only tool allowlist; indexing, rebuild, schema migration and storage administration remain kernel/operator operations. The older `spec/CODE-INTELLIGENCE-CONTRACT.md` describes a historical comparator-only provider policy, not the active runtime interface.
 
 ## 5. Task envelope
 
