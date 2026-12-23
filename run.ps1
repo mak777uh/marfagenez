@@ -42,13 +42,40 @@ switch ($Command) {
         $archiveStatus = Invoke-GitText -Arguments @('status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching', '--', 'marfagenez1')
         Assert-Condition ([string]::IsNullOrWhiteSpace($archiveStatus)) 'Archive working tree has no tracked, untracked, or ignored changes.'
         Assert-Condition (@($manifest.platform.additional_os_targets).Count -eq 0) 'No additional operating-system target is declared.'
-        foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md', 'ADR/0003-code-intelligence-providers.md', 'ADR/0004-owned-code-intelligence.md', 'spec/CODE-INTELLIGENCE-CONTRACT.md', 'spec/OWNED-CODE-INTELLIGENCE.md', 'evals/code-intelligence/manifest.json', 'scripts/verify-code-intelligence-fixtures.ps1', 'audits/2026-12-23-code-intelligence-donor-audit.md', 'third_party/README.md', 'third_party/COMPONENT-LEDGER.json', 'scripts/verify-code-donor-ledger.ps1', 'scripts/verify-code-intelligence-engine.ps1', 'global.json', 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj', 'src/Marfagenez.CodeIntelligence/Program.cs', 'src/Marfagenez.CodeIntelligence/Models.cs', 'src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs', 'src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs', 'src/Marfagenez.CodeIntelligence/CSharpIndexer.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexMcpServer.cs', 'tests/Marfagenez.CodeIntelligence.Tests/Marfagenez.CodeIntelligence.Tests.csproj', 'tests/Marfagenez.CodeIntelligence.Tests/Program.cs', 'src/Marfagenez.CodeIntelligence/packages.lock.json', 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json')) {
+        foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md', 'ADR/0003-code-intelligence-providers.md', 'ADR/0004-owned-code-intelligence.md', 'spec/CODE-INTELLIGENCE-CONTRACT.md', 'spec/OWNED-CODE-INTELLIGENCE.md', 'evals/code-intelligence/manifest.json', 'scripts/verify-code-intelligence-fixtures.ps1', 'audits/2026-12-23-code-intelligence-donor-audit.md', 'third_party/README.md', 'third_party/COMPONENT-LEDGER.json', 'scripts/verify-code-donor-ledger.ps1', 'scripts/verify-code-intelligence-engine.ps1',
+            'scripts/inventory-native-harnesses.ps1', 'global.json', 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj', 'src/Marfagenez.CodeIntelligence/Program.cs', 'src/Marfagenez.CodeIntelligence/Models.cs', 'src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs', 'src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs', 'src/Marfagenez.CodeIntelligence/CSharpIndexer.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexMcpServer.cs', 'tests/Marfagenez.CodeIntelligence.Tests/Marfagenez.CodeIntelligence.Tests.csproj', 'tests/Marfagenez.CodeIntelligence.Tests/Program.cs', 'src/Marfagenez.CodeIntelligence/packages.lock.json', 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-fixtures.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Open code-intelligence fixture corpus and SHA-256 pins are valid.'
         & (Join-Path $repoRoot 'scripts/verify-code-donor-ledger.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Pinned code-intelligence donor sources and source-intake policy are valid.'
+
+        $harnessInventoryScript = Join-Path $repoRoot 'scripts/inventory-native-harnesses.ps1'
+        $harnessInventoryLines = & $harnessInventoryScript
+        $harnessInventoryText = $harnessInventoryLines -join [Environment]::NewLine
+        try {
+            $harnessInventory = $harnessInventoryText | ConvertFrom-Json -ErrorAction Stop
+        }
+        catch {
+            throw "Native harness inventory did not return valid JSON: $($_.Exception.Message)"
+        }
+        Assert-Condition ($harnessInventory.SchemaVersion -eq 1) 'Native harness H0 inventory emits schema version 1.'
+        $expectedHarnessIds = @('codex', 'deepseek-harness', 'antigravity-cli', 'goose', 'opencode', 'gemini-cli', 'claude-code')
+        $actualHarnessIds = @($harnessInventory.Candidates | ForEach-Object { $_.Id })
+        foreach ($expectedHarnessId in $expectedHarnessIds) {
+            Assert-Condition ($actualHarnessIds -contains $expectedHarnessId) "Native harness inventory includes candidate: $expectedHarnessId"
+        }
+        Assert-Condition (@($actualHarnessIds | Select-Object -Unique).Count -eq $expectedHarnessIds.Count) 'Native harness candidate IDs are unique.'
+        Assert-Condition (-not $harnessInventory.Collection.VersionCommandsExecuted -and
+                         -not $harnessInventory.Collection.HarnessExecutablesLaunched -and
+                         -not $harnessInventory.Collection.ConfigurationFilesRead -and
+                         -not $harnessInventory.Collection.CredentialStoresRead -and
+                         -not $harnessInventory.Collection.NativeSessionStoresRead -and
+                         -not $harnessInventory.Collection.NetworkAccessPerformed -and
+                         -not $harnessInventory.Collection.SoftwareInstalledOrUpdated -and
+                         -not $harnessInventory.Collection.MachineStateChanged) 'Native harness H0 discovery is read-only and performs no execution, credential/config access or network activity.'
+        Assert-Condition ($harnessInventoryText -notmatch '(?i)"(password|access_token|refresh_token|client_secret|private_key|api_key)"\s*:') 'Native harness H0 report schema contains no credential-value fields.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
