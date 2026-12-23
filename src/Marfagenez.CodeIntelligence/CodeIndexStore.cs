@@ -197,6 +197,50 @@ public sealed class CodeIndexStore
             DateTimeOffset.ParseExact(reader.GetString(6), "O", CultureInfo.InvariantCulture, DateTimeStyles.None));
     }
 
+    public IReadOnlyList<FileSnapshot> SearchFiles(string? contains, string? language, int limit = 50)
+    {
+        if (limit is < 1 or > 200)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit), "File query limit must be between 1 and 200.");
+        }
+
+        if (contains is { Length: > 256 } || language is { Length: > 64 })
+        {
+            throw new ArgumentException("File query filters exceed their bounded length.");
+        }
+
+        EnsureDatabaseArtifactsSafe();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT f.relative_path, f.language, f.size_bytes, f.sha256
+            FROM files AS f
+            JOIN active_generation AS a ON a.generation_id = f.generation_id
+            WHERE a.singleton = 1
+              AND ($contains IS NULL OR instr(lower(f.relative_path), lower($contains)) > 0)
+              AND ($language IS NULL OR lower(f.language) = lower($language))
+            ORDER BY f.relative_path COLLATE NOCASE, f.relative_path
+            LIMIT $limit;
+            """;
+        command.Parameters.AddWithValue("$contains", (object?)contains ?? DBNull.Value);
+        command.Parameters.AddWithValue("$language", (object?)language ?? DBNull.Value);
+        command.Parameters.AddWithValue("$limit", limit);
+
+        using var reader = command.ExecuteReader();
+        var result = new List<FileSnapshot>();
+        while (reader.Read())
+        {
+            result.Add(new FileSnapshot(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetInt64(2),
+                reader.GetString(3)));
+        }
+
+        return result;
+    }
+
     public IReadOnlyList<FileSnapshot> GetFiles(long generationId)
     {
         EnsureDatabaseArtifactsSafe();
