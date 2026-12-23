@@ -525,6 +525,11 @@ internal static class Program
                 VALUES ('agent-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
                 """);
             await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_runs SET task_id = 'rebound-task', revision = 1,
+                    updated_at_utc = '2026-12-23T00:00:01Z'
+                WHERE task_run_id = 'taskrun-1';
+                """), "Task/run/attempt identity cannot be rebound after task-run creation.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
                 INSERT INTO broker_task_agents
                     (agent_id, task_run_id, role, parent_agent_id, state, lease_epoch, created_at_utc, updated_at_utc)
                 VALUES ('agent-second-main', 'taskrun-1', 'Main', NULL, 'Registered', 1, '2026-12-23T00:00:00Z', '2026-12-23T00:00:00Z');
@@ -695,6 +700,10 @@ internal static class Program
                     (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
                 VALUES ('taskrun-1', 'DOCS/PLAN.MD', 'docs/plan.md', 'agent-planner', 'SharedReadOnly', '2026-12-23T00:02:00Z');
                 """);
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_file_claims SET claim_mode = 'Exclusive'
+                WHERE task_run_id = 'taskrun-1' AND path_key = 'DOCS/PLAN.MD' AND agent_id = 'agent-main';
+                """), "File-claim ownership and mode cannot be rewritten in place.");
             Assert(Convert.ToInt64(await ScalarAsync("""
                 SELECT COUNT(*) FROM broker_task_file_claims
                 WHERE task_run_id = 'taskrun-1' AND path_key = 'DOCS/PLAN.MD';
