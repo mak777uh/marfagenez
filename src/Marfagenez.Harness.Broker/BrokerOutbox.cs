@@ -118,6 +118,8 @@ public sealed partial class BrokerIdempotencyLedger
         insert.Parameters.AddWithValue("$digest", digest);
         insert.Parameters.AddWithValue("$now", now);
         await insert.ExecuteNonQueryAsync(cancellationToken);
+        await AppendOutboxAuditAsync(connection, transaction, effectId, runId,
+            "ENQUEUED", null, "Pending", 0, null, cancellationToken);
         return effectId;
     }
 
@@ -220,7 +222,12 @@ public sealed partial class BrokerIdempotencyLedger
 
             var item = await ReadOutboxItemAsync(connection, transaction, effectId, cancellationToken);
             if (item is not null)
+            {
+                await AppendOutboxAuditAsync(connection, transaction, item.EffectId, item.RunId,
+                    "LEASE_ACQUIRED", null, "Leased", item.Attempt,
+                    item.LeaseExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture), cancellationToken);
                 claimed.Add(item);
+            }
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -288,6 +295,9 @@ public sealed partial class BrokerIdempotencyLedger
         command.Parameters.AddWithValue("$token", leaseToken);
         command.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        if (changed == 1)
+            await AppendCurrentOutboxAuditAsync(connection, transaction, effectId,
+                "DELIVERED", "Leased", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return changed == 1;
     }
@@ -323,6 +333,9 @@ public sealed partial class BrokerIdempotencyLedger
         command.Parameters.AddWithValue("$effect", effectId);
         command.Parameters.AddWithValue("$token", leaseToken);
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
+        if (changed == 1)
+            await AppendCurrentOutboxAuditAsync(connection, transaction, effectId,
+                null, "Leased", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return changed == 1;
     }
