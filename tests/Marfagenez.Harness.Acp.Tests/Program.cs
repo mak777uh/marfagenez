@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using System.Reflection;
 using System.Text.Json;
@@ -332,6 +333,15 @@ internal static class Program
         {
             var workspace = context.WorkspacePath;
             var runRoot = context.RootPath;
+            var protectedPath = Path.Combine(runRoot, "protected");
+            Directory.CreateDirectory(protectedPath);
+            ApplyProtectedTestAcl(protectedPath);
+            var markerPath = Path.Combine(workspace, "marker.txt");
+            var workspaceWritePath = Path.Combine(workspace, "workspace-write.txt");
+            var protectedSecretPath = Path.Combine(protectedPath, "secret.txt");
+            var protectedWritePath = Path.Combine(protectedPath, "must-not-create.txt");
+            File.WriteAllText(markerPath, "appcontainer-workspace-v1");
+            File.WriteAllText(protectedSecretPath, "appcontainer-protected-v1");
             var stagedDirectory = context.StageDirectory(AppContext.BaseDirectory);
             var originalExecutable = Environment.ProcessPath
                 ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -342,10 +352,10 @@ internal static class Program
             var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["MFZ_ACP_WORKSPACE"] = context.WorkspacePath,
-                ["MFZ_ACP_MARKER"] = context.MarkerPath,
-                ["MFZ_ACP_WORKSPACE_WRITE"] = context.WorkspaceWritePath,
-                ["MFZ_ACP_PROTECTED_SECRET"] = context.ProtectedSecretPath,
-                ["MFZ_ACP_PROTECTED_WRITE"] = context.ProtectedWritePath
+                ["MFZ_ACP_MARKER"] = markerPath,
+                ["MFZ_ACP_WORKSPACE_WRITE"] = workspaceWritePath,
+                ["MFZ_ACP_PROTECTED_SECRET"] = protectedSecretPath,
+                ["MFZ_ACP_PROTECTED_WRITE"] = protectedWritePath
             };
 
             var agent = await StartAgentAsync(
@@ -384,6 +394,40 @@ internal static class Program
         {
             context?.Dispose();
         }
+    }
+
+    private static void ApplyProtectedTestAcl(string path)
+    {
+        var userSid = WindowsIdentity.GetCurrent().User?.Value
+            ?? throw new InvalidOperationException("Current user SID is unavailable for ACL test.");
+        var start = new ProcessStartInfo
+        {
+            FileName = Path.Combine(Environment.SystemDirectory, "icacls.exe"),
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        start.ArgumentList.Add(path);
+        start.ArgumentList.Add("/inheritance:r");
+        start.ArgumentList.Add("/grant:r");
+        start.ArgumentList.Add("*" + userSid + ":(OI)(CI)F");
+        start.ArgumentList.Add("*S-1-5-18:(OI)(CI)F");
+        start.ArgumentList.Add("*S-1-5-32-544:(OI)(CI)F");
+        using var process = Process.Start(start)
+            ?? throw new InvalidOperationException("Could not start icacls.exe for protected-sibling test.");
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(10000))
+        {
+            try { process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+            _ = process.WaitForExit(5000);
+            throw new TimeoutException("Protected-sibling ACL setup timed out.");
+        }
+        Task.WaitAll(stdout, stderr);
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("Protected-sibling ACL setup failed: " + stdout.Result + Environment.NewLine + stderr.Result);
     }
 
     private static string ReadProcessPackageSid(Process process)
