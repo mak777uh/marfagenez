@@ -153,6 +153,7 @@ internal static class Program
                 await connection.OpenAsync();
                 await using var downgrade = connection.CreateCommand();
                 downgrade.CommandText = """
+                    DROP TABLE broker_run_lifecycle_audit;
                     DROP TABLE broker_run_capabilities;
                     DROP TABLE broker_run_sources;
                     DROP TABLE broker_runs;
@@ -191,6 +192,9 @@ internal static class Program
                 "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
 
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
+            Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
+                   await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),
+                "A v1-to-v3 migrated ledger initializes a valid lifecycle chain for newly registered runs.");
             const string wrongTask = """
                 {"schemaVersion":1,"taskId":"different-task","runId":"run-migrated","attempt":1,
                  "operationId":"30000000-0000-0000-0000-000000000002",
@@ -218,7 +222,8 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(root, "authority.db"));
+            var databasePath = Path.Combine(root, "authority.db");
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var runId = "run-authority-1";
             await ledger.RegisterRunAsync(CreateBinding(runId: runId));
             const string wire = """
@@ -247,6 +252,21 @@ internal static class Program
                 "An authorized replay returns the stored response without consuming execution quota.");
 
             Assert(await ledger.RevokeRunAsync(runId), "The kernel can revoke an active run binding.");
+            var lifecycle = await ledger.ReadRunLifecycleAuditAsync(runId);
+            Assert(lifecycle.Count == 2 &&
+                   lifecycle[0].EventType == "REGISTERED" &&
+                   lifecycle[1].EventType == "REVOKED" &&
+                   lifecycle[1].PriorStatus == "Active" &&
+                   lifecycle[1].NextStatus == "Active" &&
+                   lifecycle[1].Revoked &&
+                   await ledger.VerifyRunLifecycleAuditAsync(runId),
+                "Run registration and revocation are atomically recorded in a verifiable lifecycle hash chain.");
+            Assert(!await ledger.RevokeRunAsync(runId) &&
+                   (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
+                "Repeated revocation is idempotent and does not create duplicate lifecycle events.");
+            Assert(!await ledger.TransitionRunAsync(runId, BrokerRunStatus.Completed, BrokerRunStatus.Sealed) &&
+                   (await ledger.ReadRunLifecycleAuditAsync(runId)).Count == 2,
+                "A failed compare-and-swap state transition does not append a false lifecycle event.");
             var revokedReplay = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(wire), (_, _, _) =>
             {
                 Interlocked.Increment(ref executions);
@@ -325,6 +345,32 @@ internal static class Program
 
             Assert(await ledger.TransitionRunAsync("run-source-1", BrokerRunStatus.Active, BrokerRunStatus.Cancelled),
                 "The kernel can move an active run into a terminal cancelled state.");
+            var transitionAudit = await ledger.ReadRunLifecycleAuditAsync("run-source-1");
+            Assert(transitionAudit.Count == 2 &&
+                   transitionAudit[0].EventType == "REGISTERED" &&
+                   transitionAudit[1].EventType == "STATE_TRANSITION" &&
+                   transitionAudit[1].PriorStatus == "Active" &&
+                   transitionAudit[1].NextStatus == "Cancelled" &&
+                   await ledger.VerifyRunLifecycleAuditAsync("run-source-1"),
+                "State transitions are appended atomically and preserve the previous/next state in the lifecycle chain.");
+            await using (var tamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await tamperConnection.OpenAsync();
+                await using var tamper = tamperConnection.CreateCommand();
+                tamper.CommandText = """
+                    UPDATE broker_run_lifecycle_audit
+                    SET next_status = 'Active'
+                    WHERE run_id = 'run-source-1' AND event_type = 'STATE_TRANSITION';
+                    """;
+                await tamper.ExecuteNonQueryAsync();
+            }
+            Assert(!await ledger.VerifyRunLifecycleAuditAsync("run-source-1"),
+                "Lifecycle hash-chain verification detects mutation of a retained event.");
             var cancelled = await ledger.ExecuteAuthorizedAsync(Encoding.UTF8.GetBytes(sourceWire), (_, _, _) =>
                 Task.FromResult("{}"));
             Assert(cancelled.Disposition == BrokerLedgerDisposition.Denied &&
