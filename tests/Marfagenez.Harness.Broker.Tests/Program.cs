@@ -285,7 +285,7 @@ internal static class Program
 
             var persistentRun = "run-evidence-persistent";
             await migrated.RegisterRunAsync(CreateBinding(runId: persistentRun,
-                allowedSourceIds: ["source-A", "source-B"]));
+                allowedSourceIds: ["source-A", "source-B", "source-C"]));
             var evidenceBytes = Encoding.UTF8.GetBytes("alpha beta gamma");
             var evidenceDescriptor = await migrated.RegisterEvidenceSnapshotAsync(persistentRun,
                 "source-A", evidenceBytes, "text/plain", "snapshot-persist-1",
@@ -320,6 +320,21 @@ internal static class Program
                    missingEvidence.DenyReason == BrokerDenyReason.SourceNotFound,
                 "An allowlisted but absent persistent source is UNKNOWN, not a negative evidence result.");
 
+            await migrated.RegisterEvidenceSnapshotAsync(persistentRun, "source-C",
+                Encoding.UTF8.GetBytes("tamper-me"), "text/plain", "snapshot-corrupt-1",
+                "fixture://trusted-intake/corrupt", DateTimeOffset.UtcNow);
+            await using (var tamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath, Mode = SqliteOpenMode.ReadWrite, Pooling = false
+            }.ToString()))
+            {
+                await tamperConnection.OpenAsync();
+                await using var tamper = tamperConnection.CreateCommand();
+                tamper.CommandText = "UPDATE broker_evidence_snapshots SET content = $bytes WHERE source_id = 'source-C';";
+                tamper.Parameters.AddWithValue("$bytes", Encoding.UTF8.GetBytes("tamper-XX"));
+                await tamper.ExecuteNonQueryAsync();
+            }
+
             var restartedLedger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
             var secondEvidenceRead = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
                 "task-1", persistentRun, 1, Digest,
@@ -329,11 +344,19 @@ internal static class Program
                    !secondEvidenceRead.IsComplete &&
                    Encoding.UTF8.GetString(secondEvidenceRead.Content) == "beta",
                 "Evidence snapshots survive ledger reopen and return explicit partial ranges.");
+            var corruptedEvidence = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000005"),
+                "source-C", 0, 128));
+            Assert(corruptedEvidence.Disposition == BrokerEvidenceReadDisposition.Unavailable &&
+                   corruptedEvidence.Content.Length == 0,
+                "A modified persistent BLOB fails its stored digest check and discloses no bytes.");
             var evidenceAudit = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
-            Assert(evidenceAudit.Count == 3 &&
+            Assert(evidenceAudit.Count == 4 &&
                    evidenceAudit[0].Outcome == "READ" &&
                    evidenceAudit[1].Outcome == "UNKNOWN_SOURCE" &&
-                   evidenceAudit[2].Outcome == "READ" &&
+                   evidenceAudit[2].Outcome == "CONTENT_INVALID" &&
+                   evidenceAudit[3].Outcome == "READ" &&
                    await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
                 "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
             Assert(await restartedLedger.RevokeRunAsync(persistentRun),
@@ -345,6 +368,10 @@ internal static class Program
             Assert(revokedEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Denied &&
                    revokedEvidenceRead.DenyReason == BrokerDenyReason.BindingRevoked,
                 "Persistent evidence reads recheck revocation after restart and disclose no bytes.");
+            var auditAfterRevocation = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
+            Assert(auditAfterRevocation.Count == 5 && auditAfterRevocation[^1].Outcome == "DENIED" &&
+                   await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
+                "Revoked evidence read attempts are denied, audited and retained in the same verifiable chain.");
 
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
