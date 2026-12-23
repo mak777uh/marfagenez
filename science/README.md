@@ -1,0 +1,41 @@
+# Scientific vertical
+
+This directory contains a first-principles research program for testing how an organization maintains and reproduces the constraints required for its processes to continue.
+
+## Working hypothesis (not a definition or established law)
+
+A living organization is provisionally modeled as an open material-energy system whose interdependent processes reproduce or restore constraints required for those processes to continue.
+
+This is a research hypothesis. The code in this first vertical is a deliberately small mechanism model; it does not establish that the model is biological, sufficient for life, or empirically calibrated.
+
+## Two coupled research tracks
+
+1. **Mechanistic science:** define state variables, units, boundaries, competing hypotheses, predictions, controls and falsification conditions; run deterministic experiments; formalize only results that survive counterexamples and independent replay.
+2. **Practical transfer:** test the same organizational ideas on real agent tasks. The first intended benchmark is a coding agent that must preserve task continuity, repository invariants and testability through injected failures and context loss. This benchmark is not implemented yet; it must not be replaced by simulation-only success.
+
+## Experiment 001
+
+\`experiments/EXP-001-regenerative-closure.md\` preregisters a three-process cycle and an equal-work misalignment control. Its machine-readable parameters are in \`experiments/exp-001-regenerative-closure-v1.json\`. The executable model is \`src/Marfagenez.Science.Core/RegenerativeCycleModel.cs\`; its deterministic tests emit a JSON report containing the config SHA-256.
+
+The model uses integer fixed-point state:
+- constraint integrity: permille, 0..1000;
+- energy: microjoules;
+- time: one discrete process step.
+
+No biological parameter values are claimed. Values are selected to create a transparent test case and are not fitted to an organism.
+
+## Evidence discipline
+
+- Keep hypotheses, model assumptions, predictions, observations and interpretations separate.
+- A theorem about the toy model is not evidence that the toy model describes biology.
+- Do not infer survival from total energy alone; report process activity, constraint state, energy flow and recovery separately.
+- Preserve exact config bytes and SHA-256, deterministic output, code revision and test result.
+- Literature claims require primary DOI/PMID/arXiv sources, object/number/units/conditions and a verifiable locator.
+- Promote a result only after competing models, held-out parameter regimes and independent reproduction have been tested.
+
+## Next steps
+
+1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
+2. Derive and mechanically verify the sufficient recovery conditions for the model; search for counterexamples to necessity claims.
+3. Build the practical agent-task benchmark and test whether a system can restore its own task-execution constraints after real injected failures.
+4. Connect validated formulas and evidence to the research graph and Lean formalization without treating theorem counts as scientific support.
