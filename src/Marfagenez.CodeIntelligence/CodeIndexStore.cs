@@ -34,6 +34,7 @@ public sealed class CodeIndexStore
     private const string DatabaseFileName = "code-index.sqlite3";
 
     private readonly string _workspaceRoot;
+    private readonly string _workspaceId;
     private readonly string _indexRoot;
     private readonly string _connectionString;
     private readonly bool _readOnly;
@@ -49,6 +50,7 @@ public sealed class CodeIndexStore
         }
 
         _workspaceRoot = WindowsFileGuard.ValidateWorkspaceRoot(workspaceRoot);
+        _workspaceId = WorkspaceScanner.ComputeWorkspaceId(_workspaceRoot);
 
         var fullIndexRoot = Path.GetFullPath(indexRoot);
         if (fullIndexRoot.StartsWith("\\\\", StringComparison.Ordinal) ||
@@ -818,6 +820,7 @@ public sealed class CodeIndexStore
                 ConfigureConnection(connection);
             }
 
+            ValidateWorkspaceBinding(connection);
             return connection;
         }
         catch
@@ -851,6 +854,23 @@ public sealed class CodeIndexStore
         Execute(connection, null, "PRAGMA recursive_triggers = OFF;");
         Execute(connection, null, "PRAGMA busy_timeout = 5000;");
         Execute(connection, null, "PRAGMA query_only = ON;");
+    }
+
+    private void ValidateWorkspaceBinding(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT COUNT(*)
+            FROM repository_snapshots
+            WHERE workspace_id <> $workspace_id;
+            """;
+        command.Parameters.AddWithValue("$workspace_id", _workspaceId);
+        var foreignWorkspaceSnapshots = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+        if (foreignWorkspaceSnapshots != 0)
+        {
+            throw new InvalidOperationException("The selected code-index database contains snapshots from another workspace.");
+        }
     }
 
     private void EnsureDatabaseArtifactsSafe()
