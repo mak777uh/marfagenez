@@ -30,7 +30,10 @@ internal static class JobTreeProbe
         }
         if (role != "root") return 64;
 
-        var breakaway = ProbeBreakawayFromCurrentJob(directory);
+        var parentJobContext = File.ReadAllText(Path.Combine(directory, "runner-job-context.txt")).Trim();
+        if (!bool.TryParse(parentJobContext, out var runnerAlreadyInJob))
+            throw new InvalidDataException("Runner Job Object context is invalid.");
+        var breakaway = ProbeBreakawayFromCurrentJob(directory, runnerAlreadyInJob);
         File.WriteAllText(Path.Combine(directory, "breakaway.json"), JsonSerializer.Serialize(breakaway));
 
         var start = CreateSelfStartInfo("--job-tree-node", directory, "leaf");
@@ -59,6 +62,10 @@ internal static class JobTreeProbe
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfz-job-tree-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+        using var runnerProcess = Process.GetCurrentProcess();
+        if (!IsProcessInJob(runnerProcess.Handle, IntPtr.Zero, out var runnerAlreadyInJob))
+            Fail("IsProcessInJob(runner process)");
+        File.WriteAllText(Path.Combine(directory, "runner-job-context.txt"), runnerAlreadyInJob.ToString());
         IntPtr job = IntPtr.Zero, attributes = IntPtr.Zero, jobList = IntPtr.Zero;
         IntPtr startupPointer = IntPtr.Zero, processHandle = IntPtr.Zero, threadHandle = IntPtr.Zero;
         Process? child = null;
@@ -220,10 +227,8 @@ internal static class JobTreeProbe
 
     private sealed record BreakawayResult(bool Created, bool Denied, int ErrorCode, bool? InAnyJob, bool ParentInAnyJob, string Status);
 
-    private static BreakawayResult ProbeBreakawayFromCurrentJob(string directory)
+    private static BreakawayResult ProbeBreakawayFromCurrentJob(string directory, bool parentInAnyJob)
     {
-        if (!IsProcessInJob(GetCurrentProcess(), IntPtr.Zero, out var parentInAnyJob))
-            Fail("IsProcessInJob(current process)");
         var executable = Environment.ProcessPath
             ?? throw new InvalidOperationException("Current executable path is unavailable.");
         var args = new List<string>();
