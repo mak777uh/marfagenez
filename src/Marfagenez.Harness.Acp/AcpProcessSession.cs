@@ -466,11 +466,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
             }
 
             if (!_lifetime.IsCancellationRequested && _pending.Count > 0)
-                                var exitCode = _process.HasExited
+            {
+                var exitCode = _process.HasExited
                     ? _process.ExitCode.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     : "not-exited";
                 throw new EndOfStreamException(
                     $"ACP agent closed stdout while requests were pending. Exit code: {exitCode}. Agent stderr tail: {GetStderrTail()}");
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
