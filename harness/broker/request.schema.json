@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marfagenez.invalid/schemas/harness-broker-request-v1.schema.json",
+  "title": "Marfagenez Task-scoped Harness Broker Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "runId",
+    "attempt",
+    "operationId",
+    "bindingDigest",
+    "operation",
+    "arguments"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "taskId": { "$ref": "#/$defs/opaqueId" },
+    "runId": { "$ref": "#/$defs/opaqueId" },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "operationId": { "type": "string", "format": "uuid" },
+    "bindingDigest": { "$ref": "#/$defs/sha256" },
+    "operation": {
+      "enum": [
+        "task.describe",
+        "evidence.read",
+        "artifact.stage",
+        "artifact.seal",
+        "progress.append",
+        "claim.propose",
+        "run.cancel",
+        "workspace.diff"
+      ]
+    },
+    "arguments": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "operation": { "const": "task.describe" } }, "required": ["operation"] },
+      "then": { "properties": { "arguments": { "type": "object", "maxProperties": 0, "additionalProperties": false } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "evidence.read" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sourceId", "startLine", "endLine", "maxBytes"],
+            "properties": {
+              "sourceId": { "$ref": "#/$defs/opaqueId" },
+              "startLine": { "type": "integer", "minimum": 1 },
+              "endLine": { "type": "integer", "minimum": 1 },
+              "maxBytes": { "type": "integer", "minimum": 1, "maximum": 1048576 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "artifact.stage" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["artifactClass", "mediaType", "contentLength"],
+            "properties": {
+              "artifactClass": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z][a-z0-9._-]*$" },
+              "mediaType": { "type": "string", "minLength": 3, "maxLength": 127, "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$" },
+              "contentLength": { "type": "integer", "minimum": 0, "maximum": 104857600 },
+              "displayName": { "type": "string", "maxLength": 160 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "artifact.seal" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stagingId"],
+            "properties": { "stagingId": { "$ref": "#/$defs/opaqueId" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "progress.append" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["eventType", "summary"],
+            "properties": {
+              "eventType": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z][a-z0-9._-]*$" },
+              "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+              "references": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/opaqueId" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "claim.propose" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claimText", "evidenceLocators", "uncertainty"],
+            "properties": {
+              "claimText": { "type": "string", "minLength": 1, "maxLength": 4000 },
+              "evidenceLocators": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/opaqueId" } },
+              "uncertainty": { "type": "string", "minLength": 1, "maxLength": 2000 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "run.cancel" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "reason": { "type": "string", "maxLength": 512 } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "workspace.diff" } }, "required": ["operation"] },
+      "then": {
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "maxBytes": { "type": "integer", "minimum": 1, "maximum": 1048576 } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "opaqueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marfagenez.invalid/schemas/harness-broker-response-v1.schema.json",
+  "title": "Marfagenez Task-scoped Harness Broker Response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operationId",
+    "bindingDigest",
+    "decision",
+    "operation",
+    "reasonCode",
+    "result",
+    "quota"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "operationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "bindingDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "decision": {
+      "enum": [
+        "allowed",
+        "denied",
+        "invalid",
+        "unknown",
+        "unavailable",
+        "staged",
+        "sealed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "reasonCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "result": {
+      "type": "object"
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestsRemaining",
+        "bytesReadRemaining",
+        "artifactBytesRemaining",
+        "artifactsRemaining"
+      ],
+      "properties": {
+        "requestsRemaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytesReadRemaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifactBytesRemaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifactsRemaining": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "operation": {
+      "enum": [
+        "task.describe",
+        "evidence.read",
+        "artifact.stage",
+        "artifact.seal",
+        "progress.append",
+        "claim.propose",
+        "run.cancel",
+        "workspace.diff"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "denied",
+              "invalid",
+              "unknown",
+              "unavailable",
+              "cancelled",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "maxProperties": 0,
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "task.describe"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "objective",
+              "scope",
+              "acceptance",
+              "nonGoals"
+            ],
+            "properties": {
+              "objective": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "scope": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              },
+              "acceptance": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              },
+              "nonGoals": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "evidence.read"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceId",
+              "content",
+              "sourceDigest"
+            ],
+            "properties": {
+              "sourceId": {
+                "$ref": "#/$defs/opaqueId"
+              },
+              "content": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "sourceDigest": {
+                "$ref": "#/$defs/sha256"
+              },
+              "locators": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "artifact.stage"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stagingId",
+              "receivedBytes"
+            ],
+            "properties": {
+              "stagingId": {
+                "$ref": "#/$defs/opaqueId"
+              },
+              "receivedBytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "artifact.seal"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "sha256",
+              "size",
+              "validationState"
+            ],
+            "properties": {
+              "artifactId": {
+                "$ref": "#/$defs/opaqueId"
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "validationState": {
+                "const": "validated"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "progress.append"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eventSequence"
+            ],
+            "properties": {
+              "eventSequence": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "claim.propose"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "proposalId",
+              "status"
+            ],
+            "properties": {
+              "proposalId": {
+                "$ref": "#/$defs/opaqueId"
+              },
+              "status": {
+                "const": "untrusted_proposal"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "run.cancel"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "accepted"
+            ],
+            "properties": {
+              "accepted": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allowed",
+              "staged",
+              "sealed"
+            ]
+          },
+          "operation": {
+            "const": "workspace.diff"
+          }
+        },
+        "required": [
+          "decision",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "diffText",
+              "truncated"
+            ],
+            "properties": {
+              "diffText": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "opaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
