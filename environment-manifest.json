@@ -34,16 +34,19 @@
     "local_windows_11_validation": "pending",
     "latest_confirmed_run": {
       "workflow": "Windows native contract",
-      "run_number": 221,
-      "run_id": 51214899088,
-      "commit_sha": "8d464de67437ae11a6129c78e8673889f8de40f1",
+      "run_number": 238,
+      "run_id": 51216330565,
+      "commit_sha": "ccfa581882a0086be69ab941a1571a6d59650a88",
       "runner": "Microsoft Windows Server 2025 x64 (10.0.26100)",
       "conclusion": "success",
       "code_intelligence_assertions": 98,
       "cli_smoke": "passed",
       "mcp_process_smoke": "passed",
       "archive_index_root_denial": "passed",
-      "status_read_only_sqlite_hash": "passed"
+      "status_read_only_sqlite_hash": "passed",
+      "harness_h0_discovery_schema": "passed",
+      "harness_h0_candidate_ids": 7,
+      "harness_h0_read_only_contract": "passed"
     }
   },
   "science_profiles": {
@@ -84,7 +87,30 @@
       "claude-code"
     ],
     "integration_strategy": "ACP v1 where supported; vendor SDK/app-server/local API/CLI otherwise",
-    "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11"
+    "unattended_harness_validation": "pending_H0_to_H4_on_target_Windows_11",
+    "harness_h0_discovery": {
+      "utility": "scripts/inventory-native-harnesses.ps1",
+      "state": "read_only_discovery_utility_passed_Windows_Server_2025_CI",
+      "candidate_ids": [
+        "codex",
+        "deepseek-harness",
+        "antigravity-cli",
+        "goose",
+        "opencode",
+        "gemini-cli",
+        "claude-code"
+      ],
+      "discovery_method": "local fixed non-reparse PATH directory filename checks and standard HKLM/HKCU uninstall DisplayName metadata",
+      "executable_hashing": "local fixed non-reparse files up to 512 MiB",
+      "version_metadata": "local executable version resources only; no harness --version command",
+      "trust_evaluation": "not performed; Authenticode revocation/network trust checks excluded",
+      "configuration_credentials_sessions_read": false,
+      "harness_executables_launched": false,
+      "network_access_performed": false,
+      "machine_state_changed": false,
+      "target_machine_inventory": "pending_local_Windows_11_execution",
+      "limitation": "Candidate aliases and uninstall display names are heuristic; NOT_FOUND_BY_THIS_DISCOVERY is not proof of absence. This utility is only installation discovery, not H0 harness approval."
+    }
   },
   "code_intelligence": {
     "status": "owned_engine_snapshot_sqlite_v3_roslyn_csharp_and_read_only_mcp_implemented_windows_server_2025_ci_passed",
@@ -135,7 +161,7 @@
     "main_harness_mcp": "server implemented; profile/connection pending",
     "scientific_source_of_truth": false,
     "target_host_validation": "pending_real_Windows_11_x64",
-    "tests": "Windows Server 2025 GitHub Actions run #221 (51214899088; commit 8d464de67437ae11a6129c78e8673889f8de40f1): 98 assertions plus inventory/index/status/files/symbols/calls/coverage/unchanged CLI smoke and read-only MCP process smoke passed. Archive index-root denial and read-only status SQLite hash checks passed; local Windows 11 x64 validation remains pending.",
+    "tests": "Windows Server 2025 GitHub Actions run #238 (51216330565; commit ccfa581882a0086be69ab941a1571a6d59650a88): 98 assertions plus inventory/index/status/files/symbols/calls/coverage/unchanged CLI smoke and read-only MCP process smoke passed. Archive index-root denial, read-only status SQLite hash and H0 discovery schema/constraints checks passed; local Windows 11 x64 validation remains pending.",
     "sqlite_schema_version": 3,
     "sqlite_package_pins": {
       "Microsoft.Data.Sqlite": "10.0.16",
@@ -175,7 +201,7 @@
       ]
     },
     "read_only_mcp": {
-      "status": "implemented_and_process_smoke_passed_on_Windows_Server_2025_CI_run_221; main_harness_connection_and_Windows_ACL_pending",
+      "status": "implemented_and_process_smoke_passed_on_Windows_Server_2025_CI_run_238; main_harness_connection_and_Windows_ACL_pending",
       "protocol_version": "2025-11-25",
       "command": "pwsh ./run.ps1 code mcp --workspace <absolute-path> [--index-root <absolute-ntfs-path>]",
       "tools": [
