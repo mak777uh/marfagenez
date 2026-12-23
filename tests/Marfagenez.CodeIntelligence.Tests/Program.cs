@@ -29,6 +29,7 @@ internal static class Program
             TestCodeIndexStoreAtomicPublication(tempRoot, outsideRoot);
             TestRoslynSemanticIndexing(outsideRoot);
             TestRoslynProjectBoundary(outsideRoot);
+            TestRoslynAmbiguousProjectDirectory(outsideRoot);
             TestSchemaV2Migration(outsideRoot);
 
             Console.WriteLine($"PASS: {_assertions} assertions.");
@@ -534,6 +535,31 @@ internal static class Program
                 relation.TargetSymbolId == extracted.Symbols.Single(symbol =>
                     symbol.ProjectRoot == "ProjectA" && symbol.Name == "Ping").SymbolId),
             "A method from another project is never linked through the synthetic compilation.");
+    }
+
+    private static void TestRoslynAmbiguousProjectDirectory(string outsideRoot)
+    {
+        var workspace = Path.Combine(outsideRoot, "ambiguous-project-directory");
+        Write(workspace, "Alpha.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        Write(workspace, "Beta.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        Write(workspace, "Alpha.cs",
+            "namespace Ambiguous; public class Alpha { public void Ping() { } }\n");
+        Write(workspace, "Beta.cs",
+            "namespace Ambiguous; public class Beta { public void Run() { new Alpha().Ping(); } }\n");
+
+        var snapshot = WorkspaceScanner.Scan(workspace);
+        var extracted = new CSharpIndexer().Extract(workspace, snapshot);
+
+        Assert(extracted.Coverage.SemanticContextState == "PROJECT_BOUNDARY_AMBIGUOUS",
+            "Multiple project files in one directory produce an explicit ambiguous project-boundary state.");
+        Assert(extracted.Symbols.Any(symbol => symbol.Name == "Alpha" && symbol.ProjectRoot == "Alpha.cs") &&
+               extracted.Symbols.Any(symbol => symbol.Name == "Beta" && symbol.ProjectRoot == "Beta.cs"),
+            "Ambiguous project ownership isolates C# source files into separate compilation scopes.");
+        Assert(extracted.Relations.Any(relation =>
+                relation.EvidenceRelativePath == "Beta.cs" &&
+                relation.TargetDisplay.Contains("Ping", StringComparison.Ordinal) &&
+                relation.ResolutionState != "COMPILER_RESOLVED"),
+            "A cross-project call in an ambiguous project directory is not falsely resolved.");
     }
 
     private static void TestSchemaV2Migration(string outsideRoot)
