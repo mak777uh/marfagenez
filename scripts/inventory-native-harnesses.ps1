@@ -104,8 +104,6 @@ function Get-ExecutableEvidence {
         Sha256 = $null
         HashState = 'NOT_CHECKED'
         IsReparsePoint = $null
-        SignatureStatus = 'NOT_CHECKED_NO_TRUST_EVALUATION'
-        SignerSubject = $null
     }
 
     if ([string]::IsNullOrWhiteSpace($Path)) {
@@ -115,7 +113,6 @@ function Get-ExecutableEvidence {
 
     if (-not (Test-LocalFixedFile -Path $Path)) {
         $record.HashState = 'SKIPPED_NONLOCAL_REPARSE_OR_MISSING_PATH'
-        $record.SignatureStatus = 'SKIPPED_NONLOCAL_REPARSE_OR_MISSING_PATH'
         return [pscustomobject]$record
     }
 
@@ -130,7 +127,6 @@ function Get-ExecutableEvidence {
 
         if ($isReparsePoint) {
             $record.HashState = 'SKIPPED_REPARSE_POINT'
-            $record.SignatureStatus = 'SKIPPED_REPARSE_POINT'
             return [pscustomobject]$record
         }
 
@@ -296,12 +292,13 @@ $report = [ordered]@{
         NetworkAccessPerformed = $false
         SoftwareInstalledOrUpdated = $false
         MachineStateChanged = $false
-        Evidence = 'PATH command metadata, executable SHA-256/version/signature metadata, and standard HKLM/HKCU uninstall DisplayName/DisplayVersion/Publisher/InstallLocation only.'
+        Evidence = 'PATH command candidates from local fixed non-reparse directories, executable SHA-256/version metadata, and standard HKLM/HKCU uninstall DisplayName/DisplayVersion/Publisher/InstallLocation only.'
     }
     Candidates = @($candidateResults)
     Limitations = @(
         'Command aliases and uninstall display names are heuristic discovery hints; NOT_FOUND_BY_THIS_DISCOVERY does not prove that a harness is absent.',
-        'No harness --version command was executed. File version metadata may be absent or differ from the product release version.',
+        'UNC, network, non-fixed, relative and reparse-point PATH directories/files are skipped. The inventory never follows a command path through a reparse point.',
+        'No harness --version command or Authenticode trust-chain/revocation evaluation was executed. File version metadata may be absent or differ from the product release version; signature trust is not established.',
         'No configuration, model/provider settings, credentials, plugin/skill manifests, session history, subagent settings or permission state were read.',
         'No transport, lifecycle, cancellation, resume, event-coverage, sandbox or capability conformance has been tested. This is only H0 installation discovery, not harness approval.'
     )
@@ -313,15 +310,25 @@ if (-not [string]::IsNullOrWhiteSpace($OutputPath)) {
         throw 'OutputPath must be an absolute path.'
     }
 
-    $parentDirectory = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($OutputPath))
-    if ([string]::IsNullOrWhiteSpace($parentDirectory) -or -not (Test-Path -LiteralPath $parentDirectory -PathType Container)) {
-        throw 'OutputPath parent directory must already exist.'
+    $fullOutputPath = [System.IO.Path]::GetFullPath($OutputPath)
+    $parentDirectory = [System.IO.Path]::GetDirectoryName($fullOutputPath)
+    $fileName = [System.IO.Path]::GetFileName($fullOutputPath)
+    if ($fileName.Contains(':') -or -not (Test-LocalFixedDirectory -Path $parentDirectory)) {
+        throw 'OutputPath must be a new file under an existing local fixed non-reparse directory.'
     }
 
-    [System.IO.File]::WriteAllText(
-        [System.IO.Path]::GetFullPath($OutputPath),
-        $json + [Environment]::NewLine,
-        [System.Text.UTF8Encoding]::new($false))
+    $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($json + [Environment]::NewLine)
+    $stream = [System.IO.FileStream]::new(
+        $fullOutputPath,
+        [System.IO.FileMode]::CreateNew,
+        [System.IO.FileAccess]::Write,
+        [System.IO.FileShare]::None)
+    try {
+        $stream.Write($bytes, 0, $bytes.Length)
+    }
+    finally {
+        $stream.Dispose()
+    }
 }
 
 Write-Output $json
