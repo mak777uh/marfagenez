@@ -41,14 +41,14 @@ public sealed partial class BrokerIdempotencyLedger
                 record_type TEXT NOT NULL CHECK(record_type IN ('TASK_EVENT', 'CHECKPOINT')),
                 actor_agent_id TEXT NULL,
                 lease_epoch INTEGER NULL CHECK(lease_epoch IS NULL OR lease_epoch >= 1),
-                canonical_payload BLOB NOT NULL,
+                canonical_payload BLOB NOT NULL CHECK(length(canonical_payload) <= 65536),
                 payload_digest TEXT NOT NULL CHECK(length(payload_digest) = 64),
                 previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
                 event_hash TEXT NOT NULL CHECK(length(event_hash) = 64),
                 occurred_at_utc TEXT NOT NULL,
                 PRIMARY KEY(task_run_id, sequence),
                 FOREIGN KEY (task_run_id) REFERENCES broker_task_runs(task_run_id) ON DELETE RESTRICT,
-                FOREIGN KEY (actor_agent_id) REFERENCES broker_task_agents(agent_id) ON DELETE RESTRICT
+                FOREIGN KEY (task_run_id, actor_agent_id) REFERENCES broker_task_agents(task_run_id, agent_id) ON DELETE RESTRICT
             ) WITHOUT ROWID;
 
             CREATE TRIGGER broker_task_journal_entries_no_update
