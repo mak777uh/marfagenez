@@ -121,7 +121,7 @@ switch ($Command) {
         & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Task-scoped broker authorization, atomic run authority, idempotency and audit tests passed.'
+        Assert-Condition ($?) 'Task-scoped broker request/response validation, atomic run authority, idempotency and audit tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
