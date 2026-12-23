@@ -1367,7 +1367,7 @@ Legacy импортируется выборочно, read-only:
 
 | Область | Состояние на 2026-12-23 | Что именно подтверждено | Что НЕ подтверждено |
 |---|---|---|---|
-| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; master CI после PR #62 прошёл | Полная локальная проверка на пользовательской машине и все runtime workloads |
+| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; exact-head CI for PR #69 passed | Master push CI after PR #69 merge (run 51269052875) was pending at this update; no local .NET SDK claim |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
 | ACP adapter | DONE/PARTIAL | Native `CreateProcessW` + `CREATE_SUSPENDED` + `PROC_THREAD_ATTRIBUTE_JOB_LIST`; exact Job Object membership checked before `ResumeThread`; explicit sorted stdio `HANDLE_LIST`; filtered environment; root-exit and session-disposal descendant cleanup; 31 ACP assertions passed in Windows CI | AppContainer/LPAC and restricted-token integration, effective token policy, process mitigations/resource limits, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
