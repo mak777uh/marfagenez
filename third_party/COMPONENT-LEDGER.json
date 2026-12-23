@@ -332,6 +332,15 @@
       "license_evidence": "https://www.nuget.org/packages/SQLite/3.55.0/License",
       "role": "Bundled native SQLite build",
       "reason": "SQLite source is dedicated to the public domain; verify native version and compile options at runtime."
+    },
+    {
+      "package_id": "Microsoft.CodeAnalysis.CSharp",
+      "version": "5.13.0",
+      "license_spdx": "MIT",
+      "package_url": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/5.13.0",
+      "license_evidence": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/5.13.0",
+      "role": "Roslyn C# syntax and semantic model",
+      "reason": "Official Microsoft compiler platform package; selected stable version 5.13.0 published 2026-12-14. Transitive packages and exact NuGet lock graph must be audited before locked builds."
     }
   ],
   "reuse_decisions": {
