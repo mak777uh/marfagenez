@@ -17,6 +17,12 @@ internal static class Program
         if (!OperatingSystem.IsWindows()) return 2;
         if (!Environment.Is64BitProcess) return 2;
         if (args.Length > 0 && args[0] == "--acl-child") return WorkspaceAclProbe.Child(args);
+        if (args.Length > 0 && args[0] == "--job-tree-node") return JobTreeProbe.Node(args);
+        if (args.Length > 0 && args[0] == "--job-tree")
+        {
+            try { Console.WriteLine(JsonSerializer.Serialize(JobTreeProbe.Run())); return 0; }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
         try { Console.WriteLine(JsonSerializer.Serialize(Run())); return 0; }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
