@@ -36,6 +36,7 @@ internal static class Program
             if (hr < 0) Marshal.ThrowExceptionForHR(hr);
             profile = true;
             aclPaths = WorkspaceAclProbe.Prepare(SidString(sid));
+            exe = aclPaths.ChildExecutable;
 
             job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) Fail("CreateJobObjectW");
