@@ -14,7 +14,7 @@ $candidates = @(
     [pscustomobject]@{ Id = 'codex'; DisplayName = 'OpenAI Codex'; Commands = @('codex'); RegistryPattern = '(?i)\bcodex\b' },
     [pscustomobject]@{ Id = 'deepseek-harness'; DisplayName = 'DeepSeek Harness'; Commands = @('dsh', 'deepseek-harness'); RegistryPattern = '(?i)deepseek\s+harness|\bdeepseek\s+agent\b' },
     [pscustomobject]@{ Id = 'antigravity-cli'; DisplayName = 'Antigravity CLI'; Commands = @('antigravity', 'agy'); RegistryPattern = '(?i)\bantigravity\b' },
-    [pscustomobject]@{ Id = 'goose'; DisplayName = 'Goose'; Commands = @('goose'); RegistryPattern = '(?i)\bgoose\b' },
+    [pscustomobject]@{ Id = 'goose'; DisplayName = 'Goose'; Commands = @('goose', 'goose_windows_x86_64', 'goose_windows_arm64'); RegistryPattern = '(?i)\bgoose\b' },
     [pscustomobject]@{ Id = 'opencode'; DisplayName = 'OpenCode'; Commands = @('opencode'); RegistryPattern = '(?i)\bopencode\b' },
     [pscustomobject]@{ Id = 'gemini-cli'; DisplayName = 'Gemini CLI'; Commands = @('gemini'); RegistryPattern = '(?i)gemini\s+cli|google\s+gemini' },
     [pscustomobject]@{ Id = 'claude-code'; DisplayName = 'Claude Code'; Commands = @('claude'); RegistryPattern = '(?i)claude\s+code' }
