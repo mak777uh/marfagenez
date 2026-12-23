@@ -367,7 +367,8 @@ public sealed class CodeIndexStore
         }
 
         using var transaction = connection.BeginTransaction(deferred: false);
-        Execute(connection, transaction,
+        var schemaStatements = new[]
+        {
             """
             CREATE TABLE IF NOT EXISTS repository_snapshots (
                 snapshot_id TEXT PRIMARY KEY NOT NULL CHECK(length(snapshot_id) = 64),
@@ -376,7 +377,8 @@ public sealed class CodeIndexStore
                 coverage_state TEXT NOT NULL CHECK(coverage_state IN ('NO_GAPS_REPORTED', 'PARTIAL', 'UNKNOWN')),
                 engine_version TEXT NOT NULL
             );
-
+            """,
+            """
             CREATE TABLE IF NOT EXISTS index_generations (
                 generation_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 snapshot_id TEXT NOT NULL REFERENCES repository_snapshots(snapshot_id),
@@ -388,12 +390,14 @@ public sealed class CodeIndexStore
                 bytes_hashed INTEGER NOT NULL CHECK(bytes_hashed >= 0),
                 status TEXT NOT NULL CHECK(status = 'complete')
             );
-
+            """,
+            """
             CREATE TABLE IF NOT EXISTS active_generation (
                 singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id)
             );
-
+            """,
+            """
             CREATE TABLE IF NOT EXISTS files (
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
                 relative_path TEXT NOT NULL,
@@ -402,26 +406,37 @@ public sealed class CodeIndexStore
                 sha256 TEXT NOT NULL CHECK(length(sha256) = 64),
                 PRIMARY KEY(generation_id, relative_path)
             );
-
+            """,
+            """
             CREATE TABLE IF NOT EXISTS excluded_paths (
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
                 relative_path TEXT NOT NULL,
                 reason TEXT NOT NULL,
                 PRIMARY KEY(generation_id, relative_path)
             );
-
+            """,
+            """
             CREATE TABLE IF NOT EXISTS scan_warnings (
                 generation_id INTEGER NOT NULL REFERENCES index_generations(generation_id) ON DELETE CASCADE,
                 relative_path TEXT NOT NULL,
                 code TEXT NOT NULL,
                 PRIMARY KEY(generation_id, relative_path, code)
             );
-
+            """,
+            """
             CREATE INDEX IF NOT EXISTS ix_files_language
                 ON files(generation_id, language);
+            """,
+            """
             CREATE INDEX IF NOT EXISTS ix_files_sha256
                 ON files(generation_id, sha256);
-            """);
+            """
+        };
+
+        foreach (var statement in schemaStatements)
+        {
+            Execute(connection, transaction, statement);
+        }
 
         Execute(connection, transaction, $"PRAGMA application_id = {ApplicationId};");
         Execute(connection, transaction, $"PRAGMA user_version = {CurrentSchemaVersion};");
