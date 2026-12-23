@@ -99,6 +99,33 @@ public sealed partial class BrokerIdempotencyLedger
                 CREATE INDEX broker_task_agents_by_run
                     ON broker_task_agents(task_run_id, created_at_utc, agent_id);
 
+                CREATE TRIGGER broker_task_agent_identity_immutable
+                BEFORE UPDATE OF agent_id, task_run_id, role, parent_agent_id, created_at_utc
+                ON broker_task_agents
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task agent identity is immutable.');
+                END;
+
+                CREATE TRIGGER broker_task_agent_epoch_guard
+                BEFORE UPDATE OF lease_epoch ON broker_task_agents
+                WHEN NEW.lease_epoch <> OLD.lease_epoch + 1
+                BEGIN
+                    SELECT RAISE(ABORT, 'Task agent lease epochs must advance exactly once.');
+                END;
+
+                CREATE TRIGGER broker_task_agent_state_guard
+                BEFORE UPDATE OF state ON broker_task_agents
+                WHEN NEW.state <> OLD.state AND NOT (
+                    (OLD.state = 'Registered' AND NEW.state IN ('Ready', 'Cancelled')) OR
+                    (OLD.state = 'Ready' AND NEW.state IN ('Active', 'Cancelled')) OR
+                    (OLD.state = 'Active' AND NEW.state IN ('Waiting', 'Completed', 'Failed', 'Cancelled', 'LeaseExpired')) OR
+                    (OLD.state = 'Waiting' AND NEW.state IN ('Active', 'Completed', 'Failed', 'Cancelled', 'LeaseExpired')) OR
+                    (OLD.state = 'LeaseExpired' AND NEW.state = 'Ready' AND NEW.lease_epoch = OLD.lease_epoch + 1)
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'Invalid task agent state transition.');
+                END;
+
                 CREATE TRIGGER broker_task_agent_parent_guard
                 BEFORE INSERT ON broker_task_agents
                 WHEN NEW.role <> 'Main' AND NOT EXISTS (
