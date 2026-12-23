@@ -304,13 +304,21 @@ internal static class Program
                     "fixture://trusted-intake/changed", evidenceDescriptor.CapturedAtUtc),
                 "Persistent evidence IDs cannot be rebound to changed content or provenance.");
 
-            var firstEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
-                "task-1", persistentRun, 1, Digest,
-                Guid.Parse("60000000-0000-0000-0000-000000000001"),
-                "source-A", 0, 512));
+            var firstEvidenceRequest = new BrokerEvidenceReadRequest("task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000001"), "source-A", 0, 512);
+            var firstEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(firstEvidenceRequest);
             Assert(firstEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
                    firstEvidenceRead.IsComplete && firstEvidenceRead.Content.SequenceEqual(evidenceBytes),
                 "Persistent evidence reads reauthorize and return a bounded, digest-verified snapshot.");
+            var replayEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(firstEvidenceRequest);
+            Assert(replayEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   replayEvidenceRead.IsReplay && replayEvidenceRead.Content.SequenceEqual(evidenceBytes),
+                "An identical evidence read operation replays its persisted response without repeating quota reservation.");
+            var conflictEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(
+                firstEvidenceRequest with { Offset = 1 });
+            Assert(conflictEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Conflict &&
+                   conflictEvidenceRead.DenyReason == BrokerDenyReason.IdempotencyConflict,
+                "Reusing an evidence operation ID with a changed range is an idempotency conflict.");
 
             var missingEvidence = await migrated.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
                 "task-1", persistentRun, 1, Digest,
@@ -352,11 +360,13 @@ internal static class Program
                    corruptedEvidence.Content.Length == 0,
                 "A modified persistent BLOB fails its stored digest check and discloses no bytes.");
             var evidenceAudit = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
-            Assert(evidenceAudit.Count == 4 &&
+            Assert(evidenceAudit.Count == 6 &&
                    evidenceAudit[0].Outcome == "READ" &&
-                   evidenceAudit[1].Outcome == "UNKNOWN_SOURCE" &&
-                   evidenceAudit[2].Outcome == "READ" &&
-                   evidenceAudit[3].Outcome == "CONTENT_INVALID" &&
+                   evidenceAudit[1].Outcome == "REPLAYED" &&
+                   evidenceAudit[2].Outcome == "IDEMPOTENCY_CONFLICT" &&
+                   evidenceAudit[3].Outcome == "UNKNOWN_SOURCE" &&
+                   evidenceAudit[4].Outcome == "READ" &&
+                   evidenceAudit[5].Outcome == "CONTENT_INVALID" &&
                    await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
                 "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
             Assert(await restartedLedger.RevokeRunAsync(persistentRun),
@@ -369,7 +379,7 @@ internal static class Program
                    revokedEvidenceRead.DenyReason == BrokerDenyReason.BindingRevoked,
                 "Persistent evidence reads recheck revocation after restart and disclose no bytes.");
             var auditAfterRevocation = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
-            Assert(auditAfterRevocation.Count == 5 && auditAfterRevocation[^1].Outcome == "DENIED" &&
+            Assert(auditAfterRevocation.Count == 7 && auditAfterRevocation[^1].Outcome == "DENIED" &&
                    await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
                 "Revoked evidence read attempts are denied, audited and retained in the same verifiable chain.");
 
