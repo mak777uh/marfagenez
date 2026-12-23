@@ -1740,3 +1740,19 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 5. Implement recovery as classification/reconciliation only; process liveness comes from Windows Job/process handles, never lease timestamps.
 6. In parallel, re-open EXP-003 from master; keep scientific model challenges separate from agent-infrastructure acceptance.
 
+
+
+### 18.21. EXP-004 open-boundary material accounting (2026-12-24)
+
+**Branch:** `ext/exp004-material-conservation-ledger`.
+
+- Added `MaterialBalanceModel.cs`: integer-microgram pools for raw, usable, structural material, internal waste and cumulative exported waste.
+- Registered conversion and repair yields in permille, capacities, intake and waste export.
+- Update order is explicit: intake, conversion, repair, waste export, then exact invariant check.
+- Primary invariant: all current pools plus cumulative export equal initial accounted material plus cumulative intake. Non-zero residual and integer overflow fail closed.
+- Added a 250-step deterministic test, zero-intake/zero-export control, boundary export exercise, non-negative pool assertions and invalid-yield rejection.
+- Added EXP-004 protocol and immutable JSON config; added all files to `run.ps1 verify` manifest and science overview.
+- This is material bookkeeping only. It does not yet model material-dependent process activation, energy coupling, repair of constraints or empirical biology.
+- No local .NET SDK run is claimed. Require exact-head Windows CI and inspect the generated report before merge.
+
+**Next scientific step:** design a separately registered coupled material-energy experiment. The coupling must be explicit and falsifiable: material intake can limit process capacity, conversion has an energy cost, repair consumes usable material, and matched controls must hold energy or material constant to isolate causal effects.
