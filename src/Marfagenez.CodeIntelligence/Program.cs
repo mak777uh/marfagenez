@@ -249,7 +249,7 @@ internal static class Program
             return 2;
         }
 
-        if (operation == "inventory" && (sawMaxFileBytes == false && sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
+        if (operation == "inventory" && (sawContains || sawLanguage || sawLimit || sawSymbol || sawKind))
         {
             Console.Error.WriteLine("inventory does not accept search filters.");
             return 2;
@@ -350,7 +350,6 @@ internal static class Program
             }
 
             var snapshot = WorkspaceScanner.Scan(workspace, maxFileBytes);
-            var csharpIndex = new CSharpIndexer().Extract(workspace, snapshot);
             var store = new CodeIndexStore(indexRoot, workspace);
             var current = store.GetStatus();
 
@@ -363,6 +362,7 @@ internal static class Program
                 return 0;
             }
 
+            var csharpIndex = new CSharpIndexer().Extract(workspace, snapshot);
             var published = store.PublishSnapshot(snapshot, csharpIndex);
             WriteStatus("indexed", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, published);
             return 0;
