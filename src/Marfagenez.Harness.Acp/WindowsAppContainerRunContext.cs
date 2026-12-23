@@ -26,6 +26,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         string rootPath,
         string workspacePath,
         string localAppDataPath,
+        string roamingAppDataPath,
+        string userProfilePath,
         string tempPath)
     {
         ProfileName = profileName;
@@ -34,6 +36,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         RootPath = rootPath;
         WorkspacePath = workspacePath;
         LocalAppDataPath = localAppDataPath;
+        RoamingAppDataPath = roamingAppDataPath;
+        UserProfilePath = userProfilePath;
         TempPath = tempPath;
     }
 
@@ -42,6 +46,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
     public string RootPath { get; }
     public string WorkspacePath { get; }
     public string LocalAppDataPath { get; }
+    public string RoamingAppDataPath { get; }
+    public string UserProfilePath { get; }
     public string TempPath { get; }
 
     [SupportedOSPlatform("windows")]
@@ -57,6 +63,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         if (string.IsNullOrWhiteSpace(localAppData))
             throw new InvalidOperationException("The current user's LocalApplicationData path is unavailable.");
         var localAppDataPath = Path.Combine(localAppData, "Packages", profileName, "AC");
+        var roamingAppDataPath = Path.Combine(localAppDataPath, "Roaming");
+        var userProfilePath = Path.Combine(workspacePath, "user-profile");
         var tempPath = Path.Combine(localAppDataPath, "Temp");
         EnsureLocalFixedPath(rootPath);
         EnsureLocalFixedPath(localAppDataPath);
@@ -101,10 +109,24 @@ public sealed class WindowsAppContainerRunContext : IDisposable
 
 
             Directory.CreateDirectory(localAppDataPath);
+            Directory.CreateDirectory(roamingAppDataPath);
+            Directory.CreateDirectory(userProfilePath);
             Directory.CreateDirectory(tempPath);
             EnsureNoReparseAncestors(localAppDataPath);
+            EnsureNoReparseAncestors(roamingAppDataPath);
+            EnsureNoReparseAncestors(userProfilePath);
             EnsureNoReparseAncestors(tempPath);
             ApplyAcl(localAppDataPath,
+                "*" + userSid + ":(OI)(CI)F",
+                "*" + packageSid + ":(OI)(CI)M",
+                "*S-1-5-18:(OI)(CI)F",
+                "*S-1-5-32-544:(OI)(CI)F");
+            ApplyAcl(roamingAppDataPath,
+                "*" + userSid + ":(OI)(CI)F",
+                "*" + packageSid + ":(OI)(CI)M",
+                "*S-1-5-18:(OI)(CI)F",
+                "*S-1-5-32-544:(OI)(CI)F");
+            ApplyAcl(userProfilePath,
                 "*" + userSid + ":(OI)(CI)F",
                 "*" + packageSid + ":(OI)(CI)M",
                 "*S-1-5-18:(OI)(CI)F",
@@ -116,7 +138,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
                 "*S-1-5-32-544:(OI)(CI)F");
 
             var context = new WindowsAppContainerRunContext(profileName, packageSid, safeSid,
-                rootPath, workspacePath, localAppDataPath, tempPath);
+                rootPath, workspacePath, localAppDataPath, roamingAppDataPath, userProfilePath, tempPath);
             safeSid = null;
             return context;
         }
