@@ -485,12 +485,16 @@ internal static class Program
                     UPDATE broker_outbox_audit SET next_state = 'Pending'
                     WHERE effect_id = $effect AND sequence = (
                         SELECT MAX(sequence) FROM broker_outbox_audit WHERE effect_id = $effect);
+                    UPDATE broker_outbox_dispatch_events SET state = 'Started'
+                    WHERE effect_id = $effect AND sequence = (
+                        SELECT MAX(sequence) FROM broker_outbox_dispatch_events WHERE effect_id = $effect);
                     """;
                 tamper.Parameters.AddWithValue("$effect", effectId);
                 await tamper.ExecuteNonQueryAsync();
             }
-            Assert(!await ledger.VerifyOutboxAuditChainAsync(effectId),
-                "Outbox audit verification detects mutation of a committed lifecycle event.");
+            Assert(!await ledger.VerifyOutboxAuditChainAsync(effectId) &&
+                   !await ledger.VerifyOutboxDispatchJournalAsync(effectId),
+                "Outbox state and dispatch journal verification detect mutation of committed lifecycle events.");
 
             const string retryOperation = "30000000-0000-0000-0000-000000000003";
             var retryWire = outboxWire.Replace(outboxOperation, retryOperation, StringComparison.Ordinal);
