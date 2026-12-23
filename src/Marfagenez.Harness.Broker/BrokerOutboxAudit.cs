@@ -51,7 +51,7 @@ public sealed partial class BrokerIdempotencyLedger
         SqliteTransaction transaction,
         string effectId,
         string? eventType,
-        string priorState,
+        string? priorState,
         CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
