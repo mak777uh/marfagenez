@@ -100,7 +100,8 @@ try {
     $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
     $statusOutput = & $entrypoint @statusArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code status failed with exit code $LASTEXITCODE."
+        $diagnostic = $statusOutput -join [Environment]::NewLine
+        throw "run.ps1 code status failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $status = (($statusOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($status.Operation -ne 'status' -or $status.Status.GenerationId -ne $indexed.Status.GenerationId) {
@@ -115,7 +116,8 @@ try {
     $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
     $coverageOutput = & $entrypoint @coverageArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code coverage failed with exit code $LASTEXITCODE."
+        $diagnostic = $coverageOutput -join [Environment]::NewLine
+        throw "run.ps1 code coverage failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $coverage = (($coverageOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     $roslynCoverage = @($coverage.Parsers | Where-Object { $_.ParserId -eq 'roslyn-csharp-5.13.0' })
@@ -128,7 +130,8 @@ try {
     $symbolsArguments = @('code', 'symbols', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CSharpIndexer', '--kind', 'NamedType', '--limit', '10')
     $symbolsOutput = & $entrypoint @symbolsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code symbols failed with exit code $LASTEXITCODE."
+        $diagnostic = $symbolsOutput -join [Environment]::NewLine
+        throw "run.ps1 code symbols failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $symbols = (($symbolsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($symbols.Operation -ne 'symbols' -or
@@ -139,7 +142,8 @@ try {
     $callsArguments = @('code', 'calls', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--symbol', 'Scan', '--limit', '20')
     $callsOutput = & $entrypoint @callsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code calls failed with exit code $LASTEXITCODE."
+        $diagnostic = $callsOutput -join [Environment]::NewLine
+        throw "run.ps1 code calls failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $calls = (($callsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($calls.Operation -ne 'calls' -or
@@ -154,7 +158,8 @@ try {
     $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
     $filesOutput = & $entrypoint @filesArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code files failed with exit code $LASTEXITCODE."
+        $diagnostic = $filesOutput -join [Environment]::NewLine
+        throw "run.ps1 code files failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $filesText = $filesOutput -join [Environment]::NewLine
     $fileSearch = $filesText | ConvertFrom-Json -ErrorAction Stop
