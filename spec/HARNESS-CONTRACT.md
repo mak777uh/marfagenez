@@ -128,7 +128,7 @@ A harness is trusted to run its own loop, not trusted with unrestricted host aut
 
 - Every run receives a distinct workspace/worktree.
 - No direct write access to Marfagenez SQLite, CAS root, archive marfagenez1/, evaluator secrets or sealed holdout.
-- Every authoritative artifact publication goes through the Marfagenez broker.
+- Every authoritative artifact publication goes through the Marfagenez broker. The broker's normative authorization, idempotency, evidence-read and artifact-sealing contract is `spec/TASK-SCOPED-HARNESS-BROKER.md`; adapters must not bypass it.
 - Git credentials and push rights are withheld from harness processes; kernel/integrator performs approved integration.
 - Native shell/file tools must be disabled or constrained to the run workspace by a tested OS boundary.
 - Network is denied by default for tool execution; only declared model/provider, MCP broker and research-service endpoints may be reachable.
