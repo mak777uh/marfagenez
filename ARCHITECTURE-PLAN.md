@@ -1799,3 +1799,14 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added a 250-step test, closed-boundary control, zero-yield control, non-negative pool assertions, invalid-yield rejection and overflow test. The runner reads the registered JSON config and reports its digest, horizon and final pools.
 - Added EXP-004 protocol/config and required-file manifest entries.
 - Scope is material bookkeeping only, not biological evidence. Next work is to validate the model in Windows CI, then connect material constraints to process activation in a separately preregistered experiment.
+
+
+### 18.25. Task-journal schema v2 migration implementation candidate (2026-12-24)
+
+- Advance task-journal schema to v2 in the existing SQLite BEGIN IMMEDIATE initialization transaction. Fresh databases use the same v1-to-v2 migration path.
+- Preserve v1 event/checkpoint history as a deterministic, explicitly unordered per-task set commitment; no historical cross-table interleaving is inferred from timestamps.
+- Encode typed canonical legacy rows with strict UTF-8 byte decoding, tagged length-prefixed fields, big-endian integers, null/empty distinction and normalized UTC round-trip timestamps.
+- Create per-task journal heads and a shared-order v2 entries table; anchor the initial head to the legacy baseline hash and start next_sequence at 1. V2 checkpoint entries reserve a per-agent checkpoint sequence alongside the shared sequence.
+- Freeze v1 event/checkpoint inserts after migration while retaining legacy reads. V2 entries are append-only; journal heads cannot be deleted, their legacy baseline cannot be rewritten, and each head update advances exactly one shared sequence.
+- Add independent baseline recomputation, idempotent reopen, exact legacy counts, v1 write-freeze, event tamper detection and malformed-timestamp transaction-rollback tests.
+- This branch requires exact-head Windows CI. No v2 append writer, full ordered chain verifier, authenticated ACP actor/session binding or recovery orchestration is claimed.
