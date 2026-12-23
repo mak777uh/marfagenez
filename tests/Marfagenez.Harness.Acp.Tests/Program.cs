@@ -315,18 +315,20 @@ internal static class Program
         }
     }
 
-    private static bool IsSentinelHandleInherited()
+    private static bool? IsSentinelHandleInherited()
     {
         var handleText = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_HANDLE");
         var expectedPath = Environment.GetEnvironmentVariable("MFZ_TEST_SENTINEL_PATH");
         if (string.IsNullOrWhiteSpace(handleText) || string.IsNullOrWhiteSpace(expectedPath) ||
             !long.TryParse(handleText, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
-            return false;
+            return null;
 
         var buffer = new StringBuilder(4096);
         var length = GetFinalPathNameByHandleW(new IntPtr(value), buffer, (uint)buffer.Capacity, 0);
-        if (length == 0 || length >= buffer.Capacity)
-            return false;
+        if (length == 0)
+            return Marshal.GetLastWin32Error() == 6 ? false : null;
+        if (length >= buffer.Capacity)
+            return null;
 
         var actualPath = buffer.ToString();
         if (actualPath.StartsWith(@"\\?\", StringComparison.Ordinal))
@@ -388,7 +390,7 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
-        if (mode == "verify-handle-list" && IsSentinelHandleInherited())
+        if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
             return 99;
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
