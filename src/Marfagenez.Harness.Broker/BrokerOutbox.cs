@@ -150,6 +150,8 @@ public sealed partial class BrokerIdempotencyLedger
                 SELECT o.effect_id FROM broker_outbox o
                 WHERE o.state IN ('Pending', 'Leased')
                   AND (o.state = 'Pending' OR o.lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = o.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                   AND NOT EXISTS (
                       SELECT 1 FROM broker_runs r
                       WHERE r.run_id = o.run_id
@@ -169,6 +171,8 @@ public sealed partial class BrokerIdempotencyLedger
                     updated_at_utc = $now
                 WHERE state IN ('Pending', 'Leased')
                   AND (state = 'Pending' OR lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = broker_outbox.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                   AND NOT EXISTS (
                       SELECT 1 FROM broker_runs r
                       WHERE r.run_id = broker_outbox.run_id
@@ -187,7 +191,9 @@ public sealed partial class BrokerIdempotencyLedger
             selectExhausted.Transaction = transaction;
             selectExhausted.CommandText = """
                 SELECT effect_id FROM broker_outbox
-                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = broker_outbox.effect_id AND d.state IN ('Started', 'OutcomeUnknown'));
                 """;
             selectExhausted.Parameters.AddWithValue("$now", nowText);
             selectExhausted.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
@@ -202,7 +208,9 @@ public sealed partial class BrokerIdempotencyLedger
                 UPDATE broker_outbox
                 SET state = 'DeadLetter', lease_token = NULL, lease_expires_at_utc = NULL,
                     updated_at_utc = $now
-                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = broker_outbox.effect_id AND d.state IN ('Started', 'OutcomeUnknown'));
                 """;
             exhaust.Parameters.AddWithValue("$now", nowText);
             exhaust.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
@@ -223,6 +231,8 @@ public sealed partial class BrokerIdempotencyLedger
                 WHERE (o.state = 'Pending' OR
                        (o.state = 'Leased' AND o.lease_expires_at_utc <= $now AND o.attempt < $maximum))
                   AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = o.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                 ORDER BY o.created_at_utc, o.effect_id
                 LIMIT $limit;
                 """;
