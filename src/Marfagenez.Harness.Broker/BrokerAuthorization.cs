@@ -195,7 +195,8 @@ public static class BrokerAuthorization
             !binding.Grants.TryGetValue(request.Operation, out var grant))
             return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.CapabilityNotGranted);
 
-        if (grant.MaximumRequests < 1 || authority.RequestsUsed >= grant.MaximumRequests)
+        if (grant.MaximumRequests < 1 || authority.RequestsUsed < 0 ||
+            authority.RequestsUsed >= grant.MaximumRequests)
             return BrokerAuthorizationResult.Deny(request.Operation, BrokerDenyReason.RequestQuotaExceeded);
 
         if (grant.MaximumBytesPerRequest < 0 ||
