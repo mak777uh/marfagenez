@@ -150,6 +150,8 @@ public sealed partial class BrokerIdempotencyLedger
                 SELECT o.effect_id FROM broker_outbox o
                 WHERE o.state IN ('Pending', 'Leased')
                   AND (o.state = 'Pending' OR o.lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = o.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                   AND NOT EXISTS (
                       SELECT 1 FROM broker_runs r
                       WHERE r.run_id = o.run_id
@@ -169,6 +171,8 @@ public sealed partial class BrokerIdempotencyLedger
                     updated_at_utc = $now
                 WHERE state IN ('Pending', 'Leased')
                   AND (state = 'Pending' OR lease_expires_at_utc <= $now)
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = broker_outbox.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                   AND NOT EXISTS (
                       SELECT 1 FROM broker_runs r
                       WHERE r.run_id = broker_outbox.run_id
@@ -187,7 +191,9 @@ public sealed partial class BrokerIdempotencyLedger
             selectExhausted.Transaction = transaction;
             selectExhausted.CommandText = """
                 SELECT effect_id FROM broker_outbox
-                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum;
+                WHERE state = 'Leased' AND lease_expires_at_utc <= $now AND attempt >= $maximum
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = broker_outbox.effect_id AND d.state IN ('Started', 'OutcomeUnknown'));
                 """;
             selectExhausted.Parameters.AddWithValue("$now", nowText);
             selectExhausted.Parameters.AddWithValue("$maximum", MaximumOutboxAttempts);
@@ -212,17 +218,20 @@ public sealed partial class BrokerIdempotencyLedger
             await AppendCurrentOutboxAuditAsync(connection, transaction, exhaustedEffect,
                 "DEAD_LETTERED", "Leased", cancellationToken);
 
-        var candidates = new List<string>();
+        var candidates = new List<(string EffectId, string PriorState)>();
         await using (var select = connection.CreateCommand())
         {
             select.Transaction = transaction;
             select.CommandText = """
-                SELECT o.effect_id
+                SELECT o.effect_id, o.state
                 FROM broker_outbox o
                 JOIN broker_runs r ON r.run_id = o.run_id
                 WHERE (o.state = 'Pending' OR
                        (o.state = 'Leased' AND o.lease_expires_at_utc <= $now AND o.attempt < $maximum))
+                  AND o.attempt < $maximum
                   AND r.status = 'Active' AND r.revoked = 0 AND r.expires_at_utc > $now
+                  AND NOT EXISTS (SELECT 1 FROM broker_outbox_dispatch_attempts d
+                                  WHERE d.effect_id = o.effect_id AND d.state IN ('Started', 'OutcomeUnknown'))
                 ORDER BY o.created_at_utc, o.effect_id
                 LIMIT $limit;
                 """;
@@ -231,12 +240,13 @@ public sealed partial class BrokerIdempotencyLedger
             select.Parameters.AddWithValue("$limit", maximumItems);
             await using var reader = await select.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
-                candidates.Add(reader.GetString(0));
+                candidates.Add((reader.GetString(0), reader.GetString(1)));
         }
 
         var claimed = new List<BrokerOutboxItem>(candidates.Count);
-        foreach (var effectId in candidates)
+        foreach (var candidate in candidates)
         {
+            var effectId = candidate.EffectId;
             var token = Guid.NewGuid().ToString("N");
             var expires = now.Add(duration);
             await using (var update = connection.CreateCommand())
@@ -262,7 +272,7 @@ public sealed partial class BrokerIdempotencyLedger
             if (item is not null)
             {
                 await AppendOutboxAuditAsync(connection, transaction, item.EffectId, item.RunId,
-                    "LEASE_ACQUIRED", item.Attempt == 1 ? "Pending" : "Leased", "Leased", item.Attempt,
+                    "LEASE_ACQUIRED", candidate.PriorState, "Leased", item.Attempt,
                     item.LeaseExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture), cancellationToken);
                 claimed.Add(item);
             }
@@ -319,23 +329,62 @@ public sealed partial class BrokerIdempotencyLedger
             throw new ArgumentException("Adapter receipt is invalid.", nameof(adapterReceipt));
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
+        string? dispatchToken;
+        await using (var findDispatch = connection.CreateCommand())
+        {
+            findDispatch.Transaction = transaction;
+            findDispatch.CommandText = """
+                SELECT dispatch_token FROM broker_outbox_dispatch_attempts
+                WHERE effect_id = $effect AND lease_token = $lease
+                  AND state IN ('Started', 'OutcomeUnknown')
+                ORDER BY sequence DESC LIMIT 1;
+                """;
+            findDispatch.Parameters.AddWithValue("$effect", effectId);
+            findDispatch.Parameters.AddWithValue("$lease", leaseToken);
+            dispatchToken = (string?)await findDispatch.ExecuteScalarAsync(cancellationToken);
+        }
+        if (dispatchToken is null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return false;
+        }
+
+        var now = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
             UPDATE broker_outbox
             SET state = 'Delivered', adapter_receipt = $receipt,
                 lease_token = NULL, lease_expires_at_utc = NULL, updated_at_utc = $now
-            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token
-              AND lease_expires_at_utc > $now;
+            WHERE effect_id = $effect AND state = 'Leased' AND lease_token = $token;
             """;
         command.Parameters.AddWithValue("$receipt", adapterReceipt);
         command.Parameters.AddWithValue("$effect", effectId);
         command.Parameters.AddWithValue("$token", leaseToken);
-        command.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$now", now);
         var changed = await command.ExecuteNonQueryAsync(cancellationToken);
         if (changed == 1)
+        {
+            await using var resolve = connection.CreateCommand();
+            resolve.Transaction = transaction;
+            resolve.CommandText = """
+                UPDATE broker_outbox_dispatch_attempts
+                SET state = 'ResolvedDelivered', updated_at_utc = $now,
+                    resolution_reference = $receipt
+                WHERE effect_id = $effect AND dispatch_token = $dispatch
+                  AND state IN ('Started', 'OutcomeUnknown');
+                """;
+            resolve.Parameters.AddWithValue("$now", now);
+            resolve.Parameters.AddWithValue("$receipt", adapterReceipt);
+            resolve.Parameters.AddWithValue("$effect", effectId);
+            resolve.Parameters.AddWithValue("$dispatch", dispatchToken);
+            if (await resolve.ExecuteNonQueryAsync(cancellationToken) != 1)
+                throw new InvalidOperationException("Dispatch journal could not be resolved after acknowledgement.");
             await AppendCurrentOutboxAuditAsync(connection, transaction, effectId,
                 "DELIVERED", "Leased", cancellationToken);
+            await AppendOutboxDispatchEventAsync(connection, transaction, effectId, dispatchToken,
+                "RESOLVED_DELIVERED", "ResolvedDelivered", adapterReceipt, now, cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return changed == 1;
     }
@@ -347,6 +396,31 @@ public sealed partial class BrokerIdempotencyLedger
         CancellationToken cancellationToken = default)
     {
         ValidateLeaseIdentity(effectId, leaseToken);
+        await using (var dispatchProbe = await OpenConnectionAsync(cancellationToken))
+        {
+            await using var probe = dispatchProbe.CreateCommand();
+            probe.CommandText = """
+                SELECT dispatch_token, state FROM broker_outbox_dispatch_attempts
+                WHERE effect_id = $effect AND lease_token = $lease
+                ORDER BY sequence DESC LIMIT 1;
+                """;
+            probe.Parameters.AddWithValue("$effect", effectId);
+            probe.Parameters.AddWithValue("$lease", leaseToken);
+            string? dispatchToken = null;
+            string? dispatchState = null;
+            await using (var reader = await probe.ExecuteReaderAsync(cancellationToken))
+            {
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    dispatchToken = reader.GetString(0);
+                    dispatchState = reader.GetString(1);
+                }
+            }
+            if (dispatchState == "Started" && dispatchToken is not null)
+                _ = await MarkOutboxOutcomeUnknownAsync(effectId, dispatchToken, cancellationToken);
+            if (dispatchState is "Started" or "OutcomeUnknown")
+                return true;
+        }
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
         await using var command = connection.CreateCommand();
