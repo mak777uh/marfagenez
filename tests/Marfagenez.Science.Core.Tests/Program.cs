@@ -80,9 +80,9 @@ internal static class Program
             Assert(misalignedState.Integrity.C3 < experiment.Parameters.ThresholdPermille,
                 "Repair redirected to decoy constraints does not restore the boundary constraint.");
             Assert(!RegenerativeCycleModel.IsOperational(misalignedState, experiment.Parameters),
-                "The equal-work misaligned control does not return to operation within the registered horizon.");
+                "The equal-capacity misaligned control does not return to operation within the registered horizon.");
             Assert(misalignedState.EnergyMicrojoules == 160,
-                "The equal-work control consumes the same energy reserve over the registered 20-step horizon.");
+                "The misaligned control spends 800 microjoules on P2/P3 over the 20-step horizon and retains 160 microjoules.");
 
             var recoveryGridCases = VerifyAnalyticRecoveryBound();
             var insufficientReserveRejected = VerifyInsufficientReserveIsNotPredictedToRecover();
@@ -113,7 +113,7 @@ internal static class Program
                 },
                 AnalyticRecoveryGridCases = recoveryGridCases,
                 InsufficientReserveRejected = insufficientReserveRejected,
-                Interpretation = "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; equal total repair work redirected to non-critical decoys does not. This is a model result, not a biological law or empirical claim."
+                Interpretation = "In this discrete toy model, repair outputs aligned to process prerequisites restore operation after a bounded boundary pulse; same per-process repair capacities redirected to non-critical decoys do not. This is a model result, not a biological law or empirical claim."
             };
             Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)
             {
