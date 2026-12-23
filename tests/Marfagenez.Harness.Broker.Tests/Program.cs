@@ -869,6 +869,11 @@ internal static class Program
                 parsedCheckpointRequest.Request!, actorSession);
             Assert(appendResult.Disposition == BrokerLedgerDisposition.Executed,
                 "A current agent session appends a checkpoint through the authorized broker transaction.");
+            var appendResponse = BrokerResponseCodec.Parse(Encoding.UTF8.GetBytes(appendResult.ResponseJson!));
+            Assert(appendResponse.IsValid &&
+                   appendResponse.Response!.Result.GetProperty("journalSequence").GetInt64() == 1 &&
+                   appendResponse.Response.Result.GetProperty("checkpointSequence").GetInt64() == 2,
+                "The first v2 entry starts at shared sequence one while preserving the agent checkpoint sequence.");
             var replayResult = await migrated.AppendTaskCheckpointAsync(
                 parsedCheckpointRequest.Request!, actorSession);
             Assert(replayResult.Disposition == BrokerLedgerDisposition.Replayed,
@@ -938,8 +943,8 @@ internal static class Program
                 Assert(await ScalarLong("SELECT legacy_event_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1 &&
                        await ScalarLong("SELECT legacy_checkpoint_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
                     "The baseline records the exact legacy event and checkpoint counts.");
-                Assert(await ScalarLong("SELECT next_sequence FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
-                    "The first v2 suffix sequence starts at one without inventing legacy interleaving.");
+                Assert(await ScalarLong("SELECT next_sequence FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 2,
+                    "After the first v2 append, the shared head advances from sequence one to two.");
 
                 await using var hashCommand = verify.CreateCommand();
                 hashCommand.CommandText = """
