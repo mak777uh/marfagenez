@@ -16,6 +16,8 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "--mock-acp-agent")
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+        if (!OperatingSystem.IsWindows())
+            return 2;
 
         var root = Path.Combine(Path.GetTempPath(), "marfagenez-acp-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -30,6 +32,7 @@ internal static class Program
             await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
             await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
             await TestOnlyExplicitStdioHandlesAreInheritedAsync(root).ConfigureAwait(false);
+            await TestAppContainerAcpLaunchAsync().ConfigureAwait(false);
             await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
@@ -320,6 +323,92 @@ internal static class Program
         Assert(child.HasExited, "Closing the ACP Job Object terminates descendant processes.");
     }
 
+    private static async Task TestAppContainerAcpLaunchAsync()
+    {
+        WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            var stagedDirectory = context.StageDirectory(AppContext.BaseDirectory);
+            var originalExecutable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+            var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(originalExecutable));
+            var executable = File.Exists(stagedExecutable) ? stagedExecutable : originalExecutable;
+            var stagedAssembly = Path.Combine(stagedDirectory, Path.GetFileName(Assembly.GetExecutingAssembly().Location));
+            var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["MFZ_ACP_WORKSPACE"] = context.WorkspacePath,
+                ["MFZ_ACP_MARKER"] = context.MarkerPath,
+                ["MFZ_ACP_WORKSPACE_WRITE"] = context.WorkspaceWritePath,
+                ["MFZ_ACP_PROTECTED_SECRET"] = context.ProtectedSecretPath,
+                ["MFZ_ACP_PROTECTED_WRITE"] = context.ProtectedWritePath
+            };
+
+            var agent = await StartAgentAsync(
+                context.WorkspacePath,
+                "appcontainer-check",
+                environmentOverrides: environment,
+                appContainerContext: context,
+                executablePathOverride: executable,
+                assemblyPathOverride: string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase)
+                    ? stagedAssembly : null,
+                initializeTimeout: TimeSpan.FromSeconds(20)).ConfigureAwait(false);
+            context = null; // StartAsync transferred ownership to the session.
+            await using (agent.ConfigureAwait(false))
+            {
+                var sessionId = await agent.CreateSessionAsync(contextWorkspaceForAgent(agent)).ConfigureAwait(false);
+                Assert(sessionId == "mock-session", "ACP session initializes and creates a session inside a zero-capability AppContainer.");
+                Assert(File.Exists(environment["MFZ_ACP_WORKSPACE_WRITE"]) &&
+                    !File.Exists(environment["MFZ_ACP_PROTECTED_WRITE"]),
+                    "AppContainer ACP process can write its workspace and is denied a protected sibling.");
+            }
+        }
+        finally
+        {
+            context?.Dispose();
+        }
+    }
+
+    private static bool CheckAppContainerWorkspaceAccess()
+    {
+        var marker = Environment.GetEnvironmentVariable("MFZ_ACP_MARKER");
+        var workspaceWrite = Environment.GetEnvironmentVariable("MFZ_ACP_WORKSPACE_WRITE");
+        var protectedSecret = Environment.GetEnvironmentVariable("MFZ_ACP_PROTECTED_SECRET");
+        var protectedWrite = Environment.GetEnvironmentVariable("MFZ_ACP_PROTECTED_WRITE");
+        if (string.IsNullOrWhiteSpace(marker) || string.IsNullOrWhiteSpace(workspaceWrite) ||
+            string.IsNullOrWhiteSpace(protectedSecret) || string.IsNullOrWhiteSpace(protectedWrite))
+            return false;
+        try
+        {
+            if (File.ReadAllText(marker) != "appcontainer-workspace-v1")
+                return false;
+            File.WriteAllText(workspaceWrite, "appcontainer-write-v1");
+            var readDenied = IsAccessDeniedForTest(() => _ = File.ReadAllText(protectedSecret));
+            var writeDenied = IsAccessDeniedForTest(() => File.WriteAllText(protectedWrite, "must-not-exist"));
+            return readDenied && writeDenied;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsAccessDeniedForTest(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return (ex.HResult & 0xFFFF) == 5;
+        }
+        catch (IOException ex)
+        {
+            return (ex.HResult & 0xFFFF) == 5;
+        }
+    }
+
     private static async Task TestOnlyExplicitStdioHandlesAreInheritedAsync(string root)
     {
         var sentinelPath = Path.Combine(root, "inheritable-sentinel-" + Guid.NewGuid().ToString("N") + ".bin");
@@ -396,13 +485,17 @@ internal static class Program
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? policy = null,
         TimeSpan? requestTimeout = null,
         TimeSpan? permissionPolicyTimeout = null,
-        IReadOnlyDictionary<string, string>? environmentOverrides = null)
+        IReadOnlyDictionary<string, string>? environmentOverrides = null,
+        WindowsAppContainerRunContext? appContainerContext = null,
+        string? executablePathOverride = null,
+        string? assemblyPathOverride = null,
+        TimeSpan? initializeTimeout = null)
     {
-        var executable = Environment.ProcessPath
+        var executable = executablePathOverride ?? Environment.ProcessPath
             ?? throw new InvalidOperationException("The test process executable path is unavailable.");
         var arguments = new List<string>();
         if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
-            arguments.Add(Assembly.GetExecutingAssembly().Location);
+            arguments.Add(assemblyPathOverride ?? Assembly.GetExecutingAssembly().Location);
         arguments.Add("--mock-acp-agent");
         arguments.Add(mode);
 
@@ -410,10 +503,11 @@ internal static class Program
             new AcpLaunchSpec
             {
                 ExecutablePath = executable,
-                WorkingDirectory = root,
+                WorkingDirectory = appContainerContext?.WorkspacePath ?? root,
                 Arguments = arguments,
+                AppContainerContext = appContainerContext,
                 EnvironmentOverrides = environmentOverrides ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
-                InitializeTimeout = TimeSpan.FromSeconds(5),
+                InitializeTimeout = initializeTimeout ?? TimeSpan.FromSeconds(5),
                 RequestTimeout = requestTimeout ?? TimeSpan.FromSeconds(10),
                 PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
                 CancellationGracePeriod = TimeSpan.FromSeconds(5)
@@ -424,6 +518,8 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
+        if (mode == "appcontainer-check" && !CheckAppContainerWorkspaceAccess())
+            return 98;
         if (mode == "verify-handle-list" && IsSentinelHandleInherited() != false)
             return 99;
         using var input = new StreamReader(Console.OpenStandardInput());
