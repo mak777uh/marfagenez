@@ -1799,4 +1799,4 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added `broker_task_journal_heads` with the legacy baseline/head hash and next v2 sequence, plus the append-only v2 entry table.
 - Added insert-freeze triggers for v1 event/checkpoint tables after migration; legacy reads remain available.
 - Added a Windows test fixture with one event and one checkpoint, migration count/head assertions, v1 insert-freeze assertion and idempotent reopen check.
-- Migration remains an implementation candidate until exact-head Windows CI passes. Failure-injection rollback and independent baseline recomputation/tamper detection remain acceptance work; no v2 writer or task recovery behavior is claimed.
+- Migration remains an implementation candidate until exact-head Windows CI passes. Independent baseline recomputation and a tamper-detection test are implemented. Failure-injection rollback is also tested with a malformed legacy timestamp. The v2 writer, cross-record hash-chain verifier and task recovery behavior are not implemented.
