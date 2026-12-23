@@ -333,5 +333,58 @@
       "role": "Bundled native SQLite build",
       "reason": "SQLite source is dedicated to the public domain; verify native version and compile options at runtime."
     }
-  ]
+  ],
+  "reuse_decisions": {
+    "Codebase Memory MCP": {
+      "role": "algorithm and behavior reference; disposable benchmark comparator",
+      "source_copy": "not_selected_yet",
+      "reason": "The upstream application couples its C indexing engine, SQLite cache, MCP transport, updater and agent setup. Reuse only independently separable MIT components if a measured advantage justifies the native build and dependency burden."
+    },
+    "SpannerCG": {
+      "role": "graph modeling, local SQLite and incremental-index reference",
+      "source_copy": "not_selected_yet",
+      "reason": "Its TypeScript/Node runtime and project-specific SQLite schema are not suitable as a copied .NET kernel component. Reimplement only proven small algorithms in C# if fixtures show value."
+    },
+    "CodeGraph": {
+      "role": "graph algorithms and impact-query benchmark comparator",
+      "source_copy": "not_selected_yet",
+      "reason": "Keep Rust/native runtime out of the default kernel. Evaluate algorithm behavior on our fixtures before considering a narrowly isolated library."
+    },
+    "Tree-sitter": {
+      "role": "candidate syntax parser substrate for non-native languages",
+      "source_copy": "candidate_pending_component_level_license_and_abi_review",
+      "reason": "Parser core and each grammar are independently licensed. Adopt only a minimal required grammar set after Windows x64 build, crash, coverage and performance tests."
+    },
+    "SCIP": {
+      "role": "candidate symbol/index interchange schema",
+      "source_copy": "schema_only_candidate",
+      "reason": "Use the stable interchange format where it reduces cross-language adapter work; no external SCIP indexer is required."
+    },
+    "Roslyn": {
+      "role": "preferred native C# parser and semantic resolver",
+      "source_copy": "use_official_MIT_NuGet_package_not_vendored_source",
+      "reason": "Compiler-grade C# semantics are preferable to generic parser heuristics for our C# kernel."
+    },
+    "PowerShell AST": {
+      "role": "preferred PowerShell parser and token model",
+      "source_copy": "use_official_PowerShell_SDK_not_vendored_source",
+      "reason": "Use the Windows-native language API and mark dynamic invocation unresolved."
+    },
+    "CPython AST": {
+      "role": "preferred Python syntax/AST adapter",
+      "source_copy": "use_pinned_CPython_3_14_runtime_not_vendored_source",
+      "reason": "Extract statically visible imports/calls and abstain on dynamic dispatch."
+    },
+    "Lean LSP": {
+      "role": "specialized Lean semantic navigation",
+      "source_copy": "protocol_adapter_only",
+      "reason": "Use exact symbol/definition/reference locators as hints; pinned Lean compiler replay remains proof authority."
+    },
+    "Serena": {
+      "role": "LSP behavior and protocol comparator",
+      "source_copy": "no_GPL_application_code_in_default_core",
+      "reason": "Application is GPL-3.0-or-later; inspect separately MIT-licensed libraries independently if a concrete need appears."
+    }
+  },
+  "source_reuse_status": "No third-party source files have been copied into the active core. Every future intake requires pinned source, per-file SPDX, notices, transitive dependency review, modification record and a fixture-backed reason."
 }
