@@ -50,7 +50,7 @@ internal static class Program
             await TestLedgerSchemaMigration();
             await TestTaskJournalSchema();
 
-            Console.WriteLine($"PASS: {_assertions} broker authorization and ledger assertions.");
+            Console.WriteLine($"PASS: {_assertions} broker authorization, task-journal and ledger assertions.");
             return 0;
         }
         catch (Exception exception)
