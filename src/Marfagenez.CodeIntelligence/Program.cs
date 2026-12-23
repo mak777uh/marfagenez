@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using System.Globalization;
 using System.Text.Json;
 
@@ -10,6 +11,13 @@ internal static class Program
         WriteIndented = true
     };
 
+    private sealed record IndexCommandResult(
+        string Operation,
+        string WorkspaceId,
+        string? SnapshotId,
+        string CoverageState,
+        CodeIndexStatus Status);
+
     public static int Main(string[] args)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h" or "help")
@@ -18,7 +26,8 @@ internal static class Program
             return 0;
         }
 
-        if (!string.Equals(args[0], "inventory", StringComparison.OrdinalIgnoreCase))
+        var operation = args[0].ToLowerInvariant();
+        if (operation is not ("inventory" or "index" or "status"))
         {
             Console.Error.WriteLine($"Unknown command: {args[0]}");
             PrintUsage(Console.Error);
@@ -26,30 +35,49 @@ internal static class Program
         }
 
         string? workspace = null;
+        string? requestedIndexRoot = null;
         var maxFileBytes = WorkspaceScanner.DefaultMaxFileBytes;
+        var sawWorkspace = false;
+        var sawIndexRoot = false;
+        var sawMaxFileBytes = false;
 
         for (var index = 1; index < args.Length; index++)
         {
             var argument = args[index];
             if (argument is "--workspace" or "-w")
             {
-                if (workspace is not null || index + 1 >= args.Length)
+                if (sawWorkspace || index + 1 >= args.Length)
                 {
                     Console.Error.WriteLine("--workspace must be supplied exactly once with a path.");
                     return 2;
                 }
 
+                sawWorkspace = true;
                 workspace = args[++index];
+            }
+            else if (argument == "--index-root")
+            {
+                if (sawIndexRoot || index + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("--index-root must be supplied at most once with a path.");
+                    return 2;
+                }
+
+                sawIndexRoot = true;
+                requestedIndexRoot = args[++index];
             }
             else if (argument == "--max-file-bytes")
             {
-                if (index + 1 >= args.Length ||
+                if (sawMaxFileBytes ||
+                    index + 1 >= args.Length ||
                     !long.TryParse(args[++index], NumberStyles.None, CultureInfo.InvariantCulture, out maxFileBytes) ||
                     maxFileBytes <= 0)
                 {
-                    Console.Error.WriteLine("--max-file-bytes must be a positive integer.");
+                    Console.Error.WriteLine("--max-file-bytes must be supplied once as a positive integer.");
                     return 2;
                 }
+
+                sawMaxFileBytes = true;
             }
             else if (argument is "--help" or "-h")
             {
@@ -64,17 +92,69 @@ internal static class Program
             }
         }
 
-        if (string.IsNullOrWhiteSpace(workspace))
+        if (string.IsNullOrWhiteSpace(workspace) || !Path.IsPathFullyQualified(workspace))
         {
-            Console.Error.WriteLine("The inventory command requires --workspace.");
+            Console.Error.WriteLine("The command requires --workspace with an absolute path.");
             PrintUsage(Console.Error);
+            return 2;
+        }
+
+        if (operation == "inventory" && sawIndexRoot)
+        {
+            Console.Error.WriteLine("--index-root is not used by inventory.");
+            return 2;
+        }
+
+        if (operation == "status" && sawMaxFileBytes)
+        {
+            Console.Error.WriteLine("--max-file-bytes is not used by status.");
             return 2;
         }
 
         try
         {
-            var manifest = WorkspaceScanner.Scan(workspace, maxFileBytes);
-            Console.Out.WriteLine(JsonSerializer.Serialize(manifest, JsonOptions));
+            var workspaceId = WorkspaceScanner.ComputeWorkspaceId(workspace);
+            var indexRoot = ResolveIndexRoot(requestedIndexRoot, workspaceId);
+
+            if (operation == "inventory")
+            {
+                var manifest = WorkspaceScanner.Scan(workspace, maxFileBytes);
+                Console.Out.WriteLine(JsonSerializer.Serialize(manifest, JsonOptions));
+                return 0;
+            }
+
+            if (operation == "status")
+            {
+                var databasePath = Path.Combine(indexRoot, "code-index.sqlite3");
+                if (!File.Exists(databasePath))
+                {
+                    var empty = new CodeIndexStatus(false, null, null, null, 0, 0, null, null);
+                    WriteStatus("not_indexed", workspaceId, null, "NOT_INDEXED", empty);
+                    return 0;
+                }
+
+                var existingStore = new CodeIndexStore(indexRoot, workspace);
+                var existingStatus = existingStore.GetStatus();
+                var statusCoverage = existingStatus.CoverageState ?? "NOT_INDEXED";
+                WriteStatus("status", workspaceId, existingStatus.SnapshotId, statusCoverage, existingStatus);
+                return 0;
+            }
+
+            var snapshot = WorkspaceScanner.Scan(workspace, maxFileBytes);
+            var store = new CodeIndexStore(indexRoot, workspace);
+            var current = store.GetStatus();
+
+            if (current.HasActiveGeneration &&
+                string.Equals(current.SnapshotId, snapshot.SnapshotId, StringComparison.Ordinal) &&
+                string.Equals(current.EngineVersion, snapshot.EngineVersion, StringComparison.Ordinal) &&
+                string.Equals(current.CoverageState, snapshot.CoverageState, StringComparison.Ordinal))
+            {
+                WriteStatus("unchanged", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, current);
+                return 0;
+            }
+
+            var published = store.PublishSnapshot(snapshot);
+            WriteStatus("indexed", workspaceId, snapshot.SnapshotId, snapshot.CoverageState, published);
             return 0;
         }
         catch (Exception exception) when (
@@ -82,25 +162,73 @@ internal static class Program
             IOException or
             UnauthorizedAccessException or
             PlatformNotSupportedException or
-            System.ComponentModel.Win32Exception)
+            System.ComponentModel.Win32Exception or
+            InvalidOperationException or
+            SqliteException)
         {
-            Console.Error.WriteLine($"Inventory failed: {exception.Message}");
+            Console.Error.WriteLine($"Code-intelligence operation failed: {exception.Message}");
             return 1;
         }
     }
 
+    private static string ResolveIndexRoot(string? requestedIndexRoot, string workspaceId)
+    {
+        if (!string.IsNullOrWhiteSpace(requestedIndexRoot))
+        {
+            if (!Path.IsPathFullyQualified(requestedIndexRoot))
+            {
+                throw new ArgumentException("--index-root must be an absolute path.", nameof(requestedIndexRoot));
+            }
+
+            return Path.GetFullPath(requestedIndexRoot);
+        }
+
+        var configuredBase = Environment.GetEnvironmentVariable("MARFAGENEZ_CODE_INDEX_HOME");
+        if (string.IsNullOrWhiteSpace(configuredBase))
+        {
+            var localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(localApplicationData))
+            {
+                throw new InvalidOperationException("LocalApplicationData is unavailable; set MARFAGENEZ_CODE_INDEX_HOME.");
+            }
+
+            configuredBase = Path.Combine(localApplicationData, "Marfagenez", "CodeIndex");
+        }
+
+        if (!Path.IsPathFullyQualified(configuredBase))
+        {
+            throw new InvalidOperationException("MARFAGENEZ_CODE_INDEX_HOME must be an absolute local path.");
+        }
+
+        return Path.Combine(Path.GetFullPath(configuredBase), workspaceId);
+    }
+
+    private static void WriteStatus(
+        string operation,
+        string workspaceId,
+        string? snapshotId,
+        string coverageState,
+        CodeIndexStatus status)
+    {
+        var result = new IndexCommandResult(operation, workspaceId, snapshotId, coverageState, status);
+        Console.Out.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+    }
+
     private static void PrintUsage(TextWriter writer)
     {
-        writer.WriteLine("Marfagenez Code Intelligence — read-only snapshot inventory");
+        writer.WriteLine("Marfagenez Code Intelligence — Windows-native repository inventory and index");
         writer.WriteLine();
         writer.WriteLine("Usage:");
         writer.WriteLine("  pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>");
+        writer.WriteLine("  pwsh ./run.ps1 code index --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
+        writer.WriteLine("  pwsh ./run.ps1 code status --workspace <absolute-local-workspace> [--index-root <absolute-ntfs-path>]");
         writer.WriteLine();
         writer.WriteLine("Options:");
-        writer.WriteLine("  --workspace, -w     Workspace root on a fixed local Windows drive");
-        writer.WriteLine($"  --max-file-bytes     Maximum file size to hash (default: {WorkspaceScanner.DefaultMaxFileBytes})");
-        writer.WriteLine("  --help, -h           Show this help");
+        writer.WriteLine("  --workspace, -w       Assigned workspace root on a fixed local Windows drive");
+        writer.WriteLine("  --index-root          Separate local NTFS root for the rebuildable SQLite code index");
+        writer.WriteLine($"  --max-file-bytes       Maximum file size to hash (default: {WorkspaceScanner.DefaultMaxFileBytes})");
+        writer.WriteLine("  --help, -h             Show this help");
         writer.WriteLine();
-        writer.WriteLine("Output is JSON on stdout. This command is read-only and does not create or update the SQLite index.");
+        writer.WriteLine("inventory is read-only. index writes only to the separate code-index root. status does not scan source files.");
     }
 }
