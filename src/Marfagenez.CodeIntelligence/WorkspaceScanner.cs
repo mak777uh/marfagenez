@@ -223,6 +223,30 @@ public static class WorkspaceScanner
         return Convert.ToHexString(SHA256.HashData(snapshotBytes)).ToLowerInvariant();
     }
 
+    private static bool IsImmutableArchiveWorkspace(string workspaceRoot)
+    {
+        DirectoryInfo? current = new(workspaceRoot);
+        while (current is not null)
+        {
+            if (string.Equals(current.Name, "marfagenez1", StringComparison.OrdinalIgnoreCase))
+            {
+                var parent = current.Parent;
+                if (parent is not null)
+                {
+                    var gitEntry = Path.Combine(parent.FullName, ".git");
+                    if (Directory.Exists(gitEntry) || File.Exists(gitEntry))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            current = current.Parent;
+        }
+
+        return false;
+    }
+
     private static string MakeRelativePath(string workspaceRoot, string path)
     {
         var relative = Path.GetRelativePath(workspaceRoot, Path.GetFullPath(path));
