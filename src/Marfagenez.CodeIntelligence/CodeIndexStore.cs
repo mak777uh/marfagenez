@@ -364,6 +364,7 @@ public sealed class CodeIndexStore
                 reader.GetString(2),
                 reader.GetString(3),
                 reader.GetString(4),
+                reader.GetString(5),
                 reader.GetString(6),
                 reader.GetInt32(7),
                 reader.GetInt32(8),
