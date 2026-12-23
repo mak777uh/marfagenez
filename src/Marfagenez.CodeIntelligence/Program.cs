@@ -101,6 +101,6 @@ internal static class Program
         writer.WriteLine($"  --max-file-bytes     Maximum file size to hash (default: {WorkspaceScanner.DefaultMaxFileBytes})");
         writer.WriteLine("  --help, -h           Show this help");
         writer.WriteLine();
-        writer.WriteLine("Output is JSON on stdout. Source files are read-only; no index database is created yet.");
+        writer.WriteLine("Output is JSON on stdout. This command is read-only and does not create or update the SQLite index.");
     }
 }
