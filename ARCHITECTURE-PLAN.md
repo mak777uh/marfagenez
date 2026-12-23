@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 3.3 — execution-state addendum, Windows-native harness isolation and scientific vertical path  
+**Версия:** 3.4 — native suspended ACP launch, AppContainer descendant evidence and remaining H4 gaps  
 **Дата:** 2026-12-23  
 **Статус:** действующий канонический план новой системы; дополнен 2026-12-23 фактическим состоянием реализации, незакрытыми рисками и упорядоченным backlog. Windows 11 x64 platform foundation and several broker/harness primitives exist; production H4 and executable scientific runtime are not complete.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -1367,9 +1367,9 @@ Legacy импортируется выборочно, read-only:
 
 | Область | Состояние на 2026-12-23 | Что именно подтверждено | Что НЕ подтверждено |
 |---|---|---|---|
-| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; master CI после PR #62 прошёл | Полная локальная проверка на пользовательской машине и все runtime workloads |
+| Windows-native foundation | DONE/PARTIAL | Windows-only boundary, PowerShell 7 run.ps1, .NET 10 CI, immutable archive guard; exact-head CI for PR #69 passed | Master push CI after PR #69 merge (run 51269052875) passed; no local .NET SDK claim |
 | Native harness contract | DONE | Harness/ACP contracts, registry/schema, inventory tooling и adapter test project присутствуют | H0–H4 approval конкретных harness profiles |
-| ACP adapter | PARTIAL | ACP session/transport, initialize/session/prompt/event handling и Job Object lifecycle plumbing имеют contract tests | Создание процесса сразу в job, AppContainer, безопасный handle inheritance, H4 |
+| ACP adapter | DONE/PARTIAL | Native `CreateProcessW` + `CREATE_SUSPENDED` + `PROC_THREAD_ATTRIBUTE_JOB_LIST`; exact Job Object membership checked before `ResumeThread`; explicit sorted stdio `HANDLE_LIST`; filtered environment; root-exit and session-disposal descendant cleanup; 31 ACP assertions passed in Windows CI | AppContainer/LPAC and restricted-token integration, effective token policy, process mitigations/resource limits, hostile-process tests, H4 |
 | Broker authorization and wire codec | DONE/PARTIAL | Task-scoped authorization, строгий codec, fail-closed response handling | Полный adversarial IPC boundary и production OS identity binding |
 | Durable idempotency/audit | DONE | SQLite WAL/FULL, request digest, replay/conflict, append-only hash-chain audit и тесты | Полная операционная recovery/retention policy на всех crash points |
 | Run authority/quotas | DONE | Durable authority state, capabilities/sources, revoke/CAS, atomic quota reservation, replay reauthorization | Полный broker-to-OS enforcement end-to-end |
@@ -1377,20 +1377,20 @@ Legacy импортируется выборочно, read-only:
 | Evidence snapshots | DONE | Immutable SQLite BLOB snapshots, source allowlist, per-run authorization, bounded reads, digest checks | Реальный безопасный source acquisition/root resolver и parser sandbox |
 | Artifact quarantine | DONE | In-memory и SQLite schema-v7 store, Stage/Validate/Seal/ReadSealed, quota/audit/digest checks | Запуск внешних валидаторов в изоляции; filesystem CAS пока не заменяет SQLite BLOB authority |
 | Windows relative file open | PARTIAL | Узкий NtCreateFile child-open primitive относительно удерживаемого parent handle и тест переименования родителя | Reparse/hardlink policy, descendant handle traversal, safe publish/rename, crash recovery, full artifact-store integration |
-| AppContainer suspended launch | PARTIAL | Native probe: CreateProcessW + STARTUPINFOEX, AppContainer identity, creation-time Job Object list, CREATE_SUSPENDED, token/package SID + job membership verification before resume | ACP integration, explicit stdio handle-list, restricted token/LPAC, mitigations, full resource limits |
-| Workspace ACL | PARTIAL | Probe proves package SID can access its workspace and is denied access to protected sibling in disposable fixture | General filesystem confinement, reparse/hardlink/TOCTOU, registry, other roots, all Windows builds |
+| AppContainer suspended launch | PARTIAL | Disposable probe: `CREATE_SUSPENDED`, AppContainer token/package SID verified before resume, creation-time Job Object membership, child + grandchild inherit the same package SID and are verified against the exact parent-held Job Object | Not integrated into ACP native launcher; no LPAC/restricted token composition, mitigation/resource policy, network/registry/credential denial evidence |
+| Workspace ACL | PARTIAL | Disposable probe proves package SID workspace read/write, protected-sibling read/write denial, and same-package descendant creation under Job Object containment | General filesystem confinement, reparse/hardlink/TOCTOU, registry, other roots, all Windows builds; no production workspace policy |
 | AppContainer network | SPECIFIED | Separate N1 loopback and N2 controlled non-loopback acceptance design, capability inventory | No runtime network-denial test; empty capability list alone is not a network proof |
-| Job process-tree lifecycle | IN_PROGRESS | PR #63 specifies child/grandchild topology, explicit termination and last-handle-close acceptance | No runtime child/grandchild test yet; PR #63 CI pending at time of this update |
+| Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
 | Scientific core | NOT_STARTED/PARTIAL | Architecture, task/evidence/math contracts and legacy knowledge boundaries exist | New executable scientific runtime, integrated L1–L4 model, reproducible experiment runner and first new scientific result |
 
-Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, full process-tree cleanup, ACP native suspended launcher, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
+Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, network isolation, hostile-process/breakaway assurance, integrated AppContainer ACP launch, multi-harness orchestration, scientific runtime, first-party mathematical corpus, независимая научная репликация.
 
 ### 18.3. Главные открытые блокеры
 
-1. **Launch race в ACP.** Текущий AcpProcessSession использует Process.Start(), затем назначает Job Object. Между этими действиями дочерний процесс уже может исполняться. До устранения этого окна ACP остаётся transport/lifecycle plumbing, не H4.
+1. **Нет интегрированной H4 launch policy.** ACP post-start Job Object race закрыт native suspended launcher. Осталось объединить этот launcher с per-run AppContainer/LPAC or restricted-token policy, workspace ACL, token verification, mitigations, resource limits and IPC identity binding. Until then ACP is lifecycle transport, not H4.
 2. **Нет end-to-end OS boundary.** AppContainer token/ACL probes — отдельные узкие доказательства. Нет интегрированного профиля, который ограничивает файловую систему, registry, network, process/desktop access, handles и IPC и проверяет всё это adversarial tests.
-3. **Нет доказанного process-tree teardown.** Нужен child + grandchild test для explicit TerminateJobObject и закрытия последнего job handle; отсутствие breakaway и orphan processes обязательно.
+3. **Process-tree evidence is cooperative and partial.** Runtime child/grandchild termination tests now pass for explicit termination and last-handle close, and ACP root exit kills remaining descendants. Breakaway attribution remains inconclusive on hosted CI because the runner is already in an outer Job Object; a runner outside an outer job and hostile-process/orphan suite are still required.
 4. **Нет безопасного production artifact filesystem store.** SQLite BLOB store остаётся authoritative. Handle-relative primitive ещё не является безопасным CAS: необходимы reparse/hardlink/TOCTOU checks, stable file identity, safe publication, crash recovery и согласование filesystem/SQLite.
 5. **Нет реального network denial evidence.** N1 и N2 должны иметь положительные контроли; timeout/DNS failure не выдавать за policy denial. Inconclusive остаётся inconclusive.
 6. **Не закрыт broker IPC identity binding.** Нужны per-run endpoint DACL, получение реального caller token/package SID, binding к run, reauthorization каждого сообщения и отрицательные тесты spoof/replay/cross-run.
@@ -1405,43 +1405,36 @@ Legacy импортируется выборочно, read-only:
 
 #### W0 — закрыть текущие CI и зафиксировать roadmap
 
-- [ ] Дождаться Windows CI PR #63 на точном head SHA; при failure прочитать job logs, исправить причину, повторить.
-- [ ] После success обновить PR info и убедиться, что head SHA не изменился; только затем squash-merge.
-- [ ] Дождаться master push CI для merge commit и проверить точный SHA.
-- [ ] Сверить этот план с фактическим master после merge; не считать PR #63 runtime test.
-- [ ] Вести этот раздел как единую очередь: каждый закрытый пункт получает дату, PR/commit, тестовый evidence и точную границу claim.
+- [x] PR #65 runtime Job Object tree probe merged after exact-head Windows CI success.
+- [x] PR #66 breakaway policy probe merged; hosted-runner result explicitly remains INCONCLUSIVE because the runner is already inside an outer Job Object.
+- [x] PR #68 AppContainer child/grandchild + package SID + exact Job Object membership probe merged after exact-head Windows CI success.
+- [x] PR #69 native suspended ACP launcher and explicit stdio handle list merged after exact-head Windows CI success.
+- [x] Master push CI for PR #69 merge commit `3f89e15521c598fd4d1cbec0a135428054362354` passed on run 51269052875.
+- [x] Reconcile this plan with the merged implementation and preserve all remaining security limitations.
+- [ ] Continue recording exact SHA/run evidence and claim boundaries for each major W-item.
 
-#### W1 — реализовать настоящий Job Object process-tree probe
+#### W1 — runtime evidence for Job Object process trees
 
-- [ ] Создать отдельный runtime test harness с bounded child/grandchild process modes и уникальным nonce.
-- [ ] Создавать Job Object и задавать JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE до запуска процесса.
-- [ ] Назначать Job Object во время CreateProcessW через PROC_THREAD_ATTRIBUTE_JOB_LIST; child создаётся suspended.
-- [ ] Проверять membership root child и grandchild в одном Job Object.
-- [ ] Проверять explicit TerminateJobObject: оба process handles signaled до deadline.
-- [ ] Проверять close-last-job-handle: оба процесса завершаются без предварительного TerminateJobObject.
-- [ ] Проверять, что job handle не наследуется/не дублируется и breakaway не разрешён.
-- [ ] Сохранять process handles; PID использовать только как диагностическое поле, не единственное доказательство.
-- [ ] Проверить bounded setup/cleanup, timeout cleanup, stale nonce rejection и отсутствие orphan processes.
-- [ ] Отдельно выполнить AppContainer child-spawn case. Если policy блокирует создание grandchild, вернуть blocked/inconclusive, не PASS.
-- [ ] Включить тест в run.ps1 verify и required-file manifest; прогнать Windows CI на точном SHA.
+- [x] Disposable Windows x64 probe creates root child suspended and assigns Job Object through `PROC_THREAD_ATTRIBUTE_JOB_LIST` at process creation.
+- [x] Verify root child membership before `ResumeThread` and observe grandchild membership.
+- [x] Exercise explicit `TerminateJobObject` and last-handle close with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`; retain real process handles and require bounded exit.
+- [x] Add an AppContainer child/grandchild case: same package SID and exact parent-held Job Object membership are verified.
+- [x] Add a breakaway attempt with conservative outer-job attribution; if CI runner is already in an outer Job Object, report INCONCLUSIVE rather than PASS.
+- [x] Integrate the probe into `run.ps1 verify` and required-file manifest.
+- [ ] Run breakaway test on a dedicated Windows runner not already inside an outer Job Object; add hostile breakaway/orphan and failure-cleanup cases.
 
-#### W2 — нативный suspended launcher для ACP
+#### W2 — native suspended launcher for ACP
 
-Это следующий критический engineering milestone после W1. Не заменять текущий ACP transport, пока native launcher не прошёл отдельные тесты.
-
-- [ ] Спроектировать единый native launch API: executable identity, argv, cwd, minimal environment, AppContainer identity/capabilities, Job Object limits, mitigation policy, stdio transport и cancellation.
-- [ ] Использовать CreateProcessW + STARTUPINFOEX + CREATE_SUSPENDED.
-- [ ] Применять PROC_THREAD_ATTRIBUTE_JOB_LIST при создании процесса, до его исполнения.
-- [ ] Для ACP stdio реализовать anonymous/named pipe handles с PROC_THREAD_ATTRIBUTE_HANDLE_LIST; при bInheritHandles=TRUE наследовать только child stdin/stdout/stderr и необходимые явно описанные дескрипторы.
-- [ ] Доказать, что job/root/database/authority/audit handles не наследуются. Проверить handle list adversarial test.
-- [ ] Правильно закрывать противоположные концы pipe у parent/child; исключить deadlock и зависание EOF; ограничить буферы и drain stderr.
-- [ ] До ResumeThread проверить AppContainer/package SID, job membership, mitigation policy и ожидаемый token state.
-- [ ] Любая ошибка до resume → terminate suspended process, close handles, bounded cleanup, fail closed.
-- [ ] Обеспечить cancellation/timeout/parent crash semantics и descendant cleanup.
-- [ ] Не считать KILL_ON_JOB_CLOSE единственной гарантией при неопределённом состоянии supervisor; определить ownership/guardian strategy и проверить crash cases.
-- [ ] E2E tests: initialize, new session, prompt, notifications, stderr, malformed frames, cancellation, child crash, grandchild cleanup, repeated dispose, concurrent sessions.
-- [ ] Сохранить native harness runtime: Marfagenez управляет outer lifecycle, не реализует свой agent loop.
-- [ ] Только после полного набора тестов подключать launcher к ACP adapter; старый путь оставлять как явно небезопасный/неapproved fallback либо удалить после миграции.
+- [x] Native `CreateProcessW` + `STARTUPINFOEX` + `CREATE_SUSPENDED` path is integrated into `AcpProcessSession`.
+- [x] Use `PROC_THREAD_ATTRIBUTE_JOB_LIST` at process creation; verify membership against the exact parent-held Job Object handle before resuming the primary thread.
+- [x] Create dedicated stdin/stdout/stderr pipes; inherit only the three sorted child-side handles through `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`; parent pipe ends and Job Object handle are not inherited.
+- [x] Add a planted inheritable sentinel-file-handle test; the mock agent confirms the unrelated handle is absent while stdio works.
+- [x] Preserve filtered environment, strict UTF-8 framing, bounded messages, stderr draining, cancellation and ACP request deadlines.
+- [x] Root process exit and explicit session disposal both terminate remaining Job Object descendants.
+- [x] Run full mock ACP E2E suite: 31 assertions; Windows CI exact-head run 51268717162 passed.
+- [ ] Integrate per-run AppContainer/LPAC or restricted-token security capabilities and verify actual token/package SID before resume.
+- [ ] Add process mitigation policy, active-process/resource limits, supervisor crash/guardian semantics and adversarial handle/child-process tests.
+- [ ] Run the official ACP Test Compatibility Kit or a pinned equivalent and test against installed harness versions.
 
 #### W3 — довести Windows H4 boundary
 
@@ -1542,8 +1535,8 @@ Legacy импортируется выборочно, read-only:
 | Gate | Минимальное условие | Что разрешает |
 |---|---|---|
 | G0 — repository integrity | Windows CI exact SHA, immutable archive guard, required manifest, no dirty/untracked policy violation | Продолжать разработку |
-| G1 — process lifecycle | Child/grandchild tests: explicit terminate + last-handle-close + no orphan + no breakaway | Рассматривать native launcher integration |
-| G2 — ACP transport | Native launcher + explicit stdio handle list + full ACP E2E/cancellation tests | Использовать launcher для harness adapter |
+| G1 — process lifecycle | Cooperative child/grandchild explicit terminate + last-handle-close tests pass; ACP root-exit cleanup passes; breakaway attribution must be verified outside an outer Job Object and hostile orphan tests remain | Consider native launcher integration; not a hostile-process approval |
+| G2 — ACP transport | Native suspended launcher + exact Job Object verification + explicit stdio handle list + 31 mock ACP assertions + cancellation/root-exit cleanup | Use lifecycle-only ACP adapter; not H4/unattended approval |
 | G3 — per-run OS boundary | Verified token, ACL, process/handle/resource controls, filesystem/registry/network evidence, IPC identity binding | Рассматривать конкретный harness profile для H4 review |
 | G4 — independent security review | Adversarial suite, reviewer independent from implementation, exact profile/version/policy pins | Только тогда H4 approval конкретного профиля |
 | G5 — artifact durability | NTFS store crash/recovery and SQLite reconciliation matrix passes | Рассматривать filesystem CAS вместо SQLite BLOB |
@@ -1556,14 +1549,14 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 
 Ближайший цикл не считается завершённым, пока одновременно не выполнено:
 
-1. PR #63 либо прошёл exact-SHA Windows CI и влит, либо его failure задокументирован и исправлен; master push CI после merge прошёл.
-2. Runtime child/grandchild probe реализован и проверяет обе termination semantics.
-3. Native suspended launcher design/API and handle inheritance are implemented and covered by Windows tests.
-4. ACP E2E path uses the native launcher only after its full test suite passes; no unsafe fallback silently marked approved.
-5. Network N1 runtime probe exists; N2 has positive control or explicit inconclusive state.
+1. PR #65/#66/#68/#69 are merged with exact-head Windows CI success; master push CI after PR #69 also passed on run 51269052875.
+2. Cooperative child/grandchild runtime tests cover both termination semantics and AppContainer descendant identity; breakaway remains inconclusive on the hosted runner.
+3. Native suspended ACP launcher and explicit stdio handle list are integrated; 31 mock ACP assertions pass.
+4. ACP still has no integrated per-run AppContainer/LPAC or restricted-token policy; no H4 approval is implied.
+5. Network N1 runtime denial is not yet implemented; N2 remains design-only.
 6. H4 matrix status is explicit per harness profile; no unattended approval without independent review.
-7. Scientific vertical has at least one reproducible object-level result, source-linked evidence, competing explanation and differentiating prediction.
-8. Этот план обновлён фактическими commit/test evidence; completed work не оставлен в виде вечного TODO.
+7. Scientific vertical still needs its first reproducible object-level result, source-linked evidence, competing explanation and differentiating prediction; infrastructure work does not satisfy this.
+8. This plan is updated with exact commits/test evidence and remaining claim boundaries.
 
 ### 18.7. Правило поддержания плана
 
@@ -1574,3 +1567,22 @@ G1–G5 — security/infrastructure gates; G6–G7 — научно-практи
 - Не оставлять чекбокс отмеченным только потому, что появился design или документ; runtime acceptance требует runtime test.
 - Если работа выявила новый риск, сначала добавить его сюда и связать с конкретным gate; не размножать независимые backlog-файлы.
 - Если работа оказалась не нужна, закрывать пункт с rationale, а не удалять историю.
+
+
+### 18.8. Реальное состояние после PR #65–#69 (2026-12-23)
+
+Этот addendum фиксирует именно runtime evidence; design/spec и runtime proof не смешиваются.
+
+| PR | Merge commit | Exact-head Windows CI | Подтверждённое свойство | Остаток |
+|---|---|---|---|---|
+| #65 | `e72e2ca09f5ce16f2ad6afb078e30ff3f32f8895` | `51265572639` success | Cooperative child + grandchild; exact Job membership; explicit TerminateJobObject and last-handle-close termination | No hostile process/breakaway attribution |
+| #66 | `5624f4d5476229b06cc41ca0633ef52717a914d5` | `51266323276` success | Attempts CREATE_BREAKAWAY_FROM_JOB; test reports INCONCLUSIVE when hosted runner already belongs to outer Job Object | Must rerun on a runner outside an outer Job Object |
+| #68 | `d068359eeca16c79840cc9c4ed62be1ef946fe57` | `51267224156` success | AppContainer child creates descendant; token/package SID matches; parent verifies descendant against exact Job Object; workspace allow/protected-sibling deny | Disposable fixture only; not ACP integration or full H4 |
+| #69 | `3f89e15521c598fd4d1cbec0a135428054362354` | `51268717162` success | ACP native suspended launch, creation-time Job Object assignment, explicit three-handle stdio allowlist, sentinel non-stdio handle exclusion, root-exit and session-disposal descendant cleanup; 31 ACP assertions | No AppContainer/LPAC integration, restricted token, mitigations, network/registry/credential isolation, hostile process proof |
+
+PR #66's CI log explicitly says: “Breakaway denial is inconclusive because the CI runner was already inside an outer Job Object.” This is a deliberate fail-closed classification, not a passing breakaway test.
+
+Master push CI after PR #68 passed on run `51267853690`. Master push CI after PR #69 passed on run `51269052875` for merge commit `3f89e15521c598fd4d1cbec0a135428054362354`.
+
+The ACP launch race described in earlier versions is closed for the ACP adapter path: process creation is suspended, Job Object membership is established at creation, and membership is verified before resume. The security boundary is still incomplete: the process runs as the current Windows identity. Do not approve unattended untrusted harnesses.
+
