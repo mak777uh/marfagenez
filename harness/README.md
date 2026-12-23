@@ -15,6 +15,10 @@ The registry is deliberately conservative:
 
 The registry is not an installation manifest, it does not install or launch products, and it contains no local paths, credentials, profile contents or session data. Exact binary version/hash, profile/config/plugin digests and Windows host evidence belong in a later immutable profile record, after local H0 discovery and review.
 
+## ACP v1 prototype
+
+The first-party protocol/process transport prototype is documented in spec/ACP-ADAPTER-CONTRACT.md and implemented in src/Marfagenez.Harness.Acp/. It is tested against a child-process mock, not an installed harness. ACP is not a sandbox and the adapter is not approved for unattended work.
+
 ## Candidate progression
 
 1. Run the read-only local discovery command in the root README on the target Windows 11 host. Keep its report local; do not commit it.

@@ -1,0 +1,934 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Channels;
+
+namespace Marfagenez.Harness.Acp;
+
+/// <summary>
+/// A narrow ACP v1 stdio process adapter. It does not provide an OS sandbox,
+/// filesystem service, terminal service, MCP registration, or automatic grants.
+/// </summary>
+public sealed class AcpProcessSession : IAsyncDisposable
+{
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+    private static readonly string[] InheritedEnvironmentAllowlist =
+    [
+        "SystemRoot", "WINDIR", "TEMP", "TMP", "PATH", "PATHEXT",
+        "COMSPEC", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
+        "DOTNET_ROOT", "DOTNET_ROOT_X64", "DOTNET_MULTILEVEL_LOOKUP"
+    ];
+
+    private readonly Process _process;
+    private readonly Stream _input;
+    private readonly Stream _output;
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
+    private readonly SemaphoreSlim _promptLock = new(1, 1);
+    private readonly ConcurrentDictionary<long, TaskCompletionSource<JsonElement>> _pending = new();
+    private readonly Channel<AcpSessionEvent> _events = Channel.CreateBounded<AcpSessionEvent>(
+        new BoundedChannelOptions(64)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = false,
+            SingleWriter = true
+        });
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly Task _readerTask;
+    private readonly Task _stderrTask;
+    private readonly int _maximumMessageBytes;
+    private readonly TimeSpan _requestTimeout;
+    private readonly TimeSpan _permissionPolicyTimeout;
+    private readonly TimeSpan _cancellationGracePeriod;
+    private readonly Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>> _permissionPolicy;
+    private readonly object _stateGate = new();
+    private readonly object _stderrGate = new();
+    private readonly StringBuilder _stderrTail = new();
+    private readonly int _stderrTailLimit = 16 * 1024;
+
+    private long _nextRequestId;
+    private CancellationTokenSource? _activePromptCancellation;
+    private string? _sessionId;
+    private bool _disposed;
+    private bool _hasExited;
+    private int? _exitCode;
+    private Exception? _terminalFailure;
+
+    private AcpProcessSession(
+        Process process,
+        int maximumMessageBytes,
+        TimeSpan requestTimeout,
+        TimeSpan permissionPolicyTimeout,
+        TimeSpan cancellationGracePeriod,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy)
+    {
+        _process = process;
+        _input = process.StandardInput.BaseStream;
+        _output = process.StandardOutput.BaseStream;
+        _maximumMessageBytes = maximumMessageBytes;
+        _requestTimeout = requestTimeout;
+        _permissionPolicyTimeout = permissionPolicyTimeout;
+        _cancellationGracePeriod = cancellationGracePeriod;
+        _permissionPolicy = permissionPolicy ?? DefaultPermissionPolicyAsync;
+        _readerTask = Task.Run(ReadLoopAsync);
+        _stderrTask = Task.Run(DrainStderrAsync);
+    }
+
+    public AcpAgentCapabilities? Capabilities { get; private set; }
+    public string? SessionId => _sessionId;
+    public int ProcessId => _process.Id;
+    public bool HasExited => _hasExited || _process.HasExited;
+    public int? ExitCode => _hasExited ? _exitCode : (_process.HasExited ? _process.ExitCode : null);
+
+    public static async Task<AcpProcessSession> StartAsync(
+        AcpLaunchSpec spec,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        ValidateLaunchSpec(spec);
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = Path.GetFullPath(spec.ExecutablePath),
+            WorkingDirectory = Path.GetFullPath(spec.WorkingDirectory),
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = StrictUtf8,
+            StandardOutputEncoding = StrictUtf8,
+            StandardErrorEncoding = StrictUtf8
+        };
+
+        // Avoid inheriting arbitrary parent-process variables, which may contain unrelated tokens.
+        // This is hygiene, not a credential or filesystem security boundary.
+        startInfo.Environment.Clear();
+        foreach (var name in InheritedEnvironmentAllowlist)
+        {
+            var value = Environment.GetEnvironmentVariable(name);
+            if (value is not null)
+                startInfo.Environment[name] = value;
+        }
+
+        foreach (var pair in spec.EnvironmentOverrides)
+        {
+            if (string.IsNullOrWhiteSpace(pair.Key) ||
+                pair.Key.Contains('=') ||
+                pair.Key.Contains('\0') ||
+                pair.Value.Contains('\0'))
+                throw new ArgumentException("Environment overrides contain an invalid key or value.");
+            startInfo.Environment[pair.Key] = pair.Value;
+        }
+
+        foreach (var argument in spec.Arguments)
+        {
+            if (argument is null || argument.Contains('\0'))
+                throw new ArgumentException("Process arguments must be non-null and cannot contain NUL.");
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+        try
+        {
+            if (!process.Start())
+                throw new InvalidOperationException("The ACP agent process did not start.");
+
+            var session = new AcpProcessSession(
+                process,
+                spec.MaximumMessageBytes,
+                spec.RequestTimeout,
+                spec.PermissionPolicyTimeout,
+                spec.CancellationGracePeriod,
+                permissionPolicy);
+
+            try
+            {
+                using var initializeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                initializeTimeout.CancelAfter(spec.InitializeTimeout);
+                await session.InitializeAsync(initializeTimeout.Token).ConfigureAwait(false);
+                return session;
+            }
+            catch
+            {
+                await session.DisposeAsync().ConfigureAwait(false);
+                throw;
+            }
+        }
+        catch
+        {
+            process.Dispose();
+            throw;
+        }
+    }
+
+    public async Task<string> CreateSessionAsync(string workingDirectory, CancellationToken cancellationToken = default)
+    {
+        EnsureActive();
+        ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
+
+        var response = await RequestAsync(
+            "session/new",
+            new JsonObject
+            {
+                ["cwd"] = Path.GetFullPath(workingDirectory),
+                ["mcpServers"] = new JsonArray()
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        var sessionId = GetRequiredString(response, "sessionId");
+        _sessionId = sessionId;
+        return sessionId;
+    }
+
+    public async Task LoadSessionAsync(
+        string sessionId,
+        string workingDirectory,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureActive();
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+        ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
+
+        if (Capabilities?.LoadSession != true)
+            throw new NotSupportedException("The ACP agent did not advertise loadSession.");
+
+        await RequestAsync(
+            "session/load",
+            new JsonObject
+            {
+                ["sessionId"] = sessionId,
+                ["cwd"] = Path.GetFullPath(workingDirectory),
+                ["mcpServers"] = new JsonArray()
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        _sessionId = sessionId;
+    }
+
+    public async Task ResumeSessionAsync(string sessionId, CancellationToken cancellationToken = default)
+    {
+        EnsureActive();
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+
+        if (Capabilities?.CanResume != true)
+            throw new NotSupportedException("The ACP agent did not advertise session resume.");
+
+        await RequestAsync(
+            "session/resume",
+            new JsonObject { ["sessionId"] = sessionId },
+            cancellationToken).ConfigureAwait(false);
+
+        _sessionId = sessionId;
+    }
+
+    public async Task<string> PromptAsync(
+        string text,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureActive();
+        ArgumentException.ThrowIfNullOrWhiteSpace(_sessionId);
+        ArgumentNullException.ThrowIfNull(text);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await _promptLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var promptCancellation = new CancellationTokenSource();
+        lock (_stateGate)
+        {
+            _activePromptCancellation = promptCancellation;
+        }
+
+        try
+        {
+            var request = new JsonObject
+            {
+                ["sessionId"] = _sessionId,
+                ["prompt"] = new JsonArray
+                {
+                    new JsonObject
+                    {
+                        ["type"] = "text",
+                        ["text"] = text
+                    }
+                }
+            };
+
+            var responseTask = RequestAsync("session/prompt", request, _lifetime.Token);
+            if (cancellationToken.CanBeCanceled)
+            {
+                var cancellationTask = Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                var completed = await Task.WhenAny(responseTask, cancellationTask).ConfigureAwait(false);
+                if (completed != responseTask)
+                {
+                    await CancelPromptAsync(_sessionId!, promptCancellation).ConfigureAwait(false);
+                    await responseTask.WaitAsync(_cancellationGracePeriod, _lifetime.Token).ConfigureAwait(false);
+                }
+            }
+
+            var response = await responseTask.ConfigureAwait(false);
+            return GetRequiredString(response, "stopReason");
+        }
+        catch (TimeoutException exception)
+        {
+            var failure = new AcpProtocolException(
+                $"ACP request did not complete within its bound. Agent stderr tail: {GetStderrTail()}",
+                exception);
+            FailConnection(failure);
+            throw failure;
+        }
+        finally
+        {
+            lock (_stateGate)
+            {
+                if (ReferenceEquals(_activePromptCancellation, promptCancellation))
+                    _activePromptCancellation = null;
+            }
+            promptCancellation.Dispose();
+            _promptLock.Release();
+        }
+    }
+
+    public IAsyncEnumerable<AcpSessionEvent> ReadEventsAsync(CancellationToken cancellationToken = default) =>
+        _events.Reader.ReadAllAsync(cancellationToken);
+
+    private async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        var response = await RequestAsync(
+            "initialize",
+            new JsonObject
+            {
+                ["protocolVersion"] = 1,
+                ["clientCapabilities"] = new JsonObject(),
+                ["clientInfo"] = new JsonObject
+                {
+                    ["name"] = "marfagenez",
+                    ["title"] = "Marfagenez Research Control Plane",
+                    ["version"] = "0.1.0"
+                }
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        if (!response.TryGetProperty("protocolVersion", out var version) ||
+            version.ValueKind != JsonValueKind.Number ||
+            version.GetInt32() != 1)
+            throw new AcpProtocolException("The ACP agent did not negotiate protocol version 1.");
+
+        var agentCapabilities = response.TryGetProperty("agentCapabilities", out var capabilities)
+            ? capabilities
+            : default;
+        var sessionCapabilities = agentCapabilities.ValueKind == JsonValueKind.Object &&
+                                  agentCapabilities.TryGetProperty("sessionCapabilities", out var nested)
+            ? nested
+            : default;
+        var agentInfo = response.TryGetProperty("agentInfo", out var info) ? info : default;
+
+        Capabilities = new AcpAgentCapabilities(
+            1,
+            ReadBoolean(agentCapabilities, "loadSession"),
+            ReadObject(sessionCapabilities, "resume"),
+            ReadObject(sessionCapabilities, "close"),
+            ReadString(agentInfo, "name"),
+            ReadString(agentInfo, "version"));
+    }
+
+    private async Task<JsonElement> RequestAsync(
+        string method,
+        JsonObject parameters,
+        CancellationToken cancellationToken)
+    {
+        EnsureActive();
+        var id = Interlocked.Increment(ref _nextRequestId);
+        var completion = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!_pending.TryAdd(id, completion))
+            throw new InvalidOperationException("Duplicate internal ACP request ID.");
+
+        var message = new JsonObject
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = id,
+            ["method"] = method,
+            ["params"] = parameters
+        };
+
+        using var requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        requestTimeout.CancelAfter(_requestTimeout);
+        try
+        {
+            await SendJsonAsync(message, requestTimeout.Token).ConfigureAwait(false);
+            return await completion.Task.WaitAsync(requestTimeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception) when (
+            !_lifetime.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            var timeout = new TimeoutException($"ACP method '{method}' exceeded its configured request timeout.", exception);
+            FailConnection(timeout);
+            throw new AcpProtocolException(timeout.Message, timeout);
+        }
+        finally
+        {
+            _pending.TryRemove(id, out _);
+        }
+    }
+
+    private Task SendNotificationAsync(string method, JsonObject parameters, CancellationToken cancellationToken) =>
+        SendJsonAsync(
+            new JsonObject
+            {
+                ["jsonrpc"] = "2.0",
+                ["method"] = method,
+                ["params"] = parameters
+            },
+            cancellationToken);
+
+    private async Task SendJsonAsync(JsonNode message, CancellationToken cancellationToken)
+    {
+        EnsureActive();
+        var json = JsonSerializer.SerializeToUtf8Bytes(message);
+        if (json.Length > _maximumMessageBytes)
+            throw new AcpProtocolException("Outbound ACP message exceeded the configured byte limit.");
+
+        await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _input.WriteAsync(json, cancellationToken).ConfigureAwait(false);
+            await _input.WriteAsync(new byte[] { (byte)'\n' }, cancellationToken).ConfigureAwait(false);
+            await _input.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    private async Task ReadLoopAsync()
+    {
+        var lineReader = new BoundedLineReader(_output, _maximumMessageBytes);
+        Exception? failure = null;
+        try
+        {
+            while (!_lifetime.IsCancellationRequested)
+            {
+                var line = await lineReader.ReadLineAsync(_lifetime.Token).ConfigureAwait(false);
+                if (line is null)
+                    break;
+                if (line.Length == 0)
+                    continue;
+
+                using var document = JsonDocument.Parse(line, new JsonDocumentOptions { MaxDepth = 64 });
+                var root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object ||
+                    !root.TryGetProperty("jsonrpc", out var version) ||
+                    version.ValueKind != JsonValueKind.String ||
+                    version.GetString() != "2.0")
+                    throw new AcpProtocolException("ACP stdout contained a non-JSON-RPC 2.0 message.");
+
+                var hasMethod = root.TryGetProperty("method", out var methodElement);
+                var hasId = root.TryGetProperty("id", out var idElement);
+
+                if (hasMethod && hasId)
+                {
+                    await HandleAgentRequestAsync(idElement.Clone(), methodElement.GetString() ?? string.Empty,
+                        root.TryGetProperty("params", out var parameters) ? parameters.Clone() : default)
+                        .ConfigureAwait(false);
+                }
+                else if (hasId && !hasMethod)
+                {
+                    HandleAgentResponse(idElement, root);
+                }
+                else if (hasMethod)
+                {
+                    await HandleAgentNotificationAsync(methodElement.GetString() ?? string.Empty,
+                        root.TryGetProperty("params", out var notificationParameters)
+                            ? notificationParameters.Clone()
+                            : default)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    throw new AcpProtocolException("ACP message had neither a method nor a response ID.");
+                }
+            }
+
+            if (!_lifetime.IsCancellationRequested && _pending.Count > 0)
+                throw new EndOfStreamException("ACP agent closed stdout while requests were pending.");
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+            FailConnection(exception);
+        }
+        finally
+        {
+            _events.Writer.TryComplete(failure);
+            if (failure is not null)
+                FailPending(failure);
+            else if (!_lifetime.IsCancellationRequested)
+                FailPending(new EndOfStreamException("ACP agent closed its stdout stream."));
+        }
+    }
+
+    private void HandleAgentResponse(JsonElement idElement, JsonElement message)
+    {
+        if (idElement.ValueKind != JsonValueKind.Number || !idElement.TryGetInt64(out var id))
+            throw new AcpProtocolException("ACP response IDs must match the client's integer request IDs.");
+
+        if (!_pending.TryGetValue(id, out var completion))
+            return;
+
+        if (message.TryGetProperty("error", out var error))
+        {
+            var code = error.TryGetProperty("code", out var errorCode) && errorCode.TryGetInt32(out var parsedCode)
+                ? parsedCode
+                : -32000;
+            var description = error.TryGetProperty("message", out var errorMessage)
+                ? errorMessage.GetString() ?? "Unspecified ACP error."
+                : "Unspecified ACP error.";
+            completion.TrySetException(new AcpProtocolException(
+                $"ACP agent returned error {code}: {description}. Agent stderr tail: {GetStderrTail()}"));
+            return;
+        }
+
+        if (!message.TryGetProperty("result", out var result))
+            throw new AcpProtocolException("ACP response contained neither result nor error.");
+        completion.TrySetResult(result.Clone());
+    }
+
+    private async Task HandleAgentRequestAsync(JsonElement id, string method, JsonElement parameters)
+    {
+        if (method == "session/request_permission")
+        {
+            await PublishEventAsync(new AcpSessionEvent(
+                "permission_request",
+                ReadString(parameters, "sessionId"),
+                parameters.Clone())).ConfigureAwait(false);
+
+            CancellationToken promptToken;
+            lock (_stateGate)
+                promptToken = _activePromptCancellation?.Token ?? _lifetime.Token;
+
+            AcpPermissionDecision decision;
+            using (var policyTimeout = CancellationTokenSource.CreateLinkedTokenSource(promptToken, _lifetime.Token))
+            {
+                policyTimeout.CancelAfter(_permissionPolicyTimeout);
+                try
+                {
+                    var policyTask = _permissionPolicy(parameters, policyTimeout.Token).AsTask();
+                    decision = await policyTask.WaitAsync(policyTimeout.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    decision = AcpPermissionDecision.Cancelled();
+                }
+            }
+
+            JsonObject outcome;
+            if (promptToken.IsCancellationRequested || decision.Kind == AcpPermissionDecisionKind.Cancelled)
+            {
+                outcome = new JsonObject { ["outcome"] = "cancelled" };
+            }
+            else if (decision.Kind == AcpPermissionDecisionKind.RejectOnce &&
+                     !string.IsNullOrWhiteSpace(decision.OptionId) &&
+                     ContainsPermissionOption(parameters, decision.OptionId, "reject_once"))
+            {
+                outcome = new JsonObject
+                {
+                    ["outcome"] = "selected",
+                    ["optionId"] = decision.OptionId
+                };
+            }
+            else
+            {
+                outcome = new JsonObject { ["outcome"] = "cancelled" };
+            }
+
+            await SendJsonAsync(
+                new JsonObject
+                {
+                    ["jsonrpc"] = "2.0",
+                    ["id"] = JsonNode.Parse(id.GetRawText()),
+                    ["result"] = new JsonObject { ["outcome"] = outcome }
+                },
+                _lifetime.Token).ConfigureAwait(false);
+            return;
+        }
+
+        using var minimal = JsonDocument.Parse(JsonSerializer.Serialize(new { method }));
+        await PublishEventAsync(new AcpSessionEvent(
+            "unsupported_agent_request",
+            ReadString(parameters, "sessionId"),
+            minimal.RootElement.Clone())).ConfigureAwait(false);
+
+        await SendJsonAsync(
+            new JsonObject
+            {
+                ["jsonrpc"] = "2.0",
+                ["id"] = JsonNode.Parse(id.GetRawText()),
+                ["error"] = new JsonObject
+                {
+                    ["code"] = -32601,
+                    ["message"] = "Client method is not implemented or was not advertised."
+                }
+            },
+            _lifetime.Token).ConfigureAwait(false);
+    }
+
+    private async Task HandleAgentNotificationAsync(string method, JsonElement parameters)
+    {
+        if (method == "session/update")
+        {
+            var update = parameters.ValueKind == JsonValueKind.Object &&
+                         parameters.TryGetProperty("update", out var updateElement)
+                ? updateElement
+                : default;
+            var kind = ReadString(update, "sessionUpdate") ?? "unknown_update";
+            if (kind == "agent_thought_chunk")
+            {
+                var redacted = new JsonObject
+                {
+                    ["sessionId"] = ReadString(parameters, "sessionId"),
+                    ["update"] = new JsonObject
+                    {
+                        ["sessionUpdate"] = kind,
+                        ["messageId"] = ReadString(update, "messageId"),
+                        ["redacted"] = true
+                    }
+                };
+                using var sanitized = JsonDocument.Parse(redacted.ToJsonString());
+                await PublishEventAsync(new AcpSessionEvent(
+                    kind,
+                    ReadString(parameters, "sessionId"),
+                    sanitized.RootElement.Clone(),
+                    Redacted: true)).ConfigureAwait(false);
+                return;
+            }
+
+            await PublishEventAsync(new AcpSessionEvent(
+                kind,
+                ReadString(parameters, "sessionId"),
+                parameters.Clone())).ConfigureAwait(false);
+            return;
+        }
+
+        using var genericPayload = JsonDocument.Parse("{}");
+        await PublishEventAsync(new AcpSessionEvent(
+            "agent_notification:" + method,
+            ReadString(parameters, "sessionId"),
+            genericPayload.RootElement.Clone())).ConfigureAwait(false);
+    }
+
+    private Task PublishEventAsync(AcpSessionEvent item)
+    {
+        if (!_events.Writer.TryWrite(item))
+            throw new AcpProtocolException("ACP event queue reached its fixed capacity; observation was not silently dropped.");
+        return Task.CompletedTask;
+    }
+
+    private async Task CancelPromptAsync(string sessionId, CancellationTokenSource promptCancellation)
+    {
+        await SendNotificationAsync(
+            "session/cancel",
+            new JsonObject { ["sessionId"] = sessionId },
+            _lifetime.Token).ConfigureAwait(false);
+        promptCancellation.Cancel();
+    }
+
+    private static ValueTask<AcpPermissionDecision> DefaultPermissionPolicyAsync(
+        JsonElement request,
+        CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+            return ValueTask.FromResult(AcpPermissionDecision.Cancelled());
+
+        if (request.ValueKind == JsonValueKind.Object &&
+            request.TryGetProperty("options", out var options) &&
+            options.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var option in options.EnumerateArray())
+            {
+                if (ReadString(option, "kind") == "reject_once")
+                {
+                    var optionId = ReadString(option, "optionId");
+                    if (!string.IsNullOrWhiteSpace(optionId))
+                        return ValueTask.FromResult(AcpPermissionDecision.RejectOnce(optionId));
+                }
+            }
+        }
+
+        return ValueTask.FromResult(AcpPermissionDecision.Cancelled());
+    }
+
+    private static bool ContainsPermissionOption(JsonElement request, string optionId, string expectedKind)
+    {
+        if (request.ValueKind != JsonValueKind.Object ||
+            !request.TryGetProperty("options", out var options) ||
+            options.ValueKind != JsonValueKind.Array)
+            return false;
+
+        return options.EnumerateArray().Any(option =>
+            ReadString(option, "optionId") == optionId &&
+            ReadString(option, "kind") == expectedKind);
+    }
+
+    private async Task DrainStderrAsync()
+    {
+        var reader = _process.StandardError;
+        var buffer = new char[2048];
+        try
+        {
+            while (true)
+            {
+                var count = await reader.ReadAsync(buffer.AsMemory(), _lifetime.Token).ConfigureAwait(false);
+                if (count == 0)
+                    break;
+                lock (_stderrGate)
+                {
+                    _stderrTail.Append(buffer, 0, count);
+                    if (_stderrTail.Length > _stderrTailLimit)
+                        _stderrTail.Remove(0, _stderrTail.Length - _stderrTailLimit);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private string GetStderrTail()
+    {
+        lock (_stderrGate)
+            return _stderrTail.ToString();
+    }
+
+    private void FailConnection(Exception exception)
+    {
+        _terminalFailure ??= exception;
+        try { _lifetime.Cancel(); } catch (ObjectDisposedException) { }
+        FailPending(exception);
+    }
+
+    private void FailPending(Exception exception)
+    {
+        foreach (var pending in _pending.Values)
+            pending.TrySetException(exception);
+    }
+
+    private void EnsureActive()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_terminalFailure is not null)
+            throw new AcpProtocolException("ACP process connection is no longer usable.", _terminalFailure);
+        if (_process.HasExited)
+            throw new AcpProtocolException($"ACP process exited with code {_process.ExitCode}. Stderr tail: {GetStderrTail()}");
+    }
+
+    private static void ValidateLaunchSpec(AcpLaunchSpec spec)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("The ACP process adapter is Windows-only.");
+
+        if (spec.InitializeTimeout <= TimeSpan.Zero ||
+            spec.RequestTimeout <= TimeSpan.Zero ||
+            spec.PermissionPolicyTimeout <= TimeSpan.Zero ||
+            spec.CancellationGracePeriod <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(spec), "All ACP timeouts must be positive.");
+
+        if (spec.MaximumMessageBytes is < 1024 or > 16 * 1024 * 1024)
+            throw new ArgumentOutOfRangeException(nameof(spec), "ACP message limit must be between 1 KiB and 16 MiB.");
+
+        ValidateExecutable(spec.ExecutablePath);
+        ValidateLocalDirectory(spec.WorkingDirectory, nameof(spec.WorkingDirectory));
+    }
+
+    private static void ValidateExecutable(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (!Path.IsPathFullyQualified(path) ||
+            path.StartsWith(@"\\", StringComparison.Ordinal) ||
+            !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("ACP executable must be an absolute local .exe path.", nameof(path));
+
+        var fullPath = Path.GetFullPath(path);
+        var root = Path.GetPathRoot(fullPath) ?? throw new ArgumentException("Executable path has no volume root.");
+        if (new DriveInfo(root).DriveType != DriveType.Fixed)
+            throw new ArgumentException("ACP executable must reside on a fixed local drive.");
+
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException("ACP executable was not found.", fullPath);
+
+        var file = new FileInfo(fullPath);
+        if ((file.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new ArgumentException("ACP executable cannot be a reparse point.");
+
+        ValidateNoReparseAncestors(Path.GetDirectoryName(fullPath)!);
+    }
+
+    private static void ValidateLocalDirectory(string path, string parameterName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal))
+            throw new ArgumentException("ACP working directory must be an absolute local path.", parameterName);
+
+        var fullPath = Path.GetFullPath(path);
+        var root = Path.GetPathRoot(fullPath) ?? throw new ArgumentException("Working directory has no volume root.");
+        if (new DriveInfo(root).DriveType != DriveType.Fixed)
+            throw new ArgumentException("ACP working directory must reside on a fixed local drive.", parameterName);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException($"ACP working directory does not exist: {fullPath}");
+
+        ValidateNoReparseAncestors(fullPath);
+    }
+
+    private static void ValidateNoReparseAncestors(string path)
+    {
+        var current = new DirectoryInfo(path);
+        while (current is not null)
+        {
+            if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new ArgumentException($"ACP path contains a reparse-point ancestor: {current.FullName}");
+            current = current.Parent;
+        }
+    }
+
+    private static bool ReadBoolean(JsonElement parent, string name) =>
+        parent.ValueKind == JsonValueKind.Object &&
+        parent.TryGetProperty(name, out var value) &&
+        value.ValueKind == JsonValueKind.True;
+
+    private static bool ReadObject(JsonElement parent, string name) =>
+        parent.ValueKind == JsonValueKind.Object &&
+        parent.TryGetProperty(name, out var value) &&
+        value.ValueKind == JsonValueKind.Object;
+
+    private static string? ReadString(JsonElement parent, string name) =>
+        parent.ValueKind == JsonValueKind.Object &&
+        parent.TryGetProperty(name, out var value) &&
+        value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+
+    private static string GetRequiredString(JsonElement parent, string name)
+    {
+        var value = ReadString(parent, name);
+        if (string.IsNullOrWhiteSpace(value))
+            throw new AcpProtocolException($"ACP response is missing required string '{name}'.");
+        return value;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+
+        try { _process.StandardInput.Close(); }
+        catch (ObjectDisposedException) { }
+        catch (IOException) { }
+
+        try
+        {
+            using var gracefulTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            await _process.WaitForExitAsync(gracefulTimeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try
+            {
+                if (!_process.HasExited)
+                    _process.Kill(entireProcessTree: true);
+            }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+
+            try
+            {
+                using var killTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                await _process.WaitForExitAsync(killTimeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { }
+        }
+
+        if (_process.HasExited)
+        {
+            _hasExited = true;
+            _exitCode = _process.ExitCode;
+        }
+
+        _lifetime.Cancel();
+        try { await _readerTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
+        try { await _stderrTask.ConfigureAwait(false); } catch (OperationCanceledException) { }
+        _events.Writer.TryComplete();
+        FailPending(new ObjectDisposedException(nameof(AcpProcessSession)));
+        _input.Dispose();
+        _output.Dispose();
+        _writeLock.Dispose();
+        _promptLock.Dispose();
+        _lifetime.Dispose();
+        _process.Dispose();
+    }
+
+    private sealed class BoundedLineReader
+    {
+        private readonly Stream _stream;
+        private readonly int _maximumBytes;
+        private readonly byte[] _buffer = new byte[8192];
+        private readonly MemoryStream _line = new();
+        private int _offset;
+        private int _available;
+
+        public BoundedLineReader(Stream stream, int maximumBytes)
+        {
+            _stream = stream;
+            _maximumBytes = maximumBytes;
+        }
+
+        public async Task<string?> ReadLineAsync(CancellationToken cancellationToken)
+        {
+            _line.SetLength(0);
+            while (true)
+            {
+                if (_offset >= _available)
+                {
+                    _available = await _stream.ReadAsync(_buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+                    _offset = 0;
+                    if (_available == 0)
+                    {
+                        if (_line.Length == 0)
+                            return null;
+                        throw new EndOfStreamException("ACP stdout ended in the middle of a JSONL message.");
+                    }
+                }
+
+                var newline = Array.IndexOf(_buffer, (byte)'\n', _offset, _available - _offset);
+                var take = newline >= 0 ? newline - _offset : _available - _offset;
+                if (take > 0)
+                    _line.Write(_buffer, _offset, take);
+                _offset += take + (newline >= 0 ? 1 : 0);
+
+                if (_line.Length > _maximumBytes)
+                    throw new AcpProtocolException("ACP inbound JSONL message exceeded the configured byte limit.");
+
+                if (newline >= 0)
+                {
+                    var bytes = _line.ToArray();
+                    var length = bytes.Length > 0 && bytes[^1] == (byte)'\r' ? bytes.Length - 1 : bytes.Length;
+                    try
+                    {
+                        return StrictUtf8.GetString(bytes, 0, length);
+                    }
+                    catch (DecoderFallbackException exception)
+                    {
+                        throw new AcpProtocolException("ACP stdout contained invalid UTF-8.", exception);
+                    }
+                }
+            }
+        }
+    }
+}

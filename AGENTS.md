@@ -53,3 +53,12 @@
 - Dynamic calls, ambiguous calls, external targets without indexed source and unresolved names must not be upgraded to compiler-resolved relationships. A successful Roslyn binding within this limited synthetic compilation is not proof that the full project build succeeds.
 - Query results report `freshnessState=NOT_RECHECKED`. An empty result does not prove absence; run an authorized fresh index before making negative claims.
 - The fixed-workspace read-only MCP stdio server is implemented as `pwsh ./run.ps1 code mcp --workspace <absolute-path>` and exposes only `code.status`, `code.coverage`, `code.files`, `code.symbols`, `code.calls` and `code.references`. It requires an existing SQLite generation and opens the store in read-only/query-only mode. There is deliberately no `code.index`, rebuild, arbitrary SQL or path parameter. The main harness profile/connection and OS ACL provisioning are not yet integrated. No impact/trace engine, SCIP importer, PowerShell/Python semantic adapter or Lean language-navigation adapter is accepted.
+
+
+## ACP v1 transport prototype
+- The optional first-party process transport is in \`src/Marfagenez.Harness.Acp/\`; its scope and limits are in \`spec/ACP-ADAPTER-CONTRACT.md\`.
+- It launches only an absolute local \`.exe\` using an argument list and a fixed local working directory; do not add shell wrappers, arbitrary PATH command resolution, or automatic process environment inheritance.
+- The default permission policy may only select an offered \`reject_once\` option; otherwise it returns \`cancelled\`. Never auto-select allow options. Client capabilities for filesystem, terminal, elicitation, subagents and plan are intentionally absent.
+- ACP is not a sandbox. This transport prototype provides neither Windows ACL isolation nor Job Object containment, and is not approved for real unattended harness runs. The outer H4 OS boundary remains mandatory.
+- Agent-authored paths, URIs, permission requests, tool events and session updates are untrusted. Agent thought chunks are redacted; do not persist private reasoning.
+- Run \`pwsh ./scripts/verify-harness-acp.ps1\` or the full \`pwsh ./run.ps1 verify\` on Windows before changing this adapter.

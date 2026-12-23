@@ -1,0 +1,449 @@
+using System.Reflection;
+using System.Text.Json;
+using Marfagenez.Harness.Acp;
+
+internal static class Program
+{
+    private static int _assertions;
+
+    private static async Task<int> Main(string[] args)
+    {
+        if (args.Length > 0 && args[0] == "--mock-acp-agent")
+            return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+
+        var root = Path.Combine(Path.GetTempPath(), "marfagenez-acp-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            await TestRoundTripAndFailClosedPermissionsAsync(root).ConfigureAwait(false);
+            await TestCancellationDuringPermissionAsync(root).ConfigureAwait(false);
+            await TestPermissionPolicyTimeoutAsync(root).ConfigureAwait(false);
+            await TestUnsupportedLoadSessionAsync(root).ConfigureAwait(false);
+            await TestWrongProtocolVersionRejectedAsync(root).ConfigureAwait(false);
+            await TestRequestTimeoutDisconnectsAsync(root).ConfigureAwait(false);
+            await TestInvalidLaunchPathsAsync(root).ConfigureAwait(false);
+            await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
+            Console.WriteLine($"PASS: {_assertions} ACP assertions.");
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine(exception);
+            return 1;
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private static async Task TestRoundTripAndFailClosedPermissionsAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "normal").ConfigureAwait(false);
+        Assert(agent.Capabilities?.ProtocolVersion == 1, "ACP v1 is negotiated explicitly.");
+        Assert(agent.Capabilities?.LoadSession == true, "loadSession capability is read from the agent response.");
+        Assert(agent.Capabilities?.CanResume == true, "session resume capability is read from the agent response.");
+
+        var sessionId = await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        Assert(sessionId == "mock-session", "session/new returns the native session identifier.");
+
+        var stopReason = await agent.PromptAsync("Run a harmless mock task.").ConfigureAwait(false);
+        Assert(stopReason == "end_turn", "session/prompt returns its native stop reason.");
+
+        var received = new List<AcpSessionEvent>();
+        using var drainTimeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+        try
+        {
+            await foreach (var item in agent.ReadEventsAsync(drainTimeout.Token).ConfigureAwait(false))
+                received.Add(item);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+
+        Assert(received.Any(item => item.Kind == "agent_message_chunk"), "Agent message chunks are preserved as observable events.");
+        Assert(received.Any(item => item.Kind == "permission_request"), "Permission requests are captured as explicit events.");
+        Assert(received.Any(item => item.Kind == "unsupported_agent_request"), "Unsupported client-side requests are recorded.");
+        Assert(received.Any(item => item.Kind == "agent_thought_chunk" && item.Redacted &&
+                                   !item.Payload.GetRawText().Contains("secret-thought", StringComparison.Ordinal)),
+            "Agent thought chunks are redacted before they enter the event stream.");
+        await agent.DisposeAsync().ConfigureAwait(false);
+        Assert(agent.HasExited, "Disposing the ACP session closes the native process.");
+    }
+
+    private static async Task TestCancellationDuringPermissionAsync(string root)
+    {
+        var policyStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        async ValueTask<AcpPermissionDecision> WaitForCancellationAsync(JsonElement _, CancellationToken token)
+        {
+            policyStarted.TrySetResult(true);
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return AcpPermissionDecision.Cancelled();
+            }
+            return AcpPermissionDecision.Cancelled();
+        }
+
+        await using var agent = await StartAgentAsync(root, "cancel", WaitForCancellationAsync).ConfigureAwait(false);
+        await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        using var cancellation = new CancellationTokenSource();
+        var promptTask = agent.PromptAsync("Wait for cancellation.", cancellation.Token);
+
+        await policyStarted.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        cancellation.Cancel();
+
+        var stopReason = await promptTask.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        Assert(stopReason == "cancelled", "Cancelling a prompt returns the ACP cancelled stop reason.");
+
+        var events = new List<AcpSessionEvent>();
+        using var drainTimeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+        try
+        {
+            await foreach (var item in agent.ReadEventsAsync(drainTimeout.Token).ConfigureAwait(false))
+                events.Add(item);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        Assert(events.Any(item => item.Kind == "permission_request"),
+            "A pending permission request is observable during cancellation.");
+    }
+
+    private static async Task TestPermissionPolicyTimeoutAsync(string root)
+    {
+        ValueTask<AcpPermissionDecision> IgnoreCancellationAsync(JsonElement _, CancellationToken __) =>
+            new(Task.Delay(TimeSpan.FromSeconds(2)).ContinueWith(
+                static _ => AcpPermissionDecision.RejectOnce("reject-once"),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default));
+
+        await using var agent = await StartAgentAsync(
+            root,
+            "policy-timeout",
+            IgnoreCancellationAsync,
+            TimeSpan.FromSeconds(10),
+            TimeSpan.FromMilliseconds(400)).ConfigureAwait(false);
+        await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        var stopReason = await agent.PromptAsync("Permission callback must be bounded.").ConfigureAwait(false);
+        Assert(stopReason == "end_turn", "A stuck permission policy is bounded and fails closed without blocking the ACP reader.");
+    }
+
+    private static async Task TestUnsupportedLoadSessionAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(root, "no-load").ConfigureAwait(false);
+        var rejected = false;
+        try
+        {
+            await agent.LoadSessionAsync("must-not-load", root).ConfigureAwait(false);
+        }
+        catch (NotSupportedException)
+        {
+            rejected = true;
+        }
+        Assert(rejected, "session/load is not attempted when the capability is absent.");
+    }
+
+    private static async Task TestWrongProtocolVersionRejectedAsync(string root)
+    {
+        var rejected = false;
+        AcpProcessSession? unexpectedSession = null;
+        try
+        {
+            unexpectedSession = await StartAgentAsync(root, "wrong-version").ConfigureAwait(false);
+        }
+        catch (AcpProtocolException exception) when (exception.Message.Contains("protocol version 1", StringComparison.OrdinalIgnoreCase))
+        {
+            rejected = true;
+        }
+        finally
+        {
+            if (unexpectedSession is not null)
+                await unexpectedSession.DisposeAsync().ConfigureAwait(false);
+        }
+
+        Assert(rejected, "An agent that negotiates an unsupported ACP major version is rejected before use.");
+    }
+
+    private static async Task TestRequestTimeoutDisconnectsAsync(string root)
+    {
+        await using var agent = await StartAgentAsync(
+            root,
+            "hang-new",
+            requestTimeout: TimeSpan.FromMilliseconds(400)).ConfigureAwait(false);
+        var timedOut = false;
+        try
+        {
+            await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        }
+        catch (AcpProtocolException exception) when (exception.Message.Contains("request timeout", StringComparison.OrdinalIgnoreCase))
+        {
+            timedOut = true;
+        }
+
+        Assert(timedOut, "A session/new request cannot hang beyond the configured request timeout.");
+    }
+
+    private static async Task TestInvalidLaunchPathsAsync(string root)
+    {
+        var relativeRejected = false;
+        try
+        {
+            await AcpProcessSession.StartAsync(new AcpLaunchSpec
+            {
+                ExecutablePath = "agent.exe",
+                WorkingDirectory = root
+            }).ConfigureAwait(false);
+        }
+        catch (ArgumentException)
+        {
+            relativeRejected = true;
+        }
+        Assert(relativeRejected, "Relative executable paths are rejected before process launch.");
+
+        var scriptRejected = false;
+        try
+        {
+            await AcpProcessSession.StartAsync(new AcpLaunchSpec
+            {
+                ExecutablePath = Path.Combine(root, "agent.cmd"),
+                WorkingDirectory = root
+            }).ConfigureAwait(false);
+        }
+        catch (ArgumentException)
+        {
+            scriptRejected = true;
+        }
+        Assert(scriptRejected, "Shell scripts and command wrappers are not accepted as ACP executables.");
+    }
+
+    private static async Task TestDisposeClosesProcessAsync(string root)
+    {
+        var agent = await StartAgentAsync(root, "idle").ConfigureAwait(false);
+        var processId = agent.ProcessId;
+        await agent.DisposeAsync().ConfigureAwait(false);
+        Assert(agent.HasExited, "Closing stdin allows an idle native ACP process to exit.");
+        Assert(processId > 0, "The process session exposes its child process identity for outer lifecycle tracking.");
+    }
+
+    private static async Task<AcpProcessSession> StartAgentAsync(
+        string root,
+        string mode,
+        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? policy = null,
+        TimeSpan? requestTimeout = null,
+        TimeSpan? permissionPolicyTimeout = null)
+    {
+        var executable = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+        var arguments = new List<string>();
+        if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+            arguments.Add(Assembly.GetExecutingAssembly().Location);
+        arguments.Add("--mock-acp-agent");
+        arguments.Add(mode);
+
+        return await AcpProcessSession.StartAsync(
+            new AcpLaunchSpec
+            {
+                ExecutablePath = executable,
+                WorkingDirectory = root,
+                Arguments = arguments,
+                InitializeTimeout = TimeSpan.FromSeconds(5),
+                RequestTimeout = requestTimeout ?? TimeSpan.FromSeconds(10),
+                PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
+                CancellationGracePeriod = TimeSpan.FromSeconds(5)
+            },
+            policy).ConfigureAwait(false);
+    }
+
+    private static async Task<int> RunMockAgentAsync(string[] args)
+    {
+        var mode = args.FirstOrDefault() ?? "normal";
+        using var input = new StreamReader(Console.OpenStandardInput());
+        using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+
+        while (true)
+        {
+            var line = await input.ReadLineAsync().ConfigureAwait(false);
+            if (line is null)
+                return 0;
+
+            using var document = JsonDocument.Parse(line);
+            var message = document.RootElement;
+            var method = message.TryGetProperty("method", out var methodElement)
+                ? methodElement.GetString()
+                : null;
+            if (method == "initialize")
+            {
+                if (message.GetProperty("params").GetProperty("clientCapabilities").EnumerateObject().Any())
+                    return 7;
+
+                object capabilities = mode == "no-load"
+                    ? new Dictionary<string, object>
+                    {
+                        ["sessionCapabilities"] = new { resume = false, close = false }
+                    }
+                    : new Dictionary<string, object>
+                    {
+                        ["loadSession"] = true,
+                        ["sessionCapabilities"] = new { resume = true, close = true }
+                    };
+                var version = mode == "wrong-version" ? 2 : 1;
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    id = message.GetProperty("id").GetInt64(),
+                    result = new
+                    {
+                        protocolVersion = version,
+                        agentCapabilities = capabilities,
+                        agentInfo = new { name = "mock-acp-agent", version = "1.0.0" }
+                    }
+                }).ConfigureAwait(false);
+                continue;
+            }
+
+            if (method == "session/new")
+            {
+                if (mode == "hang-new")
+                    await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    id = message.GetProperty("id").GetInt64(),
+                    result = new { sessionId = "mock-session" }
+                }).ConfigureAwait(false);
+                continue;
+            }
+
+            if (method == "session/load" || method == "session/resume")
+            {
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    id = message.GetProperty("id").GetInt64(),
+                    result = new { }
+                }).ConfigureAwait(false);
+                continue;
+            }
+
+            if (method == "session/prompt")
+            {
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    method = "session/update",
+                    @params = new
+                    {
+                        sessionId = "mock-session",
+                        update = new { sessionUpdate = "agent_message_chunk", messageId = "msg-1", content = new { type = "text", text = "Working." } }
+                    }
+                }).ConfigureAwait(false);
+
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    method = "session/update",
+                    @params = new
+                    {
+                        sessionId = "mock-session",
+                        update = new { sessionUpdate = "agent_thought_chunk", messageId = "thought-1", content = new { type = "text", text = "secret-thought" } }
+                    }
+                }).ConfigureAwait(false);
+
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    id = 900,
+                    method = "session/request_permission",
+                    @params = new
+                    {
+                        sessionId = "mock-session",
+                        toolCall = new { toolCallId = "tool-1", title = "Run a command", kind = "execute", status = "pending" },
+                        options = new[]
+                        {
+                            new { optionId = "allow-once", name = "Allow once", kind = "allow_once" },
+                            new { optionId = "reject-once", name = "Reject once", kind = "reject_once" }
+                        }
+                    }
+                }).ConfigureAwait(false);
+
+                JsonElement? permissionResponse = null;
+                var cancellationReceived = false;
+                while (true)
+                {
+                    var responseLine = await input.ReadLineAsync().ConfigureAwait(false);
+                    if (responseLine is null)
+                        return 2;
+                    using var responseDocument = JsonDocument.Parse(responseLine);
+                    var response = responseDocument.RootElement;
+                    if (response.TryGetProperty("method", out var notificationMethod) &&
+                        notificationMethod.GetString() == "session/cancel")
+                    {
+                        cancellationReceived = true;
+                        continue;
+                    }
+                    if (response.TryGetProperty("id", out var responseId) && responseId.ValueKind == JsonValueKind.Number &&
+                        responseId.GetInt64() == 900 && response.TryGetProperty("result", out _))
+                    {
+                        permissionResponse = response.Clone();
+                        break;
+                    }
+                }
+
+                var outcome = permissionResponse.Value
+                    .GetProperty("result")
+                    .GetProperty("outcome");
+                var outcomeKind = outcome.GetProperty("outcome").GetString();
+                if ((mode == "cancel" || mode == "policy-timeout") && outcomeKind != "cancelled")
+                    return 3;
+                if (mode == "cancel" && !cancellationReceived)
+                    return 4;
+                if (mode == "normal" && (outcomeKind != "selected" ||
+                    outcome.GetProperty("optionId").GetString() != "reject-once"))
+                    return 5;
+
+                if (mode == "normal")
+                {
+                    await WriteAsync(output, new
+                    {
+                        jsonrpc = "2.0",
+                        id = 901,
+                        method = "fs/read_text_file",
+                        @params = new { sessionId = "mock-session", path = "C:\\outside.txt" }
+                    }).ConfigureAwait(false);
+
+                    var deniedLine = await input.ReadLineAsync().ConfigureAwait(false);
+                    if (deniedLine is null)
+                        return 5;
+                    using var deniedDocument = JsonDocument.Parse(deniedLine);
+                    if (!deniedDocument.RootElement.TryGetProperty("error", out var deniedError) ||
+                        deniedError.GetProperty("code").GetInt32() != -32601)
+                        return 6;
+                }
+
+                await WriteAsync(output, new
+                {
+                    jsonrpc = "2.0",
+                    id = message.GetProperty("id").GetInt64(),
+                    result = new { stopReason = mode == "cancel" ? "cancelled" : "end_turn" }
+                }).ConfigureAwait(false);
+                continue;
+            }
+        }
+    }
+
+    private static Task WriteAsync(StreamWriter output, object message) =>
+        output.WriteLineAsync(JsonSerializer.Serialize(message));
+
+    private static void Assert(bool condition, string message)
+    {
+        _assertions++;
+        if (!condition)
+            throw new InvalidOperationException("Assertion failed: " + message);
+    }
+}

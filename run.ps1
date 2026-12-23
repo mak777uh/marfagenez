@@ -43,6 +43,7 @@ switch ($Command) {
         Assert-Condition ([string]::IsNullOrWhiteSpace($archiveStatus)) 'Archive working tree has no tracked, untracked, or ignored changes.'
         Assert-Condition (@($manifest.platform.additional_os_targets).Count -eq 0) 'No additional operating-system target is declared.'
         foreach ($required in @('README.md', 'AGENTS.md', 'KERNEL.md', 'ARCHITECTURE-PLAN.md', 'ADR/0001-platform.md', 'ADR/0003-code-intelligence-providers.md', 'ADR/0004-owned-code-intelligence.md', 'spec/CODE-INTELLIGENCE-CONTRACT.md', 'spec/OWNED-CODE-INTELLIGENCE.md', 'evals/code-intelligence/manifest.json', 'scripts/verify-code-intelligence-fixtures.ps1', 'audits/2026-12-23-code-intelligence-donor-audit.md', 'third_party/README.md', 'third_party/COMPONENT-LEDGER.json', 'scripts/verify-code-donor-ledger.ps1', 'scripts/verify-code-intelligence-engine.ps1',
+            'spec/ACP-ADAPTER-CONTRACT.md', 'src/Marfagenez.Harness.Acp/Marfagenez.Harness.Acp.csproj', 'src/Marfagenez.Harness.Acp/AcpModels.cs', 'src/Marfagenez.Harness.Acp/AcpProcessSession.cs', 'tests/Marfagenez.Harness.Acp.Tests/Marfagenez.Harness.Acp.Tests.csproj', 'tests/Marfagenez.Harness.Acp.Tests/Program.cs', 'scripts/verify-harness-acp.ps1',
             'harness/README.md', 'harness/registry.json', 'harness/registry.schema.json', 'scripts/verify-harness-registry.ps1',
             'scripts/inventory-native-harnesses.ps1', 'global.json', 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj', 'src/Marfagenez.CodeIntelligence/Program.cs', 'src/Marfagenez.CodeIntelligence/Models.cs', 'src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs', 'src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs', 'src/Marfagenez.CodeIntelligence/CSharpIndexer.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexMcpServer.cs', 'tests/Marfagenez.CodeIntelligence.Tests/Marfagenez.CodeIntelligence.Tests.csproj', 'tests/Marfagenez.CodeIntelligence.Tests/Program.cs', 'src/Marfagenez.CodeIntelligence/packages.lock.json', 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
@@ -117,6 +118,8 @@ switch ($Command) {
                 Remove-Item -LiteralPath $harnessInventoryOutputPath -Force -ErrorAction SilentlyContinue
             }
         }
+        & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'

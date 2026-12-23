@@ -41,3 +41,8 @@ The fixed-workspace read-only MCP stdio server uses SQLite read-only/query-only 
 ## Native harness registry baseline (H0 preparation)
 
 `harness/registry.json` and its JSON Schema record the seven candidates from the dated harness ecosystem audit. The registry distinguishes documentation review from target-host verification, lifecycle conformance and isolation. Its verifier cross-checks the candidate set against the read-only H0 discovery contract and rejects any candidate marked installed, host-verified, isolated or approved. This is a candidate/evidence ledger, not a runtime profile registry; no adapter or harness profile is connected. Windows 11 local inventory and H1 remain pending.
+
+
+## Native harness ACP v1 transport prototype
+
+A first-party Windows-only ACP v1 stdio process transport now exists in \`src/Marfagenez.Harness.Acp/\`. Its child-process mock tests cover initialize/version negotiation (including unsupported major-version rejection), session creation, permission rejection, unsupported filesystem methods, event forwarding, thought-chunk redaction, cancellation with a pending permission request, request and permission-policy deadlines, capability-gated session load and process shutdown. The complete transport test is part of `pwsh ./run.ps1 verify`; the exact Windows Actions run for the commit is the evidence record. This is transport-level evidence only. No installed harness has been connected or tested; H0 target-host inventory, H1 bake-off, H2 broker, H3 full recovery and H4 Windows OS isolation remain UNKNOWN/PENDING. ACP does not sandbox agents, and the prototype must not be treated as an unattended execution boundary.

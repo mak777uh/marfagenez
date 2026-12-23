@@ -1,0 +1,60 @@
+# ACP v1 process-adapter slice
+
+**Status:** protocol/process transport prototype implemented; conformance against an installed harness, H1 bake-off, H2 broker, H3 recovery and H4 OS isolation remain pending.
+
+## Scope
+
+The first-party **Marfagenez.Harness.Acp** library is a deliberately narrow Windows-native ACP v1 stdio adapter. It is not a generic agent runtime. It does not replace the native agent loop, model integration, memory, plugins, tools, subagents or approvals.
+
+The current slice implements:
+- absolute local .exe process launch using ProcessStartInfo.ArgumentList, UseShellExecute=false, a fixed working directory and no shell interpolation;
+- a filtered child environment (small Windows runtime allowlist plus explicit per-invocation overrides; override values are never written to logs);
+- newline-delimited UTF-8 JSON-RPC 2.0 framing with strict UTF-8, bounded message size, request/response correlation and a bounded event queue that fails rather than silently dropping events;
+- ACP v1 initialization with **no advertised filesystem, terminal, elicitation, subagent, plan or other optional client capabilities**;
+- session/new, session/prompt, capability-gated session/load and session/resume, and session/cancel;
+- preservation of native session update event types and IDs, while redacting agent_thought_chunk content before it enters the event stream;
+- fail-closed session/request_permission: the default policy chooses only a concrete reject_once option; if no such option is offered or a policy response is invalid, it returns cancelled. It never chooses an allow option;
+- unknown Agent-to-Client methods are answered with JSON-RPC method-not-found; no filesystem/terminal RPC implementation is present;
+- stderr draining with a bounded in-memory tail, deadlines on every request/response exchange and an independently configurable permission-policy callback, a 64-event bounded queue that fails rather than drops on overflow, graceful stdin-close shutdown and best-effort process-tree termination.
+
+The mock agent is a child process (the test executable itself) and exercises real redirected stdin/stdout/stderr process pipes. Request deadlines and permission-policy deadlines are separate settings; a callback that ignores its cancellation token cannot hold the protocol reader indefinitely. No installed agent is launched by CI.
+
+## Security boundary and residual risk
+
+**ACP is a protocol, not a sandbox.** An agent process has the operating-system permissions of the account that launched it. Permission requests are advisory and do not prevent the agent from performing its own operations. The adapter does not prove file, network, credential, plugin, child-process or host isolation. It is therefore not an H4 implementation and must not be used to approve unattended untrusted execution.
+
+The child still runs as the current Windows identity. Filtering environment variables reduces accidental inheritance of unrelated environment secrets, but does not stop access to user-profile files, DPAPI-backed credentials, network resources or other processes. Job Objects are not enabled in this prototype; process-tree kill is only best-effort cleanup, not containment. Before real harness use, a profile must pass an independently verified Windows OS boundary, with authoritative DB/CAS, archive, evaluator secrets and Git credentials outside its reach.
+
+No MCP servers are registered in session/new. No arbitrary agent file paths, URLs or content are automatically opened/fetched. Every Agent-originated string, path, permission request and event remains untrusted.
+
+## Protocol basis
+
+- ACP v1 JSON-RPC 2.0 request/response/notification model: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/overview.mdx
+- Initialization and optional capability semantics: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/initialization.mdx
+- Session create/load/resume capability gates: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/session-setup.mdx
+- Permission decisions and reject_once / cancelled: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/tool-calls.mdx
+- Prompt cancellation requirements: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/prompt-turn.mdx
+- ACP trust model and explicit non-sandbox statement: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/security.mdx
+- Machine-readable ACP v1 schema: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/schema/v1/schema.json
+
+The implementation pins protocol major version 1. It does not silently implement ACP v2 Preview.
+
+## Remaining work
+
+1. Run the exact executable versions found by local H0 discovery in disposable profiles; verify initialize/session methods and native event coverage.
+2. Add the official ACP Test Compatibility Kit or a pinned equivalent to the adapter test gate, plus planted malformed/oversized frames, server-request interleavings, process crash, stdout contamination and timeout cases.
+3. Build a task-scoped broker adapter separately from the native ACP session transport.
+4. Implement Windows Job Object lifecycle management and a distinct OS isolation mechanism; test normal exit, crash, timeout, forced kill, descendants, file access, network access and credential boundaries.
+5. Add product adapters only after their version-specific native method semantics and profile/permission model are reviewed.
+6. Run the same frozen tasks across at least two eligible harness profiles; keep correctness, cost, recovery, observability and security scores separate.
+
+## Verification
+
+Run from the root with PowerShell 7 on Windows:
+
+\`\`\`powershell
+pwsh ./scripts/verify-harness-acp.ps1
+pwsh ./run.ps1 verify
+\`\`\`
+
+The test agent is a controlled mock subprocess. A green run verifies the transport implementation against those fixtures only; it is not evidence that Codex, DeepSeek Harness, Antigravity, Goose, OpenCode or any other installed product passes ACP v1.
