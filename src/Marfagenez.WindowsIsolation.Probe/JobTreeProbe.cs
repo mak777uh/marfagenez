@@ -125,6 +125,12 @@ internal static class JobTreeProbe
                 _ = TerminateJobObject(job, 0xE1FF);
                 _ = CloseHandle(job);
             }
+            if (child is { HasExited: false })
+            {
+                try { child.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            }
             child?.Dispose();
             grandchild?.Dispose();
             try { Directory.Delete(directory, recursive: true); }
