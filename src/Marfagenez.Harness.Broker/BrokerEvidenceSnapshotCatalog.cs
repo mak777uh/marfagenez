@@ -30,7 +30,9 @@ public enum BrokerEvidenceReadDisposition
     Denied,
     Unknown,
     Invalid,
-    Unavailable
+    Unavailable,
+    Replayed,
+    Conflict
 }
 
 public sealed record BrokerEvidenceReadResult(
@@ -40,7 +42,8 @@ public sealed record BrokerEvidenceReadResult(
     long Offset,
     byte[] Content,
     bool IsComplete,
-    long TotalLength)
+    long TotalLength,
+    bool IsReplay = false)
 {
     public static BrokerEvidenceReadResult Failure(BrokerEvidenceReadDisposition disposition,
         BrokerDenyReason reason) =>
