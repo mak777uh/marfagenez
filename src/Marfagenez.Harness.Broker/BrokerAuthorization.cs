@@ -96,6 +96,7 @@ public sealed class BrokerRunBinding
 
 public sealed record BrokerAuthorizationRequest(
     string Operation,
+    Guid OperationId,
     string TaskId,
     string RunId,
     int Attempt,
@@ -155,6 +156,7 @@ public static class BrokerAuthorization
             string.IsNullOrWhiteSpace(request.TaskId) ||
             string.IsNullOrWhiteSpace(request.RunId) ||
             string.IsNullOrWhiteSpace(request.BindingDigest) ||
+            request.OperationId == Guid.Empty ||
             request.Attempt < 1 ||
             request.DeclaredBytes < 0)
             return BrokerAuthorizationResult.Deny(request.Operation ?? string.Empty, BrokerDenyReason.InvalidRequest);
