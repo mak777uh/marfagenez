@@ -218,12 +218,12 @@ public sealed partial class BrokerIdempotencyLedger
             await AppendCurrentOutboxAuditAsync(connection, transaction, exhaustedEffect,
                 "DEAD_LETTERED", "Leased", cancellationToken);
 
-        var candidates = new List<string>();
+        var candidates = new List<(string EffectId, string PriorState)>();
         await using (var select = connection.CreateCommand())
         {
             select.Transaction = transaction;
             select.CommandText = """
-                SELECT o.effect_id
+                SELECT o.effect_id, o.state
                 FROM broker_outbox o
                 JOIN broker_runs r ON r.run_id = o.run_id
                 WHERE (o.state = 'Pending' OR
@@ -240,12 +240,13 @@ public sealed partial class BrokerIdempotencyLedger
             select.Parameters.AddWithValue("$limit", maximumItems);
             await using var reader = await select.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
-                candidates.Add(reader.GetString(0));
+                candidates.Add((reader.GetString(0), reader.GetString(1)));
         }
 
         var claimed = new List<BrokerOutboxItem>(candidates.Count);
-        foreach (var effectId in candidates)
+        foreach (var candidate in candidates)
         {
+            var effectId = candidate.EffectId;
             var token = Guid.NewGuid().ToString("N");
             var expires = now.Add(duration);
             await using (var update = connection.CreateCommand())
@@ -271,7 +272,7 @@ public sealed partial class BrokerIdempotencyLedger
             if (item is not null)
             {
                 await AppendOutboxAuditAsync(connection, transaction, item.EffectId, item.RunId,
-                    "LEASE_ACQUIRED", item.Attempt == 1 ? "Pending" : "Leased", "Leased", item.Attempt,
+                    "LEASE_ACQUIRED", candidate.PriorState, "Leased", item.Attempt,
                     item.LeaseExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture), cancellationToken);
                 claimed.Add(item);
             }
