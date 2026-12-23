@@ -91,7 +91,10 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var cmd = new StringBuilder("\"" + exe + "\"");
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths);
+                var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
+                    string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
+                var cmd = new StringBuilder(commandLine);
                 if (!CreateProcessW(exe, cmd, IntPtr.Zero, IntPtr.Zero, false,
                         Suspended | ExtendedStartup | UnicodeEnvironment, env,
                         Environment.SystemDirectory, siPtr, out var pi)) Fail("CreateProcessW");
@@ -115,7 +118,7 @@ internal static class Program
             {
                 _ = TerminateJobObject(job, 0xE001);
                 _ = WaitForSingleObject(process, 5000);
-                throw new TimeoutException("whoami.exe timed out.");
+                throw new TimeoutException("AppContainer ACL child timed out.");
             }
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
