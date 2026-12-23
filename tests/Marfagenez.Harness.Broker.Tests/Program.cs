@@ -840,6 +840,8 @@ internal static class Program
             }
 
             var migrated = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            Assert(await migrated.VerifyTaskJournalLegacyBaselineAsync("migration-task-run"),
+                "Independent recomputation verifies the migrated legacy event/checkpoint set commitment.");
             await using (var verify = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = databasePath,
@@ -932,6 +934,26 @@ internal static class Program
                 Assert(baseline is { Length: 64 },
                     "Reopening an already migrated journal preserves its legacy baseline.");
             }
+
+            await using (var tamper = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadWrite,
+                Pooling = false
+            }.ToString()))
+            {
+                await tamper.OpenAsync();
+                await using var mutate = tamper.CreateCommand();
+                mutate.CommandText = """
+                    DROP TRIGGER broker_task_events_no_update;
+                    UPDATE broker_task_events SET payload_digest = $digest
+                    WHERE task_run_id = 'migration-task-run' AND revision = 1;
+                    """;
+                mutate.Parameters.AddWithValue("$digest", new string('9', 64));
+                await mutate.ExecuteNonQueryAsync();
+            }
+            Assert(!await migrated.VerifyTaskJournalLegacyBaselineAsync("migration-task-run"),
+                "An altered retained v1 event invalidates the recomputed legacy baseline.");
         }
         // A malformed legacy timestamp forces failure after v2 DDL begins.
         // SQLite must roll back both schema and metadata to v1.
