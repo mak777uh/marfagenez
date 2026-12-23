@@ -913,6 +913,16 @@ internal static class Program
                 checkpointInsert.Parameters.AddWithValue("$event", new string('e', 64));
                 await ExpectThrowsAsync<SqliteException>(() => checkpointInsert.ExecuteNonQueryAsync(),
                     "Legacy v1 checkpoint inserts are frozen after migration.");
+                await ExpectThrowsAsync<SqliteException>(() => ExecuteFrozenAsync(frozen, """
+                    UPDATE broker_task_journal_heads SET legacy_baseline_hash = $hash
+                    WHERE task_run_id = 'migration-task-run';
+                    """, ("$hash", new string('8', 64))),
+                    "The migrated legacy baseline hash cannot be rewritten.");
+                await ExpectThrowsAsync<SqliteException>(() => ExecuteFrozenAsync(frozen, """
+                    DELETE FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';
+                    """),
+                    "A task-journal head cannot be deleted.");
+
             }
 
             await BrokerIdempotencyLedger.OpenAsync(databasePath);
@@ -1019,6 +1029,18 @@ internal static class Program
             if (Directory.Exists(root))
                 Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static async Task ExecuteFrozenAsync(
+        SqliteConnection connection,
+        string sql,
+        params (string Name, object Value)[] parameters)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        foreach (var parameter in parameters)
+            command.Parameters.AddWithValue(parameter.Name, parameter.Value);
+        await command.ExecuteNonQueryAsync();
     }
 
     private static async Task TestLedgerSchemaMigration()
