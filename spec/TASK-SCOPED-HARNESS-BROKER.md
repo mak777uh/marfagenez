@@ -273,3 +273,16 @@ The future broker host must call `RecoverOutboxDispatchesAsync` during startup u
 The resolver is a trusted kernel-side API, not a harness capability. A `NotApplied` resolution requires an authoritative remote status lookup proving that the effect was not applied. A remote idempotency key derived from the stable effect ID could support a separate safe-replay protocol, but it does not prove non-delivery and that protocol is not implemented here. If the remote system cannot establish the outcome, the effect remains blocked for operator/kernel reconciliation. A receipt string alone is not proof; the caller of the internal resolution API must already have verified the remote evidence.
 
 This closes the local crash window by refusing unsafe retries; it does **not** make a remote side effect exactly-once. A crash can still occur after the remote system applies an action and before local state is committed. The durable journal preserves that ambiguity instead of guessing. No external dispatcher or adapter is enabled by this change.
+
+
+## 11.8 In-memory immutable evidence snapshot prototype (2026-12-23)
+
+The first evidence resolver implementation is deliberately limited to an in-memory trusted-intake catalog:
+
+- BrokerEvidenceSnapshotCatalog.RegisterSnapshot copies caller bytes, computes SHA-256 inside the kernel-side catalog, binds the digest/length/media type/snapshot version/provenance/capture time/validation state to an opaque source ID, and refuses rebinding that ID to different bytes or metadata.
+- The initial closed media-type set is plain text, Markdown, JSON, PDF, CSV and XML. Snapshots are bounded to 16 MiB; individual reads are bounded to 1 MiB.
+- Resolve takes only a typed opaque-ID request; there is no path, URL, SQL, shell, or provider locator in the request surface. It calls the existing task/run/attempt/digest/status/revocation/expiry/capability/source-allowlist evaluator before looking up bytes.
+- The resolver verifies the stored byte length and SHA-256 on every read, returns a copied byte range and a descriptor with the stable source ID/digest/provenance, and explicitly marks whether the returned range is the complete snapshot. The catalog never returns its backing array.
+- Unknown IDs, authorization denial, invalid bounds and unavailable/corrupt content are distinct dispositions. A partial read is not represented as a complete source.
+
+This is a proof-of-boundary prototype, not a production source service. The catalog is process-memory only; it has no durable catalog, atomic quota reservation, audit event, authenticated intake, external acquisition pipeline, or persistent tombstone/revocation. The current API is a trusted-kernel library surface and must not be exposed directly to a harness. It does not establish Windows ACLs, handle-relative file access, reparse/hard-link/race safety, or H4 isolation. The next implementation gate is a persistent immutable catalog joined transactionally to the run authority store and read quotas, followed by a Windows storage adapter using handle-relative operations and adversarial filesystem race tests. Until those gates pass, do not connect real evidence roots or external providers.
