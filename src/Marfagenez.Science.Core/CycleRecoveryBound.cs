@@ -67,8 +67,10 @@ public static class CycleRecoveryBound
         var c2Minimum = Math.Min(c2AfterPulse, c2AtRecovery);
         var cycleCost = checked(parameters.Process2EnergyCostMicrojoulesPerStep +
                                 parameters.Process3EnergyCostMicrojoulesPerStep);
-        var energyAfterRecovery = (long)pulse.State.EnergyMicrojoules -
-                                  safeSteps * cycleCost;
+        var pulseEnergy = (long)pulse.State.EnergyMicrojoules;
+        var energyAfterRecovery = cycleCost > 0 && safeSteps > pulseEnergy / cycleCost
+            ? -1
+            : pulseEnergy - safeSteps * cycleCost;
 
         if (c1Minimum < threshold)
             reentryFailures.Add("P2_PREREQUISITE_C1_NOT_MAINTAINED");
@@ -78,9 +80,10 @@ public static class CycleRecoveryBound
             reentryFailures.Add("ENERGY_RESERVE_EXHAUSTED_BEFORE_BOUNDARY_RECOVERY");
         else
         {
-            var energyAfterReactivation = Math.Min(
-                parameters.MaximumEnergyMicrojoules,
-                energyAfterRecovery + parameters.NetEnergyIntakeMicrojoulesPerStep);
+            var availableRoom = parameters.MaximumEnergyMicrojoules - energyAfterRecovery;
+            var boundedIntake = Math.Min(
+                parameters.NetEnergyIntakeMicrojoulesPerStep, availableRoom);
+            var energyAfterReactivation = energyAfterRecovery + boundedIntake;
             if (energyAfterReactivation < cycleCost)
                 reentryFailures.Add("REACTIVATED_BOUNDARY_INTAKE_CANNOT_FUND_FULL_CYCLE");
         }
