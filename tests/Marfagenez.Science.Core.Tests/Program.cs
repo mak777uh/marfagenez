@@ -43,14 +43,36 @@ internal static class Program
             Assert(alignedFirst.EnergyIntakeMicrojoules == 50 && alignedFirst.EnergyConsumedMicrojoules == 40,
                 "The pulse step records 50 microjoules of net intake and 40 microjoules of process costs.");
 
+            var misalignedFirst = RegenerativeCycleModel.Step(
+                experiment.InitialState, experiment.Parameters, experiment.Disturbance,
+                RepairTopology.MisalignedControl);
+            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
+                misalignedFirst.CriticalRepairOutputPermille == 0 &&
+                misalignedFirst.DecoyRepairOutputPermille == 30,
+                "The control redirects the same 30 permille of pulse-step repair to decoy constraints.");
+            Assert(misalignedFirst.EnergyIntakeMicrojoules == alignedFirst.EnergyIntakeMicrojoules &&
+                misalignedFirst.EnergyConsumedMicrojoules == alignedFirst.EnergyConsumedMicrojoules,
+                "Both topologies have identical pulse-step energy intake and process costs.");
+
             var alignedState = alignedFirst.State;
+            var misalignedState = misalignedFirst.State;
             var alignedRecoverySteps = 0;
             while (alignedState.Integrity.C3 < experiment.Parameters.ThresholdPermille &&
                 alignedRecoverySteps < experiment.MaximumRecoverySteps)
             {
-                alignedState = RegenerativeCycleModel.Step(
+                var alignedStep = RegenerativeCycleModel.Step(
                     alignedState, experiment.Parameters, CycleDisturbance.None,
-                    RepairTopology.RegenerativeClosure).State;
+                    RepairTopology.RegenerativeClosure);
+                var controlStep = RegenerativeCycleModel.Step(
+                    misalignedState, experiment.Parameters, CycleDisturbance.None,
+                    RepairTopology.MisalignedControl);
+                Assert(alignedStep.Activity == controlStep.Activity &&
+                    alignedStep.EnergyIntakeMicrojoules == controlStep.EnergyIntakeMicrojoules &&
+                    alignedStep.EnergyConsumedMicrojoules == controlStep.EnergyConsumedMicrojoules &&
+                    alignedStep.TotalRepairOutputPermille == controlStep.TotalRepairOutputPermille,
+                    $"Both topologies have matched process activity, energy flows and repair capacity during recovery step {alignedRecoverySteps + 1}.");
+                alignedState = alignedStep.State;
+                misalignedState = controlStep.State;
                 alignedRecoverySteps++;
             }
 
@@ -63,19 +85,7 @@ internal static class Program
             Assert(alignedState.EnergyMicrojoules == 480,
                 "The aligned recovery trace preserves the expected 480 microjoule reserve.");
 
-            var misalignedFirst = RegenerativeCycleModel.Step(
-                experiment.InitialState, experiment.Parameters, experiment.Disturbance,
-                RepairTopology.MisalignedControl);
-            Assert(misalignedFirst.TotalRepairOutputPermille == alignedFirst.TotalRepairOutputPermille &&
-                misalignedFirst.CriticalRepairOutputPermille == 0 &&
-                misalignedFirst.DecoyRepairOutputPermille == 30,
-                "The control redirects the same 30 permille of pulse-step repair to decoy constraints.");
-            Assert(misalignedFirst.EnergyIntakeMicrojoules == alignedFirst.EnergyIntakeMicrojoules &&
-                misalignedFirst.EnergyConsumedMicrojoules == alignedFirst.EnergyConsumedMicrojoules,
-                "Both topologies have identical pulse-step energy intake and process costs.");
-
-            var misalignedState = misalignedFirst.State;
-            for (var step = 0; step < experiment.MaximumRecoverySteps; step++)
+            for (var step = alignedRecoverySteps; step < experiment.MaximumRecoverySteps; step++)
             {
                 misalignedState = RegenerativeCycleModel.Step(
                     misalignedState, experiment.Parameters, CycleDisturbance.None,
