@@ -42,6 +42,7 @@ internal static class Program
             TestEvidenceSnapshotCatalog();
             TestWireCodec();
             TestResponseCodec();
+            TestTaskJournalRules();
             await TestIdempotencyLedger();
             await TestRunAuthorityStore();
             await TestDurableArtifactQuarantine();
