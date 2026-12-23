@@ -73,6 +73,19 @@ internal static class Program
                    CreateBinding(), CreateAuthority(), Now).IsAllowed,
             "A structurally valid evidence request is passed into the same task-scoped authorization policy.");
 
+        const string artifactStage = """
+            {"schemaVersion":1,"taskId":"task-1","runId":"run-1","attempt":1,
+             "operationId":"00000000-0000-0000-0000-000000000003",
+             "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+             "operation":"artifact.stage",
+             "arguments":{"artifactClass":"report.json","mediaType":"application/json","contentLength":12}}
+            """;
+        Assert(BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(artifactStage)).IsValid,
+            "Artifact staging accepts a bounded content declaration with a syntactically valid media type.");
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(artifactStage.Replace(
+            "application/json", "application/json/extra", StringComparison.Ordinal))).IsValid,
+            "Artifact media types reject additional path separators.");
+
         Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
             "\"arguments\":{}", "\"arguments\":{},\"extra\":true", StringComparison.Ordinal))).IsValid,
             "Unknown top-level properties are rejected.");
