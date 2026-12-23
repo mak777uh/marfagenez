@@ -77,9 +77,11 @@ Write-Host '[PASS] run.ps1 code inventory returns a source-bound, archive-exclud
 $smokeIndexRoot = Join-Path $env:TEMP ("marfagenez-code-index-smoke-" + [Guid]::NewGuid().ToString("N"))
 try {
     $indexArguments = @('code', 'index', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $indexOutput = & $entrypoint @indexArguments 2>$null
+    Write-Host '[TRACE] code index smoke command.'
+    $indexOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code index failed with exit code $LASTEXITCODE."
+        $diagnostic = $indexOutput -join [Environment]::NewLine
+        throw "run.ps1 code index failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $indexText = $indexOutput -join [Environment]::NewLine
     $indexed = ($indexText | ConvertFrom-Json -ErrorAction Stop)
@@ -97,9 +99,11 @@ try {
     $statusDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
     $statusHashBefore = (Get-FileHash -LiteralPath $statusDatabasePath -Algorithm SHA256).Hash
     $statusArguments = @('code', 'status', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $statusOutput = & $entrypoint @statusArguments 2>$null
+    Write-Host '[TRACE] code status smoke command.'
+    $statusOutput = & $entrypoint @statusArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code status failed with exit code $LASTEXITCODE."
+        $diagnostic = $statusOutput -join [Environment]::NewLine
+        throw "run.ps1 code status failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $status = (($statusOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($status.Operation -ne 'status' -or $status.Status.GenerationId -ne $indexed.Status.GenerationId) {
@@ -112,9 +116,11 @@ try {
     }
 
     $coverageArguments = @('code', 'coverage', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)
-    $coverageOutput = & $entrypoint @coverageArguments 2>$null
+    Write-Host '[TRACE] code coverage smoke command.'
+    $coverageOutput = & $entrypoint @coverageArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code coverage failed with exit code $LASTEXITCODE."
+        $diagnostic = $coverageOutput -join [Environment]::NewLine
+        throw "run.ps1 code coverage failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $coverage = (($coverageOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     $roslynCoverage = @($coverage.Parsers | Where-Object { $_.ParserId -eq 'roslyn-csharp-5.13.0' })
@@ -125,9 +131,11 @@ try {
     }
 
     $symbolsArguments = @('code', 'symbols', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CSharpIndexer', '--kind', 'NamedType', '--limit', '10')
-    $symbolsOutput = & $entrypoint @symbolsArguments 2>$null
+    Write-Host '[TRACE] code symbols smoke command.'
+    $symbolsOutput = & $entrypoint @symbolsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code symbols failed with exit code $LASTEXITCODE."
+        $diagnostic = $symbolsOutput -join [Environment]::NewLine
+        throw "run.ps1 code symbols failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $symbols = (($symbolsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($symbols.Operation -ne 'symbols' -or
@@ -136,9 +144,11 @@ try {
     }
 
     $callsArguments = @('code', 'calls', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--symbol', 'Scan', '--limit', '20')
-    $callsOutput = & $entrypoint @callsArguments 2>$null
+    Write-Host '[TRACE] code calls smoke command.'
+    $callsOutput = & $entrypoint @callsArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code calls failed with exit code $LASTEXITCODE."
+        $diagnostic = $callsOutput -join [Environment]::NewLine
+        throw "run.ps1 code calls failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $calls = (($callsOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($calls.Operation -ne 'calls' -or
@@ -151,9 +161,11 @@ try {
     }
 
     $filesArguments = @('code', 'files', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot, '--contains', 'CodeIndexStore.cs', '--limit', '10')
-    $filesOutput = & $entrypoint @filesArguments 2>$null
+    Write-Host '[TRACE] code files smoke command.'
+    $filesOutput = & $entrypoint @filesArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "run.ps1 code files failed with exit code $LASTEXITCODE."
+        $diagnostic = $filesOutput -join [Environment]::NewLine
+        throw "run.ps1 code files failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $filesText = $filesOutput -join [Environment]::NewLine
     $fileSearch = $filesText | ConvertFrom-Json -ErrorAction Stop
@@ -167,9 +179,11 @@ try {
         throw 'File search output leaked an absolute workspace or index-root path.'
     }
 
-    $repeatOutput = & $entrypoint @indexArguments 2>$null
+    Write-Host '[TRACE] repeated code index smoke command.'
+    $repeatOutput = & $entrypoint @indexArguments 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE."
+        $diagnostic = $repeatOutput -join [Environment]::NewLine
+        throw "Repeated run.ps1 code index failed with exit code $LASTEXITCODE. Output: $diagnostic"
     }
     $repeated = (($repeatOutput -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
     if ($repeated.Operation -ne 'unchanged' -or $repeated.Status.GenerationId -ne $indexed.Status.GenerationId) {
