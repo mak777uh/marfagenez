@@ -58,6 +58,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         var tempPath = Path.Combine(localAppDataPath, "Temp");
         EnsureLocalFixedPath(rootPath);
         EnsureLocalFixedPath(localAppDataPath);
+        EnsureNoReparseAncestors(rootPath);
+        EnsureNoReparseAncestors(localAppDataPath);
 
         IntPtr sidPointer = IntPtr.Zero;
         SafeSidHandle? safeSid = null;
@@ -139,6 +141,7 @@ public sealed class WindowsAppContainerRunContext : IDisposable
             throw new DirectoryNotFoundException(source);
         if (IsWithinPath(source, RootPath) || IsWithinPath(RootPath, source))
             throw new ArgumentException("Staging source cannot overlap the per-run AppContainer root.", nameof(sourceDirectory));
+        EnsureNoReparseAncestors(source);
         if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Staging refuses a reparse-point source directory.");
         var destination = Path.Combine(WorkspacePath, destinationName);
@@ -221,6 +224,28 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         _sid.Dispose();
         if (cleanupError is not null)
             throw new InvalidOperationException("AppContainer run-context cleanup was incomplete.", cleanupError);
+    }
+
+    private static void EnsureNoReparseAncestors(string path)
+    {
+        var current = Path.GetFullPath(path);
+        while (!Directory.Exists(current))
+        {
+            var parent = Path.GetDirectoryName(current);
+            if (string.IsNullOrEmpty(parent) || string.Equals(parent, current, StringComparison.OrdinalIgnoreCase))
+                throw new DirectoryNotFoundException("No existing parent directory for path: " + path);
+            current = parent;
+        }
+
+        while (true)
+        {
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("AppContainer path contains a reparse-point ancestor: " + current);
+            var parent = Path.GetDirectoryName(current);
+            if (string.IsNullOrEmpty(parent) || string.Equals(parent, current, StringComparison.OrdinalIgnoreCase))
+                break;
+            current = parent;
+        }
     }
 
     private static void EnsureLocalFixedPath(string path)
