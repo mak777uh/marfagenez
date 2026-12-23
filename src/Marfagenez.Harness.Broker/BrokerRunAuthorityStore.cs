@@ -230,7 +230,7 @@ public sealed partial class BrokerIdempotencyLedger
         BrokerWireRequest wireRequest,
         Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<string>> operation,
         CancellationToken cancellationToken = default,
-        Func<SqliteConnection, SqliteTransaction, CancellationToken, Task<bool>>? authorizeContext = null)
+        Func<SqliteConnection, SqliteTransaction, bool, CancellationToken, Task<bool>>? authorizeContext = null)
     {
         ArgumentNullException.ThrowIfNull(wireRequest);
         ArgumentNullException.ThrowIfNull(operation);
@@ -261,7 +261,7 @@ public sealed partial class BrokerIdempotencyLedger
         // both new execution and idempotent replay. This prevents a stale/revoked
         // agent session from replaying a previously accepted task mutation.
         if (authorizeContext is not null &&
-            !await authorizeContext(connection, transaction, cancellationToken))
+            !await authorizeContext(connection, transaction, existing is not null, cancellationToken))
         {
             var contextDenied = BrokerAuthorizationResult.Deny(
                 request.Operation, BrokerDenyReason.AgentSessionMismatch);
