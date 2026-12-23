@@ -286,3 +286,17 @@ The first evidence resolver implementation is deliberately limited to an in-memo
 - Unknown IDs, authorization denial, invalid bounds and unavailable/corrupt content are distinct dispositions. A partial read is not represented as a complete source.
 
 This is a proof-of-boundary prototype, not a production source service. The catalog is process-memory only; it has no durable catalog, atomic quota reservation, audit event, authenticated intake, external acquisition pipeline, or persistent tombstone/revocation. The current API is a trusted-kernel library surface and must not be exposed directly to a harness. It does not establish Windows ACLs, handle-relative file access, reparse/hard-link/race safety, or H4 isolation. The next implementation gate is a persistent immutable catalog joined transactionally to the run authority store and read quotas, followed by a Windows storage adapter using handle-relative operations and adversarial filesystem race tests. Until those gates pass, do not connect real evidence roots or external providers.
+
+
+## 11.9 Persistent immutable evidence snapshots and read accounting (2026-12-23)
+
+The broker ledger now has a schema-v6 SQLite evidence catalog:
+
+- Trusted-kernel intake is bound to an existing source ID allowlisted for an active, unrevoked, unexpired run. The catalog stores immutable bytes, kernel-computed SHA-256, byte length, closed media type, snapshot version, provenance label, UTC capture time and validation status in one SQLite transaction.
+- Repeating the exact intake is idempotent. Reusing the same source ID with different bytes or metadata is rejected. The catalog is keyed by source ID and never accepts a path or URL as a storage locator.
+- Every bounded read reloads the run binding and authority, checks capability, source allowlist, expiry, status and revocation, then reserves request/byte quota and appends the read audit event in the same SQLite write transaction.
+- Stored bytes are rehashed before disclosure. Read results are copied bounded slices with explicit completeness metadata. An allowlisted but absent source is UNKNOWN; corrupt or mismatched content is UNAVAILABLE.
+- Evidence read audit is append-only at the API boundary and forms a per-run SHA-256 hash chain. It records successful reads, authorization-denied attempts, missing-source probes and corrupt-content outcomes, including byte ranges and returned-fragment digest.
+- Evidence read operation IDs are idempotent: the canonical request digest includes the byte offset and maximum range; an exact retry replays the persisted response without reserving quota again, while a changed range under the same ID is an idempotency conflict. Persisted response bytes and metadata are digest-checked before replay.
+
+This closes process-restart durability and atomic SQLite quota/audit accounting for the prototype. It is still a trusted-kernel library API, not an enabled harness endpoint. Intake bytes currently arrive from a trusted caller in memory and are stored as SQLite BLOBs; there is no authenticated source acquisition, filesystem root resolver, Windows handle-relative I/O, ACL/reparse/hard-link/race proof, separate parser sandbox, or H4 isolation. Do not connect real evidence roots or external providers. The next gate is a Windows storage adapter that imports from pre-authorized handles into this immutable catalog, plus adversarial filesystem race tests and crash/recovery validation.

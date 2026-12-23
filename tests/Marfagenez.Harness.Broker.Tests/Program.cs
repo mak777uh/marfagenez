@@ -283,6 +283,106 @@ internal static class Program
                    await migrated.VerifyAuditChainAsync(originalRequest.RunId),
                 "Schema v1 migration preserves idempotency responses and the existing audit hash chain.");
 
+            var persistentRun = "run-evidence-persistent";
+            await migrated.RegisterRunAsync(CreateBinding(runId: persistentRun,
+                allowedSourceIds: ["source-A", "source-B", "source-C"]));
+            var evidenceBytes = Encoding.UTF8.GetBytes("alpha beta gamma");
+            var evidenceDescriptor = await migrated.RegisterEvidenceSnapshotAsync(persistentRun,
+                "source-A", evidenceBytes, "text/plain", "snapshot-persist-1",
+                "fixture://trusted-intake/persistent", DateTimeOffset.UtcNow);
+            Assert(evidenceDescriptor.ByteLength == evidenceBytes.Length &&
+                   evidenceDescriptor.ContentDigest.Length == 64,
+                "Persistent evidence intake binds immutable bytes to a kernel-computed digest.");
+            var duplicateEvidence = await migrated.RegisterEvidenceSnapshotAsync(persistentRun,
+                "source-A", evidenceBytes, "text/plain", "snapshot-persist-1",
+                "fixture://trusted-intake/persistent", evidenceDescriptor.CapturedAtUtc);
+            Assert(duplicateEvidence == evidenceDescriptor,
+                "Exact evidence intake retries are idempotent.");
+            await ExpectThrowsAsync<InvalidOperationException>(
+                () => migrated.RegisterEvidenceSnapshotAsync(persistentRun, "source-A",
+                    Encoding.UTF8.GetBytes("different"), "text/plain", "snapshot-persist-2",
+                    "fixture://trusted-intake/changed", evidenceDescriptor.CapturedAtUtc),
+                "Persistent evidence IDs cannot be rebound to changed content or provenance.");
+
+            var firstEvidenceRequest = new BrokerEvidenceReadRequest("task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000001"), "source-A", 0, 512);
+            var firstEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(firstEvidenceRequest);
+            Assert(firstEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   firstEvidenceRead.IsComplete && firstEvidenceRead.Content.SequenceEqual(evidenceBytes),
+                "Persistent evidence reads reauthorize and return a bounded, digest-verified snapshot.");
+            var replayEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(firstEvidenceRequest);
+            Assert(replayEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   replayEvidenceRead.IsReplay && replayEvidenceRead.Content.SequenceEqual(evidenceBytes),
+                "An identical evidence read operation replays its persisted response without repeating quota reservation.");
+            var conflictEvidenceRead = await migrated.ResolveEvidenceSnapshotAsync(
+                firstEvidenceRequest with { Offset = 1 });
+            Assert(conflictEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Conflict &&
+                   conflictEvidenceRead.DenyReason == BrokerDenyReason.IdempotencyConflict,
+                "Reusing an evidence operation ID with a changed range is an idempotency conflict.");
+
+            var missingEvidence = await migrated.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000002"),
+                "source-B", 0, 128));
+            Assert(missingEvidence.Disposition == BrokerEvidenceReadDisposition.Unknown &&
+                   missingEvidence.DenyReason == BrokerDenyReason.SourceNotFound,
+                "An allowlisted but absent persistent source is UNKNOWN, not a negative evidence result.");
+
+            await migrated.RegisterEvidenceSnapshotAsync(persistentRun, "source-C",
+                Encoding.UTF8.GetBytes("tamper-me"), "text/plain", "snapshot-corrupt-1",
+                "fixture://trusted-intake/corrupt", DateTimeOffset.UtcNow);
+            await using (var tamperConnection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath, Mode = SqliteOpenMode.ReadWrite, Pooling = false
+            }.ToString()))
+            {
+                await tamperConnection.OpenAsync();
+                await using var tamper = tamperConnection.CreateCommand();
+                tamper.CommandText = "UPDATE broker_evidence_snapshots SET content = $bytes WHERE source_id = 'source-C';";
+                tamper.Parameters.AddWithValue("$bytes", Encoding.UTF8.GetBytes("tamper-XX"));
+                await tamper.ExecuteNonQueryAsync();
+            }
+
+            var restartedLedger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var secondEvidenceRead = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000003"),
+                "source-A", 6, 4));
+            Assert(secondEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+                   !secondEvidenceRead.IsComplete &&
+                   Encoding.UTF8.GetString(secondEvidenceRead.Content) == "beta",
+                "Evidence snapshots survive ledger reopen and return explicit partial ranges.");
+            var corruptedEvidence = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000005"),
+                "source-C", 0, 128));
+            Assert(corruptedEvidence.Disposition == BrokerEvidenceReadDisposition.Unavailable &&
+                   corruptedEvidence.Content.Length == 0,
+                "A modified persistent BLOB fails its stored digest check and discloses no bytes.");
+            var evidenceAudit = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
+            Assert(evidenceAudit.Count == 6 &&
+                   evidenceAudit[0].Outcome == "READ" &&
+                   evidenceAudit[1].Outcome == "REPLAYED" &&
+                   evidenceAudit[2].Outcome == "IDEMPOTENCY_CONFLICT" &&
+                   evidenceAudit[3].Outcome == "UNKNOWN_SOURCE" &&
+                   evidenceAudit[4].Outcome == "READ" &&
+                   evidenceAudit[5].Outcome == "CONTENT_INVALID" &&
+                   await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
+                "Evidence reads, including unknown-source probes, are transactionally recorded in a verifiable hash chain.");
+            Assert(await restartedLedger.RevokeRunAsync(persistentRun),
+                "The kernel can revoke the evidence-owning run.");
+            var revokedEvidenceRead = await restartedLedger.ResolveEvidenceSnapshotAsync(new BrokerEvidenceReadRequest(
+                "task-1", persistentRun, 1, Digest,
+                Guid.Parse("60000000-0000-0000-0000-000000000004"),
+                "source-A", 0, 128));
+            Assert(revokedEvidenceRead.Disposition == BrokerEvidenceReadDisposition.Denied &&
+                   revokedEvidenceRead.DenyReason == BrokerDenyReason.BindingRevoked,
+                "Persistent evidence reads recheck revocation after restart and disclose no bytes.");
+            var auditAfterRevocation = await restartedLedger.ReadEvidenceAuditAsync(persistentRun);
+            Assert(auditAfterRevocation.Count == 7 && auditAfterRevocation[^1].Outcome == "DENIED" &&
+                   await restartedLedger.VerifyEvidenceAuditChainAsync(persistentRun),
+                "Revoked evidence read attempts are denied, audited and retained in the same verifiable chain.");
+
             await migrated.RegisterRunAsync(CreateBinding(runId: "run-migrated"));
             Assert((await migrated.ReadRunLifecycleAuditAsync("run-migrated")).Single().EventType == "REGISTERED" &&
                    await migrated.VerifyRunLifecycleAuditAsync("run-migrated"),

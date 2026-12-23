@@ -30,7 +30,9 @@ public enum BrokerEvidenceReadDisposition
     Denied,
     Unknown,
     Invalid,
-    Unavailable
+    Unavailable,
+    Replayed,
+    Conflict
 }
 
 public sealed record BrokerEvidenceReadResult(
@@ -40,7 +42,8 @@ public sealed record BrokerEvidenceReadResult(
     long Offset,
     byte[] Content,
     bool IsComplete,
-    long TotalLength)
+    long TotalLength,
+    bool IsReplay = false)
 {
     public static BrokerEvidenceReadResult Failure(BrokerEvidenceReadDisposition disposition,
         BrokerDenyReason reason) =>
@@ -59,7 +62,7 @@ public sealed class BrokerEvidenceSnapshotCatalog
     public const int MaximumReadBytes = 1024 * 1024;
     private static readonly Regex OpaqueIdPattern = new("^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
-    private static readonly HashSet<string> AllowedMediaTypes = new(StringComparer.Ordinal)
+    internal static readonly HashSet<string> AllowedMediaTypesForLedger = new(StringComparer.Ordinal)
     {
         "text/plain", "text/markdown", "application/json", "application/pdf",
         "text/csv", "application/xml"
@@ -84,7 +87,7 @@ public sealed class BrokerEvidenceSnapshotCatalog
     {
         if (string.IsNullOrWhiteSpace(sourceId) || !OpaqueIdPattern.IsMatch(sourceId) ||
             content.Length is < 1 or > MaximumSnapshotBytes ||
-            !AllowedMediaTypes.Contains(mediaType) ||
+            !AllowedMediaTypesForLedger.Contains(mediaType) ||
             string.IsNullOrWhiteSpace(snapshotVersion) || snapshotVersion.Length > 128 || snapshotVersion.Any(char.IsControl) ||
             string.IsNullOrWhiteSpace(provenance) || provenance.Length > 2048 || provenance.Any(char.IsControl) ||
             provenance.Contains('\\') || Path.IsPathRooted(provenance) ||
