@@ -231,6 +231,20 @@ Schema v3 adds a kernel-owned per-run lifecycle audit chain. `REGISTERED`, `REVO
 
 The tests cover registration, revocation, duplicate revocation, state transitions, chain verification, and creating a valid lifecycle chain after v1 migration. Windows CI remains the required validation gate.
 
+## 11.6 Transactional outbox storage (2026-12-23)
+
+Schema v4 adds a kernel-owned outbox table. The current implementation provides:
+- bounded JSON-object intents for the single registered type `artifact.publish`, with per-item, per-operation, per-run active-item, active-byte and retained-record quotas;
+- enqueue inside the parent authorized operation's SQLite transaction, so handler rollback removes the intent and idempotent replay does not enqueue again;
+- kernel-generated effect IDs and broker-computed payload digests;
+- bounded claims with lease tokens, expiry/reclaim, attempt counters and a terminal dead-letter state;
+- acknowledgement and failure transitions guarded by the current unexpired lease token;
+- cancellation of pending effects on run revocation or state transition, and cancellation of pending/expired leased effects when the run is no longer active or has expired.
+
+The tests cover atomic enqueue/replay, expired lease reclamation, stale-token rejection, acknowledgement, retry/dead-letter and revocation cancellation. Schema v1/v2/v3 migrations create v4 outbox storage while preserving existing request and lifecycle audit records.
+
+**Not implemented or enabled:** a real external dispatcher/adapter, an independent append-only outbox audit chain, remote idempotency/reconciliation, cancellation of an external effect already in flight, and crash-injection at every delivery boundary. The current API is a storage/state-machine primitive only. It guarantees neither exactly-once external effects nor safe dispatch to arbitrary destinations. The only registered type has no active adapter and must not be interpreted as permission to publish artifacts.
+
 ## 12. Explicit non-goals
 
 - Reimplementing a harness's agent loop, tools, memory, plugins or subagents.
