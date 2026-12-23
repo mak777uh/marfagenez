@@ -696,12 +696,19 @@ internal static class Program
                 WHERE task_run_id = 'taskrun-1';
                 """), "A terminal task run cannot be reopened.");
 
+            await ExecuteAsync("""
+                INSERT INTO broker_task_journal_operations
+                    (task_run_id, operation_id, operation_type, request_digest,
+                     response_json, response_digest, completed_at_utc)
+                VALUES ('taskrun-1', 'op-1', 'checkpoint.append', $digest,
+                        '{"accepted":true}', $response, '2026-12-23T00:04:00Z');
+                """, ("$digest", Digest), ("$response", new string('e', 64)));
             await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
                 UPDATE broker_task_journal_operations SET response_json = '{}'
-                WHERE task_run_id = 'taskrun-1';
+                WHERE task_run_id = 'taskrun-1' AND operation_id = 'op-1';
                 """), "Task-journal idempotency records are immutable.");
 
-            var reopened = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            await BrokerIdempotencyLedger.OpenAsync(databasePath);
             Assert(Convert.ToInt64(await ScalarAsync(
                 "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 1,
                 "Reopening an existing broker ledger leaves the task-journal schema stable.");
