@@ -37,6 +37,10 @@ No biological parameter values are claimed. Values are selected to create a tran
 
 `experiments/EXP-002-engineering-loop-recovery-pilot.md` records an observational analysis of three real repository engineering tasks and their exact CI evidence. It is not a controlled comparison and does not demonstrate autonomous subagent coordination or self-evolution.
 
+## Durable task state
+
+`../spec/TASK-JOURNAL-CONTRACT.md` defines the proposed kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. It is a design contract only; no runtime recovery guarantee exists yet.
+
 ## Next steps
 
 1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
