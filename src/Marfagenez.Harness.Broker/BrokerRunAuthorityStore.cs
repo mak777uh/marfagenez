@@ -17,6 +17,8 @@ public sealed partial class BrokerIdempotencyLedger
         if (!IsOpaqueId(binding.TaskId) || !IsOpaqueId(binding.RunId) ||
             binding.Attempt < 1 || !IsSha256(binding.Digest) ||
             binding.ExpiresAtUtc <= DateTimeOffset.UtcNow ||
+            binding.Capabilities.Count > BrokerOperations.All.Count ||
+            binding.AllowedSourceIds.Count > 10_000 ||
             !binding.Capabilities.SetEquals(binding.Grants.Keys))
             throw new ArgumentException("Run binding identity, expiry, digest or grant set is invalid.", nameof(binding));
 
