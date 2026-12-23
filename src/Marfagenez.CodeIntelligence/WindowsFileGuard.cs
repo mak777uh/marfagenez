@@ -7,6 +7,12 @@ using System.Text;
 
 namespace Marfagenez.CodeIntelligence;
 
+internal sealed record VerifiedTextRead(
+    bool IsRead,
+    string? Text,
+    string? Sha256,
+    string? Reason);
+
 internal sealed record VerifiedFileRead(
     bool IsHashed,
     bool IsWarning,
@@ -474,4 +480,102 @@ internal static class WindowsFileGuard
         StringBuilder lpszFilePath,
         uint cchFilePath,
         uint dwFlags);
+    public static VerifiedTextRead ReadVerifiedUtf8File(
+        string filePath,
+        string workspaceFinalPath,
+        long maxFileBytes,
+        string expectedSha256)
+    {
+        try
+        {
+            using var handle = CreateHandle(
+                filePath,
+                GenericRead | FileReadAttributes,
+                ShareRead | ShareWrite | ShareDelete,
+                FileFlagOpenReparsePoint | FileFlagSequentialScan);
+
+            var attributes = GetAttributes(handle);
+            if ((attributes & FileAttributeReparsePoint) != 0 ||
+                (attributes & FileAttributeDirectory) != 0)
+            {
+                return new VerifiedTextRead(false, null, null, "not_a_regular_file");
+            }
+
+            var finalPath = GetFinalPath(handle);
+            if (!IsWithinWorkspace(finalPath, workspaceFinalPath))
+            {
+                return new VerifiedTextRead(false, null, null, "outside_workspace");
+            }
+
+            var before = GetFileInformation(handle);
+            if (before.NumberOfLinks != 1)
+            {
+                return new VerifiedTextRead(false, null, null, "hard_link_or_multiple_links");
+            }
+
+            var sizeBefore = CombineFileSize(before);
+            if (sizeBefore > maxFileBytes || sizeBefore > int.MaxValue)
+            {
+                return new VerifiedTextRead(false, null, null, "file_too_large");
+            }
+
+            using var stream = new FileStream(handle, FileAccess.Read, 128 * 1024, isAsync: false);
+            var buffer = new byte[(int)sizeBefore];
+            var offset = 0;
+            while (offset < buffer.Length)
+            {
+                var read = stream.Read(buffer, offset, buffer.Length - offset);
+                if (read == 0)
+                {
+                    return new VerifiedTextRead(false, null, null, "file_changed_during_read");
+                }
+
+                offset += read;
+            }
+
+            if (stream.ReadByte() != -1)
+            {
+                return new VerifiedTextRead(false, null, null, "file_changed_during_read");
+            }
+
+            var after = GetFileInformation(stream.SafeFileHandle);
+            var finalPathAfterRead = GetFinalPath(stream.SafeFileHandle);
+            if (before.NumberOfLinks != after.NumberOfLinks ||
+                sizeBefore != CombineFileSize(after) ||
+                before.LastWriteTime.dwHighDateTime != after.LastWriteTime.dwHighDateTime ||
+                before.LastWriteTime.dwLowDateTime != after.LastWriteTime.dwLowDateTime ||
+                !IsWithinWorkspace(finalPathAfterRead, workspaceFinalPath))
+            {
+                return new VerifiedTextRead(false, null, null, "file_changed_or_moved_during_read");
+            }
+
+            var digest = Convert.ToHexString(SHA256.HashData(buffer)).ToLowerInvariant();
+            if (!string.Equals(digest, expectedSha256, StringComparison.Ordinal))
+            {
+                return new VerifiedTextRead(false, null, digest, "snapshot_hash_mismatch");
+            }
+
+            var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+            var firstByte = buffer.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }) ? 3 : 0;
+            var text = encoding.GetString(buffer, firstByte, buffer.Length - firstByte);
+            return new VerifiedTextRead(true, text, digest, null);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return new VerifiedTextRead(false, null, null, "access_denied");
+        }
+        catch (DecoderFallbackException)
+        {
+            return new VerifiedTextRead(false, null, null, "invalid_utf8");
+        }
+        catch (Win32Exception ex)
+        {
+            return new VerifiedTextRead(false, null, null, ex.NativeErrorCode == 5 ? "access_denied" : "file_open_failed");
+        }
+        catch (IOException)
+        {
+            return new VerifiedTextRead(false, null, null, "file_read_failed");
+        }
+    }
+
 }
