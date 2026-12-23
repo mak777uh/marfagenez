@@ -1170,7 +1170,7 @@ public sealed class CodeIndexStore
         var coverage = index.Coverage;
         if (coverage.Language != "csharp" ||
             coverage.ParserId != "roslyn-csharp-5.13.0" ||
-            coverage.SemanticContextState is not ("PROJECT_CONFIGURATION_NOT_EVALUATED" or "RUNTIME_REFERENCES_ONLY") ||
+            coverage.SemanticContextState is not ("PROJECT_CONFIGURATION_NOT_EVALUATED" or "PROJECT_BOUNDARY_AMBIGUOUS" or "RUNTIME_REFERENCES_ONLY") ||
             !IsSha256(coverage.DiagnosticsDigest))
         {
             throw new ArgumentException("C# parser coverage metadata is invalid.", nameof(index));
