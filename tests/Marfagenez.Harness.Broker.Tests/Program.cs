@@ -1,3 +1,4 @@
+using System.Text;
 using Marfagenez.Harness.Broker;
 
 internal static class Program
@@ -32,6 +33,7 @@ internal static class Program
             Denied(Request(), null, authority, BrokerDenyReason.BindingUnavailable);
             Denied(Request(), binding, CreateAuthority(digest: new string('c', 64)), BrokerDenyReason.BindingMismatch);
             Denied(Request(declaredBytes: -1), binding, authority, BrokerDenyReason.InvalidRequest);
+            TestWireCodec();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization assertions.");
             return 0;
@@ -41,6 +43,64 @@ internal static class Program
             Console.Error.WriteLine(exception);
             return 1;
         }
+    }
+
+    private static void TestWireCodec()
+    {
+        const string valid = """
+            {"schemaVersion":1,"taskId":"task-1","runId":"run-1","attempt":1,
+             "operationId":"00000000-0000-0000-0000-000000000001",
+             "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+             "operation":"task.describe","arguments":{}}
+            """;
+        var parsed = BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid));
+        Assert(parsed.IsValid && parsed.Request?.Operation == BrokerOperations.TaskDescribe,
+            "A valid v1 task.describe envelope is decoded.");
+
+        const string evidence = """
+            {"schemaVersion":1,"taskId":"task-1","runId":"run-1","attempt":1,
+             "operationId":"00000000-0000-0000-0000-000000000002",
+             "bindingDigest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+             "operation":"evidence.read",
+             "arguments":{"sourceId":"source-A","startLine":2,"endLine":8,"maxBytes":4096}}
+            """;
+        Assert(BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(evidence)).IsValid,
+            "Evidence reads require a bounded opaque source locator and valid line/byte ranges.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"arguments\":{}", "\"arguments\":{},\"extra\":true", StringComparison.Ordinal))).IsValid,
+            "Unknown top-level properties are rejected.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"arguments\":{}", "\"arguments\":{},\"arguments\":{}", StringComparison.Ordinal))).IsValid,
+            "Duplicate JSON properties are rejected rather than relying on last-value-wins parsing.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"operation\":\"task.describe\"", "\"operation\":\"shell.exec\"", StringComparison.Ordinal))).IsValid,
+            "Unknown operation names are rejected.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"arguments\":{}", "\"arguments\":{\"unexpected\":1}", StringComparison.Ordinal))).IsValid,
+            "Operation-specific unknown arguments are rejected.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"operationId\":\"00000000-0000-0000-0000-000000000001\"",
+            "\"operationId\":\"not-a-uuid\"", StringComparison.Ordinal))).IsValid,
+            "Non-UUID operation identifiers are rejected.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"schemaVersion\":1", "\"schemaVersion\":2", StringComparison.Ordinal))).IsValid,
+            "Unknown schema versions are rejected.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes(valid.Replace(
+            "\"arguments\":{}", "\"arguments\":{\"maxBytes\":0}", StringComparison.Ordinal))).IsValid,
+            "Arguments are validated against the selected operation, not just the envelope.");
+
+        Assert(!BrokerWireCodec.Parse(Encoding.UTF8.GetBytes("{")).IsValid,
+            "Malformed JSON is rejected without escaping the parser boundary.");
+
+        Assert(!BrokerWireCodec.Parse(new byte[BrokerWireCodec.MaximumRequestBytes + 1]).IsValid,
+            "Oversized wire requests are rejected before JSON parsing.");
     }
 
     private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null)
