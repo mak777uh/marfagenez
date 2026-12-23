@@ -153,6 +153,9 @@ internal static class Program
                 await connection.OpenAsync();
                 await using var downgrade = connection.CreateCommand();
                 downgrade.CommandText = """
+                    DROP TABLE broker_outbox_dispatch_events;
+                    DROP TABLE broker_outbox_dispatch_attempts;
+                    DROP TABLE broker_outbox_audit;
                     DROP TABLE broker_outbox;
                     DROP TABLE broker_run_lifecycle_audit;
                     DROP TABLE broker_run_capabilities;
