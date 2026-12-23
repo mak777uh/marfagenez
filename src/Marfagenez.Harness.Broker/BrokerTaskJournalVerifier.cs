@@ -56,7 +56,7 @@ public sealed partial class BrokerIdempotencyLedger
         {
             entries.Transaction = transaction;
             entries.CommandText = """
-                SELECT sequence, record_type, CAST(actor_agent_id AS BLOB), lease_epoch,
+                SELECT sequence, CAST(record_type AS BLOB), CAST(actor_agent_id AS BLOB), lease_epoch,
                        checkpoint_sequence, canonical_payload, CAST(payload_digest AS BLOB),
                        CAST(previous_hash AS BLOB), CAST(event_hash AS BLOB),
                        CAST(occurred_at_utc AS BLOB)
@@ -72,7 +72,7 @@ public sealed partial class BrokerIdempotencyLedger
                 if (sequence != expectedSequence)
                     return new(false, "JOURNAL_SEQUENCE_GAP", verified, previousHash);
 
-                var recordType = reader.GetString(1);
+                var recordType = ReadStrictText(reader, 1);
                 var actorAgentId = ReadStrictNullableText(reader, 2);
                 var leaseEpoch = reader.IsDBNull(3) ? null : reader.GetInt64(3);
                 var checkpointSequence = reader.IsDBNull(4) ? null : reader.GetInt64(4);
@@ -134,23 +134,40 @@ public sealed partial class BrokerIdempotencyLedger
         if (state is "Completed" or "Failed" or "Cancelled")
             return BrokerTaskJournalRecoveryState.VerifiedTerminal;
 
-        await using var lease = connection.CreateCommand();
-        lease.Transaction = transaction;
-        lease.CommandText = """
-            SELECT COUNT(*)
-            FROM broker_task_agents AS agent
-            JOIN broker_task_agent_leases AS lease
-              ON lease.agent_id = agent.agent_id
-             AND lease.lease_epoch = agent.lease_epoch
-            WHERE agent.task_run_id = $task_run_id
-              AND agent.state IN ('Active', 'Waiting')
-              AND lease.state = 'Active'
-              AND lease.expires_at_utc > $now;
-            """;
-        lease.Parameters.AddWithValue("$task_run_id", taskRunId);
-        lease.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        var activeLeases = Convert.ToInt64(
-            await lease.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+        var now = DateTimeOffset.UtcNow;
+        var activeLeases = 0;
+        await using (var lease = connection.CreateCommand())
+        {
+            lease.Transaction = transaction;
+            lease.CommandText = """
+                SELECT lease.expires_at_utc
+                FROM broker_task_agents AS agent
+                JOIN broker_task_agent_leases AS lease
+                  ON lease.agent_id = agent.agent_id
+                 AND lease.lease_epoch = agent.lease_epoch
+                WHERE agent.task_run_id = $task_run_id
+                  AND agent.state IN ('Active', 'Waiting')
+                  AND lease.state = 'Active';
+                """;
+            lease.Parameters.AddWithValue("$task_run_id", taskRunId);
+            await using var reader = await lease.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                try
+                {
+                    var expiry = DateTimeOffset.Parse(
+                        reader.GetString(0), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+                    if (expiry > now)
+                        activeLeases++;
+                }
+                catch (FormatException)
+                {
+                    return BrokerTaskJournalRecoveryState.RecoveryRequired;
+                }
+            }
+        }
+
         return activeLeases > 0
             ? BrokerTaskJournalRecoveryState.AwaitingHostProcessVerification
             : BrokerTaskJournalRecoveryState.RecoveryRequired;
