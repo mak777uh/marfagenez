@@ -68,10 +68,10 @@ public sealed partial class BrokerIdempotencyLedger
         await using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
-            command.CommandText = "SELECT task_run_id FROM broker_task_runs ORDER BY task_run_id COLLATE BINARY;";
+            command.CommandText = "SELECT CAST(task_run_id AS BLOB) FROM broker_task_runs ORDER BY task_run_id COLLATE BINARY;";
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
-                taskRunIds.Add(reader.GetString(0));
+                taskRunIds.Add(ReadStrictText(reader, 0));
         }
 
         foreach (var taskRunId in taskRunIds)
@@ -207,9 +207,10 @@ public sealed partial class BrokerIdempotencyLedger
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
-            SELECT sequence, task_run_id, revision, event_type, actor_agent_id,
-                   prior_state, next_state, payload_digest, occurred_at_utc,
-                   previous_hash, event_hash
+            SELECT sequence, CAST(task_run_id AS BLOB), revision, CAST(event_type AS BLOB),
+                   CAST(actor_agent_id AS BLOB), CAST(prior_state AS BLOB), CAST(next_state AS BLOB),
+                   CAST(payload_digest AS BLOB), CAST(occurred_at_utc AS BLOB),
+                   CAST(previous_hash AS BLOB), CAST(event_hash AS BLOB)
             FROM broker_task_events
             WHERE task_run_id = $task_run_id
             ORDER BY sequence;
@@ -223,18 +224,18 @@ public sealed partial class BrokerIdempotencyLedger
             using var row = new MemoryStream();
             row.WriteByte(1);
             WriteInt64Field(row, 1, sequence);
-            WriteStringField(row, 2, reader.GetString(1));
+            WriteStringField(row, 2, ReadStrictText(reader, 1));
             WriteInt64Field(row, 3, reader.GetInt64(2));
-            WriteStringField(row, 4, reader.GetString(3));
-            WriteNullableStringField(row, 5, reader.IsDBNull(4) ? null : reader.GetString(4));
-            WriteNullableStringField(row, 6, reader.IsDBNull(5) ? null : reader.GetString(5));
-            WriteNullableStringField(row, 7, reader.IsDBNull(6) ? null : reader.GetString(6));
-            WriteStringField(row, 8, reader.GetString(7));
-            WriteStringField(row, 9, NormalizeLegacyTimestamp(reader.GetString(8)));
-            WriteStringField(row, 10, reader.GetString(9));
-            WriteStringField(row, 11, reader.GetString(10));
+            WriteStringField(row, 4, ReadStrictText(reader, 3));
+            WriteNullableStringField(row, 5, ReadStrictNullableText(reader, 4));
+            WriteNullableStringField(row, 6, ReadStrictNullableText(reader, 5));
+            WriteNullableStringField(row, 7, ReadStrictNullableText(reader, 6));
+            WriteStringField(row, 8, ReadStrictText(reader, 7));
+            WriteStringField(row, 9, NormalizeLegacyTimestamp(ReadStrictText(reader, 8)));
+            WriteStringField(row, 10, ReadStrictText(reader, 9));
+            WriteStringField(row, 11, ReadStrictText(reader, 10));
             rows.Add(new LegacyJournalRow(1,
-                reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
+                ReadStrictNullableText(reader, 4) ?? string.Empty,
                 sequence, row.ToArray()));
             count++;
         }
@@ -251,9 +252,10 @@ public sealed partial class BrokerIdempotencyLedger
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
-            SELECT task_run_id, agent_id, checkpoint_sequence, lease_epoch, phase,
-                   payload_json, payload_digest, canonical_sha256, created_at_utc,
-                   previous_hash, event_hash
+            SELECT CAST(task_run_id AS BLOB), CAST(agent_id AS BLOB), checkpoint_sequence,
+                   lease_epoch, CAST(phase AS BLOB), CAST(payload_json AS BLOB),
+                   CAST(payload_digest AS BLOB), CAST(canonical_sha256 AS BLOB),
+                   CAST(created_at_utc AS BLOB), CAST(previous_hash AS BLOB), CAST(event_hash AS BLOB)
             FROM broker_task_checkpoints
             WHERE task_run_id = $task_run_id
             ORDER BY agent_id COLLATE BINARY, checkpoint_sequence;
@@ -263,26 +265,35 @@ public sealed partial class BrokerIdempotencyLedger
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            var agentId = reader.GetString(1);
+            var agentId = ReadStrictText(reader, 1);
             var sequence = reader.GetInt64(2);
             using var row = new MemoryStream();
             row.WriteByte(2);
-            WriteStringField(row, 1, reader.GetString(0));
+            WriteStringField(row, 1, ReadStrictText(reader, 0));
             WriteStringField(row, 2, agentId);
             WriteInt64Field(row, 3, sequence);
             WriteInt64Field(row, 4, reader.GetInt64(3));
-            WriteStringField(row, 5, reader.GetString(4));
-            WriteStringField(row, 6, reader.GetString(5));
-            WriteStringField(row, 7, reader.GetString(6));
-            WriteStringField(row, 8, reader.GetString(7));
-            WriteStringField(row, 9, NormalizeLegacyTimestamp(reader.GetString(8)));
-            WriteStringField(row, 10, reader.GetString(9));
-            WriteStringField(row, 11, reader.GetString(10));
+            WriteStringField(row, 5, ReadStrictText(reader, 4));
+            WriteStringField(row, 6, ReadStrictText(reader, 5));
+            WriteStringField(row, 7, ReadStrictText(reader, 6));
+            WriteStringField(row, 8, ReadStrictText(reader, 7));
+            WriteStringField(row, 9, NormalizeLegacyTimestamp(ReadStrictText(reader, 8)));
+            WriteStringField(row, 10, ReadStrictText(reader, 9));
+            WriteStringField(row, 11, ReadStrictText(reader, 10));
             rows.Add(new LegacyJournalRow(2, agentId, sequence, row.ToArray()));
             count++;
         }
         return count;
     }
+
+    private static string ReadStrictText(SqliteDataReader reader, int ordinal)
+    {
+        var bytes = (byte[])reader.GetValue(ordinal);
+        return StrictUtf8.GetString(bytes);
+    }
+
+    private static string? ReadStrictNullableText(SqliteDataReader reader, int ordinal) =>
+        reader.IsDBNull(ordinal) ? null : ReadStrictText(reader, ordinal);
 
     private static string NormalizeLegacyTimestamp(string value)
     {
