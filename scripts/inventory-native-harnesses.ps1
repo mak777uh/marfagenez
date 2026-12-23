@@ -1,0 +1,250 @@
+[CmdletBinding()]
+param(
+    [string]$OutputPath
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+# H0 discovery only. This script never launches a harness, reads its configuration,
+# accesses credential/session stores, installs software, or changes machine state.
+$maximumHashBytes = 512MB
+
+$candidates = @(
+    [pscustomobject]@{ Id = 'codex'; DisplayName = 'OpenAI Codex'; Commands = @('codex'); RegistryPattern = '(?i)\bcodex\b' },
+    [pscustomobject]@{ Id = 'deepseek-harness'; DisplayName = 'DeepSeek Harness'; Commands = @('dsh', 'deepseek-harness'); RegistryPattern = '(?i)deepseek\s+harness|\bdeepseek\s+agent\b' },
+    [pscustomobject]@{ Id = 'antigravity-cli'; DisplayName = 'Antigravity CLI'; Commands = @('antigravity', 'agy'); RegistryPattern = '(?i)\bantigravity\b' },
+    [pscustomobject]@{ Id = 'goose'; DisplayName = 'Goose'; Commands = @('goose'); RegistryPattern = '(?i)\bgoose\b' },
+    [pscustomobject]@{ Id = 'opencode'; DisplayName = 'OpenCode'; Commands = @('opencode'); RegistryPattern = '(?i)\bopencode\b' },
+    [pscustomobject]@{ Id = 'gemini-cli'; DisplayName = 'Gemini CLI'; Commands = @('gemini'); RegistryPattern = '(?i)gemini\s+cli|google\s+gemini' },
+    [pscustomobject]@{ Id = 'claude-code'; DisplayName = 'Claude Code'; Commands = @('claude'); RegistryPattern = '(?i)claude\s+code' }
+)
+
+function Get-ExecutableEvidence {
+    param(
+        [Parameter(Mandatory)]
+        [System.Management.Automation.CommandInfo]$Command
+    )
+
+    $path = [string]$Command.Path
+    if ([string]::IsNullOrWhiteSpace($path)) {
+        $path = [string]$Command.Source
+    }
+
+    $record = [ordered]@{
+        CommandName = [string]$Command.Name
+        CommandType = [string]$Command.CommandType
+        Path = $path
+        FileLength = $null
+        FileVersion = $null
+        ProductVersion = $null
+        Sha256 = $null
+        HashState = 'NOT_CHECKED'
+        IsReparsePoint = $null
+        SignatureStatus = 'NOT_CHECKED'
+        SignerSubject = $null
+    }
+
+    if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        $record.HashState = 'PATH_NOT_A_FILE'
+        return [pscustomobject]$record
+    }
+
+    try {
+        $attributes = [System.IO.File]::GetAttributes($path)
+        $isReparsePoint = ($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+        $record.IsReparsePoint = $isReparsePoint
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        $record.FileLength = [long]$item.Length
+
+        if ($isReparsePoint) {
+            $record.HashState = 'SKIPPED_REPARSE_POINT'
+            $record.SignatureStatus = 'SKIPPED_REPARSE_POINT'
+            return [pscustomobject]$record
+        }
+
+        if ($item.Length -le $maximumHashBytes) {
+            try {
+                $record.Sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+                $record.HashState = 'HASHED'
+            }
+            catch {
+                $record.HashState = 'HASH_ERROR'
+            }
+        }
+        else {
+            $record.HashState = 'SKIPPED_FILE_TOO_LARGE'
+        }
+
+        $extension = [System.IO.Path]::GetExtension($path)
+        if ($extension -in @('.exe', '.dll')) {
+            try {
+                $version = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($path)
+                $record.FileVersion = $version.FileVersion
+                $record.ProductVersion = $version.ProductVersion
+            }
+            catch {
+                # Version metadata is advisory and does not change discovery status.
+            }
+        }
+
+        if ($extension -in @('.exe', '.dll', '.ps1', '.psm1')) {
+            try {
+                $signature = Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
+                $record.SignatureStatus = [string]$signature.Status
+                if ($null -ne $signature.SignerCertificate) {
+                    $record.SignerSubject = [string]$signature.SignerCertificate.Subject
+                }
+            }
+            catch {
+                $record.SignatureStatus = 'SIGNATURE_QUERY_ERROR'
+            }
+        }
+        else {
+            $record.SignatureStatus = 'NOT_APPLICABLE'
+        }
+    }
+    catch {
+        $record.HashState = 'METADATA_ERROR'
+    }
+
+    return [pscustomobject]$record
+}
+
+$registryLocations = @(
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+)
+
+$registeredProducts = [System.Collections.Generic.List[object]]::new()
+foreach ($registryLocation in $registryLocations) {
+    $entries = @()
+    try {
+        $entries = @(Get-ItemProperty -Path $registryLocation -ErrorAction SilentlyContinue)
+    }
+    catch {
+        continue
+    }
+
+    foreach ($entry in $entries) {
+        $displayName = [string]$entry.DisplayName
+        if ([string]::IsNullOrWhiteSpace($displayName)) {
+            continue
+        }
+
+        foreach ($candidate in $candidates) {
+            if ($displayName -match $candidate.RegistryPattern) {
+                $registeredProducts.Add([pscustomobject]@{
+                    CandidateId = $candidate.Id
+                    DisplayName = $displayName
+                    DisplayVersion = [string]$entry.DisplayVersion
+                    Publisher = [string]$entry.Publisher
+                    InstallLocation = [string]$entry.InstallLocation
+                    RegistryScope = if ($registryLocation.StartsWith('HKLM:', [StringComparison]::OrdinalIgnoreCase)) { 'HKLM' } else { 'HKCU' }
+                })
+                break
+            }
+        }
+    }
+}
+
+$candidateResults = foreach ($candidate in $candidates) {
+    $commandEvidence = [System.Collections.Generic.List[object]]::new()
+    $seenPaths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+
+    foreach ($commandName in $candidate.Commands) {
+        $resolvedCommands = @()
+        try {
+            $resolvedCommands = @(
+                Get-Command -Name $commandName -All -ErrorAction SilentlyContinue |
+                    Where-Object { $_.CommandType -in @('Application', 'ExternalScript') }
+            )
+        }
+        catch {
+            $resolvedCommands = @()
+        }
+
+        foreach ($resolvedCommand in $resolvedCommands) {
+            $resolvedPath = [string]$resolvedCommand.Path
+            if ([string]::IsNullOrWhiteSpace($resolvedPath)) {
+                $resolvedPath = [string]$resolvedCommand.Source
+            }
+
+            if (-not [string]::IsNullOrWhiteSpace($resolvedPath) -and $seenPaths.Add($resolvedPath)) {
+                $commandEvidence.Add((Get-ExecutableEvidence -Command $resolvedCommand))
+            }
+        }
+    }
+
+    $candidateRegistry = @($registeredProducts | Where-Object { $_.CandidateId -eq $candidate.Id })
+    [pscustomobject]@{
+        Id = $candidate.Id
+        DisplayName = $candidate.DisplayName
+        DiscoveryAliases = @($candidate.Commands)
+        PathCommands = @($commandEvidence)
+        RegisteredProducts = $candidateRegistry
+        DiscoveryState = if ($commandEvidence.Count -gt 0 -or $candidateRegistry.Count -gt 0) { 'CANDIDATE_PRESENT' } else { 'NOT_FOUND_BY_THIS_DISCOVERY' }
+    }
+}
+
+$os = $null
+try {
+    $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
+}
+catch {
+    # Preserve the inventory even if WMI/CIM metadata is unavailable.
+}
+
+$report = [ordered]@{
+    SchemaVersion = 1
+    CapturedAtUtc = [DateTimeOffset]::UtcNow.ToString('O')
+    Platform = [ordered]@{
+        IsWindows = [System.OperatingSystem]::IsWindows()
+        OSName = if ($null -ne $os) { [string]$os.Caption } else { 'UNKNOWN' }
+        OSVersion = if ($null -ne $os) { [string]$os.Version } else { 'UNKNOWN' }
+        OSBuild = if ($null -ne $os) { [string]$os.BuildNumber } else { 'UNKNOWN' }
+        OSArchitecture = if ($null -ne $os) { [string]$os.OSArchitecture } else { 'UNKNOWN' }
+        ProcessArchitecture = [string][System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+        PowerShellVersion = $PSVersionTable.PSVersion.ToString()
+        PowerShellEdition = [string]$PSVersionTable.PSEdition
+    }
+    Collection = [ordered]@{
+        Mode = 'READ_ONLY_H0_DISCOVERY'
+        VersionCommandsExecuted = $false
+        HarnessExecutablesLaunched = $false
+        ConfigurationFilesRead = $false
+        CredentialStoresRead = $false
+        NativeSessionStoresRead = $false
+        NetworkAccessPerformed = $false
+        SoftwareInstalledOrUpdated = $false
+        MachineStateChanged = $false
+        Evidence = 'PATH command metadata, executable SHA-256/version/signature metadata, and standard HKLM/HKCU uninstall DisplayName/DisplayVersion/Publisher/InstallLocation only.'
+    }
+    Candidates = @($candidateResults)
+    Limitations = @(
+        'Command aliases and uninstall display names are heuristic discovery hints; NOT_FOUND_BY_THIS_DISCOVERY does not prove that a harness is absent.',
+        'No harness --version command was executed. File version metadata may be absent or differ from the product release version.',
+        'No configuration, model/provider settings, credentials, plugin/skill manifests, session history, subagent settings or permission state were read.',
+        'No transport, lifecycle, cancellation, resume, event-coverage, sandbox or capability conformance has been tested. This is only H0 installation discovery, not harness approval.'
+    )
+}
+
+$json = $report | ConvertTo-Json -Depth 10
+if (-not [string]::IsNullOrWhiteSpace($OutputPath)) {
+    if (-not [System.IO.Path]::IsPathFullyQualified($OutputPath)) {
+        throw 'OutputPath must be an absolute path.'
+    }
+
+    $parentDirectory = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($OutputPath))
+    if ([string]::IsNullOrWhiteSpace($parentDirectory) -or -not (Test-Path -LiteralPath $parentDirectory -PathType Container)) {
+        throw 'OutputPath parent directory must already exist.'
+    }
+
+    [System.IO.File]::WriteAllText(
+        [System.IO.Path]::GetFullPath($OutputPath),
+        $json + [Environment]::NewLine,
+        [System.Text.UTF8Encoding]::new($false))
+}
+
+Write-Output $json
