@@ -144,7 +144,7 @@ public sealed class BrokerEvidenceSnapshotCatalog
         {
             if (!_snapshots.TryGetValue(request.SourceId, out snapshot))
                 return BrokerEvidenceReadResult.Failure(BrokerEvidenceReadDisposition.Unknown,
-                    BrokerDenyReason.InvalidRequest);
+                    BrokerDenyReason.SourceNotFound);
         }
 
         var bytes = snapshot.Bytes;
@@ -161,7 +161,7 @@ public sealed class BrokerEvidenceSnapshotCatalog
 
         if (request.Offset >= bytes.LongLength)
             return new BrokerEvidenceReadResult(BrokerEvidenceReadDisposition.Read, BrokerDenyReason.None,
-                descriptor, request.Offset, Array.Empty<byte>(), request.Offset == bytes.LongLength,
+                descriptor, request.Offset, Array.Empty<byte>(), false,
                 bytes.LongLength);
 
         var count = (int)Math.Min(request.MaximumBytes, bytes.LongLength - request.Offset);
