@@ -411,6 +411,32 @@ public sealed class BrokerIdempotencyLedger
             await using var migration = connection.CreateCommand();
             migration.Transaction = transaction;
             migration.CommandText = """
+                ALTER TABLE broker_audit RENAME TO broker_audit_v1;
+
+                CREATE TABLE broker_audit (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    operation_id TEXT NOT NULL,
+                    request_digest TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    outcome TEXT NOT NULL CHECK(outcome IN
+                        ('COMPLETED', 'REPLAYED', 'IDEMPOTENCY_CONFLICT', 'ABORTED', 'DENIED')),
+                    response_digest TEXT NULL,
+                    occurred_at_utc TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL CHECK(length(previous_hash) = 64),
+                    event_hash TEXT NOT NULL CHECK(length(event_hash) = 64)
+                );
+
+                INSERT INTO broker_audit
+                    (sequence, run_id, operation_id, request_digest, operation, outcome,
+                     response_digest, occurred_at_utc, previous_hash, event_hash)
+                SELECT sequence, run_id, operation_id, request_digest, operation, outcome,
+                       response_digest, occurred_at_utc, previous_hash, event_hash
+                FROM broker_audit_v1;
+
+                DROP TABLE broker_audit_v1;
+                CREATE INDEX broker_audit_run_sequence ON broker_audit(run_id, sequence);
+
                 CREATE TABLE broker_runs (
                     run_id TEXT PRIMARY KEY,
                     task_id TEXT NOT NULL,
