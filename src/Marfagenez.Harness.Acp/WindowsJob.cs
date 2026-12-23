@@ -10,15 +10,23 @@ internal sealed class WindowsJob : IDisposable
 {
     private const int JobObjectBasicAccountingInformationClass = 1;
     private const int JobObjectExtendedLimitInformationClass = 9;
+    private const uint ActiveProcessLimitFlag = 0x00000008;
+    private const uint JobMemoryLimitFlag = 0x00000200;
     private const uint KillOnJobClose = 0x00002000;
     private SafeJobHandle? _handle;
 
     private WindowsJob(SafeJobHandle handle) => _handle = handle;
 
-    public static WindowsJob CreateConfigured()
+    public static WindowsJob CreateConfigured(int maximumActiveProcesses, long maximumJobMemoryBytes)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Windows Job Objects require Windows.");
+        if (maximumActiveProcesses is < 1 or > 256)
+            throw new ArgumentOutOfRangeException(nameof(maximumActiveProcesses));
+        if (maximumJobMemoryBytes is < 268_435_456 or > 68_719_476_736)
+            throw new ArgumentOutOfRangeException(nameof(maximumJobMemoryBytes));
+        if (UIntPtr.Size == 4 && maximumJobMemoryBytes > uint.MaxValue)
+            throw new PlatformNotSupportedException("The configured job memory limit requires a 64-bit Windows process.");
 
         var handle = CreateJobObjectW(IntPtr.Zero, null);
         if (handle.IsInvalid)
@@ -31,7 +39,12 @@ internal sealed class WindowsJob : IDisposable
         {
             var limits = new JobObjectExtendedLimitInformation
             {
-                BasicLimitInformation = new JobObjectBasicLimitInformation { LimitFlags = KillOnJobClose }
+                BasicLimitInformation = new JobObjectBasicLimitInformation
+                {
+                    LimitFlags = KillOnJobClose | ActiveProcessLimitFlag | JobMemoryLimitFlag,
+                    ActiveProcessLimit = checked((uint)maximumActiveProcesses)
+                },
+                JobMemoryLimit = new UIntPtr(checked((ulong)maximumJobMemoryBytes))
             };
             var size = checked((uint)Marshal.SizeOf<JobObjectExtendedLimitInformation>());
             if (!SetInformationJobObject(handle, JobObjectExtendedLimitInformationClass, ref limits, size))
@@ -48,7 +61,7 @@ internal sealed class WindowsJob : IDisposable
     public static WindowsJob CreateAndAssign(Process process)
     {
         ArgumentNullException.ThrowIfNull(process);
-        var job = CreateConfigured();
+        var job = CreateConfigured(64, 4L * 1024 * 1024 * 1024);
         try
         {
             job.AssignAndVerify(process.Handle);

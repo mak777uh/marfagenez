@@ -1,6 +1,6 @@
 # Windows Job Object process-tree lifecycle probe
 
-Status: implementation contract; no runtime result is claimed by this document.
+Status: the separate WindowsIsolation JobTreeProbe contains a runtime child/grandchild membership, explicit termination, last-handle-close and breakaway probe. The ACP adapter additionally gains per-harness process and memory limits in this change; exact-head CI evidence is pending.
 
 ## Purpose
 
@@ -87,3 +87,12 @@ A pass proves only the tested Windows Job Object process-tree lifecycle behavior
 ## Breakaway probe extension (2026-12-23)
 
 The runtime probe now attempts to create a suspended child with `CREATE_BREAKAWAY_FROM_JOB` from the process already assigned to the probe Job Object. If the original CI runner was not itself in an outer Job Object, the attempt must fail with `ERROR_ACCESS_DENIED (5)`; an unexpected successful creation is terminated while still suspended and fails the gate. If the original runner was already in an outer Job Object, the result is explicitly marked `inconclusive-parent-already-in-job` rather than attributing the denial to the probe Job Object. The outer-job state is sampled by the unsandboxed parent before it creates the probe job. This is a narrow cooperative policy test, not a proof against hostile kernel/native attacks or an H4 boundary.
+
+
+## Resource-limit extension (2026-12-24)
+
+The ACP launch policy now configures each Job Object with three limits: KILL_ON_JOB_CLOSE, ACTIVE_PROCESS, and JOB_MEMORY. The default profile is 64 active processes and 4 GiB job memory. The launch spec allows 1–256 active processes and 256 MiB–64 GiB job memory; invalid or non-representable limits fail before process creation. Breakaway remains disabled.
+
+A runtime regression test launches a mock ACP root with an active-process limit of one and asks it to create a child. The child creation must be denied by Windows while the root remains active. This proves the configured active-process limit on the tested runner. The job memory limit is now configured but does not yet have an independent memory-pressure/commit-limit acceptance test; do not mark memory enforcement verified until that probe exists.
+
+These are per-harness process-tree limits, not whole-machine reservations. CPU rate, per-process memory, disk usage, handle count, and I/O bandwidth remain separate controls and are not claimed as enforced by this extension.
