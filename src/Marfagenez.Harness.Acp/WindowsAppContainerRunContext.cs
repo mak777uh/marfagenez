@@ -154,6 +154,8 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         var source = Path.GetFullPath(sourceDirectory);
         if (!Directory.Exists(source))
             throw new DirectoryNotFoundException(source);
+        if (IsWithinPath(source, RootPath) || IsWithinPath(RootPath, source))
+            throw new ArgumentException("Staging source cannot overlap the per-run AppContainer root.", nameof(sourceDirectory));
         if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Staging refuses a reparse-point source directory.");
         var destination = Path.Combine(WorkspacePath, destinationName);
@@ -229,6 +231,14 @@ public sealed class WindowsAppContainerRunContext : IDisposable
             throw new InvalidOperationException("AppContainer run-context cleanup was incomplete.", cleanupError);
     }
 
+    private static bool IsWithinPath(string path, string root)
+    {
+        var fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return string.Equals(fullPath, fullRoot, StringComparison.OrdinalIgnoreCase) ||
+            fullPath.StartsWith(fullRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void ApplyAcl(string path, params string[] entries)
     {
         var icacls = Path.Combine(Environment.SystemDirectory, "icacls.exe");
@@ -254,7 +264,11 @@ public sealed class WindowsAppContainerRunContext : IDisposable
         var stderrTask = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(10000))
         {
-            try { process.Kill(entireProcessTree: true); }
+            try
+            {
+                process.Kill(entireProcessTree: true);
+                _ = process.WaitForExit(5000);
+            }
             catch (InvalidOperationException) { }
             throw new TimeoutException("icacls.exe did not finish within 10 seconds.");
         }
