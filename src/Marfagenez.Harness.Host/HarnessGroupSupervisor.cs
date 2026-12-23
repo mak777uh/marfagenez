@@ -183,7 +183,6 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         finally
         {
             _gate.Release();
-            _gate.Dispose();
         }
     }
 
