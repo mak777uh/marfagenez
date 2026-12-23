@@ -101,11 +101,23 @@ internal static class WindowsRelativeOpenProbe
 
     private static void ValidateComponent(string component)
     {
-        if (string.IsNullOrEmpty(component) || component is "." or ".." ||
-            component.IndexOfAny(['\\', '/', ':', '\0']) >= 0 ||
-            component.EndsWith(' ') || component.EndsWith('.') ||
-            component.Any(char.IsControl))
-            throw new ArgumentException("Exactly one ordinary child name is required.", nameof(component));
+        if (string.IsNullOrEmpty(component) || component.Length > 255 ||
+            component is "." or ".." || component.EndsWith(' ') || component.EndsWith('.') ||
+            component.Any(character =>
+                !(character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or
+                  >= '0' and <= '9' or '.' or '_' or '-')))
+            throw new ArgumentException("Exactly one bounded ASCII child name is required.", nameof(component));
+
+        var deviceStem = component.Split('.')[0];
+        if (deviceStem.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
+            deviceStem.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
+            deviceStem.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
+            deviceStem.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
+            (deviceStem.Length == 4 &&
+             (deviceStem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
+              deviceStem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) &&
+             deviceStem[3] is >= '1' and <= '9'))
+            throw new ArgumentException("Reserved DOS device names are not accepted.", nameof(component));
     }
 
     [StructLayout(LayoutKind.Sequential)]
