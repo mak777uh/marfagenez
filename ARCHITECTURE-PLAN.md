@@ -1382,7 +1382,7 @@ Legacy импортируется выборочно, read-only:
 | AppContainer network | INCONCLUSIVE | PR #72 exact-head Windows CI passed; parent loopback positive control succeeded, but AppContainer connect returned INCONCLUSIVE_TIMEOUT and no child connection reached the listener | No policy-denial proof; N2 controlled non-loopback/outbound fixture and IPv4/IPv6/DNS/proxy coverage remain open |
 | Job process-tree lifecycle | PARTIAL | PR #65 runtime probe: child + grandchild membership and both `TerminateJobObject` and last-handle-close termination; PR #68 AppContainer descendant test; root ACP exit now terminates descendants | Breakaway denial is INCONCLUSIVE on hosted CI because runner already belongs to an outer Job Object; hostile breakaway/orphan/adversarial tests still required |
 | Owned code intelligence | PARTIAL | First-party contracts, snapshot/index/store/scanner/indexer/MCP broker and fixture tests exist | Final engine decision/benchmark, production freshness/rebuild/recovery and end-to-end workload proof |
-| Scientific core | IN_PROGRESS | New deterministic integer fixed-point three-process/six-constraint regenerative-cycle model, machine-readable EXP-001 config, equal-work misaligned control, analytic recovery grid and preregistered falsifiers added; Windows CI pending | Model implementation is not empirical support; no explicit material mass balance, practical agent-task transfer, Lean proof or independent reproduction yet |
+| Scientific core | IN_PROGRESS | New deterministic integer fixed-point three-process/six-constraint regenerative-cycle model, machine-readable EXP-001 config, equal-work misaligned control, analytic recovery grid and documented falsifiers added; Windows CI pending | Model implementation is not empirical support; no explicit material mass balance, practical agent-task transfer, Lean proof or independent reproduction yet |
 
 Нельзя считать выполненным: H4, production sandbox, safe filesystem CAS, complete network isolation, hostile-process/breakaway assurance, broker-required/default AppContainer policy, LPAC/restricted-token hardening, multi-harness orchestration, validated scientific runtime, empirical first-party mathematical corpus, practical task-transfer evidence and independent scientific reproduction.
 
@@ -1506,7 +1506,7 @@ Legacy импортируется выборочно, read-only:
 
 Инфраструктура не должна бесконечно вытеснять научную работу. W1–W7 идут только в объёме, который разблокирует конкретную научную задачу; научный трек развивается параллельно, как только минимальный безопасный execution path готов.
 
-- [x] Define the first root-level scientific object/evidence discipline in `science/README.md` and the EXP-001 preregistration: hypotheses, units, assumptions, predictions, control, falsifiers, results and applicability boundaries.
+- [x] Define the first root-level scientific object/evidence discipline in `science/README.md` and the EXP-001 protocol: hypotheses, units, assumptions, predictions, control, falsifiers, results and applicability boundaries. Model code preceded the written protocol; predictions were fixed before first CI execution, not before model coding.
 - [ ] Generalize this into a versioned root-level scientific object schema: definitions, quantities/units, assumptions, relations, hypotheses, predictions, protocols, observations, results, proofs, counterexamples, applicability and mappings.
 - [ ] Импортировать выбранные T1–T7 / другие frontier objects из immutable legacy с source locator, hashes и explicit evidence status; не копировать legacy runtime.
 - [ ] Разобрать определения q_template / R_trace / rho(M), их размерности, семантику, предпосылки, competing formalizations и operational measurability.
@@ -1629,7 +1629,7 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 
 **First scientific vertical — implementation in progress on `ext/science-regenerative-closure-v2`**
 - Added `Marfagenez.Science.Core`: deterministic integer fixed-point model `regenerative-cycle-v1` with three processes, three critical constraints, three decoy constraints, energy store, explicit P1→P2→P3 execution order, damage and pulse disturbance.
-- Added machine-readable EXP-001 configuration and preregistered design. The regenerative topology repairs prerequisites; the equal-work control redirects the same repair output to non-critical decoys.
+- Added machine-readable EXP-001 configuration and protocol. Model implementation preceded the written protocol; predictions/outcome rules were fixed before the first CI run, so this is not a blind pre-code preregistration. The regenerative topology repairs prerequisites; the equal-work control redirects the same repair output to non-critical decoys.
 - The registered scenario predicts 12 post-pulse recovery steps in the aligned topology and no recovery in the misaligned control within 20 steps. A small parameter grid checks the sufficient reserve/recovery bound and a one-unit-below-reserve counterexample.
 - Units: integrity permille, energy microjoules, time one discrete step. No biological parameters are fitted; the model has energy flux only and no explicit material species/mass balance.
 - This is a deterministic model result only. It is not a biological law, a life definition, empirical support or practical agent-task transfer. Exact-head Windows CI is pending.
