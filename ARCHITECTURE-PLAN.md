@@ -1789,3 +1789,13 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added a regression fixture with 80 long anonymous-type properties and asserts every extracted relation display stays within the storage contract.
 - Reapplied EXP-003 on this branch and retained both diagnostic layers. The index validator remains strict; no files or relation checks are excluded or weakened.
 - Require fresh Windows CI for the exact new head. Merge only after full CI passes and scientific output is inspected.
+
+
+### 18.24. EXP-004 open-boundary material ledger (2026-12-24)
+
+- Added integer-only material pools: raw, usable, structural, internal waste and cumulative exported waste.
+- Registered intake, conversion and repair capacities/yields, explicit waste export, and fixed update order.
+- Exact invariant: current pools plus cumulative export equal initial accounted stock plus cumulative intake. Overflow and non-zero residual fail closed.
+- Added 250-step test, closed-boundary control, zero-yield control, non-negative pool assertions, invalid-yield rejection and overflow test. The test report now includes MaterialBalanceSteps.
+- Added EXP-004 protocol/config and required-file manifest entries.
+- Scope is material bookkeeping only, not biological evidence. Next work is to validate the model in Windows CI, then connect material constraints to process activation in a separately preregistered experiment.
