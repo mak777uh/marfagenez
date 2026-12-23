@@ -648,7 +648,7 @@ public sealed class CodeIndexStore
 
         if (path == "." ||
             path.StartsWith("/", StringComparison.Ordinal) ||
-            path.Contains('\') ||
+            path.Contains('\\') ||
             path.Contains(':') ||
             path.Contains('\0') ||
             Path.IsPathRooted(path) ||
