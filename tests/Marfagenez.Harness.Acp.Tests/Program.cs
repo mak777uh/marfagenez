@@ -99,7 +99,20 @@ internal static class Program
             {
                 if (agent.Capabilities?.ProtocolVersion != 1)
                     throw new InvalidOperationException("Pinned Goose did not negotiate ACP v1.");
-                var sessionId = await agent.CreateSessionAsync(stagedWorkspace).ConfigureAwait(false);
+                string sessionId;
+                try
+                {
+                    sessionId = await agent.CreateSessionAsync(stagedWorkspace).ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                {
+                    foreach (var logPath in Directory.EnumerateFiles(gooseDataRoot, "*.log", SearchOption.AllDirectories).Take(8))
+                    {
+                        var logText = await File.ReadAllTextAsync(logPath).ConfigureAwait(false);
+                        Console.Error.WriteLine($"[GOOSE-LOG] {Path.GetRelativePath(gooseDataRoot, logPath)}: {logText[..Math.Min(logText.Length, 4096)]}");
+                    }
+                    throw new InvalidOperationException("Pinned Goose session/new failed. " + exception.Message, exception);
+                }
                 if (string.IsNullOrWhiteSpace(sessionId))
                     throw new InvalidOperationException("Pinned Goose returned an empty native session ID.");
                 Console.WriteLine($"PASS: real Goose ACP v1 initialize/session-new; agent={agent.Capabilities.AgentName ?? "unknown"}; version={agent.Capabilities.AgentVersion ?? "unknown"}.");
