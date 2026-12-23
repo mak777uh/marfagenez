@@ -169,6 +169,90 @@ try {
         throw 'Re-indexing an unchanged snapshot created a redundant generation.'
     }
 
+
+    $mcpDatabasePath = Join-Path $smokeIndexRoot 'code-index.sqlite3'
+    $mcpDatabaseHashBefore = (Get-FileHash -LiteralPath $mcpDatabasePath -Algorithm SHA256).Hash
+    $engineProject = Join-Path $RepoRoot 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj'
+    $dotnet = (Get-Command dotnet -ErrorAction Stop).Source
+    $processInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $processInfo.FileName = $dotnet
+    $processInfo.UseShellExecute = $false
+    $processInfo.RedirectStandardInput = $true
+    $processInfo.RedirectStandardOutput = $true
+    $processInfo.RedirectStandardError = $true
+    foreach ($argument in @('run', '--project', $engineProject, '--configuration', 'Release', '--no-launch-profile', '--no-restore', '--no-build', '--', 'mcp', '--workspace', $RepoRoot, '--index-root', $smokeIndexRoot)) {
+        [void]$processInfo.ArgumentList.Add($argument)
+    }
+
+    $mcpProcess = [System.Diagnostics.Process]::new()
+    $mcpProcess.StartInfo = $processInfo
+    if (-not $mcpProcess.Start()) {
+        throw 'Failed to start the read-only MCP process.'
+    }
+    $stdoutTask = $mcpProcess.StandardOutput.ReadToEndAsync()
+    $stderrTask = $mcpProcess.StandardError.ReadToEndAsync()
+    $mcpRequests = @(
+        '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1"}}}',
+        '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+        '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
+        '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code.status","arguments":{}}}',
+        '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code.symbols","arguments":{"contains":"CSharpIndexer","kind":"NamedType","limit":10}}}',
+        '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code.index","arguments":{}}}'
+    )
+    foreach ($request in $mcpRequests) {
+        $mcpProcess.StandardInput.WriteLine($request)
+    }
+    $mcpProcess.StandardInput.Close()
+
+    if (-not $mcpProcess.WaitForExit(30000)) {
+        $mcpProcess.Kill($true)
+        throw 'Read-only MCP stdio process exceeded its 30-second test bound.'
+    }
+    $mcpStdout = $stdoutTask.GetAwaiter().GetResult()
+    $mcpStderr = $stderrTask.GetAwaiter().GetResult()
+    if ($mcpProcess.ExitCode -ne 0) {
+        throw "Read-only MCP process exited with $($mcpProcess.ExitCode): $mcpStderr"
+    }
+
+    $mcpResponses = @($mcpStdout -split '\r?\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if ($mcpResponses.Count -ne 5) {
+        throw "MCP stdio returned $($mcpResponses.Count) JSON-RPC responses; expected 5."
+    }
+    $mcpJson = @($mcpResponses | ForEach-Object { $_ | ConvertFrom-Json -ErrorAction Stop })
+    if ($mcpJson[0].result.protocolVersion -ne '2025-11-25') {
+        throw 'MCP initialize did not negotiate the requested protocol version.'
+    }
+    $mcpToolNames = @($mcpJson[1].result.tools | ForEach-Object { $_.name })
+    if (-not ($mcpToolNames -contains 'code.status') -or
+        -not ($mcpToolNames -contains 'code.symbols') -or
+        -not ($mcpToolNames -contains 'code.calls') -or
+        -not ($mcpToolNames -contains 'code.references') -or
+        -not ($mcpToolNames -contains 'code.coverage') -or
+        -not ($mcpToolNames -contains 'code.files') -or
+        ($mcpToolNames -contains 'code.index')) {
+        throw 'MCP exposed an incomplete or over-privileged tool list.'
+    }
+    $mcpSymbolPayload = $mcpJson[3].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
+    if (-not $mcpSymbolPayload.status.hasActiveGeneration) {
+        throw 'MCP code.status did not return the active generation.'
+    }
+    $mcpSymbolsPayload = $mcpJson[4].result.content[0].text | ConvertFrom-Json -ErrorAction Stop
+    if (-not ($mcpSymbolsPayload.symbols | Where-Object { $_.name -eq 'CSharpIndexer' })) {
+        throw 'MCP code.symbols did not return the CSharpIndexer declaration.'
+    }
+    if (-not $mcpJson[5].result.isError) {
+        throw 'MCP accepted the forbidden code.index administrative tool.'
+    }
+    if ($mcpStdout.Contains($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $mcpStdout.Contains($smokeIndexRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw 'MCP stdout disclosed an absolute workspace or index-root path.'
+    }
+
+    $mcpDatabaseHashAfter = (Get-FileHash -LiteralPath $mcpDatabasePath -Algorithm SHA256).Hash
+    if ($mcpDatabaseHashBefore -ne $mcpDatabaseHashAfter) {
+        throw 'Read-only MCP changed the SQLite database file.'
+    }
+    Write-Host '[PASS] MCP stdio initialize/tools/list/tools/call runs read-only and rejects index administration.'
     Write-Host '[PASS] CLI index/status/file-search/symbols/calls/coverage/unchanged flow uses the owned SQLite store.'
 }
 finally {
