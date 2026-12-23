@@ -25,6 +25,7 @@ public sealed class CSharpIndexer
 
     private sealed record ParsedSource(
         FileSnapshot File,
+        string ProjectRoot,
         string Text,
         SyntaxTree Tree,
         SemanticModel SemanticModel,
@@ -39,7 +40,16 @@ public sealed class CSharpIndexer
             .ThenBy(file => file.RelativePath, StringComparer.Ordinal)
             .ToArray();
 
-        var parsed = new List<(FileSnapshot File, string Text, SyntaxTree Tree, int BytePreambleLength)>();
+        // Each nearest .csproj directory gets a separate in-memory compilation.
+        // Project files are never evaluated; build properties and project references remain unknown.
+        var projectRoots = snapshot.Files
+            .Where(file => file.RelativePath.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+            .Select(file => GetDirectoryName(file.RelativePath))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(root => root, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var parsed = new List<(FileSnapshot File, string ProjectRoot, string Text, SyntaxTree Tree, int BytePreambleLength)>();
         var diagnostics = new List<string>();
         long totalSourceBytes = 0;
         long filesFailed = 0;
@@ -87,29 +97,32 @@ public sealed class CSharpIndexer
                 parseOptions,
                 file.RelativePath);
 
-            parsed.Add((file, read.Text, tree, read.BytePreambleLength));
+            parsed.Add((file, GetProjectRoot(file.RelativePath, projectRoots), read.Text, tree, read.BytePreambleLength));
             totalSourceBytes += file.SizeBytes;
         }
 
-        var compilation = CSharpCompilation.Create(
-            assemblyName: "Marfagenez_" + snapshot.SnapshotId[..16],
-            syntaxTrees: parsed.Select(item => item.Tree),
-            references: RuntimeReferences.Value,
-            options: new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable,
-                allowUnsafe: true,
-                deterministic: true,
-                concurrentBuild: false));
+        var parsedSources = new List<ParsedSource>();
+        foreach (var projectGroup in parsed.GroupBy(item => item.ProjectRoot, StringComparer.OrdinalIgnoreCase))
+        {
+            var compilation = CSharpCompilation.Create(
+                assemblyName: "Marfagenez_" + HashText(snapshot.SnapshotId + "\n" + projectGroup.Key)[..16],
+                syntaxTrees: projectGroup.Select(item => item.Tree),
+                references: RuntimeReferences.Value,
+                options: new CSharpCompilationOptions(
+                    OutputKind.DynamicallyLinkedLibrary,
+                    nullableContextOptions: NullableContextOptions.Enable,
+                    allowUnsafe: true,
+                    deterministic: true,
+                    concurrentBuild: false));
 
-        var parsedSources = parsed
-            .Select(item => new ParsedSource(
+            parsedSources.AddRange(projectGroup.Select(item => new ParsedSource(
                 item.File,
+                item.ProjectRoot,
                 item.Text,
                 item.Tree,
                 compilation.GetSemanticModel(item.Tree, ignoreAccessibility: true),
-                item.BytePreambleLength))
-            .ToArray();
+                item.BytePreambleLength)));
+        }
 
         var symbols = new List<SymbolDefinition>();
         var relations = new List<CodeRelation>();
@@ -135,12 +148,13 @@ public sealed class CSharpIndexer
                 symbolIds[symbol] = symbolId;
                 if (!string.IsNullOrWhiteSpace(documentationId))
                 {
-                    symbolIdsByDocumentationId[documentationId!] = symbolId;
+                    symbolIdsByDocumentationId[source.ProjectRoot + "\n" + documentationId!] = symbolId;
                 }
 
                 var lineSpan = source.Tree.GetLineSpan(node.Span);
                 symbols.Add(new SymbolDefinition(
                     symbolId,
+                    source.ProjectRoot,
                     source.File.RelativePath,
                     symbol.Name,
                     qualifiedName,
@@ -157,7 +171,7 @@ public sealed class CSharpIndexer
 
         // Roslyn may give constructed generic symbols at use sites. Normalize them to the
         // original source definition before looking up the stable declaration identity.
-        string? FindSymbolId(ISymbol? symbol)
+        string? FindSymbolId(ISymbol? symbol, string projectRoot)
         {
             if (symbol is null)
             {
@@ -177,7 +191,7 @@ public sealed class CSharpIndexer
 
             var documentationId = original.GetDocumentationCommentId();
             if (documentationId is not null &&
-                symbolIdsByDocumentationId.TryGetValue(documentationId, out var documentationSymbolId))
+                symbolIdsByDocumentationId.TryGetValue(projectRoot + "\n" + documentationId, out var documentationSymbolId))
             {
                 return documentationSymbolId;
             }
@@ -207,9 +221,9 @@ public sealed class CSharpIndexer
                 var info = source.SemanticModel.GetSymbolInfo(invocation);
                 var target = info.Symbol;
                 var candidates = info.CandidateSymbols;
-                var targetId = FindSymbolId(target);
+                var targetId = FindSymbolId(target, source.ProjectRoot);
                 var sourceSymbol = source.SemanticModel.GetEnclosingSymbol(invocation.SpanStart);
-                var sourceId = FindSymbolId(sourceSymbol);
+                var sourceId = FindSymbolId(sourceSymbol, source.ProjectRoot);
                 var lineSpan = source.Tree.GetLineSpan(invocation.Span);
                 var state = "UNRESOLVED";
 
@@ -247,6 +261,7 @@ public sealed class CSharpIndexer
                     "CALLS",
                     state,
                     ResolverId,
+                    source.ProjectRoot,
                     source.File.RelativePath,
                     GetUtf8ByteOffset(source.Text, invocation.SpanStart) + source.BytePreambleLength,
                     GetUtf8ByteOffset(source.Text, invocation.Span.End) + source.BytePreambleLength,
@@ -286,6 +301,7 @@ public sealed class CSharpIndexer
                     "REFERENCES",
                     "COMPILER_RESOLVED",
                     ResolverId,
+                    source.ProjectRoot,
                     source.File.RelativePath,
                     GetUtf8ByteOffset(source.Text, identifier.SpanStart) + source.BytePreambleLength,
                     GetUtf8ByteOffset(source.Text, identifier.Span.End) + source.BytePreambleLength,
@@ -322,9 +338,14 @@ public sealed class CSharpIndexer
                 : "NO_GAPS_REPORTED";
 
         var diagnosticsDigest = HashText(string.Join("\n", diagnostics.OrderBy(item => item, StringComparer.Ordinal)));
+        var semanticContextState = projectRoots.Length > 0
+            ? "PROJECT_CONFIGURATION_NOT_EVALUATED"
+            : "RUNTIME_REFERENCES_ONLY";
+
         var coverage = new ParserCoverage(
             "csharp",
             ParserId,
+            semanticContextState,
             csharpFiles.LongLength,
             parsed.Count,
             filesFailed,
@@ -337,6 +358,23 @@ public sealed class CSharpIndexer
             diagnosticsDigest);
 
         return new CSharpIndexResult(symbols, relations, coverage);
+    }
+
+    private static string GetDirectoryName(string relativePath)
+    {
+        var separator = relativePath.LastIndexOf('/');
+        return separator < 0 ? "." : relativePath[..separator];
+    }
+
+    private static string GetProjectRoot(string relativePath, IReadOnlyList<string> projectRoots)
+    {
+        var directory = GetDirectoryName(relativePath);
+        return projectRoots
+            .Where(root => root == "." ||
+                string.Equals(directory, root, StringComparison.OrdinalIgnoreCase) ||
+                directory.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(root => root.Length)
+            .FirstOrDefault() ?? ".";
     }
 
     private static bool TryGetDeclarationSymbol(
