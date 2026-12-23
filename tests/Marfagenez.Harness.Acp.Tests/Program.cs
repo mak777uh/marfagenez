@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -21,6 +22,11 @@ internal static class Program
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--real-acp-smoke")
             return await RunRealAcpSmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+        if (args.Length > 0 && args[0] == "--mock-job-child")
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+            return 0;
+        }
         if (!OperatingSystem.IsWindows())
             return 2;
 
@@ -41,6 +47,7 @@ internal static class Program
             await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
+            await TestJobObjectEnforcesActiveProcessLimitAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
             return 0;
         }
@@ -398,6 +405,25 @@ internal static class Program
         Assert(child.HasExited, "Closing the ACP Job Object terminates descendant processes.");
     }
 
+    private static async Task TestJobObjectEnforcesActiveProcessLimitAsync(string root)
+    {
+        var reportPath = Path.Combine(root, "job-process-limit.txt");
+        var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["MFZ_ACP_JOB_LIMIT_REPORT"] = reportPath
+        };
+        await using var agent = await StartAgentAsync(
+            root, "spawn-child-limited", environmentOverrides: environment, maximumActiveProcesses: 1)
+            .ConfigureAwait(false);
+        await agent.CreateSessionAsync(root).ConfigureAwait(false);
+
+        for (var attempt = 0; attempt < 100 && !File.Exists(reportPath); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(File.Exists(reportPath), "The process-limit probe wrote its result.");
+        var result = await File.ReadAllTextAsync(reportPath).ConfigureAwait(false);
+        Assert(result.StartsWith("DENIED:", StringComparison.Ordinal),
+            $"Job Object active-process limit denies child creation instead of allowing an unbounded process tree (result={result}).");
+    }
     private static async Task TestAppContainerAcpLaunchAsync()
     {
         if (!OperatingSystem.IsWindows())
@@ -755,7 +781,9 @@ internal static class Program
         WindowsAppContainerRunContext? appContainerContext = null,
         string? executablePathOverride = null,
         string? assemblyPathOverride = null,
-        TimeSpan? initializeTimeout = null)
+        TimeSpan? initializeTimeout = null,
+        int? maximumActiveProcesses = null,
+        long? maximumJobMemoryBytes = null)
     {
         var executable = executablePathOverride ?? Environment.ProcessPath
             ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -776,7 +804,9 @@ internal static class Program
                 InitializeTimeout = initializeTimeout ?? TimeSpan.FromSeconds(5),
                 RequestTimeout = requestTimeout ?? TimeSpan.FromSeconds(10),
                 PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
-                CancellationGracePeriod = TimeSpan.FromSeconds(5)
+                CancellationGracePeriod = TimeSpan.FromSeconds(5),
+                MaximumActiveProcesses = maximumActiveProcesses ?? 64,
+                MaximumJobMemoryBytes = maximumJobMemoryBytes ?? 4L * 1024 * 1024 * 1024
             },
             policy).ConfigureAwait(false);
     }
@@ -842,6 +872,35 @@ internal static class Program
             {
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+
+                if (mode == "spawn-child-limited")
+                {
+                    var reportPath = Environment.GetEnvironmentVariable("MFZ_ACP_JOB_LIMIT_REPORT")
+                        ?? throw new InvalidOperationException("Job-limit report path is missing.");
+                    try
+                    {
+                        var childExecutable = Environment.ProcessPath
+                            ?? throw new InvalidOperationException("The mock executable path is unavailable.");
+                        var childStart = new ProcessStartInfo
+                        {
+                            FileName = childExecutable,
+                            WorkingDirectory = message.GetProperty("params").GetProperty("cwd").GetString()!,
+                            UseShellExecute = false,
+                            CreateNoWindow = true
+                        };
+                        if (string.Equals(Path.GetFileNameWithoutExtension(childExecutable), "dotnet", StringComparison.OrdinalIgnoreCase))
+                            childStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+                        childStart.ArgumentList.Add("--mock-job-child");
+                        using var child = Process.Start(childStart)
+                            ?? throw new InvalidOperationException("The limited child process did not start.");
+                        File.WriteAllText(reportPath, "SPAWNED");
+                        try { child.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                    }
+                    catch (Win32Exception exception)
+                    {
+                        File.WriteAllText(reportPath, $"DENIED:{exception.NativeErrorCode}");
+                    }
+                }
 
                 if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child")
                 {
