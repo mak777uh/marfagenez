@@ -41,6 +41,10 @@ No biological parameter values are claimed. Values are selected to create a tran
 
 `../spec/TASK-JOURNAL-CONTRACT.md` defines the kernel-owned task journal for restart recovery, structured checkpoints, main/subagent state and context compaction. `../src/Marfagenez.Harness.Broker/BrokerTaskJournalRules.cs` now implements the pure v1 checkpoint validator and state-transition rules; durable SQLite persistence and recovery remain unimplemented.
 
+## Experiment 003 — recovery-boundary map
+
+The EXP-003 protocol and 26,244-case finite-grid config challenge a conservative analytical recovery bound against the exact simulator. It reports contradicted sufficient predictions separately from recoveries outside the sufficient region; the latter are conservative misses, not failures. This remains a synthetic model check, not biological evidence.
+
 ## Next steps
 
 1. Challenge EXP-001 with alternative process orderings, asymmetric damage, reserve limits, stochastic disturbances and topology-preserving controls.
