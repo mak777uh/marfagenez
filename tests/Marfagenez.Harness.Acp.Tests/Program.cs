@@ -1021,7 +1021,7 @@ internal static class Program
         BrokerNamedPipeConnection authenticated;
         try
         {
-            authenticated = await acceptedTask.WaitAsync(TimeSpan.FromSeconds(20)).ConfigureAwait(false);
+            authenticated = await acceptedTask.WaitAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
         }
         catch (TimeoutException failure)
         {
@@ -1997,7 +1997,7 @@ internal static class Program
 
     private static async Task<int> ConnectBrokerPipeForTestAsync(string pipeName, string nonce)
     {
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(20);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
         string? lastFailure = null;
         while (DateTime.UtcNow < deadline)
         {
