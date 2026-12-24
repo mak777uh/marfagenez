@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -36,6 +37,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<string, ManagedAgent> _agents = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, AcpProcessSession> _pendingSessions = new(StringComparer.Ordinal);
     private readonly CancellationTokenSource _monitorCancellation = new();
     private readonly Task _monitorTask;
     private string? _mainAgentId;
@@ -170,6 +172,22 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Non-blocking identity check for an ACP child launched while session/new is still
+    /// in flight. StartAgentCoreAsync holds the supervisor gate through session creation,
+    /// so the pending process handle is published through a concurrent map for this
+    /// pre-lease-only check. No broker authority is granted by this method.
+    /// </summary>
+    internal bool VerifyPendingDescendantProcessIdentity(
+        string agentId,
+        int processId,
+        DateTimeOffset processStartedAtUtc)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        return _pendingSessions.TryGetValue(agentId, out var session) &&
+            session.VerifyDescendantProcessIdentity(processId, processStartedAtUtc);
     }
 
     internal async Task<bool> VerifyDescendantProcessIdentityAsync(
@@ -331,6 +349,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 
             session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
                 .ConfigureAwait(false);
+            if (!_pendingSessions.TryAdd(agentId, session))
+                throw new InvalidOperationException("A pending ACP session already exists for this agent ID.");
             var nativeSessionId = await session.CreateSessionAsync(workingDirectory, cancellationToken)
                 .ConfigureAwait(false);
             var capabilities = session.Capabilities
@@ -341,10 +361,12 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
                 capabilities.AgentName, capabilities.AgentVersion);
             var snapshot = CreateSnapshot(agent);
             _agents.Add(agentId, agent);
+            _pendingSessions.TryRemove(agentId, out _);
             return snapshot;
         }
         catch (Exception failure)
         {
+            _pendingSessions.TryRemove(agentId, out _);
             try
             {
                 if (session is not null)

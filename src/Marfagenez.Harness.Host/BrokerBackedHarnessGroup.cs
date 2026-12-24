@@ -161,9 +161,35 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
     }
     /// <summary>
-    /// Authenticates a gateway process using the package SID read from its OS token
-    /// and exact membership in the owning ACP agent's Job Object. The observed SID
-    /// must come from the trusted named-pipe peer inspector, never MCP arguments.
+    /// Pre-lease identity phase for the MCP bootstrap race: proves that the OS-authenticated
+    /// peer is a descendant of this exact ACP agent and has the expected package SID.
+    /// This grants no tool authority. The caller must keep the connection pending and
+    /// re-run VerifyGatewayPeerAsync after actor-session issuance before starting RPC dispatch.
+    /// </summary>
+    internal async Task<bool> VerifyGatewayPeerIdentityAsync(
+        string agentId,
+        int processId,
+        DateTimeOffset processStartedAtUtc,
+        string observedPackageSid,
+        string expectedPackageSid,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(observedPackageSid);
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedPackageSid);
+        if (processId <= 0 ||
+            !string.Equals(observedPackageSid, expectedPackageSid, StringComparison.Ordinal))
+            return false;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return _group.VerifyPendingDescendantProcessIdentity(
+            agentId, processId, processStartedAtUtc);
+    }
+
+    /// <summary>
+    /// Authenticates a gateway process against the live broker lease, the package SID
+    /// read from its OS token and exact membership in the owning ACP agent's Job Object.
+    /// The observed SID comes from the trusted named-pipe peer inspector, never MCP arguments.
     /// </summary>
     internal async Task<bool> VerifyGatewayPeerAsync(
         string agentId,

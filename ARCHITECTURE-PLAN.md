@@ -2124,3 +2124,45 @@ PR #111 (Support explicit MCP server registrations in ACP sessions) adds a bound
 ### PR #112 ACP v1 schema conformance correction
 
 The MCP registration serializer emits the ACP v1 stdio shape (`name`, `command`, `args`, `env: [{name,value}]`) rather than a dictionary-shaped environment object. The v2 `type: stdio` discriminator is intentionally not emitted because the pinned Goose integration is ACP v1. Environment names are rejected on case-insensitive duplicates. Exact-head Windows CI must validate this correction before merge.
+
+
+## 0.3.10. Infrastructure continuation log — 2026-12-24
+
+**ACP MCP v1 registration seam — PR #113 merged.**
+- Exact PR head `9a3174c0d80d25e126017ffba1adf099585ddcc5` passed Windows contract CI run `51499895199`.
+- Merge commit: `3bd67ada93a2c82b23cd4cc6fa68cb3c6e2e6480`.
+- Post-merge `windows-contract` check on the merge commit completed successfully.
+- The ACP adapter forwards bounded per-session MCP stdio server configuration through `session/new`, `session/load` and `session/resume`; the default remains empty.
+
+**Broker MCP protocol core — implementation in progress on `ext/broker-mcp-jsonrpc-gateway-core`.**
+- Added a transport-agnostic JSON-RPC server core with a closed three-tool surface, bounded/strict JSON parsing, duplicate-property rejection and allowlisted dispatch.
+- Added Windows ACP protocol tests for initialization, tool discovery/calls, notifications, malformed/oversize requests and unknown-tool denial.
+- Added the source file to the mandatory `run.ps1 verify` manifest and documented its security boundary.
+- This core is not yet a gateway process, authenticated pipe client, broker RPC endpoint or production dispatcher. Do not enable ACP MCP registration from this stage.
+
+**Six infrastructure workstreams — current gates:**
+1. MCP gateway transport: ACP config seam merged; MCP JSON-RPC core under validation; process executable, named-pipe client/server RPC framing and two-phase activation remain open.
+2. Broker handlers: task/evidence/checkpoint tool names are declared; production host dispatcher and actor-bound read handlers remain open. Checkpoint writer exists internally; no MCP request may call it until trusted actor binding is wired.
+3. Goose registration: still disabled by default; real Goose tool-call conformance remains open.
+4. ACP lifecycle: existing supervisor start/stop/session and job-tree behavior remains the base; gateway cancellation/disconnect/reconnect integration remains open.
+5. Recovery/storage: task journal v2 and durable quarantine exist; gateway recovery binding and persistent artifact lifecycle integration remain open.
+6. H4 acceptance: not complete. AppContainer/Job Object probes are partial; adversarial filesystem, process, handle, IPC and positive-control network tests must all pass before untrusted unattended execution.
+
+No scientific experiment was started. Infrastructure test runs are permitted. The next step after Infrastructure Definition of Done remains mathematical formulation and formalization, before scientific experiments.
+
+
+**Broker MCP transport primitives — added on the open PR #114 branch.**
+- `BrokerMcpJsonRpcServer` implements the closed MCP method/tool surface and validates per-tool top-level argument shapes before dispatch.
+- `BrokerNamedPipeRpcServer` implements bounded sequential newline framing, 30-second default dispatch timeout, cancellation and strict EOF/size handling for an already-authenticated duplex stream.
+- Tests exercise framing, CRLF handling, partial EOF, oversize rejection and request timeout.
+- These are deliberately separate primitives: neither is yet connected to the authenticated endpoint or broker authority. The PR's exact-head Windows CI is pending; no merge is authorized until it passes.
+
+
+**Two-phase gateway bootstrap correction — added to PR #114.**
+- Pre-lease identity verification now checks OS-observed package SID plus exact ACP Job descendant PID/start time, without granting tool authority.
+- The accepted connection remains pending until the post-lease `VerifyGatewayPeerAsync` check succeeds; only then may a future RPC loop dispatch requests.
+- The Windows fixture now blocks the mock ACP `session/new` response until the MCP child completes the nonce handshake, directly exercising the previously identified bootstrap ordering problem.
+- Production endpoint/RPC orchestration remains open; this is a tested identity/activation seam, not a complete Gateway.
+
+
+**Pre-lease verifier deadlock removed.** The supervisor previously held its lifecycle semaphore while waiting for ACP `session/new`, while descendant verification waited on the same semaphore. A concurrent pending-session map now publishes the started ACP session before `session/new`; the pre-lease verifier checks Job Object membership directly without waiting for session completion. The normal gated verifier remains mandatory after broker lease issuance. The mock fixture's session/new waits for the child handshake, so Windows CI exercises this ordering rather than only testing the happy path after startup.

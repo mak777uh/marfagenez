@@ -125,3 +125,32 @@ This is only the ACP configuration seam. It does not create a gateway executable
 ## ACP v1 wire-shape correction (2026-12-24)
 
 The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `env` is an array of `{ name, value }` objects. This implementation targets the pinned Goose ACP v1 handshake and intentionally does not emit the v2 `type: stdio` discriminator. Environment names are unique case-insensitively on Windows. The serializer emits the protocol v1 shape; no environment values are logged.
+
+
+## MCP JSON-RPC protocol core (2026-12-24)
+
+`BrokerMcpJsonRpcServer` is now an implemented, transport-agnostic MCP JSON-RPC core in the Host assembly.
+
+- Supports `initialize`, `ping`, `tools/list` and `tools/call`; notifications do not receive responses.
+- Exposes exactly `task.describe`, `evidence.read` and `task.checkpoint.append`. Unknown tools are rejected before reaching the dispatcher.
+- Enforces a 1 MiB message bound, JSON depth 16, unique object keys, a closed JSON-RPC envelope, object-only tool arguments and closed top-level tool schemas.
+- The dispatcher is injected by the trusted host; tool errors are returned without echoing exception text or sensitive request data.
+- Windows ACP tests cover initialize, the exact tool list, dispatch allowlisting, notification behavior, duplicate-key rejection, malformed JSON and oversize messages.
+
+**Explicitly not complete:** this class is not a standalone executable, does not own stdio or named-pipe framing, does not authenticate a peer, does not activate a pending connection after lease issuance, and has no production dispatcher. It must only be placed behind the authenticated per-agent transport. No ACP `mcpServers` registration is enabled by this change.
+
+
+A separate `BrokerNamedPipeRpcServer` framing loop is also implemented. It accepts only an already-authenticated duplex stream, processes one request at a time, enforces 1 MiB request/response bounds, rejects empty/partial/oversize frames, uses a bounded per-request cancellation timeout, and emits newline-delimited responses. The caller must delay starting this loop until actor lease issuance and current-authority verification. It is not yet wired to `BrokerNamedPipeEndpoint` or the supervisor, and it does not replace `BrokerWireCodec`/`BrokerResponseCodec` validation in the future dispatcher.
+
+
+## Two-phase gateway bootstrap (2026-12-24)
+
+ACP may launch an MCP stdio child during `session/new`, while the broker actor lease is issued only after native session creation returns. Requiring a live lease during the initial pipe handshake creates a bootstrap deadlock/retry race. The Host now separates two checks:
+
+1. `VerifyGatewayPeerIdentityAsync` is pre-lease transport authentication only: it compares the OS-observed AppContainer package SID with the package SID supplied by the trusted launch context and verifies the PID/start-time tuple is a descendant of the exact owning ACP Job Object. It grants no tool authority.
+2. The accepted connection remains pending. Before any RPC dispatch, the Host must call `VerifyGatewayPeerAsync` again after actor-session issuance; this checks current live lease/process identity and the package SID recorded for the agent.
+
+The Windows integration fixture now makes the ACP `session/new` handler wait for the MCP child to complete its nonce handshake, proving that the identity phase can finish before `session/new` returns. It then verifies the post-lease activation check separately. The actual production endpoint-to-RPC loop orchestration remains to be wired; no tool dispatch is permitted during the pending phase.
+
+
+The pre-lease verifier deliberately does not acquire the supervisor lifecycle semaphore: the supervisor holds that semaphore while awaiting `session/new`, so using the normal post-session verifier would deadlock exactly when the MCP child connects. `HarnessGroupSupervisor` now publishes the just-started ACP session in a concurrent pending-session map before sending `session/new`; the identity-only verifier checks the descendant against that session's retained Job Object without waiting for session completion. The pending entry is removed on successful registration or failed startup. The broker-backed post-lease verifier continues to use the normal gated supervisor path.
