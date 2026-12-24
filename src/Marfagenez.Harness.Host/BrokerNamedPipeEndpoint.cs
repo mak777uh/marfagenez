@@ -98,8 +98,12 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
 
         var pipeName = @"LOCAL\MfzBroker_" + Guid.NewGuid().ToString("N");
         var nonce = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
-        var logonSid = ReadCurrentLogonSid();
-        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{logonSid})(A;;GRGW;;;S-1-15-2-1)(A;;GRGW;;;{expectedPackageSid})";
+        var ownerSid = WindowsIdentity.GetCurrent().Owner?.Value
+            ?? throw new InvalidOperationException("The broker pipe owner SID is unavailable.");
+        // Mirror the AppContainer controller-pipe pattern: current token owner
+        // retains full control; only the exact package SID receives the minimum
+        // read/write/synchronize mask (0x12019B). Do not grant ALL APPLICATION PACKAGES.
+        var sddl = $"D:P(A;;GA;;;{ownerSid})(A;;0x12019B;;;{expectedPackageSid})";
 
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, 1, out var descriptor, out _))
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not create broker pipe security descriptor.");
