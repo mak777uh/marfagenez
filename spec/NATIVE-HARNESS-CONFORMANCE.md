@@ -1,6 +1,6 @@
 # Native harness conformance probes
 
-**Status:** first pinned real-harness ACP smoke is wired into the Windows verification path; exact-head CI evidence is required before claiming it passes.
+**Status:** pinned Goose 1.44.0 ACP `initialize` smoke passed on exact-head Windows CI run `51472395094` for head `3e2cc145c071330b0f4ead998c6d3759803ab106` (merged PR #100). Native `session/new` remains unverified and is explicitly not claimed.
 
 ## Goose ACP smoke pin
 
