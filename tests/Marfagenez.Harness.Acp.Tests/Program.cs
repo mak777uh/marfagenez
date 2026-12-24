@@ -986,15 +986,19 @@ internal static class Program
         using (var impostor = new NamedPipeClientStream(".", endpoint.PipeName,
                    PipeDirection.InOut, PipeOptions.Asynchronous))
         {
-            await impostor.ConnectAsync(2000).ConfigureAwait(false);
-            var one = new byte[1];
             try
             {
+                await impostor.ConnectAsync(2000).ConfigureAwait(false);
+                var one = new byte[1];
                 var read = await impostor.ReadAsync(one.AsMemory(), acceptTimeout.Token)
                     .AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
                 impostorRejected = read == 0;
             }
-            catch (IOException) { impostorRejected = true; }
+            catch (Exception exception) when (
+                exception is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                impostorRejected = true;
+            }
         }
         Assert(impostorRejected,
             "The production broker pipe rejects a same-user non-AppContainer client before handshake.");
