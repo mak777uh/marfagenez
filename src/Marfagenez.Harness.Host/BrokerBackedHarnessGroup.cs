@@ -348,7 +348,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "AUTHORITY_REVOKED");
         }
-        catch (Exception exception) when (exception is InvalidDataException or ArgumentException or JsonException)
+        catch (Exception exception) when (exception is ArgumentException or JsonException)
         {
             return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
         }
@@ -404,7 +404,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         if (operationId == Guid.Empty || checkpointPayload.ValueKind != JsonValueKind.Object ||
             Encoding.UTF8.GetByteCount(checkpointPayload.GetRawText()) > BrokerTaskJournalRules.MaximumCheckpointBytes ||
             !HasUniqueJsonProperties(checkpointPayload))
-            throw new InvalidDataException("Gateway checkpoint payload is invalid or oversized.");
+            throw new ArgumentException("Gateway checkpoint payload is invalid or oversized.", nameof(checkpointPayload));
 
         var payload = JsonSerializer.Deserialize<GatewayCheckpointPayload>(
             checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
@@ -455,7 +455,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             payload.WorktreePatchDigest,
             payload.ResourceUse,
             payload.CreatedAtUtc);
-        var canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
+        byte[] canonicalCheckpoint;
+        try
+        {
+            canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ArgumentException("Gateway checkpoint payload does not satisfy the journal contract.",
+                nameof(checkpointPayload), exception);
+        }
         using var checkpointDocument = JsonDocument.Parse(canonicalCheckpoint);
         var arguments = JsonSerializer.SerializeToElement(new
         {
