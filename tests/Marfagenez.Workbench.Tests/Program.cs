@@ -64,6 +64,9 @@ try
     Check("math link", Contains(RunOut("math", "link", "m-form", "uses", "m-def", "--status", "candidate", "--db", db), "\"rel\": \"uses\""));
     Check("math list", Contains(RunOut("math", "list", "--kind", "definition", "--db", db), "m-def"));
     Check("math edges", Contains(RunOut("math", "edges", "--db", db), "m-form"));
+    var kgDir = Path.Combine(FindRepoRoot(), "marfagenez1", "kg");
+    Check("math import-kg sample", Contains(RunOut("math", "import-kg", kgDir, "--limit", "10", "--db", db), "\"inserted_nodes\": 10"));
+    Check("math validate", Run("math", "validate", "--db", db) == 0);
     Check("lit work add", Contains(RunOut("lit", "work", "add", "A paper", "--id", "w-paper", "--year", "2026", "--doi", "10.1234/test", "--db", db), "w-paper"));
     Check("lit work list", Contains(RunOut("lit", "work", "list", "--db", db), "A paper"));
     Check("lit stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "Quote text", "--locator", "p.1", "--db", db), "ev-"));
@@ -124,6 +127,17 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
 
 bool Contains(string output, string needle) =>
     output.Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+string FindRepoRoot()
+{
+    var directory = new DirectoryInfo(AppContext.BaseDirectory);
+    while (directory is not null)
+    {
+        if (Directory.Exists(Path.Combine(directory.FullName, "marfagenez1", "kg"))) return directory.FullName;
+        directory = directory.Parent;
+    }
+    throw new DirectoryNotFoundException("marfagenez1/kg not found above test output directory");
+}
 
 string? ExtractJsonString(string json, string property)
 {

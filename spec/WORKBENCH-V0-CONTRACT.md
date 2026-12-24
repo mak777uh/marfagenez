@@ -158,3 +158,16 @@ mzf impact list [--from CABINET] [--target TARGET]
 - `scripts/dogfood-audit-ledger.ps1`: ingest реального off-target аудита (151 блок), disposition `not_applicable` с обоснованием «чужой репозиторий MindOfqc/agent-workbench», coverage 151/151, `audit close`; воспроизводимо на временной/боевой БД. Это первый реальный dogfood Audit Ledger: программное покрытие и закрытие работают.
 - Права ролей: `goal add/reorder/done/set-status`, `project-goal set`, `work add` при `--cabinet` требуют роль `main`; worker получает отказ и должен предложить через сообщение. `work claim` проверяет соответствие роли кабинета роли WorkItem (Main может встать в любую роль).
 - Role scenario: 53 проверки, включая отказ worker-у на запись цели/создание work.
+
+## 13. Седьмой срез (2026-12-24): импорт старого kg и валидация MathGraph
+
+```text
+mzf math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME] [--commit SHA]
+mzf math validate
+```
+
+- `import-kg` читает первичные `definitions.jsonl` и `claims.jsonl`; `nodes.jsonl`/`graph.json` не используются как источник.
+- Каждый узел: новый id `kg-<legacy_id>`, `lifecycle=imported_unverified`, `formal=none`, `computational=untested`, `empirical=none`, `literature=unlinked`; legacy epistemic/provenance/context/evidence/relations/lines сохраняются в `data_json`; provenance — file/line/commit/SHA-256/batch/extractor_version.
+- Связи старого kg маппятся в candidate-рёбра (`extends→depends_on`, `qualifies→qualifies`, `contradicts→refutes`, `equivalent_to`, `uses`, `depends_on`, `supports`) только если оба узла импортированы; остальные пропускаются. Ни одна связь не становится accepted.
+- Проверка на временной БД: 153 узла / 88 candidate-рёбер, 0 dangling, 0 imported-with-formal-status, <1с. В тестах — `--limit 10`, затем `math validate` OK.
+- 65 Workbench + 53 role scenario проверок.

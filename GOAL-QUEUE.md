@@ -196,4 +196,5 @@
 - [x] **Пятый срез:** `impact add/list`; сквозной ролевой сценарий `tests/Marfagenez.RoleScenarios` — 51 проверка: Main → математик → литература → лаборатория → impact/сообщения → Main; отказ GPU unavailable, отказ big-run без оптимизации, повторный claim, состояние после reopen.
 - [x] **Audit Ledger dogfood:** реальный off-target аудит 151 блок → 151 `not_applicable` с обоснованием → coverage 151/151 → close; скрипт `scripts/dogfood-audit-ledger.ps1`.
 - [x] **Права ролей:** goal/project-goal/work add при `--cabinet` требуют main; worker получает отказ; claim проверяет роль кабинета. Role scenario — 53 проверки.
-- [ ] Дальше: graph import/validation, universal adapter conformance (реальные harnesses), run.ps1 integration, полный Gate P1-science.
+- [x] **Импорт старого kg + валидация:** `math import-kg` читает definitions/claims, создаёт `imported_unverified` узлы с legacy data/provenance и candidate-рёбра; `math validate` проверяет dangling/formal-status. Временная БД: 153 узла/88 рёбер, 0 dangling; тесты 65+53.
+- [ ] Дальше: universal adapter conformance (реальные harnesses), run.ps1 integration, полный Gate P1-science; production-импорт MathGraph — только после Gate.

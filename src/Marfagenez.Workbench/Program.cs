@@ -846,6 +846,8 @@ public static class WorkbenchCli
             "show" => MathShow(connection, args.Skip(1).ToList()),
             "link" => MathLink(connection, args.Skip(1).ToList(), options),
             "edges" => MathEdges(connection),
+            "import-kg" => MathImportKg(connection, args.Skip(1).ToList(), options),
+            "validate" => MathValidate(connection),
             _ => Unknown("math " + args[0])
         };
     }
@@ -929,6 +931,135 @@ public static class WorkbenchCli
         var rows = QueryAll(connection, "SELECT id,src_id,dst_id,rel,status,rationale,created_at FROM math_edge ORDER BY created_at", null);
         WriteJson(rows.Select(r => new { id = r[0], src_id = r[1], dst_id = r[2], rel = r[3], status = r[4], rationale = r[5], created_at = r[6] }).ToList());
         return 0;
+    }
+
+    private static int MathImportKg(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME]");
+        var dir = Path.GetFullPath(args[0]);
+        if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("kg directory not found: " + dir);
+        var dryRun = options.ContainsKey("dry-run");
+        var limit = int.TryParse(options.GetValueOrDefault("limit"), out var parsed) ? parsed : int.MaxValue;
+        var batch = options.GetValueOrDefault("batch") ?? "kg-import-v0";
+        var sourceCommit = options.GetValueOrDefault("commit") ?? "5d8b306e4a270069129009051b80b32e2fd48327";
+        var records = new List<(string File, int Line, JsonElement Root, string Kind)>();
+        foreach (var fileName in new[] { "definitions.jsonl", "claims.jsonl" })
+        {
+            var path = Path.Combine(dir, fileName);
+            if (!File.Exists(path)) continue;
+            var lineNo = 0;
+            foreach (var line in File.ReadLines(path))
+            {
+                lineNo++;
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                if (records.Count >= limit) break;
+                using var document = JsonDocument.Parse(line);
+                var root = document.RootElement.Clone();
+                var kind = fileName.StartsWith("definitions", StringComparison.OrdinalIgnoreCase) ? "definition" : "claim";
+                records.Add((fileName, lineNo, root, kind));
+            }
+        }
+        if (dryRun)
+        {
+            WriteJson(new { ok = true, dry_run = true, candidates = records.Count, source = dir });
+            return 0;
+        }
+        var insertedNodes = 0;
+        var skippedNodes = 0;
+        var insertedEdges = 0;
+        var relationCandidates = new List<(string SourceId, JsonElement Relation)>();
+        using var transaction = connection.BeginTransaction();
+        foreach (var (file, lineNo, root, kind) in records)
+        {
+            var legacyId = root.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
+            var text = root.TryGetProperty("text", out var textElement) ? textElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(legacyId) || string.IsNullOrWhiteSpace(text)) { skippedNodes++; continue; }
+            var nodeId = "kg-" + legacyId;
+            if (Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", nodeId)) != 0) { skippedNodes++; continue; }
+            var filePath = Path.Combine(dir, file);
+            var fileSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(filePath))).ToLowerInvariant();
+            var data = new Dictionary<string, object?>
+            {
+                ["legacy_id"] = legacyId,
+                ["legacy_kind"] = root.TryGetProperty("kind", out var legacyKind) ? legacyKind.GetString() : kind,
+                ["legacy_epistemic"] = root.TryGetProperty("epistemic", out var epistemic) ? epistemic.GetString() : null,
+                ["legacy_provenance"] = root.TryGetProperty("provenance", out var provenance) ? provenance.GetString() : null,
+                ["legacy_context"] = root.TryGetProperty("context", out var context) ? context : (object?)null,
+                ["legacy_evidence"] = root.TryGetProperty("evidence", out var evidence) ? evidence : (object?)null,
+                ["legacy_relations"] = root.TryGetProperty("relations", out var relations) ? relations : (object?)null,
+                ["legacy_lines"] = root.TryGetProperty("lines", out var lines) ? lines : (object?)null
+            };
+            var provenanceObject = new
+            {
+                legacy_id = legacyId,
+                source_file = file,
+                source_line = lineNo,
+                source_commit = sourceCommit,
+                source_sha256 = fileSha,
+                batch,
+                extractor_version = "kg-jsonl-v0"
+            };
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_node(id,kind,canonical_text,data_json,provenance_json,lifecycle,formal_status,computational_status,empirical_status,literature_status,created_at,updated_at) VALUES(@id,@kind,@text,@data,@prov,'imported_unverified','none','untested','none','unlinked',@now,@now)";
+            cmd.Parameters.AddWithValue("@id", nodeId);
+            cmd.Parameters.AddWithValue("@kind", kind);
+            cmd.Parameters.AddWithValue("@text", text);
+            cmd.Parameters.AddWithValue("@data", JsonSerializer.Serialize(data, JsonOptions));
+            cmd.Parameters.AddWithValue("@prov", JsonSerializer.Serialize(provenanceObject, JsonOptions));
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+            insertedNodes++;
+            if (root.TryGetProperty("relations", out var rels) && rels.ValueKind == JsonValueKind.Array)
+                foreach (var relation in rels.EnumerateArray()) relationCandidates.Add((nodeId, relation.Clone()));
+        }
+        foreach (var (sourceId, relation) in relationCandidates)
+        {
+            var legacyRel = relation.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null;
+            var targetLegacy = relation.TryGetProperty("target", out var targetElement) ? targetElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(legacyRel) || string.IsNullOrWhiteSpace(targetLegacy)) continue;
+            var rel = legacyRel.ToLowerInvariant() switch
+            {
+                "extends" => "depends_on",
+                "qualifies" => "qualifies",
+                "contradicts" => "refutes",
+                "equivalent_to" => "equivalent_to",
+                "uses" => "uses",
+                "depends_on" => "depends_on",
+                "supports" => "supports",
+                _ => null
+            };
+            if (rel is null) continue;
+            var targetId = "kg-" + targetLegacy;
+            if (Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => { cmd.Transaction = transaction; cmd.Parameters.AddWithValue("@id", targetId); }) == 0) continue;
+            var edgeId = "kg-e-" + Guid.NewGuid().ToString("N")[..8];
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT OR IGNORE INTO math_edge(id,src_id,dst_id,rel,status,provenance_json,rationale,created_at) VALUES(@id,@src,@dst,@rel,'candidate',@prov,@rationale,@now)";
+            cmd.Parameters.AddWithValue("@id", edgeId);
+            cmd.Parameters.AddWithValue("@src", sourceId);
+            cmd.Parameters.AddWithValue("@dst", targetId);
+            cmd.Parameters.AddWithValue("@rel", rel);
+            cmd.Parameters.AddWithValue("@prov", JsonSerializer.Serialize(new { legacy_relation = legacyRel, batch, source_commit = sourceCommit }, JsonOptions));
+            cmd.Parameters.AddWithValue("@rationale", "legacy relation mapped to candidate; requires review");
+            cmd.Parameters.AddWithValue("@now", Now());
+            if (cmd.ExecuteNonQuery() > 0) insertedEdges++;
+        }
+        transaction.Commit();
+        LogEvent(connection, "math.kg_imported", JsonSerializer.Serialize(new { nodes = insertedNodes, edges = insertedEdges, skipped = skippedNodes, batch }));
+        WriteJson(new { ok = true, dry_run = false, candidates = records.Count, inserted_nodes = insertedNodes, skipped_nodes = skippedNodes, inserted_edges = insertedEdges, batch });
+        return 0;
+    }
+
+    private static int MathValidate(SqliteConnection connection)
+    {
+        var dangling = Scalar(connection, "SELECT COUNT(*) FROM math_edge e LEFT JOIN math_node a ON a.id=e.src_id LEFT JOIN math_node b ON b.id=e.dst_id WHERE a.id IS NULL OR b.id IS NULL");
+        var nodes = Scalar(connection, "SELECT COUNT(*) FROM math_node");
+        var edges = Scalar(connection, "SELECT COUNT(*) FROM math_edge");
+        var importedWithFormal = Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE lifecycle='imported_unverified' AND formal_status <> 'none'");
+        var ok = dangling == 0 && importedWithFormal == 0;
+        WriteJson(new { ok, nodes, edges, dangling_edges = dangling, imported_nodes_with_formal_status = importedWithFormal });
+        return ok ? 0 : 1;
     }
 
     private static int LiteratureCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
@@ -1599,6 +1730,7 @@ public static class WorkbenchCli
               mzf adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] | mzf adapter list|show
               mzf math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified] | mzf math list|show|edges
               mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]
+              mzf math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME] | mzf math validate
               mzf lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] | mzf lit work list
               mzf lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT | mzf lit stance list
               mzf resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] | mzf resource list
