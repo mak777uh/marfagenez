@@ -37,10 +37,12 @@ internal sealed class AppContainerPipeProbe : IDisposable
         int ClientProcessId,
         string ClientPackageSid);
 
-    internal static AppContainerPipeProbe Create(string packageSid)
+    internal static AppContainerPipeProbe Create(string packageSid, IntPtr expectedJobHandle)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Named-pipe identity probe is Windows-only.");
+        if (expectedJobHandle == IntPtr.Zero)
+            throw new ArgumentException("Expected Job Object handle is required.", nameof(expectedJobHandle));
         if (string.IsNullOrWhiteSpace(packageSid) || !packageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("An AppContainer package SID is required.", nameof(packageSid));
 
@@ -77,7 +79,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
                 }
                 var server = new NamedPipeServerStream(PipeDirection.InOut, true, false, handle);
                 var probe = new AppContainerPipeProbe(pipeName, server);
-                probe.AssertSameUserNonAppContainerPeerRejected();
+                probe.AssertSameUserNonAppContainerPeerRejected(expectedJobHandle);
                 return probe;
             }
             finally
@@ -146,7 +148,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         }
     }
 
-    private void AssertSameUserNonAppContainerPeerRejected()
+    private void AssertSameUserNonAppContainerPeerRejected(IntPtr expectedJobHandle)
     {
         var accept = _server.WaitForConnectionAsync();
         using (var unauthorized = new NamedPipeClientStream(".", ClientPipeName,
@@ -165,6 +167,10 @@ internal sealed class AppContainerPipeProbe : IDisposable
             {
                 if (ReadBoolean(token, TokenIsAppContainer))
                     throw new InvalidOperationException("The same-user negative peer unexpectedly runs in an AppContainer.");
+                if (!IsProcessInJob(current.Handle, expectedJobHandle, out var inExpectedJob))
+                    Fail("IsProcessInJob(same-user negative peer)");
+                if (inExpectedJob)
+                    throw new InvalidOperationException("The same-user negative peer unexpectedly belongs to the agent Job Object.");
             }
             finally
             {
