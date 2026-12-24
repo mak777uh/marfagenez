@@ -1146,6 +1146,21 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
                 try
                 {
+                    await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    bool mainLeaseIssued;
+                    try
+                    {
+                        if (_disposed)
+                            return;
+                        mainLeaseIssued = _actorSessions.ContainsKey(_task.MainAgentId);
+                    }
+                    finally
+                    {
+                        _gate.Release();
+                    }
+                    if (!mainLeaseIssued)
+                        continue;
+
                     var snapshot = await GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
                     if (snapshot.Count == 0)
                         return;
