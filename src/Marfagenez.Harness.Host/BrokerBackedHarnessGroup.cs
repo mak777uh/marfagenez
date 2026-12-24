@@ -895,6 +895,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             await FailClosedAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
+        GatewayRuntime? gatewayRuntime = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -905,11 +906,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Remove(agentId);
                 _packageSids.Remove(agentId);
             }
+            if (_gatewayRuntimes.Remove(agentId, out gatewayRuntime))
+                gatewayRuntime.Cancellation.Cancel();
         }
         finally
         {
             _gate.Release();
         }
+        if (gatewayRuntime is not null)
+            await gatewayRuntime.DisposeAsync().ConfigureAwait(false);
         await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
     }
     public async ValueTask DisposeAsync()
