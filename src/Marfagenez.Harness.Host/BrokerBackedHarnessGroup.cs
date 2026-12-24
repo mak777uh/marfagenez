@@ -410,6 +410,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
             ?? throw new InvalidDataException("Gateway checkpoint payload is empty.");
 
+        if (payload.CreatedAtUtc == default)
+            throw new ArgumentException("Gateway checkpoint timestamp is required.", nameof(checkpointPayload));
+
         if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
             throw new InvalidOperationException("Checkpoint denied because no live broker lease is bound to this harness process.");
 
