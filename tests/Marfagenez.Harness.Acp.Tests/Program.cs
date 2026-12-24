@@ -933,9 +933,9 @@ internal static class Program
         var toolReport = Path.Combine(pipeWorkspace, "broker-pipe-tool-report.txt");
         for (var attempt = 0; attempt < 250 && !File.Exists(toolReport); attempt++)
             await Task.Delay(20).ConfigureAwait(false);
-        Assert(File.Exists(toolReport) &&
-               File.ReadAllText(toolReport) == "ok:Pipe task objective",
-            "The post-lease RPC dispatcher returns the immutable broker task description to the gateway child.");
+        var actualToolReport = File.Exists(toolReport) ? File.ReadAllText(toolReport) : "<missing>";
+        Assert(actualToolReport == "ok:Pipe task objective",
+            "The post-lease RPC dispatcher returns the immutable broker task description to the gateway child; actual=" + actualToolReport);
         Assert(await dispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false) == 1,
             "The per-agent RPC loop processes exactly one request and exits cleanly on gateway disconnect.");
     }
@@ -1897,7 +1897,7 @@ internal static class Program
                 var toolResponse = BrokerGatewayPipeProtocol.ParseResponse(Encoding.UTF8.GetBytes(toolLine), requestId);
                 var toolDetail = toolResponse.Status == "ok"
                     ? toolResponse.Result.GetProperty("objective").GetString()
-                    : toolResponse.ErrorCode;
+                    : toolResponse.ErrorCode + ":" + toolResponse.Result.GetRawText();
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
                     toolResponse.Status + ":" + toolDetail);
                 if (Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE_KEEPALIVE") == "1")
