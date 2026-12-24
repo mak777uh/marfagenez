@@ -250,3 +250,17 @@ The broker now has an internal task.checkpoint.append operation. Its actor ident
 ## V2 verification and recovery classification candidate
 
 The broker can recompute the legacy baseline and verify the ordered v2 suffix (contiguous sequence, canonical payload digest, predecessor hash, entry hash and head). Restart classification is fail-closed: corruption is Corrupt; a terminal task is VerifiedTerminal; a current unexpired agent lease is AwaitingHostProcessVerification; and no current lease is RecoveryRequired. The presence of a lease is not proof that the supervised process is alive. ACP host process/session revalidation is required before any resume action.
+
+
+## Host-restart quarantine implementation
+
+The broker now exposes an internal trusted-host recovery operation, `QuarantineTaskRunForRecoveryAsync`, for the case where a replacement host cannot prove the previous process, Job Object and ACP session identity.
+
+- It first verifies the legacy baseline and complete v2 journal chain.
+- It acquires a SQLite write transaction and checks that the journal head has not changed since verification.
+- It atomically revokes every active agent lease, transitions Active/Waiting agents to LeaseExpired, appends lease-revocation and agent-state events, transitions the task to RecoveryRequired and appends TASK_RECOVERY_REQUIRED.
+- Existing checkpoint entries are retained and verified. Repeated quarantine is idempotent.
+- The accepted reasons are closed: HOST_RESTART, HOST_PROCESS_IDENTITY_UNAVAILABLE, JOB_OBJECT_IDENTITY_UNAVAILABLE and IPC_ENDPOINT_UNAVAILABLE.
+- It never resumes a process, reissues an actor session or treats an unexpired lease as liveness evidence. A new task attempt or explicit future recovery protocol is required.
+
+The Windows-independent broker ledger tests cover checkpoint preservation, old-session invalidation, journal verification and repeated quarantine. This operation is a fail-closed recovery gate, not automatic task resume.
