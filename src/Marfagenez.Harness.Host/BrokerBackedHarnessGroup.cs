@@ -266,27 +266,43 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
         ArgumentException.ThrowIfNullOrWhiteSpace(observedPackageSid);
-        if (processId <= 0 ||
-            !await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+        if (processId <= 0)
             return false;
 
-        string expectedPackageSid;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+        // A gateway may connect immediately after session/new while the trusted
+        // host is still issuing the actor lease. Wait briefly for that binding;
+        // never accept the peer on process/package identity alone.
+        for (var attempt = 0; attempt < 100; attempt++)
         {
-            ThrowIfDisposed();
-            if (!_packageSids.TryGetValue(agentId, out expectedPackageSid!))
-                return false;
-        }
-        finally
-        {
-            _gate.Release();
-        }
+            string? expectedPackageSid = null;
+            bool actorReady;
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (_disposed)
+                    return false;
+                actorReady = _actorSessions.ContainsKey(agentId);
+                if (actorReady)
+                    _packageSids.TryGetValue(agentId, out expectedPackageSid);
+            }
+            finally
+            {
+                _gate.Release();
+            }
 
-        if (!string.Equals(expectedPackageSid, observedPackageSid, StringComparison.Ordinal))
-            return false;
-        return await _group.VerifyDescendantProcessIdentityAsync(
-            agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+            if (actorReady && expectedPackageSid is not null)
+            {
+                if (!string.Equals(expectedPackageSid, observedPackageSid, StringComparison.Ordinal))
+                    return false;
+                if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+                    return false;
+                return await _group.VerifyDescendantProcessIdentityAsync(
+                    agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken).ConfigureAwait(false);
+        }
+        return false;
     }
 
     internal async Task<BrokerTaskDescription> DescribeTaskAsync(
