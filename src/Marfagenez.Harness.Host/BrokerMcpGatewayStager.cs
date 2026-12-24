@@ -189,8 +189,8 @@ public static class BrokerMcpGatewayStager
 
     private static void ValidateBootstrap(string pipeName, string nonce)
     {
-        if (pipeName.Length != 42 || !pipeName.StartsWith("MfzBroker_", StringComparison.Ordinal) ||
-            !pipeName.AsSpan(10).ToString().All(Uri.IsHexDigit) ||
+        if (pipeName.Length != 48 || !pipeName.StartsWith(@"LOCAL\MfzBroker_", StringComparison.Ordinal) ||
+            !pipeName.AsSpan(16).ToString().All(Uri.IsHexDigit) ||
             nonce.Length != 64 ||
             !nonce.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f'))
             throw new ArgumentException("Gateway pipe name or nonce is invalid.");
