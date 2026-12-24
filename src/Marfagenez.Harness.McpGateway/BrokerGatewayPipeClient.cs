@@ -28,9 +28,9 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
         string nonce,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(pipeName) || pipeName.Length != 42 ||
-            !pipeName.StartsWith("MfzBroker_", StringComparison.Ordinal) ||
-            !pipeName.AsSpan(10).ToString().All(Uri.IsHexDigit) ||
+        if (string.IsNullOrWhiteSpace(pipeName) || pipeName.Length != 48 ||
+            !pipeName.StartsWith(@"LOCAL\MfzBroker_", StringComparison.Ordinal) ||
+            !pipeName.AsSpan(16).ToString().All(Uri.IsHexDigit) ||
             string.IsNullOrWhiteSpace(nonce) || nonce.Length != 64 ||
             !nonce.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f'))
             throw new ArgumentException("Broker pipe bootstrap environment is invalid.");
