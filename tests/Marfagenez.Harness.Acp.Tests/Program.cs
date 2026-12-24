@@ -199,7 +199,12 @@ internal static class Program
                     EnvironmentOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                     {
                         ["GOOSE_PATH_ROOT"] = gooseDataRoot,
-                        ["GOOSE_TELEMETRY_ENABLED"] = "false"
+                        ["GOOSE_TELEMETRY_ENABLED"] = "false",
+                        // Goose resolves a provider during session/new even though this smoke never prompts the model.
+                        // A deliberately nonfunctional credential plus AppContainer network denial keeps the test offline.
+                        ["GOOSE_PROVIDER"] = "openai",
+                        ["GOOSE_MODEL"] = "gpt-4o-mini",
+                        ["OPENAI_API_KEY"] = "offline-smoke-placeholder"
                     },
                     AppContainerContext = context,
                     InitializeTimeout = TimeSpan.FromSeconds(30),
