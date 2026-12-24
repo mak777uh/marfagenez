@@ -104,14 +104,20 @@ public sealed partial class BrokerIdempotencyLedger
         var now = DateTimeOffset.UtcNow;
         var nowText = now.ToString("O", CultureInfo.InvariantCulture);
         string runId;
+        string runExpiryText;
         await using (var task = connection.CreateCommand())
         {
             task.Transaction = transaction;
-            task.CommandText = "SELECT run_id FROM broker_task_runs WHERE task_run_id = $task_run AND state = 'Active';";
+            task.CommandText = "SELECT task.run_id, run.expires_at_utc FROM broker_task_runs AS task JOIN broker_runs AS run ON run.run_id = task.run_id WHERE task.task_run_id = $task_run AND task.state = 'Active' AND run.status = 'Active' AND run.revoked = 0;";
             task.Parameters.AddWithValue("$task_run", taskRunId);
-            runId = (string?)await task.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false)
-                ?? throw new InvalidOperationException("Worker registration requires an active task run.");
+            await using var reader = await task.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                throw new InvalidOperationException("Worker registration requires an active task and broker run.");
+            runId = reader.GetString(0);
+            runExpiryText = reader.GetString(1);
         }
+        if (DateTimeOffset.Parse(runExpiryText, CultureInfo.InvariantCulture) <= now)
+            throw new InvalidOperationException("Broker run authority expired before worker registration.");
         await EnsureTaskCheckpointCapabilityAsync(connection, transaction, runId, cancellationToken).ConfigureAwait(false);
         await using (var roleCheck = connection.CreateCommand())
         {
@@ -153,7 +159,7 @@ public sealed partial class BrokerIdempotencyLedger
             throw new ArgumentException("Native process/session binding is invalid.");
         var now = DateTimeOffset.UtcNow;
         processStartedAtUtc = processStartedAtUtc.ToUniversalTime();
-        if (processStartedAtUtc > now.AddMinutes(1))
+        if (processStartedAtUtc < new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero) || processStartedAtUtc > now.AddMinutes(1))
             throw new ArgumentException("Process start time cannot be in the future.", nameof(processStartedAtUtc));
 
         await using var connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
