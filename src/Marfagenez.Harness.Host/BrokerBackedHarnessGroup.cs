@@ -337,6 +337,36 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     internal async Task<string?> GetGatewayPeerVerificationFailureAsync(
         string agentId,
+        BrokerNamedPipePeer peer,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        ArgumentNullException.ThrowIfNull(peer);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return "AGENT_LEASE_OR_ACP_PROCESS_NOT_LIVE";
+
+        string expectedPackageSid;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_packageSids.TryGetValue(agentId, out expectedPackageSid!))
+                return "AGENT_PACKAGE_SID_NOT_REGISTERED";
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        if (!string.Equals(expectedPackageSid, peer.PackageSid, StringComparison.Ordinal))
+            return "GATEWAY_PACKAGE_SID_MISMATCH";
+        return await _group.GetDescendantProcessIdentityFailureAsync(
+            agentId, peer.ProcessHandle, peer.ProcessId, peer.ProcessStartedAtUtc, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal async Task<string?> GetGatewayPeerVerificationFailureAsync(
+        string agentId,
         int processId,
         DateTimeOffset processStartedAtUtc,
         string observedPackageSid,
@@ -873,8 +903,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
             pending.AcceptCancellation.Dispose();
             var peerFailure = await GetGatewayPeerVerificationFailureAsync(
-                agentId, connection.Peer.ProcessId, connection.Peer.ProcessStartedAtUtc,
-                connection.Peer.PackageSid, cancellationToken).ConfigureAwait(false);
+                agentId, connection.Peer, cancellationToken).ConfigureAwait(false);
             if (peerFailure is not null)
                 throw new UnauthorizedAccessException(
                     "Accepted Gateway connection is not bound to the active broker lease: " + peerFailure);
