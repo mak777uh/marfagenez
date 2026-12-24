@@ -2103,3 +2103,12 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - BrokerBackedHarnessGroup retains the expected package SID per agent and combines it with the trusted supervisor check. The package SID must be obtained by the named-pipe server from the connected process token; MCP arguments are not an identity source.
 - Added ACP integration tests for an in-job same-AppContainer descendant, mismatched package SID and same-user process outside the job.
 - This is the peer-authentication primitive only. A production named-pipe listener, bounded protocol framing, MCP gateway executable, task.describe/evidence.read/checkpoint handlers and lifecycle wiring remain open. Exact-head Windows CI is pending.
+
+
+### 18.15. Production Host named-pipe endpoint primitive (2026-12-24)
+
+- Added `BrokerNamedPipeEndpoint` in the trusted Host assembly. It creates a local-only, non-inheritable named pipe with a protected DACL for SYSTEM, current logon SID, ALL APPLICATION PACKAGES and the expected AppContainer package SID.
+- The endpoint inspects the OS-reported client PID, process creation time and token; requires AppContainer status; reads the package SID from the token; and delegates exact ACP Job Object membership and expected-SID checks to `BrokerBackedHarnessGroup.VerifyGatewayPeerAsync`.
+- Adds a bounded versioned nonce handshake, rejects unauthorized same-user clients, and transfers one authenticated connection to the trusted Host.
+- Windows ACP integration test launches a descendant inside an AppContainer, first attempts a same-user non-AppContainer connection, then verifies that only the in-job AppContainer descendant completes the handshake.
+- This is transport/peer authentication only. No MCP gateway executable, ACP `mcpServers` registration, task/evidence/checkpoint request routing, cancellation semantics or full endpoint lifecycle integration is claimed yet. Exact-head Windows CI is pending.
