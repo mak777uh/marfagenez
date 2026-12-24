@@ -15,6 +15,7 @@ internal static class Program
             return 2;
         try
         {
+            await TestMcpReadinessGateAsync().ConfigureAwait(false);
             await TestAuthenticatedPipeRoundTripAsync().ConfigureAwait(false);
             await TestDeniedToolResponseAsync().ConfigureAwait(false);
             await TestRequestBindingMismatchAsync().ConfigureAwait(false);
@@ -28,6 +29,29 @@ internal static class Program
             Console.Error.WriteLine(exception);
             return 1;
         }
+    }
+
+    private static async Task TestMcpReadinessGateAsync()
+    {
+        var server = new BrokerMcpJsonRpcServer((_, _, _) =>
+            Task.FromResult(JsonDocument.Parse("{}").RootElement.Clone()));
+        var initialize = JsonSerializer.Serialize(new
+        {
+            jsonrpc = "2.0",
+            id = 1,
+            method = "initialize",
+            @params = new
+            {
+                protocolVersion = "2025-11-25",
+                capabilities = new { },
+                clientInfo = new { name = "gateway-test", version = "1" }
+            }
+        });
+        _ = await server.HandleMessageAsync(initialize).ConfigureAwait(false);
+        Assert(!server.IsReady, "MCP initialize alone does not activate the broker pipe.");
+        _ = await server.HandleMessageAsync("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")
+            .ConfigureAwait(false);
+        Assert(server.IsReady, "MCP readiness requires both initialize and the closed tools/list response.");
     }
 
     private static async Task TestAuthenticatedPipeRoundTripAsync()
