@@ -176,11 +176,11 @@ internal sealed class AppContainerPipeProbe : IDisposable
             {
                 _ = CloseHandle(token);
             }
-        }
 
-        // The connection is rejected by the host after OS identity inspection. The
-        // server reuses the same single-instance pipe for the intended AppContainer peer.
-        _server.Disconnect();
+            // The connection is rejected by the host after OS identity inspection. The
+            // server reuses the same single-instance pipe for the intended AppContainer peer.
+            _server.Disconnect();
+        }
     }
 
     private static bool ReadBoolean(IntPtr token, int informationClass)
