@@ -1,6 +1,6 @@
 # Trusted harness group supervisor contract
 
-**Status:** v1 process/session orchestration and Broker task/checkpoint binding implemented; exact-head Windows CI passed. Broker-mediated tool permissions, durable host heartbeat and restart recovery remain open. The in-process broker-backed wrapper now monitors the supervisor and revokes leases after unexpected process/group loss.
+**Status:** v1 process/session orchestration and Broker task/checkpoint binding implemented; exact-head Windows CI passed. Broker-mediated task description and checkpoint append now route through the per-agent MCP gateway and current broker actor lease. Evidence reads, durable host heartbeat and automatic restart recovery remain open. The in-process broker-backed wrapper monitors the supervisor and revokes leases after unexpected process/group or gateway loss.
 
 ## Ownership model
 
