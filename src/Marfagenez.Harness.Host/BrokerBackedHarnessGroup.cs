@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Broker;
 
@@ -195,6 +197,87 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             return false;
         return await _group.VerifyDescendantProcessIdentityAsync(
             agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal async Task<BrokerTaskDescription> DescribeTaskAsync(
+        string agentId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new UnauthorizedAccessException("Task description requires a current broker actor session.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        return await _ledger.DescribeTaskForActorAsync(_task.TaskRunId, actorSession, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal async Task<BrokerLedgerResult> AppendCheckpointFromGatewayAsync(
+        string agentId,
+        Guid operationId,
+        JsonElement checkpointElement,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (operationId == Guid.Empty || checkpointElement.ValueKind != JsonValueKind.Object)
+            throw new ArgumentException("Gateway checkpoint request identity or payload is invalid.");
+
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new UnauthorizedAccessException("Checkpoint append requires a current broker actor session.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            MaxDepth = 16,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+        };
+        var checkpoint = JsonSerializer.Deserialize<BrokerTaskCheckpoint>(
+            checkpointElement.GetRawText(), options)
+            ?? throw new InvalidDataException("Gateway checkpoint payload is invalid.");
+        checkpoint = checkpoint with
+        {
+            TaskRunId = _task.TaskRunId,
+            TaskId = _task.TaskId,
+            RunId = _task.RunId,
+            Attempt = _task.Attempt,
+            AgentId = agentId,
+            Role = actorSession.Role,
+            AgentLeaseEpoch = actorSession.LeaseEpoch
+        };
+        var canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
+        using var checkpointDocument = JsonDocument.Parse(canonicalCheckpoint);
+        var envelope = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            schemaVersion = 1,
+            taskId = _task.TaskId,
+            runId = _task.RunId,
+            attempt = _task.Attempt,
+            operationId,
+            bindingDigest = _task.BindingDigest,
+            operation = BrokerOperations.TaskCheckpointAppend,
+            arguments = new { checkpoint = checkpointDocument.RootElement }
+        }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var parsed = BrokerWireCodec.Parse(envelope);
+        if (!parsed.IsValid || parsed.Request is null)
+            throw new InvalidDataException("Broker rejected the canonical gateway checkpoint envelope.");
+        return await AppendCheckpointAsync(agentId, parsed.Request, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
