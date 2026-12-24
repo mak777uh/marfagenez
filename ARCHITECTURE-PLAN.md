@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.8 — infrastructure-first completion order with retry-safe harness resource ownership  
+**Версия:** 4.9 — infrastructure-first completion order with broker MCP gateway contract  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -213,12 +213,38 @@
 
 ### 0.3.8. Retry-safe harness launch and teardown ownership (2026-12-24)
 
-**Implementation branch `ext/harness-launch-context-ownership` — pending exact-head Windows CI**
+**PR #102 — merged; merge commit `ea2edb7f4fcf0ff6ee48365633b8d66f7d3f541e`; exact-head Windows CI run `51475362919` succeeded for `3d96453796a85d3a681c6d7de1b5c1f32becc609`.**
 - `HarnessGroupSupervisor` now owns each per-agent AppContainer context from method entry. Any preflight rejection, cancellation before launch, ACP startup failure or session initialization failure disposes the untransferred context.
 - ACP session ownership transfers only after successful native session creation and snapshot construction.
 - Failed session disposal no longer removes the session from the supervisor registry. The retained handle remains available for an explicit retry; a new Main cannot start while stale managed agents remain.
 - Main teardown and group disposal continue attempting all agents, surface aggregate cleanup errors and preserve failed entries for retry instead of silently losing process/job handles.
 - Windows tests verify that rejected duplicate-main, duplicate-role, orphan, over-capacity and invalid-role launches release their AppContainer workspaces.
+
+
+### 0.3.9. Broker MCP gateway boundary and next integration slice (2026-12-24)
+
+**PR #103 — specify authenticated per-agent Broker MCP gateway; exact-head Windows CI required before merge.**
+
+- Added `spec/BROKER-MCP-GATEWAY-CONTRACT.md` defining an authenticated per-agent MCP stdio process connected to the trusted host through a Windows named pipe.
+- The gateway is intentionally not exposed yet. ACP `session/new` continues to send an empty `mcpServers` list; native ACP permission requests remain deny-by-default.
+- Initial tool surface is limited to `task.describe`, `task.checkpoint.append` and `evidence.read`, only after their handlers and security tests exist. Other names in the broker operation catalog are not implicitly exposed.
+- Required IPC peer proof: OS-reported client PID, token/package SID, Job Object membership, host-retained process handle/start-time tuple, endpoint-to-agent/run binding, and current broker lease. Caller-supplied actor identity is never authority.
+- Mutations retain current-authority recheck, actor-session recheck, quota, idempotency and audit transaction semantics. External effects require a transactional outbox and downstream reconciliation.
+- Implementation order: Windows named-pipe identity primitive → per-agent gateway/host endpoint → read-only task/evidence tools → checkpoint mutation → ACP MCP registration → real-harness conformance.
+- This contract is not an implementation, not an IPC proof and not an H4 pass.
+
+**PR #102 — retry-safe harness launch and teardown ownership**
+- Merge commit: `ea2edb7f4fcf0ff6ee48365633b8d66f7d3f541e`.
+- Exact-head Windows CI run `51475362919` succeeded for `3d96453796a85d3a681c6d7de1b5c1f32becc609`.
+- AppContainer contexts are disposed on preflight rejection, cancellation, ACP startup failure and failed session initialization; session ownership transfers only after successful native session creation and snapshot construction.
+- Failed session disposal retains the process/session entry for retry; replacement Main is blocked while stale sessions remain. Group teardown attempts all agents and surfaces aggregate cleanup errors.
+- Windows tests cover duplicate Main, duplicate role, orphan, over-capacity and invalid-role rejection cleanup.
+
+**Corrected current implementation state**
+- The trusted ACP → Broker actor-session issuance and checkpoint append path is implemented by PR #100 and exercised by mock ACP Main+Planner integration. The remaining gap is not actor-session creation; it is a production tool transport from native harness MCP calls into that trusted Broker API.
+- Real Goose remains verified only through ACP `initialize`; native `session/new`, model/provider interaction, prompt/events/cancellation/resume and native tools remain unverified.
+- The next implementation target is the authenticated per-agent Broker MCP gateway contract above. No native MCP server is registered until IPC identity and lifecycle tests pass.
+- Infrastructure-first remains binding: no new science/experiment execution before Infrastructure DoD.
 
 ## 0. Краткое решение
 
