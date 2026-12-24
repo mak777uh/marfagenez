@@ -2078,3 +2078,12 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added fail-closed recovery classification: corrupt journal -> Corrupt; terminal task -> VerifiedTerminal; active unexpired lease -> AwaitingHostProcessVerification; no active lease -> RecoveryRequired.
 - The classifier deliberately does not infer process liveness from a lease. An active lease still requires the ACP host to verify the supervised process/session before resuming.
 - The append writer is broker-internal and uses a trusted host-supplied actor context; ACP session creation/routing remains integration work.
+
+
+### 18.11. Infrastructure-first continuation — IPC and N1 instrumentation (2026-12-24)
+
+- PR #104 merged as `800fac94e9128b942250af31097a61c730efe32d`; exact-head Windows CI run `51490395026` passed. It adds a Windows AppContainer named-pipe peer probe: OS-reported client PID, process creation time, AppContainer package SID, exact Job Object membership, same-user non-AppContainer rejection, bounded handshake and Job Object drain before workspace cleanup. This is a probe, not the production MCP gateway.
+- The merge exposed an older archive-integrity violation introduced by `029fb60d98a6a3a3c79d46700c0821eeeb5adacc`: 26 files had been added beneath `marfagenez1/` after its declared immutable snapshot. PR #105 restores the exact declared tree `9b873e3ba446b1f8f33e2a19b80f55d4795318fc` and preserves those additions byte-for-byte under `recovered-historical-intake/2026-12-24/`. Exact-head Windows CI run `51491335572` passed; master push CI is a separate check.
+- The current Host project already contains `BrokerBackedHarnessGroup`, trusted ACP process/session verification, broker-issued actor-session binding and checkpoint routing. This is implemented and tested with mock ACP processes. It is not yet a named-pipe MCP gateway and does not provide durable host heartbeat/restart recovery.
+- N1 instrumentation is being strengthened to record the exact child socket outcome against a parent-owned loopback listener with a parent positive control. A timeout/refusal/other socket error remains inconclusive; only explicit access-denied plus the positive control and no accepted child connection supports the narrow N1 claim. N2 remains unimplemented.
+- No production MCP gateway, secure per-agent endpoint lifecycle, task.describe/evidence.read handlers, durable host heartbeat/restart recovery, Windows handle-relative artifact store, or full H4 adversarial matrix is claimed complete.
