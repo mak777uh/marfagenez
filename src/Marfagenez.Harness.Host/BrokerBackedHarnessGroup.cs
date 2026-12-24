@@ -165,19 +165,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 }
                 catch (Exception failure)
                 {
-                    if (pendingGateway is not null)
-                    {
-                        await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
-                        pendingGateway = null;
-                    }
-                    try
-                    {
-                        await FailClosedCoreAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception cleanup)
-                    {
-                        throw new AggregateException("Main harness start failed and fail-closed cleanup also failed.", failure, cleanup);
-                    }
+                    await CleanupAfterStartFailureAsync(
+                        failure, pendingGateway, "Main harness start failed and fail-closed cleanup also failed.")
+                        .ConfigureAwait(false);
                     throw;
                 }
             }
@@ -253,19 +243,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 }
                 catch (Exception failure)
                 {
-                    if (pendingGateway is not null)
-                    {
-                        await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
-                        pendingGateway = null;
-                    }
-                    try
-                    {
-                        await FailClosedCoreAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception cleanup)
-                    {
-                        throw new AggregateException("Worker start failed and fail-closed cleanup also failed.", failure, cleanup);
-                    }
+                    await CleanupAfterStartFailureAsync(
+                        failure, pendingGateway, "Worker start failed and fail-closed cleanup also failed.")
+                        .ConfigureAwait(false);
                     throw;
                 }
             }
@@ -736,6 +716,35 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             _gate.Release();
         }
     }
+    private async Task CleanupAfterStartFailureAsync(
+        Exception startFailure,
+        PendingGateway? pendingGateway,
+        string message)
+    {
+        List<Exception>? cleanupFailures = null;
+        if (pendingGateway is not null)
+        {
+            try
+            {
+                await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (cleanupFailures ??= []).Add(exception);
+            }
+        }
+        try
+        {
+            await FailClosedCoreAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            (cleanupFailures ??= []).Add(exception);
+        }
+        if (cleanupFailures is not null)
+            throw new AggregateException(message, new[] { startFailure }.Concat(cleanupFailures));
+    }
+
     private async Task<PendingGateway?> PrepareGatewayAsync(
         string agentId,
         AcpLaunchSpec launchSpec,
