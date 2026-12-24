@@ -70,6 +70,8 @@
 
 На момент аудита HEAD master — `5d8b306e4a270069129009051b80b32e2fd48327`. Для него найден GitHub Actions run [51516834097 — Windows native contract](https://github.com/mak777uh/marfagenez/actions/runs/51516834097), завершившийся успешно. Workflow запускает `pwsh ./run.ps1 verify` на `windows-latest`. Это хороший exact-head CI сигнал, но не сертификат целевой Windows 11 машины.
 
+Также прочитаны предшествующие аудиты новой итерации: [software selection](2026-12-23-first-principles-software-selection-audit.md), [harness ecosystem](2026-12-23-harness-ecosystem-research.md), [harness-first correction](2026-12-23-harness-first-architecture-correction.md), [independent stack self-audit](2026-12-23-independent-self-audit-stack.md), [Code Intelligence donor audit](2026-12-23-code-intelligence-donor-audit.md) и [Code Intelligence provider audit](2026-12-23-code-intelligence-provider-audit.md). Этот документ не дублирует полный выбор software stack, а проверяет, насколько уже выбранная архитектура превращается в ту agent-first рабочую среду, которую требует исходная задача.
+
 ---
 
 ## 2. Что система уже делает
@@ -183,6 +185,8 @@ MCP tool surface сейчас очень мала:
 - `task.checkpoint.append`.
 
 Эти три инструмента — хорошее начало, но они пока не образуют рабочее место агента.
+
+Дополнительная деталь реализации: текущий `BrokerMcpJsonRpcServer` обслуживает `initialize`, `ping`, `tools/list` и `tools/call`. MCP `resources/list/read`, prompts и Tasks extension в этом сервере не реализованы. Значит, первый bootstrap можно сделать отдельным инструментом `workspace.bootstrap`; не следует считать, что готовый resource server уже существует.
 
 Источники: [BROKER-MCP-GATEWAY-CONTRACT.md](../spec/BROKER-MCP-GATEWAY-CONTRACT.md), [BrokerMcpJsonRpcServer.cs](../src/Marfagenez.Harness.Host/BrokerMcpJsonRpcServer.cs), [BrokerGatewayRpcDispatcher.cs](../src/Marfagenez.Harness.Host/BrokerGatewayRpcDispatcher.cs).
 
