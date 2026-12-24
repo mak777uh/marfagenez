@@ -2,6 +2,12 @@ using System.Text.Json;
 
 namespace Marfagenez.Harness.Acp;
 
+internal sealed record AcpMcpServerSpec(
+    string Name,
+    string Command,
+    IReadOnlyList<string> Arguments,
+    IReadOnlyDictionary<string, string> Environment);
+
 public sealed record AcpLaunchSpec
 {
     public required string ExecutablePath { get; init; }
@@ -9,6 +15,8 @@ public sealed record AcpLaunchSpec
     public IReadOnlyList<string> Arguments { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, string> EnvironmentOverrides { get; init; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    internal IReadOnlyList<AcpMcpServerSpec> BrokerMcpServers { get; init; } = Array.Empty<AcpMcpServerSpec>();
 
     /// <summary>
     /// Optional per-run AppContainer profile/workspace. After launch validation, StartAsync
