@@ -19,3 +19,12 @@ pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
 Научная цель L1–L4 не меняется. Практическая полезность системы, математическая корректность и эмпирическое подтверждение остаются разными классами утверждений.
 
 Marfagenez строит собственный Code Intelligence Engine на C#/.NET 10 + SQLite: собственные граф, индекс, provenance, CLI и brokered MCP-интерфейс для native harnesses. Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter, SCIP и LSP-проекты — возможные доноры отдельных компонентов/форматов, а не обязательные runtime-зависимости. Каждый заимствованный компонент проходит pinned-source, per-file license, attribution и Windows/accuracy/security gates. См. spec/OWNED-CODE-INTELLIGENCE.md и ADR/0004-owned-code-intelligence.md.
+
+## Лицензия и ограничения использования
+
+Код, контур и научные результаты Marfagenez распространяются на условиях **MIT + NO CLAUDE License (MITNC-1.0)** и дополнительного ограничения доступа из [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — той же модели, что используется в проекте `mak777uh/herness`.
+
+- [LICENSE](LICENSE) — текст MITNC-1.0 с сохранёнными copyright-уведомлениями и Section 2 / NO CLAUDE EXCLUSION;
+- [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — дополнительное ограничение, применяемое к коду, контуру, научным результатам, экспериментам, измерениям, отчётам, датасетам, весам, промптам и конфигурациям; оно не ослабляет MITNC-1.0 и следует за копиями/производными материалами (flow-down).
+
+Ограничение действует до официальной отмены или уточнения владельцем проекта. Это не юридическая консультация; применяются также нормы применимого права.
