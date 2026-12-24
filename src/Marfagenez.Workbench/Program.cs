@@ -68,6 +68,9 @@ public static class WorkbenchCli
                 "artifact" => ArtifactCommand(connection, positional, options),
                 "checkpoint" => CheckpointCommand(connection, positional, options),
                 "event" => EventCommand(connection, positional),
+                "adapter" => AdapterCommand(connection, positional, options),
+                "math" => MathCommand(connection, positional, options),
+                "lit" => LiteratureCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -775,6 +778,231 @@ public static class WorkbenchCli
         cmd.ExecuteNonQuery();
     }
 
+    private static int AdapterCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0 || args[0].Equals("list", StringComparison.OrdinalIgnoreCase))
+        {
+            var rows = QueryAll(connection, "SELECT id,name,transports_json,status,version,notes,created_at,updated_at FROM harness_profile ORDER BY created_at", null);
+            WriteJson(rows.Select(r => new { id = r[0], name = r[1], transports = r[2], status = r[3], version = r[4], notes = r[5], created_at = r[6], updated_at = r[7] }).ToList());
+            return 0;
+        }
+        if (args[0].Equals("show", StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Count != 2) throw new ArgumentException("usage: adapter show <id>");
+            var row = QuerySingle(connection, "SELECT id,name,transports_json,status,version,notes,created_at,updated_at FROM harness_profile WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]));
+            if (row is null) throw new ArgumentException("harness profile not found");
+            WriteJson(new { id = row[0], name = row[1], transports = row[2], status = row[3], version = row[4], notes = row[5], created_at = row[6], updated_at = row[7] });
+            return 0;
+        }
+        if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("adapter " + args[0]);
+        if (args.Count != 2) throw new ArgumentException("usage: adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] [--notes TEXT]");
+        var id = options.GetValueOrDefault("id") ?? "h-" + Guid.NewGuid().ToString("N")[..8];
+        var transports = (options.GetValueOrDefault("transports") ?? "mcp,cli").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var now = Now();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO harness_profile(id,name,transports_json,status,version,notes,created_at,updated_at) VALUES(@id,@name,@transports,@status,@version,@notes,@now,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@name", args[1]);
+        cmd.Parameters.AddWithValue("@transports", JsonSerializer.Serialize(transports));
+        cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "candidate");
+        cmd.Parameters.AddWithValue("@version", (object?)options.GetValueOrDefault("version") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@notes", (object?)options.GetValueOrDefault("notes") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@now", now);
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "adapter.added", JsonSerializer.Serialize(new { id, name = args[1], transports }));
+        WriteJson(new { ok = true, id, name = args[1], transports, status = options.GetValueOrDefault("status") ?? "candidate" });
+        return 0;
+    }
+
+    private static int MathCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0) return Unknown("math");
+        return args[0].ToLowerInvariant() switch
+        {
+            "add" => MathAdd(connection, args.Skip(1).ToList(), options),
+            "list" => MathList(connection, options),
+            "show" => MathShow(connection, args.Skip(1).ToList()),
+            "link" => MathLink(connection, args.Skip(1).ToList(), options),
+            "edges" => MathEdges(connection),
+            _ => Unknown("math " + args[0])
+        };
+    }
+
+    private static int MathAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2) throw new ArgumentException("usage: math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified]");
+        var kind = args[0].ToLowerInvariant();
+        if (kind is not ("definition" or "formula" or "claim" or "assumption" or "counterexample" or "proof" or "question"))
+            throw new ArgumentException("kind must be definition|formula|claim|assumption|counterexample|proof|question");
+        var id = options.GetValueOrDefault("id") ?? "m-" + Guid.NewGuid().ToString("N")[..8];
+        var now = Now();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO math_node(id,kind,canonical_text,data_json,provenance_json,lifecycle,formal_status,computational_status,empirical_status,literature_status,created_at,updated_at) VALUES(@id,@kind,@text,@data,@prov,@lifecycle,@formal,@comp,@emp,@lit,@now,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@kind", kind);
+        cmd.Parameters.AddWithValue("@text", args[1]);
+        cmd.Parameters.AddWithValue("@data", options.GetValueOrDefault("data") ?? "{}");
+        cmd.Parameters.AddWithValue("@prov", options.GetValueOrDefault("provenance") ?? "{}");
+        cmd.Parameters.AddWithValue("@lifecycle", options.GetValueOrDefault("lifecycle") ?? "imported_unverified");
+        cmd.Parameters.AddWithValue("@formal", options.GetValueOrDefault("formal") ?? "none");
+        cmd.Parameters.AddWithValue("@comp", options.GetValueOrDefault("computational") ?? "untested");
+        cmd.Parameters.AddWithValue("@emp", options.GetValueOrDefault("empirical") ?? "none");
+        cmd.Parameters.AddWithValue("@lit", options.GetValueOrDefault("literature") ?? "unlinked");
+        cmd.Parameters.AddWithValue("@now", now);
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "math.added", JsonSerializer.Serialize(new { id, kind }));
+        WriteJson(new { ok = true, id, kind, lifecycle = options.GetValueOrDefault("lifecycle") ?? "imported_unverified" });
+        return 0;
+    }
+
+    private static int MathList(SqliteConnection connection, Dictionary<string, string> options)
+    {
+        var kind = options.GetValueOrDefault("kind");
+        var lifecycle = options.GetValueOrDefault("lifecycle");
+        var rows = QueryAll(connection,
+            "SELECT id,kind,canonical_text,lifecycle,formal_status,computational_status,empirical_status,literature_status FROM math_node WHERE (@kind IS NULL OR kind=@kind) AND (@lifecycle IS NULL OR lifecycle=@lifecycle) ORDER BY created_at",
+            cmd => { cmd.Parameters.AddWithValue("@kind", (object?)kind ?? DBNull.Value); cmd.Parameters.AddWithValue("@lifecycle", (object?)lifecycle ?? DBNull.Value); });
+        WriteJson(rows.Select(r => new { id = r[0], kind = r[1], canonical_text = r[2], lifecycle = r[3], formal_status = r[4], computational_status = r[5], empirical_status = r[6], literature_status = r[7] }).ToList());
+        return 0;
+    }
+
+    private static int MathShow(SqliteConnection connection, List<string> args)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: math show <id>");
+        var row = QuerySingle(connection, "SELECT id,kind,canonical_text,data_json,provenance_json,lifecycle,formal_status,computational_status,empirical_status,literature_status,created_at,updated_at FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        if (row is null) throw new ArgumentException("math object not found");
+        WriteJson(new { id = row[0], kind = row[1], canonical_text = row[2], data_json = row[3], provenance_json = row[4], lifecycle = row[5], formal_status = row[6], computational_status = row[7], empirical_status = row[8], literature_status = row[9], created_at = row[10], updated_at = row[11] });
+        return 0;
+    }
+
+    private static int MathLink(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 3) throw new ArgumentException("usage: math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]");
+        var rel = args[1].ToLowerInvariant();
+        if (rel is not ("uses" or "depends_on" or "qualifies" or "supports" or "refutes" or "equivalent_to" or "supersedes" or "measured_by"))
+            throw new ArgumentException("unknown math relation");
+        if (Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0])) == 0 ||
+            Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[2])) == 0)
+            throw new ArgumentException("source or target math object not found");
+        var id = "e-" + Guid.NewGuid().ToString("N")[..8];
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO math_edge(id,src_id,dst_id,rel,status,provenance_json,rationale,created_at) VALUES(@id,@src,@dst,@rel,@status,@prov,@rationale,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@src", args[0]);
+        cmd.Parameters.AddWithValue("@dst", args[2]);
+        cmd.Parameters.AddWithValue("@rel", rel);
+        cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "candidate");
+        cmd.Parameters.AddWithValue("@prov", options.GetValueOrDefault("provenance") ?? "{}");
+        cmd.Parameters.AddWithValue("@rationale", (object?)options.GetValueOrDefault("rationale") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@now", Now());
+        try { cmd.ExecuteNonQuery(); }
+        catch (SqliteException exception) when (exception.SqliteErrorCode == 19) { throw new InvalidOperationException("math edge already exists"); }
+        LogEvent(connection, "math.linked", JsonSerializer.Serialize(new { id, src = args[0], rel, dst = args[2] }));
+        WriteJson(new { ok = true, id, src_id = args[0], rel, dst_id = args[2], status = options.GetValueOrDefault("status") ?? "candidate" });
+        return 0;
+    }
+
+    private static int MathEdges(SqliteConnection connection)
+    {
+        var rows = QueryAll(connection, "SELECT id,src_id,dst_id,rel,status,rationale,created_at FROM math_edge ORDER BY created_at", null);
+        WriteJson(rows.Select(r => new { id = r[0], src_id = r[1], dst_id = r[2], rel = r[3], status = r[4], rationale = r[5], created_at = r[6] }).ToList());
+        return 0;
+    }
+
+    private static int LiteratureCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0) return Unknown("lit");
+        if (args[0].Equals("work", StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Count >= 2 && args[1].Equals("list", StringComparison.OrdinalIgnoreCase))
+            {
+                var rows = QueryAll(connection, "SELECT work_id,title,type,year,canonical_locator,duplicate_of,legacy,created_at FROM publication_work ORDER BY created_at", null);
+                WriteJson(rows.Select(r => new { work_id = r[0], title = r[1], type = r[2], year = r[3], canonical_locator = r[4], duplicate_of = r[5], legacy = r[6], created_at = r[7] }).ToList());
+                return 0;
+            }
+            if (args.Count >= 2 && args[1].Equals("add", StringComparison.OrdinalIgnoreCase))
+            {
+                if (args.Count != 3) throw new ArgumentException("usage: lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] [--locator LOCATOR]");
+                var id = options.GetValueOrDefault("id") ?? "w-" + Guid.NewGuid().ToString("N")[..8];
+                var now = Now();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "INSERT INTO publication_work(work_id,title,type,year,canonical_locator,duplicate_of,legacy,created_at) VALUES(@id,@title,@type,@year,@loc,@dup,@legacy,@now)";
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@title", args[2]);
+                cmd.Parameters.AddWithValue("@type", options.GetValueOrDefault("type") ?? "article");
+                cmd.Parameters.AddWithValue("@year", int.TryParse(options.GetValueOrDefault("year"), out var year) ? year : (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@loc", (object?)options.GetValueOrDefault("locator") ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@dup", (object?)options.GetValueOrDefault("duplicate-of") ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@legacy", (object?)options.GetValueOrDefault("legacy") ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@now", now);
+                cmd.ExecuteNonQuery();
+                if (options.TryGetValue("doi", out var doi) && !string.IsNullOrWhiteSpace(doi))
+                {
+                    using var vcmd = connection.CreateCommand();
+                    vcmd.CommandText = "INSERT INTO publication_work_version(version_id,work_id,doi,version,date) VALUES(@vid,@work,@doi,'1',@now)";
+                    vcmd.Parameters.AddWithValue("@vid", id + "-v1");
+                    vcmd.Parameters.AddWithValue("@work", id);
+                    vcmd.Parameters.AddWithValue("@doi", doi);
+                    vcmd.Parameters.AddWithValue("@now", now);
+                    vcmd.ExecuteNonQuery();
+                }
+                LogEvent(connection, "lit.work.added", JsonSerializer.Serialize(new { id, title = args[2] }));
+                WriteJson(new { ok = true, work_id = id, title = args[2], type = options.GetValueOrDefault("type") ?? "article" });
+                return 0;
+            }
+            return Unknown("lit work");
+        }
+        if (args[0].Equals("stance", StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Count >= 2 && args[1].Equals("list", StringComparison.OrdinalIgnoreCase))
+            {
+                var rows = QueryAll(connection, "SELECT id,work_id,evidence_passage_id,target_kind,target_id,rel,decision_delta,status,created_at FROM stance_edge ORDER BY created_at", null);
+                WriteJson(rows.Select(r => new { id = r[0], work_id = r[1], evidence_passage_id = r[2], target_kind = r[3], target_id = r[4], rel = r[5], decision_delta = r[6], status = r[7], created_at = r[8] }).ToList());
+                return 0;
+            }
+            if (args.Count >= 2 && args[1].Equals("add", StringComparison.OrdinalIgnoreCase))
+            {
+                if (args.Count != 7) throw new ArgumentException("usage: lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT");
+                var work = args[2];
+                if (Scalar(connection, "SELECT COUNT(*) FROM publication_work WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", work)) == 0) throw new ArgumentException("work not found");
+                var rel = args[5].ToLowerInvariant();
+                if (rel is not ("supports" or "refutes" or "uses" or "defines" or "mentions")) throw new ArgumentException("invalid stance relation");
+                var quote = options.GetValueOrDefault("quote") ?? "";
+                var locator = options.GetValueOrDefault("locator") ?? "";
+                if (quote.Length == 0 || locator.Length == 0) throw new ArgumentException("--quote and --locator are required");
+                var passageId = "ev-" + Guid.NewGuid().ToString("N")[..8];
+                using (var pcmd = connection.CreateCommand())
+                {
+                    pcmd.CommandText = "INSERT INTO evidence_passage(id,work_id,locator,quote,quote_sha256,access_level) VALUES(@id,@work,@loc,@quote,@sha,'excerpt')";
+                    pcmd.Parameters.AddWithValue("@id", passageId);
+                    pcmd.Parameters.AddWithValue("@work", work);
+                    pcmd.Parameters.AddWithValue("@loc", locator);
+                    pcmd.Parameters.AddWithValue("@quote", quote);
+                    pcmd.Parameters.AddWithValue("@sha", Sha256(quote));
+                    pcmd.ExecuteNonQuery();
+                }
+                var edgeId = "st-" + Guid.NewGuid().ToString("N")[..8];
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "INSERT INTO stance_edge(id,work_id,evidence_passage_id,target_kind,target_id,rel,decision_delta,status,provenance_json,created_at) VALUES(@id,@work,@passage,@tk,@tid,@rel,@delta,@status,'{}',@now)";
+                cmd.Parameters.AddWithValue("@id", edgeId);
+                cmd.Parameters.AddWithValue("@work", work);
+                cmd.Parameters.AddWithValue("@passage", passageId);
+                cmd.Parameters.AddWithValue("@tk", args[3]);
+                cmd.Parameters.AddWithValue("@tid", args[4]);
+                cmd.Parameters.AddWithValue("@rel", rel);
+                cmd.Parameters.AddWithValue("@delta", args[6]);
+                cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "candidate");
+                cmd.Parameters.AddWithValue("@now", Now());
+                cmd.ExecuteNonQuery();
+                LogEvent(connection, "lit.stance.added", JsonSerializer.Serialize(new { id = edgeId, work, rel }));
+                WriteJson(new { ok = true, id = edgeId, work_id = work, evidence_passage_id = passageId, rel, status = options.GetValueOrDefault("status") ?? "candidate" });
+                return 0;
+            }
+            return Unknown("lit stance");
+        }
+        return Unknown("lit " + args[0]);
+    }
+
     private static int Bootstrap(SqliteConnection connection, Dictionary<string, string> options)
     {
         var role = options.GetValueOrDefault("role") ?? "worker";
@@ -916,6 +1144,34 @@ public static class WorkbenchCli
                 id TEXT PRIMARY KEY, cabinet_id TEXT NOT NULL REFERENCES cabinet(id),
                 work_item_id TEXT REFERENCES work_item(id), summary TEXT NOT NULL, cursor TEXT,
                 created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS harness_profile(
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, transports_json TEXT NOT NULL,
+                status TEXT NOT NULL, version TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS math_node(
+                id TEXT PRIMARY KEY, kind TEXT NOT NULL, canonical_text TEXT NOT NULL,
+                data_json TEXT NOT NULL, provenance_json TEXT NOT NULL, lifecycle TEXT NOT NULL,
+                formal_status TEXT NOT NULL, computational_status TEXT NOT NULL, empirical_status TEXT NOT NULL,
+                literature_status TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS math_edge(
+                id TEXT PRIMARY KEY, src_id TEXT NOT NULL REFERENCES math_node(id), dst_id TEXT NOT NULL REFERENCES math_node(id),
+                rel TEXT NOT NULL, status TEXT NOT NULL, provenance_json TEXT NOT NULL, rationale TEXT,
+                created_at TEXT NOT NULL, UNIQUE(src_id,dst_id,rel));
+            CREATE TABLE IF NOT EXISTS publication_work(
+                work_id TEXT PRIMARY KEY, title TEXT NOT NULL, type TEXT NOT NULL, year INTEGER,
+                canonical_locator TEXT, duplicate_of TEXT, legacy TEXT, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS publication_work_version(
+                version_id TEXT PRIMARY KEY, work_id TEXT NOT NULL REFERENCES publication_work(work_id),
+                doi TEXT, arxiv TEXT, pmid TEXT, pmcid TEXT, version TEXT, date TEXT, license TEXT, url TEXT);
+            CREATE TABLE IF NOT EXISTS provider_snapshot(
+                id TEXT PRIMARY KEY, provider TEXT NOT NULL, request TEXT, retrieved_at TEXT NOT NULL,
+                raw_sha256 TEXT, artifact_ref TEXT, license TEXT, cost TEXT);
+            CREATE TABLE IF NOT EXISTS evidence_passage(
+                id TEXT PRIMARY KEY, work_id TEXT REFERENCES publication_work(work_id), version_id TEXT REFERENCES publication_work_version(version_id),
+                locator TEXT NOT NULL, quote TEXT NOT NULL, quote_sha256 TEXT NOT NULL, access_level TEXT NOT NULL, snapshot_ref TEXT);
+            CREATE TABLE IF NOT EXISTS stance_edge(
+                id TEXT PRIMARY KEY, work_id TEXT REFERENCES publication_work(work_id), evidence_passage_id TEXT REFERENCES evidence_passage(id),
+                target_kind TEXT NOT NULL, target_id TEXT NOT NULL, rel TEXT NOT NULL, decision_delta TEXT,
+                status TEXT NOT NULL, provenance_json TEXT NOT NULL, created_at TEXT NOT NULL);
             """;
         cmd.ExecuteNonQuery();
     }
@@ -1039,6 +1295,11 @@ public static class WorkbenchCli
               mzf artifact put <path> [--kind TYPE] | mzf artifact list | mzf artifact get <sha> --out PATH
               mzf checkpoint add --cabinet CABINET --summary TEXT [--work-item ID] [--cursor CURSOR] | mzf checkpoint list [--cabinet CABINET]
               mzf event list
+              mzf adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] | mzf adapter list|show
+              mzf math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified] | mzf math list|show|edges
+              mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]
+              mzf lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] | mzf lit work list
+              mzf lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT | mzf lit stance list
             Data root: %USERPROFILE%\.marfagenez (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }

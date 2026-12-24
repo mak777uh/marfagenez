@@ -91,3 +91,24 @@ mzf event list
 - `checkpoint` сохраняет summary/cursor/work-item; `event` — hash-chain append-only (prev_hash → hash) для ключевых операций.
 - `bootstrap --cabinet ID` возвращает кабинет/workspace, project goal, открытую очередь, work items роли/кабинета и unread inbox.
 - Тесты: 41 проверка, включая double-claim rejection, message dedup/ack, artifact round-trip, checkpoint, event chain.
+
+## 9. Третий срез (2026-12-24): универсальный адаптер и таблицы графов
+
+Добавлены таблицы `harness_profile`, `math_node`, `math_edge`, `publication_work`, `publication_work_version`, `provider_snapshot`, `evidence_passage`, `stance_edge`.
+
+```text
+mzf adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] [--notes TEXT]
+mzf adapter list | mzf adapter show <id>
+mzf math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified] [--formal ...] [--computational ...] [--empirical ...] [--literature ...]
+mzf math list [--kind KIND] [--lifecycle LIFECYCLE] | mzf math show <id> | mzf math edges
+mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT] [--provenance JSON]
+mzf lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] [--locator LOCATOR]
+mzf lit work list
+mzf lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT
+mzf lit stance list
+```
+
+- `adapter add` — универсальный harness profile (транспорты/статус/версия/заметки); имя harness не зашито в ядро.
+- `math add` — 7 типов узлов и раздельные оси статусов; `math link` — 8 типов рёбер, только candidate по умолчанию, FK на узлы, уникальность (src,rel,dst).
+- `lit work add` — работа + версия DOI; `lit stance add` — evidence passage с точным locator/quote hash и candidate stance-edge к target.
+- 53 проверки проходят.

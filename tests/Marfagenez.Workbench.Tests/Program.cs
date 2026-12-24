@@ -56,6 +56,18 @@ try
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
     Check("work done", Run("work", "done", "w-test", "--db", db) == 0);
+    Check("adapter add", Contains(RunOut("adapter", "add", "Universal Harness A", "--id", "hp-a", "--transports", "mcp,cli", "--db", db), "hp-a"));
+    Check("adapter list", Contains(RunOut("adapter", "list", "--db", db), "Universal Harness A"));
+    Check("math add definition", Contains(RunOut("math", "add", "definition", "A cell is a bounded organization.", "--id", "m-def", "--db", db), "m-def"));
+    Check("math add formula", Contains(RunOut("math", "add", "formula", "dN/dt = birth - death", "--id", "m-form", "--db", db), "m-form"));
+    Check("math add claim", Contains(RunOut("math", "add", "claim", "Population can persist.", "--id", "m-claim", "--db", db), "m-claim"));
+    Check("math link", Contains(RunOut("math", "link", "m-form", "uses", "m-def", "--status", "candidate", "--db", db), "\"rel\": \"uses\""));
+    Check("math list", Contains(RunOut("math", "list", "--kind", "definition", "--db", db), "m-def"));
+    Check("math edges", Contains(RunOut("math", "edges", "--db", db), "m-form"));
+    Check("lit work add", Contains(RunOut("lit", "work", "add", "A paper", "--id", "w-paper", "--year", "2026", "--doi", "10.1234/test", "--db", db), "w-paper"));
+    Check("lit work list", Contains(RunOut("lit", "work", "list", "--db", db), "A paper"));
+    Check("lit stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "Quote text", "--locator", "p.1", "--db", db), "ev-"));
+    Check("lit stance list", Contains(RunOut("lit", "stance", "list", "--db", db), "w-paper"));
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 1"));
 }
 finally
