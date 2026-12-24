@@ -912,8 +912,11 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Remove(agentId);
                 _packageSids.Remove(agentId);
             }
-            if (_gatewayRuntimes.Remove(agentId, out gatewayRuntime))
+            if (_gatewayRuntimes.Remove(agentId, out var removedGateway))
+            {
+                gatewayRuntime = removedGateway;
                 gatewayRuntime.Cancellation.Cancel();
+            }
         }
         finally
         {
