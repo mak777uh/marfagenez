@@ -176,6 +176,14 @@ internal static class Program
             using var reader = new StreamReader(stream);
             Assert(reader.ReadToEnd() == "anchored",
                 "Replacing the original directory path cannot redirect an open anchored to its retained handle.");
+
+            var hardLinkPath = Path.Combine(moved, "probe-hardlink.txt");
+            if (!CreateHardLinkForProbe(hardLinkPath, Path.Combine(moved, "probe.txt"), IntPtr.Zero))
+                throw new InvalidOperationException("CreateHardLinkW failed: " +
+                    System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+            using var movedParent = CreateDirectoryHandleForProbe(moved);
+            ExpectThrows<InvalidDataException>(() => WindowsRelativeOpenProbe.OpenChild(movedParent, "probe-hardlink.txt"),
+                "The handle-relative primitive rejects a file whose NTFS link count is greater than one.");
         }
         finally
         {
@@ -196,6 +204,10 @@ internal static class Program
         return CreateFileForProbe(path, GenericRead | FileTraverse, ShareRead | ShareWrite | ShareDelete,
             IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateHardLinkW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool CreateHardLinkForProbe(string newFileName, string existingFileName, IntPtr securityAttributes);
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
     private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileForProbe(
