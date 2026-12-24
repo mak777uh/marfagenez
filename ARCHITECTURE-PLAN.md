@@ -2112,3 +2112,10 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Adds a bounded versioned nonce handshake, rejects unauthorized same-user clients, and transfers one authenticated connection to the trusted Host.
 - Windows ACP integration test launches a descendant inside an AppContainer, first attempts a same-user non-AppContainer connection, then verifies that only the in-job AppContainer descendant completes the handshake.
 - This is transport/peer authentication only. No MCP gateway executable, ACP `mcpServers` registration, task/evidence/checkpoint request routing, cancellation semantics or full endpoint lifecycle integration is claimed yet. Exact-head Windows CI is pending.
+
+
+## 0.3.6. ACP MCP registration seam status (2026-12-24)
+
+PR #111 (Support explicit MCP server registrations in ACP sessions) adds a bounded typed MCP server configuration to AcpLaunchSpec and propagates it consistently through ACP session/new, session/load, and session/resume. Default remains empty. Executable path, AppContainer executable roots, unique server names, argument bounds, and environment bounds are validated before launch. Windows mock tests inspect the exact payload and reject duplicate names.
+
+**Current gate:** exact-head Windows CI pending for PR #111. This is a prerequisite seam only. There is still no gateway executable, authenticated pipe client, broker-side MCP request dispatcher, enabled tool handler, or real Goose MCP tool-call evidence. The Infrastructure DoD remains open; no production MCP server is registered by default.
