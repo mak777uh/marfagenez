@@ -154,3 +154,17 @@ The Windows integration fixture now makes the ACP `session/new` handler wait for
 
 
 The pre-lease verifier deliberately does not acquire the supervisor lifecycle semaphore: the supervisor holds that semaphore while awaiting `session/new`, so using the normal post-session verifier would deadlock exactly when the MCP child connects. `HarnessGroupSupervisor` now publishes the just-started ACP session in a concurrent pending-session map before sending `session/new`; the identity-only verifier checks the descendant against that session's retained Job Object without waiting for session completion. The pending entry is removed on successful registration or failed startup. The broker-backed post-lease verifier continues to use the normal gated supervisor path.
+
+
+## Standalone MCP gateway process and RPC envelope (2026-12-24)
+
+A self-contained `win-x64` executable project now exists at `src/Marfagenez.Harness.McpGateway/`.
+
+- Reads MCP JSON-RPC only from stdin and writes protocol responses only to stdout; diagnostics go to stderr and never include the pipe nonce.
+- Connects only to the local named pipe named by `MFZ_BROKER_PIPE`, proves possession of `MFZ_BROKER_NONCE` in the versioned handshake, and validates the acknowledgement.
+- For each tool call, sends a serialized request ID, the allowlisted tool name and arguments. The wire envelope intentionally contains no task/run/agent ID, capability, lease, binding digest, path or URL; those values must be resolved by the authenticated Host connection.
+- Enforces bounded strict UTF-8 newline framing, serial request/response matching, a 30-second request timeout and connection closure on ambiguous transport failure. It does not silently retry a possibly committed operation with a new ID.
+- `BrokerGatewayPipeProtocol` defines the closed request/response envelope and checks the response request ID.
+- Windows tests cover nonce handshake, evidence-read round-trip, denied response, mismatched response ID and invalid bootstrap inputs. The verifier also publishes the self-contained Windows executable.
+
+**Still not production-wired:** `BrokerBackedHarnessGroup` does not yet stage this executable into an AppContainer workspace, add it to ACP `mcpServers`, or own the pending-to-active pipe/RPC orchestration. The Host-side dispatcher is not implemented. The executable and protocol tests do not constitute a real Goose tool call. Keep ACP `mcpServers` empty until the Host dispatcher, process staging, lifecycle cleanup and real-harness conformance are complete.
