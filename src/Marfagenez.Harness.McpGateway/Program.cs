@@ -18,6 +18,7 @@ internal static class Program
 
         try
         {
+            WriteDiagnostic("gateway-start");
             var pipeName = Environment.GetEnvironmentVariable("MFZ_BROKER_PIPE");
             var nonce = Environment.GetEnvironmentVariable("MFZ_BROKER_NONCE");
             if (string.IsNullOrWhiteSpace(pipeName) || string.IsNullOrWhiteSpace(nonce))
@@ -25,6 +26,7 @@ internal static class Program
 
             await using var pipe = await BrokerGatewayPipeClient.ConnectAsync(
                 pipeName, nonce, cancellation.Token).ConfigureAwait(false);
+            WriteDiagnostic("pipe-connected");
             var server = new BrokerMcpJsonRpcServer(
                 (tool, arguments, token) => pipe.CallAsync(tool, arguments, token));
 
@@ -35,7 +37,10 @@ internal static class Program
                 var frame = await ReadStdioFrameAsync(input,
                     BrokerMcpJsonRpcServer.MaximumMessageBytes, cancellation.Token).ConfigureAwait(false);
                 if (frame is null)
+                {
+                    WriteDiagnostic("stdio-eof");
                     return 0;
+                }
 
                 var message = StrictUtf8.GetString(frame);
                 var response = await server.HandleMessageAsync(message, cancellation.Token).ConfigureAwait(false);
@@ -50,12 +55,36 @@ internal static class Program
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
+            WriteDiagnostic("cancelled");
             return 130;
         }
         catch (Exception exception)
         {
+            WriteDiagnostic("error:" + exception.GetType().FullName);
             Console.Error.WriteLine("Broker MCP gateway failed: " + exception.GetType().Name);
             return 1;
+        }
+    }
+
+    private static void WriteDiagnostic(string message)
+    {
+        try
+        {
+            var path = Environment.GetEnvironmentVariable("MFZ_BROKER_DIAGNOSTIC_PATH");
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+            var line = DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture) +
+                       " " + message + Environment.NewLine;
+            using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            if (stream.Length + Encoding.UTF8.GetByteCount(line) > 4096)
+                return;
+            using var writer = new StreamWriter(stream, Encoding.UTF8, leaveOpen: true);
+            writer.Write(line);
+            writer.Flush();
+        }
+        catch
+        {
+            // Diagnostics must never alter MCP protocol or process lifecycle.
         }
     }
 
