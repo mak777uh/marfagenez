@@ -1,6 +1,6 @@
 # Trusted harness group supervisor contract
 
-**Status:** v1 process/session orchestration implemented; exact-head Windows CI pending. Broker task authorization, durable leases and restart recovery remain separate open integrations.
+**Status:** v1 process/session orchestration and Broker task/checkpoint binding implemented; exact-head Windows CI passed. Broker-mediated tool permissions, task completion/pause, host heartbeat and restart recovery remain open.
 
 ## Ownership model
 
@@ -32,4 +32,14 @@ It does not prove real Goose `session/new`, model inference, real tool calls, br
 3. Persist agent lifecycle events and task-state transitions in journal v2.
 4. Add host instance heartbeat/revocation and fail-closed restart recovery.
 5. Exercise the full path with a real native harness once deterministic session creation is available.
+
+## Broker-bound task and session authority
+
+`BrokerBackedHarnessGroup` is the trusted in-process bridge between the ACP supervisor and the Broker ledger. It creates a task run under an active run authority, starts the AppContainer-bound Main harness, and asks the Broker to issue an actor-session lease bound to the verified process ID, process start time, digest of the native ACP session ID, host-instance ID and a random nonce. Worker registration and lease issuance follow the same order.
+
+The actor-session digest is generated and retained by the Broker/host boundary. It is never accepted from harness JSON and is not exposed by the wrapper. Checkpoint writes use the host-held actor context and the Broker rechecks current authority and lease state transactionally. A stopped or revoked session cannot replay a checkpoint mutation.
+
+ACP permission requests remain deny-by-default in this wrapper. The current implementation does not yet translate native permission requests into Broker operations; do not grant tool permissions through an ad hoc callback. The future permission adapter must derive the agent identity from the trusted host routing table and reauthorize each operation in Broker.
+
+Disposal and fail-closed paths revoke agent leases and the run, then tear down the supervised process group. This is intentionally terminal; durable host heartbeat, abandoned-lease process verification and automatic task resume are not implemented. The integration test uses mock ACP processes in separate AppContainers; it is not evidence of real Goose model/tool execution or complete H4.
 
