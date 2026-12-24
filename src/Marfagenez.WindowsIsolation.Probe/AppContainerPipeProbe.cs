@@ -12,6 +12,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private const uint TokenQuery = 0x0008;
     private const int TokenLogonSid = 28;
     private const int TokenIsAppContainer = 29;
+    private const uint ProcessQueryInformation = 0x0400;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int TokenAppContainerSid = 31;
     private const int SecurityDescriptorRevision = 1;
@@ -128,7 +129,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
             Fail("GetNamedPipeClientProcessId");
 
         var pidMatches = clientPid == (uint)expectedProcessId;
-        if (!OpenProcess(ProcessQueryLimitedInformation, false, clientPid, out var clientProcess))
+        if (!OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, clientPid, out var clientProcess))
             Fail("OpenProcess(named-pipe client)");
         try
         {
