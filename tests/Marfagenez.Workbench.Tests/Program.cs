@@ -29,6 +29,7 @@ try
     Check("dispose 2", Run("audit", "dispose", "testaudit-b0002", "not_applicable", "--rationale", "meta", "--db", db) == 0);
     Check("audit coverage complete", Run("audit", "coverage", "testaudit", "--db", db) == 0);
     Check("audit close", Contains(RunOut("audit", "close", "testaudit", "--db", db), "\"closed\": true"));
+    Check("audit dispositions immutable after close", Run("audit", "dispose", "testaudit-b0001", "reject", "--rationale", "late change", "--db", db) == 1);
     Check("goal done root", Run("goal", "done", "g-root", "--db", db) == 0);
     Check("goal next child after dependency", Contains(RunOut("goal", "next", "--db", db), "g-child"));
     Check("goal reorder", Run("goal", "reorder", "g-child", "1", "--db", db) == 0);
@@ -38,6 +39,7 @@ try
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
+    Check("work done by non-owner rejected", Run("work", "done", "w-test", "--cabinet", "cab-math2", "--db", db) == 1);
     Check("work double claim rejected", Run("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db) == 1);
     Check("work add lease", Run("work", "add", "Lease test", "--role", "mathematician", "--id", "w-lease", "--db", db) == 0);
     Check("work claim short lease", Contains(RunOut("work", "claim", "w-lease", "--cabinet", "cab-math", "--lease-seconds", "1", "--db", db), "lease_until"));
@@ -55,6 +57,7 @@ try
     Check("message send", Contains(messageSendOutput, "Hello Main"));
     Check("message dedup", Contains(RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db), "\"duplicate\": true"));
     Check("message inbox", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
+    Check("message unknown recipient rejected", Run("msg", "send", "no-such-cabinet", "x", "--from", "cab-main", "--db", db) == 1);
     Check("bootstrap cabinet inbox", Contains(RunOut("bootstrap", "--cabinet", "cab-main", "--db", db), "Hello Main"));
     Check("message ack", Run("msg", "ack", "m-", "--cabinet", "cab-main", "--db", db) == 1);
     var inboxOutput = RunOut("msg", "inbox", "cab-main", "--db", db);
@@ -67,6 +70,7 @@ try
     var outFile = Path.Combine(root, "artifact-out.md");
     Check("artifact get", sha is not null && Run("artifact", "get", sha, "--out", outFile, "--db", db) == 0 && File.ReadAllBytes(outFile).SequenceEqual(File.ReadAllBytes(auditFile)));
     Check("artifact verify", sha is not null && Run("artifact", "verify", sha, "--db", db) == 0);
+    Check("artifact path traversal rejected", Run("artifact", "verify", "../workbench.db", "--db", db) == 1);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));

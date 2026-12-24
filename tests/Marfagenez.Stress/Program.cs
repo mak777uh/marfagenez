@@ -38,8 +38,9 @@ try
     Check("bad db init", Run("init", "--db", badDb) == 0);
     Check("bad math add 1", Run("math", "add", "definition", "A", "--id", "a", "--db", badDb) == 0);
     Check("bad math add 2", Run("math", "add", "formula", "B", "--id", "b", "--db", badDb) == 0);
-    Check("accepted edge without provenance", Run("math", "link", "a", "depends_on", "b", "--status", "accepted", "--db", badDb) == 0);
-    Check("math validate rejects bad accepted edge", Run("math", "validate", "--db", badDb) == 1);
+    Check("accepted edge without provenance rejected", Run("math", "link", "a", "depends_on", "b", "--status", "accepted", "--db", badDb) == 1);
+    Check("accepted edge with provenance accepted", Run("math", "link", "a", "depends_on", "b", "--status", "accepted", "--rationale", "explicit source", "--provenance", "{\"source\":\"stress\"}", "--db", badDb) == 0);
+    Check("math validate accepts evidenced edge", Run("math", "validate", "--db", badDb) == 0);
 
     var badImportDir = Path.Combine(root, "bad-kg");
     Directory.CreateDirectory(badImportDir);
@@ -81,13 +82,14 @@ try
     Check("run finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--db", db) == 0);
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
 
-    var raceResults = new List<(int code, string output)>();
-    for (var i = 0; i < 8; i++) raceResults.Add(RunProcess(exePath, new[] { "work", "claim", "w-race", "--cabinet", "cab-math", "--db", db }));
+    var raceArgs = Enumerable.Range(0, 8).Select(_ => new[] { "work", "claim", "w-race", "--cabinet", "cab-math", "--db", db }).ToList();
+    var raceResults = RunProcessesParallel(exePath, raceArgs);
     var winners = raceResults.Count(r => r.code == 0);
     Check("concurrent claim exactly one winner", winners == 1);
     Check("concurrent claim work running", Contains(RunOut("work", "show", "w-race", "--db", db), "\"status\": \"running\""));
 
-    for (var i = 0; i < 8; i++) RunProcess(exePath, new[] { "msg", "send", "cab-main", "Race message", "--from", "cab-math", "--key", "race-key", "--db", db });
+    var messageArgs = Enumerable.Range(0, 8).Select(_ => new[] { "msg", "send", "cab-main", "Race message", "--from", "cab-math", "--key", "race-key", "--db", db }).ToList();
+    RunProcessesParallel(exePath, messageArgs);
     var inbox = RunOut("msg", "inbox", "cab-main", "--db", db);
     Check("concurrent duplicate message one copy", CountOccurrences(inbox, "Race message") == 1);
 
@@ -203,6 +205,32 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
     process.WaitForExit(30000);
     if (!process.HasExited) { process.Kill(true); throw new TimeoutException("child process timed out"); }
     return (process.ExitCode, stdout + stderr);
+}
+
+List<(int code, string output)> RunProcessesParallel(string exe, List<string[]> argumentSets)
+{
+    var processes = new List<(Process process, Task<string> stdout, Task<string> stderr)>();
+    foreach (var args in argumentSets)
+    {
+        var psi = new ProcessStartInfo(exe)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        foreach (var arg in args) psi.ArgumentList.Add(arg);
+        var process = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
+        processes.Add((process, process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync()));
+    }
+    var results = new List<(int code, string output)>();
+    foreach (var item in processes)
+    {
+        if (!item.process.WaitForExit(30000)) { item.process.Kill(true); throw new TimeoutException("parallel process timed out"); }
+        results.Add((item.process.ExitCode, item.stdout.GetAwaiter().GetResult() + item.stderr.GetAwaiter().GetResult()));
+        item.process.Dispose();
+    }
+    return results;
 }
 
 string? ExtractJsonString(string json, string property)

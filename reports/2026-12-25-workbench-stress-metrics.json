@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-24T17:51:38.4991344+00:00",
+  "checks": 61,
+  "failures": [],
+  "concurrency": {
+    "claim_workers": 8,
+    "claim_winners": 1,
+    "duplicate_message_workers": 8,
+    "duplicate_message_copies": 1
+  },
+  "timings_ms": {
+    "status": {
+      "count": 30,
+      "p50": 0.721,
+      "p95": 1.1141,
+      "max": 4.2805
+    },
+    "goal_list": {
+      "count": 30,
+      "p50": 2.5386,
+      "p95": 3.3144,
+      "max": 6.8053
+    },
+    "work_list": {
+      "count": 30,
+      "p50": 2.164,
+      "p95": 6.2291,
+      "max": 6.7003
+    },
+    "bootstrap": {
+      "count": 20,
+      "p50": 5.8801,
+      "p95": 8.3053,
+      "max": 15.8849
+    },
+    "msg_inbox": {
+      "count": 20,
+      "p50": 1.8967,
+      "p95": 2.3756,
+      "max": 2.5274
+    }
+  },
+  "sizes": {
+    "db_bytes": 4096,
+    "wal_bytes": 1783992,
+    "cas_bytes": 5249
+  },
+  "counts": {
+    "audits": 0,
+    "audit_blocks": 0,
+    "dispositions": 0,
+    "goals": 1,
+    "decisions": 0,
+    "project_goal": 1,
+    "cabinets": 5,
+    "work_items": 3,
+    "messages": 2,
+    "artifacts": 1,
+    "checkpoints": 0,
+    "events": 32
+  }
+}

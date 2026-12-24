@@ -1,5 +1,7 @@
 # Отчёт: научный контур — валидация single-agent фазы (2026-12-24)
 
+> **Errata 2026-12-25 (после внешнего аудита EXT-AUDIT-NORMAL-CONTOUR-006).** В первой редакции §2 утверждалось, что stress-тест запускает 8 «параллельных» CLI-процессов. Это было неверно: старый `RunProcess` делал `ReadToEnd()` и `WaitForExit()` внутри цикла, поэтому процесс запускались последовательно. Тест переписан: все 8 процессов стартуют через `Process.Start` до ожидания, затем ожидаются и собираются результаты. Новый прогон — **86 Workbench + 57 role + 61 stress = 204 PASS**, 1 winner claim, 1 copy duplicate message. Остальные критические находки аудита (event вне транзакции/непокрытые мутации, FSM/ACL, CAS path traversal/fsync, 153 из 1644 узлов kg, line-based Audit Ledger) признаны открытыми и внесены в `GOAL-QUEUE.md` Wave 0 и [intake](2026-12-25-external-audit-normal-contour-006-intake.md). Отчёт ниже — исторический снимок; актуальный статус — Normal Contour **in_progress_after_audit**, не closed.
+
 **Статус:** отчёт Main владельцу. Работа остановлена перед production-математикой; следующий шаг — совместное решение.
 **Ветка:** `plan/agent-first-20261224`.
 **Gate:** P1-science закрыт для single-agent фазы (DSH + кабинеты/роли). Внешние harnesses, MCP stdio, реальные эксперименты и production-наполнение MathGraph — вне этой фазы.

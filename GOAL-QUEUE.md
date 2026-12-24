@@ -1,7 +1,7 @@
 # GOAL-QUEUE — очищенная очередь Main (2026-12-24)
 
-**Статус:** очищено после single-agent валидации. Это проекция очереди; каноническое состояние — Workbench `goal`/`decision`/event log. Старые дубли, superseded-пункты и уже выполненные задачи удалены из активной очереди.
-**Правило владельца:** нам не нужен минимальный контур — строим **нормальный научный контур**; никуда не спешим. Математика/наполнение MathGraph начинаются после Gate Normal Contour.
+**Статус:** очищено после single-agent валидации; **пересмотрено после внешнего аудита EXT-AUDIT-NORMAL-CONTOUR-006 (2026-12-25)**. Это проекция очереди; каноническое состояние — Workbench `goal`/`decision`/event log. Старые дубли, superseded-пункты и уже выполненные задачи удалены из активной очереди.
+**Правило владельца:** нам не нужен минимальный контур — строим **нормальный научный контур**; никуда не спешим. **Но перед C1–C9 обязателен Wave 0 целостности** (см. ниже и [audit intake](audits/2026-12-25-external-audit-normal-contour-006-intake.md)).
 
 ## 1. Кратко о решениях
 
@@ -18,8 +18,17 @@
 - [x] Graph tables: MathGraph (7 node/8 edge), Publication/Evidence (work/version/evidence passage/stance edge), `math import-kg`, `math validate`, `lit validate`, `experiment validate`.
 - [x] Resource/experiment planning: resource profiles, plan, optimization attempt, big-run guard, run manifest.
 - [x] Universal adapter profiles/capabilities; local profiles DSH/Kilo/Devin/OpenCode.
-- [x] Single-agent validation: 82 Workbench + 57 role scenario + 60 stress checks = 199 PASS; `run.ps1 verify` exit 0; hardened security tests optional.
+- [x] Single-agent validation: после Wave 0 WIP — **86 Workbench + 57 role scenario + 61 stress = 204 PASS**; `run.ps1 verify` exit 0 (до Wave 0 — 199); hardened security tests optional. Остаточные Wave 0/аудит-находки — в разделе Wave 0.
 - [x] Отчёт: `audits/2026-12-24-scientific-contour-validation-report.md`; Gate P1-science закрыт для single-agent фазы; `run.ps1 verify` активен.
+
+## Wave 0 — фундамент целостности (блокирующий, до C1–C9)
+
+- [ ] **W0.1 Event integrity.** Все значимые мутации пишут событие в той же SQLite-транзакции; `BEGIN IMMEDIATE`/serialized append; `event verify`; tamper-negative; actor в payload. Покрыть goal/audit/decision/project-goal/msg ack/work heartbeat и остальные мутации.
+- [ ] **W0.2 Actor/ownership/FSM.** Явный actor или явный system; owner-проверки `heartbeat/done/fail/cancel/release/handoff`; `queued != done`; очистка lease/owner при завершении; acceptance/result; Attempt-сегменты при handoff; `decision`/`impact`/роль-проверки.
+- [ ] **W0.3 CAS/SQLite safety.** `Cache=Private`, `busy_timeout`, `synchronous=FULL`; SHA-256 format validation; fsync+atomic CAS put; orphan sweep; local NTFS/OneDrive guard; `artifact get` не перезаписывает БД/out-of-CAS.
+- [ ] **W0.4 Schema migrations + backup.** Последовательные транзакционные миграции с `schema_version`/compatibility; `VACUUM INTO` + CAS manifest + event head; restore drill; WAL checkpoint; `capabilities` не создаёт БД.
+- [ ] **W0.5 Honest validation and tests.** Исправить `lit validate` accepted/verified; enum-проверки math/lit/experiment; goal deps/cycle; реально параллельный stress; kill-mid-transaction; update report/errata/metrics.
+- [ ] **W0.6 Doc sync.** `README.md`, `KERNEL.md`, `BASELINE.md`, `RISK-REGISTER.md`, `ARCHITECTURE-PLAN.md` §0.3, `environment-manifest.json` — согласовать с DEC-0006..0016 и активным `mzf`; `run.ps1` получает `mzf` и перестаёт жёстко требовать замороженный security-код.
 
 ## 3. Активная очередь — Normal Contour
 
@@ -99,10 +108,10 @@
 - [ ] **C10.2** `run.ps1 verify` + `scripts/verify-workbench.ps1` + stress; optional `verify-hardened`; отчёт/метрики после каждого среза.
 - [ ] **C10.3** Документация/ADR/решения обновляются вместе с кодом; устаревшие пункты удаляются, а не копятся.
 
-## 4. Gate Normal Contour
+## 4. Gate Normal Contour (пересмотрен после аудита)
 
-**Правило:** математика/наполнение MathGraph начинаются после C1–C9 (C10 — эксплуатационная поддержка); C2.4 внешние harnesses/Kilo/OpenCode/Devin — после single-agent фазы и не блокируют Gate.  
-**Критерий:** C1–C9 реализованы и проверены; `run.ps1 verify` exit 0; stress/role/audit/import/experiment сценарии зелёные; отчёт и метрики собраны; никаких stale-дублей в очереди.
+**Правило:** **Wave 0 обязателен** до любых C-фич и до математики. После Wave 0: **C10.1 (очередь в БД/проекция) → C3 (backup/restore) → C1/C4 → C5 → C8 → C6 → C7 → C9**; C2a (контракт/CLI) можно параллельно, C2b (MCP stdio) — перед внешней фазой. C1–C9 больше **не являются монолитным гейтом до первого научного цикла**: после Wave 0 + Phase 1 (ContextBundle/CodeMap/Audit Ledger) допускается ранний вертикальный научный цикл; оставшиеся C-пункты идут по измеренной пользе.  
+**Критерии:** Wave 0 закрыт; реальный параллельный stress и kill/restore drill зелёные; 100% учёт 1644 legacy-узлов и 0 эскалаций (C6); `run.ps1 verify` exit 0; stress/role/audit/import/experiment сценарии зелёные; отчёт/метрики/errata актуальны; очередь без stale-дублей.
 
 ## 5. Неактуальное / anti-scope
 
