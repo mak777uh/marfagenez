@@ -38,6 +38,7 @@ public static class BrokerMcpGatewayStager
         if (!Directory.Exists(sourceRoot) || !Directory.Exists(workspaceRoot))
             throw new DirectoryNotFoundException("Gateway package and AppContainer workspace must exist.");
         RejectReparsePoint(sourceRoot);
+        RejectReparsePoint(workspaceRoot);
 
         var files = EnumerateTrustedPackageFiles(sourceRoot);
         if (files.Count is < 1 or > MaximumFiles ||
@@ -73,29 +74,38 @@ public static class BrokerMcpGatewayStager
                 EnsureContained(stagedDirectory, destination);
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
 
-                await using var source = new FileStream(file.FullPath, FileMode.Open, FileAccess.Read,
-                    FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
-                await using var target = new FileStream(destination, FileMode.CreateNew, FileAccess.Write,
-                    FileShare.None, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
-                using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                var buffer = new byte[81920];
-                while (true)
+                string digest;
+                long fileBytes = 0;
+                using (var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
                 {
-                    var read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-                    if (read == 0)
-                        break;
-                    copiedBytes = checked(copiedBytes + read);
-                    if (copiedBytes > MaximumPackageBytes || read > MaximumFileBytes)
-                        throw new InvalidDataException("Gateway package changed or exceeded its byte limit while staging.");
-                    hash.AppendData(buffer, 0, read);
-                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    await using (var source = new FileStream(file.FullPath, FileMode.Open, FileAccess.Read,
+                        FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                    {
+                        await using (var target = new FileStream(destination, FileMode.CreateNew, FileAccess.Write,
+                            FileShare.None, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                        {
+                            var buffer = new byte[81920];
+                            while (true)
+                            {
+                                var read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                                if (read == 0)
+                                    break;
+                                fileBytes = checked(fileBytes + read);
+                                copiedBytes = checked(copiedBytes + read);
+                                if (fileBytes > MaximumFileBytes || copiedBytes > MaximumPackageBytes)
+                                    throw new InvalidDataException("Gateway package changed or exceeded its byte limit while staging.");
+                                hash.AppendData(buffer, 0, read);
+                                await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                            }
+                            await target.FlushAsync(cancellationToken).ConfigureAwait(false);
+                        }
+                    }
+                    digest = Convert.ToHexStringLower(hash.GetHashAndReset());
                 }
-                await target.FlushAsync(cancellationToken).ConfigureAwait(false);
-                var digest = Convert.ToHexStringLower(hash.GetHashAndReset());
+                await using var stagedStream = new FileStream(destination, FileMode.Open, FileAccess.Read,
+                    FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 var stagedDigest = Convert.ToHexStringLower(
-                    await SHA256.HashDataAsync(new FileStream(destination, FileMode.Open, FileAccess.Read,
-                        FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan),
-                        cancellationToken).ConfigureAwait(false));
+                    await SHA256.HashDataAsync(stagedStream, cancellationToken).ConfigureAwait(false));
                 if (!string.Equals(digest, stagedDigest, StringComparison.Ordinal))
                     throw new InvalidDataException("Gateway package changed during staging.");
                 digests.Add(file.RelativePath, digest);
