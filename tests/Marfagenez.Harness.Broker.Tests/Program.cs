@@ -2060,6 +2060,71 @@ internal static class Program
             Assert(await ledger.ClassifyTaskJournalRecoveryAsync(task.TaskRunId) ==
                    BrokerTaskJournalRecoveryState.RecoveryRequired,
                 "A task with no active agent lease is classified for recovery rather than silently resumed.");
+
+            var recoveryBinding = CreateBinding(runId: "recovery-run-1", taskId: "recovery-task-1", allowedSourceIds: []);
+            await ledger.RegisterRunAsync(recoveryBinding);
+            var recoveryTask = await ledger.CreateTaskRunAsync(
+                recoveryBinding.RunId, "recovery-task-run-1", "recovery-main-1");
+            var recoverySession = await ledger.IssueTaskAgentSessionAsync(
+                recoveryTask.TaskRunId, recoveryTask.MainAgentId, 12003,
+                DateTimeOffset.UtcNow.AddSeconds(-1), "recovery-native-session", "host-instance-before-restart");
+            var recoveryCheckpoint = new BrokerTaskCheckpoint(
+                SchemaVersion: 1,
+                TaskRunId: recoveryTask.TaskRunId,
+                TaskId: recoveryTask.TaskId,
+                RunId: recoveryTask.RunId,
+                Attempt: recoveryTask.Attempt,
+                AgentId: recoveryTask.MainAgentId,
+                Role: "Main",
+                AgentLeaseEpoch: recoverySession.LeaseEpoch,
+                CheckpointSequence: 1,
+                Phase: "planning",
+                Objective: "Preserve checkpoint but require a new trusted host after restart.",
+                CompletedItems: ["checkpoint-written"],
+                NextActions: ["verify-process-identity-before-resume"],
+                OpenQuestions: [],
+                Decisions: [],
+                FileClaims: [],
+                AcceptanceCriteria: ["old-lease-revoked", "task-recovery-required"],
+                TestResults: [],
+                EvidenceSnapshotIds: [],
+                RepositoryCommit: null,
+                WorktreePatchDigest: null,
+                ResourceUse: new BrokerTaskResourceUse(0, 0, 1, 1),
+                CreatedAtUtc: DateTimeOffset.UtcNow);
+            var recoveryEnvelope = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                schemaVersion = 1,
+                taskId = recoveryTask.TaskId,
+                runId = recoveryTask.RunId,
+                attempt = recoveryTask.Attempt,
+                operationId = Guid.NewGuid(),
+                bindingDigest = recoveryBinding.Digest,
+                operation = BrokerOperations.TaskCheckpointAppend,
+                arguments = new { checkpoint = recoveryCheckpoint }
+            }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var recoveryParsed = BrokerWireCodec.Parse(recoveryEnvelope);
+            Assert(recoveryParsed.IsValid && recoveryParsed.Request is not null,
+                "Recovery fixture checkpoint passes the strict broker wire codec.");
+            Assert((await ledger.AppendTaskCheckpointAsync(recoveryParsed.Request!, recoverySession)).Disposition ==
+                   BrokerLedgerDisposition.Executed,
+                "Checkpoint is committed before host restart quarantine.");
+
+            var quarantined = await ledger.QuarantineTaskRunForRecoveryAsync(
+                recoveryTask.TaskRunId, "HOST_RESTART");
+            Assert(quarantined == BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "Host restart without process/job proof moves the durable task to RecoveryRequired.");
+            var recoveryVerification = await ledger.VerifyTaskJournalChainAsync(recoveryTask.TaskRunId);
+            Assert(recoveryVerification.IsValid && recoveryVerification.VerifiedEntries >= 8,
+                "Recovery quarantine preserves the checkpoint and appends lease/task recovery events to the verified journal.");
+            Assert(await ledger.ClassifyTaskJournalRecoveryAsync(recoveryTask.TaskRunId) ==
+                   BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "Recovery quarantine remains visible to the journal recovery classifier.");
+            Assert(!await ledger.RevokeTaskAgentSessionAsync(recoveryTask.TaskRunId, recoverySession),
+                "A pre-restart actor session cannot revoke or reuse its already-quarantined lease.");
+            Assert(await ledger.QuarantineTaskRunForRecoveryAsync(recoveryTask.TaskRunId, "HOST_RESTART") ==
+                   BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "Repeated host-restart quarantine is idempotent and does not append duplicate recovery transitions.");
         }
         finally
         {
