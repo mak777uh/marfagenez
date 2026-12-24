@@ -23,14 +23,24 @@ internal sealed class BrokerGatewayRpcDispatcher
     {
         ArgumentNullException.ThrowIfNull(connection);
         var peer = connection.Peer;
-        if (!await _group.VerifyGatewayPeerAsync(
-                _agentId, peer.ProcessId, peer.ProcessStartedAtUtc, peer.PackageSid, cancellationToken)
-            .ConfigureAwait(false))
-            throw new UnauthorizedAccessException("Gateway pipe connection is not bound to a live broker lease.");
+        var initialFailure = await _group.GetGatewayPeerVerificationFailureAsync(
+            _agentId, peer, cancellationToken).ConfigureAwait(false);
+        if (initialFailure is not null)
+            throw new UnauthorizedAccessException(
+                "Gateway pipe connection is not bound to a live broker lease: " + initialFailure);
 
         return await BrokerNamedPipeRpcServer.RunAsync(
             connection.Stream,
-            (request, token) => _group.DispatchGatewayRequestAsync(_agentId, request, token),
+            async (request, token) =>
+            {
+                var currentFailure = await _group.GetGatewayPeerVerificationFailureAsync(
+                    _agentId, peer, token).ConfigureAwait(false);
+                if (currentFailure is not null)
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        BrokerGatewayPipeProtocol.ReadRequestId(request), "denied", currentFailure);
+                return await _group.DispatchGatewayRequestAsync(_agentId, request, token)
+                    .ConfigureAwait(false);
+            },
             cancellationToken).ConfigureAwait(false);
     }
 }
