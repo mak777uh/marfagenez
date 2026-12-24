@@ -110,6 +110,21 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
         }
     }
 
+    public async Task MarkReadyAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var stream = _stream ?? throw new ObjectDisposedException(nameof(BrokerGatewayPipeClient));
+            var ready = Encoding.UTF8.GetBytes("{\"version\":1,\"ready\":true}");
+            await WriteFrameAsync(stream, ready, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _gate.WaitAsync().ConfigureAwait(false);
