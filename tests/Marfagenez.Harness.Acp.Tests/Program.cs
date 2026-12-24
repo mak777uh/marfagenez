@@ -1623,12 +1623,12 @@ internal static class Program
         var server = new BrokerMcpJsonRpcServer((name, arguments, cancellationToken) =>
         {
             dispatched.Add(name);
-            using var result = JsonDocument.Parse("{\"accepted\":true}");
+            using var result = JsonDocument.Parse("""{"accepted":true}""");
             return Task.FromResult(result.RootElement.Clone());
         });
 
         var initialize = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\"}}");
+            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}""");
         using (var document = JsonDocument.Parse(initialize!))
         {
             Assert(document.RootElement.GetProperty("result").GetProperty("serverInfo")
@@ -1637,7 +1637,7 @@ internal static class Program
         }
 
         var list = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}");
+            """{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}""");
         using (var document = JsonDocument.Parse(list!))
         {
             var tools = document.RootElement.GetProperty("result").GetProperty("tools");
@@ -1650,7 +1650,7 @@ internal static class Program
         }
 
         var call = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"evidence.read\",\"arguments\":{\"sourceId\":\"source-1\",\"offset\":0,\"maxBytes\":128}}}");
+            """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"evidence.read","arguments":{"sourceId":"source-1","offset":0,"maxBytes":128}}}""");
         using (var document = JsonDocument.Parse(call!))
         {
             Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.False,
@@ -1660,7 +1660,7 @@ internal static class Program
             "The gateway dispatches only the requested allowlisted tool.");
 
         var unknown = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"shell.exec\",\"arguments\":{}}}");
+            """{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"shell.exec","arguments":{}}}""");
         using (var document = JsonDocument.Parse(unknown!))
         {
             Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.True,
@@ -1669,7 +1669,7 @@ internal static class Program
         Assert(dispatched.Count == 1, "Unknown tool names never reach the trusted dispatcher.");
 
         var invalidArguments = await server.HandleMessageAsync(
-            "{\\"jsonrpc\\":\\"2.0\\",\\"id\\":6,\\"method\\":\\"tools/call\\",\\"params\\":{\\"name\\":\\"evidence.read\\",\\"arguments\\":{\\"sourceId\\":\\"source-1\\",\\"offset\\":0,\\"maxBytes\\":128,\\"path\\":\\"C:/secret\\"}}}");
+            """{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"evidence.read","arguments":{"sourceId":"source-1","offset":0,"maxBytes":128,"path":"C:/secret"}}}""");
         using (var document = JsonDocument.Parse(invalidArguments!))
         {
             Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.True,
@@ -1678,11 +1678,11 @@ internal static class Program
         Assert(dispatched.Count == 1, "Invalid tool arguments never reach the trusted dispatcher.");
 
         var notification = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
+            """{"jsonrpc":"2.0","method":"notifications/initialized"}""");
         Assert(notification is null, "JSON-RPC notifications do not produce responses.");
 
         var duplicate = await server.HandleMessageAsync(
-            "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/list\",\"params\":{\"x\":1,\"x\":2}}");
+            """{"jsonrpc":"2.0","id":5,"method":"tools/list","params":{"x":1,"x":2}}""");
         using (var document = JsonDocument.Parse(duplicate!))
         {
             Assert(document.RootElement.TryGetProperty("error", out _),
@@ -1706,7 +1706,7 @@ internal static class Program
 
     private static async Task TestBrokerNamedPipeRpcServerAsync()
     {
-        var request = Encoding.UTF8.GetBytes("{\\"request\\":1}\\r\\n");
+        var request = Encoding.UTF8.GetBytes("""{"request":1}""" + "\r\n");
         await using var stream = new MemoryStream();
         await stream.WriteAsync(request).ConfigureAwait(false);
         stream.Position = 0;
@@ -1714,29 +1714,29 @@ internal static class Program
         var count = await BrokerNamedPipeRpcServer.RunAsync(stream, (payload, cancellationToken) =>
         {
             dispatchCount++;
-            Assert(Encoding.UTF8.GetString(payload.Span) == "{\\"request\\":1}",
+            Assert(Encoding.UTF8.GetString(payload.Span) == """{"request":1}""",
                 "Broker pipe RPC framing strips only the terminal CR from CRLF.");
-            return Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{\\"response\\":true}"));
+            return Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("""{"response":true}"""));
         }).ConfigureAwait(false);
         var output = Encoding.UTF8.GetString(stream.ToArray()[request.Length..]);
-        Assert(count == 1 && dispatchCount == 1 && output == "{\\"response\\":true}\\n",
+        Assert(count == 1 && dispatchCount == 1 && output == """{"response":true}""" + "\n",
             "Broker pipe RPC processes one bounded request and emits one newline-framed response.");
 
-        await using var partial = new MemoryStream(Encoding.UTF8.GetBytes("{\\"partial\\":true}"));
+        await using var partial = new MemoryStream(Encoding.UTF8.GetBytes("""{"partial":true}"""));
         await ExpectThrowsAsync<EndOfStreamException>(
             () => BrokerNamedPipeRpcServer.RunAsync(partial,
                 (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
             "Broker pipe RPC rejects EOF in the middle of a frame.");
 
         var oversizedBytes = new byte[BrokerNamedPipeRpcServer.MaximumRequestBytes + 1];
-        oversizedBytes[^1] = (byte)'\\n';
+        oversizedBytes[^1] = (byte)'\n';
         await using var oversized = new MemoryStream(oversizedBytes);
         await ExpectThrowsAsync<InvalidDataException>(
             () => BrokerNamedPipeRpcServer.RunAsync(oversized,
                 (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
             "Broker pipe RPC rejects oversized frames before dispatch.");
 
-        await using var timeoutStream = new MemoryStream(Encoding.UTF8.GetBytes("{}" + "\\n"));
+        await using var timeoutStream = new MemoryStream(Encoding.UTF8.GetBytes("{}" + "\n"));
         await ExpectThrowsAsync<OperationCanceledException>(
             () => BrokerNamedPipeRpcServer.RunAsync(timeoutStream,
                 async (_, token) =>
