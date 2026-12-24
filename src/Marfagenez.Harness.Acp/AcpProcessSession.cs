@@ -274,15 +274,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
             responseMeta.ValueKind == JsonValueKind.Object &&
             responseMeta.TryGetProperty("extensionResults", out var extensionResults))
         {
-            var diagnostic = new JsonObject
-            {
-                ["extensionResults"] = JsonNode.Parse(extensionResults.GetRawText())
-            };
-            var encoded = diagnostic.ToJsonString();
-            if (Encoding.UTF8.GetByteCount(encoded) > 16 * 1024)
-                encoded = encoded[..Math.Min(encoded.Length, 4096)];
+            var rawResults = extensionResults.GetRawText();
+            var diagnostic = Encoding.UTF8.GetByteCount(rawResults) <= 16 * 1024
+                ? new JsonObject { ["extensionResults"] = JsonNode.Parse(rawResults) }
+                : new JsonObject { ["truncated"] = true };
             await PublishEventAsync(new AcpSessionEvent(
-                "session_extension_results", sessionId, JsonDocument.Parse(encoded).RootElement.Clone()))
+                "session_extension_results", sessionId,
+                JsonDocument.Parse(diagnostic.ToJsonString()).RootElement.Clone()))
                 .ConfigureAwait(false);
         }
         return sessionId;
