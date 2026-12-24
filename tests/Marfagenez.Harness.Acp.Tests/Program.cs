@@ -36,9 +36,10 @@ internal static class Program
         }
         if (args.Length > 0 && args[0] == "--mock-broker-pipe-child")
         {
-            File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
-                "child-started:" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
             var pipeName = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE");
+            File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
+                "child-started:" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture) +
+                ";pipe=" + (pipeName ?? "<missing>"));
             var nonce = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE");
             var result = !string.IsNullOrWhiteSpace(pipeName) && !string.IsNullOrWhiteSpace(nonce)
                 ? await ConnectBrokerPipeForTestAsync(pipeName, nonce).ConfigureAwait(false)
@@ -1978,6 +1979,10 @@ internal static class Program
         }
     }
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool WaitNamedPipeW(string name, uint timeout);
+
     private static async Task<int> ConnectBrokerPipeForTestAsync(string pipeName, string nonce)
     {
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
@@ -1986,6 +1991,10 @@ internal static class Program
         {
             try
             {
+                if (!WaitNamedPipeW(@"\\.\pipe\" + pipeName, 500))
+                    lastFailure = "WaitNamedPipeWin32:" +
+                        Marshal.GetLastWin32Error().ToString(CultureInfo.InvariantCulture) +
+                        ";pipe=" + pipeName;
                 using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut,
                     PipeOptions.Asynchronous);
                 await client.ConnectAsync(500).ConfigureAwait(false);
