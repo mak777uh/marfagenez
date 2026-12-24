@@ -260,7 +260,8 @@ internal static class WorkspaceAclProbe
                 var appContainer = ReadTokenBoolean(token, 29);
                 var packageSid = ReadPackageSid(token);
                 File.WriteAllText(args[1], JsonSerializer.Serialize(new DescendantReport(appContainer, packageSid)));
-                Thread.Sleep(TimeSpan.FromSeconds(8));
+                var releasePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "descendant-release.txt");
+                WaitForFile(releasePath, TimeSpan.FromSeconds(25));
                 return appContainer && !string.IsNullOrWhiteSpace(packageSid) ? 0 : 91;
             }
             finally
