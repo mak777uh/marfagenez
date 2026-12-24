@@ -390,51 +390,68 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     }
 
                     var description = _task.Description;
-                    var describePayload = new
-                    {
-                        available = description is not null && !string.IsNullOrWhiteSpace(_task.DescriptionDigest),
-                        taskId = _task.TaskId,
-                        runId = _task.RunId,
-                        attempt = _task.Attempt,
-                        taskRunId = _task.TaskRunId,
-                        descriptionDigest = description is null ? null : _task.DescriptionDigest,
-                        objective = description?.Objective,
-                        scope = description?.Scope,
-                        acceptanceCriteria = description?.AcceptanceCriteria,
-                        nonGoals = description?.NonGoals
-                    };
-                    var describePayloadJson = JsonSerializer.Serialize(describePayload);
+                    var describeResult = description is null
+                        ? JsonSerializer.SerializeToElement(new { })
+                        : JsonSerializer.SerializeToElement(new
+                        {
+                            objective = description.Objective,
+                            scope = description.Scope,
+                            acceptance = description.AcceptanceCriteria,
+                            nonGoals = description.NonGoals
+                        });
+                    var describeResultJson = describeResult.GetRawText();
                     var describeQuotaArguments = JsonSerializer.SerializeToElement(new
                     {
-                        contentLength = Encoding.UTF8.GetByteCount(describePayloadJson)
+                        contentLength = Encoding.UTF8.GetByteCount(describeResultJson)
                     });
                     var describeWireRequest = new BrokerWireRequest(
                         1, _task.TaskId, _task.RunId, _task.Attempt, request.RequestId,
                         _task.BindingDigest, BrokerOperations.TaskDescribe, describeQuotaArguments);
-                    var describeResult = await _ledger.ExecuteAuthorizedAsync(
+                    var describeResultLedger = await _ledger.ExecuteAuthorizedAsync(
                         describeWireRequest,
-                        (_, _, _) => Task.FromResult(describePayloadJson),
+                        async (connection, transaction, token) =>
+                        {
+                            var quota = await BrokerIdempotencyLedger.ReadOperationQuotaAsync(
+                                connection, transaction, describeWireRequest, token).ConfigureAwait(false);
+                            return JsonSerializer.Serialize(new
+                            {
+                                schemaVersion = 1,
+                                operationId = describeWireRequest.OperationId.ToString("D"),
+                                bindingDigest = describeWireRequest.BindingDigest,
+                                decision = description is null ? "unavailable" : "allowed",
+                                operation = describeWireRequest.Operation,
+                                reasonCode = description is null ? "TASK_DESCRIPTION_UNAVAILABLE" : "NONE",
+                                result = describeResult,
+                                quota = new
+                                {
+                                    requestsRemaining = quota.RequestsRemaining,
+                                    bytesReadRemaining = quota.BytesReadRemaining,
+                                    artifactBytesRemaining = quota.ArtifactBytesRemaining,
+                                    artifactsRemaining = quota.ArtifactsRemaining
+                                }
+                            });
+                        },
                         cancellationToken,
                         (connection, transaction, _, token) =>
                             BrokerIdempotencyLedger.IsTaskActorSessionActiveAsync(
                                 connection, transaction, _task.TaskRunId, _task.RunId,
                                 _task.TaskId, _task.Attempt, describeActorSession, token))
                         .ConfigureAwait(false);
-                    if (describeResult.Disposition is not (BrokerLedgerDisposition.Executed or BrokerLedgerDisposition.Replayed) ||
-                        string.IsNullOrWhiteSpace(describeResult.ResponseJson))
+                    if (describeResultLedger.Disposition is not (BrokerLedgerDisposition.Executed or BrokerLedgerDisposition.Replayed) ||
+                        string.IsNullOrWhiteSpace(describeResultLedger.ResponseJson))
                         return BrokerGatewayPipeProtocol.SerializeFailure(
                             request.RequestId, "denied",
-                            describeResult.Disposition == BrokerLedgerDisposition.Conflict
+                            describeResultLedger.Disposition == BrokerLedgerDisposition.Conflict
                                 ? "IDEMPOTENCY_CONFLICT"
                                 : "TASK_DESCRIBE_DENIED");
 
-                    using var describeDocument = JsonDocument.Parse(describeResult.ResponseJson);
-                    if (describeDocument.RootElement.ValueKind != JsonValueKind.Object)
-                        throw new InvalidDataException("Broker task description response is not an object.");
-                    if (!describeDocument.RootElement.GetProperty("available").GetBoolean())
+                    using var describeDocument = JsonDocument.Parse(describeResultLedger.ResponseJson);
+                    var decision = describeDocument.RootElement.GetProperty("decision").GetString();
+                    if (decision != "allowed")
                         return BrokerGatewayPipeProtocol.SerializeFailure(
                             request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
-                    return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, describeDocument.RootElement);
+                    return BrokerGatewayPipeProtocol.SerializeSuccess(
+                        request.RequestId, describeDocument.RootElement.GetProperty("result"));
                 }
 
                 case BrokerOperations.EvidenceRead:
