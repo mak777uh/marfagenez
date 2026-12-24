@@ -2194,3 +2194,18 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Task-journal schema v3 adds `broker_task_descriptions` with immutable update/delete triggers and a v2-to-v3 migration.
 - Host task context verifies the canonical description digest and loads it with the authoritative task/run/attempt identity. `task.describe` executes through the broker authorization transaction with capability, response-size quota, idempotency, audit and actor-session recheck; absent metadata remains explicitly unavailable.
 - Windows tests cover canonical storage/digest, invalid input rejection, immutability, v1→v3 migration and successful task.describe over the authenticated named-pipe dispatch path.
+
+
+**Host-restart recovery entry point — conservative implementation slice on `ext/host-restart-recovery-entrypoint`.**
+- Exposed `BrokerIdempotencyLedger.QuarantineTaskRunAfterHostRestartAsync` as the public trusted-host startup operation.
+- It verifies the durable journal, preserves checkpoints, revokes active leases and commits `RecoveryRequired` plus recovery audit events. Corrupt/missing journals fail closed; repeat quarantine is idempotent.
+- This does not resume a process, restore an ACP session, reconnect a Gateway, or reissue authority. Exact PID/creation-time, Job, AppContainer SID, ACP session and IPC proof plus an explicit lease-recovery protocol remain unimplemented.
+- The previous Gateway integration slice is being validated separately; do not infer that this recovery API completes lifecycle recovery or H4.
+
+
+**Artifact storage and H4 acceptance — current evidence boundary (2026-12-24).**
+- Active broker evidence/artifact persistence remains the schema-v7 SQLite BLOB store. The handle-relative Windows primitive in `WindowsRelativeOpenProbe` is experimental and is not wired into the active artifact store.
+- The handle-relative design's acceptance suite (root/volume identity, retained parent handles, reparse and hard-link rejection, ADS/path parsing, rename/TOCTOU races, crash consistency, orphan reconciliation and cross-run isolation) has not been implemented. Do not treat path-based guards or the probe primitive as storage containment proof.
+- The native ACP launcher now uses `CREATE_SUSPENDED`, `PROC_THREAD_ATTRIBUTE_JOB_LIST`, an explicit three-handle stdio inheritance list, exact Job membership verification, AppContainer package-SID verification and zero-capability verification before `ResumeThread`. This closes the earlier post-start Job assignment window for the ACP child. It remains lifecycle containment, not the complete hostile-descendant/filesystem/registry/network/process/credential H4 proof.
+- N1 loopback probe on the current Windows CI runner returned `INCONCLUSIVE_TIMEOUT`; this is not a network-denial pass. N2 controlled outbound denial remains design-only.
+- The full H4 matrix (hostile descendants, filesystem/registry, network, process access, inherited handles, credentials, UI, lifecycle/crash, resources and audit) has not passed. No H4-P or H4-A approval is claimed. Harness execution remains supervised and limited to disposable test data until the exact profile is independently accepted.
