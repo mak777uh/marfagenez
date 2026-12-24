@@ -1904,10 +1904,9 @@ internal static class Program
                 "The trusted self-contained Gateway package is staged inside the agent's private AppContainer workspace.");
 
             var initializeReport = Path.Combine(workspace, "gateway-mcp-initialize-report.txt");
-            Assert(File.Exists(initializeReport) && File.ReadAllText(initializeReport) == "initialize-ok:3",
-                "The real staged Gateway completes MCP initialize and advertises only the three closed broker tools before actor lease activation.");
-            File.WriteAllText(Path.Combine(workspace, "gateway-call-now.txt"), "dispatch");
-
+            Assert(File.Exists(initializeReport) &&
+                   File.ReadAllText(initializeReport) == "initialize-ok:3;prelease-tool-call-pending",
+                "The real staged Gateway completes MCP initialize, advertises only three closed tools, and receives no tool response before actor lease activation.");
             var toolReport = Path.Combine(workspace, "broker-mcp-tool-report.txt");
             for (var attempt = 0; attempt < 500 && !File.Exists(toolReport); attempt++)
                 await Task.Delay(20).ConfigureAwait(false);
