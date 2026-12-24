@@ -842,6 +842,7 @@ internal static class Program
 
                 // Recreate a genuine v1 state: retain all legacy rows, remove only v2 additions.
                 await ExecuteAsync("""
+                    DROP TABLE broker_task_descriptions;
                     DROP TABLE broker_task_journal_entries;
                     DROP TABLE broker_task_journal_heads;
                     UPDATE broker_task_journal_meta SET schema_version = 1 WHERE singleton = 1;
