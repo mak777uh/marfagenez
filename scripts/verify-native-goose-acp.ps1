@@ -6,9 +6,9 @@ $ErrorActionPreference = 'Stop'
 
 # Pinned, low-trust ACP conformance probe. The binary is executed only inside
 # the adapter's zero-capability AppContainer workspace on an ephemeral runner.
-$version = '1.44.0'
-$archiveUri = 'https://github.com/block/goose/releases/download/v1.44.0/goose-x86_64-pc-windows-msvc.zip'
-$expectedSha256 = '50ed0ee034355036b94718b65aad5b7a2ec4fd6d80f6ae4fc7f26e623aa5b193'
+$version = '1.64.0'
+$archiveUri = 'https://github.com/aaif-goose/goose/releases/download/v1.64.0/goose-x86_64-pc-windows-msvc.zip'
+$expectedSha256 = 'a02da1200886369806c601bc0772acfdd8da6814d20b936a6ff3928b6537ba60'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $repoRoot 'tests/Marfagenez.Harness.Acp.Tests/Marfagenez.Harness.Acp.Tests.csproj'
 $temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-goose-acp-' + [Guid]::NewGuid().ToString('N'))
@@ -26,6 +26,10 @@ try {
     $executable = Join-Path $extractPath 'goose-package/goose.exe'
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
         throw 'Pinned Goose archive did not contain goose-package/goose.exe.'
+    }
+    $reportedVersion = (& $executable --version | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $reportedVersion -notmatch [regex]::Escape($version)) {
+        throw "Pinned Goose binary version mismatch: expected $version, got '$reportedVersion'."
     }
     Write-Host "[INFO] Running Goose $version ACP smoke in a zero-capability AppContainer."
     & dotnet run --project $project --configuration Release --no-restore -- --real-acp-smoke $executable
