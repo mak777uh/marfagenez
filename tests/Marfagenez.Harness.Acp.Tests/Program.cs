@@ -781,7 +781,18 @@ internal static class Program
         Assert(File.Exists(pipeReport) &&
                int.TryParse(File.ReadAllText(pipeReport), out var reportedGatewayPid) &&
                reportedGatewayPid == expectedGatewayPid,
-            "AppContainer gateway child completed the nonce handshake and received the broker acknowledgement.");
+            "AppContainer gateway child completed the nonce handshake before session/new returned.");
+
+        var dispatcher = new BrokerGatewayRpcDispatcher(pipeGroup, pipeMain.AgentId);
+        var dispatchTask = dispatcher.RunAsync(authenticatedConnection, acceptTimeout.Token);
+        var toolReport = Path.Combine(pipeWorkspace, "broker-pipe-tool-report.txt");
+        for (var attempt = 0; attempt < 250 && !File.Exists(toolReport); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(File.Exists(toolReport) &&
+               File.ReadAllText(toolReport) == "unavailable:TASK_DESCRIPTION_UNAVAILABLE",
+            "The post-lease RPC dispatcher returns a bounded task-description-unavailable result rather than inventing metadata.");
+        Assert(await dispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false) == 1,
+            "The per-agent RPC loop processes exactly one request and exits cleanly on gateway disconnect.");
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
@@ -1636,6 +1647,20 @@ internal static class Program
                     throw new InvalidDataException("Broker pipe acknowledgement is invalid.");
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-report.txt"),
                     Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+                using var arguments = JsonDocument.Parse("{}");
+                var requestId = Guid.NewGuid();
+                var request = BrokerGatewayPipeProtocol.SerializeRequest(
+                    requestId, BrokerOperations.TaskDescribe, arguments.RootElement);
+                await client.WriteAsync(request).ConfigureAwait(false);
+                await client.WriteAsync(new byte[] { (byte)'\\n' }).ConfigureAwait(false);
+                await client.FlushAsync().ConfigureAwait(false);
+                var toolLine = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
+                if (toolLine is null)
+                    return 96;
+                var toolResponse = BrokerGatewayPipeProtocol.ParseResponse(Encoding.UTF8.GetBytes(toolLine), requestId);
+                File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
+                    toolResponse.Status + ":" + toolResponse.ErrorCode);
                 return 0;
             }
             catch (Exception exception) when (
