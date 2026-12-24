@@ -16,6 +16,8 @@ try
     Check("goal added by main", Run("goal", "add", "Role cycle: math -> lab/lit -> main", "--id", "g-role", "--priority", "1", "--source", "role-scenario", "--db", db) == 0);
     Check("math sees global goal and queue", Contains(RunOut("bootstrap", "--cabinet", "cab-math", "--db", db), "Эволюционирующая организация") && Contains(RunOut("bootstrap", "--cabinet", "cab-math", "--db", db), "g-role"));
     Check("math cannot edit queue", Contains(RunOut("bootstrap", "--cabinet", "cab-math", "--db", db), "\"can_edit_goals\": false"));
+    Check("math goal write rejected", Run("goal", "add", "Worker-made goal", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("math work add rejected", Run("work", "add", "Worker-made work", "--role", "mathematician", "--cabinet", "cab-math", "--db", db) == 1);
 
     Check("main assigns math work", Run("work", "add", "Derive and check a small formula", "--id", "w-math", "--role", "mathematician", "--goal", "g-role", "--db", db) == 0);
     Check("math claims work", Contains(RunOut("work", "claim", "w-math", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));

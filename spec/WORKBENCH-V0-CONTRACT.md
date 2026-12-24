@@ -152,3 +152,9 @@ mzf impact list [--from CABINET] [--target TARGET]
 - Main видит сообщения/impact, меняет приоритет, закрывает работы; состояние читается после повторного открытия DB; отчёт-артефакт сохраняется в CAS.
 
 `scripts/verify-workbench.ps1` запускает оба набора: 63 Workbench + 51 role scenario checks.
+
+## 12. Шестой срез (2026-12-24): dogfood Audit Ledger и права ролей
+
+- `scripts/dogfood-audit-ledger.ps1`: ingest реального off-target аудита (151 блок), disposition `not_applicable` с обоснованием «чужой репозиторий MindOfqc/agent-workbench», coverage 151/151, `audit close`; воспроизводимо на временной/боевой БД. Это первый реальный dogfood Audit Ledger: программное покрытие и закрытие работают.
+- Права ролей: `goal add/reorder/done/set-status`, `project-goal set`, `work add` при `--cabinet` требуют роль `main`; worker получает отказ и должен предложить через сообщение. `work claim` проверяет соответствие роли кабинета роли WorkItem (Main может встать в любую роль).
+- Role scenario: 53 проверки, включая отказ worker-у на запись цели/создание work.

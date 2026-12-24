@@ -194,4 +194,6 @@
 - [x] **Третий срез Workbench:** `harness_profile` + `adapter add/list/show`; таблицы/команды MathGraph (7 типов узлов, 8 рёбер, candidate links) и Publication/Evidence (work/version/evidence passage/stance edge). 53 теста проходят.
 - [x] **Четвёртый срез Workbench:** `resource add/list`, `experiment add/list/show/plan/optimize/start/finish/plans/runs`, RunManifest; big-run не стартует без recorded optimization attempt. 63 теста проходят.
 - [x] **Пятый срез:** `impact add/list`; сквозной ролевой сценарий `tests/Marfagenez.RoleScenarios` — 51 проверка: Main → математик → литература → лаборатория → impact/сообщения → Main; отказ GPU unavailable, отказ big-run без оптимизации, повторный claim, состояние после reopen.
-- [ ] Дальше: Audit Ledger dogfood на реальных аудитах, graph import/validation, universal adapter conformance (реальные harnesses), run.ps1 integration, полный Gate P1-science.
+- [x] **Audit Ledger dogfood:** реальный off-target аудит 151 блок → 151 `not_applicable` с обоснованием → coverage 151/151 → close; скрипт `scripts/dogfood-audit-ledger.ps1`.
+- [x] **Права ролей:** goal/project-goal/work add при `--cabinet` требуют main; worker получает отказ; claim проверяет роль кабинета. Role scenario — 53 проверки.
+- [ ] Дальше: graph import/validation, universal adapter conformance (реальные harnesses), run.ps1 integration, полный Gate P1-science.

@@ -274,16 +274,26 @@ public static class WorkbenchCli
             "add" => GoalAdd(connection, args.Skip(1).ToList(), options),
             "list" => GoalList(connection, options),
             "next" => GoalNext(connection),
-            "reorder" => GoalReorder(connection, args.Skip(1).ToList()),
-            "done" => GoalSetStatus(connection, args.Skip(1).ToList(), "done"),
-            "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null),
+            "reorder" => GoalReorder(connection, args.Skip(1).ToList(), options),
+            "done" => GoalSetStatus(connection, args.Skip(1).ToList(), "done", options),
+            "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null, options),
             _ => Unknown("goal " + args[0])
         };
+    }
+
+    private static void RequireMainActor(SqliteConnection connection, Dictionary<string, string> options)
+    {
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet)) return;
+        var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
+        if (row is null) throw new ArgumentException("actor cabinet not found");
+        if (!string.Equals((string)row[0]!, "main", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("only Main may edit the goal queue; workers may send a proposal to Main");
     }
 
     private static int GoalAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: goal add <title> [--type TYPE] [--priority N] [--deps id1,id2] [--source TEXT]");
+        RequireMainActor(connection, options);
         var title = args[0];
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "g-" + Guid.NewGuid().ToString("N")[..8];
         var type = options.TryGetValue("type", out var t) ? t : "task";
@@ -333,9 +343,10 @@ public static class WorkbenchCli
         return 0;
     }
 
-    private static int GoalReorder(SqliteConnection connection, List<string> args)
+    private static int GoalReorder(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2 || !int.TryParse(args[1], out var priority)) throw new ArgumentException("usage: goal reorder <id> <priority>");
+        RequireMainActor(connection, options);
         using var cmd = connection.CreateCommand();
         cmd.CommandText = "UPDATE goal SET priority=@p, updated_at=@now WHERE id=@id";
         cmd.Parameters.AddWithValue("@p", priority);
@@ -346,9 +357,10 @@ public static class WorkbenchCli
         return 0;
     }
 
-    private static int GoalSetStatus(SqliteConnection connection, List<string> args, string? status)
+    private static int GoalSetStatus(SqliteConnection connection, List<string> args, string? status, Dictionary<string, string> options)
     {
         if (args.Count < 1) throw new ArgumentException("usage: goal set-status <id> <status> | goal done <id>");
+        RequireMainActor(connection, options);
         var id = args[0];
         status ??= args.Count > 1 ? args[1] : throw new ArgumentException("status required");
         using var cmd = connection.CreateCommand();
@@ -399,6 +411,7 @@ public static class WorkbenchCli
         }
         if (!args[0].Equals("set", StringComparison.OrdinalIgnoreCase))
             return Unknown("project-goal " + args[0]);
+        RequireMainActor(connection, options);
         var current = ProjectGoal(connection);
         using var cmd = connection.CreateCommand();
         cmd.CommandText = "UPDATE project_goal SET title=@title, statement=@statement, levels_json=@levels, source_refs=@sources, updated_at=@now WHERE id=1";
@@ -471,6 +484,7 @@ public static class WorkbenchCli
     private static int WorkAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work add <title> --role ROLE [--goal GOAL] [--id ID]");
+        RequireMainActor(connection, options);
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "w-" + Guid.NewGuid().ToString("N")[..8];
         var role = options.GetValueOrDefault("role") ?? throw new ArgumentException("--role is required");
         var goal = options.GetValueOrDefault("goal");
@@ -524,8 +538,13 @@ public static class WorkbenchCli
         if (args.Count != 1) throw new ArgumentException("usage: work claim <id> --cabinet CABINET_ID");
         var id = args[0];
         var cabinet = options.GetValueOrDefault("cabinet") ?? throw new ArgumentException("--cabinet is required");
-        if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet)) == 0)
-            throw new ArgumentException("cabinet not found");
+        var cabinetRole = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
+        if (cabinetRole is null) throw new ArgumentException("cabinet not found");
+        var workRole = QuerySingle(connection, "SELECT role FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+        if (workRole is null) throw new ArgumentException("work item not found");
+        if (!string.Equals((string)cabinetRole[0]!, "main", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals((string)cabinetRole[0]!, (string)workRole[0]!, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("cabinet role cannot claim this work item");
         var now = Now();
         var lease = DateTimeOffset.UtcNow.AddMinutes(10).ToString("O");
         using var transaction = connection.BeginTransaction();
