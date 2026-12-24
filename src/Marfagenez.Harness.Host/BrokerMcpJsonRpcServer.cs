@@ -31,9 +31,10 @@ public sealed class BrokerMcpJsonRpcServer
 
     private readonly Func<string, JsonElement, CancellationToken, Task<JsonElement>> _dispatch;
     private bool _initializeSeen;
+    private bool _initializedNotificationSeen;
     private bool _toolsListSeen;
 
-    public bool IsReady => _initializeSeen && _toolsListSeen;
+    public bool IsReady => _initializeSeen && _initializedNotificationSeen && _toolsListSeen;
 
     public BrokerMcpJsonRpcServer(
         Func<string, JsonElement, CancellationToken, Task<JsonElement>> dispatch)
@@ -74,6 +75,12 @@ public sealed class BrokerMcpJsonRpcServer
             }
 
             var method = methodElement.GetString()!;
+            if (method == "notifications/initialized" && !hasId)
+            {
+                if (_initializeSeen)
+                    _initializedNotificationSeen = true;
+                return null;
+            }
             if (!AllowedMethods.Contains(method))
                 return hasId ? WriteError(id, -32601, "Method not found.") : null;
             if (!hasId)
