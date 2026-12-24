@@ -221,15 +221,41 @@ internal sealed class AppContainerPipeProbe : IDisposable
 
     internal static void ConnectClient(string pipeName)
     {
-        using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-        client.Connect(10_000);
-        var hello = Encoding.ASCII.GetBytes(ClientHello);
-        client.WriteAsync(hello).AsTask().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
-        client.FlushAsync().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
-        var ack = new byte[8];
-        ReadExactly(client, ack);
-        if (Encoding.ASCII.GetString(ack) != ServerAck)
-            throw new InvalidDataException("Broker named-pipe handshake response is invalid.");
+        var fullName = @"\\.\pipe\" + pipeName;
+        var deadline = Environment.TickCount64 + 10_000;
+        IntPtr handle;
+        while (true)
+        {
+            handle = CreateFileW(fullName, 0xC0000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (handle != new IntPtr(-1))
+                break;
+
+            var error = Marshal.GetLastWin32Error();
+            if (Environment.TickCount64 >= deadline ||
+                (error != 2 && error != 231 && error != 121))
+                throw new Win32Exception(error, "AppContainer CreateFileW(named pipe) failed.");
+
+            _ = WaitNamedPipeW(fullName, 500);
+            Thread.Sleep(50);
+        }
+
+        try
+        {
+            var hello = Encoding.ASCII.GetBytes(ClientHello);
+            if (!WriteFile(handle, hello, checked((uint)hello.Length), out var written, IntPtr.Zero) ||
+                written != hello.Length)
+                Fail("WriteFile(named-pipe hello)");
+            var ack = new byte[8];
+            if (!ReadFile(handle, ack, checked((uint)ack.Length), out var read, IntPtr.Zero) ||
+                read != ack.Length)
+                Fail("ReadFile(named-pipe ack)");
+            if (Encoding.ASCII.GetString(ack) != ServerAck)
+                throw new InvalidDataException("Broker named-pipe handshake response is invalid.");
+        }
+        finally
+        {
+            _ = CloseHandle(handle);
+        }
     }
 
     internal static long GetCreationFileTime(IntPtr process)
@@ -302,6 +328,24 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private static extern SafePipeHandle CreateNamedPipeW(
         string name, uint openMode, uint pipeMode, uint maximumInstances,
         uint outputBufferSize, uint inputBufferSize, uint defaultTimeout, IntPtr securityAttributes);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateFileW(string fileName, uint desiredAccess, uint shareMode,
+        IntPtr securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool WaitNamedPipeW(string name, uint timeout);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool WriteFile(IntPtr file, byte[] buffer, uint bytesToWrite,
+        out uint bytesWritten, IntPtr overlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ReadFile(IntPtr file, byte[] buffer, uint bytesToRead,
+        out uint bytesRead, IntPtr overlapped);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
