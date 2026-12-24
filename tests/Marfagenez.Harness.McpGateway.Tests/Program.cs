@@ -49,6 +49,9 @@ internal static class Program
         });
         _ = await server.HandleMessageAsync(initialize).ConfigureAwait(false);
         Assert(!server.IsReady, "MCP initialize alone does not activate the broker pipe.");
+        _ = await server.HandleMessageAsync("""{"jsonrpc":"2.0","method":"notifications/initialized"}""")
+            .ConfigureAwait(false);
+        Assert(!server.IsReady, "The initialized notification alone does not activate the broker pipe before tool discovery.");
         _ = await server.HandleMessageAsync("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")
             .ConfigureAwait(false);
         Assert(server.IsReady, "MCP readiness requires both initialize and the closed tools/list response.");
