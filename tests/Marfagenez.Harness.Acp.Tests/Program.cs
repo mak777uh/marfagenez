@@ -585,7 +585,8 @@ internal static class Program
         Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
             "Broker-backed Main checkpoint is authorized by the process-bound actor session.");
 
-        using var gatewayCheckpointPayload = JsonDocument.Parse("""{
+        using var gatewayCheckpointPayload = JsonDocument.Parse("""
+        {
             "checkpointSequence":2,
             "phase":"implementation",
             "objective":"Append through the MCP gateway handler",
@@ -601,7 +602,8 @@ internal static class Program
             "worktreePatchDigest":null,
             "resourceUse":{"inputTokens":0,"outputTokens":0,"wallTimeMilliseconds":1,"peakWorkingSetBytes":0},
             "createdAtUtc":"2026-12-24T00:00:00Z"
-        }""");
+        }
+        """);
         var gatewayOperationId = Guid.NewGuid();
         var gatewayArguments = JsonSerializer.SerializeToElement(new
         {
