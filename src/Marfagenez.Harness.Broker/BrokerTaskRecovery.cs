@@ -12,6 +12,25 @@ public sealed partial class BrokerIdempotencyLedger
         string SessionBindingDigest);
 
     /// <summary>
+    /// Public host-startup entry point for conservative recovery. It never resumes
+    /// an existing process or reissues an actor lease: every non-terminal task is
+    /// quarantined until a separately designed, evidence-backed recovery protocol exists.
+    /// </summary>
+    public async Task QuarantineTaskRunAfterHostRestartAsync(
+        string taskRunId,
+        CancellationToken cancellationToken = default)
+    {
+        var state = await QuarantineTaskRunForRecoveryAsync(
+            taskRunId, "HOST_RESTART", cancellationToken).ConfigureAwait(false);
+        if (state == BrokerTaskJournalRecoveryState.Corrupt)
+            throw new InvalidDataException("Task journal is corrupt; host restart recovery remains fail-closed.");
+        if (state == BrokerTaskJournalRecoveryState.NotFound)
+            throw new KeyNotFoundException("Task run does not exist in the broker journal.");
+        if (state is not (BrokerTaskJournalRecoveryState.RecoveryRequired or BrokerTaskJournalRecoveryState.VerifiedTerminal))
+            throw new InvalidOperationException("Host restart did not reach a safe recovery disposition.");
+    }
+
+    /// <summary>
     /// Quarantines a task after a host restart when the new host cannot prove the
     /// previous process/job/session identity. It preserves checkpoints, revokes
     /// every active lease and atomically moves the task to RecoveryRequired.
