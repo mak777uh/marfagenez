@@ -557,16 +557,11 @@ internal static class Program
             await killedMain.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
         }
 
-        var recoveryState = BrokerTaskJournalRecoveryState.AwaitingHostProcessVerification;
-        for (var attempt = 0; attempt < 40; attempt++)
-        {
-            recoveryState = await ledger.ClassifyTaskJournalRecoveryAsync("host-monitor-task-run").ConfigureAwait(false);
-            if (recoveryState == BrokerTaskJournalRecoveryState.RecoveryRequired)
-                break;
-            await Task.Delay(100).ConfigureAwait(false);
-        }
-        Assert(recoveryState == BrokerTaskJournalRecoveryState.RecoveryRequired,
-            "Unexpected Main process exit is observed by the broker-backed host monitor and its actor lease is revoked.");
+        await Task.Delay(TimeSpan.FromSeconds(1)).ConfigureAwait(false);
+        await ExpectThrowsAsync<ObjectDisposedException>(
+            async () => { _ = await monitoredGroup.GetSnapshotAsync().ConfigureAwait(false); },
+            "The broker-backed background monitor observes unexpected Main exit and fail-closes before the next caller polls.")
+            .ConfigureAwait(false);
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
