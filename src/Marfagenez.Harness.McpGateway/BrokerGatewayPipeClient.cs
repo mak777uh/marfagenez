@@ -121,7 +121,6 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
         {
             _gate.Release();
         }
-        _gate.Dispose();
     }
 
     private async ValueTask CloseStreamAsync()
@@ -189,4 +188,6 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
 }
 
 public sealed class BrokerGatewayToolException(string errorCode)
-    : InvalidOperationException("Broker gateway tool request failed: " + errorCode);
+    : InvalidOperationException("Broker gateway tool request failed: " + errorCode)
+{
+}
