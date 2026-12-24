@@ -1988,6 +1988,7 @@ internal static class Program
     private static async Task<int> ConnectBrokerPipeForTestAsync(string pipeName, string nonce)
     {
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(20);
+        string? lastFailure = null;
         while (DateTime.UtcNow < deadline)
         {
             try
@@ -2037,9 +2038,12 @@ internal static class Program
                 exception is IOException or TimeoutException or UnauthorizedAccessException or
                     System.ComponentModel.Win32Exception or InvalidDataException)
             {
+                lastFailure = exception.GetType().Name + ":" + exception.Message;
                 await Task.Delay(100).ConfigureAwait(false);
             }
         }
+        File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
+            lastFailure ?? "No connection attempt produced a diagnostic.");
         return 97;
     }
 
