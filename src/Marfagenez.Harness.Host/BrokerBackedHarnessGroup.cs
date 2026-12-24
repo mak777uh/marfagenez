@@ -782,6 +782,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     agentId, processId, processStartedAtUtc, observedPackageSid, packageSid, token)
                     .ConfigureAwait(false);
             });
+        CancellationTokenSource? acceptCancellation = null;
         try
         {
             var staged = await BrokerMcpGatewayStager.StageAsync(
@@ -789,14 +790,26 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 endpoint.PipeName, endpoint.Nonce, cancellationToken).ConfigureAwait(false);
             var configuredServers = launchSpec.McpServers.Append(staged.ServerConfig).ToArray();
             var configuredLaunchSpec = launchSpec with { McpServers = configuredServers };
-            var acceptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+            acceptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
                 _monitorCancellation.Token, cancellationToken);
             var acceptTask = endpoint.AcceptAuthenticatedClientAsync(acceptCancellation.Token);
             return new PendingGateway(endpoint, acceptCancellation, acceptTask, configuredLaunchSpec);
         }
-        catch
+        catch (Exception failure)
         {
-            await endpoint.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                acceptCancellation?.Cancel();
+                await endpoint.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception cleanup)
+            {
+                throw new AggregateException("Gateway staging failed and endpoint cleanup also failed.", failure, cleanup);
+            }
+            finally
+            {
+                acceptCancellation?.Dispose();
+            }
             throw;
         }
     }
