@@ -144,7 +144,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 if (!await _verifyPeer(peer.ProcessId, peer.ProcessStartedAtUtc, peer.PackageSid, cancellationToken)
                         .ConfigureAwait(false))
                 {
-                    server.Disconnect();
+                    DisconnectIfConnected(server);
                     continue;
                 }
 
@@ -152,7 +152,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                     .ConfigureAwait(false);
                 if (!ValidateHandshake(line, Nonce))
                 {
-                    server.Disconnect();
+                    DisconnectIfConnected(server);
                     continue;
                 }
 
@@ -170,12 +170,20 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 exception is IOException or InvalidDataException or JsonException or Win32Exception or
                     UnauthorizedAccessException)
             {
-                if (server.IsConnected)
-                    server.Disconnect();
+                DisconnectIfConnected(server);
             }
         }
 
         throw new UnauthorizedAccessException("No authenticated AppContainer gateway peer connected within the bounded rejection budget.");
+    }
+
+    private static void DisconnectIfConnected(NamedPipeServerStream server)
+    {
+        if (!server.IsConnected)
+            return;
+        try { server.Disconnect(); }
+        catch (InvalidOperationException) { }
+        catch (IOException) { }
     }
 
     private static async Task<byte[]> ReadBoundedLineAsync(
