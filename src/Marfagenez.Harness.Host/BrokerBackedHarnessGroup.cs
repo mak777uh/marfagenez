@@ -267,7 +267,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 case BrokerOperations.TaskDescribe:
                     if (request.Arguments.EnumerateObject().Any())
                         return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
-                    if (_task.Description is null || string.IsNullOrWhiteSpace(_task.DescriptionDigest))
+                    var description = _task.Description;
+                    if (description is null || string.IsNullOrWhiteSpace(_task.DescriptionDigest))
                         return BrokerGatewayPipeProtocol.SerializeFailure(
                             request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
                     var taskDescription = JsonSerializer.SerializeToElement(new
@@ -277,10 +278,10 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         attempt = _task.Attempt,
                         taskRunId = _task.TaskRunId,
                         descriptionDigest = _task.DescriptionDigest,
-                        objective = _task.Description.Objective,
-                        scope = _task.Description.Scope,
-                        acceptanceCriteria = _task.Description.AcceptanceCriteria,
-                        nonGoals = _task.Description.NonGoals
+                        objective = description.Objective,
+                        scope = description.Scope,
+                        acceptanceCriteria = description.AcceptanceCriteria,
+                        nonGoals = description.NonGoals
                     });
                     return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, taskDescription);
 
