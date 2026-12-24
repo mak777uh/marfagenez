@@ -727,6 +727,166 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             _gate.Release();
         }
     }
+    private async Task<PendingGateway?> PrepareGatewayAsync(
+        string agentId,
+        AcpLaunchSpec launchSpec,
+        string packageSid,
+        CancellationToken cancellationToken)
+    {
+        if (_gatewayPackageDirectory is null)
+            return null;
+        var appContainerContext = launchSpec.AppContainerContext
+            ?? throw new InvalidOperationException("The Broker MCP Gateway requires an AppContainer launch context.");
+        if (!string.Equals(appContainerContext.PackageSid, packageSid, StringComparison.Ordinal))
+            throw new InvalidOperationException("Gateway package SID does not match the launch AppContainer.");
+        if (launchSpec.McpServers.Any(server =>
+                string.Equals(server.Name, "broker-gateway", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("The launch spec already contains a broker-gateway MCP server.");
+
+        var endpoint = BrokerNamedPipeEndpoint.Create(packageSid,
+            async (processId, processStartedAtUtc, observedPackageSid, token) =>
+            {
+                token.ThrowIfCancellationRequested();
+                return await VerifyGatewayPeerIdentityAsync(
+                    agentId, processId, processStartedAtUtc, observedPackageSid, packageSid, token)
+                    .ConfigureAwait(false);
+            });
+        try
+        {
+            var staged = await BrokerMcpGatewayStager.StageAsync(
+                _gatewayPackageDirectory, appContainerContext.WorkspacePath,
+                endpoint.PipeName, endpoint.Nonce, cancellationToken).ConfigureAwait(false);
+            var configuredServers = launchSpec.McpServers.Append(staged.ServerConfig).ToArray();
+            var configuredLaunchSpec = launchSpec with { McpServers = configuredServers };
+            var acceptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                _monitorCancellation.Token, cancellationToken);
+            var acceptTask = endpoint.AcceptAuthenticatedClientAsync(acceptCancellation.Token);
+            return new PendingGateway(endpoint, acceptCancellation, acceptTask, configuredLaunchSpec);
+        }
+        catch
+        {
+            await endpoint.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private async Task ActivateGatewayAsync(
+        string agentId,
+        PendingGateway pending,
+        CancellationToken cancellationToken)
+    {
+        BrokerNamedPipeConnection? connection = null;
+        try
+        {
+            connection = await pending.AcceptTask.WaitAsync(
+                TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            await DisposePendingGatewayAsync(pending).ConfigureAwait(false);
+            throw;
+        }
+
+        try
+        {
+            await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+            pending.AcceptCancellation.Dispose();
+            if (!await VerifyGatewayPeerAsync(
+                    agentId, connection.Peer.ProcessId, connection.Peer.ProcessStartedAtUtc,
+                    connection.Peer.PackageSid, cancellationToken).ConfigureAwait(false))
+                throw new UnauthorizedAccessException("Accepted Gateway connection is not bound to the active broker lease.");
+
+            _group.CompletePendingGatewayIdentityWindow(agentId);
+            var runtime = new GatewayRuntime(
+                connection, CancellationTokenSource.CreateLinkedTokenSource(_monitorCancellation.Token));
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                ThrowIfDisposed();
+                if (!_actorSessions.ContainsKey(agentId))
+                    throw new InvalidOperationException("Gateway activation lost its broker actor session.");
+                _gatewayRuntimes.Add(agentId, runtime);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+
+            var dispatcher = new BrokerGatewayRpcDispatcher(this, agentId);
+            runtime.DispatchTask = dispatcher.RunAsync(connection, runtime.Cancellation.Token);
+            connection = null;
+            _ = ObserveGatewayDispatchAsync(agentId, runtime);
+        }
+        catch
+        {
+            if (connection is not null)
+                await connection.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private static async Task DisposePendingGatewayAsync(
+        PendingGateway pending,
+        BrokerNamedPipeConnection? acceptedConnection = null)
+    {
+        try
+        {
+            pending.AcceptCancellation.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+        if (acceptedConnection is not null)
+        {
+            await acceptedConnection.DisposeAsync().ConfigureAwait(false);
+        }
+        else
+        {
+            try
+            {
+                var connection = await pending.AcceptTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+                await connection.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is OperationCanceledException or TimeoutException or
+                                               ObjectDisposedException or IOException)
+            {
+            }
+        }
+        pending.AcceptCancellation.Dispose();
+    }
+
+    private async Task ObserveGatewayDispatchAsync(string agentId, GatewayRuntime runtime)
+    {
+        try
+        {
+            if (runtime.DispatchTask is null)
+                return;
+            await runtime.DispatchTask.ConfigureAwait(false);
+            if (!runtime.Cancellation.IsCancellationRequested)
+            {
+                LastSupervisorError = $"Broker MCP Gateway for agent '{agentId}' disconnected unexpectedly.";
+                await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (runtime.Cancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            LastSupervisorError = $"Broker MCP Gateway for agent '{agentId}' failed: {exception.Message}";
+            try
+            {
+                await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception cleanup)
+            {
+                LastSupervisorError += $" Fail-closed cleanup also failed: {cleanup.Message}";
+            }
+        }
+    }
+
     public async Task StopAgentAsync(string agentId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
