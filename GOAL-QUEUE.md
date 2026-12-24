@@ -107,3 +107,23 @@
 - [ ] **G3.7 — Integrity.** Write-once CAS, run manifest, append-only + hash-chain, frozen protocol hashes, single-writer, backup/restore drill, внешний якорь head-хэша (Git-тег); tamper-evident, не tamper-proof. Не называть это security-гейтом.
 - [ ] **G3.8 — First work-benchmark.** Использовать уже предрегистрированный coding-agent continuity (не изобретать новый); anti-Goodhart: sealed holdout, planted defects, независимый review; метрика U — эвристика, не доказательство.
 - [ ] **G3.9 — Метрики v0:** cold-start 10/10; lost/duplicate messages 0/0; tokens to first useful action (где есть usage, иначе tool-calls proxy); math provenance 100% accepted; coordination overhead vs single-agent baseline.
+
+---
+
+## Дополнения после внешнего поиска `Agent Workbench` (2026-12-24)
+
+Принято по [разбору поиска](audits/2026-12-24-external-search-003-disposition.md). Исходный текст: [external-search-agent-workbench-003](audits/2026-12-24-external-search-agent-workbench-003.md).
+
+### P1 — модель и транспорт Workbench
+
+- [ ] **G1.1d — Разделить идентификаторы:** `CabinetId`, `HarnessInstanceId`, `SessionId`, `RoleProfileId`, `WorkItemId`, `AttemptId`. Кабинет и история задач переживают перезапуск harness/сессии; личность Main не меняется при `role.assume(profile)`.
+- [ ] **G1.1e — Транспорт:** v0 = CLI + MCP stdio + общие SQLite WAL/CAS; core не зависит от MCP-соединения. Несколько stdio-процессов `mzf mcp` могут читать/писать одну базу. Локальный Streamable HTTP daemon — позже при измеренной потребности (push, много клиентов); HTTP только localhost + Origin check, без тяжёлой security.
+- [ ] **G1.6a — ACP-адаптеры (опционально):** проверить локальный `@deepseek-ai/dsh-acp` (npm 0.0.1-rc.1; возможности/лимиты, ACP v1 vs v2), Codex App Server, Goose ACP. ACP — для запуска/возобновления/отмены сессий; MCP/CLI остаётся основным доступом к Workbench. Не считать ACP полным доступом к внутреннему состоянию harness.
+- [ ] **G1.6b — Меж-harness acceptance:** Main в DSH назначает задачу второму harness (Codex/Goose); bootstrap → задача/роль/контекст → сообщение Main → артефакт → принятие → перезапуск Workbench → оба кабинета/история восстановлены; повторная доставка/устаревшие попытки не создают дубликатов.
+
+### P2/P3 — карта кода, научные источники, MathObject
+
+- [ ] **G3.2a — Многоуровневая карта кода:** manifest файлов/модулей → symbols/deps → semantic links (Roslyn/LSP) → task-specific compact map. Использовать идеи Aider Repository Map (graph ranking в token budget), SCIP (interchange для C#/Rust/Python/TS/Java), Tree-sitter (инкрементальный fallback). Roslyn не переписывать; C#/PowerShell/Python/Lean первыми по реальному коду; Rust/TS позже.
+- [ ] **G3.4e — Evidence-источники/стандарты:** OpenAlex (works/citations), Europe PMC (bio lit/full text/links), RO-Crate 1.3 (упаковка research objects), W3C PROV-O (provenance). Использовать как источники/формат экспорта; проверить лимиты/лицензии; не тащить RDF runtime. Три логических графа Code/Evidence/Math в одной БД с typed refs; link candidate только с объяснением decision-delta.
+- [ ] **G2.1c — MathObject/оси:** отдельно formal correctness, computational check, empirical support, literature support, hypothesis/counterexample; не единый рейтинг. REANA — ориентир воспроизводимого исполнения, не установка. Первый сквозной научный цикл: `MathObject → Lean proof → ExperimentSpec → Run → Evidence → Updated MathObject`.
+- [ ] **G3.4b (доп.)** mini-lane: ограничивать длительность приоритетной серии; fair round-robin/aging между математиками; big не голодает. LLM-экспериментатор — только диагностика/объяснение нестандартных ошибок; исполнение — детерминированный runner.
