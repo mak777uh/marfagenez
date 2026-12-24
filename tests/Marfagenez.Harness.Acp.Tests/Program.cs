@@ -1736,7 +1736,7 @@ internal static class Program
                 (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
             "Broker pipe RPC rejects oversized frames before dispatch.");
 
-        await using var timeoutStream = new MemoryStream(Encoding.UTF8.GetBytes("{}\\n"));
+        await using var timeoutStream = new MemoryStream(Encoding.UTF8.GetBytes("{}" + "\\n"));
         await ExpectThrowsAsync<OperationCanceledException>(
             () => BrokerNamedPipeRpcServer.RunAsync(timeoutStream,
                 async (_, token) =>
