@@ -142,6 +142,8 @@ public sealed class BrokerMcpJsonRpcServer
         var name = nameElement.GetString()!;
         if (!AllowedTools.Contains(name))
             return ToolError("Unknown or unavailable tool.");
+        if (!ValidateToolArguments(name, arguments))
+            return ToolError("Tool arguments are invalid.");
 
         try
         {
@@ -188,6 +190,34 @@ public sealed class BrokerMcpJsonRpcServer
                 ["checkpoint"])
         }
     ];
+
+    private static bool ValidateToolArguments(string name, JsonElement arguments)
+    {
+        switch (name)
+        {
+            case "task.describe":
+                return !arguments.EnumerateObject().Any();
+
+            case "evidence.read":
+                return HasOnlyProperties(arguments, "sourceId", "offset", "maxBytes") &&
+                       arguments.TryGetProperty("sourceId", out var sourceId) &&
+                       sourceId.ValueKind == JsonValueKind.String &&
+                       sourceId.GetString() is { Length: > 0 and <= 128 } &&
+                       arguments.TryGetProperty("offset", out var offset) &&
+                       offset.TryGetInt64(out var offsetValue) && offsetValue >= 0 &&
+                       arguments.TryGetProperty("maxBytes", out var maxBytes) &&
+                       maxBytes.TryGetInt32(out var maximum) && maximum is >= 1 and <= 1_048_576;
+
+            case "task.checkpoint.append":
+                return HasOnlyProperties(arguments, "checkpoint") &&
+                       arguments.TryGetProperty("checkpoint", out var checkpoint) &&
+                       checkpoint.ValueKind == JsonValueKind.Object &&
+                       HasUniqueProperties(checkpoint);
+
+            default:
+                return false;
+        }
+    }
 
     private static object ToolError(string message) => new
     {
