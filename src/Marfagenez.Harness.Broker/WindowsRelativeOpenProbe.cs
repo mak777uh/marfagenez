@@ -67,7 +67,7 @@ internal static class WindowsRelativeOpenProbe
             parentDirectory.DangerousAddRef(ref addRefSucceeded);
             try
             {
-                VerifyHandleAttributes(parentDirectory, requireDirectory: true);
+                VerifyHandleAttributes(parentDirectory, requireDirectory: true, requireSingleLink: false);
                 var status = NtCreateFile(
                     out var rawHandle,
                     FileReadData | FileReadAttributes | Synchronize,
@@ -89,7 +89,7 @@ internal static class WindowsRelativeOpenProbe
                 var child = new SafeFileHandle(rawHandle, ownsHandle: true);
                 try
                 {
-                    VerifyHandleAttributes(child, requireDirectory: false);
+                    VerifyHandleAttributes(child, requireDirectory: false, requireSingleLink: true);
                     return child;
                 }
                 catch
@@ -111,7 +111,7 @@ internal static class WindowsRelativeOpenProbe
         }
     }
 
-    private static void VerifyHandleAttributes(SafeFileHandle handle, bool requireDirectory)
+    private static void VerifyHandleAttributes(SafeFileHandle handle, bool requireDirectory, bool requireSingleLink)
     {
         if (!GetFileInformationByHandleEx(
                 handle, FileAttributeTagInfoClass, out var information,
@@ -124,6 +124,14 @@ internal static class WindowsRelativeOpenProbe
         var isDirectory = (information.FileAttributes & FileAttributeDirectory) != 0;
         if (isDirectory != requireDirectory)
             throw new InvalidDataException("Handle-relative open returned an unexpected filesystem object type.");
+        if (requireSingleLink)
+        {
+            if (!GetFileInformationByHandle(handle, out var identity))
+                throw new Win32Exception(Marshal.GetLastWin32Error(),
+                    "GetFileInformationByHandle failed while checking link count.");
+            if (identity.NumberOfLinks != 1)
+                throw new InvalidDataException("Handle-relative artifact opens reject files with multiple hard links.");
+        }
     }
 
     private static void ValidateComponent(string component)
@@ -171,6 +179,27 @@ internal static class WindowsRelativeOpenProbe
     {
         public IntPtr Status;
         public UIntPtr Information;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandle(
+        SafeFileHandle file,
+        out ByHandleFileInformation information);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ByHandleFileInformation
+    {
+        public uint FileAttributes;
+        public System.Runtime.InteropServices.ComTypes.FILETIME CreationTime;
+        public System.Runtime.InteropServices.ComTypes.FILETIME LastAccessTime;
+        public System.Runtime.InteropServices.ComTypes.FILETIME LastWriteTime;
+        public uint VolumeSerialNumber;
+        public uint FileSizeHigh;
+        public uint FileSizeLow;
+        public uint NumberOfLinks;
+        public uint FileIndexHigh;
+        public uint FileIndexLow;
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]
