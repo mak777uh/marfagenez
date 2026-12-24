@@ -270,6 +270,21 @@ public sealed class AcpProcessSession : IAsyncDisposable
 
         var sessionId = GetRequiredString(response, "sessionId");
         _sessionId = sessionId;
+        if (response.TryGetProperty("meta", out var responseMeta) &&
+            responseMeta.ValueKind == JsonValueKind.Object &&
+            responseMeta.TryGetProperty("extensionResults", out var extensionResults))
+        {
+            var diagnostic = new JsonObject
+            {
+                ["extensionResults"] = JsonNode.Parse(extensionResults.GetRawText())
+            };
+            var encoded = diagnostic.ToJsonString();
+            if (Encoding.UTF8.GetByteCount(encoded) > 16 * 1024)
+                encoded = encoded[..Math.Min(encoded.Length, 4096)];
+            await PublishEventAsync(new AcpSessionEvent(
+                "session_extension_results", sessionId, JsonDocument.Parse(encoded).RootElement.Clone()))
+                .ConfigureAwait(false);
+        }
         return sessionId;
     }
 
