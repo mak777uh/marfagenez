@@ -211,6 +211,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(launchSpec);
         var appContainerContext = launchSpec.AppContainerContext;
+        PendingGateway? pendingGateway = null;
+        HarnessAgentSnapshot snapshot;
         try
         {
             if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
@@ -221,12 +223,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (!_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
-                var packageSid = appContainerContext?.PackageSid
-                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
-                var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
-                    workingDirectory, cancellationToken).ConfigureAwait(false);
                 try
                 {
+                    var packageSid = appContainerContext?.PackageSid
+                        ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
+                    pendingGateway = await PrepareGatewayAsync(
+                        agentId, launchSpec, packageSid, cancellationToken).ConfigureAwait(false);
+                    var effectiveLaunchSpec = pendingGateway?.LaunchSpec ?? launchSpec;
+                    snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, effectiveLaunchSpec,
+                        workingDirectory, cancellationToken).ConfigureAwait(false);
                     await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
                         _task.MainAgentId, cancellationToken).ConfigureAwait(false);
                     if (!await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
@@ -236,17 +241,21 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(agentId, actorSession);
                     _packageSids.Add(agentId, packageSid);
-                    return snapshot;
                 }
                 catch (Exception failure)
                 {
+                    if (pendingGateway is not null)
+                    {
+                        await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
+                        pendingGateway = null;
+                    }
                     try
                     {
                         await FailClosedCoreAsync().ConfigureAwait(false);
                     }
                     catch (Exception cleanup)
                     {
-                        throw new AggregateException("Worker registration failed and fail-closed cleanup also failed.", failure, cleanup);
+                        throw new AggregateException("Worker start failed and fail-closed cleanup also failed.", failure, cleanup);
                     }
                     throw;
                 }
@@ -255,6 +264,27 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             {
                 _gate.Release();
             }
+
+            try
+            {
+                if (pendingGateway is not null)
+                    await ActivateGatewayAsync(agentId, pendingGateway, cancellationToken).ConfigureAwait(false);
+                else
+                    _group.CompletePendingGatewayIdentityWindow(agentId);
+            }
+            catch (Exception failure)
+            {
+                try
+                {
+                    await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Worker gateway activation failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
+                throw;
+            }
+            return snapshot;
         }
         catch
         {
@@ -262,6 +292,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
     }
+
     /// <summary>
     /// Pre-lease identity phase for the MCP bootstrap race: proves that the OS-authenticated
     /// peer is a descendant of this exact ACP agent and has the expected package SID.
