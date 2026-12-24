@@ -199,4 +199,5 @@
 - [x] **Импорт старого kg + валидация:** `math import-kg` читает definitions/claims, создаёт `imported_unverified` узлы с legacy data/provenance и candidate-рёбра; `math validate` проверяет dangling/formal-status. Временная БД: 153 узла/88 рёбер, 0 dangling; тесты 65+53.
 - [x] **run.ps1 integration:** Workbench и role scenario проверки включены в `run.ps1 verify`; секция Workbench проходит. Полный `verify` пока останавливается позже на существующем ACP-тесте (`ObjectDisposedException` в BrokerBackedHarnessGroup), не на Workbench.
 - [x] **Gate P1-science status:** [GATE-P1-SCIENCE-STATUS.md](spec/GATE-P1-SCIENCE-STATUS.md) — S1/S2/S5/S6/S9 в основном готовы; S3/S4/S7/S8/S10 частично; Gate не закрыт.
-- [ ] Дальше: universal adapter conformance (реальные harnesses), S4/S7/S8/S10, полный Gate P1-science; production-импорт MathGraph — только после Gate.
+- [x] **Universal adapter profiles:** [UNIVERSAL-HARNESS-ADAPTER.md](spec/UNIVERSAL-HARNESS-ADAPTER.md) + `scripts/register-local-adapters.ps1`; зарегистрированы DSH 44.11.5 (installed_unverified), Kilo CLI 7.8.40 (installed_provider_blocked — provider 403), Devin (installed_unverified), OpenCode (candidate_unverified — CLI не найден). Реальный conformance не подтверждён.
+- [ ] Дальше: real harness conformance, S4/S7/S8/S10, полный Gate P1-science; production-импорт MathGraph — только после Gate.

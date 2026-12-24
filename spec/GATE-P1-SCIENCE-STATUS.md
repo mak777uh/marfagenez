@@ -6,7 +6,7 @@
 |---|---|---|
 | S1 Workbench core | **в основном готово** | `src/Marfagenez.Workbench`: SQLite WAL, audit ledger, goals, decisions, cabinets, work items/attempts, mailbox, CAS, checkpoints, events; 65 Workbench checks + 53 role checks |
 | S2 рабочие места/роли | **готово для v0** | `cabinet create`, role profiles, `bootstrap --cabinet`, права goal/work add/claim; role scenario |
-| S3 универсальный адаптер harnesses | **частично** | `harness_profile` + `adapter add/list/show`; реальные harnesses через общий контракт **ещё не подтверждены** (DSH/Kilo/Devin/OpenCode conformance pending) |
+| S3 универсальный адаптер harnesses | **частично** | `harness_profile` + `adapter add/list/show`; локальные профили DSH/Kilo/Devin/OpenCode зарегистрированы через `scripts/register-local-adapters.ps1`; реальный conformance **ещё не подтверждён**: DSH используется как Main, Kilo CLI 7.8.40 получил 403 от провайдера, Devin/OpenCode не проверены |
 | S4 audit/decision/goal loop | **частично** | Audit Ledger dogfood на off-target аудите 151/151 закрыт; решения/цели есть; реальные релевантные аудиты в ledger ещё не перенесены полностью |
 | S5 MathGraph v0 schema frozen | **готово как схема** | `spec/MATHGRAPH-V0.md`, таблицы/команды `math`, importer definitions/claims, `math validate`; production-наполнение запрещено до Gate |
 | S6 Publication/Evidence graph v0 | **готово как схема/минимум** | `spec/PUBLICATION-EVIDENCE-GRAPH-V0.md`, `publication_work`, `work_version`, `evidence_passage`, `stance_edge`; `lit work/stance add/list`; provider adapters ещё нет |

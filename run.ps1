@@ -59,7 +59,9 @@ switch ($Command) {
             'spec/WORKBENCH-V0-CONTRACT.md',
             'spec/MATHGRAPH-V0.md',
             'spec/PUBLICATION-EVIDENCE-GRAPH-V0.md',
-            'spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md')) {
+            'spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md',
+            'spec/UNIVERSAL-HARNESS-ADAPTER.md',
+            'spec/GATE-P1-SCIENCE-STATUS.md')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $requiredWorkbench) -PathType Leaf) "Required Workbench file exists: $requiredWorkbench"
         }
         & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
