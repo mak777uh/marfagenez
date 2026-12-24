@@ -33,7 +33,7 @@ public sealed class BrokerMcpJsonRpcServer
     private bool _initializeSeen;
     private bool _toolsListSeen;
 
-    internal bool IsReady => _initializeSeen && _toolsListSeen;
+    public bool IsReady => _initializeSeen && _toolsListSeen;
 
     public BrokerMcpJsonRpcServer(
         Func<string, JsonElement, CancellationToken, Task<JsonElement>> dispatch)
