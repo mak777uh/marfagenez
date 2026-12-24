@@ -20,6 +20,8 @@ internal static class Program
 {
     private static int _assertions;
     private static readonly ConcurrentBag<Process> MockChildProcesses = [];
+    private static readonly ConcurrentBag<MockGatewayIo> MockGatewayClients = [];
+    private sealed record MockGatewayIo(Process Process, StreamReader Reader, StreamWriter Writer);
 
     private static async Task<int> Main(string[] args)
     {
@@ -1284,6 +1286,17 @@ internal static class Program
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
+                MockGatewayIo? gatewayIo = null;
+                if (mode == "mcp-gateway-test")
+                {
+                    var parameters = message.GetProperty("params");
+                    var cwd = parameters.GetProperty("cwd").GetString()
+                        ?? throw new InvalidDataException("MCP gateway test cwd is missing.");
+                    gatewayIo = await StartMockMcpGatewayAsync(parameters.GetProperty("mcpServers"), cwd)
+                        .ConfigureAwait(false);
+                    MockGatewayClients.Add(gatewayIo);
+                }
+
                 if (mode == "spawn-child-limited")
                 {
                     var reportPath = Environment.GetEnvironmentVariable("MFZ_ACP_JOB_LIMIT_REPORT")
@@ -1353,6 +1366,11 @@ internal static class Program
                     id = message.GetProperty("id").GetInt64(),
                     result = new { sessionId = "mock-session" }
                 }).ConfigureAwait(false);
+                if (gatewayIo is not null)
+                {
+                    var gatewayWorkingDirectory = message.GetProperty("params").GetProperty("cwd").GetString()!;
+                    _ = Task.Run(() => InvokeMockMcpGatewayToolsAsync(gatewayIo, gatewayWorkingDirectory));
+                }
                 if (mode == "spawn-child-exit")
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(1500)).ConfigureAwait(false);
@@ -1486,6 +1504,173 @@ internal static class Program
                 continue;
             }
         }
+    }
+
+    private static async Task<MockGatewayIo> StartMockMcpGatewayAsync(JsonElement mcpServers, string workingDirectory)
+    {
+        if (mcpServers.ValueKind != JsonValueKind.Array || mcpServers.GetArrayLength() != 1)
+            throw new InvalidDataException("Broker-backed ACP session must receive exactly one MCP gateway server.");
+        var server = mcpServers[0];
+        var command = server.GetProperty("command").GetString()
+            ?? throw new InvalidDataException("MCP gateway command is missing.");
+        var start = new ProcessStartInfo
+        {
+            FileName = command,
+            WorkingDirectory = workingDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false, true),
+            StandardOutputEncoding = new UTF8Encoding(false, true)
+        };
+        foreach (var argument in server.GetProperty("args").EnumerateArray())
+            start.ArgumentList.Add(argument.GetString() ?? throw new InvalidDataException("MCP gateway arg is null."));
+        foreach (var environment in server.GetProperty("env").EnumerateArray())
+        {
+            var name = environment.GetProperty("name").GetString()
+                ?? throw new InvalidDataException("MCP gateway env name is null.");
+            var value = environment.GetProperty("value").GetString()
+                ?? throw new InvalidDataException("MCP gateway env value is null.");
+            start.Environment[name] = value;
+        }
+
+        var process = Process.Start(start)
+            ?? throw new InvalidOperationException("The broker MCP gateway process did not start.");
+        MockChildProcesses.Add(process);
+        var writer = process.StandardInput;
+        writer.NewLine = "\n";
+        writer.AutoFlush = true;
+        var reader = process.StandardOutput;
+        _ = process.StandardError.ReadToEndAsync();
+
+        await writer.WriteLineAsync(JsonSerializer.Serialize(new
+        {
+            jsonrpc = "2.0",
+            id = 1,
+            method = "initialize",
+            @params = new
+            {
+                protocolVersion = "2025-11-25",
+                capabilities = new { },
+                clientInfo = new { name = "marfagenez-acp-test", version = "1.0.0" }
+            }
+        })).ConfigureAwait(false);
+        var initializeLine = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)
+            ?? throw new EndOfStreamException("Broker MCP gateway exited during initialize.");
+        using (var initialize = JsonDocument.Parse(initializeLine))
+        {
+            var serverName = initialize.RootElement.GetProperty("result").GetProperty("serverInfo")
+                .GetProperty("name").GetString();
+            if (serverName != "marfagenez-broker-gateway")
+                throw new InvalidDataException("Broker MCP gateway initialize response is invalid.");
+        }
+
+        await writer.WriteLineAsync(JsonSerializer.Serialize(new
+        {
+            jsonrpc = "2.0",
+            method = "notifications/initialized"
+        })).ConfigureAwait(false);
+        await writer.WriteLineAsync(JsonSerializer.Serialize(new
+        {
+            jsonrpc = "2.0",
+            id = 2,
+            method = "tools/list",
+            @params = new { }
+        })).ConfigureAwait(false);
+        var toolsLine = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)
+            ?? throw new EndOfStreamException("Broker MCP gateway exited during tools/list.");
+        using (var tools = JsonDocument.Parse(toolsLine))
+        {
+            var names = tools.RootElement.GetProperty("result").GetProperty("tools").EnumerateArray()
+                .Select(tool => tool.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
+            if (!names.SetEquals(["task.describe", "task.checkpoint.append"]))
+                throw new InvalidDataException("Broker MCP gateway tool list is incomplete.");
+        }
+
+        return new MockGatewayIo(process, reader, writer);
+    }
+
+    private static async Task InvokeMockMcpGatewayToolsAsync(MockGatewayIo gateway, string workingDirectory)
+    {
+        var reportPath = Path.Combine(workingDirectory, "broker-mcp-gateway-report.json");
+        try
+        {
+            await Task.Delay(300).ConfigureAwait(false);
+            var description = await SendMockGatewayRequestAsync(gateway, new
+            {
+                jsonrpc = "2.0",
+                id = 3,
+                method = "tools/call",
+                @params = new { name = "task.describe", arguments = new { } }
+            }).ConfigureAwait(false);
+            var checkpoint = new BrokerTaskCheckpoint(
+                SchemaVersion: 1,
+                TaskRunId: "untrusted-task-run",
+                TaskId: "untrusted-task",
+                RunId: "untrusted-run",
+                Attempt: 1,
+                AgentId: "untrusted-agent",
+                Role: "untrusted-role",
+                AgentLeaseEpoch: 1,
+                CheckpointSequence: 1,
+                Phase: "gateway-integration",
+                Objective: "Verify real MCP gateway to trusted broker task journal.",
+                CompletedItems: ["mcp-initialize", "mcp-tools-list", "task-describe"],
+                NextActions: ["continue-infrastructure"],
+                OpenQuestions: [],
+                Decisions: [],
+                FileClaims: [],
+                AcceptanceCriteria: ["checkpoint-committed-by-broker"],
+                TestResults: [],
+                EvidenceSnapshotIds: [],
+                RepositoryCommit: null,
+                WorktreePatchDigest: null,
+                ResourceUse: new BrokerTaskResourceUse(0, 0, 1, 1),
+                CreatedAtUtc: DateTimeOffset.UtcNow);
+            var checkpointResponse = await SendMockGatewayRequestAsync(gateway, new
+            {
+                jsonrpc = "2.0",
+                id = 4,
+                method = "tools/call",
+                @params = new
+                {
+                    name = "task.checkpoint.append",
+                    arguments = new
+                    {
+                        operationId = Guid.NewGuid().ToString("D"),
+                        checkpoint
+                    }
+                }
+            }).ConfigureAwait(false);
+
+            var descriptionContent = description.GetProperty("result");
+            var checkpointContent = checkpointResponse.GetProperty("result");
+            if (descriptionContent.GetProperty("isError").GetBoolean() ||
+                checkpointContent.GetProperty("isError").GetBoolean())
+                throw new InvalidOperationException("Broker MCP gateway returned a tool error.");
+            var descriptionData = descriptionContent.GetProperty("structuredContent").Clone();
+            var checkpointData = checkpointContent.GetProperty("structuredContent").Clone();
+            File.WriteAllText(reportPath, JsonSerializer.Serialize(new
+            {
+                taskDescription = descriptionData,
+                checkpointAppend = checkpointData
+            }));
+        }
+        catch (Exception exception)
+        {
+            File.WriteAllText(reportPath, JsonSerializer.Serialize(new { error = exception.ToString() }));
+        }
+    }
+
+    private static async Task<JsonElement> SendMockGatewayRequestAsync(MockGatewayIo gateway, object request)
+    {
+        await gateway.Writer.WriteLineAsync(JsonSerializer.Serialize(request)).ConfigureAwait(false);
+        var line = await gateway.Reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)).ConfigureAwait(false)
+            ?? throw new EndOfStreamException("Broker MCP gateway closed before its response.");
+        using var document = JsonDocument.Parse(line);
+        return document.RootElement.Clone();
     }
 
     private static async Task<int> ConnectBrokerPipeForTestAsync(string pipeName, string nonce)
