@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+    [string]$OutputPath
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -21,7 +22,16 @@ if ($LASTEXITCODE -ne 0) {
     throw "MCP gateway transport tests failed with exit code $LASTEXITCODE."
 }
 
-$publishRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-mcp-gateway-' + [guid]::NewGuid().ToString('N'))
+$cleanupPublishRoot = [string]::IsNullOrWhiteSpace($OutputPath)
+if ($cleanupPublishRoot) {
+    $publishRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-mcp-gateway-' + [guid]::NewGuid().ToString('N'))
+}
+else {
+    if (-not [System.IO.Path]::IsPathFullyQualified($OutputPath) -or (Test-Path -LiteralPath $OutputPath)) {
+        throw 'MCP gateway output path must be absolute and not already exist.'
+    }
+    $publishRoot = [System.IO.Path]::GetFullPath($OutputPath)
+}
 try {
     & dotnet publish $gatewayProject --configuration Release --self-contained true --output $publishRoot
     if ($LASTEXITCODE -ne 0) {
@@ -34,7 +44,7 @@ try {
     Write-Host '[PASS] Self-contained Windows MCP gateway executable published.'
 }
 finally {
-    if (Test-Path -LiteralPath $publishRoot -PathType Container) {
+    if ($cleanupPublishRoot -and (Test-Path -LiteralPath $publishRoot -PathType Container)) {
         Remove-Item -LiteralPath $publishRoot -Recurse -Force
     }
 }
