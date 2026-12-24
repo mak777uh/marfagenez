@@ -178,8 +178,18 @@ public sealed partial class BrokerIdempotencyLedger
     /// Kernel-side bounded read. It re-loads authority and reserves quota in the
     /// same SQLite transaction as the append-only read audit event.
     /// </summary>
-    public async Task<BrokerEvidenceReadResult> ResolveEvidenceSnapshotAsync(
-        BrokerEvidenceReadRequest request, CancellationToken cancellationToken = default)
+    public Task<BrokerEvidenceReadResult> ResolveEvidenceSnapshotAsync(
+        BrokerEvidenceReadRequest request, CancellationToken cancellationToken = default) =>
+        ResolveEvidenceSnapshotCoreAsync(request, null, null, cancellationToken);
+
+    internal Task<BrokerEvidenceReadResult> ResolveEvidenceSnapshotAsync(
+        BrokerEvidenceReadRequest request, string taskRunId, BrokerTaskActorSession actorSession,
+        CancellationToken cancellationToken = default) =>
+        ResolveEvidenceSnapshotCoreAsync(request, taskRunId, actorSession, cancellationToken);
+
+    private async Task<BrokerEvidenceReadResult> ResolveEvidenceSnapshotCoreAsync(
+        BrokerEvidenceReadRequest request, string? taskRunId, BrokerTaskActorSession? actorSession,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.OperationId == Guid.Empty || request.Offset < 0 ||
@@ -203,6 +213,16 @@ public sealed partial class BrokerIdempotencyLedger
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
         var wire = parsed.Request;
+        if (actorSession is not null &&
+            (taskRunId is null || !await IsTaskActorSessionActiveAsync(
+                connection, transaction, taskRunId, request, actorSession, cancellationToken).ConfigureAwait(false)))
+        {
+            await AppendEvidenceReadAuditAsync(connection, transaction, request,
+                "DENIED", 0, null, cancellationToken);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return BrokerEvidenceReadResult.Failure(
+                BrokerEvidenceReadDisposition.Denied, BrokerDenyReason.AgentSessionMismatch);
+        }
         var (binding, authority) = await LoadRunContextAsync(connection, transaction, wire, cancellationToken);
         var authorization = BrokerAuthorization.Evaluate(wire.ToAuthorizationRequest(), binding, authority,
             DateTimeOffset.UtcNow);
@@ -397,6 +417,61 @@ public sealed partial class BrokerIdempotencyLedger
             Convert.ToBase64String(content), offset, complete, totalLength
         });
         return Convert.ToHexStringLower(SHA256.HashData(canonical));
+    }
+
+    private static async Task<bool> IsTaskActorSessionActiveAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string taskRunId,
+        BrokerEvidenceReadRequest request,
+        BrokerTaskActorSession actorSession,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(taskRunId) ||
+            string.IsNullOrWhiteSpace(actorSession.AgentId) ||
+            actorSession.LeaseEpoch <= 0 ||
+            actorSession.SessionBindingDigest.Length != 64 ||
+            !actorSession.SessionBindingDigest.All(Uri.IsHexDigit))
+            return false;
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT task.state, agent.state, lease.expires_at_utc
+            FROM broker_task_runs AS task
+            JOIN broker_task_agents AS agent
+              ON agent.task_run_id = task.task_run_id
+            JOIN broker_task_agent_leases AS lease
+              ON lease.agent_id = agent.agent_id
+             AND lease.lease_epoch = agent.lease_epoch
+            WHERE task.task_run_id = $task_run
+              AND task.run_id = $run_id
+              AND task.task_id = $task_id
+              AND task.attempt = $attempt
+              AND agent.agent_id = $agent_id
+              AND agent.lease_epoch = $lease_epoch
+              AND lease.lease_epoch = $lease_epoch
+              AND lease.session_binding_digest = $session_digest
+              AND lease.state = 'Active';
+            """;
+        command.Parameters.AddWithValue("$task_run", taskRunId);
+        command.Parameters.AddWithValue("$run_id", request.RunId);
+        command.Parameters.AddWithValue("$task_id", request.TaskId);
+        command.Parameters.AddWithValue("$attempt", request.Attempt);
+        command.Parameters.AddWithValue("$agent_id", actorSession.AgentId);
+        command.Parameters.AddWithValue("$lease_epoch", actorSession.LeaseEpoch);
+        command.Parameters.AddWithValue("$session_digest", actorSession.SessionBindingDigest);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            return false;
+
+        var taskState = reader.GetString(0);
+        var agentState = reader.GetString(1);
+        var expiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+        return taskState is "Active" or "Paused" or "Verifying" or "RecoveryRequired" &&
+               agentState is "Active" or "Waiting" &&
+               expiry > DateTimeOffset.UtcNow;
     }
 
     public async Task<IReadOnlyList<BrokerEvidenceReadAuditEvent>> ReadEvidenceAuditAsync(
