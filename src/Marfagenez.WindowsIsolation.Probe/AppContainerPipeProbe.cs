@@ -129,7 +129,8 @@ internal sealed class AppContainerPipeProbe : IDisposable
             Fail("GetNamedPipeClientProcessId");
 
         var pidMatches = clientPid == (uint)expectedProcessId;
-        if (!OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, clientPid, out var clientProcess))
+        var clientProcess = OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, clientPid);
+        if (clientProcess == IntPtr.Zero)
             Fail("OpenProcess(named-pipe client)");
         try
         {
@@ -410,9 +411,8 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private static extern bool GetNamedPipeClientProcessId(IntPtr pipe, out uint clientProcessId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle,
-        uint processId, out IntPtr process);
+    private static extern IntPtr OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle,
+        uint processId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
