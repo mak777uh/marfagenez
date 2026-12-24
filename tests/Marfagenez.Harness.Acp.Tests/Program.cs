@@ -1727,6 +1727,8 @@ internal static class Program
                     : toolResponse.ErrorCode;
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
                     toolResponse.Status + ":" + toolDetail);
+                if (Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE_KEEPALIVE") == "1")
+                    await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
                 return 0;
             }
             catch (Exception exception) when (
