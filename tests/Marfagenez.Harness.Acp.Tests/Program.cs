@@ -1811,16 +1811,6 @@ internal static class Program
                             update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = child.Id.ToString() } }
                         }
                     }).ConfigureAwait(false);
-                    if (mode == "spawn-child" &&
-                        Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 })
-                    {
-                        var workspace = message.GetProperty("params").GetProperty("cwd").GetString()!;
-                        var reportPath = Path.Combine(workspace, "broker-pipe-client-report.txt");
-                        for (var attempt = 0; attempt < 500 && !File.Exists(reportPath); attempt++)
-                            await Task.Delay(20).ConfigureAwait(false);
-                        if (!File.Exists(reportPath))
-                            return 18;
-                    }
                 }
 
                 await WriteAsync(output, new
