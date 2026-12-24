@@ -2194,3 +2194,12 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Task-journal schema v3 adds `broker_task_descriptions` with immutable update/delete triggers and a v2-to-v3 migration.
 - Host task context verifies the canonical description digest and loads it with the authoritative task/run/attempt identity. `task.describe` executes through the broker authorization transaction with capability, response-size quota, idempotency, audit and actor-session recheck; absent metadata remains explicitly unavailable.
 - Windows tests cover canonical storage/digest, invalid input rejection, immutability, v1→v3 migration and successful task.describe over the authenticated named-pipe dispatch path.
+
+
+**Per-agent MCP Gateway runtime wiring (Windows integration slice).**
+- `BrokerBackedHarnessGroup.CreateAsync` accepts a trusted Gateway publish directory or `MFZ_BROKER_MCP_GATEWAY_PACKAGE`; each Main/worker launch gets its own named-pipe endpoint and a staged copy inside its private AppContainer workspace.
+- The endpoint is created before ACP `session/new`. The supervisor keeps the pending process-identity window open until the accepted Gateway child is revalidated against the broker-issued actor lease.
+- Gateway `initialize` and `tools/list` are local and can complete during `session/new`; early `tools/call` frames remain buffered. Host starts the RPC dispatcher only after actor lease issuance, then per-call handlers recheck authority and actor session.
+- Gateway disconnect triggers fail-closed group teardown; normal stop revokes authority before closing the pipe and terminating the Job Object process tree.
+- Windows verification now publishes the actual self-contained Gateway executable before ACP tests. Integration test launches that executable as an AppContainer/Job child, verifies the closed tool list, queues `task.describe` before `session/new` completes, verifies it receives no pre-lease response, and verifies the Host response after lease activation.
+- Evidence boundary: real Gateway binary + mock ACP lifecycle is covered. Real Goose MCP tool-call conformance remains NOT-VERIFIED; the pinned Goose smoke currently verifies ACP initialize only.
