@@ -532,6 +532,41 @@ internal static class Program
             "A stopped worker cannot append through its revoked actor session.").ConfigureAwait(false);
         await group.StopAgentAsync(main.AgentId).ConfigureAwait(false);
         Assert(true, "Stopping Main revokes the run and tears down the broker-backed group.");
+
+        var monitorBinding = new BrokerRunBinding(
+            taskId: "host-monitor-task",
+            runId: "host-monitor-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-monitor-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+            });
+        await ledger.RegisterRunAsync(monitorBinding).ConfigureAwait(false);
+        await using var monitoredGroup = await BrokerBackedHarnessGroup.CreateAsync(
+            ledger, monitorBinding.RunId, "host-monitor-task-run", "host-monitor-main",
+            "host-monitor-host").ConfigureAwait(false);
+        var monitoredLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var monitoredMain = await monitoredGroup.StartMainAsync(
+            monitoredLaunch.Spec, monitoredLaunch.WorkingDirectory).ConfigureAwait(false);
+        using (var killedMain = Process.GetProcessById(monitoredMain.ProcessId))
+        {
+            killedMain.Kill(entireProcessTree: true);
+            await killedMain.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+        }
+
+        var recoveryState = BrokerTaskJournalRecoveryState.AwaitingHostProcessVerification;
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            recoveryState = await ledger.ClassifyTaskJournalRecoveryAsync("host-monitor-task-run").ConfigureAwait(false);
+            if (recoveryState == BrokerTaskJournalRecoveryState.RecoveryRequired)
+                break;
+            await Task.Delay(100).ConfigureAwait(false);
+        }
+        Assert(recoveryState == BrokerTaskJournalRecoveryState.RecoveryRequired,
+            "Unexpected Main process exit is observed by the broker-backed host monitor and its actor lease is revoked.");
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
