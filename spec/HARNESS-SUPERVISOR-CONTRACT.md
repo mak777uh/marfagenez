@@ -43,3 +43,11 @@ ACP permission requests remain deny-by-default in this wrapper. The current impl
 
 Disposal and fail-closed paths revoke agent leases and the run, then tear down the supervised process group. This is intentionally terminal; durable host heartbeat, abandoned-lease process verification and automatic task resume are not implemented. The integration test uses mock ACP processes in separate AppContainers; it is not evidence of real Goose model/tool execution or complete H4.
 
+## Launch resource ownership and retry semantics
+
+The caller transfers ownership of `AcpLaunchSpec.AppContainerContext` to the supervisor when calling `StartMainAsync` or `StartWorkerAsync`. Every rejection before a session is registered disposes that context, including invalid roles, duplicate roles, invalid parent, capacity exhaustion, cancellation while waiting for the supervisor gate, and ACP launch/session initialization failures. Ownership is retained by the supervisor only after the native session is created and its snapshot is constructed.
+
+Session entries are removed from the supervisor registry only after `AcpProcessSession.DisposeAsync` succeeds. If disposal fails, the entry remains registered so a later `StopAgentAsync` or `DisposeAsync` can retry; the group refuses to start a replacement Main while any prior session remains. Group cleanup attempts every managed session and reports aggregate failures rather than silently dropping process/job handles.
+
+These guarantees cover trusted-host resource ownership. They do not upgrade Job Objects into a sandbox and do not replace the separate H4 isolation acceptance suite.
+

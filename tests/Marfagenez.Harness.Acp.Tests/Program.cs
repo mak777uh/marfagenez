@@ -416,18 +416,44 @@ internal static class Program
             Assert(await group.VerifyProcessIdentityAsync(agent.AgentId).ConfigureAwait(false),
                 $"Harness process identity is live and PID/start-time bound for {agent.AgentId}.");
 
+        var duplicateMainLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var duplicateMainWorkspace = duplicateMainLaunch.Spec.AppContainerContext!.WorkspacePath;
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.StartMainAsync("second-main", duplicateMainLaunch.Spec, duplicateMainLaunch.WorkingDirectory),
+            "Harness group rejects a second main agent.").ConfigureAwait(false);
+        Assert(!Directory.Exists(duplicateMainWorkspace), "Rejected duplicate-main launch releases its AppContainer workspace.");
+
+        var duplicateRoleLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var duplicateRoleWorkspace = duplicateRoleLaunch.Spec.AppContainerContext!.WorkspacePath;
         await ExpectThrowsAsync<InvalidOperationException>(
             () => group.StartWorkerAsync("duplicate-role", HarnessAgentRole.Planner, "main",
-                CreateMockLaunchSpec(root, "normal"), root),
+                duplicateRoleLaunch.Spec, duplicateRoleLaunch.WorkingDirectory),
             "Harness group rejects duplicate worker roles.").ConfigureAwait(false);
+        Assert(!Directory.Exists(duplicateRoleWorkspace), "Rejected duplicate-role launch releases its AppContainer workspace.");
+
+        var orphanLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var orphanWorkspace = orphanLaunch.Spec.AppContainerContext!.WorkspacePath;
         await ExpectThrowsAsync<InvalidOperationException>(
             () => group.StartWorkerAsync("orphan", HarnessAgentRole.Researcher, "not-main",
-                CreateMockLaunchSpec(root, "normal"), root),
+                orphanLaunch.Spec, orphanLaunch.WorkingDirectory),
             "Harness group rejects workers with a non-main parent.").ConfigureAwait(false);
+        Assert(!Directory.Exists(orphanWorkspace), "Rejected orphan launch releases its AppContainer workspace.");
+
+        var sixthLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var sixthWorkspace = sixthLaunch.Spec.AppContainerContext!.WorkspacePath;
         await ExpectThrowsAsync<InvalidOperationException>(
             () => group.StartWorkerAsync("sixth", HarnessAgentRole.Researcher, "main",
-                CreateMockLaunchSpec(root, "normal"), root),
+                sixthLaunch.Spec, sixthLaunch.WorkingDirectory),
             "Harness group rejects a sixth agent.").ConfigureAwait(false);
+        Assert(!Directory.Exists(sixthWorkspace), "Rejected over-capacity launch releases its AppContainer workspace.");
+
+        var invalidRoleLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var invalidRoleWorkspace = invalidRoleLaunch.Spec.AppContainerContext!.WorkspacePath;
+        await ExpectThrowsAsync<ArgumentOutOfRangeException>(
+            () => group.StartWorkerAsync("invalid-role", (HarnessAgentRole)999, "main",
+                invalidRoleLaunch.Spec, invalidRoleLaunch.WorkingDirectory),
+            "Harness group rejects undefined worker roles.").ConfigureAwait(false);
+        Assert(!Directory.Exists(invalidRoleWorkspace), "Rejected invalid-role launch releases its AppContainer workspace.");
 
         await group.StopAgentAsync("reviewer").ConfigureAwait(false);
         Assert((await group.GetSnapshotAsync().ConfigureAwait(false)).Count == 4,

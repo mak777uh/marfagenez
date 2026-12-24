@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.7 — infrastructure-first completion order with broker-bound ACP sessions  
+**Версия:** 4.8 — infrastructure-first completion order with retry-safe harness resource ownership  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -200,6 +200,7 @@
 - `BrokerBackedHarnessGroup` connects AppContainer ACP process/session supervision to Broker task authority and checkpoint append. Process identity is rechecked before prompt/checkpoint operations; a missing Main or failed lifecycle path revokes the run and tears down the group.
 - ACP permission requests remain deny-by-default. This is intentional until a broker-mediated permission-policy adapter is implemented.
 - Exact-head Windows CI exercised broker task bootstrap, typed worker registration, distinct process-bound leases, checkpoint append, lease revocation, stale-session denial, journal-chain verification and a mock ACP Main+Planner integration running in separate AppContainers.
+- The same Windows verification path also ran the pinned Goose 1.44.0 binary and passed its ACP `initialize` handshake in a zero-capability AppContainer. This is not `session/new`, prompt/model execution or tool conformance; those remain open.
 
 **Still open after this increment**
 1. Broker-mediated ACP tool permission adapter: map native permission requests to the closed Broker operation set; no direct harness-to-Broker access.
@@ -208,6 +209,16 @@
 4. Real native harness conformance (`session/new`, prompt, events, cancellation, load/resume) using a deterministic provider fixture; current end-to-end host tests use mock ACP processes.
 5. Remaining H4 evidence: network denial, filesystem adversarial cases, aggregate resource quotas and independent security review.
 6. Complete Code Intelligence and mathematical knowledge integration before Infrastructure DoD.
+
+
+### 0.3.8. Retry-safe harness launch and teardown ownership (2026-12-24)
+
+**Implementation branch `ext/harness-launch-context-ownership` — pending exact-head Windows CI**
+- `HarnessGroupSupervisor` now owns each per-agent AppContainer context from method entry. Any preflight rejection, cancellation before launch, ACP startup failure or session initialization failure disposes the untransferred context.
+- ACP session ownership transfers only after successful native session creation and snapshot construction.
+- Failed session disposal no longer removes the session from the supervisor registry. The retained handle remains available for an explicit retry; a new Main cannot start while stale managed agents remain.
+- Main teardown and group disposal continue attempting all agents, surface aggregate cleanup errors and preserve failed entries for retry instead of silently losing process/job handles.
+- Windows tests verify that rejected duplicate-main, duplicate-role, orphan, over-capacity and invalid-role launches release their AppContainer workspaces.
 
 ## 0. Краткое решение
 
