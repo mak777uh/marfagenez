@@ -2172,3 +2172,9 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Added a self-contained `win-x64` MCP stdio process, authenticated local named-pipe client, strict identity-free gateway RPC envelope, and transport tests.
 - Added a mandatory Windows verifier that runs named-pipe round trips and publishes the executable; required-file manifest includes all new source/test/script files.
 - The executable is not yet staged into the AppContainer workspace or registered with ACP; the Host-side dispatcher and pending-to-active pipe loop remain the next integration tasks. No real Goose tool call is claimed.
+
+
+**Per-agent Gateway staging helper — implementation slice on `ext/mcp-gateway-stager`.**
+- Added `BrokerMcpGatewayStager.StageAsync` to copy a trusted Windows Gateway publish directory into an AppContainer workspace, validate paths/reparse points/size limits, record SHA-256 digests, and return the explicit ACP v1 stdio registration with pipe/nonce environment only.
+- Added tests for copied executable/dependencies, workspace containment, hashes, config values, overwrite refusal and incomplete package rejection.
+- The helper is not yet called by `BrokerBackedHarnessGroup`; endpoint creation, staging/config injection, pending connection ownership and post-lease RPC dispatch remain the runtime integration work.
