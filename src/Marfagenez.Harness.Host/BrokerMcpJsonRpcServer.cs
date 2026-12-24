@@ -30,6 +30,10 @@ public sealed class BrokerMcpJsonRpcServer
     };
 
     private readonly Func<string, JsonElement, CancellationToken, Task<JsonElement>> _dispatch;
+    private bool _initializeSeen;
+    private bool _toolsListSeen;
+
+    internal bool IsReady => _initializeSeen && _toolsListSeen;
 
     public BrokerMcpJsonRpcServer(
         Func<string, JsonElement, CancellationToken, Task<JsonElement>> dispatch)
@@ -89,6 +93,10 @@ public sealed class BrokerMcpJsonRpcServer
                 "tools/call" => await HandleToolCallAsync(parameters, cancellationToken).ConfigureAwait(false),
                 _ => throw new InvalidOperationException("Closed MCP method dispatch invariant failed.")
             };
+            if (method == "initialize")
+                _initializeSeen = true;
+            else if (method == "tools/list")
+                _toolsListSeen = true;
             return WriteResult(id, result);
         }
         catch (JsonException)
