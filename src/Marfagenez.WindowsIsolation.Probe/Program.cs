@@ -142,6 +142,7 @@ internal static class Program
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
             if (exitCode != 0) throw new InvalidOperationException("AppContainer child exit code: " + exitCode);
+            WaitForJobEmpty(job, 5000);
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
@@ -152,6 +153,7 @@ internal static class Program
                 WorkspaceAcl = aclReport,
                 BrokerIpc = brokerIpcReport,
                 DescendantInExpectedJob = descendantInExpectedJob,
+                JobEmptyBeforeWorkspaceCleanup = true,
                 Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; parent independently verifies the descendant against the exact Job Object handle; descendant token must carry the same AppContainer package SID; not an H4 approval."
             };
         }
@@ -165,7 +167,12 @@ internal static class Program
             if (token != IntPtr.Zero) _ = CloseHandle(token);
             if (thread != IntPtr.Zero) _ = CloseHandle(thread);
             if (process != IntPtr.Zero) _ = CloseHandle(process);
-            if (job != IntPtr.Zero) _ = CloseHandle(job);
+            if (job != IntPtr.Zero)
+            {
+                _ = TerminateJobObject(job, 0xE003);
+                WaitForJobEmpty(job, 5000);
+                _ = CloseHandle(job);
+            }
             if (attrs != IntPtr.Zero) { DeleteProcThreadAttributeList(attrs); Marshal.FreeHGlobal(attrs); }
             if (jobs != IntPtr.Zero) Marshal.FreeHGlobal(jobs);
             if (caps != IntPtr.Zero) Marshal.FreeHGlobal(caps);
@@ -178,6 +185,22 @@ internal static class Program
                 var deleteHr = DeleteAppContainerProfile(name);
                 if (deleteHr < 0) Console.Error.WriteLine("WARNING: AppContainer profile cleanup HRESULT 0x" + deleteHr.ToString("X8"));
             }
+        }
+    }
+
+    private static void WaitForJobEmpty(IntPtr job, int timeoutMilliseconds)
+    {
+        var deadline = Environment.TickCount64 + timeoutMilliseconds;
+        while (true)
+        {
+            if (!QueryInformationJobObject(job, 1, out var accounting,
+                    checked((uint)Marshal.SizeOf<JobAccountingInformation>()), out _))
+                Fail("QueryInformationJobObject(BasicAccountingInformation)");
+            if (accounting.ActiveProcesses == 0)
+                return;
+            if (Environment.TickCount64 >= deadline)
+                throw new TimeoutException("AppContainer Job Object did not become empty before workspace cleanup.");
+            Thread.Sleep(50);
         }
     }
 
@@ -215,6 +238,11 @@ internal static class Program
     }
     private static void Fail(string op) => throw new Win32Exception(Marshal.GetLastWin32Error(), op + " failed.");
 
+    [StructLayout(LayoutKind.Sequential)] private struct JobAccountingInformation
+    {
+        public long TotalUserTime, TotalKernelTime, ThisPeriodTotalUserTime, ThisPeriodTotalKernelTime;
+        public uint TotalPageFaultCount, TotalProcesses, ActiveProcesses, TotalTerminatedProcesses;
+    }
     [StructLayout(LayoutKind.Sequential)] private struct SecurityCapabilities
     { public IntPtr AppContainerSid, Capabilities; public uint CapabilityCount, Reserved; }
     [StructLayout(LayoutKind.Sequential)] private struct StartupInfo
@@ -256,6 +284,10 @@ internal static class Program
     [DllImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr info, uint length, out uint returned);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryInformationJobObject(IntPtr job, int informationClass,
+        out JobAccountingInformation information, uint informationLength, out uint returnLength);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool TerminateJobObject(IntPtr job, uint code);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool TerminateProcess(IntPtr process, uint code);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool CloseHandle(IntPtr handle);
