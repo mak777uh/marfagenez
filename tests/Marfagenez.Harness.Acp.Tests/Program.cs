@@ -1801,6 +1801,7 @@ internal static class Program
                     var child = Process.Start(childStart)
                         ?? throw new InvalidOperationException("The mock child process did not start.");
                     MockChildProcesses.Add(child);
+                    var pipePeerProcessId = child.Id;
 
                     if (mode == "spawn-child" &&
                         Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 })
@@ -1820,6 +1821,7 @@ internal static class Program
                         var brokerClient = Process.Start(brokerClientStart)
                             ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
                         MockChildProcesses.Add(brokerClient);
+                        pipePeerProcessId = brokerClient.Id;
                         brokerClient.StandardInput.Close();
                         _ = brokerClient.StandardOutput.ReadToEndAsync();
                         _ = brokerClient.StandardError.ReadToEndAsync();
@@ -1832,7 +1834,7 @@ internal static class Program
                         @params = new
                         {
                             sessionId = "mock-session",
-                            update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = child.Id.ToString() } }
+                            update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = pipePeerProcessId.ToString(CultureInfo.InvariantCulture) } }
                         }
                     }).ConfigureAwait(false);
                 }
