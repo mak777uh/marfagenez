@@ -68,6 +68,20 @@ try
     Check("lit work list", Contains(RunOut("lit", "work", "list", "--db", db), "A paper"));
     Check("lit stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "Quote text", "--locator", "p.1", "--db", db), "ev-"));
     Check("lit stance list", Contains(RunOut("lit", "stance", "list", "--db", db), "w-paper"));
+    Check("resource add cpu", Contains(RunOut("resource", "add", "cpu-a", "--kind", "cpu", "--model", "CPU model", "--memory", "32GB", "--db", db), "cpu-a"));
+    Check("resource list", Contains(RunOut("resource", "list", "--db", db), "CPU model"));
+    Check("experiment add big", Contains(RunOut("experiment", "add", "Big run", "--requester", "cab-math", "--size", "big", "--id", "x-big", "--protocol", "v1", "--workload", "simulation", "--db", db), "x-big"));
+    Check("experiment list", Contains(RunOut("experiment", "list", "--db", db), "Big run"));
+    var planOutput = RunOut("experiment", "plan", "x-big", "--resource", "cpu-a", "--engine", "python", "--rationale", "CPU cheaper for this workload", "--expected-runtime", "1h", "--db", db);
+    var planId = ExtractJsonString(planOutput, "id");
+    Check("experiment plan", planId is not null && Contains(planOutput, "cpu-a"));
+    Check("big experiment start rejected without optimization", planId is not null && Run("experiment", "start", planId, "--db", db) == 1);
+    Check("experiment optimize", Contains(RunOut("experiment", "optimize", "x-big", "--kind", "batch", "--description", "Reduce batch size", "--expected-saving", "2x", "--db", db), "batch"));
+    var startOutput = RunOut("experiment", "start", planId!, "--db", db);
+    var runId = ExtractJsonString(startOutput, "run_id");
+    Check("experiment start after optimization", runId is not null);
+    Check("experiment finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--actual-runtime", "50m", "--actual-cost", "small", "--db", db) == 0);
+    Check("experiment runs", Contains(RunOut("experiment", "runs", "--db", db), "success"));
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 1"));
 }
 finally

@@ -112,3 +112,24 @@ mzf lit stance list
 - `math add` — 7 типов узлов и раздельные оси статусов; `math link` — 8 типов рёбер, только candidate по умолчанию, FK на узлы, уникальность (src,rel,dst).
 - `lit work add` — работа + версия DOI; `lit stance add` — evidence passage с точным locator/quote hash и candidate stance-edge к target.
 - 53 проверки проходят.
+
+## 10. Четвёртый срез (2026-12-24): ресурсы и оптимизация экспериментов
+
+Добавлены таблицы `resource_profile`, `experiment_spec`, `experiment_plan`, `optimization_attempt`, `run_manifest` и команды:
+
+```text
+mzf resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] [--cost-rate TEXT] [--notes TEXT]
+mzf resource list
+mzf experiment add <title> --requester CABINET --size small|big [--id ID] [--protocol VERSION] [--workload TEXT] [--budget TEXT] [--expected-runtime TEXT] [--expected-cost TEXT] [--success-criteria TEXT]
+mzf experiment list | mzf experiment show <id>
+mzf experiment plan <exp-id> --resource RES --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]
+mzf experiment optimize <exp-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT] [--status attempted]
+mzf experiment start <plan-id>
+mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT] [--outputs JSON] [--limitations TEXT]
+mzf experiment plans | mzf experiment runs
+```
+
+- `experiment plan` фиксирует выбранный ресурс/движок/ожидания и rationale; недоступный ресурс отклоняется.
+- `experiment start` для `big` **отклоняется**, если нет хотя бы одной записи `optimization_attempt`; это машинная проверка требования владельца.
+- `run_manifest` фиксирует план/ресурс/время/стоимость/выходы/ограничения; `experiment finish` закрывает run.
+- 63 проверки проходят, включая отказ big-run без оптимизации.

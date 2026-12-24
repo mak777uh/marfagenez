@@ -71,6 +71,8 @@ public static class WorkbenchCli
                 "adapter" => AdapterCommand(connection, positional, options),
                 "math" => MathCommand(connection, positional, options),
                 "lit" => LiteratureCommand(connection, positional, options),
+                "resource" => ResourceCommand(connection, positional, options),
+                "experiment" => ExperimentCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -1003,6 +1005,229 @@ public static class WorkbenchCli
         return Unknown("lit " + args[0]);
     }
 
+    private static int ResourceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0 || args[0].Equals("list", StringComparison.OrdinalIgnoreCase))
+        {
+            var rows = QueryAll(connection, "SELECT id,kind,model,memory,availability,cost_rate,notes,created_at FROM resource_profile ORDER BY created_at", null);
+            WriteJson(rows.Select(r => new { id = r[0], kind = r[1], model = r[2], memory = r[3], availability = r[4], cost_rate = r[5], notes = r[6], created_at = r[7] }).ToList());
+            return 0;
+        }
+        if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("resource " + args[0]);
+        if (args.Count != 2) throw new ArgumentException("usage: resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] [--cost-rate TEXT] [--notes TEXT]");
+        var kind = (options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required")).ToLowerInvariant();
+        if (kind is not ("cpu" or "gpu")) throw new ArgumentException("--kind must be cpu|gpu");
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO resource_profile(id,kind,model,memory,availability,cost_rate,notes,created_at) VALUES(@id,@kind,@model,@memory,@availability,@cost,@notes,@now)";
+        cmd.Parameters.AddWithValue("@id", args[1]);
+        cmd.Parameters.AddWithValue("@kind", kind);
+        cmd.Parameters.AddWithValue("@model", options.GetValueOrDefault("model") ?? throw new ArgumentException("--model is required"));
+        cmd.Parameters.AddWithValue("@memory", (object?)options.GetValueOrDefault("memory") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@availability", options.GetValueOrDefault("availability") ?? "available");
+        cmd.Parameters.AddWithValue("@cost", (object?)options.GetValueOrDefault("cost-rate") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@notes", (object?)options.GetValueOrDefault("notes") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "resource.added", JsonSerializer.Serialize(new { id = args[1], kind }));
+        WriteJson(new { ok = true, id = args[1], kind, model = options.GetValueOrDefault("model"), availability = options.GetValueOrDefault("availability") ?? "available" });
+        return 0;
+    }
+
+    private static int ExperimentCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0) return Unknown("experiment");
+        return args[0].ToLowerInvariant() switch
+        {
+            "add" => ExperimentAdd(connection, args.Skip(1).ToList(), options),
+            "list" => ExperimentList(connection),
+            "show" => ExperimentShow(connection, args.Skip(1).ToList()),
+            "plan" => ExperimentPlan(connection, args.Skip(1).ToList(), options),
+            "optimize" => ExperimentOptimize(connection, args.Skip(1).ToList(), options),
+            "start" => ExperimentStart(connection, args.Skip(1).ToList()),
+            "finish" => ExperimentFinish(connection, args.Skip(1).ToList(), options),
+            "plans" => ExperimentPlans(connection),
+            "runs" => ExperimentRuns(connection),
+            _ => Unknown("experiment " + args[0])
+        };
+    }
+
+    private static int ExperimentAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment add <title> --requester CABINET --size small|big [--id ID] [--protocol VERSION] [--workload TEXT] [--budget TEXT] [--expected-runtime TEXT] [--expected-cost TEXT] [--success-criteria TEXT]");
+        var size = (options.GetValueOrDefault("size") ?? "small").ToLowerInvariant();
+        if (size is not ("small" or "big")) throw new ArgumentException("--size must be small|big");
+        var id = options.GetValueOrDefault("id") ?? "x-" + Guid.NewGuid().ToString("N")[..8];
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO experiment_spec(id,title,requester,protocol_version,workload,size,budget,expected_runtime,expected_cost,success_criteria,created_at,updated_at) VALUES(@id,@title,@req,@proto,@workload,@size,@budget,@ert,@ec,@crit,@now,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@title", args[0]);
+        cmd.Parameters.AddWithValue("@req", options.GetValueOrDefault("requester") ?? throw new ArgumentException("--requester is required"));
+        cmd.Parameters.AddWithValue("@proto", options.GetValueOrDefault("protocol") ?? "v1");
+        cmd.Parameters.AddWithValue("@workload", (object?)options.GetValueOrDefault("workload") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@size", size);
+        cmd.Parameters.AddWithValue("@budget", (object?)options.GetValueOrDefault("budget") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@ert", (object?)options.GetValueOrDefault("expected-runtime") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@ec", (object?)options.GetValueOrDefault("expected-cost") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@crit", (object?)options.GetValueOrDefault("success-criteria") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "experiment.added", JsonSerializer.Serialize(new { id, size }));
+        WriteJson(new { ok = true, id, title = args[0], size, requester = options.GetValueOrDefault("requester") });
+        return 0;
+    }
+
+    private static int ExperimentList(SqliteConnection connection)
+    {
+        var rows = QueryAll(connection, "SELECT id,title,requester,protocol_version,size,workload,budget,created_at FROM experiment_spec ORDER BY created_at", null);
+        WriteJson(rows.Select(r => new { id = r[0], title = r[1], requester = r[2], protocol_version = r[3], size = r[4], workload = r[5], budget = r[6], created_at = r[7] }).ToList());
+        return 0;
+    }
+
+    private static int ExperimentShow(SqliteConnection connection, List<string> args)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment show <id>");
+        var row = QuerySingle(connection, "SELECT id,title,requester,protocol_version,size,workload,budget,expected_runtime,expected_cost,success_criteria,created_at FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        if (row is null) throw new ArgumentException("experiment not found");
+        WriteJson(new { id = row[0], title = row[1], requester = row[2], protocol_version = row[3], size = row[4], workload = row[5], budget = row[6], expected_runtime = row[7], expected_cost = row[8], success_criteria = row[9], created_at = row[10] });
+        return 0;
+    }
+
+    private static int ExperimentPlan(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment plan <experiment-id> --resource RESOURCE --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]");
+        var exp = args[0];
+        if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
+        var resource = options.GetValueOrDefault("resource") ?? throw new ArgumentException("--resource is required");
+        var resRow = QuerySingle(connection, "SELECT kind,model,availability FROM resource_profile WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", resource));
+        if (resRow is null) throw new ArgumentException("resource not found");
+        if (string.Equals((string)resRow[2]!, "unavailable", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("resource is unavailable");
+        var id = "p-" + Guid.NewGuid().ToString("N")[..8];
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO experiment_plan(id,experiment_id,resource_id,engine,expected_runtime,expected_cost,rationale,status,created_at,updated_at) VALUES(@id,@exp,@res,@engine,@ert,@ec,@rat,'planned',@now,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@exp", exp);
+        cmd.Parameters.AddWithValue("@res", resource);
+        cmd.Parameters.AddWithValue("@engine", options.GetValueOrDefault("engine") ?? throw new ArgumentException("--engine is required"));
+        cmd.Parameters.AddWithValue("@ert", (object?)options.GetValueOrDefault("expected-runtime") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@ec", (object?)options.GetValueOrDefault("expected-cost") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@rat", options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required"));
+        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "experiment.planned", JsonSerializer.Serialize(new { id, exp, resource }));
+        WriteJson(new { ok = true, id, experiment_id = exp, resource_id = resource, resource_kind = resRow[0], engine = options.GetValueOrDefault("engine"), status = "planned" });
+        return 0;
+    }
+
+    private static int ExperimentOptimize(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment optimize <experiment-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT] [--status attempted]");
+        var exp = args[0];
+        if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
+        var id = "o-" + Guid.NewGuid().ToString("N")[..8];
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO optimization_attempt(id,experiment_id,kind,description,expected_saving,measured_saving,status,evidence_ref,created_at) VALUES(@id,@exp,@kind,@desc,@es,@ms,@status,@ev,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@exp", exp);
+        cmd.Parameters.AddWithValue("@kind", options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required"));
+        cmd.Parameters.AddWithValue("@desc", options.GetValueOrDefault("description") ?? throw new ArgumentException("--description is required"));
+        cmd.Parameters.AddWithValue("@es", (object?)options.GetValueOrDefault("expected-saving") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@ms", (object?)options.GetValueOrDefault("measured-saving") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "attempted");
+        cmd.Parameters.AddWithValue("@ev", (object?)options.GetValueOrDefault("evidence-ref") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "experiment.optimized", JsonSerializer.Serialize(new { id, exp, kind = options.GetValueOrDefault("kind") }));
+        WriteJson(new { ok = true, id, experiment_id = exp, kind = options.GetValueOrDefault("kind"), status = options.GetValueOrDefault("status") ?? "attempted" });
+        return 0;
+    }
+
+    private static int ExperimentStart(SqliteConnection connection, List<string> args)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment start <plan-id>");
+        var planId = args[0];
+        var plan = QuerySingle(connection, "SELECT p.experiment_id,p.resource_id,e.size FROM experiment_plan p JOIN experiment_spec e ON e.id=p.experiment_id WHERE p.id=@id", cmd => cmd.Parameters.AddWithValue("@id", planId));
+        if (plan is null) throw new ArgumentException("plan not found");
+        var exp = (string)plan[0]!;
+        var size = (string)plan[2]!;
+        if (size == "big" && Scalar(connection, "SELECT COUNT(*) FROM optimization_attempt WHERE experiment_id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0)
+            throw new InvalidOperationException("big experiment requires at least one recorded optimization attempt before start");
+        var id = "r-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = connection.BeginTransaction();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO run_manifest(id,experiment_id,plan_id,resource_id,started_at,exit_status,created_at) VALUES(@id,@exp,@plan,@res,@now,'running',@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@exp", exp);
+            cmd.Parameters.AddWithValue("@plan", planId);
+            cmd.Parameters.AddWithValue("@res", plan[1]!);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE experiment_plan SET status='running', updated_at=@now WHERE id=@id";
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", planId);
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        LogEvent(connection, "experiment.started", JsonSerializer.Serialize(new { run = id, plan = planId }));
+        WriteJson(new { ok = true, run_id = id, experiment_id = exp, plan_id = planId, status = "running" });
+        return 0;
+    }
+
+    private static int ExperimentFinish(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT] [--outputs JSON] [--limitations TEXT]");
+        var run = args[0];
+        var row = QuerySingle(connection, "SELECT plan_id FROM run_manifest WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", run));
+        if (row is null) throw new ArgumentException("run not found");
+        var status = options.GetValueOrDefault("status") ?? "success";
+        using var transaction = connection.BeginTransaction();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE run_manifest SET finished_at=@now, actual_runtime=@rt, actual_cost=@cost, exit_status=@status, outputs_json=@out, limitations=@lim WHERE id=@id";
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@rt", (object?)options.GetValueOrDefault("actual-runtime") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@cost", (object?)options.GetValueOrDefault("actual-cost") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@status", status);
+            cmd.Parameters.AddWithValue("@out", (object?)options.GetValueOrDefault("outputs") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@lim", (object?)options.GetValueOrDefault("limitations") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@id", run);
+            cmd.ExecuteNonQuery();
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE experiment_plan SET status=@s, updated_at=@now WHERE id=@id";
+            cmd.Parameters.AddWithValue("@s", status);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", (string)row[0]!);
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        LogEvent(connection, "experiment.finished", JsonSerializer.Serialize(new { run, status }));
+        WriteJson(new { ok = true, run_id = run, status });
+        return 0;
+    }
+
+    private static int ExperimentPlans(SqliteConnection connection)
+    {
+        var rows = QueryAll(connection, "SELECT id,experiment_id,resource_id,engine,expected_runtime,expected_cost,rationale,status,created_at FROM experiment_plan ORDER BY created_at", null);
+        WriteJson(rows.Select(r => new { id = r[0], experiment_id = r[1], resource_id = r[2], engine = r[3], expected_runtime = r[4], expected_cost = r[5], rationale = r[6], status = r[7], created_at = r[8] }).ToList());
+        return 0;
+    }
+
+    private static int ExperimentRuns(SqliteConnection connection)
+    {
+        var rows = QueryAll(connection, "SELECT id,experiment_id,plan_id,resource_id,started_at,finished_at,actual_runtime,actual_cost,exit_status,outputs_json,limitations FROM run_manifest ORDER BY started_at", null);
+        WriteJson(rows.Select(r => new { id = r[0], experiment_id = r[1], plan_id = r[2], resource_id = r[3], started_at = r[4], finished_at = r[5], actual_runtime = r[6], actual_cost = r[7], exit_status = r[8], outputs_json = r[9], limitations = r[10] }).ToList());
+        return 0;
+    }
+
     private static int Bootstrap(SqliteConnection connection, Dictionary<string, string> options)
     {
         var role = options.GetValueOrDefault("role") ?? "worker";
@@ -1172,6 +1397,25 @@ public static class WorkbenchCli
                 id TEXT PRIMARY KEY, work_id TEXT REFERENCES publication_work(work_id), evidence_passage_id TEXT REFERENCES evidence_passage(id),
                 target_kind TEXT NOT NULL, target_id TEXT NOT NULL, rel TEXT NOT NULL, decision_delta TEXT,
                 status TEXT NOT NULL, provenance_json TEXT NOT NULL, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS resource_profile(
+                id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('cpu','gpu')), model TEXT NOT NULL,
+                memory TEXT, availability TEXT NOT NULL, cost_rate TEXT, notes TEXT, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS experiment_spec(
+                id TEXT PRIMARY KEY, title TEXT NOT NULL, requester TEXT NOT NULL, protocol_version TEXT NOT NULL,
+                workload TEXT, size TEXT NOT NULL CHECK(size IN ('small','big')), budget TEXT, expected_runtime TEXT,
+                expected_cost TEXT, success_criteria TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS experiment_plan(
+                id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiment_spec(id), resource_id TEXT NOT NULL REFERENCES resource_profile(id),
+                engine TEXT NOT NULL, expected_runtime TEXT, expected_cost TEXT, rationale TEXT NOT NULL,
+                status TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS optimization_attempt(
+                id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiment_spec(id), kind TEXT NOT NULL,
+                description TEXT NOT NULL, expected_saving TEXT, measured_saving TEXT, status TEXT NOT NULL,
+                evidence_ref TEXT, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS run_manifest(
+                id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiment_spec(id), plan_id TEXT NOT NULL REFERENCES experiment_plan(id),
+                resource_id TEXT NOT NULL REFERENCES resource_profile(id), started_at TEXT NOT NULL, finished_at TEXT,
+                actual_runtime TEXT, actual_cost TEXT, exit_status TEXT NOT NULL, outputs_json TEXT, limitations TEXT, created_at TEXT NOT NULL);
             """;
         cmd.ExecuteNonQuery();
     }
@@ -1300,6 +1544,12 @@ public static class WorkbenchCli
               mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]
               mzf lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] | mzf lit work list
               mzf lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT | mzf lit stance list
+              mzf resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] | mzf resource list
+              mzf experiment add <title> --requester CAB --size small|big [--id ID] [--protocol VERSION] [--workload TEXT]
+              mzf experiment plan <exp-id> --resource RES --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]
+              mzf experiment optimize <exp-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT]
+              mzf experiment start <plan-id> | mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT]
+              mzf experiment list|show|plans|runs
             Data root: %USERPROFILE%\.marfagenez (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }
