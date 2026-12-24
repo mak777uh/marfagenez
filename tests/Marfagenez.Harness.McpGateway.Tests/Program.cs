@@ -19,6 +19,7 @@ internal static class Program
             await TestDeniedToolResponseAsync().ConfigureAwait(false);
             await TestRequestBindingMismatchAsync().ConfigureAwait(false);
             await TestInvalidBootstrapValuesAsync().ConfigureAwait(false);
+            await TestGatewayPackageStagingAsync().ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} MCP gateway transport assertions.");
             return 0;
         }
@@ -124,6 +125,62 @@ internal static class Program
         await ExpectThrowsAsync<ArgumentException>(
             () => BrokerGatewayPipeClient.ConnectAsync(NewPipeName(), "not-a-nonce"),
             "Gateway client rejects malformed bootstrap nonces.");
+    }
+
+    private static async Task TestGatewayPackageStagingAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "mfz-gateway-stage-" + Guid.NewGuid().ToString("N"));
+        var package = Path.Combine(root, "package");
+        var workspace = Path.Combine(root, "workspace");
+        Directory.CreateDirectory(package);
+        Directory.CreateDirectory(workspace);
+        try
+        {
+            var executableBytes = new byte[] { 1, 2, 3, 4, 5 };
+            var dependencyBytes = Encoding.UTF8.GetBytes("gateway dependency fixture");
+            await File.WriteAllBytesAsync(
+                Path.Combine(package, "Marfagenez.Harness.McpGateway.exe"), executableBytes).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(
+                Path.Combine(package, "Marfagenez.Harness.McpGateway.dll"), dependencyBytes).ConfigureAwait(false);
+
+            var pipeName = NewPipeName();
+            var nonce = NewNonce();
+            var staged = await BrokerMcpGatewayStager.StageAsync(package, workspace, pipeName, nonce)
+                .ConfigureAwait(false);
+            Assert(File.Exists(staged.ServerConfig.Command) &&
+                   staged.ServerConfig.Command.StartsWith(staged.StagedDirectory, StringComparison.OrdinalIgnoreCase),
+                "Gateway staging returns an executable path contained in the agent workspace.");
+            Assert(File.ReadAllBytes(staged.ServerConfig.Command).SequenceEqual(executableBytes),
+                "Gateway executable bytes are copied into the private workspace.");
+            Assert(staged.Sha256ByRelativePath.Count == 2 &&
+                   staged.Sha256ByRelativePath.ContainsKey("Marfagenez.Harness.McpGateway.exe"),
+                "Gateway staging records content hashes for the complete package.");
+            Assert(staged.ServerConfig.Name == "broker-gateway" &&
+                   staged.ServerConfig.Environment["MFZ_BROKER_PIPE"] == pipeName &&
+                   staged.ServerConfig.Environment["MFZ_BROKER_NONCE"] == nonce,
+                "Gateway staging returns an explicit ACP v1 stdio registration with bootstrap-only environment.");
+            Assert(staged.ServerConfig.Arguments.Count == 0,
+                "Gateway staging does not put credentials or identity on the command line.");
+
+            await ExpectThrowsAsync<IOException>(
+                () => BrokerMcpGatewayStager.StageAsync(package, workspace, pipeName, nonce),
+                "Gateway staging refuses to overwrite an existing workspace package.");
+            Assert(File.Exists(staged.ServerConfig.Command),
+                "Refused staging does not delete or mutate the existing package.");
+
+            var incomplete = Path.Combine(root, "incomplete");
+            Directory.CreateDirectory(incomplete);
+            await File.WriteAllTextAsync(Path.Combine(incomplete, "dependency.dll"), "missing executable")
+                .ConfigureAwait(false);
+            await ExpectThrowsAsync<InvalidDataException>(
+                () => BrokerMcpGatewayStager.StageAsync(incomplete, workspace, NewPipeName(), NewNonce()),
+                "Gateway staging rejects a package without its executable.");
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
     }
 
     private static NamedPipeServerStream CreateServer(string pipeName) =>
