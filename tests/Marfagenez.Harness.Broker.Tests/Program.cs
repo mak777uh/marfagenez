@@ -753,8 +753,8 @@ internal static class Program
 
             await BrokerIdempotencyLedger.OpenAsync(databasePath);
             Assert(Convert.ToInt64(await ScalarAsync(
-                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 2,
-                "Reopening an existing broker ledger leaves the task-journal schema stable.");
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 3,
+                "Reopening an existing broker ledger leaves task-journal schema v3 stable.");
         }
         finally
         {
