@@ -200,6 +200,7 @@
 - `BrokerBackedHarnessGroup` connects AppContainer ACP process/session supervision to Broker task authority and checkpoint append. Process identity is rechecked before prompt/checkpoint operations; a missing Main or failed lifecycle path revokes the run and tears down the group.
 - ACP permission requests remain deny-by-default. This is intentional until a broker-mediated permission-policy adapter is implemented.
 - Exact-head Windows CI exercised broker task bootstrap, typed worker registration, distinct process-bound leases, checkpoint append, lease revocation, stale-session denial, journal-chain verification and a mock ACP Main+Planner integration running in separate AppContainers.
+- The same Windows verification path also ran the pinned Goose 1.44.0 binary and passed its ACP `initialize` handshake in a zero-capability AppContainer. This is not `session/new`, prompt/model execution or tool conformance; those remain open.
 
 **Still open after this increment**
 1. Broker-mediated ACP tool permission adapter: map native permission requests to the closed Broker operation set; no direct harness-to-Broker access.
