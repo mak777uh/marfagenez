@@ -885,14 +885,19 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
         else
         {
+            BrokerNamedPipeConnection? accepted = null;
             try
             {
-                var connection = await pending.AcceptTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
-                await connection.DisposeAsync().ConfigureAwait(false);
+                accepted = await pending.AcceptTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
             }
             catch (Exception)
             {
                 // The accept task is canceled or faulted after endpoint disposal; no live connection remains to own.
+            }
+            if (accepted is not null)
+            {
+                try { await accepted.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
             }
         }
 
