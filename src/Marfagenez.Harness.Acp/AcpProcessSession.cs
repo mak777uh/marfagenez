@@ -191,18 +191,56 @@ public sealed class AcpProcessSession : IAsyncDisposable
         }
     }
 
-    public async Task<string> CreateSessionAsync(string workingDirectory, CancellationToken cancellationToken = default)
+    public Task<string> CreateSessionAsync(
+        string workingDirectory,
+        CancellationToken cancellationToken = default) =>
+        CreateSessionAsync(workingDirectory, Array.Empty<AcpMcpServerSpec>(), cancellationToken);
+
+    internal async Task<string> CreateSessionAsync(
+        string workingDirectory,
+        IReadOnlyList<AcpMcpServerSpec> mcpServers,
+        CancellationToken cancellationToken = default)
     {
         EnsureActive();
         ValidateLocalDirectory(workingDirectory, nameof(workingDirectory));
         ValidateAppContainerWorkingDirectory(workingDirectory);
+        ArgumentNullException.ThrowIfNull(mcpServers);
+        if (mcpServers.Count > 8)
+            throw new ArgumentOutOfRangeException(nameof(mcpServers), "At most eight trusted MCP servers may be attached.");
+
+        var servers = new JsonArray();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var server in mcpServers)
+        {
+            if (string.IsNullOrWhiteSpace(server.Name) || server.Name.Length > 64 ||
+                !names.Add(server.Name) || !Path.IsPathFullyQualified(server.Command) ||
+                server.Arguments.Count > 32 || server.Arguments.Any(argument => argument is null || argument.Contains('\\0')) ||
+                server.Environment.Count > 32 ||
+                server.Environment.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Contains('=') ||
+                    pair.Key.Contains('\\0') || pair.Value is null || pair.Value.Contains('\\0')))
+                throw new ArgumentException("Trusted ACP MCP server specification is invalid.", nameof(mcpServers));
+
+            var arguments = new JsonArray();
+            foreach (var argument in server.Arguments)
+                arguments.Add(argument);
+            var environment = new JsonObject();
+            foreach (var pair in server.Environment)
+                environment[pair.Key] = pair.Value;
+            servers.Add(new JsonObject
+            {
+                ["name"] = server.Name,
+                ["command"] = server.Command,
+                ["args"] = arguments,
+                ["env"] = environment
+            });
+        }
 
         var response = await RequestAsync(
             "session/new",
             new JsonObject
             {
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = servers
             },
             cancellationToken).ConfigureAwait(false);
 
