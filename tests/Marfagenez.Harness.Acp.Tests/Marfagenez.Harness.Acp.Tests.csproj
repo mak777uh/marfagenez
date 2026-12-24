@@ -11,5 +11,12 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Marfagenez.Harness.Acp/Marfagenez.Harness.Acp.csproj" />
     <ProjectReference Include="../../src/Marfagenez.Harness.Host/Marfagenez.Harness.Host.csproj" />
+    <ProjectReference Include="../../src/Marfagenez.Broker.McpGateway/Marfagenez.Broker.McpGateway.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <Target Name="CopyBrokerMcpGatewayFiles" AfterTargets="Build">
+    <ItemGroup>
+      <BrokerMcpGatewayFiles Include="$(MSBuildThisFileDirectory)..\..\src\Marfagenez.Broker.McpGateway\bin\$(Configuration)\net10.0\win-x64\Marfagenez.Broker.McpGateway.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BrokerMcpGatewayFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
