@@ -469,8 +469,8 @@ public sealed partial class BrokerIdempotencyLedger
         var agentState = reader.GetString(1);
         var expiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
-        return taskState is "Active" or "Paused" or "Verifying" or "RecoveryRequired" &&
-               agentState is "Active" or "Waiting" &&
+        return (taskState is "Active" or "Paused" or "Verifying" or "RecoveryRequired") &&
+               (agentState is "Active" or "Waiting") &&
                expiry > DateTimeOffset.UtcNow;
     }
 
