@@ -870,18 +870,18 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         PendingGateway pending,
         BrokerNamedPipeConnection? acceptedConnection = null)
     {
-        try
-        {
-            pending.AcceptCancellation.Cancel();
-        }
-        catch (ObjectDisposedException)
-        {
-        }
+        List<Exception>? failures = null;
+        try { pending.AcceptCancellation.Cancel(); }
+        catch (ObjectDisposedException) { }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
 
-        await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+        try { await pending.Endpoint.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
+
         if (acceptedConnection is not null)
         {
-            await acceptedConnection.DisposeAsync().ConfigureAwait(false);
+            try { await acceptedConnection.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception exception) { (failures ??= []).Add(exception); }
         }
         else
         {
@@ -892,9 +892,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             }
             catch (Exception)
             {
+                // The accept task is canceled or faulted after endpoint disposal; no live connection remains to own.
             }
         }
-        pending.AcceptCancellation.Dispose();
+
+        try { pending.AcceptCancellation.Dispose(); }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
+        if (failures is not null)
+            throw new AggregateException("Pending Gateway cleanup encountered errors.", failures);
     }
 
     private async Task ObserveGatewayDispatchAsync(string agentId, GatewayRuntime runtime)
