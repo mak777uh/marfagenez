@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.5 — infrastructure-first completion order with verified Windows harness/security increments  
+**Версия:** 4.6 — infrastructure-first completion order with trusted harness-group supervisor  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -169,6 +169,25 @@
 - Windows CI proves the hosted Windows runner only, not the user's Windows 11 machine or every target Windows installation.
 
 Никакие новые научные эксперименты не запускаются и не возвращаются в активную очередь. Следующая реализация — trusted host/Broker/task runtime integration, затем remaining H4 probes. Математический этап по-прежнему закрыт до общего Infrastructure DoD.
+
+
+### 0.3.6. Trusted harness group supervisor — подтверждённая реализация (2026-12-24)
+
+**PR #98 — Add trusted multi-harness group supervisor**
+- Merge commit: `499c7a7a812a8e2aa4c206baf459a2f80756eda0`.
+- Exact-head Windows CI run `51468830567` succeeded for head `4e3a5b59e17190c8c203d2ce86f5a6dcce090464`.
+- Added `Marfagenez.Harness.Host` as the trusted outer orchestration layer. It does not implement a replacement agent loop; native harnesses retain their own sessions, tools, plugins and internal runtimes.
+- Enforces one Main plus up to four unique worker roles (Planner, Implementer, Reviewer, Researcher), direct parent binding, maximum group size five, and a separate AppContainer context per managed process.
+- Provides native session creation, prompt routing, event streaming, group snapshots, PID + process-start-time identity verification, independent worker stop, main-stop cascade and automatic worker teardown after unexpected Main process exit.
+- Exact-head Windows tests exercised five mock ACP processes in separate zero-capability AppContainers, prompt routing, process identity checks, invalid role/parent/capacity rejection, graceful teardown and unexpected Main exit cascade.
+- Evidence boundary: mock ACP group orchestration is verified; real Goose `session/new`, model execution, native tool calls, Broker actor/session issuance, task journal integration, typed handoff, durable restart recovery and H4 certification remain open.
+
+**Updated implementation order**
+1. Connect the trusted host to Broker-owned task bootstrap, actor/session lease issuance, permission decisions and checkpoint append. Never accept actor/session identity from harness JSON.
+2. Persist task/agent lifecycle events in journal v2 and add host-instance/lease heartbeat, revocation and fail-closed restart recovery.
+3. Complete real native harness `session/new`, prompt/event/cancellation and session load/resume with a deterministic provider fixture that does not require unrestricted network access.
+4. Complete remaining H4 proofs: loopback/outbound denial evidence, filesystem adversarial cases, job memory pressure and aggregate resource quotas.
+5. Complete Code Intelligence and mathematical knowledge integration; only then run the Infrastructure DoD and begin substantive mathematical work.
 
 ## 0. Краткое решение
 
