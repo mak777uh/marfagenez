@@ -21,6 +21,7 @@ try
     Check("worker cannot edit goals", Contains(worker, "\"can_edit_goals\": false"));
     Check("main can edit goals", Contains(RunOut("bootstrap", "--role", "main", "--db", db), "\"can_edit_goals\": true"));
     Check("decision add", Contains(RunOut("decision", "add", "Use universal adapter", "--rationale", "owner decision", "--db", db), "Use universal adapter"));
+    Check("decision event", Contains(RunOut("event", "list", "--db", db), "decision.added"));
     Check("decision list", Contains(RunOut("decision", "list", "--db", db), "Use universal adapter"));
     Check("audit ingest", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"blocks\": 2"));
     Check("audit duplicate", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"existing\": true"));
@@ -29,6 +30,7 @@ try
     Check("dispose 2", Run("audit", "dispose", "testaudit-b0002", "not_applicable", "--rationale", "meta", "--db", db) == 0);
     Check("audit coverage complete", Run("audit", "coverage", "testaudit", "--db", db) == 0);
     Check("audit close", Contains(RunOut("audit", "close", "testaudit", "--db", db), "\"closed\": true"));
+    Check("audit close event", Contains(RunOut("event", "list", "--db", db), "audit.closed"));
     Check("audit dispositions immutable after close", Run("audit", "dispose", "testaudit-b0001", "reject", "--rationale", "late change", "--db", db) == 1);
     Check("goal done root", Run("goal", "done", "g-root", "--db", db) == 0);
     Check("goal next child after dependency", Contains(RunOut("goal", "next", "--db", db), "g-child"));
@@ -63,6 +65,7 @@ try
     var inboxOutput = RunOut("msg", "inbox", "cab-main", "--db", db);
     var messageId = ExtractJsonString(inboxOutput, "id");
     Check("message ack real id", messageId is not null && Run("msg", "ack", messageId, "--cabinet", "cab-main", "--db", db) == 0);
+    Check("message ack event", Contains(RunOut("event", "list", "--db", db), "message.acked"));
     Check("message inbox empty", !Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
     Check("artifact put", Contains(RunOut("artifact", "put", auditFile, "--kind", "audit", "--db", db), "\"ok\": true"));
     var artifacts = RunOut("artifact", "list", "--db", db);
@@ -70,7 +73,13 @@ try
     var outFile = Path.Combine(root, "artifact-out.md");
     Check("artifact get", sha is not null && Run("artifact", "get", sha, "--out", outFile, "--db", db) == 0 && File.ReadAllBytes(outFile).SequenceEqual(File.ReadAllBytes(auditFile)));
     Check("artifact verify", sha is not null && Run("artifact", "verify", sha, "--db", db) == 0);
+    Check("artifact audit", Run("artifact", "audit", "--db", db) == 0);
     Check("artifact path traversal rejected", Run("artifact", "verify", "../workbench.db", "--db", db) == 1);
+    var backupDir = Path.Combine(root, "backup");
+    var restoredDir = Path.Combine(root, "restored");
+    Check("backup", Run("backup", backupDir, "--db", db) == 0 && File.Exists(Path.Combine(backupDir, "manifest.json")));
+    Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
+    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));

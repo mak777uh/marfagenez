@@ -1,5 +1,7 @@
 # Реестр рисков — Windows-native контур
 
+> **Актуальный фокус 2026-12-25:** риски целостности `mzf` (event вне транзакции, opt-in actor/ACL, CAS orphan/race, schema drift, 153/1644 legacy kg, line-based Audit Ledger) вынесены в Wave 0 (`GOAL-QUEUE.md`) и [audit intake](audits/2026-12-25-external-audit-normal-contour-006-intake.md). Исторические H4/AppContainer-риски ниже — optional hardened, не активный Gate.
+
 | Риск | Последствие | Контроль / доказательство |
 |---|---|---|
 | Ошибочная запись в архив | Потеря исторической целостности | Зафиксированный subtree SHA и gate на каждый commit |

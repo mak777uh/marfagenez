@@ -22,6 +22,7 @@ try
     Check("goal", Run("goal", "add", "Stress cycle", "--id", "g-stress", "--priority", "1", "--db", db) == 0);
     Check("work race", Run("work", "add", "Race claim", "--id", "w-race", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work stale", Run("work", "add", "Stale lease", "--id", "w-stale", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
+    Check("work kill", Run("work", "add", "Crash before commit", "--id", "w-kill", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work handoff", Run("work", "add", "Handoff work", "--id", "w-handoff", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work claim handoff", Run("work", "claim", "w-handoff", "--cabinet", "cab-math", "--db", db) == 0);
     Check("work handoff to second math", Run("work", "handoff", "w-handoff", "--from", "cab-math", "--to", "cab-math2", "--db", db) == 1);
@@ -106,6 +107,20 @@ try
     Check("artifact get missing", Run("artifact", "get", "0000000000000000000000000000000000000000000000000000000000000000", "--out", Path.Combine(root, "none.bin"), "--db", db) == 1);
     Check("event verify", Run("event", "verify", "--db", db) == 0);
 
+    var killedClaim = RunProcess(exePath, new[] { "work", "claim", "w-kill", "--cabinet", "cab-math", "--db", db }, new Dictionary<string, string> { ["MZF_TEST_FAILPOINT"] = "work_claim_before_commit" });
+    Check("kill during claim is detected", killedClaim.code != 0);
+    Check("kill during claim rolled back", Contains(RunOut("work", "show", "w-kill", "--db", db), "\"status\": \"queued\"") && Contains(RunOut("work", "show", "w-kill", "--db", db), "\"attempt_no\": 0"));
+    Check("event chain after claim kill", Run("event", "verify", "--db", db) == 0);
+
+    var killDb = Path.Combine(root, "kill-artifact.db");
+    Check("kill artifact db init", Run("init", "--db", killDb) == 0);
+    var killFile = Path.Combine(root, "kill-artifact.txt");
+    File.WriteAllText(killFile, "crash after move before db commit");
+    var killedArtifact = RunProcess(exePath, new[] { "artifact", "put", killFile, "--db", killDb }, new Dictionary<string, string> { ["MZF_TEST_FAILPOINT"] = "artifact_after_move_before_commit" });
+    Check("kill during artifact is detected", killedArtifact.code != 0);
+    Check("kill during artifact leaves no db row", Contains(RunOut("artifact", "list", "--db", killDb), "[]"));
+    Check("artifact audit reports orphan cas", Contains(RunOut("artifact", "audit", "--db", killDb), "orphan_cas_files"));
+
     var externalBootstrap = RunProcess(exePath, new[] { "bootstrap", "--cabinet", "cab-main", "--db", db });
     Check("new process bootstrap", externalBootstrap.code == 0 && Contains(externalBootstrap.output, "g-stress"));
 
@@ -189,7 +204,7 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
     }
 }
 
-(int code, string output) RunProcess(string exe, string[] args)
+(int code, string output) RunProcess(string exe, string[] args, Dictionary<string, string>? environment = null)
 {
     var psi = new ProcessStartInfo(exe)
     {
@@ -199,6 +214,8 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
         CreateNoWindow = true
     };
     foreach (var arg in args) psi.ArgumentList.Add(arg);
+    if (environment is not null)
+        foreach (var pair in environment) psi.Environment[pair.Key] = pair.Value;
     using var process = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
     var stdout = process.StandardOutput.ReadToEnd();
     var stderr = process.StandardError.ReadToEnd();

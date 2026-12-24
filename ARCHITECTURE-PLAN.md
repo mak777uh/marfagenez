@@ -4,7 +4,7 @@
 
 **Версия:** 5.0 — infrastructure-first completion order with Broker MCP and IPC identity gates  
 **Дата:** 2026-12-24  
-**Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
+**Статус:** **исторический/архивный план**. Активная очередь и приоритеты — `GOAL-QUEUE.md`, `DECISIONS.md` (DEC-0006…0019); Infrastructure First/H4 не являются текущим Gate.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
 **Новая система:** корень репозитория после архивирования прежнего дерева в `marfagenez1/`  
 **Исторический план v2.4:** `marfagenez1/research-system/ARCHITECTURE-PLAN.md`  

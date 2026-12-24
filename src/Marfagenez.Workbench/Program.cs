@@ -11,7 +11,7 @@ public static class Program
     public static int Main(string[] args) => WorkbenchCli.Run(args);
 }
 
-public static class WorkbenchCli
+public static partial class WorkbenchCli
 {
     private sealed record GoalRowData(
         string id, string title, string type, int priority, string status,
@@ -43,6 +43,7 @@ public static class WorkbenchCli
         var rest = args.Skip(1).ToArray();
         var (options, positional) = Parse(rest);
         if (command == "capabilities") return Capabilities();
+        if (command == "restore") return RestoreCommand(positional, options);
         var dbPath = options.TryGetValue("db", out var requested)
             ? Path.GetFullPath(requested)
             : DefaultDbPath();
@@ -58,6 +59,7 @@ public static class WorkbenchCli
             {
                 "init" => Init(connection, dbPath),
                 "status" => Status(connection, dbPath),
+                "backup" => BackupCommand(connection, positional, options),
                 "audit" => AuditCommand(connection, positional, options),
                 "goal" => GoalCommand(connection, positional, options),
                 "decision" => DecisionCommand(connection, positional, options),
@@ -87,7 +89,7 @@ public static class WorkbenchCli
 
     private static int Init(SqliteConnection connection, string dbPath)
     {
-        WriteJson(new { ok = true, db = dbPath, schema_version = 1 });
+        WriteJson(new { ok = true, db = dbPath, schema_version = CurrentSchemaVersion });
         return 0;
     }
 
@@ -96,7 +98,7 @@ public static class WorkbenchCli
         WriteJson(new
         {
             protocol = "mzf-v0",
-            schema_version = 1,
+        schema_version = CurrentSchemaVersion,
             transports = new[] { "cli" },
             future_transports = new[] { "mcp_stdio", "acp", "api" },
             bootstrap = "mzf bootstrap --cabinet <cabinet-id>",
@@ -540,8 +542,10 @@ public static class WorkbenchCli
             : Path.Combine(home, "workspaces", id);
         Directory.CreateDirectory(workspace);
         var now = Now();
+        using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
+            cmd.Transaction = transaction;
             cmd.CommandText = "INSERT INTO cabinet(id,name,role_profile,workspace_path,created_at) VALUES(@id,@name,@role,@ws,@now)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@name", args[1]);
@@ -554,7 +558,8 @@ public static class WorkbenchCli
         Directory.CreateDirectory(invites);
         var invitePath = Path.Combine(invites, id + ".json");
         File.WriteAllText(invitePath, JsonSerializer.Serialize(new { cabinet_id = id, role_profile = role, workspace_path = workspace, db = connection.DataSource, issued_at = now }, JsonOptions));
-        LogEvent(connection, "cabinet.created", JsonSerializer.Serialize(new { id, role, workspace }));
+        LogEvent(connection, "cabinet.created", JsonSerializer.Serialize(new { id, role, workspace }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, name = args[1], role_profile = role, workspace_path = workspace, invite = invitePath });
         return 0;
     }
@@ -589,7 +594,9 @@ public static class WorkbenchCli
         var role = options.GetValueOrDefault("role") ?? throw new ArgumentException("--role is required");
         var goal = options.GetValueOrDefault("goal");
         var now = Now();
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO work_item(id,goal_id,title,role,status,created_at,updated_at) VALUES(@id,@goal,@title,@role,'queued',@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@goal", (object?)goal ?? DBNull.Value);
@@ -597,7 +604,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@role", role);
         cmd.Parameters.AddWithValue("@now", now);
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "work.added", JsonSerializer.Serialize(new { id, goal, role }));
+        LogEvent(connection, "work.added", JsonSerializer.Serialize(new { id, goal, role }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, title = args[0], role, goal_id = goal, status = "queued" });
         return 0;
     }
@@ -673,6 +681,7 @@ public static class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
+        TestFailpoint("work_claim_before_commit");
         LogEvent(connection, "work.claimed", JsonSerializer.Serialize(new { id, cabinet, attempt = number }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id, cabinet, attempt_no = number, status = "running", lease_until = lease });
@@ -988,6 +997,7 @@ public static class WorkbenchCli
             "list" => ArtifactList(connection),
             "get" => ArtifactGet(connection, args.Skip(1).ToList(), options),
             "verify" => ArtifactVerify(connection, args.Skip(1).ToList()),
+            "audit" => ArtifactAudit(connection, args.Skip(1).ToList(), options),
             _ => Unknown("artifact " + args[0])
         };
     }
@@ -1013,6 +1023,7 @@ public static class WorkbenchCli
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(flushToDisk: true);
                 }
+                TestFailpoint("artifact_after_temp_before_move");
                 File.Move(temp, target, overwrite: true);
             }
             finally
@@ -1020,6 +1031,7 @@ public static class WorkbenchCli
                 if (File.Exists(temp)) File.Delete(temp);
             }
         }
+        TestFailpoint("artifact_after_move_before_commit");
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
@@ -1104,7 +1116,9 @@ public static class WorkbenchCli
         var cab = options.GetValueOrDefault("cabinet") ?? throw new ArgumentException("--cabinet is required");
         var summary = options.GetValueOrDefault("summary") ?? throw new ArgumentException("--summary is required");
         var id = "chk-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO checkpoint(id,cabinet_id,work_item_id,summary,cursor,created_at) VALUES(@id,@cab,@work,@summary,@cursor,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@cab", cab);
@@ -1113,7 +1127,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@cursor", (object?)options.GetValueOrDefault("cursor") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "checkpoint.added", JsonSerializer.Serialize(new { id, cabinet = cab }));
+        LogEvent(connection, "checkpoint.added", JsonSerializer.Serialize(new { id, cabinet = cab }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, cabinet = cab, work_item = options.GetValueOrDefault("work-item") });
         return 0;
     }
@@ -1207,7 +1222,9 @@ public static class WorkbenchCli
         var id = options.GetValueOrDefault("id") ?? "h-" + Guid.NewGuid().ToString("N")[..8];
         var transports = (options.GetValueOrDefault("transports") ?? "mcp,cli").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var now = Now();
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO harness_profile(id,name,transports_json,status,version,notes,created_at,updated_at) VALUES(@id,@name,@transports,@status,@version,@notes,@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@name", args[1]);
@@ -1217,7 +1234,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@notes", (object?)options.GetValueOrDefault("notes") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", now);
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "adapter.added", JsonSerializer.Serialize(new { id, name = args[1], transports }));
+        LogEvent(connection, "adapter.added", JsonSerializer.Serialize(new { id, name = args[1], transports }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, name = args[1], transports, status = options.GetValueOrDefault("status") ?? "candidate" });
         return 0;
     }
@@ -1266,7 +1284,9 @@ public static class WorkbenchCli
         try { using var provenanceDoc = JsonDocument.Parse(provenanceJson); } catch (JsonException) { throw new ArgumentException("--provenance must be valid JSON"); }
         var id = options.GetValueOrDefault("id") ?? "m-" + Guid.NewGuid().ToString("N")[..8];
         var now = Now();
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO math_node(id,kind,canonical_text,data_json,provenance_json,lifecycle,formal_status,computational_status,empirical_status,literature_status,created_at,updated_at) VALUES(@id,@kind,@text,@data,@prov,@lifecycle,@formal,@comp,@emp,@lit,@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@kind", kind);
@@ -1280,7 +1300,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@lit", literature);
         cmd.Parameters.AddWithValue("@now", now);
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "math.added", JsonSerializer.Serialize(new { id, kind }));
+        LogEvent(connection, "math.added", JsonSerializer.Serialize(new { id, kind }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, kind, lifecycle });
         return 0;
     }
@@ -1324,7 +1345,9 @@ public static class WorkbenchCli
         if (status == "accepted" && (string.IsNullOrWhiteSpace(rationale) || provenance is "{}" or "null")) 
             throw new ArgumentException("accepted math edge requires --rationale and non-empty --provenance");
         var id = "e-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO math_edge(id,src_id,dst_id,rel,status,provenance_json,rationale,created_at) VALUES(@id,@src,@dst,@rel,@status,@prov,@rationale,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@src", args[0]);
@@ -1336,7 +1359,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@now", Now());
         try { cmd.ExecuteNonQuery(); }
         catch (SqliteException exception) when (exception.SqliteErrorCode == 19) { throw new InvalidOperationException("math edge already exists"); }
-        LogEvent(connection, "math.linked", JsonSerializer.Serialize(new { id, src = args[0], rel, dst = args[2] }));
+        LogEvent(connection, "math.linked", JsonSerializer.Serialize(new { id, src = args[0], rel, dst = args[2] }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, src_id = args[0], rel, dst_id = args[2], status });
         return 0;
     }
@@ -1506,7 +1530,9 @@ public static class WorkbenchCli
                 RequireRoleActor(connection, options, "literature");
                 var id = options.GetValueOrDefault("id") ?? "w-" + Guid.NewGuid().ToString("N")[..8];
                 var now = Now();
+                using var transaction = BeginWrite(connection);
                 using var cmd = connection.CreateCommand();
+                cmd.Transaction = transaction;
                 cmd.CommandText = "INSERT INTO publication_work(work_id,title,type,year,canonical_locator,duplicate_of,legacy,created_at) VALUES(@id,@title,@type,@year,@loc,@dup,@legacy,@now)";
                 cmd.Parameters.AddWithValue("@id", id);
                 cmd.Parameters.AddWithValue("@title", args[2]);
@@ -1520,6 +1546,7 @@ public static class WorkbenchCli
                 if (options.TryGetValue("doi", out var doi) && !string.IsNullOrWhiteSpace(doi))
                 {
                     using var vcmd = connection.CreateCommand();
+                    vcmd.Transaction = transaction;
                     vcmd.CommandText = "INSERT INTO publication_work_version(version_id,work_id,doi,version,date) VALUES(@vid,@work,@doi,'1',@now)";
                     vcmd.Parameters.AddWithValue("@vid", id + "-v1");
                     vcmd.Parameters.AddWithValue("@work", id);
@@ -1527,7 +1554,8 @@ public static class WorkbenchCli
                     vcmd.Parameters.AddWithValue("@now", now);
                     vcmd.ExecuteNonQuery();
                 }
-                LogEvent(connection, "lit.work.added", JsonSerializer.Serialize(new { id, title = args[2] }));
+                LogEvent(connection, "lit.work.added", JsonSerializer.Serialize(new { id, title = args[2] }), transaction);
+                transaction.Commit();
                 WriteJson(new { ok = true, work_id = id, title = args[2], type = options.GetValueOrDefault("type") ?? "article" });
                 return 0;
             }
@@ -1553,8 +1581,10 @@ public static class WorkbenchCli
                 var locator = options.GetValueOrDefault("locator") ?? "";
                 if (quote.Length == 0 || locator.Length == 0) throw new ArgumentException("--quote and --locator are required");
                 var passageId = "ev-" + Guid.NewGuid().ToString("N")[..8];
+                using var transaction = BeginWrite(connection);
                 using (var pcmd = connection.CreateCommand())
                 {
+                    pcmd.Transaction = transaction;
                     pcmd.CommandText = "INSERT INTO evidence_passage(id,work_id,locator,quote,quote_sha256,access_level) VALUES(@id,@work,@loc,@quote,@sha,'excerpt')";
                     pcmd.Parameters.AddWithValue("@id", passageId);
                     pcmd.Parameters.AddWithValue("@work", work);
@@ -1565,6 +1595,7 @@ public static class WorkbenchCli
                 }
                 var edgeId = "st-" + Guid.NewGuid().ToString("N")[..8];
                 using var cmd = connection.CreateCommand();
+                cmd.Transaction = transaction;
                 cmd.CommandText = "INSERT INTO stance_edge(id,work_id,evidence_passage_id,target_kind,target_id,rel,decision_delta,status,provenance_json,created_at) VALUES(@id,@work,@passage,@tk,@tid,@rel,@delta,@status,'{}',@now)";
                 cmd.Parameters.AddWithValue("@id", edgeId);
                 cmd.Parameters.AddWithValue("@work", work);
@@ -1576,7 +1607,8 @@ public static class WorkbenchCli
                 cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "candidate");
                 cmd.Parameters.AddWithValue("@now", Now());
                 cmd.ExecuteNonQuery();
-                LogEvent(connection, "lit.stance.added", JsonSerializer.Serialize(new { id = edgeId, work, rel }));
+                LogEvent(connection, "lit.stance.added", JsonSerializer.Serialize(new { id = edgeId, work, rel }), transaction);
+                transaction.Commit();
                 WriteJson(new { ok = true, id = edgeId, work_id = work, evidence_passage_id = passageId, rel, status = options.GetValueOrDefault("status") ?? "candidate" });
                 return 0;
             }
@@ -1610,7 +1642,9 @@ public static class WorkbenchCli
         RequireRoleActor(connection, options, "lab");
         var kind = (options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required")).ToLowerInvariant();
         if (kind is not ("cpu" or "gpu")) throw new ArgumentException("--kind must be cpu|gpu");
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO resource_profile(id,kind,model,memory,availability,cost_rate,notes,created_at) VALUES(@id,@kind,@model,@memory,@availability,@cost,@notes,@now)";
         cmd.Parameters.AddWithValue("@id", args[1]);
         cmd.Parameters.AddWithValue("@kind", kind);
@@ -1621,7 +1655,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@notes", (object?)options.GetValueOrDefault("notes") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "resource.added", JsonSerializer.Serialize(new { id = args[1], kind }));
+        LogEvent(connection, "resource.added", JsonSerializer.Serialize(new { id = args[1], kind }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id = args[1], kind, model = options.GetValueOrDefault("model"), availability = options.GetValueOrDefault("availability") ?? "available" });
         return 0;
     }
@@ -1652,7 +1687,9 @@ public static class WorkbenchCli
         var size = (options.GetValueOrDefault("size") ?? "small").ToLowerInvariant();
         if (size is not ("small" or "big")) throw new ArgumentException("--size must be small|big");
         var id = options.GetValueOrDefault("id") ?? "x-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO experiment_spec(id,title,requester,protocol_version,workload,size,budget,expected_runtime,expected_cost,success_criteria,created_at,updated_at) VALUES(@id,@title,@req,@proto,@workload,@size,@budget,@ert,@ec,@crit,@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@title", args[0]);
@@ -1666,7 +1703,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@crit", (object?)options.GetValueOrDefault("success-criteria") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "experiment.added", JsonSerializer.Serialize(new { id, size }));
+        LogEvent(connection, "experiment.added", JsonSerializer.Serialize(new { id, size }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, title = args[0], size, requester = options.GetValueOrDefault("requester") });
         return 0;
     }
@@ -1698,7 +1736,9 @@ public static class WorkbenchCli
         if (resRow is null) throw new ArgumentException("resource not found");
         if (string.Equals((string)resRow[2]!, "unavailable", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("resource is unavailable");
         var id = "p-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO experiment_plan(id,experiment_id,resource_id,engine,expected_runtime,expected_cost,rationale,status,created_at,updated_at) VALUES(@id,@exp,@res,@engine,@ert,@ec,@rat,'planned',@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@exp", exp);
@@ -1709,7 +1749,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@rat", options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required"));
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "experiment.planned", JsonSerializer.Serialize(new { id, exp, resource }));
+        LogEvent(connection, "experiment.planned", JsonSerializer.Serialize(new { id, exp, resource }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, experiment_id = exp, resource_id = resource, resource_kind = resRow[0], engine = options.GetValueOrDefault("engine"), status = "planned" });
         return 0;
     }
@@ -1721,7 +1762,9 @@ public static class WorkbenchCli
         var exp = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
         var id = "o-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO optimization_attempt(id,experiment_id,kind,description,expected_saving,measured_saving,status,evidence_ref,created_at) VALUES(@id,@exp,@kind,@desc,@es,@ms,@status,@ev,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@exp", exp);
@@ -1733,7 +1776,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@ev", (object?)options.GetValueOrDefault("evidence-ref") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "experiment.optimized", JsonSerializer.Serialize(new { id, exp, kind = options.GetValueOrDefault("kind") }));
+        LogEvent(connection, "experiment.optimized", JsonSerializer.Serialize(new { id, exp, kind = options.GetValueOrDefault("kind") }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, experiment_id = exp, kind = options.GetValueOrDefault("kind"), status = options.GetValueOrDefault("status") ?? "attempted" });
         return 0;
     }
@@ -1852,7 +1896,9 @@ public static class WorkbenchCli
         if (targetRole is not ("math" or "lab" or "literature" or "main" or "queue")) throw new ArgumentException("--target must be math|lab|literature|main|queue");
         var summary = options.GetValueOrDefault("summary") ?? throw new ArgumentException("--summary is required");
         var id = "i-" + Guid.NewGuid().ToString("N")[..8];
+        using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO impact(id,from_cabinet,target,summary,evidence_ref,status,created_at) VALUES(@id,@from,@target,@summary,@ev,@status,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@from", cab);
@@ -1862,7 +1908,8 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "proposed");
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "impact.added", JsonSerializer.Serialize(new { id, from = cab, target = targetRole }));
+        LogEvent(connection, "impact.added", JsonSerializer.Serialize(new { id, from = cab, target = targetRole }), transaction);
+        transaction.Commit();
         WriteJson(new { ok = true, id, from_cabinet = cab, target = targetRole, summary, status = options.GetValueOrDefault("status") ?? "proposed" });
         return 0;
     }
@@ -1959,6 +2006,7 @@ public static class WorkbenchCli
 
     private static SqliteConnection Open(string dbPath)
     {
+        EnsureLocalNtfs(dbPath);
         var builder = new SqliteConnectionStringBuilder { DataSource = dbPath, Mode = SqliteOpenMode.ReadWriteCreate, Cache = SqliteCacheMode.Private };
         var connection = new SqliteConnection(builder.ToString());
         connection.Open();
@@ -2071,6 +2119,48 @@ public static class WorkbenchCli
                 summary TEXT NOT NULL, evidence_ref TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
             """;
         cmd.ExecuteNonQuery();
+        ApplySchemaMigrations(connection);
+    }
+
+    private const int CurrentSchemaVersion = 2;
+
+    private static void ApplySchemaMigrations(SqliteConnection connection)
+    {
+        var version = Convert.ToInt32(Scalar(connection, "PRAGMA user_version"));
+        if (version >= CurrentSchemaVersion) return;
+        using var transaction = BeginWrite(connection);
+        if (version < 1) version = 1;
+        if (version < 2)
+        {
+            AddColumnIfMissing(connection, transaction, "work_item", "acceptance_criteria", "TEXT");
+            AddColumnIfMissing(connection, transaction, "work_item", "result_ref", "TEXT");
+            AddColumnIfMissing(connection, transaction, "work_item", "accepted_at", "TEXT");
+            version = 2;
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = $"PRAGMA user_version = {version}; INSERT INTO meta(key,value) VALUES('schema_version',@v) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
+            cmd.Parameters.AddWithValue("@v", version.ToString());
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+    }
+
+    private static void AddColumnIfMissing(SqliteConnection connection, SqliteTransaction transaction, string table, string column, string type)
+    {
+        using (var info = connection.CreateCommand())
+        {
+            info.Transaction = transaction;
+            info.CommandText = $"PRAGMA table_info({table})";
+            using var reader = info.ExecuteReader();
+            while (reader.Read())
+                if (string.Equals(reader.GetString(1), column, StringComparison.OrdinalIgnoreCase)) return;
+        }
+        using var alter = connection.CreateCommand();
+        alter.Transaction = transaction;
+        alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {type}";
+        alter.ExecuteNonQuery();
     }
 
     private static bool IsSubstantiveLine(string line)
@@ -2168,6 +2258,7 @@ public static class WorkbenchCli
             Usage:
               mzf init|status [--db PATH]
               mzf capabilities
+              mzf backup <out-dir> [--db PATH] | mzf restore <backup-dir> --to <target-dir>
               mzf audit ingest <path> [--id ID] [--title TITLE]
               mzf audit list
               mzf audit blocks <audit-id>

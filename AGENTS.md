@@ -1,5 +1,7 @@
 # Инструкции для агентов нового контура
 
+> **Перед работой: актуальные правила — `DECISIONS.md` и `GOAL-QUEUE.md`.** Активный контур — `Marfagenez.Workbench` (`mzf`) + кабинеты/роли; DSH — reference harness. Security/H4/AppContainer/per-agent gateway заморожены (DEC-0006, DEC-0019); старые разделы AGENTS про security не являются текущим Gate. Графы проектируются с первых принципов (DEC-0019).
+
 ## Платформа
 - Целевая и единственная среда исполнения: Windows 11 x64.
 - Использовать PowerShell 7.x и `run.ps1`; не вводить альтернативный shell entrypoint.

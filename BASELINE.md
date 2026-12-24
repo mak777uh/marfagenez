@@ -1,5 +1,7 @@
 # Baseline
 
+> **Обновление 2026-12-25.** Активный `mzf`-контур проверен: 86 Workbench + 57 role + 61 stress = 204 PASS, `run.ps1 verify` exit 0; данные — `C:\MarfagenezData`; Lean 4.33.1/elan 4.5.0/Lake 5.0.0 установлены. Это baseline активного контура, а не полный замер Windows 11 target-host; Wave 0 и kill/restore/real runner ещё не закрыты.
+
 Статус: не снят. Значения целевой Windows 11 машины нельзя считать измеренными по факту наличия этого файла.
 
 P0 должен зафиксировать harness inventory: product/version/build, binary hash, adapter/transport version, profile/config/plugin/skill digests, session persistence/resume/cancel, event coverage, permission mode, sandbox tier, credential location (без значений секретов) and child-process behavior. Harness installation alone does not count as validation.
