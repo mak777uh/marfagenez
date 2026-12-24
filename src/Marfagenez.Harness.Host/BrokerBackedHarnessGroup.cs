@@ -49,99 +49,103 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default)
     {
         var appContainerContext = launchSpec?.AppContainerContext;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ThrowIfDisposed();
-            if (_actorSessions.ContainsKey(_task.MainAgentId))
-                throw new InvalidOperationException("Broker-backed main agent is already started.");
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
-                    cancellationToken).ConfigureAwait(false);
-                if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
-                    throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
-                var actorSession = await _ledger.IssueTaskAgentSessionAsync(
-                    _task.TaskRunId, _task.MainAgentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
-                    snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
-                _actorSessions.Add(_task.MainAgentId, actorSession);
-                return snapshot;
-            }
-            catch (Exception failure)
-            {
+                ThrowIfDisposed();
+                if (_actorSessions.ContainsKey(_task.MainAgentId))
+                    throw new InvalidOperationException("Broker-backed main agent is already started.");
                 try
                 {
-                    await FailClosedCoreAsync().ConfigureAwait(false);
+                    var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
+                        cancellationToken).ConfigureAwait(false);
+                    if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
+                        throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
+                    var actorSession = await _ledger.IssueTaskAgentSessionAsync(
+                        _task.TaskRunId, _task.MainAgentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
+                        snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
+                    _actorSessions.Add(_task.MainAgentId, actorSession);
+                    return snapshot;
                 }
-                catch (Exception cleanup)
+                catch (Exception failure)
                 {
-                    throw new AggregateException("Main harness start failed and fail-closed cleanup also failed.", failure, cleanup);
+                    try
+                    {
+                        await FailClosedCoreAsync().ConfigureAwait(false);
+                    }
+                    catch (Exception cleanup)
+                    {
+                        throw new AggregateException("Main harness start failed and fail-closed cleanup also failed.", failure, cleanup);
+                    }
+                    throw;
                 }
-                throw;
+            }
+            finally
+            {
+                _gate.Release();
             }
         }
-        finally
+        catch
         {
-            _gate.Release();
-            if (_disposed)
-                appContainerContext?.Dispose();
+            appContainerContext?.Dispose();
+            throw;
         }
     }
-
     public async Task<HarnessAgentSnapshot> StartWorkerAsync(
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
         CancellationToken cancellationToken = default)
     {
         var appContainerContext = launchSpec?.AppContainerContext;
-        if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
-        {
-            appContainerContext?.Dispose();
-            throw new ArgumentOutOfRangeException(nameof(role), "A valid non-Main worker role is required.");
-        }
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ThrowIfDisposed();
-            if (!_actorSessions.ContainsKey(_task.MainAgentId))
-            {
-                appContainerContext?.Dispose();
-                throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
-            }
-            var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
-                workingDirectory, cancellationToken).ConfigureAwait(false);
+            if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
+                throw new ArgumentOutOfRangeException(nameof(role), "A valid non-Main worker role is required.");
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
-                    _task.MainAgentId, cancellationToken).ConfigureAwait(false);
-                if (!await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
-                    throw new InvalidOperationException("Worker ACP process identity failed verification before lease issuance.");
-                var actorSession = await _ledger.IssueTaskAgentSessionAsync(
-                    _task.TaskRunId, agentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
-                    snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
-                _actorSessions.Add(agentId, actorSession);
-                return snapshot;
-            }
-            catch (Exception failure)
-            {
+                ThrowIfDisposed();
+                if (!_actorSessions.ContainsKey(_task.MainAgentId))
+                    throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
+                var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
+                    workingDirectory, cancellationToken).ConfigureAwait(false);
                 try
                 {
-                    await FailClosedCoreAsync().ConfigureAwait(false);
+                    await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
+                        _task.MainAgentId, cancellationToken).ConfigureAwait(false);
+                    if (!await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
+                        throw new InvalidOperationException("Worker ACP process identity failed verification before lease issuance.");
+                    var actorSession = await _ledger.IssueTaskAgentSessionAsync(
+                        _task.TaskRunId, agentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
+                        snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
+                    _actorSessions.Add(agentId, actorSession);
+                    return snapshot;
                 }
-                catch (Exception cleanup)
+                catch (Exception failure)
                 {
-                    throw new AggregateException("Worker registration failed and fail-closed cleanup also failed.", failure, cleanup);
+                    try
+                    {
+                        await FailClosedCoreAsync().ConfigureAwait(false);
+                    }
+                    catch (Exception cleanup)
+                    {
+                        throw new AggregateException("Worker registration failed and fail-closed cleanup also failed.", failure, cleanup);
+                    }
+                    throw;
                 }
-                throw;
+            }
+            finally
+            {
+                _gate.Release();
             }
         }
-        finally
+        catch
         {
-            _gate.Release();
-            if (_disposed)
-                appContainerContext?.Dispose();
+            appContainerContext?.Dispose();
+            throw;
         }
     }
-
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
         string agentId, BrokerWireRequest request, CancellationToken cancellationToken = default)
     {
