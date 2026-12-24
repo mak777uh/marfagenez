@@ -568,6 +568,11 @@ internal static class Program
                evidenceRead.Content.SequenceEqual(evidenceBytes),
             "Broker-backed evidence reads are bound to the current process lease and run binding inside the SQLite transaction.");
 
+        var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
+        var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
+        Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
+            "Broker-backed Main checkpoint is authorized by the process-bound actor session.");
+
         using var gatewayCheckpointPayload = JsonDocument.Parse("""{
             "checkpointSequence":2,
             "phase":"implementation",
@@ -594,11 +599,6 @@ internal static class Program
             main.AgentId, gatewayOperationId, gatewayCheckpointPayload.RootElement).ConfigureAwait(false);
         Assert(gatewayReplay.Disposition == BrokerLedgerDisposition.Replayed,
             "Gateway checkpoint handler preserves request identity and returns idempotent replay.");
-
-        var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
-        var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
-        Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
-            "Broker-backed Main checkpoint is authorized by the process-bound actor session.");
 
         var workerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var worker = await group.StartWorkerAsync("host-integration-planner", HarnessAgentRole.Planner,
