@@ -1608,6 +1608,8 @@ internal static class Program
                 CreateNoWindow = true,
                 WorkingDirectory = Environment.CurrentDirectory
             };
+            if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+                childStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
             childStart.ArgumentList.Add("--mock-broker-pipe-child");
             var child = Process.Start(childStart)
                 ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
