@@ -8,7 +8,7 @@ using Microsoft.Data.Sqlite;
 namespace Marfagenez.Harness.Broker;
 
 internal sealed record BrokerTaskRunDescriptor(
-    string TaskRunId, string RunId, string TaskId, int Attempt, string MainAgentId);
+    string TaskRunId, string RunId, string TaskId, int Attempt, string BindingDigest, string MainAgentId);
 
 internal sealed record BrokerTaskAgentDescriptor(
     string TaskRunId, string AgentId, string Role, string? ParentAgentId, long LeaseEpoch);
@@ -31,10 +31,11 @@ public sealed partial class BrokerIdempotencyLedger
         string taskId;
         int attempt;
         DateTimeOffset runExpiry;
+        string bindingDigest;
         await using (var run = connection.CreateCommand())
         {
             run.Transaction = transaction;
-            run.CommandText = "SELECT task_id, attempt, expires_at_utc FROM broker_runs WHERE run_id = $run AND status = 'Active' AND revoked = 0;";
+            run.CommandText = "SELECT task_id, attempt, expires_at_utc, binding_digest FROM broker_runs WHERE run_id = $run AND status = 'Active' AND revoked = 0;";
             run.Parameters.AddWithValue("$run", runId);
             await using var reader = await run.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -42,6 +43,7 @@ public sealed partial class BrokerIdempotencyLedger
             taskId = reader.GetString(0);
             attempt = reader.GetInt32(1);
             runExpiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture);
+            bindingDigest = reader.GetString(3);
         }
         if (runExpiry <= now)
             throw new InvalidOperationException("Broker run authority expired before task creation.");
@@ -88,7 +90,7 @@ public sealed partial class BrokerIdempotencyLedger
         await AppendTaskEventRecordAsync(connection, transaction, taskRunId, "AGENT_STATE_CHANGED", null, null,
             new { schemaVersion = 1, eventType = "AGENT_STATE_CHANGED", agentId = mainAgentId, priorState = "Registered", nextState = "Ready", occurredAtUtc = nowText }, now, cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        return new BrokerTaskRunDescriptor(taskRunId, runId, taskId, attempt, mainAgentId);
+        return new BrokerTaskRunDescriptor(taskRunId, runId, taskId, attempt, bindingDigest, mainAgentId);
     }
 
     internal async Task<BrokerTaskAgentDescriptor> RegisterTaskAgentAsync(
