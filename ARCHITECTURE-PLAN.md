@@ -2156,3 +2156,10 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - `BrokerNamedPipeRpcServer` implements bounded sequential newline framing, 30-second default dispatch timeout, cancellation and strict EOF/size handling for an already-authenticated duplex stream.
 - Tests exercise framing, CRLF handling, partial EOF, oversize rejection and request timeout.
 - These are deliberately separate primitives: neither is yet connected to the authenticated endpoint or broker authority. The PR's exact-head Windows CI is pending; no merge is authorized until it passes.
+
+
+**Two-phase gateway bootstrap correction — added to PR #114.**
+- Pre-lease identity verification now checks OS-observed package SID plus exact ACP Job descendant PID/start time, without granting tool authority.
+- The accepted connection remains pending until the post-lease `VerifyGatewayPeerAsync` check succeeds; only then may a future RPC loop dispatch requests.
+- The Windows fixture now blocks the mock ACP `session/new` response until the MCP child completes the nonce handshake, directly exercising the previously identified bootstrap ordering problem.
+- Production endpoint/RPC orchestration remains open; this is a tested identity/activation seam, not a complete Gateway.
