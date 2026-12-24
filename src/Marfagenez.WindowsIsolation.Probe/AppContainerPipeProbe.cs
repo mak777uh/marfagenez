@@ -31,7 +31,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         bool ClientCreationTimeMatches,
         bool ClientPackageSidMatches,
         bool ClientInExpectedJob,
-        bool RemoteClientsRejected,
+        bool RemoteClientRejectionConfigured,
         int ClientProcessId,
         string ClientPackageSid);
 
@@ -45,7 +45,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
             ?? throw new InvalidOperationException("Current user SID is unavailable.");
         var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
-        var fullName = @"\\.\\pipe\\" + pipeName;
+        var fullName = @"\\.\pipe\\" + pipeName;
         var sddl = $"D:P(A;;GA;;;SY)(A;;GA;;;{userSid})(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl, SecurityDescriptorRevision, out var descriptor, out _))
