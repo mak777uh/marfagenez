@@ -34,9 +34,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         internal BrokerNamedPipeConnection Connection { get; } = connection;
         internal CancellationTokenSource Cancellation { get; } = cancellation;
         internal Task<long>? DispatchTask { get; set; }
+        private int _disposeStarted;
 
         public async ValueTask DisposeAsync()
         {
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+                return;
             Cancellation.Cancel();
             try
             {
