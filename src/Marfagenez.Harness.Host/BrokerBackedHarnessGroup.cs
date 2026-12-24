@@ -140,9 +140,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     throw new InvalidOperationException("Broker-backed main agent is already started.");
                 var packageSid = appContainerContext?.PackageSid
                     ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
+                var gateway = CreateGatewaySession(_task.MainAgentId, packageSid, workingDirectory);
+                _gatewaySessions.Add(_task.MainAgentId, gateway);
+                var launchWithGateway = launchSpec with { BrokerMcpServers = [gateway.ServerSpec] };
                 try
                 {
-                    var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
+                    var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchWithGateway, workingDirectory,
                         cancellationToken).ConfigureAwait(false);
                     if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
                         throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
@@ -195,8 +198,21 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
                 var packageSid = appContainerContext?.PackageSid
                     ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
-                var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
-                    workingDirectory, cancellationToken).ConfigureAwait(false);
+                var gateway = CreateGatewaySession(agentId, packageSid, workingDirectory);
+                _gatewaySessions.Add(agentId, gateway);
+                var launchWithGateway = launchSpec with { BrokerMcpServers = [gateway.ServerSpec] };
+                HarnessAgentSnapshot snapshot;
+                try
+                {
+                    snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchWithGateway,
+                        workingDirectory, cancellationToken).ConfigureAwait(false);
+                }
+                catch
+                {
+                    _gatewaySessions.Remove(agentId);
+                    await gateway.DisposeAsync().ConfigureAwait(false);
+                    throw;
+                }
                 try
                 {
                     await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
