@@ -11,7 +11,11 @@ namespace Marfagenez.Harness.Host;
 internal sealed record BrokerNamedPipePeer(
     int ProcessId,
     DateTimeOffset ProcessStartedAtUtc,
-    string PackageSid);
+    string PackageSid,
+    SafeProcessHandle ProcessHandle) : IDisposable
+{
+    public void Dispose() => ProcessHandle.Dispose();
+}
 
 internal sealed class BrokerNamedPipeConnection : IAsyncDisposable
 {
@@ -26,10 +30,18 @@ internal sealed class BrokerNamedPipeConnection : IAsyncDisposable
     internal Stream Stream => _stream ?? throw new ObjectDisposedException(nameof(BrokerNamedPipeConnection));
     internal BrokerNamedPipePeer Peer { get; }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         var stream = Interlocked.Exchange(ref _stream, null);
-        return stream is null ? ValueTask.CompletedTask : stream.DisposeAsync();
+        try
+        {
+            if (stream is not null)
+                await stream.DisposeAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            Peer.Dispose();
+        }
     }
 }
 
@@ -138,13 +150,16 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
         {
             var server = _server ?? throw new ObjectDisposedException(nameof(BrokerNamedPipeEndpoint));
             await server.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
+            BrokerNamedPipePeer? peer = null;
             try
             {
-                var peer = InspectPeer(server.SafePipeHandle);
+                peer = InspectPeer(server.SafePipeHandle);
                 if (!await _verifyPeer(peer.ProcessId, peer.ProcessStartedAtUtc, peer.PackageSid, cancellationToken)
                         .ConfigureAwait(false))
                 {
                     DisconnectIfConnected(server);
+                    peer.Dispose();
+                    peer = null;
                     continue;
                 }
 
@@ -153,6 +168,8 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 if (!ValidateHandshake(line, Nonce))
                 {
                     DisconnectIfConnected(server);
+                    peer.Dispose();
+                    peer = null;
                     continue;
                 }
 
@@ -160,16 +177,20 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 await server.WriteAsync(acknowledgement, cancellationToken).ConfigureAwait(false);
                 await server.FlushAsync(cancellationToken).ConfigureAwait(false);
                 _server = null;
-                return new BrokerNamedPipeConnection(server, peer);
+                var acceptedPeer = peer;
+                peer = null;
+                return new BrokerNamedPipeConnection(server, acceptedPeer);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+                peer?.Dispose();
                 throw;
             }
             catch (Exception exception) when (
                 exception is IOException or InvalidDataException or JsonException or Win32Exception or
                     UnauthorizedAccessException)
             {
+                peer?.Dispose();
                 DisconnectIfConnected(server);
             }
         }
@@ -230,32 +251,34 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
         if (!GetNamedPipeClientProcessId(pipe.DangerousGetHandle(), out var processId) || processId == 0)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "GetNamedPipeClientProcessId failed.");
 
-        var process = OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, processId);
-        if (process == IntPtr.Zero)
+        var rawProcess = OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, processId);
+        if (rawProcess == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "OpenProcess(named-pipe client) failed.");
+        var process = new SafeProcessHandle(rawProcess, ownsHandle: true);
         try
         {
-            if (!GetProcessTimes(process, out var creation, out _, out _, out _))
+            if (!GetProcessTimes(process.DangerousGetHandle(), out var creation, out _, out _, out _))
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "GetProcessTimes(named-pipe client) failed.");
             var startedAt = DateTimeOffset.FromFileTime(creation.ToInt64()).ToUniversalTime();
 
-            if (!OpenProcessToken(process, TokenQuery, out var token))
+            if (!OpenProcessToken(process.DangerousGetHandle(), TokenQuery, out var token))
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "OpenProcessToken(named-pipe client) failed.");
             try
             {
                 if (!ReadTokenBoolean(token, TokenIsAppContainer))
                     throw new UnauthorizedAccessException("Named-pipe peer is not an AppContainer process.");
                 var packageSid = ReadPackageSid(token);
-                return new BrokerNamedPipePeer(checked((int)processId), startedAt, packageSid);
+                return new BrokerNamedPipePeer(checked((int)processId), startedAt, packageSid, process);
             }
             finally
             {
                 _ = CloseHandle(token);
             }
         }
-        finally
+        catch
         {
-            _ = CloseHandle(process);
+            process.Dispose();
+            throw;
         }
     }
 
