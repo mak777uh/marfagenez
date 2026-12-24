@@ -932,6 +932,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             return;
         }
         GatewayRuntime? gatewayRuntime = null;
+        Exception? gatewayCancelFailure = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -945,14 +946,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             if (_gatewayRuntimes.Remove(agentId, out var removedGateway))
             {
                 gatewayRuntime = removedGateway;
-                gatewayRuntime.Cancellation.Cancel();
+                try { removedGateway.Cancellation.Cancel(); }
+                catch (Exception exception) { gatewayCancelFailure = exception; }
             }
         }
         finally
         {
             _gate.Release();
         }
-        Exception? gatewayFailure = null;
+        Exception? gatewayFailure = gatewayCancelFailure;
         if (gatewayRuntime is not null)
         {
             try
@@ -961,7 +963,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             }
             catch (Exception exception)
             {
-                gatewayFailure = exception;
+                gatewayFailure = gatewayFailure is null
+                    ? exception
+                    : new AggregateException(gatewayFailure, exception);
             }
         }
         try
