@@ -19,7 +19,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **97 Workbench + 57 role + 70 stress = 224 PASS**.
+- `scripts/verify-workbench.ps1`: **97 Workbench + 57 role + 73 stress = 227 PASS**.
 - `run.ps1 verify`: **exit 0** после всех изменений, включая local NTFS guard.
 - Реальный параллельный claim: 8 процессов → 1 winner; off-target dogfood через новый parser — 119 blocks / 119 covered.
 - Duplicate message: 8 процессов → 1 копия.

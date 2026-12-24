@@ -32,3 +32,18 @@ Marfagenez строит собственный Code Intelligence Engine на C#/
 ## Локальные данные
 
 Рабочая БД и CAS по умолчанию: `C:\MarfagenezData\workbench.db` и `C:\MarfagenezData\cas\` (решение владельца 2026-12-25, DEC-0019). Старый каталог `%USERPROFILE%\.marfagenez` оставлен как исторический; его БД скопирована в новый путь. Переопределение: `MARFAGENEZ_HOME`, `MZF_HOME` или `--db`.
+
+## Основные команды контура
+
+```powershell
+pwsh ./run.ps1 verify
+pwsh ./run.ps1 mzf status
+pwsh ./run.ps1 mzf context-bundle --cabinet CABINET
+pwsh ./run.ps1 mzf backup <out-dir>
+pwsh ./run.ps1 mzf restore <backup-dir> --to <target-dir>
+pwsh ./run.ps1 mzf artifact audit
+pwsh ./run.ps1 mzf code inventory --workspace <absolute-local-path>
+pwsh ./run.ps1 mzf mcp --cabinet CABINET
+```
+
+Мутации требуют явного actor: `--cabinet CABINET` (роль кабинета) либо `--system` / `MZF_ACTOR=system` для bootstrap/операторских вызовов. Read-only MCP stdio сейчас покрывает capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify; mutating MCP tools ещё в очереди C2.1b.

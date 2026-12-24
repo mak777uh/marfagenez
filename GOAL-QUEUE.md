@@ -23,7 +23,7 @@
 
 ## Wave 0 — фундамент целостности (блокирующий, до C1–C9)
 
-**Статус 2026-12-25 (после среза + текущие правки):** W0.1 event integrity — выполнено; W0.3 CAS/SQLite + artifact audit — выполнено; W0.4 migrations + backup/restore — выполнено; W0.5 honest validation + kill tests + markdown-block Audit Ledger — выполнено (**97 Workbench + 57 role + 70 stress = 224 PASS**); W0.2 actor/ownership/FSM — почти выполнено (explicit actor для main/role/audit/admin-мутаций; acceptance/result через `work add --acceptance`, `work done --result-ref`); W0.6 docs sync — **частично** (`run.ps1` ещё требует старые security-файлы и не имеет `mzf` entrypoint). Начаты C1 (`mzf code` alias), C4 (`context-bundle` v0) и C10.1 (11 goals импортированы в `C:\MarfagenezData`); map-digest/freshness/token budget и MCP — открыты.
+**Статус 2026-12-25 (после среза + текущие правки):** W0.1 event integrity — выполнено; W0.3 CAS/SQLite + artifact audit — выполнено; W0.4 migrations + backup/restore — выполнено; W0.5 honest validation + kill tests + markdown-block Audit Ledger — выполнено (**97 Workbench + 57 role + 73 stress = 227 PASS**); W0.2 actor/ownership/FSM — почти выполнено (explicit actor для main/role/audit/admin-мутаций; acceptance/result через `work add --acceptance`, `work done --result-ref`); W0.6 docs sync — **частично** (`run.ps1` всё ещё содержит старый обязательный security-список; `mzf` entrypoint добавлен). Начаты C1 (`mzf code` alias), C4 (`context-bundle` v0), C2.1a read-only MCP stdio и C10.1 (11 goals в `C:\MarfagenezData`); map-digest/freshness/token budget и mutating MCP — открыты.
 
 - [ ] **W0.1 Event integrity.** Все значимые мутации пишут событие в той же SQLite-транзакции; `BEGIN IMMEDIATE`/serialized append; `event verify`; tamper-negative; actor в payload. Покрыть goal/audit/decision/project-goal/msg ack/work heartbeat и остальные мутации.
 - [ ] **W0.2 Actor/ownership/FSM.** Явный actor или явный system; owner-проверки `heartbeat/done/fail/cancel/release/handoff`; `queued != done`; очистка lease/owner при завершении; acceptance/result; Attempt-сегменты при handoff; `decision`/`impact`/роль-проверки.
@@ -45,7 +45,9 @@
 ### C2 — MCP stdio + universal adapter
 
 - [ ] **C2.1** Реализовать `mzf mcp` stdio server (JSON-RPC/MCP): tools для `capabilities`, `bootstrap`, `work claim/heartbeat/done`, `msg send/inbox/ack`, `artifact put/get`, `checkpoint add`, `goal list`; бизнес-логика общая с CLI.
-- [ ] **C2.2** Обновить `mzf capabilities`: transports = cli,mcp_stdio; future = acp/api; schema/help.
+- [x] **C2.1a Read-only MCP stdio (2026-12-25):** `mzf mcp` с JSON-RPC/initialize/tools/list/tools/call для `mzf_capabilities`, `mzf_bootstrap`, `mzf_context_bundle`, `mzf_goal_list`, `mzf_work_list`, `mzf_msg_inbox`, `mzf_artifact_list`, `mzf_event_verify`; дочерние вызовы идут через канонический CLI.
+- [ ] **C2.1b Mutating MCP tools** (work claim/heartbeat/done, msg send/ack, artifact put, checkpoint add) — ещё открыты.
+- [x] **C2.2** `mzf capabilities`: transports = cli,mcp_stdio; future = acp/api; schema/help.
 - [ ] **C2.3** Adapter contract: harness profile/capabilities, event mapping, lifecycle; conformance-набор для любого harness (не по имени).
 - [ ] **C2.4** DSH-first reference через CLI; реальный MCP conformance; внешние harnesses/Kilo/OpenCode/Devin — после single-agent фазы (DEC-0016), не блокируют normal contour.
 - [ ] **C2.5** Тесты MCP initialize/tools/list/tools/call, malformed JSON, stdout purity, concurrent clients, ошибки/таймауты.

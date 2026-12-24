@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('verify', 'doctor', 'code')]
+    [ValidateSet('verify', 'doctor', 'code', 'mzf')]
     [string]$Command = 'verify',
 
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -173,6 +173,16 @@ switch ($Command) {
             throw "Code-intelligence command failed with exit code $dotnetExitCode. Diagnostics: $dotnetDiagnostics"
         }
         $dotnetOutput | Write-Output
+    }
+    'mzf' {
+        $mzfProject = Join-Path $repoRoot 'src/Marfagenez.Workbench/Marfagenez.Workbench.csproj'
+        $mzfExe = Join-Path $repoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
+        if (-not (Test-Path -LiteralPath $mzfExe)) {
+            & dotnet build $mzfProject --configuration Release --nologo | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Workbench build failed with exit code $LASTEXITCODE" }
+        }
+        & $mzfExe @CommandArgs
+        exit $LASTEXITCODE
     }
     'doctor' {
         $os = Get-CimInstance -ClassName Win32_OperatingSystem

@@ -124,6 +124,12 @@ try
     Check("kill during artifact leaves no db row", Contains(RunOut("artifact", "list", "--db", killDb), "[]"));
     Check("artifact audit reports orphan cas", Contains(RunOut("artifact", "audit", "--db", killDb), "orphan_cas_files"));
 
+    var mcpInput = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_goal_list\",\"arguments\":{}}}\n";
+    var mcp = RunProcessWithInput(exePath, new[] { "mcp", "--db", db }, mcpInput);
+    Check("mcp initialize", mcp.code == 0 && Contains(mcp.output, "\"protocolVersion\""));
+    Check("mcp tools list", Contains(mcp.output, "mzf_context_bundle") && Contains(mcp.output, "mzf_work_list"));
+    Check("mcp goal list", Contains(mcp.output, "g-stress"));
+
     var externalBootstrap = RunProcess(exePath, new[] { "bootstrap", "--cabinet", "cab-main", "--db", db });
     Check("new process bootstrap", externalBootstrap.code == 0 && Contains(externalBootstrap.output, "g-stress"));
 
@@ -224,6 +230,27 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
     var stderr = process.StandardError.ReadToEnd();
     process.WaitForExit(30000);
     if (!process.HasExited) { process.Kill(true); throw new TimeoutException("child process timed out"); }
+    return (process.ExitCode, stdout + stderr);
+}
+
+(int code, string output) RunProcessWithInput(string exe, string[] args, string input)
+{
+    var psi = new ProcessStartInfo(exe)
+    {
+        RedirectStandardInput = true,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        UseShellExecute = false,
+        CreateNoWindow = true
+    };
+    foreach (var arg in args) psi.ArgumentList.Add(arg);
+    using var process = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
+    process.StandardInput.Write(input);
+    process.StandardInput.Close();
+    var stdout = process.StandardOutput.ReadToEnd();
+    var stderr = process.StandardError.ReadToEnd();
+    process.WaitForExit(30000);
+    if (!process.HasExited) { process.Kill(true); throw new TimeoutException("process timed out"); }
     return (process.ExitCode, stdout + stderr);
 }
 
