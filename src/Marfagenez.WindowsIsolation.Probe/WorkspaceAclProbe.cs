@@ -428,6 +428,42 @@ internal static class WorkspaceAclProbe
 
     internal static void Cleanup(ProbePaths paths)
     {
-        if (Directory.Exists(paths.Root)) Directory.Delete(paths.Root, recursive: true);
+        if (!Directory.Exists(paths.Root))
+            return;
+
+        // The ACL probe deliberately changes child-directory inheritance. Restore
+        // trusted-runner cleanup access recursively only after the AppContainer job
+        // has been proven empty; this does not weaken the tested child boundary.
+        var userSid = WindowsIdentity.GetCurrent().User?.Value
+            ?? throw new InvalidOperationException("Current user SID is unavailable during cleanup.");
+        var icacls = Path.Combine(Environment.SystemDirectory, "icacls.exe");
+        var start = new ProcessStartInfo
+        {
+            FileName = icacls,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        start.ArgumentList.Add(paths.Root);
+        start.ArgumentList.Add("/grant:r");
+        start.ArgumentList.Add("*" + userSid + ":(OI)(CI)F");
+        start.ArgumentList.Add("/T");
+        start.ArgumentList.Add("/C");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start icacls.exe during cleanup.");
+        var stdout = process.StandardOutput.ReadToEnd();
+        var stderr = process.StandardError.ReadToEnd();
+        if (!process.WaitForExit(10000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException("icacls.exe cleanup ACL restoration timed out.");
+        }
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("icacls.exe cleanup ACL restoration failed: " +
+                stdout + Environment.NewLine + stderr);
+
+        foreach (var file in Directory.EnumerateFiles(paths.Root, "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.Normal);
+        Directory.Delete(paths.Root, recursive: true);
     }
 }
