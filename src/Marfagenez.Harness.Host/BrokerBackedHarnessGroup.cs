@@ -364,10 +364,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
         if (!string.Equals(expectedPackageSid, observedPackageSid, StringComparison.Ordinal))
             return "GATEWAY_PACKAGE_SID_MISMATCH";
-        if (!await _group.VerifyDescendantProcessIdentityAsync(
-                agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false))
-            return "GATEWAY_NOT_IN_EXACT_AGENT_JOB_OR_PROCESS_IDENTITY_MISMATCH";
-        return null;
+        return await _group.GetDescendantProcessIdentityFailureAsync(
+            agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
     }
 
     internal async Task<ReadOnlyMemory<byte>> DispatchGatewayRequestAsync(
