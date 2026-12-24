@@ -244,3 +244,21 @@ The first durable storage foundation uses a separate task-journal schema version
 Database triggers enforce one main agent, at most four subagents, direct parent binding, agent and task state transitions, monotonic lease epochs, one active lease, active lease/current epoch checks for checkpoint insertion; expiry is re-evaluated by the authorized kernel mutation path inside its transaction, append-only checkpoints/events/idempotency records, and task file-claim conflict rules. Task-run state changes must increment the revision exactly once and follow the declared transition graph.
 
 The schema is not yet a complete task-journal runtime. It does not expose mutation APIs, verify the full hash chain, atomically bind each checkpoint to a broker idempotency/audit record, or implement restart recovery. Those operations must be implemented in kernel-only code using one SQLite transaction and current run authorization. The schema alone does not establish process liveness or OS isolation.
+
+
+## 15. Current recovery implementation boundary
+
+The current broker implementation now verifies the durable task-journal hash chain and exposes
+`QuarantineTaskRunAfterHostRestartAsync` as the trusted host-startup entry point. For every
+non-terminal task, this operation preserves committed checkpoints, revokes active agent leases,
+moves the task to `RecoveryRequired`, and appends the corresponding recovery events in the
+journal transaction. Repeating the operation is idempotent. A corrupt journal or unknown task
+fails closed.
+
+This is deliberately **quarantine, not resume**. `AwaitingHostProcessVerification` is a
+classification state, not permission to reuse a lease. No automatic process reattachment,
+ACP-session restoration, Gateway reconnection, or lease reissuance is implemented. Until a
+separate recovery protocol proves the exact process creation time, Job Object membership,
+AppContainer package SID, ACP session binding, and authenticated IPC peer under the new Host,
+the only permitted disposition is terminal recognition or `RecoveryRequired`. Checkpoints
+remain durable evidence; they do not prove that the old process is alive or trustworthy.
