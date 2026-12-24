@@ -18,6 +18,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     private readonly Process _process;
     private readonly WindowsJob _job;
     private readonly int _processId;
+    private readonly DateTimeOffset _processStartTimeUtc;
     private readonly Stream _input;
     private readonly Stream _output;
     private readonly StreamReader _stderrReader;
@@ -69,6 +70,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _process = process;
         _job = job;
         _processId = process.Id;
+        _processStartTimeUtc = new DateTimeOffset(process.StartTime.ToUniversalTime());
         _input = input;
         _output = output;
         _stderrReader = stderrReader;
@@ -95,6 +97,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     public AcpAgentCapabilities? Capabilities { get; private set; }
     public string? SessionId => _sessionId;
     public int ProcessId => _processId;
+    public DateTimeOffset ProcessStartTimeUtc => _processStartTimeUtc;
     public bool HasExited => _hasExited || (!_disposed && _process.HasExited);
     public int? ExitCode => _hasExited ? _exitCode : (!_disposed && _process.HasExited ? _process.ExitCode : null);
 

@@ -1,0 +1,35 @@
+# Trusted harness group supervisor contract
+
+**Status:** v1 process/session orchestration implemented; exact-head Windows CI pending. Broker task authorization, durable leases and restart recovery remain separate open integrations.
+
+## Ownership model
+
+The trusted host owns one native ACP process/session for the Main role and up to four persistent worker harnesses: Planner, Implementer, Reviewer and Researcher. Worker roles are unique in a group and must be direct children of the registered Main agent. Agent IDs are bounded ASCII identifiers. A group cannot contain a second Main or a sixth agent.
+
+Each harness receives its own AppContainer context and its own ACP Job Object. The host requires an AppContainer context for every managed process; the ACP adapter applies the configured Job Object process/memory limits. Native harness tools, plugins, prompts, event formats and internal agent loops remain inside the selected harness.
+
+## Runtime operations
+
+- Start Main and create its native ACP session.
+- Start a worker only after Main exists and bind it to Main as parent.
+- Route prompts and ACP session events to/from the selected native session.
+- Return an immutable group snapshot with native agent identity, session ID, PID and process start time.
+- Verify liveness by checking both the retained ACP session/process handle and the PID/start-time pair, preventing PID reuse from being mistaken for the original process.
+- Stop one worker independently; stopping Main or disposing the group closes all worker Job Objects and their process trees.
+
+Permission policy defaults to the ACP adapter's deny behavior. A trusted caller may supply a policy callback; this callback is the intended future Broker authorization integration point. Harness JSON never supplies trusted actor identity.
+
+## Evidence boundary
+
+The current group test uses five mock ACP processes, each in a distinct zero-capability AppContainer, and verifies main/worker roles, prompt routing, process identity, duplicate-role/parent/capacity rejection, worker stop and group teardown. It proves outer process/session orchestration only.
+
+It does not prove real Goose `session/new`, model inference, real tool calls, broker actor/session issuance, checkpoint routing, typed durable handoff, restart recovery, cross-process IPC, or complete H4. No automatic task resume is claimed. The host is not yet a full production agent runtime.
+
+## Next integration
+
+1. Add Broker-owned task bootstrap and session lease issuance bound to verified host process identity and native session ID.
+2. Route authorization decisions through the broker before ACP permission responses and before checkpoint writes.
+3. Persist agent lifecycle events and task-state transitions in journal v2.
+4. Add host instance heartbeat/revocation and fail-closed restart recovery.
+5. Exercise the full path with a real native harness once deterministic session creation is available.
+

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Runtime.Versioning;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -10,6 +11,7 @@ using System.Text;
 using System.Reflection;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
+using Marfagenez.Harness.Host;
 
 internal static class Program
 {
@@ -46,6 +48,7 @@ internal static class Program
             await TestAppContainerAcpLaunchAsync().ConfigureAwait(false);
             await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
+            await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestJobObjectEnforcesActiveProcessLimitAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -378,6 +381,84 @@ internal static class Program
         Assert(processId > 0, "The process session exposes its child process identity for outer lifecycle tracking.");
     }
 
+    [SupportedOSPlatform("windows")]
+    private static async Task TestHarnessGroupSupervisorAsync(string root)
+    {
+        await using var group = new HarnessGroupSupervisor();
+        var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var main = await group.StartMainAsync("main", mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
+        Assert(main.Role == HarnessAgentRole.Main && main.NativeSessionId.Length > 0,
+            "Harness host starts one native main session inside its own AppContainer.");
+        var promptResult = await group.PromptAsync("main", "host supervisor smoke").ConfigureAwait(false);
+        Assert(promptResult == "end_turn", "Harness host routes prompts to the native main session.");
+
+        var plannerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var planner = await group.StartWorkerAsync("planner", HarnessAgentRole.Planner, "main",
+            plannerLaunch.Spec, plannerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var implementerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var implementer = await group.StartWorkerAsync("implementer", HarnessAgentRole.Implementer, "main",
+            implementerLaunch.Spec, implementerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var reviewerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var reviewer = await group.StartWorkerAsync("reviewer", HarnessAgentRole.Reviewer, "main",
+            reviewerLaunch.Spec, reviewerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var researcherLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var researcher = await group.StartWorkerAsync("researcher", HarnessAgentRole.Researcher, "main",
+            researcherLaunch.Spec, researcherLaunch.WorkingDirectory).ConfigureAwait(false);
+        Assert(new[] { planner, implementer, reviewer, researcher }.All(agent => agent.ParentAgentId == "main"),
+            "All worker harnesses are direct children of the main agent.");
+
+        var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
+        Assert(snapshot.Count == 5, "Harness group contains one main and four workers.");
+        foreach (var agent in snapshot)
+            Assert(await group.VerifyProcessIdentityAsync(agent.AgentId).ConfigureAwait(false),
+                $"Harness process identity is live and PID/start-time bound for {agent.AgentId}.");
+
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.StartWorkerAsync("duplicate-role", HarnessAgentRole.Planner, "main",
+                CreateMockLaunchSpec(root, "normal"), root),
+            "Harness group rejects duplicate worker roles.").ConfigureAwait(false);
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.StartWorkerAsync("orphan", HarnessAgentRole.Researcher, "not-main",
+                CreateMockLaunchSpec(root, "normal"), root),
+            "Harness group rejects workers with a non-main parent.").ConfigureAwait(false);
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.StartWorkerAsync("sixth", HarnessAgentRole.Researcher, "main",
+                CreateMockLaunchSpec(root, "normal"), root),
+            "Harness group rejects a sixth agent.").ConfigureAwait(false);
+
+        await group.StopAgentAsync("reviewer").ConfigureAwait(false);
+        Assert((await group.GetSnapshotAsync().ConfigureAwait(false)).Count == 4,
+            "Harness host can stop one worker without stopping the group.");
+        var processIds = snapshot.Select(agent => agent.ProcessId).ToArray();
+        await group.StopAgentAsync("main").ConfigureAwait(false);
+        Assert((await group.GetSnapshotAsync().ConfigureAwait(false)).Count == 0,
+            "Stopping the main agent clears the managed group.");
+        for (var attempt = 0; attempt < 100 && processIds.Any(IsProcessAlive); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(processIds.All(processId => !IsProcessAlive(processId)),
+            "Stopping the main agent terminates every worker Job Object process tree.");
+
+        await using var faultGroup = new HarnessGroupSupervisor();
+        var faultMainLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var faultMain = await faultGroup.StartMainAsync("fault-main", faultMainLaunch.Spec, faultMainLaunch.WorkingDirectory).ConfigureAwait(false);
+        var faultWorkerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var faultWorker = await faultGroup.StartWorkerAsync("fault-worker", HarnessAgentRole.Planner, "fault-main",
+            faultWorkerLaunch.Spec, faultWorkerLaunch.WorkingDirectory).ConfigureAwait(false);
+        using (var mainProcess = Process.GetProcessById(faultMain.ProcessId))
+            mainProcess.Kill(entireProcessTree: true);
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            if ((await faultGroup.GetSnapshotAsync().ConfigureAwait(false)).Count == 0)
+                break;
+            await Task.Delay(50).ConfigureAwait(false);
+        }
+        Assert((await faultGroup.GetSnapshotAsync().ConfigureAwait(false)).Count == 0,
+            "Unexpected main process exit automatically tears down all worker sessions.");
+        for (var attempt = 0; attempt < 100 && IsProcessAlive(faultWorker.ProcessId); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(!IsProcessAlive(faultWorker.ProcessId),
+            "Worker process tree does not survive an unexpected main agent exit.");
+    }
     private static async Task TestJobObjectKillsDescendantsAsync(string root)
     {
         await using var agent = await StartAgentAsync(root, "spawn-child").ConfigureAwait(false);
@@ -771,6 +852,56 @@ internal static class Program
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseNativeHandle(IntPtr handle);
 
+    [SupportedOSPlatform("windows")]
+    private static (AcpLaunchSpec Spec, string WorkingDirectory) CreateAppContainerMockLaunchSpec(string mode)
+    {
+        var context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            CopyDirectory(AppContext.BaseDirectory, context.WorkspacePath);
+            var processPath = Environment.ProcessPath
+                ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+            if (string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The Windows test project must run through its win-x64 apphost for AppContainer host tests.");
+            var executable = Path.Combine(context.WorkspacePath, Path.GetFileName(processPath));
+            return (new AcpLaunchSpec
+            {
+                ExecutablePath = executable,
+                WorkingDirectory = context.WorkspacePath,
+                Arguments = ["--mock-acp-agent", mode],
+                AppContainerContext = context,
+                InitializeTimeout = TimeSpan.FromSeconds(10),
+                RequestTimeout = TimeSpan.FromSeconds(10),
+                PermissionPolicyTimeout = TimeSpan.FromSeconds(5),
+                CancellationGracePeriod = TimeSpan.FromSeconds(5)
+            }, context.WorkspacePath);
+        }
+        catch
+        {
+            context.Dispose();
+            throw;
+        }
+    }
+    private static AcpLaunchSpec CreateMockLaunchSpec(string root, string mode)
+    {
+        var executable = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+        var arguments = new List<string>();
+        if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+            arguments.Add(Assembly.GetExecutingAssembly().Location);
+        arguments.Add("--mock-acp-agent");
+        arguments.Add(mode);
+        return new AcpLaunchSpec
+        {
+            ExecutablePath = executable,
+            WorkingDirectory = root,
+            Arguments = arguments,
+            InitializeTimeout = TimeSpan.FromSeconds(5),
+            RequestTimeout = TimeSpan.FromSeconds(10),
+            PermissionPolicyTimeout = TimeSpan.FromSeconds(5),
+            CancellationGracePeriod = TimeSpan.FromSeconds(5)
+        };
+    }
     private static async Task<AcpProcessSession> StartAgentAsync(
         string root,
         string mode,
@@ -1080,6 +1211,36 @@ internal static class Program
     private static Task WriteAsync(StreamWriter output, object message) =>
         output.WriteLineAsync(JsonSerializer.Serialize(message));
 
+    private static bool IsProcessAlive(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+    private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            await action().ConfigureAwait(false);
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        Assert(false, $"{message} Expected {typeof(TException).Name}.");
+    }
     private static void Assert(bool condition, string message)
     {
         _assertions++;
