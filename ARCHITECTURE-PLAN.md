@@ -2166,3 +2166,9 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 
 
 **Pre-lease verifier deadlock removed.** The supervisor previously held its lifecycle semaphore while waiting for ACP `session/new`, while descendant verification waited on the same semaphore. A concurrent pending-session map now publishes the started ACP session before `session/new`; the pre-lease verifier checks Job Object membership directly without waiting for session completion. The normal gated verifier remains mandatory after broker lease issuance. The mock fixture's session/new waits for the child handshake, so Windows CI exercises this ordering rather than only testing the happy path after startup.
+
+
+**Standalone MCP Gateway executable — implementation slice on `ext/mcp-gateway-executable`.**
+- Added a self-contained `win-x64` MCP stdio process, authenticated local named-pipe client, strict identity-free gateway RPC envelope, and transport tests.
+- Added a mandatory Windows verifier that runs named-pipe round trips and publishes the executable; required-file manifest includes all new source/test/script files.
+- The executable is not yet staged into the AppContainer workspace or registered with ACP; the Host-side dispatcher and pending-to-active pipe loop remain the next integration tasks. No real Goose tool call is claimed.
