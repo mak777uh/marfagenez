@@ -392,7 +392,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
     private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(
         string sddl, uint revision, out IntPtr securityDescriptor, out uint size);
 
-    [DllImport("advapi32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr LocalFree(IntPtr memory);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
