@@ -37,7 +37,7 @@ internal sealed class BrokerGatewayRpcDispatcher
                     _agentId, peer, token).ConfigureAwait(false);
                 if (currentFailure is not null)
                     return BrokerGatewayPipeProtocol.SerializeFailure(
-                        BrokerGatewayPipeProtocol.ReadRequestId(request), "denied", currentFailure);
+                        BrokerGatewayPipeProtocol.ParseRequest(request).RequestId, "denied", currentFailure);
                 return await _group.DispatchGatewayRequestAsync(_agentId, request, token)
                     .ConfigureAwait(false);
             },
