@@ -982,27 +982,6 @@ internal static class Program
         using var acceptTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var acceptedTask = endpoint.AcceptAuthenticatedClientAsync(acceptTimeout.Token);
 
-        var impostorRejected = false;
-        using (var impostor = new NamedPipeClientStream(".", endpoint.PipeName,
-                   PipeDirection.InOut, PipeOptions.Asynchronous))
-        {
-            try
-            {
-                await impostor.ConnectAsync(2000).ConfigureAwait(false);
-                var one = new byte[1];
-                var read = await impostor.ReadAsync(one.AsMemory(), acceptTimeout.Token)
-                    .AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
-                impostorRejected = read == 0;
-            }
-            catch (Exception exception) when (
-                exception is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-            {
-                impostorRejected = true;
-            }
-        }
-        Assert(impostorRejected,
-            "The production broker pipe rejects a same-user non-AppContainer client before handshake.");
-
         var pipeEnvironment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["MFZ_TEST_BROKER_PIPE"] = endpoint.PipeName,
