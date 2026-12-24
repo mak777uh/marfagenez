@@ -151,7 +151,9 @@ mzf impact list [--from CABINET] [--target TARGET]
 - лаборатория получает работу, выбирает CPU, получает отказ на недоступный GPU, создаёт большой эксперимент, получает отказ на start без оптимизации, записывает оптимизацию, запускает/завершает run, пишет impact математике/литературе;
 - Main видит сообщения/impact, меняет приоритет, закрывает работы; состояние читается после повторного открытия DB; отчёт-артефакт сохраняется в CAS.
 
-`scripts/verify-workbench.ps1` запускает оба набора: 63 Workbench + 51 role scenario checks.
+`scripts/verify-workbench.ps1` запускает оба набора: 66 Workbench + 53 role scenario checks.
+
+`mzf capabilities` — машиночитаемая точка входа для любого harness: protocol/schema, transports, bootstrap command, roles, commands, state/identity/provider-auth rules. Она не зависит от имени harness.
 
 ## 12. Шестой срез (2026-12-24): dogfood Audit Ledger и права ролей
 
@@ -170,4 +172,4 @@ mzf math validate
 - Каждый узел: новый id `kg-<legacy_id>`, `lifecycle=imported_unverified`, `formal=none`, `computational=untested`, `empirical=none`, `literature=unlinked`; legacy epistemic/provenance/context/evidence/relations/lines сохраняются в `data_json`; provenance — file/line/commit/SHA-256/batch/extractor_version.
 - Связи старого kg маппятся в candidate-рёбра (`extends→depends_on`, `qualifies→qualifies`, `contradicts→refutes`, `equivalent_to`, `uses`, `depends_on`, `supports`) только если оба узла импортированы; остальные пропускаются. Ни одна связь не становится accepted.
 - Проверка на временной БД: 153 узла / 88 candidate-рёбер, 0 dangling, 0 imported-with-formal-status, <1с. В тестах — `--limit 10`, затем `math validate` OK.
-- 65 Workbench + 53 role scenario проверок.
+- 66 Workbench + 53 role scenario проверок.

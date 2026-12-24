@@ -57,6 +57,7 @@ public static class WorkbenchCli
             {
                 "init" => Init(connection, dbPath),
                 "status" => Status(connection, dbPath),
+                "capabilities" => Capabilities(),
                 "audit" => AuditCommand(connection, positional, options),
                 "goal" => GoalCommand(connection, positional, options),
                 "decision" => DecisionCommand(connection, positional, options),
@@ -87,6 +88,29 @@ public static class WorkbenchCli
     private static int Init(SqliteConnection connection, string dbPath)
     {
         WriteJson(new { ok = true, db = dbPath, schema_version = 1 });
+        return 0;
+    }
+
+    private static int Capabilities()
+    {
+        WriteJson(new
+        {
+            protocol = "mzf-v0",
+            schema_version = 1,
+            transports = new[] { "cli", "mcp_stdio" },
+            bootstrap = "mzf bootstrap --cabinet <cabinet-id>",
+            roles = new[] { "main", "mathematician", "literature", "lab", "worker" },
+            commands = new[]
+            {
+                "capabilities", "init", "status", "audit", "goal", "decision", "project-goal", "bootstrap",
+                "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
+                "resource", "experiment", "impact"
+            },
+            state = "SQLite + CAS; state is independent of the harness connection",
+            identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
+            provider_auth = "belongs to the harness/provider, not to Workbench",
+            rule = "Any harness can call the CLI; no harness name is hardcoded in the core"
+        });
         return 0;
     }
 
@@ -1702,6 +1726,7 @@ public static class WorkbenchCli
             mzf — Marfagenez Workbench v0
             Usage:
               mzf init|status [--db PATH]
+              mzf capabilities
               mzf audit ingest <path> [--id ID] [--title TITLE]
               mzf audit list
               mzf audit blocks <audit-id>

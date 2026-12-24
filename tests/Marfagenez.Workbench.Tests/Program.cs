@@ -10,6 +10,7 @@ var passed = 0;
 try
 {
     Check("init", Run("init", "--db", db) == 0);
+    Check("capabilities", Contains(RunOut("capabilities", "--db", db), "no harness name is hardcoded"));
     Check("project goal", Contains(RunOut("project-goal", "show", "--db", db), "Эволюционирующая организация"));
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));
     Check("goal add child", Contains(RunOut("goal", "add", "Child", "--id", "g-child", "--priority", "5", "--deps", "g-root", "--db", db), "g-child"));

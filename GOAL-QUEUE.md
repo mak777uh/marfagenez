@@ -14,7 +14,7 @@
 - **Реализация:** пока не начинать. Сначала — последний внешний аудит по новому брифу; после него переходим к P0.
 - **Подключение harnesses универсальное (DEC-0010).** Не фиксируем конкретное имя и не пишем код под отдельный harness. Ядро работает через общий адаптерный контракт (MCP/CLI/ACP/API + harness profile). Текущие установленные harnesses — только примеры для проверки; любой другой harness должен подключаться через тот же контракт.
 - **Политика аудитов (DEC-0011):** см. [AUDIT-POLICY.md](AUDIT-POLICY.md). Любой аудит — полный независимый обзор плана/кода/результатов/инструкций, а не только ответы на узкие вопросы; Main готовит пул вопросов после анализа всего контура.
-- **DSH-first (DEC-0015):** текущий реальный harness — DSH, в котором уже работает Main; никакая дополнительная provider-аутентификация Kilo/OpenCode/Devin для проверки контура не требуется. Универсальный adapter-слой остаётся, но другие harnesses — опциональные будущие кандидаты.
+- **Универсальное подключение (DEC-0015):** архитектурная цель — любой harness/агент подключается и работает; конкретное имя не зашито. DSH — первый реальный reference-исполнитель; никакая дополнительная provider-аутентификация Kilo/OpenCode/Devin для проверки контура не требуется. Универсальный adapter-слой (CLI/MCP/ACP/API + profile) обязателен; другие harnesses — опциональные будущие кандидаты.
 
 ## P0 — разбор аудитов и очередь целей (сделать первым)
 
@@ -197,7 +197,7 @@
 - [x] **Пятый срез:** `impact add/list`; сквозной ролевой сценарий `tests/Marfagenez.RoleScenarios` — 51 проверка: Main → математик → литература → лаборатория → impact/сообщения → Main; отказ GPU unavailable, отказ big-run без оптимизации, повторный claim, состояние после reopen.
 - [x] **Audit Ledger dogfood:** реальный off-target аудит 151 блок → 151 `not_applicable` с обоснованием → coverage 151/151 → close; скрипт `scripts/dogfood-audit-ledger.ps1`.
 - [x] **Права ролей:** goal/project-goal/work add при `--cabinet` требуют main; worker получает отказ; claim проверяет роль кабинета. Role scenario — 53 проверки.
-- [x] **Импорт старого kg + валидация:** `math import-kg` читает definitions/claims, создаёт `imported_unverified` узлы с legacy data/provenance и candidate-рёбра; `math validate` проверяет dangling/formal-status. Временная БД: 153 узла/88 рёбер, 0 dangling; тесты 65+53.
+- [x] **Импорт старого kg + валидация:** `math import-kg` читает definitions/claims, создаёт `imported_unverified` узлы с legacy data/provenance и candidate-рёбра; `math validate` проверяет dangling/formal-status. Временная БД: 153 узла/88 рёбер, 0 dangling; тесты 66+53.
 - [x] **run.ps1 integration:** Workbench и role scenario проверки включены в `run.ps1 verify`; секция Workbench проходит. Полный `verify` пока останавливается позже на существующем ACP-тесте (`ObjectDisposedException` в BrokerBackedHarnessGroup), не на Workbench.
 - [x] **Gate P1-science status:** [GATE-P1-SCIENCE-STATUS.md](spec/GATE-P1-SCIENCE-STATUS.md) — S1/S2/S5/S6/S9 в основном готовы; S3/S4/S7/S8/S10 частично; Gate не закрыт.
 - [x] **Universal adapter profiles:** [UNIVERSAL-HARNESS-ADAPTER.md](spec/UNIVERSAL-HARNESS-ADAPTER.md) + `scripts/register-local-adapters.ps1`; зарегистрированы DSH 44.11.5 (installed_unverified), Kilo CLI 7.8.40 (installed_provider_blocked — provider 403), Devin (installed_unverified), OpenCode (candidate_unverified — CLI не найден). Реальный conformance не подтверждён.
