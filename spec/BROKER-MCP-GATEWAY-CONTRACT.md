@@ -92,3 +92,18 @@ Stable machine-readable outcomes include: `INVALID_REQUEST`, `UNKNOWN_TOOL`, `NO
 5. Add the MCP server config to ACP `session/new` only after the IPC and lifecycle tests pass.
 6. Run a real native harness smoke with no-secret deterministic fixtures; retain the empty MCP server list until that gate is green.
 7. Do not mark H4 complete from these tests alone; integrate with the full H4 adversarial suite and independent review.
+
+
+## Implemented Windows transport primitive (2026-12-24)
+
+The Host assembly now contains an internal one-agent named-pipe endpoint primitive:
+
+- Creates an unpredictable local pipe name and 256-bit connection nonce.
+- Uses a protected DACL containing SYSTEM, the current host logon SID, ALL APPLICATION PACKAGES and exactly the expected AppContainer package SID.
+- Sets `PIPE_REJECT_REMOTE_CLIENTS`; the pipe is created non-inheritable and in the ordinary local named-pipe namespace.
+- Obtains the connected client PID from the pipe handle, opens the process and token, requires `TokenIsAppContainer`, reads the package SID from the OS token and records the process creation time.
+- Delegates package-SID/PID/start-time verification to the trusted broker-backed supervisor, which checks membership in the exact ACP Job Object.
+- Rejects unauthorized same-user clients before the bounded versioned nonce handshake; the handshake has a 4 KiB input limit and constant-time nonce comparison.
+- Accepts one authenticated connection only. No broker database path, authority digest or capability grant is passed to the gateway process.
+
+The endpoint is not yet wired to `AcpLaunchSpec.mcpServers`, does not yet run a gateway executable, and does not implement MCP framing or task/evidence/checkpoint handlers. The empty MCP server list remains in force until those pieces and lifecycle tests pass.
