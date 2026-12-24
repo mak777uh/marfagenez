@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Runtime.Versioning;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -380,6 +381,7 @@ internal static class Program
         Assert(processId > 0, "The process session exposes its child process identity for outer lifecycle tracking.");
     }
 
+    [SupportedOSPlatform("windows")]
     private static async Task TestHarnessGroupSupervisorAsync(string root)
     {
         await using var group = new HarnessGroupSupervisor();
@@ -850,6 +852,7 @@ internal static class Program
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseNativeHandle(IntPtr handle);
 
+    [SupportedOSPlatform("windows")]
     private static (AcpLaunchSpec Spec, string WorkingDirectory) CreateAppContainerMockLaunchSpec(string mode)
     {
         var context = WindowsAppContainerRunContext.Create();
@@ -1223,6 +1226,20 @@ internal static class Program
         {
             return false;
         }
+    }
+    private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            await action().ConfigureAwait(false);
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        Assert(false, $"{message} Expected {typeof(TException).Name}.");
     }
     private static void Assert(bool condition, string message)
     {
