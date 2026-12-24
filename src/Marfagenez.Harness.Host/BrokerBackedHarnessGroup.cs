@@ -348,7 +348,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "AUTHORITY_REVOKED");
         }
-        catch (Exception exception) when (exception is ArgumentException or JsonException)
+        catch (ArgumentException)
         {
             return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
         }
@@ -406,9 +406,18 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             !HasUniqueJsonProperties(checkpointPayload))
             throw new ArgumentException("Gateway checkpoint payload is invalid or oversized.", nameof(checkpointPayload));
 
-        var payload = JsonSerializer.Deserialize<GatewayCheckpointPayload>(
-            checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
-            ?? throw new InvalidDataException("Gateway checkpoint payload is empty.");
+        GatewayCheckpointPayload payload;
+        try
+        {
+            payload = JsonSerializer.Deserialize<GatewayCheckpointPayload>(
+                checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
+                ?? throw new JsonException("Gateway checkpoint payload is empty.");
+        }
+        catch (JsonException exception)
+        {
+            throw new ArgumentException("Gateway checkpoint payload does not match the closed schema.",
+                nameof(checkpointPayload), exception);
+        }
 
         if (payload.CreatedAtUtc == default)
             throw new ArgumentException("Gateway checkpoint timestamp is required.", nameof(checkpointPayload));
