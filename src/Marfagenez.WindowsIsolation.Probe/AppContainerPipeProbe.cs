@@ -10,6 +10,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private const uint FileFlagOverlapped = 0x40000000;
     private const uint PipeRejectRemoteClients = 0x00000008;
     private const uint TokenQuery = 0x0008;
+    private const int TokenLogonSid = 28;
     private const int TokenIsAppContainer = 29;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int TokenAppContainerSid = 31;
@@ -52,11 +53,10 @@ internal sealed class AppContainerPipeProbe : IDisposable
         if (string.IsNullOrWhiteSpace(packageSid) || !packageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("An AppContainer package SID is required.", nameof(packageSid));
 
-        var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
-            ?? throw new InvalidOperationException("Current user SID is unavailable.");
+        var logonSid = ReadLogonSid();
         var pipeName = "MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
         var fullName = @"\\.\pipe\" + pipeName;
-        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{userSid})(A;;GRGW;;;S-1-15-2-1)(A;;GRGW;;;{packageSid})";
+        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{logonSid})(A;;GRGW;;;S-1-15-2-1)(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl, SecurityDescriptorRevision, out var descriptor, out _))
             Fail("ConvertStringSecurityDescriptorToSecurityDescriptorW");
@@ -204,6 +204,49 @@ internal sealed class AppContainerPipeProbe : IDisposable
         }
     }
 
+    private static string ReadLogonSid()
+    {
+        using var current = System.Diagnostics.Process.GetCurrentProcess();
+        if (!OpenProcessToken(current.Handle, TokenQuery, out var token))
+            Fail("OpenProcessToken(current logon SID)");
+        try
+        {
+            _ = GetTokenInformation(token, TokenLogonSid, IntPtr.Zero, 0, out var required);
+            var sizingError = Marshal.GetLastWin32Error();
+            if (required < (uint)IntPtr.Size || sizingError != 122)
+                throw new Win32Exception(sizingError, "GetTokenInformation(TokenLogonSid) sizing failed.");
+
+            var buffer = Marshal.AllocHGlobal(checked((int)required));
+            try
+            {
+                if (!GetTokenInformation(token, TokenLogonSid, buffer, required, out _))
+                    Fail("GetTokenInformation(TokenLogonSid)");
+                var groups = Marshal.PtrToStructure<TokenGroups>(buffer);
+                if (groups.GroupCount == 0 || groups.FirstGroup.Sid == IntPtr.Zero)
+                    throw new InvalidDataException("Current process token has no logon SID.");
+                if (!ConvertSidToStringSidW(groups.FirstGroup.Sid, out var text))
+                    Fail("ConvertSidToStringSidW(logon SID)");
+                try
+                {
+                    return Marshal.PtrToStringUni(text)
+                        ?? throw new InvalidDataException("Logon SID conversion returned null.");
+                }
+                finally
+                {
+                    _ = LocalFree(text);
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+        finally
+        {
+            _ = CloseHandle(token);
+        }
+    }
+
     private static bool ReadBoolean(IntPtr token, int informationClass)
     {
         var buffer = Marshal.AllocHGlobal(sizeof(int));
@@ -303,6 +346,20 @@ internal sealed class AppContainerPipeProbe : IDisposable
         throw new Win32Exception(Marshal.GetLastWin32Error(), operation + " failed.");
 
     public void Dispose() => _server.Dispose();
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SidAndAttributes
+    {
+        public IntPtr Sid;
+        public uint Attributes;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TokenGroups
+    {
+        public uint GroupCount;
+        public SidAndAttributes FirstGroup;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SecurityAttributes
