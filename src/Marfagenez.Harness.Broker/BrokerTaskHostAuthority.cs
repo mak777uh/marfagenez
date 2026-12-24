@@ -343,7 +343,7 @@ public sealed partial class BrokerIdempotencyLedger
             throw new InvalidDataException("Task event payload exceeds the 64 KiB journal bound.");
         var payloadDigest = Convert.ToHexStringLower(SHA256.HashData(canonicalPayload));
         var occurredText = occurredAtUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
-        var eventHash = BrokerTaskJournalWriter.ComputeTaskJournalEntryHash(
+        var eventHash = ComputeTaskJournalEntryHash(
             taskRunId, sequence, "TASK_EVENT", actorAgentId, leaseEpoch, null,
             payloadDigest, previousHash, occurredText);
         await using (var insert = connection.CreateCommand())
