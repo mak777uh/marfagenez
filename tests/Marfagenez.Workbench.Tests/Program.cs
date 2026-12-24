@@ -31,6 +31,31 @@ try
     Check("goal done root", Run("goal", "done", "g-root", "--db", db) == 0);
     Check("goal next child after dependency", Contains(RunOut("goal", "next", "--db", db), "g-child"));
     Check("goal reorder", Run("goal", "reorder", "g-child", "1", "--db", db) == 0);
+    Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
+    Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
+    Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
+    Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
+    Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
+    Check("work double claim rejected", Run("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db) == 1);
+    var messageSendOutput = RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db);
+    Check("message send", Contains(messageSendOutput, "Hello Main"));
+    Check("message dedup", Contains(RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db), "\"duplicate\": true"));
+    Check("message inbox", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
+    Check("bootstrap cabinet inbox", Contains(RunOut("bootstrap", "--cabinet", "cab-main", "--db", db), "Hello Main"));
+    Check("message ack", Run("msg", "ack", "m-", "--cabinet", "cab-main", "--db", db) == 1);
+    var inboxOutput = RunOut("msg", "inbox", "cab-main", "--db", db);
+    var messageId = ExtractJsonString(inboxOutput, "id");
+    Check("message ack real id", messageId is not null && Run("msg", "ack", messageId, "--cabinet", "cab-main", "--db", db) == 0);
+    Check("message inbox empty", !Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
+    Check("artifact put", Contains(RunOut("artifact", "put", auditFile, "--kind", "audit", "--db", db), "\"ok\": true"));
+    var artifacts = RunOut("artifact", "list", "--db", db);
+    var sha = ExtractJsonString(artifacts, "sha256");
+    var outFile = Path.Combine(root, "artifact-out.md");
+    Check("artifact get", sha is not null && Run("artifact", "get", sha, "--out", outFile, "--db", db) == 0 && File.ReadAllBytes(outFile).SequenceEqual(File.ReadAllBytes(auditFile)));
+    Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
+    Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
+    Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
+    Check("work done", Run("work", "done", "w-test", "--db", db) == 0);
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 1"));
 }
 finally
@@ -73,3 +98,18 @@ string RunOut(params string[] args) => RunWithOutput(args).output;
 
 bool Contains(string output, string needle) =>
     output.Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+string? ExtractJsonString(string json, string property)
+{
+    using var document = System.Text.Json.JsonDocument.Parse(json);
+    if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+    {
+        foreach (var element in document.RootElement.EnumerateArray())
+            if (element.TryGetProperty(property, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.String)
+                return value.GetString();
+        return null;
+    }
+    return document.RootElement.TryGetProperty(property, out var single) && single.ValueKind == System.Text.Json.JsonValueKind.String
+        ? single.GetString()
+        : null;
+}

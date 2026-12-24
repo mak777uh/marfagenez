@@ -59,3 +59,35 @@ mzf bootstrap [--role main|mathematician|literature|lab|worker]
 - graph schemas (MathGraph, Literature/Publication/Evidence), import pipeline, Lean;
 - universal harness adapter; role impact tests; experiment resource/optimization history;
 - run.ps1 integration and full CI.
+
+## 8. Второй срез (2026-12-24): кабинеты, WorkItems, mailbox, CAS, checkpoint, events
+
+Добавлены таблицы `cabinet`, `work_item`, `attempt`, `message`, `artifact`, `checkpoint` и команды:
+
+```text
+mzf cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID]
+mzf cabinet list
+mzf work add <title> --role ROLE [--goal GOAL] [--id ID]
+mzf work list [--role ROLE] [--status STATUS]
+mzf work next [--role ROLE]
+mzf work claim <id> --cabinet CABINET
+mzf work heartbeat <id>
+mzf work done|fail|cancel <id>
+mzf msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]
+mzf msg inbox <cabinet> [--all]
+mzf msg ack <id> --cabinet CABINET
+mzf artifact put <path> [--kind TYPE]
+mzf artifact list
+mzf artifact get <sha256> --out PATH
+mzf checkpoint add --cabinet CABINET --summary TEXT [--work-item ID] [--cursor CURSOR]
+mzf checkpoint list [--cabinet CABINET]
+mzf event list
+```
+
+- `cabinet create` создаёт постоянный кабинет, workspace и invite-файл в `<data-root>/invites/<id>.json` (identity — данные, не security).
+- `work claim` — compare-and-set: только `queued`→`running`, увеличивает `attempt_no`, создаёт Attempt, ставит lease на 10 минут. Вторая попытка claim отклоняется.
+- `message` имеет `idempotency_key UNIQUE`; повторный ключ возвращает `duplicate=true`, не создаёт второе сообщение; `inbox` показывает unacked, `ack` закрывает.
+- `artifact put` пишет в CAS `<data-root>/cas/<sha256>` через temp+rename без overwrite; `artifact get` копирует.
+- `checkpoint` сохраняет summary/cursor/work-item; `event` — hash-chain append-only (prev_hash → hash) для ключевых операций.
+- `bootstrap --cabinet ID` возвращает кабинет/workspace, project goal, открытую очередь, work items роли/кабинета и unread inbox.
+- Тесты: 41 проверка, включая double-claim rejection, message dedup/ack, artifact round-trip, checkpoint, event chain.
