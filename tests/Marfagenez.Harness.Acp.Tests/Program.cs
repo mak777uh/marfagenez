@@ -210,7 +210,17 @@ internal static class Program
                     InitializeTimeout = TimeSpan.FromSeconds(30),
                     RequestTimeout = TimeSpan.FromSeconds(30)
                 };
-                var main = await group.StartMainAsync(launchSpec, stagedWorkspace).ConfigureAwait(false);
+                HarnessAgentSnapshot main;
+                try
+                {
+                    main = await group.StartMainAsync(launchSpec, stagedWorkspace).ConfigureAwait(false);
+                }
+                catch (Exception failure)
+                {
+                    var diagnostics = ReadBoundedGooseSmokeLogs(gooseDataRoot);
+                    throw new InvalidOperationException(
+                        "Real Goose Gateway lifecycle failed. Bounded Goose diagnostics: " + diagnostics, failure);
+                }
                 context = null; // The supervised ACP session owns the AppContainer context.
                 if (main.Role != HarnessAgentRole.Main)
                     throw new InvalidOperationException("Goose did not start as the broker-backed Main agent.");
@@ -228,6 +238,34 @@ internal static class Program
         finally
         {
             context?.Dispose();
+        }
+    }
+
+    private static string ReadBoundedGooseSmokeLogs(string root)
+    {
+        try
+        {
+            if (!Directory.Exists(root))
+                return "<goose data root missing>";
+            var files = Directory.EnumerateFiles(root, "*.log", SearchOption.AllDirectories)
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .Take(4)
+                .ToArray();
+            if (files.Length == 0)
+                return "<no Goose log files under GOOSE_PATH_ROOT>";
+            var parts = new List<string>();
+            foreach (var file in files)
+            {
+                var content = File.ReadAllText(file);
+                if (content.Length > 12_000)
+                    content = content[^12_000..];
+                parts.Add(Path.GetFileName(file) + ": " + content);
+            }
+            return string.Join("\n---\n", parts);
+        }
+        catch (Exception exception)
+        {
+            return "<could not read Goose logs: " + exception.GetType().Name + ">";
         }
     }
 
