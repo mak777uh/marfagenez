@@ -218,8 +218,13 @@ internal static class Program
                 catch (Exception failure)
                 {
                     var diagnostics = ReadBoundedGooseSmokeLogs(gooseDataRoot);
+                    var extensionResults = await ReadBoundedGooseExtensionResultsAsync(
+                        group, "goose-gateway-main").ConfigureAwait(false);
+                    var gatewayDiagnostic = ReadBoundedGatewaySmokeDiagnostic(stagedDirectory);
                     throw new InvalidOperationException(
-                        "Real Goose Gateway lifecycle failed. Bounded Goose diagnostics: " + diagnostics, failure);
+                        "Real Goose Gateway lifecycle failed. Goose diagnostics: " + diagnostics +
+                        "; extension-results: " + extensionResults +
+                        "; gateway-diagnostic: " + gatewayDiagnostic, failure);
                 }
                 context = null; // The supervised ACP session owns the AppContainer context.
                 if (main.Role != HarnessAgentRole.Main)
@@ -238,6 +243,46 @@ internal static class Program
         finally
         {
             context?.Dispose();
+        }
+    }
+
+    private static async Task<string> ReadBoundedGooseExtensionResultsAsync(
+        BrokerBackedHarnessGroup group,
+        string agentId)
+    {
+        var items = new List<string>();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        try
+        {
+            await foreach (var item in group.ReadEventsAsync(agentId, timeout.Token).ConfigureAwait(false))
+            {
+                if (item.Kind != "session_extension_results")
+                    continue;
+                var encoded = item.Payload.GetRawText();
+                items.Add(encoded.Length <= 8192 ? encoded : encoded[..8192]);
+                if (items.Count >= 4)
+                    break;
+            }
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+        {
+        }
+        return items.Count == 0 ? "<no-extension-results-event>" : string.Join(" | ", items);
+    }
+
+    private static string ReadBoundedGatewaySmokeDiagnostic(string stagedDirectory)
+    {
+        try
+        {
+            var path = Path.Combine(stagedDirectory, "gateway.diagnostic.log");
+            if (!File.Exists(path))
+                return "<gateway-child-did-not-write-diagnostic>";
+            var content = File.ReadAllText(path);
+            return content.Length <= 4096 ? content : content[..4096];
+        }
+        catch (Exception exception)
+        {
+            return "<gateway-diagnostic-read-failed:" + exception.GetType().Name + ">";
         }
     }
 
