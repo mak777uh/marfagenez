@@ -1,0 +1,61 @@
+# WORKBENCH v0 — реализованный контракт (P0 prototype)
+
+**Статус:** начальная реализация 2026-12-24; не полный Workbench. Проект: `src/Marfagenez.Workbench`; тесты: `tests/Marfagenez.Workbench.Tests`.
+
+## 1. Назначение
+
+Тонкий локальный слой долговременного состояния для агентов. Не заменяет harness, не содержит собственного agent loop. На первом срезе реализованы:
+
+- Audit Ledger: ingest сырого аудита, разбиение на блоки, решения с закрытым enum, программная проверка покрытия, закрытие аудита;
+- Goal Queue: Goals с deps, приоритетом, статусом; `next` учитывает зависимости;
+- Decision Log;
+- Project Goal: главная цель проекта (L1–L4 + практическая полезность), доступная всем ролям;
+- `bootstrap`: роль получает project goal и открытую очередь; `can_edit_goals` только у Main.
+
+## 2. Хранилище
+
+По умолчанию: `%USERPROFILE%\.marfagenez\workbench.db` (override: `MARFAGENEZ_HOME`/`MZF_HOME`/`--db`).
+SQLite WAL, foreign keys, busy_timeout=5000. Схема создаётся идемпотентно (`EnsureSchema`).
+
+Таблицы: `meta`, `audit`, `audit_block`, `disposition`, `audit_closure`, `goal`, `decision`, `project_goal`, `event` (заготовка). 
+Audit ingest: SHA-256 raw, заголовок, блоки — непустые строки, кроме markdown-заголовков/код-фенсов/разделителей таблиц/HTML-комментариев; каждая строка получает `line_start`, `text_sha256`, детерминированный `block_id` (`<audit>-b0001`).
+
+## 3. Закрытый enum вердиктов
+
+`accept | modify | reject | defer | verify | not_applicable`.
+
+`audit close` невозможен, пока есть блоки без disposition. `audit coverage` возвращает exit 1 при пропусках. Это программная проверка, не самоотчёт LLM.
+
+## 4. Команды
+
+```text
+mzf init|status
+mzf audit ingest <path> [--id ID] [--title TITLE]
+mzf audit list|blocks|coverage|close ...
+mzf audit dispose <block-id> <verdict> --rationale TEXT
+mzf goal add <title> [--type TYPE] [--priority N] [--deps id1,id2] [--source TEXT]
+mzf goal list [--all] | next | reorder <id> <priority> | done <id> | set-status <id> <status>
+mzf decision add <decision> [--context TEXT] [--rationale TEXT] [--links TEXT]
+mzf decision list
+mzf project-goal show|set ...
+mzf bootstrap [--role main|mathematician|literature|lab|worker]
+```
+
+`goal next`: только `open`, все deps должны быть `done`; порядок priority, created_at.
+
+## 5. Видимость цели и очереди
+
+`mzf bootstrap --role <role>` возвращает `project_goal`, открытые `goals`, `can_read_goals=true`, `can_edit_goals = (role == main)`, `can_propose_goals=true`. Главная цель seeded из `marfagenez1/GOAL.md` (L1–L4) и практической оси; источники: `GOAL.md`, разбор четвёртого раунда, `GOAL-QUEUE.md`.
+
+## 6. Тесты
+
+`scripts/verify-workbench.ps1` → 22 проверки: init, project goal, goal deps/next/reorder, bootstrap visibility, decision log, audit ingest/dedup/coverage/close, status. Тесты — исполняемый консольный проект.
+
+## 7. Что ещё не реализовано (следующие срезы)
+
+- cabinets/identity/invite/env, `HarnessInstanceId`/`SessionId`/`RoleProfileId`/`AttemptId`;
+- WorkItems/Attempts, lease/heartbeat/handoff, mailbox/ack/dedup, artifacts CAS, checkpoints/events hash-chain;
+- full Audit Ledger extraction (LLM-assisted + span anchors), миграция прошлых разборов, audit dogfood на больших файлах;
+- graph schemas (MathGraph, Literature/Publication/Evidence), import pipeline, Lean;
+- universal harness adapter; role impact tests; experiment resource/optimization history;
+- run.ps1 integration and full CI.
