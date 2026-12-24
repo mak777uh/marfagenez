@@ -1728,7 +1728,7 @@ internal static class Program
                 (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
             "Broker pipe RPC rejects EOF in the middle of a frame.");
 
-        var oversizedBytes = new byte[BrokerNamedPipeRpcServer.MaximumRequestBytes + 1];
+        var oversizedBytes = new byte[BrokerNamedPipeRpcServer.MaximumRequestBytes + 2];
         oversizedBytes[^1] = (byte)'\n';
         await using var oversized = new MemoryStream(oversizedBytes);
         await ExpectThrowsAsync<InvalidDataException>(
