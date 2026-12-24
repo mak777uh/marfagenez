@@ -55,6 +55,7 @@ internal static class Program
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
             await TestBrokerBackedHarnessGroupAsync(root).ConfigureAwait(false);
+            await TestBrokerMcpJsonRpcServerAsync().ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestJobObjectEnforcesActiveProcessLimitAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -1615,6 +1616,84 @@ internal static class Program
         }
         Assert(false, $"{message} Expected {typeof(TException).Name}.");
     }
+    private static async Task TestBrokerMcpJsonRpcServerAsync()
+    {
+        var dispatched = new List<string>();
+        var server = new BrokerMcpJsonRpcServer((name, arguments, cancellationToken) =>
+        {
+            dispatched.Add(name);
+            using var result = JsonDocument.Parse("{\"accepted\":true}");
+            return Task.FromResult(result.RootElement.Clone());
+        });
+
+        var initialize = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\"}}");
+        using (var document = JsonDocument.Parse(initialize!))
+        {
+            Assert(document.RootElement.GetProperty("result").GetProperty("serverInfo")
+                .GetProperty("name").GetString() == "marfagenez-broker-gateway",
+                "Broker MCP initialize identifies the dedicated gateway server.");
+        }
+
+        var list = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}");
+        using (var document = JsonDocument.Parse(list!))
+        {
+            var tools = document.RootElement.GetProperty("result").GetProperty("tools");
+            var names = tools.EnumerateArray().Select(item => item.GetProperty("name").GetString()).ToArray();
+            Assert(names.SequenceEqual(new[] { "task.describe", "evidence.read", "task.checkpoint.append" }),
+                "Broker MCP tools/list exposes exactly the three contracted task-scoped tools.");
+            Assert(tools.EnumerateArray().All(item =>
+                    item.GetProperty("inputSchema").GetProperty("additionalProperties").ValueKind == JsonValueKind.False),
+                "Every exposed Broker MCP tool uses a closed input schema.");
+        }
+
+        var call = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"evidence.read\",\"arguments\":{\"sourceId\":\"source-1\",\"offset\":0,\"maxBytes\":128}}}");
+        using (var document = JsonDocument.Parse(call!))
+        {
+            Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.False,
+                "A contracted Broker MCP tool call is dispatched and returned as MCP content.");
+        }
+        Assert(dispatched.SequenceEqual(new[] { "evidence.read" }),
+            "The gateway dispatches only the requested allowlisted tool.");
+
+        var unknown = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"shell.exec\",\"arguments\":{}}}");
+        using (var document = JsonDocument.Parse(unknown!))
+        {
+            Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.True,
+                "Unlisted Broker MCP tools fail closed.");
+        }
+        Assert(dispatched.Count == 1, "Unknown tool names never reach the trusted dispatcher.");
+
+        var notification = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
+        Assert(notification is null, "JSON-RPC notifications do not produce responses.");
+
+        var duplicate = await server.HandleMessageAsync(
+            "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/list\",\"params\":{\"x\":1,\"x\":2}}");
+        using (var document = JsonDocument.Parse(duplicate!))
+        {
+            Assert(document.RootElement.TryGetProperty("error", out _),
+                "Duplicate JSON properties in MCP parameters are rejected.");
+        }
+
+        var malformed = await server.HandleMessageAsync("{");
+        using (var document = JsonDocument.Parse(malformed!))
+        {
+            Assert(document.RootElement.GetProperty("error").GetProperty("code").GetInt32() == -32700,
+                "Malformed MCP JSON receives a parse error.");
+        }
+
+        var oversized = await server.HandleMessageAsync(new string('x', BrokerMcpJsonRpcServer.MaximumMessageBytes + 1));
+        using (var document = JsonDocument.Parse(oversized!))
+        {
+            Assert(document.RootElement.GetProperty("error").GetProperty("code").GetInt32() == -32600,
+                "Oversized MCP messages are rejected before JSON parsing.");
+        }
+    }
+
     private static void Assert(bool condition, string message)
     {
         _assertions++;
