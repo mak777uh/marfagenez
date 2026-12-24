@@ -143,6 +143,7 @@ internal static class Program
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
             if (exitCode != 0) throw new InvalidOperationException("AppContainer child exit code: " + exitCode);
             WaitForJobEmpty(job, 5000);
+            Console.WriteLine("[PASS] AppContainer Job Object reached zero active processes before workspace cleanup.");
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
