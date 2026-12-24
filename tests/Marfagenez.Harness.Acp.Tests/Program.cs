@@ -798,10 +798,11 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-peer-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 1_000_000)
             });
         await ledger.RegisterRunAsync(peerBinding).ConfigureAwait(false);
         await using var peerGroup = await BrokerBackedHarnessGroup.CreateAsync(
