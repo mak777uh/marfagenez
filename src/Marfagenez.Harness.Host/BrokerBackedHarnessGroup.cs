@@ -330,13 +330,24 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         int processId,
         DateTimeOffset processStartedAtUtc,
         string observedPackageSid,
+        CancellationToken cancellationToken = default) =>
+        await GetGatewayPeerVerificationFailureAsync(
+            agentId, processId, processStartedAtUtc, observedPackageSid, cancellationToken)
+            .ConfigureAwait(false) is null;
+
+    internal async Task<string?> GetGatewayPeerVerificationFailureAsync(
+        string agentId,
+        int processId,
+        DateTimeOffset processStartedAtUtc,
+        string observedPackageSid,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
         ArgumentException.ThrowIfNullOrWhiteSpace(observedPackageSid);
-        if (processId <= 0 ||
-            !await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
-            return false;
+        if (processId <= 0)
+            return "INVALID_GATEWAY_PID";
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return "AGENT_LEASE_OR_ACP_PROCESS_NOT_LIVE";
 
         string expectedPackageSid;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -344,7 +355,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             ThrowIfDisposed();
             if (!_packageSids.TryGetValue(agentId, out expectedPackageSid!))
-                return false;
+                return "AGENT_PACKAGE_SID_NOT_REGISTERED";
         }
         finally
         {
@@ -352,9 +363,11 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
 
         if (!string.Equals(expectedPackageSid, observedPackageSid, StringComparison.Ordinal))
-            return false;
-        return await _group.VerifyDescendantProcessIdentityAsync(
-            agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+            return "GATEWAY_PACKAGE_SID_MISMATCH";
+        if (!await _group.VerifyDescendantProcessIdentityAsync(
+                agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false))
+            return "GATEWAY_NOT_IN_EXACT_AGENT_JOB_OR_PROCESS_IDENTITY_MISMATCH";
+        return null;
     }
 
     internal async Task<ReadOnlyMemory<byte>> DispatchGatewayRequestAsync(
@@ -861,10 +874,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
             pending.AcceptCancellation.Dispose();
-            if (!await VerifyGatewayPeerAsync(
-                    agentId, connection.Peer.ProcessId, connection.Peer.ProcessStartedAtUtc,
-                    connection.Peer.PackageSid, cancellationToken).ConfigureAwait(false))
-                throw new UnauthorizedAccessException("Accepted Gateway connection is not bound to the active broker lease.");
+            var peerFailure = await GetGatewayPeerVerificationFailureAsync(
+                agentId, connection.Peer.ProcessId, connection.Peer.ProcessStartedAtUtc,
+                connection.Peer.PackageSid, cancellationToken).ConfigureAwait(false);
+            if (peerFailure is not null)
+                throw new UnauthorizedAccessException(
+                    "Accepted Gateway connection is not bound to the active broker lease: " + peerFailure);
 
             _group.CompletePendingGatewayIdentityWindow(agentId);
             runtime = new GatewayRuntime(
