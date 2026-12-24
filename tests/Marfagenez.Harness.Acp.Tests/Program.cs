@@ -1375,9 +1375,21 @@ internal static class Program
             policy).ConfigureAwait(false);
     }
 
+    private static async Task<JsonDocument> SendGatewayRequestAsync(Process gatewayProcess, string json)
+    {
+        await gatewayProcess.StandardInput.WriteLineAsync(json).ConfigureAwait(false);
+        await gatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+        var response = await gatewayProcess.StandardOutput.ReadLineAsync()
+            .WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        if (response is null)
+            throw new EndOfStreamException("MCP Gateway exited before returning a JSON-RPC response.");
+        return JsonDocument.Parse(response);
+    }
+
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
+        Process? gatewayProcess = null;
         if (mode.StartsWith("appcontainer-check", StringComparison.Ordinal) &&
             !await CheckAppContainerWorkspaceAccessAsync().ConfigureAwait(false))
             return 98;
@@ -1455,6 +1467,82 @@ internal static class Program
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
+                if (mode == "gateway-lifecycle")
+                {
+                    var parameters = message.GetProperty("params");
+                    var servers = parameters.GetProperty("mcpServers");
+                    if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
+                        servers[0].GetProperty("name").GetString() != "broker-gateway")
+                        return 19;
+                    var server = servers[0];
+                    var command = server.GetProperty("command").GetString()
+                        ?? throw new InvalidDataException("Staged Gateway command is missing.");
+                    var gatewayStart = new ProcessStartInfo
+                    {
+                        FileName = command,
+                        WorkingDirectory = parameters.GetProperty("cwd").GetString()!,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true
+                    };
+                    foreach (var argument in server.GetProperty("args").EnumerateArray())
+                        gatewayStart.ArgumentList.Add(argument.GetString()!);
+                    foreach (var variable in server.GetProperty("env").EnumerateArray())
+                        gatewayStart.Environment[variable.GetProperty("name").GetString()!] =
+                            variable.GetProperty("value").GetString()!;
+                    gatewayProcess = Process.Start(gatewayStart)
+                        ?? throw new InvalidOperationException("The staged MCP Gateway process did not start.");
+                    MockChildProcesses.Add(gatewayProcess);
+                    _ = gatewayProcess.StandardError.ReadToEndAsync();
+
+                    using (var initialize = await SendGatewayRequestAsync(gatewayProcess,
+                        """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"mock-acp-agent","version":"1"}}}""").ConfigureAwait(false))
+                    {
+                        if (initialize.RootElement.GetProperty("result").GetProperty("serverInfo")
+                                .GetProperty("name").GetString() != "marfagenez-broker-gateway")
+                            return 21;
+                    }
+                    await gatewayProcess.StandardInput.WriteLineAsync(
+                        """{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}""").ConfigureAwait(false);
+                    await gatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+                    using (var tools = await SendGatewayRequestAsync(gatewayProcess,
+                        """{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}""").ConfigureAwait(false))
+                    {
+                        var listed = tools.RootElement.GetProperty("result").GetProperty("tools");
+                        var names = listed.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
+                        if (listed.GetArrayLength() != 3 ||
+                            !names.SetEquals(["task.describe", "evidence.read", "task.checkpoint.append"]))
+                            return 22;
+                    }
+
+                    var workspace = parameters.GetProperty("cwd").GetString()!;
+                    File.WriteAllText(Path.Combine(workspace, "gateway-mcp-initialize-report.txt"), "initialize-ok:3");
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var signal = Path.Combine(workspace, "gateway-call-now.txt");
+                            for (var attempt = 0; attempt < 1500 && !File.Exists(signal); attempt++)
+                                await Task.Delay(20).ConfigureAwait(false);
+                            if (!File.Exists(signal))
+                                throw new TimeoutException("Gateway lifecycle test signal was not received.");
+                            using var response = await SendGatewayRequestAsync(gatewayProcess,
+                                """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task.describe","arguments":{}}}""")
+                                .ConfigureAwait(false);
+                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"),
+                                response.RootElement.GetRawText());
+                        }
+                        catch (Exception exception)
+                        {
+                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"),
+                                "ERROR:" + exception.GetType().Name + ":" + exception.Message);
+                        }
+                        await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+                    });
+                }
+
                 if (mode == "spawn-child-limited")
                 {
                     var reportPath = Environment.GetEnvironmentVariable("MFZ_ACP_JOB_LIMIT_REPORT")
@@ -1484,7 +1572,7 @@ internal static class Program
                     }
                 }
 
-                if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child" or "gateway-lifecycle")
+                if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child")
                 {
                     var childExecutable = Environment.ProcessPath
                         ?? throw new InvalidOperationException("The mock executable path is unavailable.");
@@ -1502,22 +1590,6 @@ internal static class Program
                         childStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
                     childStart.ArgumentList.Add("--mock-acp-agent");
                     childStart.ArgumentList.Add("idle");
-                    if (mode == "gateway-lifecycle")
-                    {
-                        var servers = message.GetProperty("params").GetProperty("mcpServers");
-                        if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
-                            servers[0].GetProperty("name").GetString() != "broker-gateway")
-                            return 19;
-                        var variables = servers[0].GetProperty("env").EnumerateArray()
-                            .ToDictionary(item => item.GetProperty("name").GetString()!,
-                                item => item.GetProperty("value").GetString()!, StringComparer.Ordinal);
-                        if (!variables.TryGetValue("MFZ_BROKER_PIPE", out var pipeName) ||
-                            !variables.TryGetValue("MFZ_BROKER_NONCE", out var nonce))
-                            return 20;
-                        childStart.Environment["MFZ_TEST_BROKER_PIPE"] = pipeName;
-                        childStart.Environment["MFZ_TEST_BROKER_NONCE"] = nonce;
-                        childStart.Environment["MFZ_TEST_BROKER_PIPE_KEEPALIVE"] = "1";
-                    }
                     var child = Process.Start(childStart)
                         ?? throw new InvalidOperationException("The mock child process did not start.");
                     MockChildProcesses.Add(child);
@@ -1532,9 +1604,8 @@ internal static class Program
                             update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = child.Id.ToString() } }
                         }
                     }).ConfigureAwait(false);
-                    if ((mode == "spawn-child" &&
-                         Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 }) ||
-                        mode == "gateway-lifecycle")
+                    if (mode == "spawn-child" &&
+                        Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 })
                     {
                         var workspace = message.GetProperty("params").GetProperty("cwd").GetString()!;
                         var reportPath = Path.Combine(workspace, "broker-pipe-client-report.txt");
