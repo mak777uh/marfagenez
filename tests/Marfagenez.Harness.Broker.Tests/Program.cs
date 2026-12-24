@@ -50,6 +50,7 @@ internal static class Program
             await TestLedgerSchemaMigration();
             await TestTaskJournalSchema();
             await TestTaskJournalV1ToV2Migration();
+            await TestBrokerTaskHostAuthorityAsync();
 
             Console.WriteLine($"PASS: {_assertions} broker authorization, task-journal and ledger assertions.");
             return 0;
@@ -1971,6 +1972,115 @@ internal static class Program
             "Oversized wire requests are rejected before JSON parsing.");
     }
 
+    private static async Task TestBrokerTaskHostAuthorityAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MarfagenezBrokerTaskHostAuthorityTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "task-host.db");
+        try
+        {
+            var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
+            var binding = CreateBinding(runId: "host-run-1", taskId: "host-task-1", allowedSourceIds: []);
+            await ledger.RegisterRunAsync(binding);
+            var task = await ledger.CreateTaskRunAsync(binding.RunId, "host-task-run-1", "host-main-1");
+            Assert(task.TaskId == binding.TaskId && task.Attempt == binding.Attempt,
+                "Broker-owned task bootstrap derives task identity and attempt from the registered run authority.");
+
+            var worker = await ledger.RegisterTaskAgentAsync(task.TaskRunId, "host-planner-1", "Planner", task.MainAgentId);
+            Assert(worker.Role == "Planner" && worker.ParentAgentId == task.MainAgentId && worker.LeaseEpoch == 1,
+                "Broker registers a typed worker as a direct child of Main.");
+            await ExpectThrowsAsync<InvalidOperationException>(
+                () => ledger.RegisterTaskAgentAsync(task.TaskRunId, "host-planner-2", "Planner", task.MainAgentId),
+                "Broker rejects duplicate worker roles.");
+
+            var mainSession = await ledger.IssueTaskAgentSessionAsync(
+                task.TaskRunId, task.MainAgentId, 12001, DateTimeOffset.UtcNow.AddSeconds(-2),
+                "native-main-session", "host-instance-1");
+            var workerSession = await ledger.IssueTaskAgentSessionAsync(
+                task.TaskRunId, worker.AgentId, 12002, DateTimeOffset.UtcNow.AddSeconds(-2),
+                "native-planner-session", "host-instance-1");
+            Assert(mainSession.LeaseEpoch == 1 && workerSession.LeaseEpoch == 1 &&
+                   mainSession.SessionBindingDigest != workerSession.SessionBindingDigest,
+                "Broker issues distinct unguessable leases bound to process, start time, native session and host instance.");
+
+            var checkpoint = new BrokerTaskCheckpoint(
+                SchemaVersion: 1,
+                TaskRunId: task.TaskRunId,
+                TaskId: task.TaskId,
+                RunId: task.RunId,
+                Attempt: task.Attempt,
+                AgentId: task.MainAgentId,
+                Role: "Main",
+                AgentLeaseEpoch: mainSession.LeaseEpoch,
+                CheckpointSequence: 1,
+                Phase: "planning",
+                Objective: "Persist a broker-issued main-agent checkpoint.",
+                CompletedItems: [],
+                NextActions: ["continue-host-integration"],
+                OpenQuestions: [],
+                Decisions: [],
+                FileClaims: [],
+                AcceptanceCriteria: ["checkpoint-is-verified"],
+                TestResults: [],
+                EvidenceSnapshotIds: [],
+                RepositoryCommit: null,
+                WorktreePatchDigest: null,
+                ResourceUse: new BrokerTaskResourceUse(0, 0, 1, 1),
+                CreatedAtUtc: DateTimeOffset.UtcNow);
+            var envelope = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                schemaVersion = 1,
+                taskId = task.TaskId,
+                runId = task.RunId,
+                attempt = task.Attempt,
+                operationId = Guid.NewGuid(),
+                bindingDigest = binding.Digest,
+                operation = BrokerOperations.TaskCheckpointAppend,
+                arguments = new { checkpoint }
+            }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var parsed = BrokerWireCodec.Parse(envelope);
+            Assert(parsed.IsValid && parsed.Request is not null,
+                "Host-generated checkpoint request passes the strict broker wire codec.");
+            var appended = await ledger.AppendTaskCheckpointAsync(parsed.Request!, mainSession);
+            Assert(appended.Disposition == BrokerLedgerDisposition.Executed,
+                "A broker-issued ACP session can append a checkpoint through the authorized transaction.");
+
+            Assert(await ledger.RevokeTaskAgentSessionAsync(task.TaskRunId, workerSession),
+                "Worker lease can be revoked by its trusted host context.");
+            Assert(await ledger.RevokeTaskAgentSessionAsync(task.TaskRunId, mainSession),
+                "Main lease can be revoked by its trusted host context.");
+            var staleReplay = await ledger.AppendTaskCheckpointAsync(parsed.Request!, mainSession);
+            Assert(staleReplay.Disposition == BrokerLedgerDisposition.Denied &&
+                   staleReplay.Authorization?.Reason == BrokerDenyReason.AgentSessionMismatch,
+                "A revoked main session cannot replay a checkpoint mutation.");
+
+            var verification = await ledger.VerifyTaskJournalChainAsync(task.TaskRunId);
+            Assert(verification.IsValid && verification.VerifiedEntries >= 10,
+                "Task creation, agent registration, lease lifecycle and checkpoint form one verified v2 journal chain.");
+            Assert(await ledger.ClassifyTaskJournalRecoveryAsync(task.TaskRunId) ==
+                   BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "A task with no active agent lease is classified for recovery rather than silently resumed.");
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
+        where TException : Exception
+    {
+        try
+        {
+            await action().ConfigureAwait(false);
+        }
+        catch (TException)
+        {
+            Assert(true, message);
+            return;
+        }
+        Assert(false, $"{message} Expected {typeof(TException).Name}.");
+    }
     private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false, string taskId = "task-1")
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
