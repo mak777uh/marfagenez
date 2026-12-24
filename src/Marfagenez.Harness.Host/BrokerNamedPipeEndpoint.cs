@@ -177,6 +177,21 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 var acknowledgement = Encoding.ASCII.GetBytes("{\"version\":1,\"accepted\":true}\n");
                 await server.WriteAsync(acknowledgement, cancellationToken).ConfigureAwait(false);
                 await server.FlushAsync(cancellationToken).ConfigureAwait(false);
+
+                // Do not bind a broker actor to a stdio child until the MCP handshake
+                // and closed tools/list have completed. A child that exits during a
+                // modern/legacy compatibility retry is disconnected and the same
+                // pipe instance accepts the retry process.
+                var readyLine = await ReadBoundedLineAsync(server, MaximumHandshakeBytes, cancellationToken)
+                    .ConfigureAwait(false);
+                if (!ValidateReadyFrame(readyLine))
+                {
+                    DisconnectIfConnected(server);
+                    peer.Dispose();
+                    peer = null;
+                    continue;
+                }
+
                 _server = null;
                 var acceptedPeer = peer;
                 peer = null;
@@ -230,6 +245,30 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 buffer.WriteByte(one[0]);
         }
         throw new InvalidDataException("Broker pipe handshake exceeds its byte limit.");
+    }
+
+    private static bool ValidateReadyFrame(byte[] bytes)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions
+            {
+                AllowTrailingCommas = false,
+                CommentHandling = JsonCommentHandling.Disallow,
+                MaxDepth = 4
+            });
+            var root = document.RootElement;
+            return root.ValueKind == JsonValueKind.Object &&
+                root.EnumerateObject().Count() == 2 &&
+                root.TryGetProperty("version", out var version) &&
+                version.TryGetInt32(out var versionNumber) && versionNumber == 1 &&
+                root.TryGetProperty("ready", out var ready) &&
+                ready.ValueKind == JsonValueKind.True;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     private static bool ValidateHandshake(byte[] bytes, string expectedNonce)
