@@ -175,3 +175,17 @@ A self-contained `win-x64` executable project now exists at `src/Marfagenez.Harn
 `BrokerMcpGatewayStager.StageAsync` now copies a trusted host-published Gateway package into a new `broker-gateway` directory inside one AppContainer workspace and returns the explicit ACP v1 stdio server configuration. It rejects reparse points, path escapes, pre-existing staging destinations, empty/oversized packages, more than 128 files, and packages larger than 256 MiB; it records SHA-256 for each staged file and verifies the copied bytes. The returned environment contains only the local pipe name and bootstrap nonce; command-line arguments remain empty.
 
 Windows tests verify executable/dependency copying, path placement, hashes, ACP config, overwrite refusal and missing-executable rejection. This helper is not yet invoked by `BrokerBackedHarnessGroup`; the runtime still needs to create the endpoint before ACP start, call the stager, add the returned config to `McpServers`, retain the pending connection, and start the RPC loop only after the lease is issued and revalidated. Package source must be a trusted host-published directory; this helper is not a general-purpose untrusted archive extractor and does not claim handle-relative TOCTOU protection.
+
+
+## Host-side Broker tool dispatch (2026-12-24)
+
+The Host now has a per-agent `BrokerGatewayRpcDispatcher` that binds the authenticated connection to the trusted agent ID captured by the Host, rechecks OS process identity and live broker lease before opening the RPC loop, and routes each bounded request through `BrokerBackedHarnessGroup`. The group rechecks current authority on every call.
+
+- `evidence.read` derives task/run/attempt/binding digest from the broker-created task context. `BrokerEvidenceSnapshotStore` rechecks the actor's current lease epoch and session-binding digest inside the same SQLite transaction as the evidence authorization/read/audit operation.
+- `task.checkpoint.append` accepts only the checkpoint content payload. The Host injects task/run/attempt, agent ID, role, lease epoch, binding digest and operation ID from trusted state, validates the canonical journal record, and routes it through the existing transactional/idempotent checkpoint writer. The supplied checkpoint timestamp is treated as payload data so identical operation IDs remain replay-stable.
+- `task.describe` currently returns `TASK_DESCRIPTION_UNAVAILABLE`; task objective/scope/acceptance metadata is not yet durably stored in the broker run binding, and the handler deliberately does not fabricate it.
+- Unknown tool names, invalid argument shapes and missing/revoked leases fail closed. Error responses do not echo exception text.
+
+Windows integration tests exercise the AppContainer child handshake before `session/new` returns, then start the dispatcher only after the actor lease is issued, perform a real named-pipe RPC request, verify the unavailable task-description result, and confirm clean disconnect. Broker-backed tests cover actor-bound evidence read, checkpoint append with host-derived identity, and idempotent replay.
+
+**Still not complete:** `BrokerBackedHarnessGroup` does not yet create/stage the Gateway endpoint/config automatically or own the pending-to-active connection lifecycle. The Gateway executable is not yet registered with Goose in production. The task description persistence path and real Goose tool-call conformance remain open.
