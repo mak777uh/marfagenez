@@ -15,8 +15,9 @@ internal static class WindowsRelativeOpenProbe
     private const uint FileReadAttributes = 0x00000080;
     private const uint Synchronize = 0x00100000;
     private const uint ShareRead = 0x00000001;
-    private const uint ShareWrite = 0x00000002;
-    private const uint ShareDelete = 0x00000004;
+    private const uint FileAttributeDirectory = 0x00000010;
+    private const uint FileAttributeReparsePoint = 0x00000400;
+    private const int FileAttributeTagInfoClass = 9;
     private const uint FileOpen = 1;
     private const uint FileOpenReparsePoint = 0x00200000;
     private const uint FileNonDirectoryFile = 0x00000040;
@@ -66,6 +67,7 @@ internal static class WindowsRelativeOpenProbe
             parentDirectory.DangerousAddRef(ref addRefSucceeded);
             try
             {
+                VerifyHandleAttributes(parentDirectory, requireDirectory: true, requireSingleLink: false);
                 var status = NtCreateFile(
                     out var rawHandle,
                     FileReadData | FileReadAttributes | Synchronize,
@@ -73,7 +75,7 @@ internal static class WindowsRelativeOpenProbe
                     out _,
                     IntPtr.Zero,
                     0,
-                    ShareRead | ShareWrite | ShareDelete,
+                    ShareRead,
                     FileOpen,
                     FileOpenReparsePoint | FileNonDirectoryFile | FileSynchronousIoNonAlert,
                     IntPtr.Zero,
@@ -83,7 +85,18 @@ internal static class WindowsRelativeOpenProbe
                     var error = unchecked((int)RtlNtStatusToDosError(status));
                     throw new Win32Exception(error, $"NtCreateFile failed (NTSTATUS 0x{status:X8}).");
                 }
-                return new SafeFileHandle(rawHandle, ownsHandle: true);
+
+                var child = new SafeFileHandle(rawHandle, ownsHandle: true);
+                try
+                {
+                    VerifyHandleAttributes(child, requireDirectory: false, requireSingleLink: true);
+                    return child;
+                }
+                catch
+                {
+                    child.Dispose();
+                    throw;
+                }
             }
             finally
             {
@@ -95,6 +108,29 @@ internal static class WindowsRelativeOpenProbe
             Marshal.FreeHGlobal(attributesBuffer);
             Marshal.FreeHGlobal(unicodeName);
             Marshal.FreeHGlobal(nameBuffer);
+        }
+    }
+
+    private static void VerifyHandleAttributes(SafeFileHandle handle, bool requireDirectory, bool requireSingleLink)
+    {
+        if (!GetFileInformationByHandleEx(
+                handle, FileAttributeTagInfoClass, out var information,
+                (uint)Marshal.SizeOf<FileAttributeTagInfo>()))
+            throw new Win32Exception(Marshal.GetLastWin32Error(),
+                "GetFileInformationByHandleEx(FileAttributeTagInfo) failed.");
+
+        if ((information.FileAttributes & FileAttributeReparsePoint) != 0)
+            throw new InvalidDataException("Handle-relative opens reject reparse points.");
+        var isDirectory = (information.FileAttributes & FileAttributeDirectory) != 0;
+        if (isDirectory != requireDirectory)
+            throw new InvalidDataException("Handle-relative open returned an unexpected filesystem object type.");
+        if (requireSingleLink)
+        {
+            if (!GetFileInformationByHandle(handle, out var identity))
+                throw new Win32Exception(Marshal.GetLastWin32Error(),
+                    "GetFileInformationByHandle failed while checking link count.");
+            if (identity.NumberOfLinks != 1)
+                throw new InvalidDataException("Handle-relative artifact opens reject files with multiple hard links.");
         }
     }
 
@@ -143,6 +179,42 @@ internal static class WindowsRelativeOpenProbe
     {
         public IntPtr Status;
         public UIntPtr Information;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandle(
+        SafeFileHandle file,
+        out ByHandleFileInformation information);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ByHandleFileInformation
+    {
+        public uint FileAttributes;
+        public System.Runtime.InteropServices.ComTypes.FILETIME CreationTime;
+        public System.Runtime.InteropServices.ComTypes.FILETIME LastAccessTime;
+        public System.Runtime.InteropServices.ComTypes.FILETIME LastWriteTime;
+        public uint VolumeSerialNumber;
+        public uint FileSizeHigh;
+        public uint FileSizeLow;
+        public uint NumberOfLinks;
+        public uint FileIndexHigh;
+        public uint FileIndexLow;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(
+        SafeFileHandle file,
+        int fileInformationClass,
+        out FileAttributeTagInfo information,
+        uint bufferSize);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileAttributeTagInfo
+    {
+        public uint FileAttributes;
+        public uint ReparseTag;
     }
 
     [DllImport("ntdll.dll")]
