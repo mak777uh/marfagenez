@@ -1,6 +1,6 @@
 # Wave 0 + нормальный контур — отчёт о срезе (2026-12-25)
 
-**Статус:** `in_progress_after_audit`; Wave 0 не закрыт полностью, но значительная часть исправлена и проверена.
+**Статус:** `in_progress_after_audit`; Wave 0 не закрыт полностью, но большая часть исправлена и проверена.
 **Коммит-база:** `8bd9bd4c4` + незакоммиченные изменения этого среза (см. git log).
 **Данные:** `C:\MarfagenezData\workbench.db` (миграция v2 выполнена на копии старой БД), Lean 4.33.1 / elan 4.5.0 / Lake 5.0.0.
 
@@ -13,12 +13,15 @@
 - **Kill-mid-transaction failpoints:** `work_claim_before_commit`, `artifact_after_temp_before_move`, `artifact_after_move_before_commit`; тесты подтверждают откат claim и отсутствие DB-строки при убийстве после CAS move, с обнаружением orphan.
 - **Оставшиеся LogEvent-мутации:** math/lit/resource/experiment/impact/adapter/checkpoint/cabinet/work-add переведены на event в той же транзакции.
 - **Docs:** добавлены статусные баннеры в README/KERNEL/BASELINE/RISK-REGISTER/ARCHITECTURE-PLAN/AGENTS; ARCHITECTURE-PLAN помечен как исторический/архивный; `environment-manifest.status` обновлён. `audits/ARCHIVE.md` — архив старых аудитов; PR #125/#120 закрыты.
+- **Audit parser:** Markdown-блоки вместо строк; fenced code blocks пропускаются (на off-target dogfood: 119 логических блоков вместо 151 строк), append-only `disposition_history`, команда `audit history`; migration v3.
+- **Acceptance/result:** `work add --acceptance`, `work done --result-ref`; поля видны в `work show` (колонки из migration v2).
+- **Queue as data:** `scripts/import-normal-contour-queue.ps1` импортирует Wave0/C1–C10 в Workbench goal table; в `C:\MarfagenezData\workbench.db` теперь есть 11 goals; `goal next` → `g-wave0`.
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **94 Workbench + 57 role + 70 stress = 221 PASS**.
+- `scripts/verify-workbench.ps1`: **97 Workbench + 57 role + 70 stress = 224 PASS**.
 - `run.ps1 verify`: **exit 0** после всех изменений, включая local NTFS guard.
-- Реальный параллельный claim: 8 процессов → 1 winner.
+- Реальный параллельный claim: 8 процессов → 1 winner; off-target dogfood через новый parser — 119 blocks / 119 covered.
 - Duplicate message: 8 процессов → 1 копия.
 - `backup`/`restore` — PASS; `artifact audit` — PASS; kill claim/artifact — PASS.
 - Копия production-БД в `C:\MarfagenezData` мигрирована до v2; `mzf status` открывает её.

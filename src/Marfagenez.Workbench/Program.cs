@@ -149,9 +149,10 @@ public static partial class WorkbenchCli
             "ingest" => AuditIngest(connection, args.Skip(1).ToList(), options),
             "list" => AuditList(connection),
             "blocks" => AuditBlocks(connection, args.Skip(1).ToList()),
+            "history" => AuditHistory(connection, args.Skip(1).ToList()),
             "dispose" => AuditDispose(connection, args.Skip(1).ToList(), options),
             "coverage" => AuditCoverage(connection, args.Skip(1).ToList()),
-            "close" => AuditClose(connection, args.Skip(1).ToList()),
+            "close" => AuditClose(connection, args.Skip(1).ToList(), options),
             _ => Unknown("audit " + args[0])
         };
     }
@@ -159,6 +160,7 @@ public static partial class WorkbenchCli
     private static int AuditIngest(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: audit ingest <path> [--id ID] [--title TITLE]");
+        RequireExplicitActor(options);
         var path = Path.GetFullPath(args[0]);
         if (!File.Exists(path)) throw new FileNotFoundException("audit file not found", path);
         var text = File.ReadAllText(path);
@@ -195,24 +197,21 @@ public static partial class WorkbenchCli
 
         var ordinal = 0;
         var blocks = 0;
-        var lineNumber = 0;
-        foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
+        foreach (var parsed in ParseAuditBlocks(text))
         {
-            lineNumber++;
-            if (!IsSubstantiveLine(line)) continue;
             ordinal++;
             blocks++;
             var blockId = $"{auditId}-b{ordinal:D4}";
-            var trimmed = line.Trim();
             using var cmd = connection.CreateCommand();
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO audit_block(id,audit_id,ordinal,line_start,line_end,text_sha256,text) VALUES(@id,@audit,@ordinal,@line,@line,@sha,@text)";
+            cmd.CommandText = "INSERT INTO audit_block(id,audit_id,ordinal,line_start,line_end,text_sha256,text) VALUES(@id,@audit,@ordinal,@lineStart,@lineEnd,@sha,@text)";
             cmd.Parameters.AddWithValue("@id", blockId);
             cmd.Parameters.AddWithValue("@audit", auditId);
             cmd.Parameters.AddWithValue("@ordinal", ordinal);
-            cmd.Parameters.AddWithValue("@line", lineNumber);
-            cmd.Parameters.AddWithValue("@sha", Sha256(trimmed));
-            cmd.Parameters.AddWithValue("@text", trimmed);
+            cmd.Parameters.AddWithValue("@lineStart", parsed.LineStart);
+            cmd.Parameters.AddWithValue("@lineEnd", parsed.LineEnd);
+            cmd.Parameters.AddWithValue("@sha", Sha256(parsed.Text));
+            cmd.Parameters.AddWithValue("@text", parsed.Text);
             cmd.ExecuteNonQuery();
         }
         LogEvent(connection, "audit.ingested", JsonSerializer.Serialize(new { audit_id = auditId, sha256 = sha, blocks }), transaction);
@@ -246,6 +245,7 @@ public static partial class WorkbenchCli
     private static int AuditDispose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: audit dispose <block-id> <verdict> --rationale TEXT");
+        RequireExplicitActor(options);
         var blockId = args[0];
         var verdict = args[1].ToLowerInvariant();
         if (!Verdicts.Contains(verdict)) throw new ArgumentException("verdict must be accept|modify|reject|defer|verify|not_applicable");
@@ -257,14 +257,25 @@ public static partial class WorkbenchCli
         if (Scalar(connection, "SELECT COUNT(*) FROM audit_closure WHERE audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId!)) != 0)
             throw new InvalidOperationException("audit is closed; dispositions are immutable");
         using var transaction = BeginWrite(connection);
+        var now = Now();
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO disposition(block_id,verdict,rationale,created_at) VALUES(@id,@v,@r,@now) ON CONFLICT(block_id) DO UPDATE SET verdict=excluded.verdict, rationale=excluded.rationale, created_at=excluded.created_at";
         cmd.Parameters.AddWithValue("@id", blockId);
         cmd.Parameters.AddWithValue("@v", verdict);
         cmd.Parameters.AddWithValue("@r", rationale);
-        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.Parameters.AddWithValue("@now", now);
         cmd.ExecuteNonQuery();
+        using (var history = connection.CreateCommand())
+        {
+            history.Transaction = transaction;
+            history.CommandText = "INSERT INTO disposition_history(block_id,verdict,rationale,created_at) VALUES(@id,@v,@r,@now)";
+            history.Parameters.AddWithValue("@id", blockId);
+            history.Parameters.AddWithValue("@v", verdict);
+            history.Parameters.AddWithValue("@r", rationale);
+            history.Parameters.AddWithValue("@now", now);
+            history.ExecuteNonQuery();
+        }
         LogEvent(connection, "audit.disposed", JsonSerializer.Serialize(new { block_id = blockId, verdict }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, block_id = blockId, verdict, rationale });
@@ -284,9 +295,10 @@ public static partial class WorkbenchCli
         return missing.Count == 0 ? 0 : 1;
     }
 
-    private static int AuditClose(SqliteConnection connection, List<string> args)
+    private static int AuditClose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: audit close <audit-id>");
+        RequireExplicitActor(options);
         var auditId = args[0];
         var total = Scalar(connection, "SELECT COUNT(*) FROM audit_block WHERE audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
         var covered = Scalar(connection, "SELECT COUNT(*) FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE b.audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
@@ -333,6 +345,13 @@ public static partial class WorkbenchCli
         if (row is null) throw new ArgumentException("actor cabinet not found");
         if (!string.Equals((string)row[0]!, "main", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("only Main may edit the goal queue; workers may send a proposal to Main");
+    }
+
+    private static void RequireExplicitActor(Dictionary<string, string> options)
+    {
+        if (options.ContainsKey("cabinet") || options.ContainsKey("system") ||
+            string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase)) return;
+        throw new InvalidOperationException("explicit actor required: --cabinet CABINET or --system / MZF_ACTOR=system");
     }
 
     private static void RequireRoleActor(SqliteConnection connection, Dictionary<string, string> options, params string[] allowedRoles)
@@ -544,6 +563,7 @@ public static partial class WorkbenchCli
         if (!args[0].Equals("create", StringComparison.OrdinalIgnoreCase))
             return Unknown("cabinet " + args[0]);
         if (args.Count != 2) throw new ArgumentException("usage: cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID]");
+        RequireExplicitActor(options);
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "cab-" + Guid.NewGuid().ToString("N")[..8];
         var role = options.GetValueOrDefault("role") ?? "worker";
         var home = Path.GetDirectoryName(connection.DataSource) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -603,15 +623,17 @@ public static partial class WorkbenchCli
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "w-" + Guid.NewGuid().ToString("N")[..8];
         var role = options.GetValueOrDefault("role") ?? throw new ArgumentException("--role is required");
         var goal = options.GetValueOrDefault("goal");
+        var acceptance = options.GetValueOrDefault("acceptance");
         var now = Now();
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
-        cmd.CommandText = "INSERT INTO work_item(id,goal_id,title,role,status,created_at,updated_at) VALUES(@id,@goal,@title,@role,'queued',@now,@now)";
+        cmd.CommandText = "INSERT INTO work_item(id,goal_id,title,role,status,acceptance_criteria,created_at,updated_at) VALUES(@id,@goal,@title,@role,'queued',@acceptance,@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@goal", (object?)goal ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@title", args[0]);
         cmd.Parameters.AddWithValue("@role", role);
+        cmd.Parameters.AddWithValue("@acceptance", (object?)acceptance ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", now);
         cmd.ExecuteNonQuery();
         LogEvent(connection, "work.added", JsonSerializer.Serialize(new { id, goal, role }), transaction);
@@ -634,9 +656,9 @@ public static partial class WorkbenchCli
     private static int WorkShow(SqliteConnection connection, List<string> args)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work show <id>");
-        var row = QuerySingle(connection, "SELECT id,title,role,status,owner_cabinet,attempt_no,lease_until,goal_id,created_at,updated_at FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        var row = QuerySingle(connection, "SELECT id,title,role,status,owner_cabinet,attempt_no,lease_until,goal_id,created_at,updated_at,acceptance_criteria,result_ref FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
         if (row is null) throw new ArgumentException("work item not found");
-        WriteJson(new { id = row[0], title = row[1], role = row[2], status = row[3], owner_cabinet = row[4], attempt_no = row[5], lease_until = row[6], goal_id = row[7], created_at = row[8], updated_at = row[9] });
+        WriteJson(new { id = row[0], title = row[1], role = row[2], status = row[3], owner_cabinet = row[4], attempt_no = row[5], lease_until = row[6], goal_id = row[7], created_at = row[8], updated_at = row[9], acceptance_criteria = row[10], result_ref = row[11] });
         return 0;
     }
 
@@ -701,6 +723,7 @@ public static partial class WorkbenchCli
     private static int WorkHeartbeat(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work heartbeat <id> [--cabinet CABINET] [--lease-seconds N]");
+        RequireExplicitActor(options);
         var leaseSeconds = 600;
         if (options.TryGetValue("lease-seconds", out var leaseValue) && (!int.TryParse(leaseValue, out leaseSeconds) || leaseSeconds <= 0))
             throw new ArgumentException("--lease-seconds must be a positive integer");
@@ -883,7 +906,8 @@ public static partial class WorkbenchCli
 
     private static int WorkSetStatus(SqliteConnection connection, List<string> args, string status, Dictionary<string, string> options)
     {
-                if (args.Count != 1) throw new ArgumentException("usage: work " + status + " <id>");
+        if (args.Count != 1) throw new ArgumentException("usage: work " + status + " <id>");
+        RequireExplicitActor(options);
         var work = QuerySingle(connection, "SELECT owner_cabinet,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
         if (work is null) throw new ArgumentException("work item not found");
         if ((string)work[1]! != "running") throw new InvalidOperationException("only a running work item can be completed, failed or cancelled");
@@ -899,10 +923,11 @@ public static partial class WorkbenchCli
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "UPDATE work_item SET status=@s, owner_cabinet=NULL, lease_until=NULL, updated_at=@now WHERE id=@id AND status='running'";
+            cmd.CommandText = "UPDATE work_item SET status=@s, owner_cabinet=NULL, lease_until=NULL, result_ref=COALESCE(@result,result_ref), updated_at=@now WHERE id=@id AND status='running'";
             cmd.Parameters.AddWithValue("@s", status);
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.Parameters.AddWithValue("@id", args[0]);
+            cmd.Parameters.AddWithValue("@result", (object?)options.GetValueOrDefault("result-ref") ?? DBNull.Value);
             if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("work item is no longer running");
         }
         using (var cmd = connection.CreateCommand())
@@ -1015,6 +1040,7 @@ public static partial class WorkbenchCli
     private static int ArtifactPut(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: artifact put <path> [--kind TYPE]");
+        RequireExplicitActor(options);
         var path = Path.GetFullPath(args[0]);
         if (!File.Exists(path)) throw new FileNotFoundException("artifact file not found", path);
         var bytes = File.ReadAllBytes(path);
@@ -1229,6 +1255,7 @@ public static partial class WorkbenchCli
         }
         if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("adapter " + args[0]);
         if (args.Count != 2) throw new ArgumentException("usage: adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] [--notes TEXT]");
+        RequireExplicitActor(options);
         var id = options.GetValueOrDefault("id") ?? "h-" + Guid.NewGuid().ToString("N")[..8];
         var transports = (options.GetValueOrDefault("transports") ?? "mcp,cli").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var now = Now();
@@ -1385,6 +1412,7 @@ public static partial class WorkbenchCli
     private static int MathImportKg(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME]");
+        RequireExplicitActor(options);
         var dir = Path.GetFullPath(args[0]);
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("kg directory not found: " + dir);
         var dryRun = options.ContainsKey("dry-run");
@@ -2132,7 +2160,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 2;
+    private const int CurrentSchemaVersion = 3;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2146,6 +2174,16 @@ public static partial class WorkbenchCli
             AddColumnIfMissing(connection, transaction, "work_item", "result_ref", "TEXT");
             AddColumnIfMissing(connection, transaction, "work_item", "accepted_at", "TEXT");
             version = 2;
+        }
+        if (version < 3)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = "CREATE TABLE IF NOT EXISTS disposition_history(id INTEGER PRIMARY KEY AUTOINCREMENT, block_id TEXT NOT NULL REFERENCES audit_block(id), verdict TEXT NOT NULL, rationale TEXT NOT NULL, created_at TEXT NOT NULL);";
+                cmd.ExecuteNonQuery();
+            }
+            version = 3;
         }
         using (var cmd = connection.CreateCommand())
         {

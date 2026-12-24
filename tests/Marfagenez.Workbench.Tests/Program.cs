@@ -6,6 +6,8 @@ Directory.CreateDirectory(root);
 var db = Path.Combine(root, "workbench.db");
 var auditFile = Path.Combine(root, "mini-audit.md");
 File.WriteAllText(auditFile, "# Mini audit\n\n- First substantive claim.\n- Second substantive claim.\n");
+var fenceAuditFile = Path.Combine(root, "fence-audit.md");
+File.WriteAllText(fenceAuditFile, "# Fence audit\n\nParagraph outside fence.\n\n```\nthis is not an audit block\n```\n\n- List item outside fence.\n");
 
 var passed = 0;
 try
@@ -25,9 +27,12 @@ try
     Check("decision event", Contains(RunOut("event", "list", "--db", db), "decision.added"));
     Check("decision list", Contains(RunOut("decision", "list", "--db", db), "Use universal adapter"));
     Check("audit ingest", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"blocks\": 2"));
+    Check("audit ingest skips code fences", Contains(RunOut("audit", "ingest", fenceAuditFile, "--id", "fenceaudit", "--db", db), "\"blocks\": 2"));
+    Check("audit blocks exclude fenced text", !Contains(RunOut("audit", "blocks", "fenceaudit", "--db", db), "not an audit block"));
     Check("audit duplicate", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"existing\": true"));
     Check("audit coverage missing", Run("audit", "coverage", "testaudit", "--db", db) == 1);
     Check("dispose 1", Run("audit", "dispose", "testaudit-b0001", "accept", "--rationale", "checked", "--db", db) == 0);
+    Check("audit disposition history", Contains(RunOut("audit", "history", "testaudit-b0001", "--db", db), "\"verdict\": \"accept\""));
     Check("dispose 2", Run("audit", "dispose", "testaudit-b0002", "not_applicable", "--rationale", "meta", "--db", db) == 0);
     Check("audit coverage complete", Run("audit", "coverage", "testaudit", "--db", db) == 0);
     Check("audit close", Contains(RunOut("audit", "close", "testaudit", "--db", db), "\"closed\": true"));
@@ -118,7 +123,7 @@ try
     Check("experiment finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--actual-runtime", "50m", "--actual-cost", "small", "--db", db) == 0);
     Check("experiment runs", Contains(RunOut("experiment", "runs", "--db", db), "success"));
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
-    Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 1"));
+    Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 2"));
 }
 finally
 {
