@@ -687,6 +687,44 @@ internal static class Program
                int.TryParse(File.ReadAllText(pipeReport), out var reportedGatewayPid) &&
                reportedGatewayPid == expectedGatewayPid,
             "AppContainer gateway child completed the nonce handshake and received the broker acknowledgement.");
+
+        var mcpBinding = new BrokerRunBinding(
+            taskId: "host-mcp-task",
+            runId: "host-mcp-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-mcp-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+            });
+        await ledger.RegisterRunAsync(mcpBinding).ConfigureAwait(false);
+        await using var mcpGroup = await BrokerBackedHarnessGroup.CreateAsync(
+            ledger, mcpBinding.RunId, "host-mcp-task-run", "host-mcp-main", "host-mcp-host")
+            .ConfigureAwait(false);
+        var mcpLaunch = CreateAppContainerMockLaunchSpec("mcp-gateway-test");
+        await mcpGroup.StartMainAsync(mcpLaunch.Spec, mcpLaunch.WorkingDirectory).ConfigureAwait(false);
+        var mcpReportPath = Path.Combine(mcpLaunch.WorkingDirectory, "broker-mcp-gateway-report.json");
+        for (var attempt = 0; attempt < 400 && !File.Exists(mcpReportPath); attempt++)
+            await Task.Delay(50).ConfigureAwait(false);
+        Assert(File.Exists(mcpReportPath),
+            "ACP-launched broker MCP gateway completed task.describe and checkpoint.append.");
+        using (var mcpReport = JsonDocument.Parse(File.ReadAllText(mcpReportPath)))
+        {
+            var report = mcpReport.RootElement;
+            Assert(!report.TryGetProperty("error", out var gatewayError),
+                "Broker MCP gateway integration did not report an error: " +
+                (gatewayError.ValueKind == JsonValueKind.Undefined ? string.Empty : gatewayError.GetString()));
+            var taskDescription = report.GetProperty("taskDescription");
+            Assert(taskDescription.GetProperty("taskId").GetString() == "host-mcp-task" &&
+                   taskDescription.GetProperty("runId").GetString() == "host-mcp-run" &&
+                   taskDescription.GetProperty("agents").EnumerateArray()
+                       .Any(agent => agent.GetProperty("role").GetString() == "Main"),
+                "task.describe returns broker-derived task identity and Main agent state.");
+            Assert(report.GetProperty("checkpointAppend").GetProperty("disposition").GetString() == "Executed",
+                "task.checkpoint.append commits through the broker journal with host-derived actor identity.");
+        }
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
