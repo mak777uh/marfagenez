@@ -832,6 +832,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 await runtime.DisposeAsync().ConfigureAwait(false);
             else if (connection is not null)
                 await connection.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                pending.AcceptCancellation.Dispose();
+            }
             throw;
         }
     }
@@ -860,8 +868,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 var connection = await pending.AcceptTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
                 await connection.DisposeAsync().ConfigureAwait(false);
             }
-            catch (Exception exception) when (exception is OperationCanceledException or TimeoutException or
-                                               ObjectDisposedException or IOException)
+            catch (Exception)
             {
             }
         }
