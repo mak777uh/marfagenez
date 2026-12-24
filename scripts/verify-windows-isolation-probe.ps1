@@ -24,6 +24,7 @@ if (-not $r.BrokerIpc.HandshakeVerified -or -not $r.BrokerIpc.ClientPidMatches -
 Write-Host '[PASS] AppContainer named-pipe peer is bound to the OS-reported PID, creation time, package SID and exact Job Object.'
 Write-Host '[PASS] Broker pipe is local-only, package-SID-only, and rejects a same-user non-AppContainer peer after OS identity inspection.'
 
+if (-not $r.JobEmptyBeforeWorkspaceCleanup) { throw 'AppContainer Job Object remained active before workspace cleanup.' }
 if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.WorkspaceWriteSucceeded -or
     -not $r.WorkspaceAcl.OutsideReadDenied -or -not $r.WorkspaceAcl.OutsideWriteDenied -or
     -not $r.WorkspaceAcl.OutsideWriteTargetAbsent -or
