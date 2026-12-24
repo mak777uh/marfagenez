@@ -12,7 +12,7 @@ The AppContainer child connects to the full-trust host's ordinary local pipe nam
 - process creation FILETIME equals the retained original process handle's creation time;
 - the process token contains the exact expected AppContainer package SID;
 - the client belongs to the exact Job Object assigned at process creation;
-- the bounded handshake completed.
+- the bounded handshake completed; and the Job Object is confirmed to have zero active processes before the disposable workspace is removed.
 
 The pipe rejects remote clients by configuration and uses an unguessable per-run name. The probe does not yet prevent a same-user process from causing denial of service by racing the random pipe name; it proves rejection of a connected non-AppContainer peer, not resistance to hostile same-user pipe squatting. Remote connection attempts, cross-agent races, malicious framing and reconnect after host restart remain open.
 
