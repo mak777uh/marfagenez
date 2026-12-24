@@ -16,7 +16,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private const int SecurityDescriptorRevision = 1;
     private const string ClientHello = "MFZIPC01";
     private const string ServerAck = "MFZACK01";
-    private readonly NamedPipeServerStream _server;
+    private NamedPipeServerStream _server;
 
     private AppContainerPipeProbe(string pipeName, NamedPipeServerStream server)
     {
@@ -25,6 +25,12 @@ internal sealed class AppContainerPipeProbe : IDisposable
     }
 
     internal string ClientPipeName { get; }
+
+    private void ReplaceServer(NamedPipeServerStream replacement)
+    {
+        _server = replacement;
+    }
+
 
     internal sealed record Report(
         bool HandshakeVerified,
@@ -80,6 +86,21 @@ internal sealed class AppContainerPipeProbe : IDisposable
                 var server = new NamedPipeServerStream(PipeDirection.InOut, true, false, handle);
                 var probe = new AppContainerPipeProbe(pipeName, server);
                 probe.AssertSameUserNonAppContainerPeerRejected(expectedJobHandle);
+
+                // Recreate the listening instance after rejecting the same-user peer.
+                // This avoids relying on reconnect semantics of a just-disconnected handle.
+                server.Dispose();
+                var replacementHandle = CreateNamedPipeW(fullName,
+                    PipeAccessDuplex | FileFlagOverlapped,
+                    PipeRejectRemoteClients,
+                    1, 4096, 4096, 10_000, attributesPointer);
+                if (replacementHandle.IsInvalid)
+                {
+                    var error = Marshal.GetLastWin32Error();
+                    replacementHandle.Dispose();
+                    throw new Win32Exception(error, "CreateNamedPipeW(replacement instance) failed.");
+                }
+                probe.ReplaceServer(new NamedPipeServerStream(PipeDirection.InOut, true, false, replacementHandle));
                 return probe;
             }
             finally
