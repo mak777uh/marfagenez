@@ -63,3 +63,47 @@
 - Проверить, не переусложнены ли предложенные P0/P1; что можно свести к одному механизму (например, goals = work items с типами?) без потери управляемости.
 - Предложить, как Main восстанавливает приоритеты и решения после сжатия собственного контекста и как измерять, что очередь не теряет пункты.
 - Оценить первый Lean/MathObject-пилот и границу между Workbench-инфраструктурой и математикой.
+
+---
+
+## Дополнения после `EXT-AUDIT-AGENT-WORKBENCH-002` (2026-12-24)
+
+Принято по [разбору второго раунда](audits/2026-12-24-audit-round-2-disposition.md). Первый присланный «аудит» относился к чужому репозиторию `MindOfqc/agent-workbench` и отклонён целиком как `out_of_scope`.
+
+### P0 — добавить до реализации Workbench
+
+- [ ] **G0.4 — Trusted identity/journal contract.** При заморозке security явно определить `agent_id`/`cabinet_id`: invite-файл в workspace + env `MZF_CABINET`/`MZF_HOME`, identity — данные журнала, не auth. Ревизовать journal-контракт, который сейчас выводит actor из authenticated ACP binding.
+- [ ] **G0.5 — Нормализовать Audit Ledger.** Замкнутый enum (`accept|modify|reject|defer|verify|navigation`) + rationale; блоки markdown-AST + sha256; покрытие — set difference кодом; мигрировать 131 строку первого разбора. Закрыть этот аудит через ledger со 100% покрытием как dogfooding.
+- [ ] **G0.6 — Host manifest.** Записать локальные .NET 10.0.405, Python 3.14.11, Lean 4.33.1, PowerShell 7.7.1, ОС/архитектуру; исправить `environment-manifest.json` (статус `declared_not_yet_observed_on_user_machine`). Не путать с CI-пинами.
+- [ ] **G0.7 — ADR заморозки.** #125/#120 заморозить; security-код — optional hardened профиль, не удалять; **обязателен trusted-вариант Goose-probe** (без AppContainer), иначе теряется единственный real-harness conformance.
+- [ ] **G0.8 — Исправить карту/факты.** Добавить `recovered-historical-intake/2026-12-24/` и `providers/`; зафиксировать: в `science/results/` только EXP-001 baseline, EXP-002 без JSON-протокола; EXP-003/004 — протоколы/конфиги. Принятые исправления внести в следующий бриф/план.
+
+### P1 — уточнения Workbench v0
+
+- [ ] **G1.1a** Один C#-проект `Marfagenez.Workbench`, один exe `mzf` (CLI/MCP stdio); official MCP C# SDK pinned; net10.
+- [ ] **G1.1b** Приглашение: invite-файл в workspace (`cabinet_id`, `role`, db path) + env; Main создаёт `cabinet.create`; identity — claimed запись журнала, не security.
+- [ ] **G1.1c** Данные вне Git: `%MARFAGENEZ_HOME%/{workbench.db, cas/, workspaces/, invites/}`; SQLite WAL, single-writer, `BEGIN IMMEDIATE`, `busy_timeout`; append-only hash-chain events + проекции; backup/restore drill; внешний якорь head-хэша (Git-тег) — проверить необходимость в P1.
+- [ ] **G1.2a** Goals — плоская таблица + deps-рёбра + cycle-check; WorkItems ссылкой на goal; `next` = ready ∧ deps done → (priority, aging, created_at); aging против starvation; reorder = priority + decision record. Не DAG-фреймворк.
+- [ ] **G1.2b** FSM ≤7 состояний: proposed→ready→claimed→in_progress→review→accepted/rejected/cancelled; `stale` — флаг, не состояние; claim CAS через `UPDATE ... WHERE revision=?`; reviewer≠author; worktree на claim; file-claims advisory + UNIQUE.
+- [ ] **G1.3** Durable mailbox/сообщения: типы, offline, ack, dedup UNIQUE(id); heartbeat = timestamp checkpoint; timeout → `stale` (не `dead`); эскалация reminder→reassign→Main. Handoff атомарен.
+- [ ] **G1.4** Write-once CAS artifacts; artifact publication staging→fsync→rename→DB commit; overwrite/hash mismatch → FAIL; evidence с locator.
+- [ ] **G1.5** Checkpoint/bundle v0: role, mission, WorkItem (acceptance/deps/status), next step, unread inbox, 5–10 refs, cursor, constraints; ≤~1500 токенов; bootstrap byte-replay 10/10; cold-start с frozen-вопросами.
+- [ ] **G1.6** Один стабильный system prefix, роль — tool-ответом (`role.assume`); тот же процесс Main может встать в роль; отдельная сессия — только другой harness/модель. Подключить DSH+второй harness (кандидат Goose trusted-probe/Codex/DSH).
+- [ ] **G1.7** 7 базовых тестов до реальных harnesses: bootstrap replay; CAS race ровно один winner; mailbox dedup+offline; artifact immutability; cold-start replay; audit coverage gate; recovery failpoints staging→rename→commit.
+
+### P1-parallel — math pilot
+
+- [ ] **G2.1a** Первый пилот: EXP-003 `CycleRecoveryBound` + нейтральный контроль EXP-004 conservation; Core Lean + Batteries **без mathlib** на первый пилот; `#print axioms`, non-vacuity, запрет sorry/native_decide, lean4checker replay. Если теорема требует mathlib — отдельный PoC cache на Win11.
+- [ ] **G2.1b** MathObject v0: canonical_form, symbols/types/units, assumptions, lean_ref (file+decl+toolchain hash), axiom audit, non-vacuity witness; maturity/review/applicability — метаданные; formal/computed/empirical/conjecture/counterexample не смешивать.
+
+### P2 — lab, literature, admin rails
+
+- [ ] **G3.4a** Лаборатория v0 = детерминированный runner (protocol JSON → worker → manifest → CAS); LLM только опциональная diagnosis/report, не исполнитель. Дизайн — Main/математик.
+- [ ] **G3.4b** Mini/big — две lanes одного runner с priority class и budget cap; после big лаборатория берёт mini первыми; big не прерывать (кроме checkpointable пауз на границе батча); aging + дневной cap mini; fair-share между математиками; protocol_version + env manifest; старые runs — pinned env, несовместимость → UNKNOWN/VOID.
+- [ ] **G3.4c** Литературный граф: критерий полезности = decision-delta; orphan → карантин; math-impacting рёбра ревьюит математик, queue-impacting — Main; библиография — прямая запись с выборочным ревью; pull `workspace.delta(cursor)`; первый шаг — ревью `recovered-historical-intake/2026-12-24/` и старого `kg/claims.jsonl`.
+- [ ] **G3.4d** Литература/эксперимент привязаны к MathObject/claim; чужие источники через OpenAlex/Crossref со snapshot в CAS; бюджет-aware; лимиты перепроверить.
+- [ ] **G3.3a** Реестр ролей сразу как данные (main/math/lab/literature/reviewer); новые роли — записью; один кабинет на агента с переключаемым role-profile.
+- [ ] **G3.6 — Main admin rails.** Изменения контура = WorkItem + acceptance-тесты + CI + decision record + revert; **изменения самих гейтов/политик — независимый review (reviewer≠author)**; owner push gate сохраняется. Main сохраняет власть, но не может тихо ослабить проверки.
+- [ ] **G3.7 — Integrity.** Write-once CAS, run manifest, append-only + hash-chain, frozen protocol hashes, single-writer, backup/restore drill, внешний якорь head-хэша (Git-тег); tamper-evident, не tamper-proof. Не называть это security-гейтом.
+- [ ] **G3.8 — First work-benchmark.** Использовать уже предрегистрированный coding-agent continuity (не изобретать новый); anti-Goodhart: sealed holdout, planted defects, независимый review; метрика U — эвристика, не доказательство.
+- [ ] **G3.9 — Метрики v0:** cold-start 10/10; lost/duplicate messages 0/0; tokens to first useful action (где есть usage, иначе tool-calls proxy); math provenance 100% accepted; coordination overhead vs single-agent baseline.
