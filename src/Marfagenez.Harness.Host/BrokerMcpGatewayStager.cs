@@ -120,7 +120,8 @@ public static class BrokerMcpGatewayStager
                 Environment = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["MFZ_BROKER_PIPE"] = pipeName,
-                    ["MFZ_BROKER_NONCE"] = nonce
+                    ["MFZ_BROKER_NONCE"] = nonce,
+                    ["MFZ_BROKER_DIAGNOSTIC_PATH"] = Path.Combine(stagedDirectory, "gateway.diagnostic.log")
                 }
             };
             return new BrokerMcpGatewayStagingResult(stagedDirectory, config, digests);
