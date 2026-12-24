@@ -2067,20 +2067,6 @@ internal static class Program
         }
     }
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action, string message)
-        where TException : Exception
-    {
-        try
-        {
-            await action().ConfigureAwait(false);
-        }
-        catch (TException)
-        {
-            Assert(true, message);
-            return;
-        }
-        Assert(false, $"{message} Expected {typeof(TException).Name}.");
-    }
     private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false, string taskId = "task-1")
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
