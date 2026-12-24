@@ -127,6 +127,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(launchSpec);
         var appContainerContext = launchSpec.AppContainerContext;
+        PendingGateway? pendingGateway = null;
+        HarnessAgentSnapshot snapshot;
         try
         {
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -135,12 +137,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("Broker-backed main agent is already started.");
-                var packageSid = appContainerContext?.PackageSid
-                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
                 try
                 {
-                    var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
-                        cancellationToken).ConfigureAwait(false);
+                    var packageSid = appContainerContext?.PackageSid
+                        ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
+                    pendingGateway = await PrepareGatewayAsync(
+                        _task.MainAgentId, launchSpec, packageSid, cancellationToken).ConfigureAwait(false);
+                    var effectiveLaunchSpec = pendingGateway?.LaunchSpec ?? launchSpec;
+                    snapshot = await _group.StartMainAsync(_task.MainAgentId, effectiveLaunchSpec,
+                        workingDirectory, cancellationToken).ConfigureAwait(false);
                     if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
                         throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
                     var actorSession = await _ledger.IssueTaskAgentSessionAsync(
@@ -148,10 +153,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(_task.MainAgentId, actorSession);
                     _packageSids.Add(_task.MainAgentId, packageSid);
-                    return snapshot;
                 }
                 catch (Exception failure)
                 {
+                    if (pendingGateway is not null)
+                    {
+                        await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
+                        pendingGateway = null;
+                    }
                     try
                     {
                         await FailClosedCoreAsync().ConfigureAwait(false);
@@ -167,6 +176,27 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             {
                 _gate.Release();
             }
+
+            try
+            {
+                if (pendingGateway is not null)
+                    await ActivateGatewayAsync(_task.MainAgentId, pendingGateway, cancellationToken).ConfigureAwait(false);
+                else
+                    _group.CompletePendingGatewayIdentityWindow(_task.MainAgentId);
+            }
+            catch (Exception failure)
+            {
+                try
+                {
+                    await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Main gateway activation failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
+                throw;
+            }
+            return snapshot;
         }
         catch
         {
@@ -174,6 +204,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
     }
+
     public async Task<HarnessAgentSnapshot> StartWorkerAsync(
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
         CancellationToken cancellationToken = default)
