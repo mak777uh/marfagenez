@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.ComponentModel;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -97,25 +98,38 @@ public sealed class AcpProcessSession : IAsyncDisposable
         catch (Win32Exception) { }
     }
 
-    internal bool VerifyDescendantProcessIdentity(int processId, DateTimeOffset expectedStartTimeUtc)
+    internal bool VerifyDescendantProcessIdentity(int processId, DateTimeOffset expectedStartTimeUtc) =>
+        GetDescendantProcessIdentityFailure(processId, expectedStartTimeUtc) is null;
+
+    internal string? GetDescendantProcessIdentityFailure(int processId, DateTimeOffset expectedStartTimeUtc)
     {
         if (processId <= 0 || HasExited)
-            return false;
+            return "ACP_AGENT_NOT_LIVE_OR_INVALID_GATEWAY_PID";
         try
         {
             using var process = Process.GetProcessById(processId);
             if (process.HasExited)
-                return false;
-            var actualStart = new DateTimeOffset(process.StartTime.ToUniversalTime());
-            if (actualStart != expectedStartTimeUtc.ToUniversalTime())
-                return false;
-            _job.VerifyMembership(process.Handle);
-            return true;
+                return "GATEWAY_PROCESS_EXITED";
+            if (!GetProcessTimes(process.Handle, out var creation, out _, out _, out _))
+                return "GATEWAY_PROCESS_CREATION_TIME_QUERY_FAILED";
+            var actualCreationFileTime = ((long)creation.High << 32) | creation.Low;
+            var expectedCreationFileTime = expectedStartTimeUtc.UtcDateTime.ToFileTimeUtc();
+            if (actualCreationFileTime != expectedCreationFileTime)
+                return "GATEWAY_PROCESS_CREATION_TIME_MISMATCH";
+            try
+            {
+                _job.VerifyMembership(process.Handle);
+            }
+            catch (Win32Exception)
+            {
+                return "GATEWAY_NOT_IN_EXACT_AGENT_JOB";
+            }
+            return null;
         }
-        catch (ArgumentException) { return false; }
-        catch (InvalidOperationException) { return false; }
-        catch (Win32Exception) { return false; }
-        catch (UnauthorizedAccessException) { return false; }
+        catch (ArgumentException) { return "GATEWAY_PID_NOT_FOUND_OR_REUSED"; }
+        catch (InvalidOperationException) { return "GATEWAY_PROCESS_IDENTITY_UNAVAILABLE"; }
+        catch (Win32Exception) { return "GATEWAY_PROCESS_QUERY_DENIED"; }
+        catch (UnauthorizedAccessException) { return "GATEWAY_PROCESS_QUERY_UNAUTHORIZED"; }
     }
 
     public AcpAgentCapabilities? Capabilities { get; private set; }
@@ -1050,6 +1064,22 @@ public sealed class AcpProcessSession : IAsyncDisposable
             _appContainerContext?.Dispose();
         }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeFileTime
+    {
+        public uint Low;
+        public uint High;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetProcessTimes(
+        IntPtr process,
+        out NativeFileTime creation,
+        out NativeFileTime exit,
+        out NativeFileTime kernel,
+        out NativeFileTime user);
 
     private sealed class BoundedLineReader
     {
