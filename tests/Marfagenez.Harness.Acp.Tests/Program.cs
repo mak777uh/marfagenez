@@ -1516,22 +1516,26 @@ internal static class Program
                             return 22;
                     }
 
+                    await activeGatewayProcess.StandardInput.WriteLineAsync(
+                        """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task.describe","arguments":{}}}""").ConfigureAwait(false);
+                    await activeGatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+                    var pendingToolResponse = activeGatewayProcess.StandardOutput.ReadLineAsync();
+                    await Task.Delay(100).ConfigureAwait(false);
+                    if (pendingToolResponse.IsCompleted)
+                        return 23;
+
                     var workspace = parameters.GetProperty("cwd").GetString()!;
-                    File.WriteAllText(Path.Combine(workspace, "gateway-mcp-initialize-report.txt"), "initialize-ok:3");
+                    File.WriteAllText(Path.Combine(workspace, "gateway-mcp-initialize-report.txt"),
+                        "initialize-ok:3;prelease-tool-call-pending");
                     _ = Task.Run(async () =>
                     {
                         try
                         {
-                            var signal = Path.Combine(workspace, "gateway-call-now.txt");
-                            for (var attempt = 0; attempt < 1500 && !File.Exists(signal); attempt++)
-                                await Task.Delay(20).ConfigureAwait(false);
-                            if (!File.Exists(signal))
-                                throw new TimeoutException("Gateway lifecycle test signal was not received.");
-                            using var response = await SendGatewayRequestAsync(activeGatewayProcess,
-                                """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task.describe","arguments":{}}}""")
+                            var responseLine = await pendingToolResponse.WaitAsync(TimeSpan.FromSeconds(30))
                                 .ConfigureAwait(false);
-                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"),
-                                response.RootElement.GetRawText());
+                            if (responseLine is null)
+                                throw new EndOfStreamException("Gateway closed before the queued pre-lease tool call was answered.");
+                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"), responseLine);
                         }
                         catch (Exception exception)
                         {
