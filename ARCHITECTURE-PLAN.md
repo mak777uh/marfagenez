@@ -2149,3 +2149,10 @@ The MCP registration serializer emits the ACP v1 stdio shape (`name`, `command`,
 6. H4 acceptance: not complete. AppContainer/Job Object probes are partial; adversarial filesystem, process, handle, IPC and positive-control network tests must all pass before untrusted unattended execution.
 
 No scientific experiment was started. Infrastructure test runs are permitted. The next step after Infrastructure Definition of Done remains mathematical formulation and formalization, before scientific experiments.
+
+
+**Broker MCP transport primitives — added on the open PR #114 branch.**
+- `BrokerMcpJsonRpcServer` implements the closed MCP method/tool surface and validates per-tool top-level argument shapes before dispatch.
+- `BrokerNamedPipeRpcServer` implements bounded sequential newline framing, 30-second default dispatch timeout, cancellation and strict EOF/size handling for an already-authenticated duplex stream.
+- Tests exercise framing, CRLF handling, partial EOF, oversize rejection and request timeout.
+- These are deliberately separate primitives: neither is yet connected to the authenticated endpoint or broker authority. The PR's exact-head Windows CI is pending; no merge is authorized until it passes.
