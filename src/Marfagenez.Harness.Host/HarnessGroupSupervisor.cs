@@ -331,7 +331,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 
             session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
                 .ConfigureAwait(false);
-            var nativeSessionId = await session.CreateSessionAsync(workingDirectory, cancellationToken)
+            var nativeSessionId = await session.CreateSessionAsync(workingDirectory, launchSpec.BrokerMcpServers, cancellationToken)
                 .ConfigureAwait(false);
             var capabilities = session.Capabilities
                 ?? throw new InvalidOperationException("ACP initialize completed without agent capabilities.");
