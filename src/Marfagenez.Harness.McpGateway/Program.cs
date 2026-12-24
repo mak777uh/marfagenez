@@ -32,6 +32,7 @@ internal static class Program
 
             var input = Console.OpenStandardInput();
             var output = Console.OpenStandardOutput();
+            var readySent = false;
             while (true)
             {
                 var frame = await ReadStdioFrameAsync(input,
@@ -51,6 +52,12 @@ internal static class Program
                 await output.WriteAsync(bytes, cancellation.Token).ConfigureAwait(false);
                 await output.WriteAsync(new byte[] { (byte)'\n' }, cancellation.Token).ConfigureAwait(false);
                 await output.FlushAsync(cancellation.Token).ConfigureAwait(false);
+                if (!readySent && server.IsReady)
+                {
+                    await pipe.MarkReadyAsync(cancellation.Token).ConfigureAwait(false);
+                    WriteDiagnostic("mcp-ready");
+                    readySent = true;
+                }
             }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
