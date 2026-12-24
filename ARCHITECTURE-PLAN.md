@@ -252,10 +252,10 @@
 **Implementation branch `ext/appcontainer-broker-pipe-peer-probe-v2` — pending exact-head Windows CI.**
 
 - Added a Windows runtime probe that creates a local named pipe in the `LOCAL` namespace with an explicit DACL granting the expected AppContainer package SID and sets `PIPE_REJECT_REMOTE_CLIENTS`.
-- The AppContainer child connects only after it has been created suspended, assigned to the exact Job Object and its package SID has been verified.
+- The AppContainer child connects only after it has been created suspended, assigned to the exact Job Object and its package SID has been verified. The pipe DACL includes the trusted user SID and expected package SID (both are required for restricted-token access); a same-user non-AppContainer peer is connected first and rejected after token and exact-job inspection.
 - The trusted parent obtains the connected client PID through `GetNamedPipeClientProcessId`; it does not trust a PID in client payload.
 - Parent independently compares PID and process-creation FILETIME with the original child process handle, reads the client's AppContainer package SID from its token, verifies membership in the exact Job Object, and completes a bounded challenge/ack handshake.
-- The source is required by `run.ps1`; the Windows isolation verification script asserts all reported identity predicates.
+- The source is required by `run.ps1`; the Windows isolation verification script asserts all reported identity predicates. The probe does not claim that the DACL prevents a same-user process from connecting; it demonstrates that the trusted host rejects that peer after OS-derived identity checks.
 - Added `spec/WINDOWS-APPCONTAINER-BROKER-IPC-PROBE.md` with evidence scope and remaining negative tests.
 - Scope is intentionally narrow: this is not yet a production Broker endpoint, not an MCP server, does not prove cross-agent/run authorization or hostile same-user pipe-squatting resistance, and is not an H4 pass.
 - Next: negative SID/job/PID tests, pipe squatting and framing tests, then bind endpoint lifecycle to Broker actor sessions and implement the per-agent MCP gateway.
