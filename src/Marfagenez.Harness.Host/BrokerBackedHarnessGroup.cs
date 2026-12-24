@@ -295,12 +295,17 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         acceptanceCriteria = description?.AcceptanceCriteria,
                         nonGoals = description?.NonGoals
                     };
+                    var describePayloadJson = JsonSerializer.Serialize(describePayload);
+                    var describeQuotaArguments = JsonSerializer.SerializeToElement(new
+                    {
+                        contentLength = Encoding.UTF8.GetByteCount(describePayloadJson)
+                    });
                     var describeWireRequest = new BrokerWireRequest(
                         1, _task.TaskId, _task.RunId, _task.Attempt, request.RequestId,
-                        _task.BindingDigest, BrokerOperations.TaskDescribe, request.Arguments);
+                        _task.BindingDigest, BrokerOperations.TaskDescribe, describeQuotaArguments);
                     var describeResult = await _ledger.ExecuteAuthorizedAsync(
                         describeWireRequest,
-                        (_, _, _) => Task.FromResult(JsonSerializer.Serialize(describePayload)),
+                        (_, _, _) => Task.FromResult(describePayloadJson),
                         cancellationToken,
                         (connection, transaction, _, token) =>
                             BrokerIdempotencyLedger.IsTaskActorSessionActiveAsync(
