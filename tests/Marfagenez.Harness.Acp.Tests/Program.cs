@@ -194,6 +194,7 @@ internal static class Program
         await using var agent = await StartAgentAsync(root, "mcp-config", mcpServers: [server]).ConfigureAwait(false);
         await agent.CreateSessionAsync(root).ConfigureAwait(false);
         Assert(true, "Explicit MCP server configuration is accepted and serialized into session/new.");
+        await agent.ResumeSessionAsync("mcp-config-session", root).ConfigureAwait(false);
     }
 
     private static async Task TestResumeSessionAsync(string root)
@@ -1401,9 +1402,12 @@ internal static class Program
                     if (!resumeParameters.TryGetProperty("cwd", out _) ||
                         !resumeParameters.TryGetProperty("mcpServers", out var mcpServers) ||
                         mcpServers.ValueKind != JsonValueKind.Array ||
-                        mcpServers.GetArrayLength() != 0)
+                        (mode == "mcp-config" ? mcpServers.GetArrayLength() != 1 : mcpServers.GetArrayLength() != 0))
                         return 8;
                 }
+                if (mode == "mcp-config" && method == "session/resume" &&
+                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway")
+                    return 18;
 
                 await WriteAsync(output, new
                 {
