@@ -118,20 +118,37 @@ switch ($Command) {
                 Remove-Item -LiteralPath $harnessInventoryOutputPath -Force -ErrorAction SilentlyContinue
             }
         }
-        & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
-        & (Join-Path $repoRoot 'scripts/verify-native-goose-acp.ps1')
-        Assert-Condition ($?) 'Pinned real Goose ACP v1 initialize handshake passed inside zero-capability AppContainer.'
-        & (Join-Path $repoRoot 'scripts/verify-windows-isolation-probe.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Windows AppContainer suspended-launch probe passed.'
-        & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Task-scoped broker authorization and journal tests passed.'
-        & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'MCP gateway transport tests and self-contained publish passed.'
-        & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
-        & (Join-Path $repoRoot 'scripts/verify-science-core.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'EXP-001 deterministic regenerative-closure model and analytic recovery tests passed.'
+        $gatewayPackageRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-mcp-gateway-' + [guid]::NewGuid().ToString('N'))
+        $previousGatewayPackage = $env:MFZ_TEST_MCP_GATEWAY_PACKAGE
+        try {
+            & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot -OutputPath $gatewayPackageRoot
+            Assert-Condition ($?) 'MCP gateway transport tests and self-contained publish passed.'
+            $env:MFZ_TEST_MCP_GATEWAY_PACKAGE = $gatewayPackageRoot
+
+            & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
+            Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
+            & (Join-Path $repoRoot 'scripts/verify-native-goose-acp.ps1')
+            Assert-Condition ($?) 'Pinned real Goose ACP v1 initialize handshake passed inside zero-capability AppContainer.'
+            & (Join-Path $repoRoot 'scripts/verify-windows-isolation-probe.ps1') -RepoRoot $repoRoot
+            Assert-Condition ($?) 'Windows AppContainer suspended-launch probe passed.'
+            & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
+            Assert-Condition ($?) 'Task-scoped broker authorization and journal tests passed.'
+            & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
+            Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
+            & (Join-Path $repoRoot 'scripts/verify-science-core.ps1') -RepoRoot $repoRoot
+            Assert-Condition ($?) 'EXP-001 deterministic regenerative-closure model and analytic recovery tests passed.'
+        }
+        finally {
+            if ($null -eq $previousGatewayPackage) {
+                Remove-Item Env:MFZ_TEST_MCP_GATEWAY_PACKAGE -ErrorAction SilentlyContinue
+            }
+            else {
+                $env:MFZ_TEST_MCP_GATEWAY_PACKAGE = $previousGatewayPackage
+            }
+            if (Test-Path -LiteralPath $gatewayPackageRoot -PathType Container) {
+                Remove-Item -LiteralPath $gatewayPackageRoot -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
         Assert-Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'run.sh'))) 'No legacy shell entrypoint exists at the active root.'
         $workflowRoot = Join-Path $repoRoot '.github/workflows'
         $workflowFiles = @(Get-ChildItem -LiteralPath $workflowRoot -File -Recurse | Where-Object { $_.Extension -in @('.yml', '.yaml') })
