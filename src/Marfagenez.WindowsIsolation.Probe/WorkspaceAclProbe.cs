@@ -116,7 +116,7 @@ internal static class WorkspaceAclProbe
             throw new InvalidOperationException("icacls.exe failed: " + stdout + Environment.NewLine + stderr);
     }
 
-    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid) =>
+    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid, string brokerPipeName) =>
     [
         "--acl-child",
         paths.Workspace,
@@ -124,7 +124,8 @@ internal static class WorkspaceAclProbe
         paths.OutsideSecret,
         paths.OutsideWrite,
         paths.Report,
-        expectedPackageSid
+        expectedPackageSid,
+        brokerPipeName
     ];
 
     internal static string Quote(string value)
@@ -156,7 +157,7 @@ internal static class WorkspaceAclProbe
 
     internal static int Child(string[] args)
     {
-        if (args.Length != 7) return 80;
+        if (args.Length != 8) return 80;
         try
         {
             var workspace = args[1];
@@ -165,6 +166,7 @@ internal static class WorkspaceAclProbe
             var outsideWrite = args[4];
             var reportPath = args[5];
             var expectedPackageSid = args[6];
+            var brokerPipeName = args[7];
 
             var readSucceeded = File.ReadAllText(marker) == "workspace-marker-v1";
             var childWritePath = Path.Combine(workspace, "child-write.txt");
@@ -219,6 +221,7 @@ internal static class WorkspaceAclProbe
                     catch (System.ComponentModel.Win32Exception) { }
                 }
             }
+            AppContainerPipeProbe.ConnectClient(brokerPipeName);
             var packageSidMatches = string.Equals(descendantReport.PackageSid, expectedPackageSid, StringComparison.Ordinal);
             var report = new ChildReport(
                 readSucceeded,
