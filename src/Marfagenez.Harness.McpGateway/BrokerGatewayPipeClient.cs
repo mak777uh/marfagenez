@@ -28,7 +28,7 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
         string nonce,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(pipeName) || pipeName.Length != 43 ||
+        if (string.IsNullOrWhiteSpace(pipeName) || pipeName.Length != 42 ||
             !pipeName.StartsWith("MfzBroker_", StringComparison.Ordinal) ||
             !pipeName.AsSpan(10).ToString().All(Uri.IsHexDigit) ||
             string.IsNullOrWhiteSpace(nonce) || nonce.Length != 64 ||
@@ -112,7 +112,15 @@ public sealed class BrokerGatewayPipeClient : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await CloseStreamAsync().ConfigureAwait(false);
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await CloseStreamAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
         _gate.Dispose();
     }
 
