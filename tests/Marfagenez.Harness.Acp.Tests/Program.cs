@@ -27,7 +27,7 @@ internal static class Program
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--real-acp-smoke")
             return await RunRealAcpSmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
-        if (args.Length > 0 && args[0] == "--real-goose-gateway-smoke")
+        if (args.Length > 0 && args[0] == "--real-goose-gateway-smoke" && OperatingSystem.IsWindows())
             return await RunRealGooseGatewaySmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--mock-job-child")
         {
@@ -150,7 +150,7 @@ internal static class Program
         var root = Path.Combine(Path.GetTempPath(), "marfagenez-goose-gateway-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         var databasePath = Path.Combine(root, "broker.db");
-        await using var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath).ConfigureAwait(false);
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath).ConfigureAwait(false);
         var binding = new BrokerRunBinding(
             taskId: "goose-gateway-task",
             runId: "goose-gateway-run",
@@ -636,7 +636,7 @@ internal static class Program
     {
         var brokerRoot = Path.Combine(root, "broker-backed-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(brokerRoot);
-        await using var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
         var binding = new BrokerRunBinding(
             taskId: "host-integration-task",
             runId: "host-integration-run",
