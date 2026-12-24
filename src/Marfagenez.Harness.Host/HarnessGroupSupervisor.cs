@@ -218,6 +218,28 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
 
     internal async Task<string?> GetDescendantProcessIdentityFailureAsync(
         string agentId,
+        Microsoft.Win32.SafeHandles.SafeProcessHandle processHandle,
+        int processId,
+        DateTimeOffset processStartedAtUtc,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            return _agents.TryGetValue(agentId, out var agent)
+                ? agent.Session.GetDescendantProcessIdentityFailure(processHandle, processId, processStartedAtUtc)
+                : "ACP_AGENT_NOT_REGISTERED";
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    internal async Task<string?> GetDescendantProcessIdentityFailureAsync(
+        string agentId,
         int processId,
         DateTimeOffset processStartedAtUtc,
         CancellationToken cancellationToken = default)
