@@ -189,4 +189,5 @@
 - [x] **Goal Queue v0:** Goal с deps/priority/status; `next` с учётом зависимостей; `reorder`; `done`.
 - [x] **Decision Log v0** и **Project Goal v0** (L1–L4 + практическая ось).
 - [x] **Goal visibility:** `bootstrap` показывает project goal и открытую очередь всем ролям; `can_edit_goals` только у Main; роли могут предлагать.
+- [x] **Схемы-черновики:** [MATHGRAPH-V0.md](spec/MATHGRAPH-V0.md), [PUBLICATION-EVIDENCE-GRAPH-V0.md](spec/PUBLICATION-EVIDENCE-GRAPH-V0.md), [EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md](spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md). Они ещё не проверены реализацией/ревью; это часть Gate P1-science.
 - [ ] Дальше: cabinets/identity/roles, WorkItems/Attempts, mailbox/handoff, CAS/artifacts/checkpoints/events, Audit Ledger dogfood на реальных аудитах, graph schemas, universal adapter, role impact tests, resource/optimization contract.
