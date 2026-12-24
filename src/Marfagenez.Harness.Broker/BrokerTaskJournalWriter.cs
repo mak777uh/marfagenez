@@ -150,7 +150,7 @@ public sealed partial class BrokerIdempotencyLedger
             });
     }
 
-    private static async Task<BrokerQuotaSnapshot> ReadTaskCheckpointQuotaAsync(
+    internal static async Task<BrokerQuotaSnapshot> ReadOperationQuotaAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
         BrokerWireRequest request,
