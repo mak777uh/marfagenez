@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $publishRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-mcp-gateway-' + [guid]::NewGuid().ToString('N'))
 try {
-    & dotnet publish $gatewayProject --configuration Release --no-restore --output $publishRoot
+    & dotnet publish $gatewayProject --configuration Release --no-restore --self-contained true --output $publishRoot
     if ($LASTEXITCODE -ne 0) {
         throw "MCP gateway publish failed with exit code $LASTEXITCODE."
     }
