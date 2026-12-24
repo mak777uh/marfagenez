@@ -212,6 +212,9 @@ public sealed partial class BrokerIdempotencyLedger
         return string.Equals(computed, storedHash, StringComparison.Ordinal);
     }
 
+    internal static string ComputeEmptyLegacyBaselineHash(string taskRunId) =>
+        ComputeLegacyBaselineHash(taskRunId, Array.Empty<LegacyJournalRow>());
+
     private static string ComputeLegacyBaselineHash(
         string taskRunId,
         IReadOnlyList<LegacyJournalRow> rows)
