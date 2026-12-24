@@ -1900,12 +1900,24 @@ internal static class Program
             Assert(File.Exists(stagedExecutable),
                 "The trusted self-contained Gateway package is staged inside the agent's private AppContainer workspace.");
 
-            var toolReport = Path.Combine(workspace, "broker-pipe-tool-report.txt");
+            var initializeReport = Path.Combine(workspace, "gateway-mcp-initialize-report.txt");
+            Assert(File.Exists(initializeReport) && File.ReadAllText(initializeReport) == "initialize-ok:3",
+                "The real staged Gateway completes MCP initialize and advertises only the three closed broker tools before actor lease activation.");
+            File.WriteAllText(Path.Combine(workspace, "gateway-call-now.txt"), "dispatch");
+
+            var toolReport = Path.Combine(workspace, "broker-mcp-tool-report.txt");
             for (var attempt = 0; attempt < 500 && !File.Exists(toolReport); attempt++)
                 await Task.Delay(20).ConfigureAwait(false);
-            Assert(File.Exists(toolReport) &&
-                   File.ReadAllText(toolReport) == "ok:Gateway lifecycle task objective",
-                "The staged per-agent Gateway completes its pre-lease handshake and dispatches task.describe only after the Host issues the actor lease.");
+            Assert(File.Exists(toolReport), "The real Gateway returned a tools/call response through the Host dispatcher.");
+            using (var response = JsonDocument.Parse(File.ReadAllText(toolReport)))
+            {
+                var text = response.RootElement.GetProperty("result").GetProperty("content")[0]
+                    .GetProperty("text").GetString()!;
+                using var taskDescription = JsonDocument.Parse(text);
+                Assert(taskDescription.RootElement.GetProperty("objective").GetString() ==
+                       "Gateway lifecycle task objective",
+                    "The actual MCP stdio Gateway routes task.describe over the authenticated named pipe after the Host issues the actor lease.");
+            }
 
             var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
             Assert(snapshot.Count == 1 && snapshot[0].IsAlive,
