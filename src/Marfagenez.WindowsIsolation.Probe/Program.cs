@@ -49,11 +49,11 @@ internal static class Program
             profile = true;
             var expectedSid = SidString(sid);
             aclPaths = WorkspaceAclProbe.Prepare(expectedSid);
-            brokerPipe = AppContainerPipeProbe.Create(expectedSid);
             exe = aclPaths.ChildExecutable;
 
             job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) Fail("CreateJobObjectW");
+            brokerPipe = AppContainerPipeProbe.Create(expectedSid, job);
             var limits = new JobExtendedLimitInformation
             {
                 Basic = new JobBasicLimitInformation { Flags = KillOnClose }
