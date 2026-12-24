@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Broker;
 
@@ -47,8 +46,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     }
 
     public async Task<HarnessAgentSnapshot> StartMainAsync(
-        AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default,
-        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
+        AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -59,7 +57,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             try
             {
                 var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
-                    cancellationToken, permissionPolicy).ConfigureAwait(false);
+                    cancellationToken).ConfigureAwait(false);
                 if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
                     throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
                 var actorSession = await _ledger.IssueTaskAgentSessionAsync(
@@ -89,8 +87,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     public async Task<HarnessAgentSnapshot> StartWorkerAsync(
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
-        CancellationToken cancellationToken = default,
-        Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
+        CancellationToken cancellationToken = default)
     {
         if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
             throw new ArgumentOutOfRangeException(nameof(role), "A valid non-Main worker role is required.");
@@ -101,7 +98,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             if (!_actorSessions.ContainsKey(_task.MainAgentId))
                 throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
             var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
-                workingDirectory, cancellationToken, permissionPolicy).ConfigureAwait(false);
+                workingDirectory, cancellationToken).ConfigureAwait(false);
             try
             {
                 await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
