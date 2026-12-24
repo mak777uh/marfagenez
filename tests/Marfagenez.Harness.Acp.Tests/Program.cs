@@ -56,6 +56,7 @@ internal static class Program
             await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
             await TestBrokerBackedHarnessGroupAsync(root).ConfigureAwait(false);
             await TestBrokerMcpJsonRpcServerAsync().ConfigureAwait(false);
+            await TestBrokerNamedPipeRpcServerAsync().ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestJobObjectEnforcesActiveProcessLimitAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -1701,6 +1702,49 @@ internal static class Program
             Assert(document.RootElement.GetProperty("error").GetProperty("code").GetInt32() == -32600,
                 "Oversized MCP messages are rejected before JSON parsing.");
         }
+    }
+
+    private static async Task TestBrokerNamedPipeRpcServerAsync()
+    {
+        var request = Encoding.UTF8.GetBytes("{\\"request\\":1}\\r\\n");
+        await using var stream = new MemoryStream();
+        await stream.WriteAsync(request).ConfigureAwait(false);
+        stream.Position = 0;
+        var dispatchCount = 0;
+        var count = await BrokerNamedPipeRpcServer.RunAsync(stream, (payload, cancellationToken) =>
+        {
+            dispatchCount++;
+            Assert(Encoding.UTF8.GetString(payload.Span) == "{\\"request\\":1}",
+                "Broker pipe RPC framing strips only the terminal CR from CRLF.");
+            return Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{\\"response\\":true}"));
+        }).ConfigureAwait(false);
+        var output = Encoding.UTF8.GetString(stream.ToArray()[request.Length..]);
+        Assert(count == 1 && dispatchCount == 1 && output == "{\\"response\\":true}\\n",
+            "Broker pipe RPC processes one bounded request and emits one newline-framed response.");
+
+        await using var partial = new MemoryStream(Encoding.UTF8.GetBytes("{\\"partial\\":true}"));
+        await ExpectThrowsAsync<EndOfStreamException>(
+            () => BrokerNamedPipeRpcServer.RunAsync(partial,
+                (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
+            "Broker pipe RPC rejects EOF in the middle of a frame.");
+
+        var oversizedBytes = new byte[BrokerNamedPipeRpcServer.MaximumRequestBytes + 1];
+        oversizedBytes[^1] = (byte)'\\n';
+        await using var oversized = new MemoryStream(oversizedBytes);
+        await ExpectThrowsAsync<InvalidDataException>(
+            () => BrokerNamedPipeRpcServer.RunAsync(oversized,
+                (_, _) => Task.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("{}"))),
+            "Broker pipe RPC rejects oversized frames before dispatch.");
+
+        await using var timeoutStream = new MemoryStream(Encoding.UTF8.GetBytes("{}\\n"));
+        await ExpectThrowsAsync<OperationCanceledException>(
+            () => BrokerNamedPipeRpcServer.RunAsync(timeoutStream,
+                async (_, token) =>
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token).ConfigureAwait(false);
+                    return Encoding.UTF8.GetBytes("{}");
+                }, requestTimeout: TimeSpan.FromMilliseconds(30)),
+            "Broker pipe RPC cancels a dispatch that exceeds its per-request timeout.");
     }
 
     private static void Assert(bool condition, string message)
