@@ -181,8 +181,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             !string.Equals(observedPackageSid, expectedPackageSid, StringComparison.Ordinal))
             return false;
 
-        return await _group.VerifyDescendantProcessIdentityAsync(
-            agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        return _group.VerifyPendingDescendantProcessIdentity(
+            agentId, processId, processStartedAtUtc);
     }
 
     /// <summary>
