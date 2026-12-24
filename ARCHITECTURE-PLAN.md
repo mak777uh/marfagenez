@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.9 — infrastructure-first completion order with broker MCP gateway contract  
+**Версия:** 5.0 — infrastructure-first completion order with Broker MCP and IPC identity gates  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -245,6 +245,20 @@
 - Real Goose remains verified only through ACP `initialize`; native `session/new`, model/provider interaction, prompt/events/cancellation/resume and native tools remain unverified.
 - The next implementation target is the authenticated per-agent Broker MCP gateway contract above. No native MCP server is registered until IPC identity and lifecycle tests pass.
 - Infrastructure-first remains binding: no new science/experiment execution before Infrastructure DoD.
+
+
+### 0.3.10. AppContainer broker IPC peer-identity primitive (2026-12-24)
+
+**Implementation branch `ext/appcontainer-broker-pipe-peer-probe-v2` — pending exact-head Windows CI.**
+
+- Added a Windows runtime probe that creates a local named pipe in the `LOCAL` namespace with an explicit DACL granting the expected AppContainer package SID and sets `PIPE_REJECT_REMOTE_CLIENTS`.
+- The AppContainer child connects only after it has been created suspended, assigned to the exact Job Object and its package SID has been verified.
+- The trusted parent obtains the connected client PID through `GetNamedPipeClientProcessId`; it does not trust a PID in client payload.
+- Parent independently compares PID and process-creation FILETIME with the original child process handle, reads the client's AppContainer package SID from its token, verifies membership in the exact Job Object, and completes a bounded challenge/ack handshake.
+- The source is required by `run.ps1`; the Windows isolation verification script asserts all reported identity predicates.
+- Added `spec/WINDOWS-APPCONTAINER-BROKER-IPC-PROBE.md` with evidence scope and remaining negative tests.
+- Scope is intentionally narrow: this is not yet a production Broker endpoint, not an MCP server, does not prove cross-agent/run authorization or hostile same-user pipe-squatting resistance, and is not an H4 pass.
+- Next: negative SID/job/PID tests, pipe squatting and framing tests, then bind endpoint lifecycle to Broker actor sessions and implement the per-agent MCP gateway.
 
 ## 0. Краткое решение
 
