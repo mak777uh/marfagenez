@@ -2187,3 +2187,10 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Added per-agent RPC dispatcher with a pre-loop OS identity + live lease check and per-request authority rechecks. `task.describe` fails closed as unavailable until task description metadata is persisted.
 - Tests cover actor-bound evidence read, checkpoint append/replay, and an AppContainer descendant completing a real pipe RPC only after lease activation.
 - Production lifecycle wiring (endpoint creation, stager invocation, pending connection ownership, background RPC task cancellation/teardown) remains open.
+
+
+**Immutable task description / `task.describe` — schema v3 slice.**
+- `BrokerRunBinding` accepts optional objective, scope, acceptance criteria and non-goals. Run registration stores a bounded canonical JSON document and SHA-256 digest transactionally with the run binding.
+- Task-journal schema v3 adds `broker_task_descriptions` with immutable update/delete triggers and a v2-to-v3 migration.
+- Host task context verifies the canonical description digest and loads it with the authoritative task/run/attempt identity. `task.describe` executes through the broker authorization transaction with capability, response-size quota, idempotency, audit and actor-session recheck; absent metadata remains explicitly unavailable.
+- Windows tests cover canonical storage/digest, invalid input rejection, immutability, v1→v3 migration and successful task.describe over the authenticated named-pipe dispatch path.

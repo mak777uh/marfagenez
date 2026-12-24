@@ -36,6 +36,10 @@ public sealed partial class BrokerIdempotencyLedger
         if (binding.AllowedSourceIds.Any(sourceId => !IsOpaqueId(sourceId)))
             throw new ArgumentException("Run binding contains an invalid source identifier.", nameof(binding));
 
+        var taskDescription = binding.TaskDescription is null
+            ? ((string Json, string Digest)?)null
+            : BrokerTaskDescriptionCodec.Serialize(binding.TaskDescription);
+
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var transaction = connection.BeginTransaction(deferred: false);
 
@@ -56,6 +60,22 @@ public sealed partial class BrokerIdempotencyLedger
             run.Parameters.AddWithValue("$expires_at", binding.ExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture));
             run.Parameters.AddWithValue("$created_at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
             await run.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        if (taskDescription is { } description)
+        {
+            await using var insertDescription = connection.CreateCommand();
+            insertDescription.Transaction = transaction;
+            insertDescription.CommandText = """
+                INSERT INTO broker_task_descriptions
+                    (run_id, description_json, description_digest, created_at_utc)
+                VALUES ($run_id, $description_json, $description_digest, $created_at);
+                """;
+            insertDescription.Parameters.AddWithValue("$run_id", binding.RunId);
+            insertDescription.Parameters.AddWithValue("$description_json", description.Json);
+            insertDescription.Parameters.AddWithValue("$description_digest", description.Digest);
+            insertDescription.Parameters.AddWithValue("$created_at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            await insertDescription.ExecuteNonQueryAsync(cancellationToken);
         }
 
         foreach (var capability in binding.Capabilities.OrderBy(value => value, StringComparer.Ordinal))

@@ -544,13 +544,19 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-integration-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
                 [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
-                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000)
+                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 131_072)
             },
-            allowedSourceIds: ["host-evidence"]);
+            allowedSourceIds: ["host-evidence"],
+            taskDescription: new BrokerTaskDescription(
+                "Test the broker-backed task description",
+                ["Read only the registered scope"],
+                ["Return exact acceptance criteria"],
+                ["Do not infer missing task intent"]));
         await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
         var evidenceBytes = Encoding.UTF8.GetBytes("broker-backed immutable evidence");
         await ledger.RegisterEvidenceSnapshotAsync(binding.RunId, "host-evidence", evidenceBytes,
@@ -562,6 +568,18 @@ internal static class Program
         var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var main = await group.StartMainAsync(mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(main.Role == HarnessAgentRole.Main, "Broker-backed host starts and leases its Main harness.");
+        using var describeArguments = JsonDocument.Parse("{}");
+        var describeOperationId = Guid.NewGuid();
+        var describeWireRequest = BrokerGatewayPipeProtocol.SerializeRequest(
+            describeOperationId, BrokerOperations.TaskDescribe, describeArguments.RootElement);
+        var describeResponse = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, describeWireRequest).ConfigureAwait(false),
+            describeOperationId);
+        Assert(describeResponse.Status == "ok" &&
+               describeResponse.Result.GetProperty("objective").GetString() == "Test the broker-backed task description" &&
+               describeResponse.Result.GetProperty("acceptance")[0].GetString() == "Return exact acceptance criteria",
+            "task.describe returns the immutable run description persisted by the broker, not harness-supplied identity.");
+
         var evidenceRead = await group.ReadEvidenceAsync(
             main.AgentId, "host-evidence", 0, 128, Guid.NewGuid()).ConfigureAwait(false);
         Assert(evidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
@@ -646,11 +664,17 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-monitor-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
-            });
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 131_072)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Pipe task objective",
+                ["Connect only through the per-agent endpoint"],
+                ["Host verifies the lease before dispatch"],
+                ["Never accept caller-supplied actor identity"]));
         await ledger.RegisterRunAsync(monitorBinding).ConfigureAwait(false);
         await using var monitoredGroup = await BrokerBackedHarnessGroup.CreateAsync(
             ledger, monitorBinding.RunId, "host-monitor-task-run", "host-monitor-main",
@@ -675,10 +699,11 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-peer-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 1_000_000)
             });
         await ledger.RegisterRunAsync(peerBinding).ConfigureAwait(false);
         await using var peerGroup = await BrokerBackedHarnessGroup.CreateAsync(
@@ -725,11 +750,17 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-pipe-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
-            });
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 1_000_000)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Pipe task objective",
+                ["Read broker-owned task scope"],
+                ["Return exact immutable acceptance criteria"],
+                ["Do not accept caller-supplied actor identity"]));
         await ledger.RegisterRunAsync(pipeBinding).ConfigureAwait(false);
         await using var pipeGroup = await BrokerBackedHarnessGroup.CreateAsync(
             ledger, pipeBinding.RunId, "host-pipe-task-run", "host-pipe-main", "host-pipe-host")
@@ -810,9 +841,9 @@ internal static class Program
         var toolReport = Path.Combine(pipeWorkspace, "broker-pipe-tool-report.txt");
         for (var attempt = 0; attempt < 250 && !File.Exists(toolReport); attempt++)
             await Task.Delay(20).ConfigureAwait(false);
-        Assert(File.Exists(toolReport) &&
-               File.ReadAllText(toolReport) == "unavailable:TASK_DESCRIPTION_UNAVAILABLE",
-            "The post-lease RPC dispatcher returns a bounded task-description-unavailable result rather than inventing metadata.");
+        var actualToolReport = File.Exists(toolReport) ? File.ReadAllText(toolReport) : "<missing>";
+        Assert(actualToolReport == "ok:Pipe task objective",
+            "The post-lease RPC dispatcher returns the immutable broker task description to the gateway child; actual=" + actualToolReport);
         Assert(await dispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false) == 1,
             "The per-agent RPC loop processes exactly one request and exits cleanly on gateway disconnect.");
     }
@@ -1681,8 +1712,11 @@ internal static class Program
                 if (toolLine is null)
                     return 96;
                 var toolResponse = BrokerGatewayPipeProtocol.ParseResponse(Encoding.UTF8.GetBytes(toolLine), requestId);
+                var toolDetail = toolResponse.Status == "ok"
+                    ? toolResponse.Result.GetProperty("objective").GetString()
+                    : toolResponse.ErrorCode + ":" + toolResponse.Result.GetRawText();
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
-                    toolResponse.Status + ":" + toolResponse.ErrorCode);
+                    toolResponse.Status + ":" + toolDetail);
                 return 0;
             }
             catch (Exception exception) when (

@@ -73,7 +73,8 @@ public sealed class BrokerRunBinding
         DateTimeOffset expiresAtUtc,
         IEnumerable<string> capabilities,
         IReadOnlyDictionary<string, BrokerCapabilityGrant> grants,
-        IEnumerable<string>? allowedSourceIds = null)
+        IEnumerable<string>? allowedSourceIds = null,
+        BrokerTaskDescription? taskDescription = null)
     {
         TaskId = taskId;
         RunId = runId;
@@ -86,6 +87,7 @@ public sealed class BrokerRunBinding
             .ToImmutableDictionary(StringComparer.Ordinal);
         AllowedSourceIds = (allowedSourceIds ?? Array.Empty<string>())
             .ToImmutableHashSet(StringComparer.Ordinal);
+        TaskDescription = taskDescription;
     }
 
     public string TaskId { get; }
@@ -96,6 +98,7 @@ public sealed class BrokerRunBinding
     public ImmutableHashSet<string> Capabilities { get; }
     public ImmutableDictionary<string, BrokerCapabilityGrant> Grants { get; }
     public ImmutableHashSet<string> AllowedSourceIds { get; }
+    public BrokerTaskDescription? TaskDescription { get; }
 }
 
 public sealed record BrokerAuthorizationRequest(

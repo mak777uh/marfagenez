@@ -215,7 +215,8 @@ public sealed partial class BrokerIdempotencyLedger
         var wire = parsed.Request;
         if (actorSession is not null &&
             (taskRunId is null || !await IsTaskActorSessionActiveAsync(
-                connection, transaction, taskRunId, request, actorSession, cancellationToken).ConfigureAwait(false)))
+                connection, transaction, taskRunId, request.RunId, request.TaskId,
+                request.Attempt, actorSession, cancellationToken).ConfigureAwait(false)))
         {
             await AppendEvidenceReadAuditAsync(connection, transaction, request,
                 "DENIED", 0, null, cancellationToken);
@@ -419,11 +420,13 @@ public sealed partial class BrokerIdempotencyLedger
         return Convert.ToHexStringLower(SHA256.HashData(canonical));
     }
 
-    private static async Task<bool> IsTaskActorSessionActiveAsync(
+    internal static async Task<bool> IsTaskActorSessionActiveAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
         string taskRunId,
-        BrokerEvidenceReadRequest request,
+        string runId,
+        string taskId,
+        int attempt,
         BrokerTaskActorSession actorSession,
         CancellationToken cancellationToken)
     {
@@ -455,9 +458,9 @@ public sealed partial class BrokerIdempotencyLedger
               AND lease.state = 'Active';
             """;
         command.Parameters.AddWithValue("$task_run", taskRunId);
-        command.Parameters.AddWithValue("$run_id", request.RunId);
-        command.Parameters.AddWithValue("$task_id", request.TaskId);
-        command.Parameters.AddWithValue("$attempt", request.Attempt);
+        command.Parameters.AddWithValue("$run_id", runId);
+        command.Parameters.AddWithValue("$task_id", taskId);
+        command.Parameters.AddWithValue("$attempt", attempt);
         command.Parameters.AddWithValue("$agent_id", actorSession.AgentId);
         command.Parameters.AddWithValue("$lease_epoch", actorSession.LeaseEpoch);
         command.Parameters.AddWithValue("$session_digest", actorSession.SessionBindingDigest);

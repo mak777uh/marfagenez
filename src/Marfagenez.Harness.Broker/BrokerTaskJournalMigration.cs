@@ -388,4 +388,39 @@ public sealed partial class BrokerIdempotencyLedger
         command.CommandText = sql;
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    private static async Task MigrateTaskJournalV2ToV3Async(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            CREATE TABLE broker_task_descriptions (
+                run_id TEXT PRIMARY KEY,
+                description_json TEXT NOT NULL CHECK(length(description_json) BETWEEN 1 AND 32768),
+                description_digest TEXT NOT NULL CHECK(length(description_digest) = 64),
+                created_at_utc TEXT NOT NULL,
+                FOREIGN KEY (run_id) REFERENCES broker_runs(run_id) ON DELETE RESTRICT
+            ) WITHOUT ROWID;
+
+            CREATE TRIGGER broker_task_descriptions_no_update
+            BEFORE UPDATE ON broker_task_descriptions
+            BEGIN
+                SELECT RAISE(ABORT, 'Task descriptions are immutable.');
+            END;
+
+            CREATE TRIGGER broker_task_descriptions_no_delete
+            BEFORE DELETE ON broker_task_descriptions
+            BEGIN
+                SELECT RAISE(ABORT, 'Task descriptions are immutable.');
+            END;
+
+            UPDATE broker_task_journal_meta
+            SET schema_version = 3
+            WHERE singleton = 1 AND schema_version = 2;
+            """;
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
 }
