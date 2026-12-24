@@ -377,7 +377,7 @@ internal static class Program
             Arguments = ["--mock-mcp-server"],
             Environment = new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                ["MFZ_BROKER_PIPE"] = "MfzBroker_test",
+                ["MFZ_BROKER_PIPE"] = @"LOCAL\MfzBroker_test",
                 ["MFZ_BROKER_NONCE"] = "bounded-test-nonce"
             }
         };
