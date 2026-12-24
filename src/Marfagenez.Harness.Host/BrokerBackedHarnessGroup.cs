@@ -267,25 +267,61 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 case BrokerOperations.TaskDescribe:
                     if (request.Arguments.EnumerateObject().Any())
                         return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
-                    if (!_task.CanDescribe)
-                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "CAPABILITY_NOT_GRANTED");
-                    var description = _task.Description;
-                    if (description is null || string.IsNullOrWhiteSpace(_task.DescriptionDigest))
-                        return BrokerGatewayPipeProtocol.SerializeFailure(
-                            request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
-                    var taskDescription = JsonSerializer.SerializeToElement(new
+
+                    BrokerTaskActorSession describeActorSession;
+                    await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    try
                     {
+                        ThrowIfDisposed();
+                        if (!_actorSessions.TryGetValue(agentId, out describeActorSession!))
+                            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "AUTHORITY_REVOKED");
+                    }
+                    finally
+                    {
+                        _gate.Release();
+                    }
+
+                    var description = _task.Description;
+                    var describePayload = new
+                    {
+                        available = description is not null && !string.IsNullOrWhiteSpace(_task.DescriptionDigest),
                         taskId = _task.TaskId,
                         runId = _task.RunId,
                         attempt = _task.Attempt,
                         taskRunId = _task.TaskRunId,
-                        descriptionDigest = _task.DescriptionDigest,
-                        objective = description.Objective,
-                        scope = description.Scope,
-                        acceptanceCriteria = description.AcceptanceCriteria,
-                        nonGoals = description.NonGoals
-                    });
-                    return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, taskDescription);
+                        descriptionDigest = description is null ? null : _task.DescriptionDigest,
+                        objective = description?.Objective,
+                        scope = description?.Scope,
+                        acceptanceCriteria = description?.AcceptanceCriteria,
+                        nonGoals = description?.NonGoals
+                    };
+                    var describeWireRequest = new BrokerWireRequest(
+                        1, _task.TaskId, _task.RunId, _task.Attempt, request.RequestId,
+                        _task.BindingDigest, BrokerOperations.TaskDescribe, request.Arguments);
+                    var describeResult = await _ledger.ExecuteAuthorizedAsync(
+                        describeWireRequest,
+                        (_, _, _) => Task.FromResult(JsonSerializer.Serialize(describePayload)),
+                        cancellationToken,
+                        (connection, transaction, _, token) =>
+                            BrokerIdempotencyLedger.IsTaskActorSessionActiveAsync(
+                                connection, transaction, _task.TaskRunId, _task.RunId,
+                                _task.TaskId, _task.Attempt, describeActorSession, token))
+                        .ConfigureAwait(false);
+                    if (describeResult.Disposition is not (BrokerLedgerDisposition.Executed or BrokerLedgerDisposition.Replayed) ||
+                        string.IsNullOrWhiteSpace(describeResult.ResponseJson))
+                        return BrokerGatewayPipeProtocol.SerializeFailure(
+                            request.RequestId, "denied",
+                            describeResult.Disposition == BrokerLedgerDisposition.Conflict
+                                ? "IDEMPOTENCY_CONFLICT"
+                                : "TASK_DESCRIBE_DENIED");
+
+                    using var describeDocument = JsonDocument.Parse(describeResult.ResponseJson);
+                    if (describeDocument.RootElement.ValueKind != JsonValueKind.Object)
+                        throw new InvalidDataException("Broker task description response is not an object.");
+                    if (!describeDocument.RootElement.GetProperty("available").GetBoolean())
+                        return BrokerGatewayPipeProtocol.SerializeFailure(
+                            request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
+                    return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, describeDocument.RootElement);
 
                 case BrokerOperations.EvidenceRead:
                     if (!HasOnlyJsonProperties(request.Arguments, "sourceId", "offset", "maxBytes") ||
