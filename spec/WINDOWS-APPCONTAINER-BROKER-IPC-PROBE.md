@@ -4,7 +4,7 @@
 
 ## Probe behavior
 
-The Windows isolation probe now creates a local named pipe under the `LOCAL` namespace with explicit SYSTEM, current-user and expected AppContainer package-SID ACEs, and sets `PIPE_REJECT_REMOTE_CLIENTS`. The user and package SIDs are both required for the AppContainer restricted-token access check. A same-user non-AppContainer peer is deliberately connected first and rejected after the host inspects its token and confirms it is outside the expected Job Object. It sets `PIPE_REJECT_REMOTE_CLIENTS` and creates the server endpoint before resuming the suspended AppContainer child.
+The Windows isolation probe now creates a local named pipe under the `LOCAL` namespace with explicit SYSTEM, current-user, `ALL APPLICATION PACKAGES` and expected AppContainer package-SID ACEs, and sets `PIPE_REJECT_REMOTE_CLIENTS`. The package-group ACE is a transport prerequisite only; the host still authenticates the exact package SID, PID, creation time and Job Object before accepting any request. The user and package SIDs are both required for the AppContainer restricted-token access check. A same-user non-AppContainer peer is deliberately connected first and rejected after the host inspects its token and confirms it is outside the expected Job Object. It sets `PIPE_REJECT_REMOTE_CLIENTS` and creates the server endpoint before resuming the suspended AppContainer child.
 
 The AppContainer child connects using the inherited per-run pipe name and performs a fixed eight-byte challenge/ack handshake. The broker-side parent does not trust a PID supplied in the message. It obtains the client PID from `GetNamedPipeClientProcessId`, opens that process, and independently verifies:
 
