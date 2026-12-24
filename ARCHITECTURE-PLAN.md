@@ -2178,3 +2178,12 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Added `BrokerMcpGatewayStager.StageAsync` to copy a trusted Windows Gateway publish directory into an AppContainer workspace, validate paths/reparse points/size limits, record SHA-256 digests, and return the explicit ACP v1 stdio registration with pipe/nonce environment only.
 - Added tests for copied executable/dependencies, workspace containment, hashes, config values, overwrite refusal and incomplete package rejection.
 - The helper is not yet called by `BrokerBackedHarnessGroup`; endpoint creation, staging/config injection, pending connection ownership and post-lease RPC dispatch remain the runtime integration work.
+
+
+**Host-side MCP tool handlers and RPC dispatch — implementation slice on `ext/broker-tool-dispatcher-clean`.**
+- Broker task context now retains the immutable run binding digest internally; it is never returned to the gateway.
+- `evidence.read` is bound to the current actor lease/session digest inside the same SQLite transaction as authorization, read and audit.
+- `task.checkpoint.append` builds the canonical checkpoint using Host-derived task/run/agent/role/lease/binding identity and uses the gateway request ID as the broker idempotency operation ID.
+- Added per-agent RPC dispatcher with a pre-loop OS identity + live lease check and per-request authority rechecks. `task.describe` fails closed as unavailable until task description metadata is persisted.
+- Tests cover actor-bound evidence read, checkpoint append/replay, and an AppContainer descendant completing a real pipe RPC only after lease activation.
+- Production lifecycle wiring (endpoint creation, stager invocation, pending connection ownership, background RPC task cancellation/teardown) remains open.

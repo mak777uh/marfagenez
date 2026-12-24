@@ -1,4 +1,7 @@
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Broker;
 
@@ -17,6 +20,30 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
+    private static readonly JsonSerializerOptions GatewayCheckpointJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 16
+    };
+
+    private sealed record GatewayCheckpointPayload(
+        long CheckpointSequence,
+        string Phase,
+        string Objective,
+        IReadOnlyList<string> CompletedItems,
+        IReadOnlyList<string> NextActions,
+        IReadOnlyList<string> OpenQuestions,
+        IReadOnlyList<string> Decisions,
+        IReadOnlyList<string> FileClaims,
+        IReadOnlyList<string> AcceptanceCriteria,
+        IReadOnlyList<BrokerTaskTestResult> TestResults,
+        IReadOnlyList<string> EvidenceSnapshotIds,
+        string? RepositoryCommit,
+        string? WorktreePatchDigest,
+        BrokerTaskResourceUse ResourceUse,
+        DateTimeOffset CreatedAtUtc);
+
     private readonly CancellationTokenSource _monitorCancellation = new();
     private readonly Task _monitorTask;
     private int _disposeStarted;
@@ -221,6 +248,244 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             return false;
         return await _group.VerifyDescendantProcessIdentityAsync(
             agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal async Task<ReadOnlyMemory<byte>> DispatchGatewayRequestAsync(
+        string agentId,
+        ReadOnlyMemory<byte> utf8Request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        var request = BrokerGatewayPipeProtocol.ParseRequest(utf8Request);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "NO_ACTIVE_LEASE");
+
+        try
+        {
+            switch (request.Tool)
+            {
+                case BrokerOperations.TaskDescribe:
+                    if (request.Arguments.EnumerateObject().Any())
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
+
+                case BrokerOperations.EvidenceRead:
+                    if (!HasOnlyJsonProperties(request.Arguments, "sourceId", "offset", "maxBytes") ||
+                        !request.Arguments.TryGetProperty("sourceId", out var sourceId) ||
+                        sourceId.ValueKind != JsonValueKind.String ||
+                        sourceId.GetString() is not { Length: > 0 and <= 128 } ||
+                        !request.Arguments.TryGetProperty("offset", out var offset) ||
+                        !offset.TryGetInt64(out var offsetValue) || offsetValue < 0 ||
+                        !request.Arguments.TryGetProperty("maxBytes", out var maximum) ||
+                        !maximum.TryGetInt32(out var maximumBytes) ||
+                        maximumBytes is < 1 or > BrokerEvidenceSnapshotCatalog.MaximumReadBytes)
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+
+                    var evidence = await ReadEvidenceAsync(agentId, sourceId.GetString()!,
+                        offsetValue, maximumBytes, request.RequestId, cancellationToken).ConfigureAwait(false);
+                    if (evidence.Disposition is BrokerEvidenceReadDisposition.Read or BrokerEvidenceReadDisposition.Replayed)
+                    {
+                        if (evidence.Source is null)
+                            throw new InvalidDataException("Successful evidence read omitted its source descriptor.");
+                        var result = JsonSerializer.SerializeToElement(new
+                        {
+                            sourceId = evidence.Source.SourceId,
+                            contentDigest = evidence.Source.ContentDigest,
+                            byteLength = evidence.Source.ByteLength,
+                            mediaType = evidence.Source.MediaType,
+                            snapshotVersion = evidence.Source.SnapshotVersion,
+                            provenance = evidence.Source.Provenance,
+                            capturedAtUtc = evidence.Source.CapturedAtUtc,
+                            validationStatus = evidence.Source.ValidationStatus,
+                            offset = evidence.Offset,
+                            contentBase64 = Convert.ToBase64String(evidence.Content),
+                            isComplete = evidence.IsComplete,
+                            totalLength = evidence.TotalLength,
+                            isReplay = evidence.IsReplay
+                        });
+                        return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, result);
+                    }
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId,
+                        evidence.Disposition == BrokerEvidenceReadDisposition.Unavailable ? "unavailable" : "denied",
+                        evidence.Disposition switch
+                        {
+                            BrokerEvidenceReadDisposition.Denied => "EVIDENCE_READ_DENIED",
+                            BrokerEvidenceReadDisposition.Unknown => "EVIDENCE_SOURCE_UNKNOWN",
+                            BrokerEvidenceReadDisposition.Invalid => "EVIDENCE_READ_INVALID",
+                            _ => "EVIDENCE_READ_UNAVAILABLE"
+                        });
+
+                case BrokerOperations.TaskCheckpointAppend:
+                    if (!HasOnlyJsonProperties(request.Arguments, "checkpoint") ||
+                        !request.Arguments.TryGetProperty("checkpoint", out var checkpoint) ||
+                        checkpoint.ValueKind != JsonValueKind.Object)
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+
+                    var append = await AppendGatewayCheckpointAsync(
+                        agentId, request.RequestId, checkpoint, cancellationToken).ConfigureAwait(false);
+                    if (append.Disposition is BrokerLedgerDisposition.Executed or BrokerLedgerDisposition.Replayed)
+                    {
+                        if (string.IsNullOrWhiteSpace(append.ResponseJson))
+                            throw new InvalidDataException("Successful checkpoint append omitted its response.");
+                        using var response = JsonDocument.Parse(append.ResponseJson);
+                        if (response.RootElement.ValueKind != JsonValueKind.Object)
+                            throw new InvalidDataException("Checkpoint append response is not an object.");
+                        return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, response.RootElement);
+                    }
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId, "denied",
+                        append.Disposition == BrokerLedgerDisposition.Conflict
+                            ? "IDEMPOTENCY_CONFLICT"
+                            : "CHECKPOINT_APPEND_DENIED");
+
+                default:
+                    return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "UNKNOWN_TOOL");
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "AUTHORITY_REVOKED");
+        }
+        catch (ArgumentException)
+        {
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+        }
+    }
+
+    private static bool HasOnlyJsonProperties(JsonElement element, params string[] allowed)
+    {
+        if (element.ValueKind != JsonValueKind.Object || !HasUniqueJsonProperties(element))
+            return false;
+        var names = new HashSet<string>(allowed, StringComparer.Ordinal);
+        return element.EnumerateObject().All(property => names.Contains(property.Name));
+    }
+
+    public async Task<BrokerEvidenceReadResult> ReadEvidenceAsync(
+        string agentId,
+        string sourceId,
+        long offset,
+        int maximumBytes,
+        Guid operationId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Evidence read denied because no live broker lease is bound to this harness process.");
+
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new InvalidOperationException("No broker-issued actor session is active for this harness agent.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        var request = new BrokerEvidenceReadRequest(
+            _task.TaskId, _task.RunId, _task.Attempt, _task.BindingDigest,
+            operationId, sourceId, offset, maximumBytes);
+        return await _ledger.ResolveEvidenceSnapshotAsync(
+            request, _task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<BrokerLedgerResult> AppendGatewayCheckpointAsync(
+        string agentId,
+        Guid operationId,
+        JsonElement checkpointPayload,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (operationId == Guid.Empty || checkpointPayload.ValueKind != JsonValueKind.Object ||
+            Encoding.UTF8.GetByteCount(checkpointPayload.GetRawText()) > BrokerTaskJournalRules.MaximumCheckpointBytes ||
+            !HasUniqueJsonProperties(checkpointPayload))
+            throw new ArgumentException("Gateway checkpoint payload is invalid or oversized.", nameof(checkpointPayload));
+
+        GatewayCheckpointPayload payload;
+        try
+        {
+            payload = JsonSerializer.Deserialize<GatewayCheckpointPayload>(
+                checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
+                ?? throw new JsonException("Gateway checkpoint payload is empty.");
+        }
+        catch (JsonException exception)
+        {
+            throw new ArgumentException("Gateway checkpoint payload does not match the closed schema.",
+                nameof(checkpointPayload), exception);
+        }
+
+        if (payload.CreatedAtUtc == default)
+            throw new ArgumentException("Gateway checkpoint timestamp is required.", nameof(checkpointPayload));
+
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Checkpoint denied because no live broker lease is bound to this harness process.");
+
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new InvalidOperationException("No broker-issued actor session is active for this harness agent.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        var snapshots = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+        var agent = snapshots.SingleOrDefault(item =>
+            string.Equals(item.AgentId, agentId, StringComparison.Ordinal))
+            ?? throw new InvalidOperationException("The gateway agent is not present in the supervised harness group.");
+
+        var checkpoint = new BrokerTaskCheckpoint(
+            BrokerTaskJournalRules.CurrentSchemaVersion,
+            _task.TaskRunId,
+            _task.TaskId,
+            _task.RunId,
+            _task.Attempt,
+            agentId,
+            agent.Role.ToString(),
+            actorSession.LeaseEpoch,
+            payload.CheckpointSequence,
+            payload.Phase,
+            payload.Objective,
+            payload.CompletedItems,
+            payload.NextActions,
+            payload.OpenQuestions,
+            payload.Decisions,
+            payload.FileClaims,
+            payload.AcceptanceCriteria,
+            payload.TestResults,
+            payload.EvidenceSnapshotIds,
+            payload.RepositoryCommit,
+            payload.WorktreePatchDigest,
+            payload.ResourceUse,
+            payload.CreatedAtUtc);
+        byte[] canonicalCheckpoint;
+        try
+        {
+            canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ArgumentException("Gateway checkpoint payload does not satisfy the journal contract.",
+                nameof(checkpointPayload), exception);
+        }
+        using var checkpointDocument = JsonDocument.Parse(canonicalCheckpoint);
+        var arguments = JsonSerializer.SerializeToElement(new
+        {
+            checkpoint = checkpointDocument.RootElement
+        });
+        var request = new BrokerWireRequest(
+            1, _task.TaskId, _task.RunId, _task.Attempt, operationId, _task.BindingDigest,
+            BrokerOperations.TaskCheckpointAppend, arguments);
+        return await AppendCheckpointAsync(agentId, request, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
@@ -457,6 +722,24 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             _gate.Release();
         }
+    }
+
+    private static bool HasUniqueJsonProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+                if (!names.Add(property.Name) || !HasUniqueJsonProperties(property.Value))
+                    return false;
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                if (!HasUniqueJsonProperties(item))
+                    return false;
+        }
+        return true;
     }
 
     private async Task FailClosedCoreAsync()

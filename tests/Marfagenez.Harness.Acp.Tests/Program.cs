@@ -544,12 +544,17 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-integration-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
-            });
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000)
+            },
+            allowedSourceIds: ["host-evidence"]);
         await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+        var evidenceBytes = Encoding.UTF8.GetBytes("broker-backed immutable evidence");
+        await ledger.RegisterEvidenceSnapshotAsync(binding.RunId, "host-evidence", evidenceBytes,
+            "text/plain", "fixture-v1", "host-integration-fixture", DateTimeOffset.UtcNow).ConfigureAwait(false);
         await using var group = await BrokerBackedHarnessGroup.CreateAsync(
             ledger, binding.RunId, "host-integration-task-run", "host-integration-main",
             "host-integration-host").ConfigureAwait(false);
@@ -557,10 +562,65 @@ internal static class Program
         var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var main = await group.StartMainAsync(mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(main.Role == HarnessAgentRole.Main, "Broker-backed host starts and leases its Main harness.");
+        var evidenceRead = await group.ReadEvidenceAsync(
+            main.AgentId, "host-evidence", 0, 128, Guid.NewGuid()).ConfigureAwait(false);
+        Assert(evidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+               evidenceRead.Content.SequenceEqual(evidenceBytes),
+            "Broker-backed evidence reads are bound to the current process lease and run binding inside the SQLite transaction.");
+
+        using var evidenceArguments = JsonDocument.Parse("""{"sourceId":"host-evidence","offset":0,"maxBytes":128}""");
+        var evidenceOperationId = Guid.NewGuid();
+        var evidenceWireRequest = BrokerGatewayPipeProtocol.SerializeRequest(
+            evidenceOperationId, BrokerOperations.EvidenceRead, evidenceArguments.RootElement);
+        var evidenceWireResponse = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, evidenceWireRequest).ConfigureAwait(false),
+            evidenceOperationId);
+        Assert(evidenceWireResponse.Status == "ok" &&
+               Convert.FromBase64String(evidenceWireResponse.Result.GetProperty("contentBase64").GetString()!)
+                   .SequenceEqual(evidenceBytes),
+            "The Broker MCP evidence.read handler returns only the authorized bounded snapshot bytes.");
+
         var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
         var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
         Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
             "Broker-backed Main checkpoint is authorized by the process-bound actor session.");
+
+        using var gatewayCheckpointPayload = JsonDocument.Parse("""
+        {
+            "checkpointSequence":2,
+            "phase":"implementation",
+            "objective":"Append through the MCP gateway handler",
+            "completedItems":["gateway checkpoint path"],
+            "nextActions":["continue integration"],
+            "openQuestions":[],
+            "decisions":[],
+            "fileClaims":[],
+            "acceptanceCriteria":["checkpoint is durable"],
+            "testResults":[],
+            "evidenceSnapshotIds":["host-evidence"],
+            "repositoryCommit":null,
+            "worktreePatchDigest":null,
+            "resourceUse":{"inputTokens":0,"outputTokens":0,"wallTimeMilliseconds":1,"peakWorkingSetBytes":0},
+            "createdAtUtc":"2026-12-24T00:00:00Z"
+        }
+        """);
+        var gatewayOperationId = Guid.NewGuid();
+        var gatewayArguments = JsonSerializer.SerializeToElement(new
+        {
+            checkpoint = gatewayCheckpointPayload.RootElement
+        });
+        var gatewayWireRequest = BrokerGatewayPipeProtocol.SerializeRequest(
+            gatewayOperationId, BrokerOperations.TaskCheckpointAppend, gatewayArguments);
+        var gatewayAppend = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, gatewayWireRequest).ConfigureAwait(false),
+            gatewayOperationId);
+        Assert(gatewayAppend.Status == "ok",
+            "The Broker MCP checkpoint handler derives task, run, agent, role, lease epoch and binding digest from trusted Host state.");
+        var gatewayReplay = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, gatewayWireRequest).ConfigureAwait(false),
+            gatewayOperationId);
+        Assert(gatewayReplay.Status == "ok",
+            "The Broker MCP checkpoint handler preserves request identity and returns an idempotent replay.");
 
         var workerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var worker = await group.StartWorkerAsync("host-integration-planner", HarnessAgentRole.Planner,
@@ -574,6 +634,9 @@ internal static class Program
         await ExpectThrowsAsync<InvalidOperationException>(
             () => group.AppendCheckpointAsync(worker.AgentId, workerCheckpoint),
             "A stopped worker cannot append through its revoked actor session.").ConfigureAwait(false);
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.ReadEvidenceAsync(worker.AgentId, "host-evidence", 0, 128, Guid.NewGuid()),
+            "A stopped worker cannot read evidence through its revoked actor session.").ConfigureAwait(false);
         await group.StopAgentAsync(main.AgentId).ConfigureAwait(false);
         Assert(true, "Stopping Main revokes the run and tears down the broker-backed group.");
 
@@ -740,7 +803,18 @@ internal static class Program
         Assert(File.Exists(pipeReport) &&
                int.TryParse(File.ReadAllText(pipeReport), out var reportedGatewayPid) &&
                reportedGatewayPid == expectedGatewayPid,
-            "AppContainer gateway child completed the nonce handshake and received the broker acknowledgement.");
+            "AppContainer gateway child completed the nonce handshake before session/new returned.");
+
+        var dispatcher = new BrokerGatewayRpcDispatcher(pipeGroup, pipeMain.AgentId);
+        var dispatchTask = dispatcher.RunAsync(authenticatedConnection, acceptTimeout.Token);
+        var toolReport = Path.Combine(pipeWorkspace, "broker-pipe-tool-report.txt");
+        for (var attempt = 0; attempt < 250 && !File.Exists(toolReport); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(File.Exists(toolReport) &&
+               File.ReadAllText(toolReport) == "unavailable:TASK_DESCRIPTION_UNAVAILABLE",
+            "The post-lease RPC dispatcher returns a bounded task-description-unavailable result rather than inventing metadata.");
+        Assert(await dispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false) == 1,
+            "The per-agent RPC loop processes exactly one request and exits cleanly on gateway disconnect.");
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
@@ -1595,6 +1669,20 @@ internal static class Program
                     throw new InvalidDataException("Broker pipe acknowledgement is invalid.");
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-report.txt"),
                     Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+                using var arguments = JsonDocument.Parse("{}");
+                var requestId = Guid.NewGuid();
+                var request = BrokerGatewayPipeProtocol.SerializeRequest(
+                    requestId, BrokerOperations.TaskDescribe, arguments.RootElement);
+                await client.WriteAsync(request).ConfigureAwait(false);
+                await client.WriteAsync(new byte[] { (byte)'\n' }).ConfigureAwait(false);
+                await client.FlushAsync().ConfigureAwait(false);
+                var toolLine = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
+                if (toolLine is null)
+                    return 96;
+                var toolResponse = BrokerGatewayPipeProtocol.ParseResponse(Encoding.UTF8.GetBytes(toolLine), requestId);
+                File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
+                    toolResponse.Status + ":" + toolResponse.ErrorCode);
                 return 0;
             }
             catch (Exception exception) when (
