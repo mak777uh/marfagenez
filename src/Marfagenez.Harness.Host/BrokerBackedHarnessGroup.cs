@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Broker;
 
@@ -19,6 +20,29 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
+    private static readonly JsonSerializerOptions GatewayCheckpointJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 16
+    };
+
+    private sealed record GatewayCheckpointPayload(
+        long CheckpointSequence,
+        string Phase,
+        string Objective,
+        IReadOnlyList<string> CompletedItems,
+        IReadOnlyList<string> NextActions,
+        IReadOnlyList<string> OpenQuestions,
+        IReadOnlyList<string> Decisions,
+        IReadOnlyList<string> FileClaims,
+        IReadOnlyList<string> AcceptanceCriteria,
+        IReadOnlyList<BrokerTaskTestResult> TestResults,
+        IReadOnlyList<string> EvidenceSnapshotIds,
+        string? RepositoryCommit,
+        string? WorktreePatchDigest,
+        BrokerTaskResourceUse ResourceUse);
+
     private readonly CancellationTokenSource _monitorCancellation = new();
     private readonly Task _monitorTask;
     private int _disposeStarted;
@@ -257,6 +281,79 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             request, _task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<BrokerLedgerResult> AppendGatewayCheckpointAsync(
+        string agentId,
+        Guid operationId,
+        JsonElement checkpointPayload,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (operationId == Guid.Empty || checkpointPayload.ValueKind != JsonValueKind.Object ||
+            Encoding.UTF8.GetByteCount(checkpointPayload.GetRawText()) > BrokerTaskJournalRules.MaximumCheckpointBytes ||
+            !HasUniqueJsonProperties(checkpointPayload))
+            throw new InvalidDataException("Gateway checkpoint payload is invalid or oversized.");
+
+        var payload = JsonSerializer.Deserialize<GatewayCheckpointPayload>(
+            checkpointPayload.GetRawText(), GatewayCheckpointJsonOptions)
+            ?? throw new InvalidDataException("Gateway checkpoint payload is empty.");
+
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Checkpoint denied because no live broker lease is bound to this harness process.");
+
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new InvalidOperationException("No broker-issued actor session is active for this harness agent.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        var snapshots = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+        var agent = snapshots.SingleOrDefault(item =>
+            string.Equals(item.AgentId, agentId, StringComparison.Ordinal))
+            ?? throw new InvalidOperationException("The gateway agent is not present in the supervised harness group.");
+
+        var checkpoint = new BrokerTaskCheckpoint(
+            BrokerTaskJournalRules.CurrentSchemaVersion,
+            _task.TaskRunId,
+            _task.TaskId,
+            _task.RunId,
+            _task.Attempt,
+            agentId,
+            agent.Role.ToString(),
+            actorSession.LeaseEpoch,
+            payload.CheckpointSequence,
+            payload.Phase,
+            payload.Objective,
+            payload.CompletedItems,
+            payload.NextActions,
+            payload.OpenQuestions,
+            payload.Decisions,
+            payload.FileClaims,
+            payload.AcceptanceCriteria,
+            payload.TestResults,
+            payload.EvidenceSnapshotIds,
+            payload.RepositoryCommit,
+            payload.WorktreePatchDigest,
+            payload.ResourceUse,
+            DateTimeOffset.UtcNow);
+        var canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
+        using var checkpointDocument = JsonDocument.Parse(canonicalCheckpoint);
+        var arguments = JsonSerializer.SerializeToElement(new
+        {
+            checkpoint = checkpointDocument.RootElement
+        });
+        var request = new BrokerWireRequest(
+            1, _task.TaskId, _task.RunId, _task.Attempt, operationId, _task.BindingDigest,
+            BrokerOperations.TaskCheckpointAppend, arguments);
+        return await AppendCheckpointAsync(agentId, request, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
         string agentId, BrokerWireRequest request, CancellationToken cancellationToken = default)
     {
@@ -491,6 +588,24 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             _gate.Release();
         }
+    }
+
+    private static bool HasUniqueJsonProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+                if (!names.Add(property.Name) || !HasUniqueJsonProperties(property.Value))
+                    return false;
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                if (!HasUniqueJsonProperties(item))
+                    return false;
+        }
+        return true;
     }
 
     private async Task FailClosedCoreAsync()
