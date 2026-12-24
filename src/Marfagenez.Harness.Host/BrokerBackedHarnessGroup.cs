@@ -41,7 +41,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         IReadOnlyList<string> EvidenceSnapshotIds,
         string? RepositoryCommit,
         string? WorktreePatchDigest,
-        BrokerTaskResourceUse ResourceUse);
+        BrokerTaskResourceUse ResourceUse,
+        DateTimeOffset CreatedAtUtc);
 
     private readonly CancellationTokenSource _monitorCancellation = new();
     private readonly Task _monitorTask;
@@ -449,7 +450,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             payload.RepositoryCommit,
             payload.WorktreePatchDigest,
             payload.ResourceUse,
-            DateTimeOffset.UtcNow);
+            payload.CreatedAtUtc);
         var canonicalCheckpoint = BrokerTaskJournalRules.SerializeCanonicalCheckpoint(checkpoint);
         using var checkpointDocument = JsonDocument.Parse(canonicalCheckpoint);
         var arguments = JsonSerializer.SerializeToElement(new
