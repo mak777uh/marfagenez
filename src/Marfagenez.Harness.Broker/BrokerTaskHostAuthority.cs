@@ -8,7 +8,8 @@ using Microsoft.Data.Sqlite;
 namespace Marfagenez.Harness.Broker;
 
 internal sealed record BrokerTaskRunDescriptor(
-    string TaskRunId, string RunId, string TaskId, int Attempt, string BindingDigest, string MainAgentId);
+    string TaskRunId, string RunId, string TaskId, int Attempt, string BindingDigest,
+    BrokerTaskDescription? Description, string? DescriptionDigest, string MainAgentId);
 
 internal sealed record BrokerTaskAgentDescriptor(
     string TaskRunId, string AgentId, string Role, string? ParentAgentId, long LeaseEpoch);
@@ -32,10 +33,18 @@ public sealed partial class BrokerIdempotencyLedger
         int attempt;
         DateTimeOffset runExpiry;
         string bindingDigest;
+        string? descriptionJson = null;
+        string? descriptionDigest = null;
         await using (var run = connection.CreateCommand())
         {
             run.Transaction = transaction;
-            run.CommandText = "SELECT task_id, attempt, expires_at_utc, binding_digest FROM broker_runs WHERE run_id = $run AND status = 'Active' AND revoked = 0;";
+            run.CommandText = """
+                SELECT run.task_id, run.attempt, run.expires_at_utc, run.binding_digest,
+                       description.description_json, description.description_digest
+                FROM broker_runs AS run
+                LEFT JOIN broker_task_descriptions AS description ON description.run_id = run.run_id
+                WHERE run.run_id = $run AND run.status = 'Active' AND run.revoked = 0;
+                """;
             run.Parameters.AddWithValue("$run", runId);
             await using var reader = await run.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -44,6 +53,11 @@ public sealed partial class BrokerIdempotencyLedger
             attempt = reader.GetInt32(1);
             runExpiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture);
             bindingDigest = reader.GetString(3);
+            if (!reader.IsDBNull(4))
+            {
+                descriptionJson = reader.GetString(4);
+                descriptionDigest = reader.GetString(5);
+            }
         }
         if (runExpiry <= now)
             throw new InvalidOperationException("Broker run authority expired before task creation.");
@@ -90,7 +104,11 @@ public sealed partial class BrokerIdempotencyLedger
         await AppendTaskEventRecordAsync(connection, transaction, taskRunId, "AGENT_STATE_CHANGED", null, null,
             new { schemaVersion = 1, eventType = "AGENT_STATE_CHANGED", agentId = mainAgentId, priorState = "Registered", nextState = "Ready", occurredAtUtc = nowText }, now, cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        return new BrokerTaskRunDescriptor(taskRunId, runId, taskId, attempt, bindingDigest, mainAgentId);
+        var description = descriptionJson is null
+            ? null
+            : BrokerTaskDescriptionCodec.Deserialize(descriptionJson, descriptionDigest!);
+        return new BrokerTaskRunDescriptor(
+            taskRunId, runId, taskId, attempt, bindingDigest, description, descriptionDigest, mainAgentId);
     }
 
     internal async Task<BrokerTaskAgentDescriptor> RegisterTaskAgentAsync(
