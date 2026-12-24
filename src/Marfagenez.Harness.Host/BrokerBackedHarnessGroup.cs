@@ -940,7 +940,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (runtime.Cancellation.IsCancellationRequested)
+        catch (Exception) when (runtime.Cancellation.IsCancellationRequested)
         {
         }
         catch (Exception exception)
