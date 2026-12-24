@@ -175,10 +175,10 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
     }
 
     /// <summary>
-    /// Non-blocking identity check for an ACP child launched while session/new is still
-    /// in flight. StartAgentCoreAsync holds the supervisor gate through session creation,
-    /// so the pending process handle is published through a concurrent map for this
-    /// pre-lease-only check. No broker authority is granted by this method.
+    /// Non-blocking identity check for an ACP child launched while session/new is in flight.
+    /// The pending process handle remains published until the broker Host explicitly closes
+    /// the pre-lease identity window after lease issuance and peer revalidation. No broker
+    /// authority is granted by this method.
     /// </summary>
     internal bool VerifyPendingDescendantProcessIdentity(
         string agentId,
@@ -188,6 +188,12 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
         return _pendingSessions.TryGetValue(agentId, out var session) &&
             session.VerifyDescendantProcessIdentity(processId, processStartedAtUtc);
+    }
+
+    internal void CompletePendingGatewayIdentityWindow(string agentId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        _pendingSessions.TryRemove(agentId, out _);
     }
 
     internal async Task<bool> VerifyDescendantProcessIdentityAsync(
@@ -274,8 +280,15 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
             }
             if (_agents.TryGetValue(agentId, out agent))
             {
-                await agent.Session.DisposeAsync().ConfigureAwait(false);
-                _agents.Remove(agentId);
+                try
+                {
+                    await agent.Session.DisposeAsync().ConfigureAwait(false);
+                    _agents.Remove(agentId);
+                }
+                finally
+                {
+                    _pendingSessions.TryRemove(agentId, out _);
+                }
             }
         }
         finally
@@ -361,7 +374,6 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
                 capabilities.AgentName, capabilities.AgentVersion);
             var snapshot = CreateSnapshot(agent);
             _agents.Add(agentId, agent);
-            _pendingSessions.TryRemove(agentId, out _);
             return snapshot;
         }
         catch (Exception failure)
@@ -389,8 +401,15 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         {
             try
             {
-                await agent.Session.DisposeAsync().ConfigureAwait(false);
-                _agents.Remove(agent.AgentId);
+                try
+                {
+                    await agent.Session.DisposeAsync().ConfigureAwait(false);
+                    _agents.Remove(agent.AgentId);
+                }
+                finally
+                {
+                    _pendingSessions.TryRemove(agent.AgentId, out _);
+                }
             }
             catch (Exception exception)
             {
