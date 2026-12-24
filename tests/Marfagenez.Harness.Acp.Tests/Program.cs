@@ -544,12 +544,17 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-integration-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
-            });
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000)
+            },
+            allowedSourceIds: ["host-evidence"]);
         await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+        var evidenceBytes = Encoding.UTF8.GetBytes("broker-backed immutable evidence");
+        await ledger.RegisterEvidenceSnapshotAsync(binding.RunId, "host-evidence", evidenceBytes,
+            "text/plain", "fixture-v1", "host-integration-fixture", DateTimeOffset.UtcNow).ConfigureAwait(false);
         await using var group = await BrokerBackedHarnessGroup.CreateAsync(
             ledger, binding.RunId, "host-integration-task-run", "host-integration-main",
             "host-integration-host").ConfigureAwait(false);
@@ -557,6 +562,39 @@ internal static class Program
         var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var main = await group.StartMainAsync(mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
         Assert(main.Role == HarnessAgentRole.Main, "Broker-backed host starts and leases its Main harness.");
+        var evidenceRead = await group.ReadEvidenceAsync(
+            main.AgentId, "host-evidence", 0, 128, Guid.NewGuid()).ConfigureAwait(false);
+        Assert(evidenceRead.Disposition == BrokerEvidenceReadDisposition.Read &&
+               evidenceRead.Content.SequenceEqual(evidenceBytes),
+            "Broker-backed evidence reads are bound to the current process lease and run binding inside the SQLite transaction.");
+
+        using var gatewayCheckpointPayload = JsonDocument.Parse("""{
+            "checkpointSequence":2,
+            "phase":"implementation",
+            "objective":"Append through the MCP gateway handler",
+            "completedItems":["gateway checkpoint path"],
+            "nextActions":["continue integration"],
+            "openQuestions":[],
+            "decisions":[],
+            "fileClaims":[],
+            "acceptanceCriteria":["checkpoint is durable"],
+            "testResults":[],
+            "evidenceSnapshotIds":["host-evidence"],
+            "repositoryCommit":null,
+            "worktreePatchDigest":null,
+            "resourceUse":{"inputTokens":0,"outputTokens":0,"wallTimeMilliseconds":1,"peakWorkingSetBytes":0},
+            "createdAtUtc":"2026-12-24T00:00:00Z"
+        }""");
+        var gatewayOperationId = Guid.NewGuid();
+        var gatewayAppend = await group.AppendGatewayCheckpointAsync(
+            main.AgentId, gatewayOperationId, gatewayCheckpointPayload.RootElement).ConfigureAwait(false);
+        Assert(gatewayAppend.Disposition == BrokerLedgerDisposition.Executed,
+            "Gateway checkpoint handler derives task, run, agent, role and lease epoch from trusted Host state.");
+        var gatewayReplay = await group.AppendGatewayCheckpointAsync(
+            main.AgentId, gatewayOperationId, gatewayCheckpointPayload.RootElement).ConfigureAwait(false);
+        Assert(gatewayReplay.Disposition == BrokerLedgerDisposition.Replayed,
+            "Gateway checkpoint handler preserves request identity and returns idempotent replay.");
+
         var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
         var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
         Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
@@ -574,6 +612,9 @@ internal static class Program
         await ExpectThrowsAsync<InvalidOperationException>(
             () => group.AppendCheckpointAsync(worker.AgentId, workerCheckpoint),
             "A stopped worker cannot append through its revoked actor session.").ConfigureAwait(false);
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.ReadEvidenceAsync(worker.AgentId, "host-evidence", 0, 128, Guid.NewGuid()),
+            "A stopped worker cannot read evidence through its revoked actor session.").ConfigureAwait(false);
         await group.StopAgentAsync(main.AgentId).ConfigureAwait(false);
         Assert(true, "Stopping Main revokes the run and tears down the broker-backed group.");
 
