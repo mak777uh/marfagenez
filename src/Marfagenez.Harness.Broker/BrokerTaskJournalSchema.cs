@@ -4,7 +4,7 @@ namespace Marfagenez.Harness.Broker;
 
 public sealed partial class BrokerIdempotencyLedger
 {
-    private const int TaskJournalSchemaVersion = 2;
+    private const int TaskJournalSchemaVersion = 3;
 
     private async Task InitializeTaskJournalSchemaAsync(
         SqliteConnection connection,
@@ -361,7 +361,15 @@ public sealed partial class BrokerIdempotencyLedger
         if (version == 0)
             version = 1;
         if (version == 1)
+        {
             await MigrateTaskJournalV1ToV2Async(connection, transaction, cancellationToken);
+            version = 2;
+        }
+        if (version == 2)
+        {
+            await MigrateTaskJournalV2ToV3Async(connection, transaction, cancellationToken);
+            version = 3;
+        }
 
         await transaction.CommitAsync(cancellationToken);
     }
