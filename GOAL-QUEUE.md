@@ -29,17 +29,27 @@
 - [ ] **G1.3 — Durable mailbox.** Сообщения с типами (question, review_request, handoff, blocked, decision_proposal и т.д.), id, thread/correlation, intended recipient, ack/delivery; offline recipient; дедупликация; handoff атомарно меняет ownership и создаёт сообщение. Сообщение ссылается на артефакт, а не заменяет его.
 - [ ] **G1.4 — Write-once artifacts + evidence.** CAS по SHA-256, `artifact.put/get`, `evidence.add/read` с source locator/цитатой/хэшем; публикация не перезаписывается; исправление — новая версия со ссылкой.
 - [ ] **G1.5 — Checkpoints, events, cursor, cold-start.** Append-only события; structural checkpoint (этап, сделано/осталось, следующий шаг, вопросы, решения, refs, tests, cost, cursor); `workspace.delta`; smoke: убить/подменить harness-сессию — новый агент в том же кабинете продолжает по brief/DB.
-- [ ] **G1.6 — Two harnesses connected.** DSH (Main) + один реальный второй harness (Devin/Goose/Codex — выбрать доступный локально) работают через `mzf`/MCP: bootstrap → задача → сообщение/handoff → артефакт.
+- [ ] **G1.6 — Two harnesses connected.** DSH (Main) + один реальный второй harness. Приоритет: OpenCode первым кандидатом; Kilo Code — обязательное сравнение; Goose — резервный/pinned; Codex — дополнительный контроль после host-check; Devin — отложить как облачный. Работают через `mzf`/MCP: bootstrap → задача → сообщение/handoff → артефакт. ACP в v0 не нужен.
 
 **Gate P1:** новый пустой агент за одно bootstrap получает состояние, выполняет назначенную задачу, отправляет результат/сообщение другому harness, а после рестарта продолжает без истории чата.
 
 ## P1-parallel — первый математический пилот
 
-- [ ] **G2.1 — MathObject v0 + Lean-пилот.** Выбрать с владельцем объект (кандидат — `CycleRecoveryBound`/EXP-003, но не автоматически): assumptions/domain/units, Lean theorem или контрпример, non-vacuity, `#print axioms`, запрет `sorry`/небезопасного `native_decide` в критичном, фиксированный toolchain/replay, отчёт/артефакт в CAS.
+- [ ] **G2.1 — MathObject v0 + Lean-пилот.** ~~Выбрать объект (кандидат `CycleRecoveryBound`/EXP-003)~~ **SUPERSEDED by DEC-0007 / G2.0:** первый пилот — перенос старого математического графа; EXP-003/EXP-004 остаются историческими моделями/фикстурами, не первым объектом.
 - [ ] **G2.2 — Минимальная научная карта.** Source/Evidence/Claim/Run/Review + связи с MathObject. Не строить большой knowledge graph заранее.
 - [ ] **G2.3 — Раздельные карты.** Code / scientific evidence / math — отдельные области, только typed references. Не один общий граф.
 
 **Gate P1-math:** один MathObject проходит путь assumptions → Lean/verify → независимый review → immutable artifact; любой агент может восстановить его состояние из Workbench.
+
+## P1-parallel — новый MathGraph из архива (DEC-0007; приоритет владельца)
+
+- [ ] **G2.0a — Инвентаризация архива.** Зафиксировать commit/tree, SHA-256 первичных файлов, counts и локаторы; сверить `kg/INDEX.md`/`meta.json` с фактическими данными. Учесть 1644 узла: math-core ~322 (36 formula, 11 definition, 270 claim, 3 gap, 2 correspondence), experiment/evidence ~1317, 136 L-записей. `kg/lines.json` (не `.jsonl`), `meta.json`, `literature-schema.json`, `lean-formula-links.json` — в инвентарь.
+- [ ] **G2.0b — Канонические источники.** Приоритет: `claims.jsonl` + `definitions.jsonl`; `docs/FORMULA-*`; `ELEPHANT-LITERATURE` + `literature-schema.json`; run manifests/evidence; Lean-файлы и `lab/lean-formula-links.json` (указатели, не истина); `nodes.jsonl`/`graph.json`/`INDEX.md` — только cross-check. `migrate.py` не запускать и не считать истиной.
+- [ ] **G2.0c — Import pipeline.** snapshot → extract → normalize → dedup/conflict → provenance (legacy_id, batch, commit, locator, sha256, parser_version) → candidate DB (`imported_unverified`) → review → publish. Каждый из 1644 исходных узлов ∈ {imported, merged_into, quarantined, orphan, superseded} с причиной; 0 эскалаций статусов; replay-детерминизм.
+- [ ] **G2.0d — Запрет наследования authority.** `migrate.py` formula `established` при любом check и experiment `established` при `passed` не наследуются. `human_confirmed: []` — все старые статусы машинные. `lean-formula-links` relation `adjacent_model`/`weaker_case` ≠ формализация; `lean_checked` только после re-verify (`#print axioms`, non-vacuity). Отрицательные CORR-01/02 сохранять.
+- [ ] **G2.0e — Схема MathGraph v0.** 7 типов узлов (definition, formula, claim, assumption, counterexample, proof, question) + 8 типов рёбер (uses, depends_on, qualifies, supports, refutes, equivalent_to, supersedes, measured_by); Symbol/Unit/Model/Applicability — атрибуты/рёбра; отдельные оси formal/computational/empirical/literature/lifecycle; каждое ребро имеет статус candidate/accepted/rejected/superseded и provenance.
+- [ ] **G2.0f — Первый DoD.** accounting 100% + 0 эскалаций + replay; 3 канонических MathObject (1 definition + 1 formula + 1 claim); ≥1 `lean_checked` (mathlib pinned; timeboxed cache spike); frontier-delta ≥1. 25 формул frontier без свидетельств — первые кандидаты; цель ≤3 агент-дня, не гарантия.
+- [ ] **G2.0g — Publication/Evidence Graph.** Одна SQLite, typed schemas math_/ev_/lit_/code_ + xref. Переиспользовать `literature-schema.json` v1; Work + stance_edge (quote/locator/hash/decision_delta); OpenAlex первым, Crossref/arXiv/DataCite; Europe PMC отложить; provider adapter с budget/backoff/snapshot. Цитата ≠ support; DOI/arXiv merge — отдельное решение.
 
 ## P2 — после MVP
 
@@ -82,7 +92,7 @@
 ### P0 — добавить до реализации Workbench
 
 - [ ] **G0.4 — Trusted identity/journal contract.** При заморозке security явно определить `agent_id`/`cabinet_id`: invite-файл в workspace + env `MZF_CABINET`/`MZF_HOME`, identity — данные журнала, не auth. Ревизовать journal-контракт, который сейчас выводит actor из authenticated ACP binding.
-- [ ] **G0.5 — Нормализовать Audit Ledger.** Замкнутый enum (`accept|modify|reject|defer|verify|navigation`) + rationale; блоки markdown-AST + sha256; покрытие — set difference кодом; мигрировать 131 строку первого разбора. Закрыть этот аудит через ledger со 100% покрытием как dogfooding.
+- [ ] **G0.5 — Нормализовать Audit Ledger.** Замкнутый enum (`accept|modify|reject|defer|verify|not_applicable`) + rationale; блоки markdown-AST + sha256; покрытие — set difference кодом; мигрировать 131 строку первого разбора и новые разборы. Закрыть этот аудит через ledger со 100% покрытием как dogfooding.
 - [ ] **G0.6 — Host manifest.** Записать локальные .NET 10.0.405, Python 3.14.11, Lean 4.33.1, PowerShell 7.7.1, ОС/архитектуру; исправить `environment-manifest.json` (статус `declared_not_yet_observed_on_user_machine`). Не путать с CI-пинами.
 - [ ] **G0.7 — ADR заморозки.** #125/#120 заморозить; security-код — optional hardened профиль, не удалять; **обязателен trusted-вариант Goose-probe** (без AppContainer), иначе теряется единственный real-harness conformance.
 - [ ] **G0.8 — Исправить карту/факты.** Добавить `recovered-historical-intake/2026-12-24/` и `providers/`; зафиксировать: в `science/results/` только EXP-001 baseline, EXP-002 без JSON-протокола; EXP-003/004 — протоколы/конфиги. Принятые исправления внести в следующий бриф/план.
@@ -97,12 +107,12 @@
 - [ ] **G1.3** Durable mailbox/сообщения: типы, offline, ack, dedup UNIQUE(id); heartbeat = timestamp checkpoint; timeout → `stale` (не `dead`); эскалация reminder→reassign→Main. Handoff атомарен.
 - [ ] **G1.4** Write-once CAS artifacts; artifact publication staging→fsync→rename→DB commit; overwrite/hash mismatch → FAIL; evidence с locator.
 - [ ] **G1.5** Checkpoint/bundle v0: role, mission, WorkItem (acceptance/deps/status), next step, unread inbox, 5–10 refs, cursor, constraints; ≤~1500 токенов; bootstrap byte-replay 10/10; cold-start с frozen-вопросами.
-- [ ] **G1.6** Один стабильный system prefix, роль — tool-ответом (`role.assume`); тот же процесс Main может встать в роль; отдельная сессия — только другой harness/модель. Подключить DSH+второй harness (кандидат Goose trusted-probe/Codex/DSH).
+- [ ] **G1.6** Один стабильный system prefix, роль — tool-ответом (`role.assume`); тот же процесс Main может встать в роль; отдельная сессия — только другой harness/модель. Подключить DSH+второй harness: OpenCode первым, Kilo Code в сравнении, Goose резервный, Codex контроль; Devin отложить.
 - [ ] **G1.7** 7 базовых тестов до реальных harnesses: bootstrap replay; CAS race ровно один winner; mailbox dedup+offline; artifact immutability; cold-start replay; audit coverage gate; recovery failpoints staging→rename→commit.
 
 ### P1-parallel — math pilot
 
-- [ ] **G2.1a** Первый пилот: EXP-003 `CycleRecoveryBound` + нейтральный контроль EXP-004 conservation; Core Lean + Batteries **без mathlib** на первый пилот; `#print axioms`, non-vacuity, запрет sorry/native_decide, lean4checker replay. Если теорема требует mathlib — отдельный PoC cache на Win11.
+- [ ] **G2.1a** ~~Первый пилот: EXP-003 `CycleRecoveryBound` + контроль EXP-004; Core Lean+Batteries без mathlib.~~ **SUPERSEDED by DEC-0007 / G2.0.** Для нового MathGraph: mathlib pinned (аудит B); Windows cache — timeboxed spike; ≤2 леммы в первом срезе.
 - [ ] **G2.1b** MathObject v0: canonical_form, symbols/types/units, assumptions, lean_ref (file+decl+toolchain hash), axiom audit, non-vacuity witness; maturity/review/applicability — метаданные; formal/computed/empirical/conjecture/counterexample не смешивать.
 
 ### P2 — lab, literature, admin rails
@@ -112,9 +122,9 @@
 - [ ] **G3.4c** Литературный граф: критерий полезности = decision-delta; orphan → карантин; math-impacting рёбра ревьюит математик, queue-impacting — Main; библиография — прямая запись с выборочным ревью; pull `workspace.delta(cursor)`; первый шаг — ревью `recovered-historical-intake/2026-12-24/` и старого `kg/claims.jsonl`.
 - [ ] **G3.4d** Литература/эксперимент привязаны к MathObject/claim; чужие источники через OpenAlex/Crossref со snapshot в CAS; бюджет-aware; лимиты перепроверить.
 - [ ] **G3.3a** Реестр ролей сразу как данные (main/math/lab/literature/reviewer); новые роли — записью; один кабинет на агента с переключаемым role-profile.
-- [ ] **G3.6 — Main admin rails.** Изменения контура = WorkItem + acceptance-тесты + CI + decision record + revert; **изменения самих гейтов/политик — независимый review (reviewer≠author)**; owner push gate сохраняется. Main сохраняет власть, но не может тихо ослабить проверки.
+- [ ] **G3.6 — Main autonomy rails.** Изменения контура = WorkItem + acceptance-тесты + CI + decision record + revert. **Обязательного внутреннего reviewer нет (DEC-0008);** внешний контроль — периодические аудиты владельца. Вместо reviewer: `gate_changed` событие в owner digest, planted-defect suite при изменении гейтов, decision log, обратимые изменения.
 - [ ] **G3.7 — Integrity.** Write-once CAS, run manifest, append-only + hash-chain, frozen protocol hashes, single-writer, backup/restore drill, внешний якорь head-хэша (Git-тег); tamper-evident, не tamper-proof. Не называть это security-гейтом.
-- [ ] **G3.8 — First work-benchmark.** Использовать уже предрегистрированный coding-agent continuity (не изобретать новый); anti-Goodhart: sealed holdout, planted defects, независимый review; метрика U — эвристика, не доказательство.
+- [ ] **G3.8 — First work-benchmark.** Coding-agent continuity **не предрегистрирован** (`science/README.md`: intended/not implemented; файла нет). Сначала создать prereg в `evals/`, затем запускать; парно с science micro-benchmark (T1/T2); anti-Goodhart: sealed holdout, planted defects, внешний owner-аудит; метрика U — эвристика, не доказательство.
 - [ ] **G3.9 — Метрики v0:** cold-start 10/10; lost/duplicate messages 0/0; tokens to first useful action (где есть usage, иначе tool-calls proxy); math provenance 100% accepted; coordination overhead vs single-agent baseline.
 
 ---

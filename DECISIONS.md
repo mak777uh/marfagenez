@@ -30,3 +30,21 @@
 - **Agent access:** main native harness receives stable read-only CLI/MCP tools through the Marfagenez broker. Index build/rebuild and admin remain kernel-authorized.
 - **Evidence boundary:** graph outputs are derived hints bound to source snapshot, engine build, parser coverage and index generation; missing/ambiguous edges are UNKNOWN; exact source/compiler/Lean validation remains authoritative.
 - **See:** `spec/OWNED-CODE-INTELLIGENCE.md`, `ADR/0004-owned-code-intelligence.md`.
+
+## DEC-0006 — Trusted local track; H4/AppContainer is optional, not a gate
+- **Статус:** принято владельцем 2026-12-24; записано Main 2026-12-24.
+- **Решение:** научный контур строится для локальных доверенных harnesses. H4/AppContainer/Job/security leases не являются обязательным Infrastructure DoD и не блокируют P0/P1. PR #125/#120 и security-ветка заморожены; код не удаляется и может быть включён как отдельный optional hardened profile.
+- **Граница:** trusted local harness ≠ безопасное исполнение произвольного недоверенного кода. Если появится недоверенный harness/код, нужен отдельный профиль с соответствующей изоляцией; это не текущий приоритет.
+- **Что сохраняется:** integrity-меры (write-once CAS, hashes, run manifests, append-only events, backup/restore, trusted Goose probe) остаются частью научного контура.
+- **Приоритет над:** `ARCHITECTURE-PLAN.md` §0.3 Infrastructure First/H4 gate и старыми `GOAL-QUEUE` пунктами про обязательный reviewer/security. Документы должны трактоваться с этой поправкой; история сохранена.
+
+## DEC-0007 — First mathematical work is the new MathGraph migration
+- **Статус:** принято владельцем 2026-12-24.
+- **Решение:** первый математический пилот — перенести математический граф из read-only `marfagenez1/` и создать новый математический граф с нуля. EXP-003/EXP-004 (`CycleRecoveryBound`/conservation) не являются первым пилотом и остаются историческими моделями/возможными тестовыми фикстурами.
+- **Следствие:** очередь G2.1a/G2.1b о EXP-003/EXP-004 помечается superseded; новый G2.0 — инвентаризация, схема, import pipeline, provenance, первый канонический MathObject/Lean. Старые статусы не наследуются; `migrate.py` не запускать как источник истины.
+- **Открыто:** точная схема MathGraph, формат Publication/Evidence Graph, первый DoD — см. `audits/2026-12-24-audit-round-4-disposition.md`.
+
+## DEC-0008 — Main autonomy and external owner audits
+- **Статус:** принято владельцем 2026-12-24.
+- **Решение:** Main самостоятельно ведёт научную работу, очередь, приоритеты и изменения контура. Обязательного внутреннего reviewer для Main нет. Владелец периодически проводит полный внешний аудит (код, решения, инструкции, научные результаты), присылает Main; Main разбирает и устраняет.
+- **Вместо внутреннего reviewer:** decision log, `gate_changed` события в owner digest, planted-defect suite при изменении гейтов, обратимые изменения, периодический внешний аудит. Это прозрачность/tamper-evidence, не security-театр.

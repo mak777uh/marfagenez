@@ -1,5 +1,7 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
+> **Поправка 2026-12-24 (DEC-0006, DEC-0007, DEC-0008).** Для доверенного локального научного контура решение владельца имеет приоритет над разделом 0.3 Infrastructure First и H4 gate: H4/AppContainer/Job/security leases не являются обязательным Infrastructure DoD и не блокируют P0/P1; security-ветка #125/#120 заморожена и остаётся optional hardened. Граница: trusted local harness ≠ безопасное исполнение произвольного недоверенного кода. Первый math-пилот — перенос математического графа из `marfagenez1/` в новый MathGraph (DEC-0007), а не EXP-003/EXP-004. Main автономен; обязательного внутреннего reviewer нет, внешний контроль — периодические аудиты владельца (DEC-0008). Исторические разделы ниже сохраняют описание H4/security как отдельного optional направления; актуальная очередь и обоснование — `DECISIONS.md`, `GOAL-QUEUE.md`, `audits/2026-12-24-audit-round-4-disposition.md`.
+
 **Версия:** 5.0 — infrastructure-first completion order with Broker MCP and IPC identity gates  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
