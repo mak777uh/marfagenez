@@ -1,6 +1,6 @@
 # Marfagenez Research System — архитектура и исполнимый план реализации
 
-**Версия:** 4.6 — infrastructure-first completion order with trusted harness-group supervisor  
+**Версия:** 4.7 — infrastructure-first completion order with broker-bound ACP sessions  
 **Дата:** 2026-12-24  
 **Статус:** действующий канонический план; приоритетный Infrastructure First addendum от 2026-12-24 имеет преимущество над историческими параллельными научными очередями.  
 **Каноническая цель:** архивный `marfagenez1/GOAL.md` (источник не изменён)  
@@ -188,6 +188,26 @@
 3. Complete real native harness `session/new`, prompt/event/cancellation and session load/resume with a deterministic provider fixture that does not require unrestricted network access.
 4. Complete remaining H4 proofs: loopback/outbound denial evidence, filesystem adversarial cases, job memory pressure and aggregate resource quotas.
 5. Complete Code Intelligence and mathematical knowledge integration; only then run the Infrastructure DoD and begin substantive mathematical work.
+
+
+### 0.3.7. Broker-bound ACP host sessions — подтверждённая интеграция (2026-12-24)
+
+**PR #100 — Connect ACP host sessions to broker task authority**
+- Merge commit: `2c3288c258735611b63972f9ad0e03d23e6edf0b`.
+- Exact-head Windows CI run `51472395094` succeeded for head `3e2cc145c071330b0f4ead998c6d3759803ab106`.
+- Broker now creates task runs from an active run authority, records lifecycle events in the shared-order v2 journal, registers Main and typed workers, issues actor-session leases, and revokes them atomically with agent-state transitions.
+- Session binding digest is broker-generated and bound to process ID, process start time, native ACP session ID digest, host-instance ID and random nonce. The digest stays inside the trusted host; it is not supplied by harness JSON.
+- `BrokerBackedHarnessGroup` connects AppContainer ACP process/session supervision to Broker task authority and checkpoint append. Process identity is rechecked before prompt/checkpoint operations; a missing Main or failed lifecycle path revokes the run and tears down the group.
+- ACP permission requests remain deny-by-default. This is intentional until a broker-mediated permission-policy adapter is implemented.
+- Exact-head Windows CI exercised broker task bootstrap, typed worker registration, distinct process-bound leases, checkpoint append, lease revocation, stale-session denial, journal-chain verification and a mock ACP Main+Planner integration running in separate AppContainers.
+
+**Still open after this increment**
+1. Broker-mediated ACP tool permission adapter: map native permission requests to the closed Broker operation set; no direct harness-to-Broker access.
+2. Task lifecycle completion/pause/fail transitions and durable host heartbeat/recovery binding lookup. Current host disposal revokes the run; no automatic resume is claimed.
+3. Idempotent retry/recovery for a host crash between process launch, session creation, lease issuance and response delivery.
+4. Real native harness conformance (`session/new`, prompt, events, cancellation, load/resume) using a deterministic provider fixture; current end-to-end host tests use mock ACP processes.
+5. Remaining H4 evidence: network denial, filesystem adversarial cases, aggregate resource quotas and independent security review.
+6. Complete Code Intelligence and mathematical knowledge integration before Infrastructure DoD.
 
 ## 0. Краткое решение
 
