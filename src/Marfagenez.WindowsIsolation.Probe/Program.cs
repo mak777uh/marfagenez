@@ -132,6 +132,7 @@ internal static class Program
             using var descendantProcess = Process.GetProcessById(descendantPid);
             if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
                 throw new InvalidOperationException("AppContainer grandchild is not in the exact Job Object assigned to the initial child.");
+            File.WriteAllText(Path.Combine(aclPaths.Workspace, "descendant-release.txt"), "host-verified");
             var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)childProcessId), process, expectedSid, job);
 
             var wait = WaitForSingleObject(process, 20000);
