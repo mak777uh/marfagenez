@@ -48,7 +48,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     public async Task<HarnessAgentSnapshot> StartMainAsync(
         AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default)
     {
-        var appContainerContext = launchSpec?.AppContainerContext;
+        ArgumentNullException.ThrowIfNull(launchSpec);
+        var appContainerContext = launchSpec.AppContainerContext;
         try
         {
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
