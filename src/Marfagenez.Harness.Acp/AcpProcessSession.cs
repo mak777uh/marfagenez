@@ -233,7 +233,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 ["sessionId"] = sessionId,
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = BuildMcpServers()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -258,7 +258,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 ["sessionId"] = sessionId,
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = BuildMcpServers()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -792,7 +792,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 ["name"] = server.Name,
                 ["command"] = server.Command,
-                ["args"] = new JsonArray(server.Arguments.Select(JsonValue.Create).ToArray())
+                ["args"] = new JsonArray(server.Arguments.Select(argument => (JsonNode?)JsonValue.Create(argument)).ToArray())
             };
             var environment = new JsonObject();
             foreach (var pair in server.Environment.OrderBy(pair => pair.Key, StringComparer.Ordinal))
@@ -834,7 +834,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
                 throw new ArgumentException("MCP server names must be unique bounded ASCII identifiers.", nameof(spec));
             ValidateExecutable(server.Command);
             if (server.Arguments is null || server.Arguments.Count > 32 ||
-                server.Arguments.Any(argument => argument is null || argument.Length > 2048 || argument.Contains('\\0')))
+                server.Arguments.Any(argument => argument is null || argument.Length > 2048 || argument.Contains('\0')))
                 throw new ArgumentException("MCP server arguments exceed the bounded configuration contract.", nameof(spec));
             if (server.Environment is null || server.Environment.Count > 16)
                 throw new ArgumentException("MCP server environment exceeds the bounded configuration contract.", nameof(spec));
@@ -842,10 +842,23 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 64 ||
                     !pair.Key.All(character => char.IsAsciiLetterOrDigit(character) || character == '_') ||
-                    pair.Value is null || pair.Value.Length > 4096 || pair.Value.Contains('\\0') ||
-                    pair.Value.Contains('\\r') || pair.Value.Contains('\\n'))
+                    pair.Value is null || pair.Value.Length > 4096 || pair.Value.Contains('\0') ||
+                    pair.Value.Contains('\r') || pair.Value.Contains('\n'))
                     throw new ArgumentException("MCP server environment contains an invalid key or value.", nameof(spec));
             }
+        }
+
+        if (spec.AppContainerContext is { } configuredAppContainer)
+        {
+            var allowedRoots = new[]
+            {
+                configuredAppContainer.WorkspacePath,
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows)
+            }.Where(path => !string.IsNullOrWhiteSpace(path));
+            if (spec.McpServers.Any(server => !allowedRoots.Any(root => IsWithinDirectory(server.Command, root))))
+                throw new ArgumentException("AppContainer MCP executables must be staged in the run workspace or installed under Program Files/Windows.", nameof(spec));
         }
 
         ValidateExecutable(spec.ExecutablePath);
