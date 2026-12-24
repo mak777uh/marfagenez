@@ -116,7 +116,7 @@ internal static class WorkspaceAclProbe
             throw new InvalidOperationException("icacls.exe failed: " + stdout + Environment.NewLine + stderr);
     }
 
-    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid) =>
+    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid, string brokerPipeName) =>
     [
         "--acl-child",
         paths.Workspace,
@@ -124,7 +124,8 @@ internal static class WorkspaceAclProbe
         paths.OutsideSecret,
         paths.OutsideWrite,
         paths.Report,
-        expectedPackageSid
+        expectedPackageSid,
+        brokerPipeName
     ];
 
     internal static string Quote(string value)
@@ -156,7 +157,7 @@ internal static class WorkspaceAclProbe
 
     internal static int Child(string[] args)
     {
-        if (args.Length != 7) return 80;
+        if (args.Length != 8) return 80;
         try
         {
             var workspace = args[1];
@@ -165,6 +166,7 @@ internal static class WorkspaceAclProbe
             var outsideWrite = args[4];
             var reportPath = args[5];
             var expectedPackageSid = args[6];
+            var brokerPipeName = args[7];
 
             var readSucceeded = File.ReadAllText(marker) == "workspace-marker-v1";
             var childWritePath = Path.Combine(workspace, "child-write.txt");
@@ -219,6 +221,7 @@ internal static class WorkspaceAclProbe
                     catch (System.ComponentModel.Win32Exception) { }
                 }
             }
+            AppContainerPipeProbe.ConnectClient(brokerPipeName);
             var packageSidMatches = string.Equals(descendantReport.PackageSid, expectedPackageSid, StringComparison.Ordinal);
             var report = new ChildReport(
                 readSucceeded,
@@ -257,7 +260,8 @@ internal static class WorkspaceAclProbe
                 var appContainer = ReadTokenBoolean(token, 29);
                 var packageSid = ReadPackageSid(token);
                 File.WriteAllText(args[1], JsonSerializer.Serialize(new DescendantReport(appContainer, packageSid)));
-                Thread.Sleep(TimeSpan.FromSeconds(8));
+                var releasePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "descendant-release.txt");
+                WaitForFile(releasePath, TimeSpan.FromSeconds(25));
                 return appContainer && !string.IsNullOrWhiteSpace(packageSid) ? 0 : 91;
             }
             finally
@@ -425,6 +429,42 @@ internal static class WorkspaceAclProbe
 
     internal static void Cleanup(ProbePaths paths)
     {
-        if (Directory.Exists(paths.Root)) Directory.Delete(paths.Root, recursive: true);
+        if (!Directory.Exists(paths.Root))
+            return;
+
+        // The ACL probe deliberately changes child-directory inheritance. Restore
+        // trusted-runner cleanup access recursively only after the AppContainer job
+        // has been proven empty; this does not weaken the tested child boundary.
+        var userSid = WindowsIdentity.GetCurrent().User?.Value
+            ?? throw new InvalidOperationException("Current user SID is unavailable during cleanup.");
+        var icacls = Path.Combine(Environment.SystemDirectory, "icacls.exe");
+        var start = new ProcessStartInfo
+        {
+            FileName = icacls,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        start.ArgumentList.Add(paths.Root);
+        start.ArgumentList.Add("/grant:r");
+        start.ArgumentList.Add("*" + userSid + ":(OI)(CI)F");
+        start.ArgumentList.Add("/T");
+        start.ArgumentList.Add("/C");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start icacls.exe during cleanup.");
+        var stdout = process.StandardOutput.ReadToEnd();
+        var stderr = process.StandardError.ReadToEnd();
+        if (!process.WaitForExit(10000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException("icacls.exe cleanup ACL restoration timed out.");
+        }
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("icacls.exe cleanup ACL restoration failed: " +
+                stdout + Environment.NewLine + stderr);
+
+        foreach (var file in Directory.EnumerateFiles(paths.Root, "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.Normal);
+        Directory.Delete(paths.Root, recursive: true);
     }
 }

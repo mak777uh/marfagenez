@@ -37,8 +37,10 @@ internal static class Program
         var name = "MfzProbe_" + Guid.NewGuid().ToString("N");
         IntPtr sid = IntPtr.Zero, job = IntPtr.Zero, attrs = IntPtr.Zero, jobs = IntPtr.Zero;
         IntPtr caps = IntPtr.Zero, env = IntPtr.Zero, process = IntPtr.Zero, thread = IntPtr.Zero, token = IntPtr.Zero;
+        uint childProcessId = 0;
         bool profile = false, created = false, resumed = false;
         WorkspaceAclProbe.ProbePaths? aclPaths = null;
+        AppContainerPipeProbe? brokerPipe = null;
         try
         {
             var hr = CreateAppContainerProfile(name, "Marfagenez probe",
@@ -51,6 +53,7 @@ internal static class Program
 
             job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) Fail("CreateJobObjectW");
+            brokerPipe = AppContainerPipeProbe.Create(expectedSid, job);
             var limits = new JobExtendedLimitInformation
             {
                 Basic = new JobBasicLimitInformation { Flags = KillOnClose }
@@ -102,14 +105,14 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid, brokerPipe.ClientPipeName);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
                 var cmd = new StringBuilder(commandLine);
                 if (!CreateProcessW(exe, cmd, IntPtr.Zero, IntPtr.Zero, false,
                         Suspended | ExtendedStartup | UnicodeEnvironment, env,
                         Environment.SystemDirectory, siPtr, out var pi)) Fail("CreateProcessW");
-                process = pi.Process; thread = pi.Thread; created = true;
+                process = pi.Process; thread = pi.Thread; childProcessId = pi.ProcessId; created = true;
             }
             finally { Marshal.FreeHGlobal(siPtr); }
 
@@ -123,10 +126,14 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
+            // Observe the grandchild while its bounded hold-open interval is active;
+            // the pipe handshake follows the child's wait for that grandchild to exit.
             var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
             using var descendantProcess = Process.GetProcessById(descendantPid);
             if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
                 throw new InvalidOperationException("AppContainer grandchild is not in the exact Job Object assigned to the initial child.");
+            File.WriteAllText(Path.Combine(aclPaths.Workspace, "descendant-release.txt"), "host-verified");
+            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)childProcessId), process, expectedSid, job);
 
             var wait = WaitForSingleObject(process, 20000);
             if (wait == 0x102)
@@ -138,6 +145,8 @@ internal static class Program
             if (wait != 0) Fail("WaitForSingleObject");
             if (!GetExitCodeProcess(process, out var exitCode)) Fail("GetExitCodeProcess");
             if (exitCode != 0) throw new InvalidOperationException("AppContainer child exit code: " + exitCode);
+            WaitForJobEmpty(job, 5000);
+            Console.WriteLine("[PASS] AppContainer Job Object reached zero active processes before workspace cleanup.");
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
             return new
             {
@@ -146,7 +155,9 @@ internal static class Program
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
+                BrokerIpc = brokerIpcReport,
                 DescendantInExpectedJob = descendantInExpectedJob,
+                JobEmptyBeforeWorkspaceCleanup = true,
                 Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; parent independently verifies the descendant against the exact Job Object handle; descendant token must carry the same AppContainer package SID; not an H4 approval."
             };
         }
@@ -160,11 +171,17 @@ internal static class Program
             if (token != IntPtr.Zero) _ = CloseHandle(token);
             if (thread != IntPtr.Zero) _ = CloseHandle(thread);
             if (process != IntPtr.Zero) _ = CloseHandle(process);
-            if (job != IntPtr.Zero) _ = CloseHandle(job);
+            if (job != IntPtr.Zero)
+            {
+                _ = TerminateJobObject(job, 0xE003);
+                WaitForJobEmpty(job, 5000);
+                _ = CloseHandle(job);
+            }
             if (attrs != IntPtr.Zero) { DeleteProcThreadAttributeList(attrs); Marshal.FreeHGlobal(attrs); }
             if (jobs != IntPtr.Zero) Marshal.FreeHGlobal(jobs);
             if (caps != IntPtr.Zero) Marshal.FreeHGlobal(caps);
             if (env != IntPtr.Zero) Marshal.FreeHGlobal(env);
+            brokerPipe?.Dispose();
             if (aclPaths is not null) WorkspaceAclProbe.Cleanup(aclPaths);
             if (sid != IntPtr.Zero) _ = FreeSid(sid);
             if (profile)
@@ -172,6 +189,22 @@ internal static class Program
                 var deleteHr = DeleteAppContainerProfile(name);
                 if (deleteHr < 0) Console.Error.WriteLine("WARNING: AppContainer profile cleanup HRESULT 0x" + deleteHr.ToString("X8"));
             }
+        }
+    }
+
+    private static void WaitForJobEmpty(IntPtr job, int timeoutMilliseconds)
+    {
+        var deadline = Environment.TickCount64 + timeoutMilliseconds;
+        while (true)
+        {
+            if (!QueryInformationJobObject(job, 1, out var accounting,
+                    checked((uint)Marshal.SizeOf<JobAccountingInformation>()), out _))
+                Fail("QueryInformationJobObject(BasicAccountingInformation)");
+            if (accounting.ActiveProcesses == 0)
+                return;
+            if (Environment.TickCount64 >= deadline)
+                throw new TimeoutException("AppContainer Job Object did not become empty before workspace cleanup.");
+            Thread.Sleep(50);
         }
     }
 
@@ -209,6 +242,11 @@ internal static class Program
     }
     private static void Fail(string op) => throw new Win32Exception(Marshal.GetLastWin32Error(), op + " failed.");
 
+    [StructLayout(LayoutKind.Sequential)] private struct JobAccountingInformation
+    {
+        public long TotalUserTime, TotalKernelTime, ThisPeriodTotalUserTime, ThisPeriodTotalKernelTime;
+        public uint TotalPageFaultCount, TotalProcesses, ActiveProcesses, TotalTerminatedProcesses;
+    }
     [StructLayout(LayoutKind.Sequential)] private struct SecurityCapabilities
     { public IntPtr AppContainerSid, Capabilities; public uint CapabilityCount, Reserved; }
     [StructLayout(LayoutKind.Sequential)] private struct StartupInfo
@@ -250,6 +288,10 @@ internal static class Program
     [DllImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr info, uint length, out uint returned);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [MarshalAs(UnmanagedType.Bool)] out bool result);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryInformationJobObject(IntPtr job, int informationClass,
+        out JobAccountingInformation information, uint informationLength, out uint returnLength);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool TerminateJobObject(IntPtr job, uint code);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool TerminateProcess(IntPtr process, uint code);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool CloseHandle(IntPtr handle);
