@@ -107,3 +107,15 @@ The Host assembly now contains an internal one-agent named-pipe endpoint primiti
 - Accepts one authenticated connection only. No broker database path, authority digest or capability grant is passed to the gateway process.
 
 The endpoint is not yet wired to `AcpLaunchSpec.mcpServers`, does not yet run a gateway executable, and does not implement MCP framing or task/evidence/checkpoint handlers. The empty MCP server list remains in force until those pieces and lifecycle tests pass.
+
+
+## Implemented MCP gateway and broker handlers (2026-12-24)
+
+- ACP v1 `session/new` now accepts trusted-only stdio MCP server specifications. The wire shape uses `name`, absolute `command`, `args` and an `env` array of `{name,value}`; the v1 transport does not add a `type` discriminator.
+- Every BrokerBackedHarnessGroup Main/worker gets a separately named broker MCP gateway child, launched inside that agent's AppContainer and exact Job Object. Gateway binaries are staged into that agent's workspace. The direct ACP adapter remains empty by default.
+- Gateway MCP `initialize` and `tools/list` are local. The named-pipe connection is opened lazily on the first tool call, after the broker actor lease has been issued.
+- Host dispatch re-verifies the pipe peer's AppContainer package SID, PID/start time and exact Job Object membership before every request.
+- `task.describe` uses a transaction-bound read that checks the current actor lease and returns task state, role/state/epoch/checkpoint summaries and journal head metadata.
+- `task.checkpoint.append` accepts a caller checkpoint plus idempotency operation ID, but the Host overwrites task/run/attempt/agent/role/lease identity with broker-owned values and injects the binding digest from the trusted run descriptor. The existing broker transaction reauthorizes the current actor session before append/replay.
+- Gateway process or pipe termination is fail-closed by the broker-backed supervisor monitor; reconnect is not silently assumed. A new task attempt/recovery protocol is required after loss.
+- The current gateway exposes only `task.describe` and `task.checkpoint.append`. It does not expose `evidence.read`, arbitrary filesystem/network tools, shell, or credentials. Exact-head Windows CI must pass before these handlers are treated as validated.
