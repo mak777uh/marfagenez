@@ -794,9 +794,9 @@ public sealed class AcpProcessSession : IAsyncDisposable
                 ["command"] = server.Command,
                 ["args"] = new JsonArray(server.Arguments.Select(argument => (JsonNode?)JsonValue.Create(argument)).ToArray())
             };
-            var environment = new JsonObject();
+            var environment = new JsonArray();
             foreach (var pair in server.Environment.OrderBy(pair => pair.Key, StringComparer.Ordinal))
-                environment[pair.Key] = pair.Value;
+                environment.Add(new JsonObject { ["name"] = pair.Key, ["value"] = pair.Value });
             item["env"] = environment;
             servers.Add(item);
         }
@@ -838,9 +838,10 @@ public sealed class AcpProcessSession : IAsyncDisposable
                 throw new ArgumentException("MCP server arguments exceed the bounded configuration contract.", nameof(spec));
             if (server.Environment is null || server.Environment.Count > 16)
                 throw new ArgumentException("MCP server environment exceeds the bounded configuration contract.", nameof(spec));
+            var environmentNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var pair in server.Environment)
             {
-                if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 64 ||
+                if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 64 || !environmentNames.Add(pair.Key) ||
                     !pair.Key.All(character => char.IsAsciiLetterOrDigit(character) || character == '_') ||
                     pair.Value is null || pair.Value.Length > 4096 || pair.Value.Contains('\0') ||
                     pair.Value.Contains('\r') || pair.Value.Contains('\n'))
