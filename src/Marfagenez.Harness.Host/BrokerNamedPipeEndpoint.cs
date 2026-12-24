@@ -194,6 +194,12 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
                 peer?.Dispose();
                 DisconnectIfConnected(server);
             }
+            catch
+            {
+                peer?.Dispose();
+                DisconnectIfConnected(server);
+                throw;
+            }
         }
 
         throw new UnauthorizedAccessException("No authenticated AppContainer gateway peer connected within the bounded rejection budget.");
