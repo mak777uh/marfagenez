@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Broker;
 
@@ -221,6 +223,38 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             return false;
         return await _group.VerifyDescendantProcessIdentityAsync(
             agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<BrokerEvidenceReadResult> ReadEvidenceAsync(
+        string agentId,
+        string sourceId,
+        long offset,
+        int maximumBytes,
+        Guid operationId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Evidence read denied because no live broker lease is bound to this harness process.");
+
+        BrokerTaskActorSession actorSession;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.TryGetValue(agentId, out actorSession!))
+                throw new InvalidOperationException("No broker-issued actor session is active for this harness agent.");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        var request = new BrokerEvidenceReadRequest(
+            _task.TaskId, _task.RunId, _task.Attempt, _task.BindingDigest,
+            operationId, sourceId, offset, maximumBytes);
+        return await _ledger.ResolveEvidenceSnapshotAsync(
+            request, _task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
