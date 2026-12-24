@@ -168,3 +168,10 @@ A self-contained `win-x64` executable project now exists at `src/Marfagenez.Harn
 - Windows tests cover nonce handshake, evidence-read round-trip, denied response, mismatched response ID and invalid bootstrap inputs. The verifier also publishes the self-contained Windows executable.
 
 **Still not production-wired:** `BrokerBackedHarnessGroup` does not yet stage this executable into an AppContainer workspace, add it to ACP `mcpServers`, or own the pending-to-active pipe/RPC orchestration. The Host-side dispatcher is not implemented. The executable and protocol tests do not constitute a real Goose tool call. Keep ACP `mcpServers` empty until the Host dispatcher, process staging, lifecycle cleanup and real-harness conformance are complete.
+
+
+## Per-agent Gateway package staging helper (2026-12-24)
+
+`BrokerMcpGatewayStager.StageAsync` now copies a trusted host-published Gateway package into a new `broker-gateway` directory inside one AppContainer workspace and returns the explicit ACP v1 stdio server configuration. It rejects reparse points, path escapes, pre-existing staging destinations, empty/oversized packages, more than 128 files, and packages larger than 256 MiB; it records SHA-256 for each staged file and verifies the copied bytes. The returned environment contains only the local pipe name and bootstrap nonce; command-line arguments remain empty.
+
+Windows tests verify executable/dependency copying, path placement, hashes, ACP config, overwrite refusal and missing-executable rejection. This helper is not yet invoked by `BrokerBackedHarnessGroup`; the runtime still needs to create the endpoint before ACP start, call the stager, add the returned config to `McpServers`, retain the pending connection, and start the RPC loop only after the lease is issued and revalidated. Package source must be a trusted host-published directory; this helper is not a general-purpose untrusted archive extractor and does not claim handle-relative TOCTOU protection.
