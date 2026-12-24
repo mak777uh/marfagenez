@@ -126,11 +126,13 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
-            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)childProcessId), process, expectedSid, job);
+            // Observe the grandchild while its bounded hold-open interval is active;
+            // the pipe handshake follows the child's wait for that grandchild to exit.
             var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
             using var descendantProcess = Process.GetProcessById(descendantPid);
             if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
                 throw new InvalidOperationException("AppContainer grandchild is not in the exact Job Object assigned to the initial child.");
+            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)childProcessId), process, expectedSid, job);
 
             var wait = WaitForSingleObject(process, 20000);
             if (wait == 0x102)
