@@ -793,6 +793,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
 
+        GatewayRuntime? runtime = null;
         try
         {
             await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
@@ -803,8 +804,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 throw new UnauthorizedAccessException("Accepted Gateway connection is not bound to the active broker lease.");
 
             _group.CompletePendingGatewayIdentityWindow(agentId);
-            var runtime = new GatewayRuntime(
+            runtime = new GatewayRuntime(
                 connection, CancellationTokenSource.CreateLinkedTokenSource(_monitorCancellation.Token));
+            var dispatcher = new BrokerGatewayRpcDispatcher(this, agentId);
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -812,20 +814,20 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 if (!_actorSessions.ContainsKey(agentId))
                     throw new InvalidOperationException("Gateway activation lost its broker actor session.");
                 _gatewayRuntimes.Add(agentId, runtime);
+                runtime.DispatchTask = dispatcher.RunAsync(connection, runtime.Cancellation.Token);
+                connection = null;
             }
             finally
             {
                 _gate.Release();
             }
-
-            var dispatcher = new BrokerGatewayRpcDispatcher(this, agentId);
-            runtime.DispatchTask = dispatcher.RunAsync(connection, runtime.Cancellation.Token);
-            connection = null;
             _ = ObserveGatewayDispatchAsync(agentId, runtime);
         }
         catch
         {
-            if (connection is not null)
+            if (runtime is not null)
+                await runtime.DisposeAsync().ConfigureAwait(false);
+            else if (connection is not null)
                 await connection.DisposeAsync().ConfigureAwait(false);
             throw;
         }
