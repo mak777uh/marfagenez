@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
