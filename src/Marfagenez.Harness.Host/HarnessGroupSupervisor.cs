@@ -172,6 +172,26 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         }
     }
 
+    internal async Task<bool> VerifyDescendantProcessIdentityAsync(
+        string agentId,
+        int processId,
+        DateTimeOffset processStartedAtUtc,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            return _agents.TryGetValue(agentId, out var agent) &&
+                agent.Session.VerifyDescendantProcessIdentity(processId, processStartedAtUtc);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public async Task<string> PromptAsync(
         string agentId,
         string prompt,

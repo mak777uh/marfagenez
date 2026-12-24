@@ -2095,3 +2095,11 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Broker tests create an active Main lease, append a checkpoint, simulate host restart quarantine, verify checkpoint/journal preservation, verify old lease invalidation and repeat idempotency.
 - This is durable recovery classification/quarantine, not unattended automatic resume. Process/job/session liveness proof and a new authorized attempt remain separate.
 - Exact-head Windows CI is pending.
+
+
+### 18.14. Trusted gateway peer binding (2026-12-24)
+
+- ACP session now exposes an internal descendant identity check to the trusted Host assembly: process PID must exist, creation time must match, and the process must be a member of that exact ACP Job Object.
+- BrokerBackedHarnessGroup retains the expected package SID per agent and combines it with the trusted supervisor check. The package SID must be obtained by the named-pipe server from the connected process token; MCP arguments are not an identity source.
+- Added ACP integration tests for an in-job same-AppContainer descendant, mismatched package SID and same-user process outside the job.
+- This is the peer-authentication primitive only. A production named-pipe listener, bounded protocol framing, MCP gateway executable, task.describe/evidence.read/checkpoint handlers and lifecycle wiring remain open. Exact-head Windows CI is pending.

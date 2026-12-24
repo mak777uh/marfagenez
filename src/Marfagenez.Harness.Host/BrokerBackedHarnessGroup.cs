@@ -14,6 +14,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly HarnessGroupSupervisor _group;
     private readonly string _hostInstanceId;
     private readonly Dictionary<string, BrokerTaskActorSession> _actorSessions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
     private readonly CancellationTokenSource _monitorCancellation = new();
@@ -63,6 +64,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("Broker-backed main agent is already started.");
+                var packageSid = appContainerContext?.PackageSid
+                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
                 try
                 {
                     var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
@@ -73,6 +76,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         _task.TaskRunId, _task.MainAgentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(_task.MainAgentId, actorSession);
+                    _packageSids.Add(_task.MainAgentId, packageSid);
                     return snapshot;
                 }
                 catch (Exception failure)
@@ -115,6 +119,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (!_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
+                var packageSid = appContainerContext?.PackageSid
+                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
                 var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
                     workingDirectory, cancellationToken).ConfigureAwait(false);
                 try
@@ -127,6 +133,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         _task.TaskRunId, agentId, snapshot.ProcessId, snapshot.ProcessStartedAtUtc,
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(agentId, actorSession);
+                    _packageSids.Add(agentId, packageSid);
                     return snapshot;
                 }
                 catch (Exception failure)
@@ -153,6 +160,43 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
     }
+    /// <summary>
+    /// Authenticates a gateway process using the package SID read from its OS token
+    /// and exact membership in the owning ACP agent's Job Object. The observed SID
+    /// must come from the trusted named-pipe peer inspector, never MCP arguments.
+    /// </summary>
+    internal async Task<bool> VerifyGatewayPeerAsync(
+        string agentId,
+        int processId,
+        DateTimeOffset processStartedAtUtc,
+        string observedPackageSid,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(observedPackageSid);
+        if (processId <= 0 ||
+            !await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return false;
+
+        string expectedPackageSid;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_packageSids.TryGetValue(agentId, out expectedPackageSid!))
+                return false;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        if (!string.Equals(expectedPackageSid, observedPackageSid, StringComparison.Ordinal))
+            return false;
+        return await _group.VerifyDescendantProcessIdentityAsync(
+            agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<BrokerLedgerResult> AppendCheckpointAsync(
         string agentId, BrokerWireRequest request, CancellationToken cancellationToken = default)
     {
@@ -213,6 +257,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 {
                     await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Remove(pair.Key);
+                    _packageSids.Remove(pair.Key);
                 }
             }
             catch
@@ -243,6 +288,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             {
                 await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
                 _actorSessions.Remove(agentId);
+                _packageSids.Remove(agentId);
             }
         }
         finally
@@ -356,6 +402,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 {
                     await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, stale, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Remove(agentId);
+                    _packageSids.Remove(agentId);
                 }
                 catch
                 {
@@ -391,6 +438,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         _disposed = true;
         var sessions = _actorSessions.ToArray();
         _actorSessions.Clear();
+        _packageSids.Clear();
         List<Exception>? errors = null;
         foreach (var pair in sessions)
         {
