@@ -1931,6 +1931,9 @@ internal static class Program
                 if (!response.TryGetProperty("accepted", out var accepted) || accepted.ValueKind != JsonValueKind.True ||
                     !response.TryGetProperty("version", out var version) || version.GetInt32() != 1)
                     throw new InvalidDataException("Broker pipe acknowledgement is invalid.");
+                var ready = Encoding.ASCII.GetBytes("{\"version\":1,\"ready\":true}\n");
+                await client.WriteAsync(ready).ConfigureAwait(false);
+                await client.FlushAsync().ConfigureAwait(false);
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-report.txt"),
                     Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
