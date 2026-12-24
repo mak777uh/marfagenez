@@ -1588,21 +1588,6 @@ internal static class Program
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
             return 0;
         }
-        if (mode == "idle" &&
-            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 } pipeName &&
-            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE") is { Length: > 0 } pipeNonce)
-        {
-            // This process is already a child of the ACP agent and belongs to its
-            // exact Job Object. Keep the ACP stdio loop responsive while the
-            // independent pipe client queues a pre-lease call in the background.
-            _ = Task.Run(async () =>
-            {
-                var result = await ConnectBrokerPipeForTestAsync(pipeName, pipeNonce).ConfigureAwait(false);
-                if (result != 0)
-                    File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-report.txt"),
-                        "ERROR:" + result.ToString(CultureInfo.InvariantCulture));
-            });
-        }
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
 
@@ -1792,6 +1777,23 @@ internal static class Program
                     var child = Process.Start(childStart)
                         ?? throw new InvalidOperationException("The mock child process did not start.");
                     MockChildProcesses.Add(child);
+
+                    if (mode == "spawn-child" &&
+                        Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 })
+                    {
+                        var brokerClientStart = new ProcessStartInfo(childExecutable)
+                        {
+                            WorkingDirectory = message.GetProperty("params").GetProperty("cwd").GetString()!,
+                            UseShellExecute = false,
+                            CreateNoWindow = true
+                        };
+                        if (string.Equals(Path.GetFileNameWithoutExtension(childExecutable), "dotnet", StringComparison.OrdinalIgnoreCase))
+                            brokerClientStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+                        brokerClientStart.ArgumentList.Add("--mock-broker-pipe-child");
+                        var brokerClient = Process.Start(brokerClientStart)
+                            ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
+                        MockChildProcesses.Add(brokerClient);
+                    }
 
                     await WriteAsync(output, new
                     {
