@@ -797,19 +797,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
         catch (Exception failure)
         {
-            try
-            {
-                acceptCancellation?.Cancel();
-                await endpoint.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception cleanup)
-            {
-                throw new AggregateException("Gateway staging failed and endpoint cleanup also failed.", failure, cleanup);
-            }
-            finally
-            {
-                acceptCancellation?.Dispose();
-            }
+            List<Exception>? cleanupFailures = null;
+            try { acceptCancellation?.Cancel(); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            try { await endpoint.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            try { acceptCancellation?.Dispose(); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            if (cleanupFailures is not null)
+                throw new AggregateException("Gateway staging failed and endpoint cleanup also failed.",
+                    new[] { failure }.Concat(cleanupFailures));
             throw;
         }
     }
