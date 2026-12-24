@@ -120,3 +120,8 @@ The ACP adapter now accepts an explicit, typed AcpMcpServerConfig list on AcpLau
 - Windows mock ACP tests inspect the registration payload for create/load/resume and reject duplicate server names before process launch.
 
 This is only the ACP configuration seam. It does not create a gateway executable, named-pipe client, broker-side MCP dispatcher, or any enabled tool handler. Do not populate McpServers for production until those components and the real Goose tool-call test pass.
+
+
+## ACP v1 wire-shape correction (2026-12-24)
+
+The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `env` is an array of `{ name, value }` objects. This implementation targets the pinned Goose ACP v1 handshake and intentionally does not emit the v2 `type: stdio` discriminator. Environment names are unique case-insensitively on Windows. The serializer emits the protocol v1 shape; no environment values are logged.
