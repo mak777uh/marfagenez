@@ -43,7 +43,7 @@ internal static class Program
             var result = !string.IsNullOrWhiteSpace(pipeName) && !string.IsNullOrWhiteSpace(nonce)
                 ? await ConnectBrokerPipeForTestAsync(pipeName, nonce).ConfigureAwait(false)
                 : 98;
-            if (result != 0)
+            if (result != 0 && result != 97)
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
                     "ERROR:" + result.ToString(CultureInfo.InvariantCulture));
             return result;
