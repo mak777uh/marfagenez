@@ -964,6 +964,10 @@ internal static class Program
 
                 Assert(await ScalarLong("SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;") == 3,
                     "A v1 task-journal schema migrates through v2 to v3.");
+                Assert(await ScalarLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'broker_task_descriptions';") == 1,
+                    "The v2-to-v3 migration creates the immutable task-description store.");
+                Assert(await ScalarLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name IN ('broker_task_descriptions_no_update', 'broker_task_descriptions_no_delete');") == 2,
+                    "The v3 task-description store has update/delete immutability triggers.");
                 Assert(await ScalarLong("SELECT COUNT(*) FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
                     "Migration creates one shared-order head for each legacy task run.");
                 Assert(await ScalarLong("SELECT legacy_event_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1 &&
