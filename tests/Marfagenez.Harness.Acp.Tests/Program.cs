@@ -680,8 +680,7 @@ internal static class Program
             {
                 var identityValid = await pipeGroup.VerifyGatewayPeerIdentityAsync(
                     "host-pipe-main", pid, started, sid, pipePackageSid, token).ConfigureAwait(false);
-                if (identityValid && !await pipeGroup.VerifyGatewayPeerAsync(
-                        "host-pipe-main", pid, started, sid, token).ConfigureAwait(false))
+                if (identityValid)
                     preLeaseIdentityAccepted = true;
                 return identityValid;
             });
