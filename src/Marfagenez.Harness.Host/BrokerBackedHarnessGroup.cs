@@ -451,6 +451,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             await FailClosedAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
+        GatewayHostSession? gateway = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -461,11 +462,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Remove(agentId);
                 _packageSids.Remove(agentId);
             }
+            _gatewaySessions.Remove(agentId, out gateway);
         }
         finally
         {
             _gate.Release();
         }
+        if (gateway is not null)
+            await gateway.DisposeAsync().ConfigureAwait(false);
         await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
     }
     public async ValueTask DisposeAsync()
@@ -610,12 +614,25 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         var sessions = _actorSessions.ToArray();
         _actorSessions.Clear();
         _packageSids.Clear();
+        var gateways = _gatewaySessions.Values.ToArray();
+        _gatewaySessions.Clear();
         List<Exception>? errors = null;
         foreach (var pair in sessions)
         {
             try
             {
                 await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (errors ??= []).Add(exception);
+            }
+        }
+        foreach (var gateway in gateways)
+        {
+            try
+            {
+                await gateway.DisposeAsync().ConfigureAwait(false);
             }
             catch (Exception exception)
             {
