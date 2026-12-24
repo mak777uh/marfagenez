@@ -54,7 +54,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
 
         var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
             ?? throw new InvalidOperationException("Current user SID is unavailable.");
-        var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
+        var pipeName = "MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
         var fullName = @"\\.\pipe\" + pipeName;
         var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{userSid})(A;;GRGW;;;S-1-15-2-1)(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
