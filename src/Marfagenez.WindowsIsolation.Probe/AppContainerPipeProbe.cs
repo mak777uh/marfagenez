@@ -135,7 +135,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
 
             return new Report(handshake, pidMatches, creationMatches,
                 string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal),
-                inExpectedJob, true, SameUserNonAppContainerDenied: true, checked((int)clientPid), actualPackageSid);
+                inExpectedJob, true, true, checked((int)clientPid), actualPackageSid);
         }
         finally
         {
