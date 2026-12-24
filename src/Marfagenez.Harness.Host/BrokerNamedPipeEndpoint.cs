@@ -96,7 +96,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
         if (!IsSidText(expectedPackageSid) || !expectedPackageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("A Windows AppContainer package SID is required.", nameof(expectedPackageSid));
 
-        var pipeName = "MfzBroker_" + Guid.NewGuid().ToString("N");
+        var pipeName = @"LOCAL\MfzBroker_" + Guid.NewGuid().ToString("N");
         var nonce = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
         var logonSid = ReadCurrentLogonSid();
         var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{logonSid})(A;;GRGW;;;S-1-15-2-1)(A;;GRGW;;;{expectedPackageSid})";
