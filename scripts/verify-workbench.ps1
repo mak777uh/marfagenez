@@ -15,4 +15,9 @@ $project = Join-Path $RepoRoot 'tests/Marfagenez.Workbench.Tests/Marfagenez.Work
 if (-not (Test-Path -LiteralPath $project -PathType Leaf)) { throw "Workbench test project not found: $project" }
 & dotnet run --project $project --configuration Release
 if ($LASTEXITCODE -ne 0) { throw "Workbench tests failed with exit code $LASTEXITCODE" }
-Write-Host '[PASS] Workbench tests passed.'
+
+$rolesProject = Join-Path $RepoRoot 'tests/Marfagenez.RoleScenarios/Marfagenez.RoleScenarios.csproj'
+if (-not (Test-Path -LiteralPath $rolesProject -PathType Leaf)) { throw "Role scenario project not found: $rolesProject" }
+& dotnet run --project $rolesProject --configuration Release
+if ($LASTEXITCODE -ne 0) { throw "Role scenario tests failed with exit code $LASTEXITCODE" }
+Write-Host '[PASS] Workbench and role scenario tests passed.'

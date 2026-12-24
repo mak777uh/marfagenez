@@ -133,3 +133,22 @@ mzf experiment plans | mzf experiment runs
 - `experiment start` для `big` **отклоняется**, если нет хотя бы одной записи `optimization_attempt`; это машинная проверка требования владельца.
 - `run_manifest` фиксирует план/ресурс/время/стоимость/выходы/ограничения; `experiment finish` закрывает run.
 - 63 проверки проходят, включая отказ big-run без оптимизации.
+
+## 11. Пятый срез (2026-12-24): impact и ролевой сценарий
+
+Добавлена таблица `impact` и команды:
+
+```text
+mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] [--status proposed]
+mzf impact list [--from CABINET] [--target TARGET]
+```
+
+`tests/Marfagenez.RoleScenarios` — сквозной сценарий 51 проверки:
+
+- Main создаёт кабинеты Main/математик/литература/лаборатория, цель и WorkItems;
+- математик видит главную цель/очередь, не может её менять, claim-ит работу, создаёт definition/formula/claim и связи, пишет artifact, отправляет сообщение и impact в lab/literature;
+- литературный агент добавляет work + stance к MathObject, пишет impact математику/Main;
+- лаборатория получает работу, выбирает CPU, получает отказ на недоступный GPU, создаёт большой эксперимент, получает отказ на start без оптимизации, записывает оптимизацию, запускает/завершает run, пишет impact математике/литературе;
+- Main видит сообщения/impact, меняет приоритет, закрывает работы; состояние читается после повторного открытия DB; отчёт-артефакт сохраняется в CAS.
+
+`scripts/verify-workbench.ps1` запускает оба набора: 63 Workbench + 51 role scenario checks.

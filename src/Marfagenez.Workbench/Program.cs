@@ -73,6 +73,7 @@ public static class WorkbenchCli
                 "lit" => LiteratureCommand(connection, positional, options),
                 "resource" => ResourceCommand(connection, positional, options),
                 "experiment" => ExperimentCommand(connection, positional, options),
+                "impact" => ImpactCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -1228,6 +1229,40 @@ public static class WorkbenchCli
         return 0;
     }
 
+    private static int ImpactCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0 || args[0].Equals("list", StringComparison.OrdinalIgnoreCase))
+        {
+            var from = options.GetValueOrDefault("from");
+            var target = options.GetValueOrDefault("target");
+            var rows = QueryAll(connection,
+                "SELECT id,from_cabinet,target,summary,evidence_ref,status,created_at FROM impact WHERE (@from IS NULL OR from_cabinet=@from) AND (@target IS NULL OR target=@target) ORDER BY created_at",
+                cmd => { cmd.Parameters.AddWithValue("@from", (object?)from ?? DBNull.Value); cmd.Parameters.AddWithValue("@target", (object?)target ?? DBNull.Value); });
+            WriteJson(rows.Select(r => new { id = r[0], from_cabinet = r[1], target = r[2], summary = r[3], evidence_ref = r[4], status = r[5], created_at = r[6] }).ToList());
+            return 0;
+        }
+        if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("impact " + args[0]);
+        var cab = options.GetValueOrDefault("from") ?? throw new ArgumentException("--from is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cab)) == 0) throw new ArgumentException("cabinet not found");
+        var targetRole = (options.GetValueOrDefault("target") ?? throw new ArgumentException("--target is required")).ToLowerInvariant();
+        if (targetRole is not ("math" or "lab" or "literature" or "main" or "queue")) throw new ArgumentException("--target must be math|lab|literature|main|queue");
+        var summary = options.GetValueOrDefault("summary") ?? throw new ArgumentException("--summary is required");
+        var id = "i-" + Guid.NewGuid().ToString("N")[..8];
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "INSERT INTO impact(id,from_cabinet,target,summary,evidence_ref,status,created_at) VALUES(@id,@from,@target,@summary,@ev,@status,@now)";
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.Parameters.AddWithValue("@from", cab);
+        cmd.Parameters.AddWithValue("@target", targetRole);
+        cmd.Parameters.AddWithValue("@summary", summary);
+        cmd.Parameters.AddWithValue("@ev", (object?)options.GetValueOrDefault("evidence-ref") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "proposed");
+        cmd.Parameters.AddWithValue("@now", Now());
+        cmd.ExecuteNonQuery();
+        LogEvent(connection, "impact.added", JsonSerializer.Serialize(new { id, from = cab, target = targetRole }));
+        WriteJson(new { ok = true, id, from_cabinet = cab, target = targetRole, summary, status = options.GetValueOrDefault("status") ?? "proposed" });
+        return 0;
+    }
+
     private static int Bootstrap(SqliteConnection connection, Dictionary<string, string> options)
     {
         var role = options.GetValueOrDefault("role") ?? "worker";
@@ -1416,6 +1451,9 @@ public static class WorkbenchCli
                 id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiment_spec(id), plan_id TEXT NOT NULL REFERENCES experiment_plan(id),
                 resource_id TEXT NOT NULL REFERENCES resource_profile(id), started_at TEXT NOT NULL, finished_at TEXT,
                 actual_runtime TEXT, actual_cost TEXT, exit_status TEXT NOT NULL, outputs_json TEXT, limitations TEXT, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS impact(
+                id TEXT PRIMARY KEY, from_cabinet TEXT NOT NULL REFERENCES cabinet(id), target TEXT NOT NULL,
+                summary TEXT NOT NULL, evidence_ref TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
             """;
         cmd.ExecuteNonQuery();
     }
@@ -1550,6 +1588,7 @@ public static class WorkbenchCli
               mzf experiment optimize <exp-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT]
               mzf experiment start <plan-id> | mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT]
               mzf experiment list|show|plans|runs
+              mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
             Data root: %USERPROFILE%\.marfagenez (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }
