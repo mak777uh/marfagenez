@@ -2119,3 +2119,8 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 PR #111 (Support explicit MCP server registrations in ACP sessions) adds a bounded typed MCP server configuration to AcpLaunchSpec and propagates it consistently through ACP session/new, session/load, and session/resume. Default remains empty. Executable path, AppContainer executable roots, unique server names, argument bounds, and environment bounds are validated before launch. Windows mock tests inspect the exact payload and reject duplicate names.
 
 **Current gate:** exact-head Windows CI pending for PR #111. This is a prerequisite seam only. There is still no gateway executable, authenticated pipe client, broker-side MCP request dispatcher, enabled tool handler, or real Goose MCP tool-call evidence. The Infrastructure DoD remains open; no production MCP server is registered by default.
+
+
+### PR #112 ACP v1 schema conformance correction
+
+The MCP registration serializer emits the ACP v1 stdio shape (`name`, `command`, `args`, `env: [{name,value}]`) rather than a dictionary-shaped environment object. The v2 `type: stdio` discriminator is intentionally not emitted because the pinned Goose integration is ACP v1. Environment names are rejected on case-insensitive duplicates. Exact-head Windows CI must validate this correction before merge.
