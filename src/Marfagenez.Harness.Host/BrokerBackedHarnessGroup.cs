@@ -344,6 +344,10 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "UNKNOWN_TOOL");
             }
         }
+        catch (InvalidOperationException)
+        {
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "AUTHORITY_REVOKED");
+        }
         catch (Exception exception) when (exception is InvalidDataException or ArgumentException or JsonException)
         {
             return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
