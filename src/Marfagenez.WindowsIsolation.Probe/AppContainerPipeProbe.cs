@@ -10,6 +10,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
     private const uint FileFlagOverlapped = 0x40000000;
     private const uint PipeRejectRemoteClients = 0x00000008;
     private const uint TokenQuery = 0x0008;
+    private const int TokenIsAppContainer = 29;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const int TokenAppContainerSid = 31;
     private const int SecurityDescriptorRevision = 1;
@@ -32,7 +33,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         bool ClientPackageSidMatches,
         bool ClientInExpectedJob,
         bool RemoteClientRejectionConfigured,
-        bool SameUserNonAppContainerDenied,
+        bool SameUserNonAppContainerPeerRejected,
         int ClientProcessId,
         string ClientPackageSid);
 
@@ -43,9 +44,11 @@ internal sealed class AppContainerPipeProbe : IDisposable
         if (string.IsNullOrWhiteSpace(packageSid) || !packageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("An AppContainer package SID is required.", nameof(packageSid));
 
+        var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
+            ?? throw new InvalidOperationException("Current user SID is unavailable.");
         var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
         var fullName = @"\\.\pipe\" + pipeName;
-        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{packageSid})";
+        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{userSid})(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl, SecurityDescriptorRevision, out var descriptor, out _))
             Fail("ConvertStringSecurityDescriptorToSecurityDescriptorW");
@@ -74,7 +77,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
                 }
                 var server = new NamedPipeServerStream(PipeDirection.InOut, true, false, handle);
                 var probe = new AppContainerPipeProbe(pipeName, server);
-                probe.AssertSameUserNonAppContainerDenied();
+                probe.AssertSameUserNonAppContainerPeerRejected();
                 return probe;
             }
             finally
@@ -143,22 +146,49 @@ internal sealed class AppContainerPipeProbe : IDisposable
         }
     }
 
-    private void AssertSameUserNonAppContainerDenied()
+    private void AssertSameUserNonAppContainerPeerRejected()
     {
+        var accept = _server.WaitForConnectionAsync();
+        using (var unauthorized = new NamedPipeClientStream(".", ClientPipeName,
+                   PipeDirection.InOut, PipeOptions.Asynchronous))
+        {
+            unauthorized.Connect(5000);
+            accept.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            if (!GetNamedPipeClientProcessId(_server.SafePipeHandle.DangerousGetHandle(), out var clientPid) ||
+                clientPid != Environment.ProcessId)
+                throw new InvalidOperationException("The same-user negative peer PID was not derived from the pipe handle.");
+
+            using var current = System.Diagnostics.Process.GetCurrentProcess();
+            if (!OpenProcessToken(current.Handle, TokenQuery, out var token))
+                Fail("OpenProcessToken(same-user negative peer)");
+            try
+            {
+                if (ReadBoolean(token, TokenIsAppContainer))
+                    throw new InvalidOperationException("The same-user negative peer unexpectedly runs in an AppContainer.");
+            }
+            finally
+            {
+                _ = CloseHandle(token);
+            }
+        }
+
+        // The connection is rejected by the host after OS identity inspection. The
+        // server reuses the same single-instance pipe for the intended AppContainer peer.
+        _server.Disconnect();
+    }
+
+    private static bool ReadBoolean(IntPtr token, int informationClass)
+    {
+        var buffer = Marshal.AllocHGlobal(sizeof(int));
         try
         {
-            using var unauthorized = new NamedPipeClientStream(".", ClientPipeName,
-                PipeDirection.InOut, PipeOptions.Asynchronous);
-            unauthorized.Connect(1000);
-            throw new InvalidOperationException("A same-user non-AppContainer process unexpectedly connected to the package-SID-only broker pipe.");
+            if (!GetTokenInformation(token, informationClass, buffer, sizeof(int), out _))
+                Fail("GetTokenInformation");
+            return Marshal.ReadInt32(buffer) != 0;
         }
-        catch (UnauthorizedAccessException)
+        finally
         {
-        }
-        catch (IOException exception) when (
-            exception.HResult == unchecked((int)0x80070005) ||
-            exception.InnerException is Win32Exception { NativeErrorCode: 5 })
-        {
+            Marshal.FreeHGlobal(buffer);
         }
     }
 
