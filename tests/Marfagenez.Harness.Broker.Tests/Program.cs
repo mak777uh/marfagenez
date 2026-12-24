@@ -2140,10 +2140,10 @@ internal static class Program
                    BrokerLedgerDisposition.Executed,
                 "Checkpoint is committed before host restart quarantine.");
 
-            var quarantined = await ledger.QuarantineTaskRunForRecoveryAsync(
-                recoveryTask.TaskRunId, "HOST_RESTART");
-            Assert(quarantined == BrokerTaskJournalRecoveryState.RecoveryRequired,
-                "Host restart without process/job proof moves the durable task to RecoveryRequired.");
+            await ledger.QuarantineTaskRunAfterHostRestartAsync(recoveryTask.TaskRunId);
+            Assert(await ledger.ClassifyTaskJournalRecoveryAsync(recoveryTask.TaskRunId) ==
+                   BrokerTaskJournalRecoveryState.RecoveryRequired,
+                "The public host-startup entry point quarantines a task without process/job proof and exposes RecoveryRequired.");
             var recoveryVerification = await ledger.VerifyTaskJournalChainAsync(recoveryTask.TaskRunId);
             Assert(recoveryVerification.IsValid && recoveryVerification.VerifiedEntries >= 8,
                 "Recovery quarantine preserves the checkpoint and appends lease/task recovery events to the verified journal.");
