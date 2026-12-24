@@ -223,9 +223,13 @@ public sealed class AcpProcessSession : IAsyncDisposable
             var arguments = new JsonArray();
             foreach (var argument in server.Arguments)
                 arguments.Add(argument);
-            var environment = new JsonObject();
+            var environment = new JsonArray();
             foreach (var pair in server.Environment)
-                environment[pair.Key] = pair.Value;
+                environment.Add(new JsonObject
+                {
+                    ["name"] = pair.Key,
+                    ["value"] = pair.Value
+                });
             servers.Add(new JsonObject
             {
                 ["name"] = server.Name,
