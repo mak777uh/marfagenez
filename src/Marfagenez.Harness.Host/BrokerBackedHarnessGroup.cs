@@ -16,8 +16,61 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly BrokerIdempotencyLedger _ledger;
     private readonly HarnessGroupSupervisor _group;
     private readonly string _hostInstanceId;
+    private readonly string? _gatewayPackageDirectory;
     private readonly Dictionary<string, BrokerTaskActorSession> _actorSessions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, GatewayRuntime> _gatewayRuntimes = new(StringComparer.Ordinal);
+
+    private sealed record PendingGateway(
+        BrokerNamedPipeEndpoint Endpoint,
+        CancellationTokenSource AcceptCancellation,
+        Task<BrokerNamedPipeConnection> AcceptTask,
+        AcpLaunchSpec LaunchSpec);
+
+    private sealed class GatewayRuntime(
+        BrokerNamedPipeConnection connection,
+        CancellationTokenSource cancellation) : IAsyncDisposable
+    {
+        internal BrokerNamedPipeConnection Connection { get; } = connection;
+        internal CancellationTokenSource Cancellation { get; } = cancellation;
+        internal Task<long>? DispatchTask { get; set; }
+        private int _disposeStarted;
+
+        public async ValueTask DisposeAsync()
+        {
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+                return;
+            List<Exception>? failures = null;
+            try
+            {
+                try { Cancellation.Cancel(); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
+                try { await Connection.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
+                if (DispatchTask is not null)
+                {
+                    try
+                    {
+                        await DispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                    }
+                    catch (Exception exception) when (Cancellation.IsCancellationRequested &&
+                        (exception is OperationCanceledException or IOException or ObjectDisposedException))
+                    {
+                    }
+                    catch (Exception exception)
+                    {
+                        (failures ??= []).Add(exception);
+                    }
+                }
+            }
+            finally
+            {
+                Cancellation.Dispose();
+            }
+            if (failures is not null)
+                throw new AggregateException("Gateway runtime cleanup encountered errors.", failures);
+        }
+    }
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
     private static readonly JsonSerializerOptions GatewayCheckpointJsonOptions = new()
@@ -50,11 +103,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private bool _disposed;
     public string? LastSupervisorError { get; private set; }
 
-    private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
+    private BrokerBackedHarnessGroup(
+        BrokerIdempotencyLedger ledger,
+        BrokerTaskRunDescriptor task,
+        string hostInstanceId,
+        string? gatewayPackageDirectory)
     {
         _ledger = ledger;
         _task = task;
         _hostInstanceId = hostInstanceId;
+        _gatewayPackageDirectory = gatewayPackageDirectory;
         _group = new HarnessGroupSupervisor();
         _monitorTask = Task.Run(MonitorAsync);
     }
@@ -67,15 +125,22 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     public static async Task<BrokerBackedHarnessGroup> CreateAsync(
         BrokerIdempotencyLedger ledger, string runId, string taskRunId, string mainAgentId,
-        string hostInstanceId, CancellationToken cancellationToken = default)
+        string hostInstanceId, CancellationToken cancellationToken = default,
+        string? gatewayPackageDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(ledger);
         if (string.IsNullOrWhiteSpace(hostInstanceId) || hostInstanceId.Length > 128 ||
             hostInstanceId.Any(character => !(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-')))
             throw new ArgumentException("Host instance ID must be a bounded opaque identifier.", nameof(hostInstanceId));
+        var configuredGatewayDirectory = gatewayPackageDirectory ??
+            Environment.GetEnvironmentVariable("MFZ_BROKER_MCP_GATEWAY_PACKAGE");
+        if (configuredGatewayDirectory is not null &&
+            (!Path.IsPathFullyQualified(configuredGatewayDirectory) || !Directory.Exists(configuredGatewayDirectory)))
+            throw new ArgumentException("Gateway package directory must be an existing absolute directory.", nameof(gatewayPackageDirectory));
+        var gatewayRoot = configuredGatewayDirectory is null ? null : Path.GetFullPath(configuredGatewayDirectory);
         var task = await ledger.CreateTaskRunAsync(runId, taskRunId, mainAgentId, cancellationToken)
             .ConfigureAwait(false);
-        return new BrokerBackedHarnessGroup(ledger, task, hostInstanceId);
+        return new BrokerBackedHarnessGroup(ledger, task, hostInstanceId, gatewayRoot);
     }
 
     public async Task<HarnessAgentSnapshot> StartMainAsync(
@@ -83,6 +148,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(launchSpec);
         var appContainerContext = launchSpec.AppContainerContext;
+        PendingGateway? pendingGateway = null;
+        HarnessAgentSnapshot snapshot;
         try
         {
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -91,12 +158,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("Broker-backed main agent is already started.");
-                var packageSid = appContainerContext?.PackageSid
-                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
                 try
                 {
-                    var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
-                        cancellationToken).ConfigureAwait(false);
+                    var packageSid = appContainerContext?.PackageSid
+                        ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
+                    pendingGateway = await PrepareGatewayAsync(
+                        _task.MainAgentId, launchSpec, packageSid, cancellationToken).ConfigureAwait(false);
+                    var effectiveLaunchSpec = pendingGateway?.LaunchSpec ?? launchSpec;
+                    snapshot = await _group.StartMainAsync(_task.MainAgentId, effectiveLaunchSpec,
+                        workingDirectory, cancellationToken).ConfigureAwait(false);
                     if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
                         throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
                     var actorSession = await _ledger.IssueTaskAgentSessionAsync(
@@ -104,18 +174,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(_task.MainAgentId, actorSession);
                     _packageSids.Add(_task.MainAgentId, packageSid);
-                    return snapshot;
                 }
                 catch (Exception failure)
                 {
-                    try
-                    {
-                        await FailClosedCoreAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception cleanup)
-                    {
-                        throw new AggregateException("Main harness start failed and fail-closed cleanup also failed.", failure, cleanup);
-                    }
+                    await CleanupAfterStartFailureAsync(
+                        failure, pendingGateway, "Main harness start failed and fail-closed cleanup also failed.")
+                        .ConfigureAwait(false);
                     throw;
                 }
             }
@@ -123,6 +187,27 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             {
                 _gate.Release();
             }
+
+            try
+            {
+                if (pendingGateway is not null)
+                    await ActivateGatewayAsync(_task.MainAgentId, pendingGateway, cancellationToken).ConfigureAwait(false);
+                else
+                    _group.CompletePendingGatewayIdentityWindow(_task.MainAgentId);
+            }
+            catch (Exception failure)
+            {
+                try
+                {
+                    await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Main gateway activation failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
+                throw;
+            }
+            return snapshot;
         }
         catch
         {
@@ -130,12 +215,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
     }
+
     public async Task<HarnessAgentSnapshot> StartWorkerAsync(
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(launchSpec);
         var appContainerContext = launchSpec.AppContainerContext;
+        PendingGateway? pendingGateway = null;
+        HarnessAgentSnapshot snapshot;
         try
         {
             if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
@@ -146,12 +234,15 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 ThrowIfDisposed();
                 if (!_actorSessions.ContainsKey(_task.MainAgentId))
                     throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
-                var packageSid = appContainerContext?.PackageSid
-                    ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
-                var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
-                    workingDirectory, cancellationToken).ConfigureAwait(false);
                 try
                 {
+                    var packageSid = appContainerContext?.PackageSid
+                        ?? throw new InvalidOperationException("Broker-backed agents require a per-agent AppContainer package SID.");
+                    pendingGateway = await PrepareGatewayAsync(
+                        agentId, launchSpec, packageSid, cancellationToken).ConfigureAwait(false);
+                    var effectiveLaunchSpec = pendingGateway?.LaunchSpec ?? launchSpec;
+                    snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, effectiveLaunchSpec,
+                        workingDirectory, cancellationToken).ConfigureAwait(false);
                     await _ledger.RegisterTaskAgentAsync(_task.TaskRunId, agentId, role.ToString(),
                         _task.MainAgentId, cancellationToken).ConfigureAwait(false);
                     if (!await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
@@ -161,18 +252,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(agentId, actorSession);
                     _packageSids.Add(agentId, packageSid);
-                    return snapshot;
                 }
                 catch (Exception failure)
                 {
-                    try
-                    {
-                        await FailClosedCoreAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception cleanup)
-                    {
-                        throw new AggregateException("Worker registration failed and fail-closed cleanup also failed.", failure, cleanup);
-                    }
+                    await CleanupAfterStartFailureAsync(
+                        failure, pendingGateway, "Worker start failed and fail-closed cleanup also failed.")
+                        .ConfigureAwait(false);
                     throw;
                 }
             }
@@ -180,6 +265,27 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             {
                 _gate.Release();
             }
+
+            try
+            {
+                if (pendingGateway is not null)
+                    await ActivateGatewayAsync(agentId, pendingGateway, cancellationToken).ConfigureAwait(false);
+                else
+                    _group.CompletePendingGatewayIdentityWindow(agentId);
+            }
+            catch (Exception failure)
+            {
+                try
+                {
+                    await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Worker gateway activation failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
+                throw;
+            }
+            return snapshot;
         }
         catch
         {
@@ -187,6 +293,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw;
         }
     }
+
     /// <summary>
     /// Pre-lease identity phase for the MCP bootstrap race: proves that the OS-authenticated
     /// peer is a descendant of this exact ACP agent and has the expected package SID.
@@ -640,6 +747,234 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             _gate.Release();
         }
     }
+    private async Task CleanupAfterStartFailureAsync(
+        Exception startFailure,
+        PendingGateway? pendingGateway,
+        string message)
+    {
+        List<Exception>? cleanupFailures = null;
+        if (pendingGateway is not null)
+        {
+            try
+            {
+                await DisposePendingGatewayAsync(pendingGateway).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (cleanupFailures ??= []).Add(exception);
+            }
+        }
+        try
+        {
+            await FailClosedCoreAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            (cleanupFailures ??= []).Add(exception);
+        }
+        if (cleanupFailures is not null)
+            throw new AggregateException(message, new[] { startFailure }.Concat(cleanupFailures));
+    }
+
+    private async Task<PendingGateway?> PrepareGatewayAsync(
+        string agentId,
+        AcpLaunchSpec launchSpec,
+        string packageSid,
+        CancellationToken cancellationToken)
+    {
+        if (_gatewayPackageDirectory is null)
+            return null;
+        var appContainerContext = launchSpec.AppContainerContext
+            ?? throw new InvalidOperationException("The Broker MCP Gateway requires an AppContainer launch context.");
+        if (!string.Equals(appContainerContext.PackageSid, packageSid, StringComparison.Ordinal))
+            throw new InvalidOperationException("Gateway package SID does not match the launch AppContainer.");
+        if (launchSpec.McpServers.Any(server =>
+                string.Equals(server.Name, "broker-gateway", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("The launch spec already contains a broker-gateway MCP server.");
+
+        if (launchSpec.McpServers.Count >= 8)
+            throw new InvalidOperationException("No MCP server slot remains for the required broker-gateway endpoint.");
+
+        var endpoint = BrokerNamedPipeEndpoint.Create(packageSid,
+            async (processId, processStartedAtUtc, observedPackageSid, token) =>
+            {
+                token.ThrowIfCancellationRequested();
+                return await VerifyGatewayPeerIdentityAsync(
+                    agentId, processId, processStartedAtUtc, observedPackageSid, packageSid, token)
+                    .ConfigureAwait(false);
+            });
+        CancellationTokenSource? acceptCancellation = null;
+        try
+        {
+            var staged = await BrokerMcpGatewayStager.StageAsync(
+                _gatewayPackageDirectory, appContainerContext.WorkspacePath,
+                endpoint.PipeName, endpoint.Nonce, cancellationToken).ConfigureAwait(false);
+            var configuredServers = launchSpec.McpServers.Append(staged.ServerConfig).ToArray();
+            var configuredLaunchSpec = launchSpec with { McpServers = configuredServers };
+            acceptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                _monitorCancellation.Token, cancellationToken);
+            var acceptTask = endpoint.AcceptAuthenticatedClientAsync(acceptCancellation.Token);
+            return new PendingGateway(endpoint, acceptCancellation, acceptTask, configuredLaunchSpec);
+        }
+        catch (Exception failure)
+        {
+            List<Exception>? cleanupFailures = null;
+            try { acceptCancellation?.Cancel(); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            try { await endpoint.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            try { acceptCancellation?.Dispose(); }
+            catch (Exception cleanup) { (cleanupFailures ??= []).Add(cleanup); }
+            if (cleanupFailures is not null)
+                throw new AggregateException("Gateway staging failed and endpoint cleanup also failed.",
+                    new[] { failure }.Concat(cleanupFailures));
+            throw;
+        }
+    }
+
+    private async Task ActivateGatewayAsync(
+        string agentId,
+        PendingGateway pending,
+        CancellationToken cancellationToken)
+    {
+        BrokerNamedPipeConnection? connection = null;
+        try
+        {
+            connection = await pending.AcceptTask.WaitAsync(
+                TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                await DisposePendingGatewayAsync(pending).ConfigureAwait(false);
+            }
+            catch (Exception cleanup)
+            {
+                throw new AggregateException("Gateway accept failed and pending endpoint cleanup also failed.", failure, cleanup);
+            }
+            throw;
+        }
+
+        GatewayRuntime? runtime = null;
+        try
+        {
+            await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+            pending.AcceptCancellation.Dispose();
+            if (!await VerifyGatewayPeerAsync(
+                    agentId, connection.Peer.ProcessId, connection.Peer.ProcessStartedAtUtc,
+                    connection.Peer.PackageSid, cancellationToken).ConfigureAwait(false))
+                throw new UnauthorizedAccessException("Accepted Gateway connection is not bound to the active broker lease.");
+
+            _group.CompletePendingGatewayIdentityWindow(agentId);
+            runtime = new GatewayRuntime(
+                connection, CancellationTokenSource.CreateLinkedTokenSource(_monitorCancellation.Token));
+            var dispatcher = new BrokerGatewayRpcDispatcher(this, agentId);
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                ThrowIfDisposed();
+                if (!_actorSessions.ContainsKey(agentId))
+                    throw new InvalidOperationException("Gateway activation lost its broker actor session.");
+                _gatewayRuntimes.Add(agentId, runtime);
+                runtime.DispatchTask = dispatcher.RunAsync(connection, runtime.Cancellation.Token);
+                connection = null;
+            }
+            finally
+            {
+                _gate.Release();
+            }
+            _ = ObserveGatewayDispatchAsync(agentId, runtime);
+        }
+        catch
+        {
+            if (runtime is not null)
+                await runtime.DisposeAsync().ConfigureAwait(false);
+            else if (connection is not null)
+                await connection.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                await pending.Endpoint.DisposeAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                pending.AcceptCancellation.Dispose();
+            }
+            throw;
+        }
+    }
+
+    private static async Task DisposePendingGatewayAsync(
+        PendingGateway pending,
+        BrokerNamedPipeConnection? acceptedConnection = null)
+    {
+        List<Exception>? failures = null;
+        try { pending.AcceptCancellation.Cancel(); }
+        catch (ObjectDisposedException) { }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
+
+        try { await pending.Endpoint.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
+
+        if (acceptedConnection is not null)
+        {
+            try { await acceptedConnection.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception exception) { (failures ??= []).Add(exception); }
+        }
+        else
+        {
+            BrokerNamedPipeConnection? accepted = null;
+            try
+            {
+                accepted = await pending.AcceptTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The accept task is canceled or faulted after endpoint disposal; no live connection remains to own.
+            }
+            if (accepted is not null)
+            {
+                try { await accepted.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
+            }
+        }
+
+        try { pending.AcceptCancellation.Dispose(); }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
+        if (failures is not null)
+            throw new AggregateException("Pending Gateway cleanup encountered errors.", failures);
+    }
+
+    private async Task ObserveGatewayDispatchAsync(string agentId, GatewayRuntime runtime)
+    {
+        try
+        {
+            if (runtime.DispatchTask is null)
+                return;
+            await runtime.DispatchTask.ConfigureAwait(false);
+            if (!runtime.Cancellation.IsCancellationRequested)
+            {
+                LastSupervisorError = $"Broker MCP Gateway for agent '{agentId}' disconnected unexpectedly.";
+                await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+        catch (Exception) when (runtime.Cancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            LastSupervisorError = $"Broker MCP Gateway for agent '{agentId}' failed: {exception.Message}";
+            try
+            {
+                await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception cleanup)
+            {
+                LastSupervisorError += $" Fail-closed cleanup also failed: {cleanup.Message}";
+            }
+        }
+    }
+
     public async Task StopAgentAsync(string agentId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
@@ -648,6 +983,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             await FailClosedAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
+        GatewayRuntime? gatewayRuntime = null;
+        Exception? gatewayCancelFailure = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -658,12 +995,41 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Remove(agentId);
                 _packageSids.Remove(agentId);
             }
+            if (_gatewayRuntimes.Remove(agentId, out var removedGateway))
+            {
+                gatewayRuntime = removedGateway;
+                try { removedGateway.Cancellation.Cancel(); }
+                catch (Exception exception) { gatewayCancelFailure = exception; }
+            }
         }
         finally
         {
             _gate.Release();
         }
-        await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
+        Exception? gatewayFailure = gatewayCancelFailure;
+        if (gatewayRuntime is not null)
+        {
+            try
+            {
+                await gatewayRuntime.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                gatewayFailure = gatewayFailure is null
+                    ? exception
+                    : new AggregateException(gatewayFailure, exception);
+            }
+        }
+        try
+        {
+            await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception stopFailure) when (gatewayFailure is not null)
+        {
+            throw new AggregateException("Gateway disposal and worker process stop both failed.", gatewayFailure, stopFailure);
+        }
+        if (gatewayFailure is not null)
+            throw new InvalidOperationException("Gateway disposal failed after the worker process was stopped.", gatewayFailure);
     }
     public async ValueTask DisposeAsync()
     {
@@ -822,10 +1188,18 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private async Task FailClosedCoreAsync()
     {
         _disposed = true;
+        _monitorCancellation.Cancel();
         var sessions = _actorSessions.ToArray();
         _actorSessions.Clear();
         _packageSids.Clear();
+        var gateways = _gatewayRuntimes.Values.ToArray();
+        _gatewayRuntimes.Clear();
         List<Exception>? errors = null;
+        foreach (var gateway in gateways)
+        {
+            try { gateway.Cancellation.Cancel(); }
+            catch (Exception exception) { (errors ??= []).Add(exception); }
+        }
         foreach (var pair in sessions)
         {
             try
@@ -844,6 +1218,17 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         catch (Exception exception)
         {
             (errors ??= []).Add(exception);
+        }
+        foreach (var gateway in gateways)
+        {
+            try
+            {
+                await gateway.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (errors ??= []).Add(exception);
+            }
         }
         try
         {
