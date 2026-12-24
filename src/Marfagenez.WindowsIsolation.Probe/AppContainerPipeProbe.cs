@@ -1,0 +1,266 @@
+using System.ComponentModel;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using System.Text;
+
+internal sealed class AppContainerPipeProbe : IDisposable
+{
+    private const uint PipeAccessDuplex = 0x00000003;
+    private const uint FileFlagOverlapped = 0x40000000;
+    private const uint PipeRejectRemoteClients = 0x00000008;
+    private const uint TokenQuery = 0x0008;
+    private const uint ProcessQueryLimitedInformation = 0x1000;
+    private const int TokenAppContainerSid = 31;
+    private const int SecurityDescriptorRevision = 1;
+    private const string ClientHello = "MFZIPC01";
+    private const string ServerAck = "MFZACK01";
+    private readonly NamedPipeServerStream _server;
+
+    private AppContainerPipeProbe(string pipeName, NamedPipeServerStream server)
+    {
+        ClientPipeName = pipeName;
+        _server = server;
+    }
+
+    internal string ClientPipeName { get; }
+
+    internal sealed record Report(
+        bool HandshakeVerified,
+        bool ClientPidMatches,
+        bool ClientCreationTimeMatches,
+        bool ClientPackageSidMatches,
+        bool ClientInExpectedJob,
+        bool RemoteClientsRejected,
+        int ClientProcessId,
+        string ClientPackageSid);
+
+    internal static AppContainerPipeProbe Create(string packageSid)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Named-pipe identity probe is Windows-only.");
+        if (string.IsNullOrWhiteSpace(packageSid) || !packageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
+            throw new ArgumentException("An AppContainer package SID is required.", nameof(packageSid));
+
+        var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
+            ?? throw new InvalidOperationException("Current user SID is unavailable.");
+        var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
+        var fullName = @"\\.\\pipe\\" + pipeName;
+        var sddl = $"D:P(A;;GA;;;SY)(A;;GA;;;{userSid})(A;;GRGW;;;{packageSid})";
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                sddl, SecurityDescriptorRevision, out var descriptor, out _))
+            Fail("ConvertStringSecurityDescriptorToSecurityDescriptorW");
+
+        try
+        {
+            var attributes = new SecurityAttributes
+            {
+                Length = Marshal.SizeOf<SecurityAttributes>(),
+                SecurityDescriptor = descriptor,
+                InheritHandle = 0
+            };
+            var attributesPointer = Marshal.AllocHGlobal(Marshal.SizeOf<SecurityAttributes>());
+            try
+            {
+                Marshal.StructureToPtr(attributes, attributesPointer, false);
+                var handle = CreateNamedPipeW(fullName,
+                    PipeAccessDuplex | FileFlagOverlapped,
+                    PipeRejectRemoteClients,
+                    1, 4096, 4096, 10_000, attributesPointer);
+                if (handle.IsInvalid)
+                {
+                    var error = Marshal.GetLastWin32Error();
+                    handle.Dispose();
+                    throw new Win32Exception(error, "CreateNamedPipeW failed.");
+                }
+                var server = new NamedPipeServerStream(PipeDirection.InOut, true, false, handle);
+                return new AppContainerPipeProbe(pipeName, server);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(attributesPointer);
+            }
+        }
+        finally
+        {
+            _ = LocalFree(descriptor);
+        }
+    }
+
+    internal Report AcceptAndVerify(
+        int expectedProcessId,
+        IntPtr expectedProcessHandle,
+        string expectedPackageSid,
+        IntPtr expectedJobHandle)
+    {
+        if (expectedProcessId <= 0 || expectedProcessHandle == IntPtr.Zero || expectedJobHandle == IntPtr.Zero)
+            throw new ArgumentException("Expected process and job handles are required.");
+
+        _server.WaitForConnectionAsync().WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        if (!GetNamedPipeClientProcessId(_server.SafePipeHandle.DangerousGetHandle(), out var clientPid))
+            Fail("GetNamedPipeClientProcessId");
+
+        var pidMatches = clientPid == (uint)expectedProcessId;
+        if (!OpenProcess(ProcessQueryLimitedInformation, false, clientPid, out var clientProcess))
+            Fail("OpenProcess(named-pipe client)");
+        try
+        {
+            var expectedCreation = GetCreationFileTime(expectedProcessHandle);
+            var actualCreation = GetCreationFileTime(clientProcess);
+            var creationMatches = expectedCreation == actualCreation;
+
+            if (!OpenProcessToken(clientProcess, TokenQuery, out var token))
+                Fail("OpenProcessToken(named-pipe client)");
+            string actualPackageSid;
+            try { actualPackageSid = ReadPackageSid(token); }
+            finally { _ = CloseHandle(token); }
+
+            if (!IsProcessInJob(clientProcess, expectedJobHandle, out var inExpectedJob))
+                Fail("IsProcessInJob(named-pipe client)");
+
+            var hello = new byte[8];
+            ReadExactly(_server, hello);
+            var handshake = Encoding.ASCII.GetString(hello) == ClientHello;
+            var ack = Encoding.ASCII.GetBytes(ServerAck);
+            _server.Write(ack, 0, ack.Length);
+            _server.Flush();
+
+            if (!pidMatches || !creationMatches ||
+                !string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal) ||
+                !inExpectedJob || !handshake)
+                throw new InvalidOperationException(
+                    $"Named-pipe peer identity failed: pid={pidMatches}, creation={creationMatches}, " +
+                    $"packageSid={actualPackageSid == expectedPackageSid}, job={inExpectedJob}, handshake={handshake}.");
+
+            return new Report(handshake, pidMatches, creationMatches,
+                string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal),
+                inExpectedJob, true, checked((int)clientPid), actualPackageSid);
+        }
+        finally
+        {
+            _ = CloseHandle(clientProcess);
+        }
+    }
+
+    internal static void ConnectClient(string pipeName)
+    {
+        using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+        client.Connect(10_000);
+        var hello = Encoding.ASCII.GetBytes(ClientHello);
+        client.Write(hello, 0, hello.Length);
+        client.Flush();
+        var ack = new byte[8];
+        ReadExactly(client, ack);
+        if (Encoding.ASCII.GetString(ack) != ServerAck)
+            throw new InvalidDataException("Broker named-pipe handshake response is invalid.");
+    }
+
+    internal static long GetCreationFileTime(IntPtr process)
+    {
+        if (!GetProcessTimes(process, out var creation, out _, out _, out _))
+            Fail("GetProcessTimes");
+        return ((long)creation.High << 32) | creation.Low;
+    }
+
+    private static string ReadPackageSid(IntPtr token)
+    {
+        _ = GetTokenInformation(token, TokenAppContainerSid, IntPtr.Zero, 0, out var required);
+        var error = Marshal.GetLastWin32Error();
+        if (required < (uint)IntPtr.Size || error != 122)
+            throw new Win32Exception(error, "GetTokenInformation(AppContainerSid) sizing failed.");
+        var buffer = Marshal.AllocHGlobal(checked((int)required));
+        try
+        {
+            if (!GetTokenInformation(token, TokenAppContainerSid, buffer, required, out _))
+                Fail("GetTokenInformation(AppContainerSid)");
+            var sid = Marshal.ReadIntPtr(buffer);
+            if (sid == IntPtr.Zero)
+                throw new InvalidDataException("Named-pipe client token has no AppContainer package SID.");
+            if (!ConvertSidToStringSidW(sid, out var text))
+                Fail("ConvertSidToStringSidW");
+            try { return Marshal.PtrToStringUni(text) ?? throw new InvalidDataException("Package SID conversion returned null."); }
+            finally { _ = LocalFree(text); }
+        }
+        finally { Marshal.FreeHGlobal(buffer); }
+    }
+
+    private static void ReadExactly(Stream stream, byte[] buffer)
+    {
+        var offset = 0;
+        while (offset < buffer.Length)
+        {
+            var count = stream.Read(buffer, offset, buffer.Length - offset);
+            if (count == 0) throw new EndOfStreamException("Named-pipe peer disconnected during handshake.");
+            offset += count;
+        }
+    }
+
+    private static void Fail(string operation) =>
+        throw new Win32Exception(Marshal.GetLastWin32Error(), operation + " failed.");
+
+    public void Dispose() => _server.Dispose();
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SecurityAttributes
+    {
+        public int Length;
+        public IntPtr SecurityDescriptor;
+        public int InheritHandle;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileTime
+    {
+        public uint Low;
+        public int High;
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(
+        string sddl, int revision, out IntPtr securityDescriptor, out uint size);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafePipeHandle CreateNamedPipeW(
+        string name, uint openMode, uint pipeMode, uint maximumInstances,
+        uint outputBufferSize, uint inputBufferSize, uint defaultTimeout, IntPtr securityAttributes);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeClientProcessId(IntPtr pipe, out uint clientProcessId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle,
+        uint processId, out IntPtr process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetProcessTimes(IntPtr process, out FileTime creation, out FileTime exit,
+        out FileTime kernel, out FileTime user);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job,
+        [MarshalAs(UnmanagedType.Bool)] out bool result);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetTokenInformation(IntPtr token, int informationClass,
+        IntPtr information, uint informationLength, out uint returnLength);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertSidToStringSidW(IntPtr sid, out IntPtr stringSid);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr LocalFree(IntPtr memory);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+}
