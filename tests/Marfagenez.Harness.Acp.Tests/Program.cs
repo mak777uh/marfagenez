@@ -1785,7 +1785,10 @@ internal static class Program
                         {
                             WorkingDirectory = message.GetProperty("params").GetProperty("cwd").GetString()!,
                             UseShellExecute = false,
-                            CreateNoWindow = true
+                            CreateNoWindow = true,
+                            RedirectStandardInput = true,
+                            RedirectStandardOutput = true,
+                            RedirectStandardError = true
                         };
                         if (string.Equals(Path.GetFileNameWithoutExtension(childExecutable), "dotnet", StringComparison.OrdinalIgnoreCase))
                             brokerClientStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
@@ -1793,6 +1796,9 @@ internal static class Program
                         var brokerClient = Process.Start(brokerClientStart)
                             ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
                         MockChildProcesses.Add(brokerClient);
+                        brokerClient.StandardInput.Close();
+                        _ = brokerClient.StandardOutput.ReadToEndAsync();
+                        _ = brokerClient.StandardError.ReadToEndAsync();
                     }
 
                     await WriteAsync(output, new
