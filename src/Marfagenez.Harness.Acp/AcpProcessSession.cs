@@ -41,6 +41,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
     private readonly TimeSpan _permissionPolicyTimeout;
     private readonly TimeSpan _cancellationGracePeriod;
     private readonly Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>> _permissionPolicy;
+    private readonly IReadOnlyList<AcpMcpServerConfig> _mcpServers;
     private readonly object _stateGate = new();
     private readonly object _stderrGate = new();
     private readonly StringBuilder _stderrTail = new();
@@ -65,6 +66,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         TimeSpan requestTimeout,
         TimeSpan permissionPolicyTimeout,
         TimeSpan cancellationGracePeriod,
+        IReadOnlyList<AcpMcpServerConfig> mcpServers,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy)
     {
         _process = process;
@@ -79,6 +81,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
         _requestTimeout = requestTimeout;
         _permissionPolicyTimeout = permissionPolicyTimeout;
         _cancellationGracePeriod = cancellationGracePeriod;
+        _mcpServers = mcpServers;
         _permissionPolicy = permissionPolicy ?? DefaultPermissionPolicyAsync;
         _process.Exited += OnRootProcessExited;
         if (_process.HasExited)
@@ -144,7 +147,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             session = new AcpProcessSession(launch.Process, job,
                 launch.StandardInput, launch.StandardOutput, launch.StandardError,
                 appContainerContext, spec.MaximumMessageBytes, spec.RequestTimeout, spec.PermissionPolicyTimeout,
-                spec.CancellationGracePeriod, permissionPolicy);
+                spec.CancellationGracePeriod, spec.McpServers, permissionPolicy);
             launch = null; // Session now owns the process and all three stdio endpoints.
             job = null; // Session now owns the Job Object.
             appContainerContext = null; // Session now owns the AppContainer profile/workspace.
@@ -202,7 +205,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             new JsonObject
             {
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = BuildMcpServers()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -230,7 +233,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 ["sessionId"] = sessionId,
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = BuildMcpServers()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -255,7 +258,7 @@ public sealed class AcpProcessSession : IAsyncDisposable
             {
                 ["sessionId"] = sessionId,
                 ["cwd"] = Path.GetFullPath(workingDirectory),
-                ["mcpServers"] = new JsonArray()
+                ["mcpServers"] = BuildMcpServers()
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -780,6 +783,26 @@ public sealed class AcpProcessSession : IAsyncDisposable
             throw new AcpProtocolException($"ACP process exited with code {_process.ExitCode}. Stderr tail: {GetStderrTail()}");
     }
 
+    private JsonArray BuildMcpServers()
+    {
+        var servers = new JsonArray();
+        foreach (var server in _mcpServers)
+        {
+            var item = new JsonObject
+            {
+                ["name"] = server.Name,
+                ["command"] = server.Command,
+                ["args"] = new JsonArray(server.Arguments.Select(argument => (JsonNode?)JsonValue.Create(argument)).ToArray())
+            };
+            var environment = new JsonArray();
+            foreach (var pair in server.Environment.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                environment.Add(new JsonObject { ["name"] = pair.Key, ["value"] = pair.Value });
+            item["env"] = environment;
+            servers.Add(item);
+        }
+        return servers;
+    }
+
     private static void ValidateLaunchSpec(AcpLaunchSpec spec)
     {
         if (!OperatingSystem.IsWindows())
@@ -799,6 +822,45 @@ public sealed class AcpProcessSession : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(spec), "ACP job memory limit must be between 256 MiB and 64 GiB.");
         if (UIntPtr.Size == 4 && spec.MaximumJobMemoryBytes > uint.MaxValue)
             throw new PlatformNotSupportedException("The configured ACP job memory limit requires a 64-bit Windows process.");
+
+        if (spec.McpServers is null || spec.McpServers.Count > 8)
+            throw new ArgumentOutOfRangeException(nameof(spec), "At most eight explicitly configured MCP servers are permitted.");
+        var serverNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var server in spec.McpServers)
+        {
+            if (server is null || string.IsNullOrWhiteSpace(server.Name) || server.Name.Length > 64 ||
+                !server.Name.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_') ||
+                !serverNames.Add(server.Name))
+                throw new ArgumentException("MCP server names must be unique bounded ASCII identifiers.", nameof(spec));
+            ValidateExecutable(server.Command);
+            if (server.Arguments is null || server.Arguments.Count > 32 ||
+                server.Arguments.Any(argument => argument is null || argument.Length > 2048 || argument.Contains('\0')))
+                throw new ArgumentException("MCP server arguments exceed the bounded configuration contract.", nameof(spec));
+            if (server.Environment is null || server.Environment.Count > 16)
+                throw new ArgumentException("MCP server environment exceeds the bounded configuration contract.", nameof(spec));
+            var environmentNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var pair in server.Environment)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 64 || !environmentNames.Add(pair.Key) ||
+                    !pair.Key.All(character => char.IsAsciiLetterOrDigit(character) || character == '_') ||
+                    pair.Value is null || pair.Value.Length > 4096 || pair.Value.Contains('\0') ||
+                    pair.Value.Contains('\r') || pair.Value.Contains('\n'))
+                    throw new ArgumentException("MCP server environment contains an invalid key or value.", nameof(spec));
+            }
+        }
+
+        if (spec.AppContainerContext is { } configuredAppContainer)
+        {
+            var allowedRoots = new[]
+            {
+                configuredAppContainer.WorkspacePath,
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows)
+            }.Where(path => !string.IsNullOrWhiteSpace(path));
+            if (spec.McpServers.Any(server => !allowedRoots.Any(root => IsWithinDirectory(server.Command, root))))
+                throw new ArgumentException("AppContainer MCP executables must be staged in the run workspace or installed under Program Files/Windows.", nameof(spec));
+        }
 
         ValidateExecutable(spec.ExecutablePath);
         ValidateLocalDirectory(spec.WorkingDirectory, nameof(spec.WorkingDirectory));

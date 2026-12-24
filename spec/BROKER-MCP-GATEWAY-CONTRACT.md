@@ -107,3 +107,21 @@ The Host assembly now contains an internal one-agent named-pipe endpoint primiti
 - Accepts one authenticated connection only. No broker database path, authority digest or capability grant is passed to the gateway process.
 
 The endpoint is not yet wired to `AcpLaunchSpec.mcpServers`, does not yet run a gateway executable, and does not implement MCP framing or task/evidence/checkpoint handlers. The empty MCP server list remains in force until those pieces and lifecycle tests pass.
+
+
+## 9. ACP MCP registration seam (2026-12-24)
+
+The ACP adapter now accepts an explicit, typed AcpMcpServerConfig list on AcpLaunchSpec and forwards the same bounded configuration through session/new, session/load and session/resume.
+
+- Default remains an empty list; this change grants no tool by default.
+- At most eight servers are accepted; names are unique bounded ASCII identifiers.
+- Executable paths must pass the ACP local executable checks; in AppContainer mode MCP executables must be staged inside the run workspace or installed under Program Files/Windows.
+- Argument count/length and environment count/key/value sizes are bounded; NUL and line-break injection is rejected.
+- Windows mock ACP tests inspect the registration payload for create/load/resume and reject duplicate server names before process launch.
+
+This is only the ACP configuration seam. It does not create a gateway executable, named-pipe client, broker-side MCP dispatcher, or any enabled tool handler. Do not populate McpServers for production until those components and the real Goose tool-call test pass.
+
+
+## ACP v1 wire-shape correction (2026-12-24)
+
+The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `env` is an array of `{ name, value }` objects. This implementation targets the pinned Goose ACP v1 handshake and intentionally does not emit the v2 `type: stdio` discriminator. Environment names are unique case-insensitively on Windows. The serializer emits the protocol v1 shape; no environment values are logged.

@@ -41,6 +41,8 @@ internal static class Program
         {
             await TestRoundTripAndFailClosedPermissionsAsync(root).ConfigureAwait(false);
             await TestResumeSessionAsync(root).ConfigureAwait(false);
+            await TestMcpServerRegistrationAsync(root).ConfigureAwait(false);
+            await TestInvalidMcpServerConfigurationAsync(root).ConfigureAwait(false);
             await TestCancellationDuringPermissionAsync(root).ConfigureAwait(false);
             await TestPermissionPolicyTimeoutAsync(root).ConfigureAwait(false);
             await TestUnsupportedLoadSessionAsync(root).ConfigureAwait(false);
@@ -173,6 +175,45 @@ internal static class Program
             "Agent thought chunks are redacted before they enter the event stream.");
         await agent.DisposeAsync().ConfigureAwait(false);
         Assert(agent.HasExited, "Disposing the ACP session closes the native process.");
+    }
+
+    private static async Task TestMcpServerRegistrationAsync(string root)
+    {
+        var serverPath = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+        var server = new AcpMcpServerConfig
+        {
+            Name = "broker-gateway",
+            Command = serverPath,
+            Arguments = ["--mock-mcp-server"],
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["MFZ_BROKER_PIPE"] = "MfzBroker_test",
+                ["MFZ_BROKER_NONCE"] = "bounded-test-nonce"
+            }
+        };
+        await using var agent = await StartAgentAsync(root, "mcp-config", mcpServers: [server]).ConfigureAwait(false);
+        await agent.CreateSessionAsync(root).ConfigureAwait(false);
+        Assert(true, "Explicit MCP server configuration is accepted and serialized into session/new.");
+        await agent.LoadSessionAsync("mcp-config-session", root).ConfigureAwait(false);
+        await agent.ResumeSessionAsync("mcp-config-session", root).ConfigureAwait(false);
+    }
+
+    private static async Task TestInvalidMcpServerConfigurationAsync(string root)
+    {
+        var executable = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+        var duplicate = new AcpMcpServerConfig { Name = "duplicate", Command = executable };
+        var rejected = false;
+        try
+        {
+            await StartAgentAsync(root, "normal", mcpServers: [duplicate, duplicate]).ConfigureAwait(false);
+        }
+        catch (ArgumentException)
+        {
+            rejected = true;
+        }
+        Assert(rejected, "Duplicate MCP server names are rejected before launching an ACP process.");
     }
 
     private static async Task TestResumeSessionAsync(string root)
@@ -1186,7 +1227,8 @@ internal static class Program
         string? assemblyPathOverride = null,
         TimeSpan? initializeTimeout = null,
         int? maximumActiveProcesses = null,
-        long? maximumJobMemoryBytes = null)
+        long? maximumJobMemoryBytes = null,
+        IReadOnlyList<AcpMcpServerConfig>? mcpServers = null)
     {
         var executable = executablePathOverride ?? Environment.ProcessPath
             ?? throw new InvalidOperationException("The test process executable path is unavailable.");
@@ -1209,7 +1251,8 @@ internal static class Program
                 PermissionPolicyTimeout = permissionPolicyTimeout ?? TimeSpan.FromSeconds(5),
                 CancellationGracePeriod = TimeSpan.FromSeconds(5),
                 MaximumActiveProcesses = maximumActiveProcesses ?? 64,
-                MaximumJobMemoryBytes = maximumJobMemoryBytes ?? 4L * 1024 * 1024 * 1024
+                MaximumJobMemoryBytes = maximumJobMemoryBytes ?? 4L * 1024 * 1024 * 1024,
+                McpServers = mcpServers ?? Array.Empty<AcpMcpServerConfig>()
             },
             policy).ConfigureAwait(false);
     }
@@ -1281,6 +1324,16 @@ internal static class Program
 
             if (method == "session/new")
             {
+                if (mode == "mcp-config")
+                {
+                    var configured = message.GetProperty("params").GetProperty("mcpServers");
+                    if (configured.GetArrayLength() != 1 ||
+                        configured[0].GetProperty("name").GetString() != "broker-gateway" ||
+                        configured[0].GetProperty("args")[0].GetString() != "--mock-mcp-server" ||
+                        configured[0].GetProperty("env").GetArrayLength() != 2 ||
+                        configured[0].GetProperty("env")[0].GetProperty("name").GetString() != "MFZ_BROKER_NONCE")
+                        return 17;
+                }
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
 
@@ -1369,9 +1422,14 @@ internal static class Program
                     if (!resumeParameters.TryGetProperty("cwd", out _) ||
                         !resumeParameters.TryGetProperty("mcpServers", out var mcpServers) ||
                         mcpServers.ValueKind != JsonValueKind.Array ||
-                        mcpServers.GetArrayLength() != 0)
+                        (mode == "mcp-config" ? mcpServers.GetArrayLength() != 1 : mcpServers.GetArrayLength() != 0))
                         return 8;
                 }
+                if (mode == "mcp-config" &&
+                    (message.GetProperty("params").GetProperty("mcpServers").GetArrayLength() != 1 ||
+                     message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway" ||
+                     message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("env").GetArrayLength() != 2))
+                    return 18;
 
                 await WriteAsync(output, new
                 {
