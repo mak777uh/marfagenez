@@ -1479,7 +1479,7 @@ internal static class Program
                     }
                 }
 
-                if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child")
+                if (mode is "spawn-child" or "spawn-child-exit" or "appcontainer-check-spawn-child" or "gateway-lifecycle")
                 {
                     var childExecutable = Environment.ProcessPath
                         ?? throw new InvalidOperationException("The mock executable path is unavailable.");
@@ -1497,6 +1497,22 @@ internal static class Program
                         childStart.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
                     childStart.ArgumentList.Add("--mock-acp-agent");
                     childStart.ArgumentList.Add("idle");
+                    if (mode == "gateway-lifecycle")
+                    {
+                        var servers = message.GetProperty("params").GetProperty("mcpServers");
+                        if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
+                            servers[0].GetProperty("name").GetString() != "broker-gateway")
+                            return 19;
+                        var variables = servers[0].GetProperty("env").EnumerateArray()
+                            .ToDictionary(item => item.GetProperty("name").GetString()!,
+                                item => item.GetProperty("value").GetString()!, StringComparer.Ordinal);
+                        if (!variables.TryGetValue("MFZ_BROKER_PIPE", out var pipeName) ||
+                            !variables.TryGetValue("MFZ_BROKER_NONCE", out var nonce))
+                            return 20;
+                        childStart.Environment["MFZ_TEST_BROKER_PIPE"] = pipeName;
+                        childStart.Environment["MFZ_TEST_BROKER_NONCE"] = nonce;
+                        childStart.Environment["MFZ_TEST_BROKER_PIPE_KEEPALIVE"] = "1";
+                    }
                     var child = Process.Start(childStart)
                         ?? throw new InvalidOperationException("The mock child process did not start.");
                     MockChildProcesses.Add(child);
@@ -1511,8 +1527,9 @@ internal static class Program
                             update = new { sessionUpdate = "agent_message_chunk", messageId = "child-pid", content = new { type = "text", text = child.Id.ToString() } }
                         }
                     }).ConfigureAwait(false);
-                    if (mode == "spawn-child" &&
-                        Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 })
+                    if ((mode == "spawn-child" &&
+                         Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 }) ||
+                        mode == "gateway-lifecycle")
                     {
                         var workspace = message.GetProperty("params").GetProperty("cwd").GetString()!;
                         var reportPath = Path.Combine(workspace, "broker-pipe-client-report.txt");
