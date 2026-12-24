@@ -102,7 +102,9 @@ internal static class BrokerGatewayServer
         JsonElement arguments,
         CancellationToken cancellationToken)
     {
-        if (arguments.EnumerateObject().Count() != 2 ||
+        var properties = arguments.EnumerateObject().ToArray();
+        if (properties.Length != 2 ||
+            properties.Select(property => property.Name).Distinct(StringComparer.Ordinal).Count() != 2 ||
             !arguments.TryGetProperty("operationId", out var operationIdElement) ||
             operationIdElement.ValueKind != JsonValueKind.String ||
             !Guid.TryParseExact(operationIdElement.GetString(), "D", out var operationId) ||
