@@ -52,23 +52,31 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var appContainerContext = launchSpec?.AppContainerContext;
         try
         {
-            ThrowIfDisposed();
-            if (_mainAgentId is not null)
-                throw new InvalidOperationException("A harness group may contain exactly one main agent.");
-            var snapshot = await StartAgentCoreAsync(agentId, HarnessAgentRole.Main, null,
-                launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
-            _mainAgentId = agentId;
-            return snapshot;
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                ThrowIfDisposed();
+                if (_agents.Count != 0 || _mainAgentId is not null)
+                    throw new InvalidOperationException("A harness group must be empty before starting its single main agent.");
+                var snapshot = await StartAgentCoreAsync(agentId, HarnessAgentRole.Main, null,
+                    launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
+                _mainAgentId = agentId;
+                return snapshot;
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
-        finally
+        catch
         {
-            _gate.Release();
+            appContainerContext?.Dispose();
+            throw;
         }
     }
-
     public async Task<HarnessAgentSnapshot> StartWorkerAsync(
         string agentId,
         HarnessAgentRole role,
@@ -78,30 +86,38 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
-        if (!Enum.IsDefined(role))
-            throw new ArgumentOutOfRangeException(nameof(role));
-        if (role == HarnessAgentRole.Main)
-            throw new ArgumentException("Worker role cannot be Main.", nameof(role));
-        ArgumentException.ThrowIfNullOrWhiteSpace(parentAgentId);
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var appContainerContext = launchSpec?.AppContainerContext;
         try
         {
-            ThrowIfDisposed();
-            if (_mainAgentId is null || !string.Equals(parentAgentId, _mainAgentId, StringComparison.Ordinal))
-                throw new InvalidOperationException("Workers must be direct children of the active main agent.");
-            if (_agents.Count >= 5)
-                throw new InvalidOperationException("A harness group is limited to one main and four workers.");
-            if (_agents.Values.Any(agent => agent.Role == role))
-                throw new InvalidOperationException($"Worker role {role} is already occupied.");
-            return await StartAgentCoreAsync(agentId, role, parentAgentId,
-                launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
+            if (!Enum.IsDefined(role))
+                throw new ArgumentOutOfRangeException(nameof(role));
+            if (role == HarnessAgentRole.Main)
+                throw new ArgumentException("Worker role cannot be Main.", nameof(role));
+            ArgumentException.ThrowIfNullOrWhiteSpace(parentAgentId);
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                ThrowIfDisposed();
+                if (_mainAgentId is null || !string.Equals(parentAgentId, _mainAgentId, StringComparison.Ordinal))
+                    throw new InvalidOperationException("Workers must be direct children of the active main agent.");
+                if (_agents.Count >= 5)
+                    throw new InvalidOperationException("A harness group is limited to one main and four workers.");
+                if (_agents.Values.Any(agent => agent.Role == role))
+                    throw new InvalidOperationException($"Worker role {role} is already occupied.");
+                return await StartAgentCoreAsync(agentId, role, parentAgentId,
+                    launchSpec, workingDirectory, permissionPolicy, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
-        finally
+        catch
         {
-            _gate.Release();
+            appContainerContext?.Dispose();
+            throw;
         }
     }
-
     public async Task<IReadOnlyList<HarnessAgentSnapshot>> GetSnapshotAsync(
         CancellationToken cancellationToken = default)
     {
@@ -198,18 +214,13 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         await foreach (var sessionEvent in session.ReadEventsAsync(cancellationToken).ConfigureAwait(false))
             yield return sessionEvent;
     }
-    public async Task StopAgentAsync(
-        string agentId,
-        CancellationToken cancellationToken = default)
+    public async Task StopAgentAsync(string agentId, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
-            if (!_agents.ContainsKey(agentId))
-                return;
-            if (string.Equals(agentId, _mainAgentId, StringComparison.Ordinal))
+            if (_agents.TryGetValue(agentId, out var agent) && agent.Role == HarnessAgentRole.Main)
             {
                 try
                 {
@@ -221,16 +232,17 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
                 }
                 return;
             }
-            var agent = _agents[agentId];
-            _agents.Remove(agentId);
-            await agent.Session.DisposeAsync().ConfigureAwait(false);
+            if (_agents.TryGetValue(agentId, out agent))
+            {
+                await agent.Session.DisposeAsync().ConfigureAwait(false);
+                _agents.Remove(agentId);
+            }
         }
         finally
         {
             _gate.Release();
         }
     }
-
     public async ValueTask DisposeAsync()
     {
         Exception? cleanupError = null;
@@ -239,17 +251,19 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         {
             if (_disposed)
                 return;
-            _disposed = true;
             _monitorCancellation.Cancel();
             try
             {
                 await DisposeAgentsCoreAsync().ConfigureAwait(false);
+                _mainAgentId = null;
+                _disposed = true;
             }
             catch (Exception exception)
             {
                 cleanupError = exception;
+                LastSupervisorError = exception.Message;
+                _mainAgentId = null;
             }
-            _mainAgentId = null;
         }
         finally
         {
@@ -266,12 +280,9 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         {
             LastSupervisorError = exception.Message;
         }
-        finally
-        {
-            _monitorCancellation.Dispose();
-        }
         if (cleanupError is not null)
             throw cleanupError;
+        _monitorCancellation.Dispose();
     }
 
     private async Task<HarnessAgentSnapshot> StartAgentCoreAsync(
@@ -283,29 +294,21 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy,
         CancellationToken cancellationToken)
     {
-        ValidateAgentId(agentId);
         ArgumentNullException.ThrowIfNull(launchSpec);
         var appContainerContext = launchSpec.AppContainerContext
             ?? throw new InvalidOperationException("HarnessGroupSupervisor requires a per-agent AppContainer context.");
-        ArgumentException.ThrowIfNullOrWhiteSpace(workingDirectory);
-        if (!Path.IsPathFullyQualified(workingDirectory) || !Directory.Exists(workingDirectory))
-            throw new ArgumentException("Harness working directory must be an existing absolute directory.", nameof(workingDirectory));
-        if (_agents.ContainsKey(agentId))
-            throw new InvalidOperationException($"Agent ID {agentId} is already registered in this group.");
-
-        AcpProcessSession session;
+        AcpProcessSession? session = null;
         try
         {
+            ValidateAgentId(agentId);
+            ArgumentException.ThrowIfNullOrWhiteSpace(workingDirectory);
+            if (!Path.IsPathFullyQualified(workingDirectory) || !Directory.Exists(workingDirectory))
+                throw new ArgumentException("Harness working directory must be an existing absolute directory.", nameof(workingDirectory));
+            if (_agents.ContainsKey(agentId))
+                throw new InvalidOperationException($"Agent ID {agentId} is already registered in this group.");
+
             session = await AcpProcessSession.StartAsync(launchSpec, permissionPolicy, cancellationToken)
                 .ConfigureAwait(false);
-        }
-        catch
-        {
-            appContainerContext.Dispose();
-            throw;
-        }
-        try
-        {
             var nativeSessionId = await session.CreateSessionAsync(workingDirectory, cancellationToken)
                 .ConfigureAwait(false);
             var capabilities = session.Capabilities
@@ -314,12 +317,23 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
                 throw new InvalidOperationException("ACP agent identity is incomplete.");
             var agent = new ManagedAgent(agentId, role, parentAgentId, session, nativeSessionId,
                 capabilities.AgentName, capabilities.AgentVersion);
+            var snapshot = CreateSnapshot(agent);
             _agents.Add(agentId, agent);
-            return CreateSnapshot(agent);
+            return snapshot;
         }
-        catch
+        catch (Exception failure)
         {
-            await session.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                if (session is not null)
+                    await session.DisposeAsync().ConfigureAwait(false);
+                else
+                    appContainerContext.Dispose();
+            }
+            catch (Exception cleanup)
+            {
+                throw new AggregateException("Harness launch failed and resource cleanup also failed.", failure, cleanup);
+            }
             throw;
         }
     }
@@ -329,10 +343,10 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         List<Exception>? errors = null;
         foreach (var agent in _agents.Values.Reverse().ToArray())
         {
-            _agents.Remove(agent.AgentId);
             try
             {
                 await agent.Session.DisposeAsync().ConfigureAwait(false);
+                _agents.Remove(agent.AgentId);
             }
             catch (Exception exception)
             {
@@ -340,7 +354,7 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
             }
         }
         if (errors is not null)
-            throw new AggregateException("One or more harness sessions failed to dispose cleanly.", errors);
+            throw new AggregateException("One or more harness sessions failed to dispose cleanly; failed sessions remain registered for retry.", errors);
     }
 
     private async Task MonitorMainAsync()
