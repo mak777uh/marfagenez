@@ -132,10 +132,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(hostInstanceId) || hostInstanceId.Length > 128 ||
             hostInstanceId.Any(character => !(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-')))
             throw new ArgumentException("Host instance ID must be a bounded opaque identifier.", nameof(hostInstanceId));
-        if (gatewayPackageDirectory is not null &&
-            (!Path.IsPathFullyQualified(gatewayPackageDirectory) || !Directory.Exists(gatewayPackageDirectory)))
+        var configuredGatewayDirectory = gatewayPackageDirectory ??
+            Environment.GetEnvironmentVariable("MFZ_BROKER_MCP_GATEWAY_PACKAGE");
+        if (configuredGatewayDirectory is not null &&
+            (!Path.IsPathFullyQualified(configuredGatewayDirectory) || !Directory.Exists(configuredGatewayDirectory)))
             throw new ArgumentException("Gateway package directory must be an existing absolute directory.", nameof(gatewayPackageDirectory));
-        var gatewayRoot = gatewayPackageDirectory is null ? null : Path.GetFullPath(gatewayPackageDirectory);
+        var gatewayRoot = configuredGatewayDirectory is null ? null : Path.GetFullPath(configuredGatewayDirectory);
         var task = await ledger.CreateTaskRunAsync(runId, taskRunId, mainAgentId, cancellationToken)
             .ConfigureAwait(false);
         return new BrokerBackedHarnessGroup(ledger, task, hostInstanceId, gatewayRoot);
