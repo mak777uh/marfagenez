@@ -125,3 +125,16 @@ This is only the ACP configuration seam. It does not create a gateway executable
 ## ACP v1 wire-shape correction (2026-12-24)
 
 The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `env` is an array of `{ name, value }` objects. This implementation targets the pinned Goose ACP v1 handshake and intentionally does not emit the v2 `type: stdio` discriminator. Environment names are unique case-insensitively on Windows. The serializer emits the protocol v1 shape; no environment values are logged.
+
+
+## MCP JSON-RPC protocol core (2026-12-24)
+
+`BrokerMcpJsonRpcServer` is now an implemented, transport-agnostic MCP JSON-RPC core in the Host assembly.
+
+- Supports `initialize`, `ping`, `tools/list` and `tools/call`; notifications do not receive responses.
+- Exposes exactly `task.describe`, `evidence.read` and `task.checkpoint.append`. Unknown tools are rejected before reaching the dispatcher.
+- Enforces a 1 MiB message bound, JSON depth 16, unique object keys, a closed JSON-RPC envelope, object-only tool arguments and closed top-level tool schemas.
+- The dispatcher is injected by the trusted host; tool errors are returned without echoing exception text or sensitive request data.
+- Windows ACP tests cover initialize, the exact tool list, dispatch allowlisting, notification behavior, duplicate-key rejection, malformed JSON and oversize messages.
+
+**Explicitly not complete:** this class is not a standalone executable, does not own stdio or named-pipe framing, does not authenticate a peer, does not activate a pending connection after lease issuance, and has no production dispatcher. It must only be placed behind the authenticated per-agent transport. No ACP `mcpServers` registration is enabled by this change.
