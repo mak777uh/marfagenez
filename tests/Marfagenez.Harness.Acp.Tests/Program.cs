@@ -34,6 +34,18 @@ internal static class Program
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
             return 0;
         }
+        if (args.Length > 0 && args[0] == "--mock-broker-pipe-child")
+        {
+            var pipeName = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE");
+            var nonce = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE");
+            var result = !string.IsNullOrWhiteSpace(pipeName) && !string.IsNullOrWhiteSpace(nonce)
+                ? await ConnectBrokerPipeForTestAsync(pipeName, nonce).ConfigureAwait(false)
+                : 98;
+            if (result != 0)
+                File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
+                    "ERROR:" + result.ToString(CultureInfo.InvariantCulture));
+            return result;
+        }
         if (!OperatingSystem.IsWindows())
             return 2;
 
@@ -1004,8 +1016,20 @@ internal static class Program
                     break;
             }
         }
-        await using var authenticatedConnection = await acceptedTask.WaitAsync(TimeSpan.FromSeconds(20))
-            .ConfigureAwait(false);
+        BrokerNamedPipeConnection authenticated;
+        try
+        {
+            authenticated = await acceptedTask.WaitAsync(TimeSpan.FromSeconds(20)).ConfigureAwait(false);
+        }
+        catch (TimeoutException failure)
+        {
+            var diagnosticPath = Path.Combine(pipeWorkspace, "broker-pipe-client-diagnostic.txt");
+            var diagnostic = File.Exists(diagnosticPath)
+                ? File.ReadAllText(diagnosticPath)
+                : "<broker pipe child did not publish a diagnostic>";
+            throw new TimeoutException("Broker pipe descendant did not connect: " + diagnostic, failure);
+        }
+        await using var authenticatedConnection = authenticated;
         Assert(authenticatedConnection.Peer.ProcessId == expectedGatewayPid &&
                authenticatedConnection.Peer.PackageSid == pipePackageSid,
             "Production broker pipe returns the OS-authenticated AppContainer descendant identity.");
