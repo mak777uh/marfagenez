@@ -2086,3 +2086,12 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Added an in-process monitor to `BrokerBackedHarnessGroup`: every 250 ms it checks the supervisor snapshot; if the Main process exits or the underlying supervisor is disposed, it fails closed, revokes actor leases and run authority, and tears down the process group. Disposal cancels and joins the monitor.
 - Added a Windows ACP regression test that kills Main unexpectedly and polls the journal recovery classifier until it reports `RecoveryRequired`, proving the actor lease was revoked rather than left active until the one-hour run expiry.
 - This is not a durable host heartbeat and cannot recover across host-process termination. Automatic resume remains prohibited until a replacement host proves process/session identity independently. Exact-head Windows CI is pending for this change.
+
+
+### 18.13. Durable host-restart recovery quarantine (2026-12-24)
+
+- Added `BrokerTaskRecovery.cs`: a trusted broker operation verifies the full task journal and legacy baseline, then under a write transaction checks the verified head, revokes active agent leases, transitions agents to LeaseExpired, moves the task to RecoveryRequired and appends a hash-chained recovery event.
+- The operation is fail-closed and idempotent. It preserves all prior checkpoints and never resumes or reissues a lease. A stale host/actor cannot use the old session after quarantine.
+- Broker tests create an active Main lease, append a checkpoint, simulate host restart quarantine, verify checkpoint/journal preservation, verify old lease invalidation and repeat idempotency.
+- This is durable recovery classification/quarantine, not unattended automatic resume. Process/job/session liveness proof and a new authorized attempt remain separate.
+- Exact-head Windows CI is pending.
