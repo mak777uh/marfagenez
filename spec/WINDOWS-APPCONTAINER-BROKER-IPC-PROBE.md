@@ -4,7 +4,7 @@
 
 ## Probe behavior
 
-The Windows isolation probe now creates a local named pipe under the `LOCAL` namespace with a DACL granting access to SYSTEM, the current trusted runner identity and the expected AppContainer package SID. It sets `PIPE_REJECT_REMOTE_CLIENTS` and creates the server endpoint before resuming the suspended AppContainer child.
+The Windows isolation probe now creates a local named pipe under the `LOCAL` namespace with a package-SID-only client DACL (plus SYSTEM), and sets `PIPE_REJECT_REMOTE_CLIENTS`. A same-user non-AppContainer client is actively tested and must receive access denied. It sets `PIPE_REJECT_REMOTE_CLIENTS` and creates the server endpoint before resuming the suspended AppContainer child.
 
 The AppContainer child connects using the inherited per-run pipe name and performs a fixed eight-byte challenge/ack handshake. The broker-side parent does not trust a PID supplied in the message. It obtains the client PID from `GetNamedPipeClientProcessId`, opens that process, and independently verifies:
 
@@ -14,7 +14,7 @@ The AppContainer child connects using the inherited per-run pipe name and perfor
 - the client belongs to the exact Job Object assigned at process creation;
 - the bounded handshake completed.
 
-The pipe rejects remote clients by configuration and uses an unguessable per-run name. The probe does not yet test a remote connection attempt, cross-agent connection races, multiple clients, malicious message framing, pipe squatting under hostile same-user processes, or reconnect after host restart.
+The pipe rejects remote clients by configuration and uses an unguessable per-run name. The probe does not yet test a remote connection attempt, cross-agent connection races, multiple clients, malicious message framing, pipe squatting under a hostile same-user process that discovers the random name before creation, or reconnect after host restart.
 
 ## Evidence interpretation
 
