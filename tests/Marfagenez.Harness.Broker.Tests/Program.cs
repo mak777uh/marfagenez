@@ -1137,7 +1137,7 @@ internal static class Program
                 """;
             await using var reader = await check.ExecuteReaderAsync();
             Assert(await reader.ReadAsync() && reader.GetInt64(0) == 1 && reader.GetInt64(1) == 0,
-                "A failed migration rolls back v2/v3 tables and retains schema-v1 metadata atomically.");
+                "A failed v1 migration rolls back v2 tables and retains schema-v1 metadata atomically.");
         }
         }
         finally
