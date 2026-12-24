@@ -27,6 +27,8 @@ internal static class Program
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--real-acp-smoke")
             return await RunRealAcpSmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+        if (args.Length > 0 && args[0] == "--real-goose-gateway-smoke" && OperatingSystem.IsWindows())
+            return await RunRealGooseGatewaySmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--mock-job-child")
         {
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
@@ -55,6 +57,11 @@ internal static class Program
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
             await TestBrokerBackedHarnessGroupAsync(root).ConfigureAwait(false);
+            var gatewayPackage = Environment.GetEnvironmentVariable("MFZ_TEST_MCP_GATEWAY_PACKAGE");
+            if (!string.IsNullOrWhiteSpace(gatewayPackage))
+                await TestBrokerBackedGatewayLifecycleAsync(root, gatewayPackage).ConfigureAwait(false);
+            else
+                Console.WriteLine("[SKIP] Broker-backed Gateway lifecycle test: no published package was supplied.");
             await TestBrokerMcpJsonRpcServerAsync().ConfigureAwait(false);
             await TestBrokerNamedPipeRpcServerAsync().ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
@@ -119,6 +126,98 @@ internal static class Program
                     throw new InvalidOperationException("Pinned Goose omitted its native ACP agent identity.");
                 Console.WriteLine($"PASS: real Goose ACP v1 initialize; agent={agent.Capabilities.AgentName}; version={agent.Capabilities.AgentVersion}.");
                 return 0;
+            }
+        }
+        finally
+        {
+            context?.Dispose();
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static async Task<int> RunRealGooseGatewaySmokeAsync(string[] args)
+    {
+        if (!OperatingSystem.IsWindows() || args.Length != 2)
+            return 2;
+        var sourceExecutable = Path.GetFullPath(args[0]);
+        var gatewayPackageDirectory = Path.GetFullPath(args[1]);
+        if (!File.Exists(sourceExecutable))
+            throw new FileNotFoundException("Pinned Goose executable was not found.", sourceExecutable);
+        if (!Directory.Exists(gatewayPackageDirectory))
+            throw new DirectoryNotFoundException("Published MCP Gateway package directory was not found.");
+        var sourceDirectory = Path.GetDirectoryName(sourceExecutable)
+            ?? throw new InvalidOperationException("Goose executable has no parent directory.");
+        var root = Path.Combine(Path.GetTempPath(), "marfagenez-goose-gateway-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "broker.db");
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath).ConfigureAwait(false);
+        var binding = new BrokerRunBinding(
+            taskId: "goose-gateway-task",
+            runId: "goose-gateway-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("goose-gateway-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddMinutes(10),
+            capabilities:
+            [
+                BrokerOperations.TaskDescribe,
+                BrokerOperations.EvidenceRead,
+                BrokerOperations.TaskCheckpointAppend
+            ],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072),
+                [BrokerOperations.EvidenceRead] = new(10, 65_536, 131_072),
+                [BrokerOperations.TaskCheckpointAppend] = new(10, 16_384, 65_536)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Verify real Goose launches the authenticated Broker MCP Gateway over ACP v1.",
+                ["Goose starts the per-agent Gateway from its ACP MCP server configuration"],
+                ["Gateway child authenticates to the Host named pipe", "Host activates RPC only after issuing the actor lease"],
+                ["No external model call or network capability is required"]));
+        await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+
+        WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            var stagedWorkspace = context.WorkspacePath;
+            var stagedDirectory = Path.Combine(stagedWorkspace, "native-harness");
+            CopyDirectory(sourceDirectory, stagedDirectory);
+            var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(sourceExecutable));
+            var gooseDataRoot = Path.Combine(stagedWorkspace, "goose-data");
+            Directory.CreateDirectory(gooseDataRoot);
+
+            var group = await BrokerBackedHarnessGroup.CreateAsync(
+                ledger, binding.RunId, "goose-gateway-task-run", "goose-gateway-main",
+                "goose-gateway-host", gatewayPackageDirectory: gatewayPackageDirectory).ConfigureAwait(false);
+            try
+            {
+                var launchSpec = new AcpLaunchSpec
+                {
+                    ExecutablePath = stagedExecutable,
+                    WorkingDirectory = stagedWorkspace,
+                    Arguments = ["acp"],
+                    EnvironmentOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        ["GOOSE_PATH_ROOT"] = gooseDataRoot,
+                        ["GOOSE_TELEMETRY_ENABLED"] = "false"
+                    },
+                    AppContainerContext = context,
+                    InitializeTimeout = TimeSpan.FromSeconds(30),
+                    RequestTimeout = TimeSpan.FromSeconds(30)
+                };
+                var main = await group.StartMainAsync(launchSpec, stagedWorkspace).ConfigureAwait(false);
+                context = null; // The supervised ACP session owns the AppContainer context.
+                if (main.Role != HarnessAgentRole.Main)
+                    throw new InvalidOperationException("Goose did not start as the broker-backed Main agent.");
+                var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
+                if (snapshot.Count != 1 || !snapshot[0].IsAlive || group.LastSupervisorError is not null)
+                    throw new InvalidOperationException("Real Goose Gateway session did not remain healthy after broker lease activation.");
+                Console.WriteLine("PASS: pinned real Goose ACP v1 starts the staged MCP Gateway under AppContainer/Job; Host authenticates its named-pipe peer and activates the broker dispatcher after lease issuance.");
+                return 0;
+            }
+            finally
+            {
+                await group.DisposeAsync().ConfigureAwait(false);
             }
         }
         finally
@@ -1377,6 +1476,17 @@ internal static class Program
             policy).ConfigureAwait(false);
     }
 
+    private static async Task<JsonDocument> SendGatewayRequestAsync(Process gatewayProcess, string json)
+    {
+        await gatewayProcess.StandardInput.WriteLineAsync(json).ConfigureAwait(false);
+        await gatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+        var response = await gatewayProcess.StandardOutput.ReadLineAsync()
+            .WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        if (response is null)
+            throw new EndOfStreamException("MCP Gateway exited before returning a JSON-RPC response.");
+        return JsonDocument.Parse(response);
+    }
+
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
@@ -1456,6 +1566,86 @@ internal static class Program
                 }
                 if (mode == "hang-new")
                     await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+
+                if (mode == "gateway-lifecycle")
+                {
+                    var parameters = message.GetProperty("params");
+                    var servers = parameters.GetProperty("mcpServers");
+                    if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
+                        servers[0].GetProperty("name").GetString() != "broker-gateway")
+                        return 19;
+                    var server = servers[0];
+                    var command = server.GetProperty("command").GetString()
+                        ?? throw new InvalidDataException("Staged Gateway command is missing.");
+                    var gatewayStart = new ProcessStartInfo
+                    {
+                        FileName = command,
+                        WorkingDirectory = parameters.GetProperty("cwd").GetString()!,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true
+                    };
+                    foreach (var argument in server.GetProperty("args").EnumerateArray())
+                        gatewayStart.ArgumentList.Add(argument.GetString()!);
+                    foreach (var variable in server.GetProperty("env").EnumerateArray())
+                        gatewayStart.Environment[variable.GetProperty("name").GetString()!] =
+                            variable.GetProperty("value").GetString()!;
+                    var activeGatewayProcess = Process.Start(gatewayStart)
+                        ?? throw new InvalidOperationException("The staged MCP Gateway process did not start.");
+                    MockChildProcesses.Add(activeGatewayProcess);
+                    _ = activeGatewayProcess.StandardError.ReadToEndAsync();
+
+                    using (var initialize = await SendGatewayRequestAsync(activeGatewayProcess,
+                        """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"mock-acp-agent","version":"1"}}}""").ConfigureAwait(false))
+                    {
+                        if (initialize.RootElement.GetProperty("result").GetProperty("serverInfo")
+                                .GetProperty("name").GetString() != "marfagenez-broker-gateway")
+                            return 21;
+                    }
+                    await activeGatewayProcess.StandardInput.WriteLineAsync(
+                        """{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}""").ConfigureAwait(false);
+                    await activeGatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+                    using (var tools = await SendGatewayRequestAsync(activeGatewayProcess,
+                        """{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}""").ConfigureAwait(false))
+                    {
+                        var listed = tools.RootElement.GetProperty("result").GetProperty("tools");
+                        var names = listed.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
+                        if (listed.GetArrayLength() != 3 ||
+                            !names.SetEquals(["task.describe", "evidence.read", "task.checkpoint.append"]))
+                            return 22;
+                    }
+
+                    await activeGatewayProcess.StandardInput.WriteLineAsync(
+                        """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task.describe","arguments":{}}}""").ConfigureAwait(false);
+                    await activeGatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+                    var pendingToolResponse = activeGatewayProcess.StandardOutput.ReadLineAsync();
+                    await Task.Delay(100).ConfigureAwait(false);
+                    if (pendingToolResponse.IsCompleted)
+                        return 23;
+
+                    var workspace = parameters.GetProperty("cwd").GetString()!;
+                    File.WriteAllText(Path.Combine(workspace, "gateway-mcp-initialize-report.txt"),
+                        "initialize-ok:3;prelease-tool-call-pending");
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var responseLine = await pendingToolResponse.WaitAsync(TimeSpan.FromSeconds(30))
+                                .ConfigureAwait(false);
+                            if (responseLine is null)
+                                throw new EndOfStreamException("Gateway closed before the queued pre-lease tool call was answered.");
+                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"), responseLine);
+                        }
+                        catch (Exception exception)
+                        {
+                            File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"),
+                                "ERROR:" + exception.GetType().Name + ":" + exception.Message);
+                        }
+                        await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+                    });
+                }
 
                 if (mode == "spawn-child-limited")
                 {
@@ -1717,6 +1907,8 @@ internal static class Program
                     : toolResponse.ErrorCode + ":" + toolResponse.Result.GetRawText();
                 File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-tool-report.txt"),
                     toolResponse.Status + ":" + toolDetail);
+                if (Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE_KEEPALIVE") == "1")
+                    await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
                 return 0;
             }
             catch (Exception exception) when (
@@ -1762,6 +1954,81 @@ internal static class Program
         }
         Assert(false, $"{message} Expected {typeof(TException).Name}.");
     }
+    [SupportedOSPlatform("windows")]
+    private static async Task TestBrokerBackedGatewayLifecycleAsync(string root, string gatewayPackageDirectory)
+    {
+        if (!Directory.Exists(gatewayPackageDirectory))
+            throw new DirectoryNotFoundException("Published Gateway package directory is missing.");
+        var brokerRoot = Path.Combine(root, "broker-gateway-lifecycle-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(brokerRoot);
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
+        var binding = new BrokerRunBinding(
+            taskId: "gateway-lifecycle-task",
+            runId: "gateway-lifecycle-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("gateway-lifecycle-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskDescribe, BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072),
+                [BrokerOperations.TaskCheckpointAppend] = new(10, 16_384, 65_536)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Gateway lifecycle task objective",
+                ["Host stages a private per-agent MCP server"],
+                ["Gateway authenticates over the named pipe", "Host dispatches after lease issuance"],
+                ["No caller-supplied actor identity"]));
+        await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+
+        var launch = CreateAppContainerMockLaunchSpec("gateway-lifecycle");
+        BrokerBackedHarnessGroup group;
+        try
+        {
+            group = await BrokerBackedHarnessGroup.CreateAsync(
+                ledger, binding.RunId, "gateway-lifecycle-task-run", "gateway-lifecycle-main",
+                "gateway-lifecycle-host", gatewayPackageDirectory: gatewayPackageDirectory).ConfigureAwait(false);
+        }
+        catch
+        {
+            launch.Spec.AppContainerContext?.Dispose();
+            throw;
+        }
+
+        await using (group.ConfigureAwait(false))
+        {
+            var main = await group.StartMainAsync(launch.Spec, launch.WorkingDirectory).ConfigureAwait(false);
+            Assert(main.Role == HarnessAgentRole.Main,
+                "Broker-backed Gateway lifecycle starts the Main harness with a staged MCP server.");
+            var workspace = launch.Spec.AppContainerContext!.WorkspacePath;
+            var stagedExecutable = Path.Combine(workspace, "broker-gateway", "Marfagenez.Harness.McpGateway.exe");
+            Assert(File.Exists(stagedExecutable),
+                "The trusted self-contained Gateway package is staged inside the agent's private AppContainer workspace.");
+
+            var initializeReport = Path.Combine(workspace, "gateway-mcp-initialize-report.txt");
+            Assert(File.Exists(initializeReport) &&
+                   File.ReadAllText(initializeReport) == "initialize-ok:3;prelease-tool-call-pending",
+                "The real staged Gateway completes MCP initialize, advertises only three closed tools, and receives no tool response before actor lease activation.");
+            var toolReport = Path.Combine(workspace, "broker-mcp-tool-report.txt");
+            for (var attempt = 0; attempt < 500 && !File.Exists(toolReport); attempt++)
+                await Task.Delay(20).ConfigureAwait(false);
+            Assert(File.Exists(toolReport), "The real Gateway returned a tools/call response through the Host dispatcher.");
+            using (var response = JsonDocument.Parse(File.ReadAllText(toolReport)))
+            {
+                var text = response.RootElement.GetProperty("result").GetProperty("content")[0]
+                    .GetProperty("text").GetString()!;
+                using var taskDescription = JsonDocument.Parse(text);
+                Assert(taskDescription.RootElement.GetProperty("objective").GetString() ==
+                       "Gateway lifecycle task objective",
+                    "The actual MCP stdio Gateway routes task.describe over the authenticated named pipe after the Host issues the actor lease.");
+            }
+
+            var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
+            Assert(snapshot.Count == 1 && snapshot[0].IsAlive,
+                "The Gateway RPC connection remains active for the lifetime of the supervised harness.");
+        }
+    }
+
     private static async Task TestBrokerMcpJsonRpcServerAsync()
     {
         var dispatched = new List<string>();
