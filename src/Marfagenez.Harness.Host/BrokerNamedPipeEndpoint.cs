@@ -62,6 +62,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
     private const int TokenAppContainerSid = 31;
     private const uint ProcessQueryInformation = 0x00000400;
     private const uint ProcessQueryLimitedInformation = 0x00001000;
+    private const uint ProcessSynchronize = 0x00100000;
     private const int ErrorInsufficientBuffer = 122;
     private const int MaximumHandshakeBytes = 4096;
 
@@ -251,7 +252,7 @@ internal sealed class BrokerNamedPipeEndpoint : IAsyncDisposable
         if (!GetNamedPipeClientProcessId(pipe.DangerousGetHandle(), out var processId) || processId == 0)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "GetNamedPipeClientProcessId failed.");
 
-        var rawProcess = OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation, false, processId);
+        var rawProcess = OpenProcess(ProcessQueryInformation | ProcessQueryLimitedInformation | ProcessSynchronize, false, processId);
         if (rawProcess == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "OpenProcess(named-pipe client) failed.");
         var process = new SafeProcessHandle(rawProcess, ownsHandle: true);
