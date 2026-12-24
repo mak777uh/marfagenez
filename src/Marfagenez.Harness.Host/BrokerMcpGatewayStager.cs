@@ -15,7 +15,7 @@ public sealed record BrokerMcpGatewayStagingResult(
 /// </summary>
 public static class BrokerMcpGatewayStager
 {
-    public const int MaximumFiles = 128;
+    public const int MaximumFiles = 512;
     public const long MaximumFileBytes = 64L * 1024 * 1024;
     public const long MaximumPackageBytes = 256L * 1024 * 1024;
     private const string ExecutableName = "Marfagenez.Harness.McpGateway.exe";
