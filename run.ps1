@@ -128,7 +128,6 @@ switch ($Command) {
         Assert-Condition ($?) 'Task-scoped broker authorization and journal tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'MCP gateway transport tests and self-contained publish passed.'
-        Assert-Condition ($?) 'Task-scoped broker request/response validation, atomic run authority, idempotency and audit tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-science-core.ps1') -RepoRoot $repoRoot
