@@ -46,6 +46,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
 
         internal AcpMcpServerSpec ServerSpec { get; }
+        internal bool HasTerminated => _serverTask.IsCompleted;
+        internal string? Failure => _serverTask.Exception?.GetBaseException().Message;
 
         public async ValueTask DisposeAsync()
         {
@@ -417,6 +419,13 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false);
             if (!mainLive)
             {
+                await FailClosedCoreAsync().ConfigureAwait(false);
+                return Array.Empty<HarnessAgentSnapshot>();
+            }
+            var failedGateway = _gatewaySessions.FirstOrDefault(pair => pair.Value.HasTerminated);
+            if (!string.IsNullOrEmpty(failedGateway.Key))
+            {
+                LastSupervisorError = failedGateway.Value.Failure ?? "A broker gateway endpoint exited unexpectedly.";
                 await FailClosedCoreAsync().ConfigureAwait(false);
                 return Array.Empty<HarnessAgentSnapshot>();
             }
