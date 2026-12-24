@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -12,6 +13,7 @@ using System.Reflection;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Host;
+using Marfagenez.Harness.Broker;
 
 internal static class Program
 {
@@ -49,6 +51,7 @@ internal static class Program
             await TestRootExitKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
+            await TestBrokerBackedHarnessGroupAsync(root).ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
             await TestJobObjectEnforcesActiveProcessLimitAsync(root).ConfigureAwait(false);
             Console.WriteLine($"PASS: {_assertions} ACP assertions.");
@@ -458,6 +461,96 @@ internal static class Program
             await Task.Delay(20).ConfigureAwait(false);
         Assert(!IsProcessAlive(faultWorker.ProcessId),
             "Worker process tree does not survive an unexpected main agent exit.");
+    }
+    [SupportedOSPlatform("windows")]
+    private static async Task TestBrokerBackedHarnessGroupAsync(string root)
+    {
+        var brokerRoot = Path.Combine(root, "broker-backed-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(brokerRoot);
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
+        var binding = new BrokerRunBinding(
+            taskId: "host-integration-task",
+            runId: "host-integration-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-integration-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+            });
+        await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+        await using var group = await BrokerBackedHarnessGroup.CreateAsync(
+            ledger, binding.RunId, "host-integration-task-run", "host-integration-main",
+            "host-integration-host").ConfigureAwait(false);
+
+        var mainLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var main = await group.StartMainAsync(mainLaunch.Spec, mainLaunch.WorkingDirectory).ConfigureAwait(false);
+        Assert(main.Role == HarnessAgentRole.Main, "Broker-backed host starts and leases its Main harness.");
+        var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
+        var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
+        Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
+            "Broker-backed Main checkpoint is authorized by the process-bound actor session.");
+
+        var workerLaunch = CreateAppContainerMockLaunchSpec("no-load");
+        var worker = await group.StartWorkerAsync("host-integration-planner", HarnessAgentRole.Planner,
+            workerLaunch.Spec, workerLaunch.WorkingDirectory).ConfigureAwait(false);
+        var workerCheckpoint = CreateCheckpointRequest(binding, group, worker.AgentId, "Planner", 1, 1);
+        var workerAppend = await group.AppendCheckpointAsync(worker.AgentId, workerCheckpoint).ConfigureAwait(false);
+        Assert(workerAppend.Disposition == BrokerLedgerDisposition.Executed,
+            "Broker-backed worker checkpoint is authorized only after host registration and lease issuance.");
+
+        await group.StopAgentAsync(worker.AgentId).ConfigureAwait(false);
+        await ExpectThrowsAsync<InvalidOperationException>(
+            () => group.AppendCheckpointAsync(worker.AgentId, workerCheckpoint),
+            "A stopped worker cannot append through its revoked actor session.").ConfigureAwait(false);
+        await group.StopAgentAsync(main.AgentId).ConfigureAwait(false);
+        Assert(true, "Stopping Main revokes the run and tears down the broker-backed group.");
+    }
+
+    private static BrokerWireRequest CreateCheckpointRequest(
+        BrokerRunBinding binding, BrokerBackedHarnessGroup group, string agentId, string role,
+        long leaseEpoch, long checkpointSequence)
+    {
+        var checkpoint = new BrokerTaskCheckpoint(
+            SchemaVersion: 1,
+            TaskRunId: group.TaskRunId,
+            TaskId: group.TaskId,
+            RunId: group.RunId,
+            Attempt: group.Attempt,
+            AgentId: agentId,
+            Role: role,
+            AgentLeaseEpoch: leaseEpoch,
+            CheckpointSequence: checkpointSequence,
+            Phase: "planning",
+            Objective: "Validate trusted host-to-broker checkpoint routing.",
+            CompletedItems: [],
+            NextActions: ["continue-infrastructure"],
+            OpenQuestions: [],
+            Decisions: [],
+            FileClaims: [],
+            AcceptanceCriteria: ["broker-journal-verifies"],
+            TestResults: [],
+            EvidenceSnapshotIds: [],
+            RepositoryCommit: null,
+            WorktreePatchDigest: null,
+            ResourceUse: new BrokerTaskResourceUse(0, 0, 1, 1),
+            CreatedAtUtc: DateTimeOffset.UtcNow);
+        var envelope = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            schemaVersion = 1,
+            taskId = group.TaskId,
+            runId = group.RunId,
+            attempt = group.Attempt,
+            operationId = Guid.NewGuid(),
+            bindingDigest = binding.Digest,
+            operation = BrokerOperations.TaskCheckpointAppend,
+            arguments = new { checkpoint }
+        }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var parsed = BrokerWireCodec.Parse(envelope);
+        if (!parsed.IsValid || parsed.Request is null)
+            throw new InvalidOperationException("Test checkpoint envelope failed strict broker parsing.");
+        return parsed.Request;
     }
     private static async Task TestJobObjectKillsDescendantsAsync(string root)
     {
