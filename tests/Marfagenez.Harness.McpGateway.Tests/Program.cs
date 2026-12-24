@@ -222,7 +222,7 @@ internal static class Program
     private static NamedPipeServerStream CreateServer(string pipeName) =>
         new(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
 
-    private static string NewPipeName() => "MfzBroker_" + Guid.NewGuid().ToString("N");
+    private static string NewPipeName() => @"LOCAL\MfzBroker_" + Guid.NewGuid().ToString("N");
     private static string NewNonce() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     private static async Task<byte[]> ReadFrameAsync(Stream stream, int maximumBytes)
