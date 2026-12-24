@@ -97,7 +97,8 @@ public static class WorkbenchCli
         {
             protocol = "mzf-v0",
             schema_version = 1,
-            transports = new[] { "cli", "mcp_stdio" },
+            transports = new[] { "cli" },
+            future_transports = new[] { "mcp_stdio", "acp", "api" },
             bootstrap = "mzf bootstrap --cabinet <cabinet-id>",
             roles = new[] { "main", "mathematician", "literature", "lab", "worker" },
             commands = new[]
@@ -314,6 +315,17 @@ public static class WorkbenchCli
             throw new InvalidOperationException("only Main may edit the goal queue; workers may send a proposal to Main");
     }
 
+    private static void RequireRoleActor(SqliteConnection connection, Dictionary<string, string> options, params string[] allowedRoles)
+    {
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet)) return;
+        var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
+        if (row is null) throw new ArgumentException("actor cabinet not found");
+        var role = (string)row[0]!;
+        if (string.Equals(role, "main", StringComparison.OrdinalIgnoreCase)) return;
+        if (!allowedRoles.Any(allowed => string.Equals(allowed, role, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"cabinet role {role} is not allowed; required one of: main,{string.Join(",", allowedRoles)}");
+    }
+
     private static int GoalAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: goal add <title> [--type TYPE] [--priority N] [--deps id1,id2] [--source TEXT]");
@@ -498,6 +510,10 @@ public static class WorkbenchCli
             "next" => WorkNext(connection, options),
             "claim" => WorkClaim(connection, args.Skip(1).ToList(), options),
             "heartbeat" => WorkHeartbeat(connection, args.Skip(1).ToList()),
+            "stale" => WorkStale(connection),
+            "requeue-stale" => WorkRequeueStale(connection),
+            "release" => WorkRelease(connection, args.Skip(1).ToList(), options),
+            "handoff" => WorkHandoff(connection, args.Skip(1).ToList(), options),
             "done" => WorkSetStatus(connection, args.Skip(1).ToList(), "done"),
             "fail" => WorkSetStatus(connection, args.Skip(1).ToList(), "failed"),
             "cancel" => WorkSetStatus(connection, args.Skip(1).ToList(), "cancelled"),
@@ -570,7 +586,10 @@ public static class WorkbenchCli
             !string.Equals((string)cabinetRole[0]!, (string)workRole[0]!, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("cabinet role cannot claim this work item");
         var now = Now();
-        var lease = DateTimeOffset.UtcNow.AddMinutes(10).ToString("O");
+        var leaseSeconds = 600;
+        if (options.TryGetValue("lease-seconds", out var leaseValue) && (!int.TryParse(leaseValue, out leaseSeconds) || leaseSeconds <= 0))
+            throw new ArgumentException("--lease-seconds must be a positive integer");
+        var lease = DateTimeOffset.UtcNow.AddSeconds(leaseSeconds).ToString("O");
         using var transaction = connection.BeginTransaction();
         using (var cmd = connection.CreateCommand())
         {
@@ -611,6 +630,125 @@ public static class WorkbenchCli
         cmd.Parameters.AddWithValue("@id", args[0]);
         if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("work item not running");
         WriteJson(new { ok = true, id = args[0], lease_until = lease });
+        return 0;
+    }
+
+    private static int WorkStale(SqliteConnection connection)
+    {
+        var now = Now();
+        var rows = QueryAll(connection,
+            "SELECT id,title,role,owner_cabinet,attempt_no,lease_until FROM work_item WHERE status='running' AND lease_until IS NOT NULL AND lease_until < @now ORDER BY lease_until",
+            cmd => cmd.Parameters.AddWithValue("@now", now));
+        WriteJson(rows.Select(r => new { id = r[0], title = r[1], role = r[2], owner_cabinet = r[3], attempt_no = r[4], lease_until = r[5] }).ToList());
+        return 0;
+    }
+
+    private static int WorkRequeueStale(SqliteConnection connection)
+    {
+        var now = Now();
+        var ids = QueryAll(connection, "SELECT id FROM work_item WHERE status='running' AND lease_until IS NOT NULL AND lease_until < @now", cmd => cmd.Parameters.AddWithValue("@now", now))
+            .Select(r => (string)r[0]!).ToList();
+        if (ids.Count == 0)
+        {
+            WriteJson(new { ok = true, requeued = 0, ids = ids });
+            return 0;
+        }
+        using var transaction = connection.BeginTransaction();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE attempt SET ended_at=@now, status='stale' WHERE ended_at IS NULL AND work_item_id IN (SELECT id FROM work_item WHERE status='running' AND lease_until IS NOT NULL AND lease_until < @now)";
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE work_item SET status='queued', owner_cabinet=NULL, lease_until=NULL, updated_at=@now WHERE status='running' AND lease_until IS NOT NULL AND lease_until < @now";
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        LogEvent(connection, "work.requeued_stale", JsonSerializer.Serialize(new { ids }));
+        WriteJson(new { ok = true, requeued = ids.Count, ids });
+        return 0;
+    }
+
+    private static int WorkRelease(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: work release <id> --cabinet CABINET");
+        var id = args[0];
+        var cabinet = options.GetValueOrDefault("cabinet") ?? throw new ArgumentException("--cabinet is required");
+        var now = Now();
+        using var transaction = connection.BeginTransaction();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE work_item SET status='queued', owner_cabinet=NULL, lease_until=NULL, updated_at=@now WHERE id=@id AND status='running' AND owner_cabinet=@cab";
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@cab", cabinet);
+            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("work item is not running under this cabinet");
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE attempt SET ended_at=@now, status='released' WHERE work_item_id=@id AND ended_at IS NULL";
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        LogEvent(connection, "work.released", JsonSerializer.Serialize(new { id, cabinet }));
+        WriteJson(new { ok = true, id, cabinet, status = "queued" });
+        return 0;
+    }
+
+    private static int WorkHandoff(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: work handoff <id> --from CABINET --to CABINET");
+        var id = args[0];
+        var from = options.GetValueOrDefault("from") ?? throw new ArgumentException("--from is required");
+        var to = options.GetValueOrDefault("to") ?? throw new ArgumentException("--to is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", from)) == 0) throw new ArgumentException("source cabinet not found");
+        var toRow = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", to));
+        if (toRow is null) throw new ArgumentException("target cabinet not found");
+        var workRow = QuerySingle(connection, "SELECT role,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+        if (workRow is null) throw new ArgumentException("work item not found");
+        var targetRole = (string)toRow[0]!;
+        var workRole = (string)workRow[0]!;
+        if (!string.Equals(targetRole, "main", StringComparison.OrdinalIgnoreCase) && !string.Equals(targetRole, workRole, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("target cabinet role cannot accept this work item");
+        var now = Now();
+        var lease = DateTimeOffset.UtcNow.AddMinutes(10).ToString("O");
+        using var transaction = connection.BeginTransaction();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE work_item SET owner_cabinet=@to, lease_until=@lease, updated_at=@now WHERE id=@id AND status='running' AND owner_cabinet=@from";
+            cmd.Parameters.AddWithValue("@to", to);
+            cmd.Parameters.AddWithValue("@lease", lease);
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@from", from);
+            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("work item is not running under the source cabinet");
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO message(id,thread,type,sender,recipient,body,idempotency_key,created_at) VALUES(@id,@thread,'handoff',@from,@to,@body,@key,@now)";
+            cmd.Parameters.AddWithValue("@id", "m-" + Guid.NewGuid().ToString("N")[..8]);
+            cmd.Parameters.AddWithValue("@thread", id);
+            cmd.Parameters.AddWithValue("@from", from);
+            cmd.Parameters.AddWithValue("@to", to);
+            cmd.Parameters.AddWithValue("@body", $"Handoff of work item {id}");
+            cmd.Parameters.AddWithValue("@key", "handoff-" + id + "-" + now);
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        LogEvent(connection, "work.handed_off", JsonSerializer.Serialize(new { id, from, to }));
+        WriteJson(new { ok = true, id, from_cabinet = from, to_cabinet = to, status = "running", lease_until = lease });
         return 0;
     }
 
@@ -716,6 +854,7 @@ public static class WorkbenchCli
             "put" => ArtifactPut(connection, args.Skip(1).ToList(), options),
             "list" => ArtifactList(connection),
             "get" => ArtifactGet(connection, args.Skip(1).ToList(), options),
+            "verify" => ArtifactVerify(connection, args.Skip(1).ToList()),
             _ => Unknown("artifact " + args[0])
         };
     }
@@ -764,10 +903,35 @@ public static class WorkbenchCli
         var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var source = Path.Combine(home, "cas", sha);
         if (!File.Exists(source)) throw new FileNotFoundException("artifact not found", source);
+        VerifyArtifactHash(source, sha);
         var outPath = options.GetValueOrDefault("out") ?? throw new ArgumentException("--out is required");
         File.Copy(source, Path.GetFullPath(outPath), overwrite: true);
         WriteJson(new { ok = true, sha256 = sha, out_path = Path.GetFullPath(outPath) });
         return 0;
+    }
+
+    private static int ArtifactVerify(SqliteConnection connection, List<string> args)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: artifact verify <sha256>");
+        var sha = args[0];
+        var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
+        var source = Path.Combine(home, "cas", sha);
+        var row = QuerySingle(connection, "SELECT sha256,size FROM artifact WHERE sha256=@sha", cmd => cmd.Parameters.AddWithValue("@sha", sha));
+        if (row is null) throw new ArgumentException("artifact row not found");
+        if (!File.Exists(source)) throw new FileNotFoundException("artifact file not found", source);
+        var bytes = VerifyArtifactHash(source, sha);
+        if (bytes.LongLength != Convert.ToInt64(row[1])) throw new InvalidDataException("artifact size mismatch");
+        WriteJson(new { ok = true, sha256 = sha, size = bytes.LongLength });
+        return 0;
+    }
+
+    private static byte[] VerifyArtifactHash(string path, string expectedSha)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        if (!string.Equals(actual, expectedSha, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"artifact hash mismatch: expected {expectedSha}, got {actual}");
+        return bytes;
     }
 
     private static int CheckpointCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
@@ -802,8 +966,31 @@ public static class WorkbenchCli
 
     private static int EventCommand(SqliteConnection connection, List<string> args)
     {
-        if (args.Count > 0 && !args[0].Equals("list", StringComparison.OrdinalIgnoreCase)) return Unknown("event " + args[0]);
         var rows = QueryAll(connection, "SELECT seq,type,payload,prev_hash,hash,created_at FROM event ORDER BY seq", null);
+        if (args.Count > 0 && args[0].Equals("verify", StringComparison.OrdinalIgnoreCase))
+        {
+            var previous = "";
+            var invalid = (object?)null;
+            foreach (var row in rows)
+            {
+                var seq = Convert.ToInt64(row[0]);
+                var type = (string)row[1]!;
+                var payload = (string)row[2]!;
+                var storedPrev = (string)row[3]!;
+                var storedHash = (string)row[4]!;
+                var createdAt = (string)row[5]!;
+                var expected = Sha256(storedPrev + "|" + type + "|" + payload + "|" + createdAt);
+                if (!string.Equals(storedPrev, previous, StringComparison.Ordinal) || !string.Equals(storedHash, expected, StringComparison.Ordinal))
+                {
+                    invalid = new { seq, reason = !string.Equals(storedPrev, previous, StringComparison.Ordinal) ? "prev_hash mismatch" : "hash mismatch" };
+                    break;
+                }
+                previous = storedHash;
+            }
+            WriteJson(new { ok = invalid is null, valid = invalid is null, count = rows.Count, first_invalid = invalid });
+            return invalid is null ? 0 : 1;
+        }
+        if (args.Count > 0 && !args[0].Equals("list", StringComparison.OrdinalIgnoreCase)) return Unknown("event " + args[0]);
         WriteJson(rows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5] }).ToList());
         return 0;
     }
@@ -879,6 +1066,7 @@ public static class WorkbenchCli
     private static int MathAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified]");
+        RequireRoleActor(connection, options, "mathematician");
         var kind = args[0].ToLowerInvariant();
         if (kind is not ("definition" or "formula" or "claim" or "assumption" or "counterexample" or "proof" or "question"))
             throw new ArgumentException("kind must be definition|formula|claim|assumption|counterexample|proof|question");
@@ -926,6 +1114,7 @@ public static class WorkbenchCli
     private static int MathLink(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 3) throw new ArgumentException("usage: math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]");
+        RequireRoleActor(connection, options, "mathematician");
         var rel = args[1].ToLowerInvariant();
         if (rel is not ("uses" or "depends_on" or "qualifies" or "supports" or "refutes" or "equivalent_to" or "supersedes" or "measured_by"))
             throw new ArgumentException("unknown math relation");
@@ -1081,14 +1270,19 @@ public static class WorkbenchCli
         var nodes = Scalar(connection, "SELECT COUNT(*) FROM math_node");
         var edges = Scalar(connection, "SELECT COUNT(*) FROM math_edge");
         var importedWithFormal = Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE lifecycle='imported_unverified' AND formal_status <> 'none'");
-        var ok = dangling == 0 && importedWithFormal == 0;
-        WriteJson(new { ok, nodes, edges, dangling_edges = dangling, imported_nodes_with_formal_status = importedWithFormal });
+        var acceptedWithoutProvenance = Scalar(connection, "SELECT COUNT(*) FROM math_edge WHERE status='accepted' AND (rationale IS NULL OR trim(rationale)='' OR provenance_json IS NULL OR trim(provenance_json) IN ('','{}'))");
+        var invalidRelations = Scalar(connection, "SELECT COUNT(*) FROM math_edge WHERE rel NOT IN ('uses','depends_on','qualifies','supports','refutes','equivalent_to','supersedes','measured_by')");
+        var selfEdges = Scalar(connection, "SELECT COUNT(*) FROM math_edge WHERE src_id=dst_id");
+        var invalidLifecycle = Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE lifecycle NOT IN ('candidate','imported_unverified','active','quarantined','superseded','orphan')");
+        var ok = dangling == 0 && importedWithFormal == 0 && acceptedWithoutProvenance == 0 && invalidRelations == 0 && selfEdges == 0 && invalidLifecycle == 0;
+        WriteJson(new { ok, nodes, edges, dangling_edges = dangling, imported_nodes_with_formal_status = importedWithFormal, accepted_edges_without_provenance = acceptedWithoutProvenance, invalid_relations = invalidRelations, self_edges = selfEdges, invalid_lifecycle = invalidLifecycle });
         return ok ? 0 : 1;
     }
 
     private static int LiteratureCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 0) return Unknown("lit");
+        if (args[0].Equals("validate", StringComparison.OrdinalIgnoreCase)) return LiteratureValidate(connection);
         if (args[0].Equals("work", StringComparison.OrdinalIgnoreCase))
         {
             if (args.Count >= 2 && args[1].Equals("list", StringComparison.OrdinalIgnoreCase))
@@ -1100,6 +1294,7 @@ public static class WorkbenchCli
             if (args.Count >= 2 && args[1].Equals("add", StringComparison.OrdinalIgnoreCase))
             {
                 if (args.Count != 3) throw new ArgumentException("usage: lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] [--locator LOCATOR]");
+                RequireRoleActor(connection, options, "literature");
                 var id = options.GetValueOrDefault("id") ?? "w-" + Guid.NewGuid().ToString("N")[..8];
                 var now = Now();
                 using var cmd = connection.CreateCommand();
@@ -1140,6 +1335,7 @@ public static class WorkbenchCli
             if (args.Count >= 2 && args[1].Equals("add", StringComparison.OrdinalIgnoreCase))
             {
                 if (args.Count != 7) throw new ArgumentException("usage: lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT");
+                RequireRoleActor(connection, options, "literature");
                 var work = args[2];
                 if (Scalar(connection, "SELECT COUNT(*) FROM publication_work WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", work)) == 0) throw new ArgumentException("work not found");
                 var rel = args[5].ToLowerInvariant();
@@ -1180,6 +1376,18 @@ public static class WorkbenchCli
         return Unknown("lit " + args[0]);
     }
 
+    private static int LiteratureValidate(SqliteConnection connection)
+    {
+        var danglingStance = Scalar(connection, "SELECT COUNT(*) FROM stance_edge s LEFT JOIN publication_work w ON w.work_id=s.work_id LEFT JOIN evidence_passage e ON e.id=s.evidence_passage_id WHERE w.work_id IS NULL OR (s.evidence_passage_id IS NOT NULL AND e.id IS NULL)");
+        var badQuote = QueryAll(connection, "SELECT quote_sha256, quote FROM evidence_passage", null)
+            .Count(r => !string.Equals((string)r[0]!, Sha256((string)r[1]!), StringComparison.OrdinalIgnoreCase));
+        var acceptedWithoutEvidence = Scalar(connection, "SELECT COUNT(*) FROM stance_edge WHERE status='accepted' AND (evidence_passage_id IS NULL OR decision_delta IS NULL OR trim(decision_delta)='')");
+        var invalidStatus = Scalar(connection, "SELECT COUNT(*) FROM stance_edge WHERE status NOT IN ('candidate','verified','rejected')");
+        var ok = danglingStance == 0 && badQuote == 0 && acceptedWithoutEvidence == 0 && invalidStatus == 0;
+        WriteJson(new { ok, dangling_stance = danglingStance, bad_quote_hash = badQuote, accepted_stance_without_evidence = acceptedWithoutEvidence, invalid_status = invalidStatus });
+        return ok ? 0 : 1;
+    }
+
     private static int ResourceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 0 || args[0].Equals("list", StringComparison.OrdinalIgnoreCase))
@@ -1190,6 +1398,7 @@ public static class WorkbenchCli
         }
         if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("resource " + args[0]);
         if (args.Count != 2) throw new ArgumentException("usage: resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] [--cost-rate TEXT] [--notes TEXT]");
+        RequireRoleActor(connection, options, "lab");
         var kind = (options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required")).ToLowerInvariant();
         if (kind is not ("cpu" or "gpu")) throw new ArgumentException("--kind must be cpu|gpu");
         using var cmd = connection.CreateCommand();
@@ -1218,10 +1427,11 @@ public static class WorkbenchCli
             "show" => ExperimentShow(connection, args.Skip(1).ToList()),
             "plan" => ExperimentPlan(connection, args.Skip(1).ToList(), options),
             "optimize" => ExperimentOptimize(connection, args.Skip(1).ToList(), options),
-            "start" => ExperimentStart(connection, args.Skip(1).ToList()),
+            "start" => ExperimentStart(connection, args.Skip(1).ToList(), options),
             "finish" => ExperimentFinish(connection, args.Skip(1).ToList(), options),
             "plans" => ExperimentPlans(connection),
             "runs" => ExperimentRuns(connection),
+            "validate" => ExperimentValidate(connection),
             _ => Unknown("experiment " + args[0])
         };
     }
@@ -1229,6 +1439,7 @@ public static class WorkbenchCli
     private static int ExperimentAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment add <title> --requester CABINET --size small|big [--id ID] [--protocol VERSION] [--workload TEXT] [--budget TEXT] [--expected-runtime TEXT] [--expected-cost TEXT] [--success-criteria TEXT]");
+        RequireRoleActor(connection, options, "lab");
         var size = (options.GetValueOrDefault("size") ?? "small").ToLowerInvariant();
         if (size is not ("small" or "big")) throw new ArgumentException("--size must be small|big");
         var id = options.GetValueOrDefault("id") ?? "x-" + Guid.NewGuid().ToString("N")[..8];
@@ -1270,6 +1481,7 @@ public static class WorkbenchCli
     private static int ExperimentPlan(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment plan <experiment-id> --resource RESOURCE --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]");
+        RequireRoleActor(connection, options, "lab");
         var exp = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
         var resource = options.GetValueOrDefault("resource") ?? throw new ArgumentException("--resource is required");
@@ -1296,6 +1508,7 @@ public static class WorkbenchCli
     private static int ExperimentOptimize(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment optimize <experiment-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT] [--status attempted]");
+        RequireRoleActor(connection, options, "lab");
         var exp = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
         var id = "o-" + Guid.NewGuid().ToString("N")[..8];
@@ -1316,9 +1529,10 @@ public static class WorkbenchCli
         return 0;
     }
 
-    private static int ExperimentStart(SqliteConnection connection, List<string> args)
+    private static int ExperimentStart(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment start <plan-id>");
+        RequireRoleActor(connection, options, "lab");
         var planId = args[0];
         var plan = QuerySingle(connection, "SELECT p.experiment_id,p.resource_id,e.size FROM experiment_plan p JOIN experiment_spec e ON e.id=p.experiment_id WHERE p.id=@id", cmd => cmd.Parameters.AddWithValue("@id", planId));
         if (plan is null) throw new ArgumentException("plan not found");
@@ -1356,6 +1570,7 @@ public static class WorkbenchCli
     private static int ExperimentFinish(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT] [--outputs JSON] [--limitations TEXT]");
+        RequireRoleActor(connection, options, "lab");
         var run = args[0];
         var row = QuerySingle(connection, "SELECT plan_id FROM run_manifest WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", run));
         if (row is null) throw new ArgumentException("run not found");
@@ -1435,6 +1650,17 @@ public static class WorkbenchCli
         LogEvent(connection, "impact.added", JsonSerializer.Serialize(new { id, from = cab, target = targetRole }));
         WriteJson(new { ok = true, id, from_cabinet = cab, target = targetRole, summary, status = options.GetValueOrDefault("status") ?? "proposed" });
         return 0;
+    }
+
+    private static int ExperimentValidate(SqliteConnection connection)
+    {
+        var bigWithoutOptimization = Scalar(connection, "SELECT COUNT(*) FROM experiment_spec e WHERE e.size='big' AND EXISTS (SELECT 1 FROM experiment_plan p WHERE p.experiment_id=e.id) AND NOT EXISTS (SELECT 1 FROM optimization_attempt o WHERE o.experiment_id=e.id)");
+        var runsWithoutPlan = Scalar(connection, "SELECT COUNT(*) FROM run_manifest r LEFT JOIN experiment_plan p ON p.id=r.plan_id LEFT JOIN resource_profile res ON res.id=r.resource_id WHERE p.id IS NULL OR res.id IS NULL");
+        var unavailablePlans = Scalar(connection, "SELECT COUNT(*) FROM experiment_plan p JOIN resource_profile r ON r.id=p.resource_id WHERE r.availability='unavailable'");
+        var invalidRunStatus = Scalar(connection, "SELECT COUNT(*) FROM run_manifest WHERE exit_status NOT IN ('running','success','failed','cancelled')");
+        var ok = bigWithoutOptimization == 0 && runsWithoutPlan == 0 && unavailablePlans == 0 && invalidRunStatus == 0;
+        WriteJson(new { ok, big_plans_without_optimization = bigWithoutOptimization, runs_without_plan_or_resource = runsWithoutPlan, plans_on_unavailable_resource = unavailablePlans, invalid_run_status = invalidRunStatus });
+        return ok ? 0 : 1;
     }
 
     private static int Bootstrap(SqliteConnection connection, Dictionary<string, string> options)
@@ -1746,24 +1972,27 @@ public static class WorkbenchCli
               mzf cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID] | mzf cabinet list
               mzf work add <title> --role ROLE [--goal GOAL] [--id ID] | mzf work list [--role ROLE] [--status STATUS]
               mzf work next [--role ROLE] | mzf work claim <id> --cabinet CABINET | mzf work heartbeat <id>
+              mzf work claim <id> --cabinet CABINET [--lease-seconds N] | mzf work stale | mzf work requeue-stale
+              mzf work release <id> --cabinet CABINET | mzf work handoff <id> --from CABINET --to CABINET
               mzf work done|fail|cancel <id>
               mzf msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]
               mzf msg inbox <cabinet> [--all] | mzf msg ack <id> --cabinet CABINET
-              mzf artifact put <path> [--kind TYPE] | mzf artifact list | mzf artifact get <sha> --out PATH
+              mzf artifact put <path> [--kind TYPE] | mzf artifact list | mzf artifact get <sha> --out PATH | mzf artifact verify <sha>
               mzf checkpoint add --cabinet CABINET --summary TEXT [--work-item ID] [--cursor CURSOR] | mzf checkpoint list [--cabinet CABINET]
-              mzf event list
+              mzf event list | mzf event verify
               mzf adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] | mzf adapter list|show
               mzf math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified] | mzf math list|show|edges
               mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]
               mzf math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME] | mzf math validate
               mzf lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] | mzf lit work list
               mzf lit stance add <work-id> <target-kind> <target-id> <rel> <decision-delta> --quote TEXT --locator TEXT | mzf lit stance list
+              mzf lit validate
               mzf resource add <id> --kind cpu|gpu --model MODEL [--memory TEXT] [--availability available] | mzf resource list
               mzf experiment add <title> --requester CAB --size small|big [--id ID] [--protocol VERSION] [--workload TEXT]
               mzf experiment plan <exp-id> --resource RES --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]
               mzf experiment optimize <exp-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT]
               mzf experiment start <plan-id> | mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT]
-              mzf experiment list|show|plans|runs
+              mzf experiment list|show|plans|runs|validate
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
             Data root: %USERPROFILE%\.marfagenez (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);

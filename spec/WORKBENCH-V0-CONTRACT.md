@@ -173,3 +173,22 @@ mzf math validate
 - Связи старого kg маппятся в candidate-рёбра (`extends→depends_on`, `qualifies→qualifies`, `contradicts→refutes`, `equivalent_to`, `uses`, `depends_on`, `supports`) только если оба узла импортированы; остальные пропускаются. Ни одна связь не становится accepted.
 - Проверка на временной БД: 153 узла / 88 candidate-рёбер, 0 dangling, 0 imported-with-formal-status, <1с. В тестах — `--limit 10`, затем `math validate` OK.
 - 66 Workbench + 53 role scenario проверок.
+
+## 14. Восьмой срез (2026-12-24): надёжность, права графов, stress
+
+```text
+mzf work claim <id> --cabinet CABINET [--lease-seconds N]
+mzf work stale | mzf work requeue-stale
+mzf work release <id> --cabinet CABINET
+mzf work handoff <id> --from CABINET --to CABINET
+mzf event verify
+mzf artifact verify <sha256>
+mzf math validate | mzf lit validate | mzf experiment validate
+```
+
+- `work requeue-stale` атомарно возвращает running с истёкшим lease в queued, закрывает Attempt как `stale`; `work release`/`handoff` поддерживают явный отказ и передачу.
+- `event verify` пересчитывает hash-chain; `artifact verify`/`get` проверяют SHA-256 CAS-файла.
+- `--cabinet` actor: math mutations — mathematician/main, lit — literature/main, resource/experiment — lab/main; Main может любую роль.
+- Валидаторы math/lit/experiment проверяют инварианты; bad accepted edge, malformed import, unavailable GPU, big-run без optimization отклоняются.
+- `mzf capabilities` transports = `cli`; `mcp_stdio`/`acp`/`api` указаны только как future.
+- Итог: 82 Workbench + 57 role scenario + 60 stress checks; `run.ps1 verify` exit 0; optional hardened profile вынесен в `scripts/verify-hardened.ps1`; отчёт — `audits/2026-12-24-scientific-contour-validation-report.md`.

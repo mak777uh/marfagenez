@@ -18,6 +18,9 @@ try
     Check("math cannot edit queue", Contains(RunOut("bootstrap", "--cabinet", "cab-math", "--db", db), "\"can_edit_goals\": false"));
     Check("math goal write rejected", Run("goal", "add", "Worker-made goal", "--cabinet", "cab-math", "--db", db) == 1);
     Check("math work add rejected", Run("work", "add", "Worker-made work", "--role", "mathematician", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("math cannot write literature", Run("lit", "work", "add", "Math-written paper", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("math cannot add resource", Run("resource", "add", "math-cpu", "--kind", "cpu", "--model", "X", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("math cannot add experiment", Run("experiment", "add", "Math experiment", "--requester", "cab-math", "--size", "small", "--cabinet", "cab-math", "--db", db) == 1);
 
     Check("main assigns math work", Run("work", "add", "Derive and check a small formula", "--id", "w-math", "--role", "mathematician", "--goal", "g-role", "--db", db) == 0);
     Check("math claims work", Contains(RunOut("work", "claim", "w-math", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
@@ -43,6 +46,7 @@ try
 
     Check("main assigns literature work", Run("work", "add", "Review a paper against the math claim", "--id", "w-lit", "--role", "literature", "--goal", "g-role", "--db", db) == 0);
     Check("literature claims work", Run("work", "claim", "w-lit", "--cabinet", "cab-lit", "--db", db) == 0);
+    Check("literature cannot write math", Run("math", "add", "definition", "Lit-written definition", "--cabinet", "cab-lit", "--db", db) == 1);
     Check("literature work add", Run("lit", "work", "add", "A persistence paper", "--id", "w-paper", "--year", "2026", "--doi", "10.1234/role", "--db", db) == 0);
     Check("literature stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "The paper bounds persistence.", "--locator", "p.1", "--db", db), "ev-"));
     Check("literature impact to math", Contains(RunOut("impact", "add", "--from", "cab-lit", "--target", "math", "--summary", "Paper supports m-claim under stated conditions", "--db", db), "cab-lit"));

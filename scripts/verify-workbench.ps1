@@ -20,4 +20,9 @@ $rolesProject = Join-Path $RepoRoot 'tests/Marfagenez.RoleScenarios/Marfagenez.R
 if (-not (Test-Path -LiteralPath $rolesProject -PathType Leaf)) { throw "Role scenario project not found: $rolesProject" }
 & dotnet run --project $rolesProject --configuration Release
 if ($LASTEXITCODE -ne 0) { throw "Role scenario tests failed with exit code $LASTEXITCODE" }
-Write-Host '[PASS] Workbench and role scenario tests passed.'
+
+$stressProject = Join-Path $RepoRoot 'tests/Marfagenez.Stress/Marfagenez.Stress.csproj'
+if (-not (Test-Path -LiteralPath $stressProject -PathType Leaf)) { throw "Stress project not found: $stressProject" }
+& dotnet run --project $stressProject --configuration Release
+if ($LASTEXITCODE -ne 0) { throw "Stress tests failed with exit code $LASTEXITCODE" }
+Write-Host '[PASS] Workbench, role scenario and stress tests passed.'

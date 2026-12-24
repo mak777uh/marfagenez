@@ -55,7 +55,10 @@ switch ($Command) {
             'tests/Marfagenez.Workbench.Tests/Program.cs',
             'tests/Marfagenez.RoleScenarios/Marfagenez.RoleScenarios.csproj',
             'tests/Marfagenez.RoleScenarios/Program.cs',
+            'tests/Marfagenez.Stress/Marfagenez.Stress.csproj',
+            'tests/Marfagenez.Stress/Program.cs',
             'scripts/verify-workbench.ps1',
+            'scripts/verify-hardened.ps1',
             'spec/WORKBENCH-V0-CONTRACT.md',
             'spec/MATHGRAPH-V0.md',
             'spec/PUBLICATION-EVIDENCE-GRAPH-V0.md',
@@ -136,16 +139,7 @@ switch ($Command) {
                 Remove-Item -LiteralPath $harnessInventoryOutputPath -Force -ErrorAction SilentlyContinue
             }
         }
-        & (Join-Path $repoRoot 'scripts/verify-harness-acp.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Native ACP v1 process transport and mock-agent tests passed.'
-        & (Join-Path $repoRoot 'scripts/verify-native-goose-acp.ps1')
-        Assert-Condition ($?) 'Pinned real Goose ACP v1 initialize handshake passed inside zero-capability AppContainer.'
-        & (Join-Path $repoRoot 'scripts/verify-windows-isolation-probe.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Windows AppContainer suspended-launch probe passed.'
-        & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Task-scoped broker authorization and journal tests passed.'
-        & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'MCP gateway transport tests and self-contained publish passed.'
+        Write-Host '[SKIP] Hardened security/ACP/AppContainer checks are optional per DEC-0006; run scripts/verify-hardened.ps1.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-engine.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'First-party code-intelligence snapshot tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-science-core.ps1') -RepoRoot $repoRoot

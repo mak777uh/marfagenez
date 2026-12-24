@@ -1,0 +1,265 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Marfagenez.Workbench;
+
+var repoRoot = FindRepoRoot();
+var exePath = Path.Combine(repoRoot, "src", "Marfagenez.Workbench", "bin", "Release", "net10.0", "win-x64", "Marfagenez.Workbench.exe");
+if (!File.Exists(exePath)) throw new FileNotFoundException("Workbench exe not built", exePath);
+var kgDir = Path.Combine(repoRoot, "marfagenez1", "kg");
+var outPath = ParseOutPath(args) ?? Path.Combine(Path.GetTempPath(), "mzf-stress-metrics.json");
+var root = Path.Combine(Path.GetTempPath(), "mzf-stress-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+var db = Path.Combine(root, "workbench.db");
+var checks = 0;
+var failures = new List<string>();
+var timings = new Dictionary<string, List<double>>();
+
+try
+{
+    Check("init", Run("init", "--db", db) == 0);
+    foreach (var (id, role) in new[] { ("cab-main", "main"), ("cab-math", "mathematician"), ("cab-lit", "literature"), ("cab-lab", "lab") })
+        Check("cabinet " + id, Run("cabinet", "create", id, "--role", role, "--id", id, "--db", db) == 0);
+    Check("goal", Run("goal", "add", "Stress cycle", "--id", "g-stress", "--priority", "1", "--db", db) == 0);
+    Check("work race", Run("work", "add", "Race claim", "--id", "w-race", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
+    Check("work stale", Run("work", "add", "Stale lease", "--id", "w-stale", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
+    Check("work handoff", Run("work", "add", "Handoff work", "--id", "w-handoff", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
+    Check("work claim handoff", Run("work", "claim", "w-handoff", "--cabinet", "cab-math", "--db", db) == 0);
+    Check("work handoff to second math", Run("work", "handoff", "w-handoff", "--from", "cab-math", "--to", "cab-math2", "--db", db) == 1);
+    Check("create second math", Run("cabinet", "create", "Math 2", "--role", "mathematician", "--id", "cab-math2", "--db", db) == 0);
+    Check("work handoff to math2", Run("work", "handoff", "w-handoff", "--from", "cab-math", "--to", "cab-math2", "--db", db) == 0);
+
+    Check("invalid math kind", Run("math", "add", "not_a_kind", "x", "--db", db) == 1);
+    Check("invalid math relation", Run("math", "link", "missing-a", "not_a_rel", "missing-b", "--db", db) == 1);
+    Check("permission math cannot lit", Run("lit", "work", "add", "Wrong writer", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("permission lit cannot math", Run("math", "add", "definition", "Wrong writer", "--cabinet", "cab-lit", "--db", db) == 1);
+    Check("permission math cannot resource", Run("resource", "add", "bad-res", "--kind", "cpu", "--model", "X", "--cabinet", "cab-math", "--db", db) == 1);
+
+    var badDb = Path.Combine(root, "bad.db");
+    Check("bad db init", Run("init", "--db", badDb) == 0);
+    Check("bad math add 1", Run("math", "add", "definition", "A", "--id", "a", "--db", badDb) == 0);
+    Check("bad math add 2", Run("math", "add", "formula", "B", "--id", "b", "--db", badDb) == 0);
+    Check("accepted edge without provenance", Run("math", "link", "a", "depends_on", "b", "--status", "accepted", "--db", badDb) == 0);
+    Check("math validate rejects bad accepted edge", Run("math", "validate", "--db", badDb) == 1);
+
+    var badImportDir = Path.Combine(root, "bad-kg");
+    Directory.CreateDirectory(badImportDir);
+    File.WriteAllText(Path.Combine(badImportDir, "definitions.jsonl"), "{\"id\":\"BAD-1\",\"kind\":\"definition\",\"text\":\"valid\"}\n{not-json}\n");
+    var badImportDb = Path.Combine(root, "bad-import.db");
+    Check("bad import db init", Run("init", "--db", badImportDb) == 0);
+    Check("malformed JSONL import fails", Run("math", "import-kg", badImportDir, "--db", badImportDb) == 1);
+    Check("malformed JSONL import rolled back", Contains(RunOut("math", "list", "--db", badImportDb), "[]"));
+
+    Check("math definition", Run("math", "add", "definition", "A bounded organization maintains itself.", "--id", "s-def", "--db", db) == 0);
+    Check("math formula", Run("math", "add", "formula", "dN/dt = birth - death", "--id", "s-form", "--db", db) == 0);
+    Check("math claim", Run("math", "add", "claim", "Persistence needs non-negative net reproduction.", "--id", "s-claim", "--db", db) == 0);
+    Check("math link", Run("math", "link", "s-form", "uses", "s-def", "--status", "candidate", "--db", db) == 0);
+
+    var fullImport = RunOut("math", "import-kg", kgDir, "--limit", "400", "--db", db);
+    Check("full kg import nodes", Contains(fullImport, "\"inserted_nodes\": 153"));
+    Check("full kg import edges", Contains(fullImport, "\"inserted_edges\": 88"));
+    var reimport = RunOut("math", "import-kg", kgDir, "--limit", "400", "--db", db);
+    Check("kg reimport idempotent nodes", Contains(reimport, "\"inserted_nodes\": 0"));
+    Check("kg reimport idempotent edges", Contains(reimport, "\"inserted_edges\": 0"));
+    Check("math validate after import", Run("math", "validate", "--db", db) == 0);
+
+    Check("lit work add", Run("lit", "work", "add", "Stress paper", "--id", "w-stress-paper", "--year", "2026", "--doi", "10.1234/stress", "--db", db) == 0);
+    Check("lit stance add", Run("lit", "stance", "add", "w-stress-paper", "claim", "s-claim", "supports", "limits applicability", "--quote", "Stress quote", "--locator", "p.1", "--db", db) == 0);
+    Check("lit validate", Run("lit", "validate", "--db", db) == 0);
+
+    Check("resource cpu", Run("resource", "add", "stress-cpu", "--kind", "cpu", "--model", "CPU", "--db", db) == 0);
+    Check("resource gpu unavailable", Run("resource", "add", "stress-gpu", "--kind", "gpu", "--model", "GPU", "--availability", "unavailable", "--db", db) == 0);
+    Check("experiment big", Run("experiment", "add", "Stress big run", "--id", "x-stress-big", "--requester", "cab-lab", "--size", "big", "--db", db) == 0);
+    Check("plan unavailable rejected", Run("experiment", "plan", "x-stress-big", "--resource", "stress-gpu", "--engine", "python", "--rationale", "no", "--db", db) == 1);
+    var planOut = RunOut("experiment", "plan", "x-stress-big", "--resource", "stress-cpu", "--engine", "python", "--rationale", "CPU available", "--db", db);
+    var planId = ExtractJsonString(planOut, "id");
+    Check("plan cpu", planId is not null);
+    Check("big start no optimization rejected", planId is not null && Run("experiment", "start", planId, "--db", db) == 1);
+    Check("optimization", Run("experiment", "optimize", "x-stress-big", "--kind", "batch", "--description", "Reduce batch", "--expected-saving", "2x", "--db", db) == 0);
+    var startOut = RunOut("experiment", "start", planId!, "--db", db);
+    var runId = ExtractJsonString(startOut, "run_id");
+    Check("big start after optimization", runId is not null);
+    Check("run finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--db", db) == 0);
+    Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
+
+    var raceResults = new List<(int code, string output)>();
+    for (var i = 0; i < 8; i++) raceResults.Add(RunProcess(exePath, new[] { "work", "claim", "w-race", "--cabinet", "cab-math", "--db", db }));
+    var winners = raceResults.Count(r => r.code == 0);
+    Check("concurrent claim exactly one winner", winners == 1);
+    Check("concurrent claim work running", Contains(RunOut("work", "show", "w-race", "--db", db), "\"status\": \"running\""));
+
+    for (var i = 0; i < 8; i++) RunProcess(exePath, new[] { "msg", "send", "cab-main", "Race message", "--from", "cab-math", "--key", "race-key", "--db", db });
+    var inbox = RunOut("msg", "inbox", "cab-main", "--db", db);
+    Check("concurrent duplicate message one copy", CountOccurrences(inbox, "Race message") == 1);
+
+    Check("claim stale short", Run("work", "claim", "w-stale", "--cabinet", "cab-math", "--lease-seconds", "1", "--db", db) == 0);
+    Thread.Sleep(1200);
+    Check("stale listed", Contains(RunOut("work", "stale", "--db", db), "w-stale"));
+    Check("requeue stale", Contains(RunOut("work", "requeue-stale", "--db", db), "\"requeued\": 1"));
+    Check("claim after stale requeue", Run("work", "claim", "w-stale", "--cabinet", "cab-math", "--db", db) == 0);
+
+    Check("artifact put", Contains(RunOut("artifact", "put", Path.Combine(repoRoot, "README.md"), "--kind", "readme", "--db", db), "\"ok\": true"));
+    var artifactList = RunOut("artifact", "list", "--db", db);
+    var artifactSha = ExtractJsonString(artifactList, "sha256");
+    Check("artifact verify", artifactSha is not null && Run("artifact", "verify", artifactSha, "--db", db) == 0);
+    Check("artifact get missing", Run("artifact", "get", "0000000000000000000000000000000000000000000000000000000000000000", "--out", Path.Combine(root, "none.bin"), "--db", db) == 1);
+    Check("event verify", Run("event", "verify", "--db", db) == 0);
+
+    var externalBootstrap = RunProcess(exePath, new[] { "bootstrap", "--cabinet", "cab-main", "--db", db });
+    Check("new process bootstrap", externalBootstrap.code == 0 && Contains(externalBootstrap.output, "g-stress"));
+
+    Measure("status", () => Run("status", "--db", db), 30);
+    Measure("goal_list", () => Run("goal", "list", "--db", db), 30);
+    Measure("work_list", () => Run("work", "list", "--db", db), 30);
+    Measure("bootstrap", () => Run("bootstrap", "--cabinet", "cab-main", "--db", db), 20);
+    Measure("msg_inbox", () => Run("msg", "inbox", "cab-main", "--db", db), 20);
+
+    var status = RunOut("status", "--db", db);
+    var counts = ParseCounts(status);
+    var casBytes = SumDirectory(Path.Combine(root, "cas"));
+    var dbBytes = new FileInfo(db).Length;
+    var walBytes = File.Exists(db + "-wal") ? new FileInfo(db + "-wal").Length : 0;
+    var report = new
+    {
+        generated_at = DateTimeOffset.UtcNow.ToString("O"),
+        checks,
+        failures,
+        concurrency = new { claim_workers = 8, claim_winners = winners, duplicate_message_workers = 8, duplicate_message_copies = CountOccurrences(inbox, "Race message") },
+        timings_ms = timings.ToDictionary(pair => pair.Key, pair => new { count = pair.Value.Count, p50 = Percentile(pair.Value, 0.50), p95 = Percentile(pair.Value, 0.95), max = pair.Value.Max() }),
+        sizes = new { db_bytes = dbBytes, wal_bytes = walBytes, cas_bytes = casBytes },
+        counts
+    };
+    Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+    File.WriteAllText(outPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    Console.WriteLine($"[PASS] {checks} stress checks; failures={failures.Count}; report={outPath}");
+    if (failures.Count > 0)
+    {
+        Console.WriteLine("FAILURES: " + string.Join("; ", failures));
+        return 1;
+    }
+    return 0;
+}
+finally
+{
+    try { Directory.Delete(root, true); } catch { }
+}
+
+void Check(string name, bool condition)
+{
+    checks++;
+    if (condition) { Console.WriteLine("[PASS] " + name); return; }
+    failures.Add(name);
+    Console.WriteLine("[FAIL] " + name);
+}
+
+void Measure(string name, Action action, int count)
+{
+    var values = new List<double>();
+    for (var i = 0; i < count; i++)
+    {
+        var sw = Stopwatch.StartNew();
+        action();
+        sw.Stop();
+        values.Add(sw.Elapsed.TotalMilliseconds);
+    }
+    timings[name] = values;
+}
+
+int Run(params string[] args) => RunWithOutput(args).code;
+string RunOut(params string[] args) => RunWithOutput(args).output;
+
+(int code, string output) RunWithOutput(string[] args)
+{
+    var oldOut = Console.Out;
+    var oldError = Console.Error;
+    using var sw = new StringWriter();
+    using var ew = new StringWriter();
+    Console.SetOut(sw);
+    Console.SetError(ew);
+    try
+    {
+        var code = WorkbenchCli.Run(args);
+        return (code, sw.ToString() + ew.ToString());
+    }
+    finally
+    {
+        Console.SetOut(oldOut);
+        Console.SetError(oldError);
+    }
+}
+
+(int code, string output) RunProcess(string exe, string[] args)
+{
+    var psi = new ProcessStartInfo(exe)
+    {
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        UseShellExecute = false,
+        CreateNoWindow = true
+    };
+    foreach (var arg in args) psi.ArgumentList.Add(arg);
+    using var process = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
+    var stdout = process.StandardOutput.ReadToEnd();
+    var stderr = process.StandardError.ReadToEnd();
+    process.WaitForExit(30000);
+    if (!process.HasExited) { process.Kill(true); throw new TimeoutException("child process timed out"); }
+    return (process.ExitCode, stdout + stderr);
+}
+
+string? ExtractJsonString(string json, string property)
+{
+    using var document = JsonDocument.Parse(json);
+    if (document.RootElement.ValueKind == JsonValueKind.Array)
+    {
+        foreach (var element in document.RootElement.EnumerateArray())
+            if (element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String) return value.GetString();
+        return null;
+    }
+    return document.RootElement.TryGetProperty(property, out var single) && single.ValueKind == JsonValueKind.String ? single.GetString() : null;
+}
+
+Dictionary<string, long> ParseCounts(string statusJson)
+{
+    using var document = JsonDocument.Parse(statusJson);
+    var result = new Dictionary<string, long>();
+    foreach (var property in document.RootElement.EnumerateObject())
+        if (property.Value.ValueKind == JsonValueKind.Number) result[property.Name] = property.Value.GetInt64();
+    return result;
+}
+
+int CountOccurrences(string text, string needle)
+{
+    var count = 0;
+    var index = 0;
+    while ((index = text.IndexOf(needle, index, StringComparison.Ordinal)) >= 0) { count++; index += needle.Length; }
+    return count;
+}
+
+double Percentile(List<double> values, double percentile)
+{
+    var sorted = values.OrderBy(v => v).ToList();
+    if (sorted.Count == 0) return 0;
+    var index = (int)Math.Ceiling(percentile * sorted.Count) - 1;
+    return sorted[Math.Clamp(index, 0, sorted.Count - 1)];
+}
+
+long SumDirectory(string path) => Directory.Exists(path) ? Directory.GetFiles(path).Sum(file => new FileInfo(file).Length) : 0;
+
+string? ParseOutPath(string[] arguments)
+{
+    for (var i = 0; i < arguments.Length; i++)
+        if (arguments[i] == "--out" && i + 1 < arguments.Length) return Path.GetFullPath(arguments[i + 1]);
+    return null;
+}
+
+string FindRepoRoot()
+{
+    var directory = new DirectoryInfo(AppContext.BaseDirectory);
+    while (directory is not null)
+    {
+        if (Directory.Exists(Path.Combine(directory.FullName, "marfagenez1", "kg"))) return directory.FullName;
+        directory = directory.Parent;
+    }
+    throw new DirectoryNotFoundException("repo root not found");
+}
+
+bool Contains(string output, string needle) => output.Contains(needle, StringComparison.OrdinalIgnoreCase);

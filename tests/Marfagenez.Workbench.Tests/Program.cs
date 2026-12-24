@@ -34,10 +34,23 @@ try
     Check("goal reorder", Run("goal", "reorder", "g-child", "1", "--db", db) == 0);
     Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
     Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
+    Check("cabinet worker 2", Contains(RunOut("cabinet", "create", "Mathematician 2", "--role", "mathematician", "--id", "cab-math2", "--db", db), "cab-math2"));
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("work double claim rejected", Run("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db) == 1);
+    Check("work add lease", Run("work", "add", "Lease test", "--role", "mathematician", "--id", "w-lease", "--db", db) == 0);
+    Check("work claim short lease", Contains(RunOut("work", "claim", "w-lease", "--cabinet", "cab-math", "--lease-seconds", "1", "--db", db), "lease_until"));
+    Thread.Sleep(1200);
+    Check("work stale lists item", Contains(RunOut("work", "stale", "--db", db), "w-lease"));
+    Check("work requeue stale", Contains(RunOut("work", "requeue-stale", "--db", db), "\"requeued\": 1"));
+    Check("work claim after requeue", Run("work", "claim", "w-lease", "--cabinet", "cab-math", "--db", db) == 0);
+    Check("work handoff", Run("work", "handoff", "w-lease", "--from", "cab-math", "--to", "cab-math2", "--db", db) == 0);
+    Check("work show handoff owner", Contains(RunOut("work", "show", "w-lease", "--db", db), "cab-math2"));
+    Check("work add release", Run("work", "add", "Release test", "--role", "mathematician", "--id", "w-release", "--db", db) == 0);
+    Check("work claim release", Run("work", "claim", "w-release", "--cabinet", "cab-math", "--db", db) == 0);
+    Check("work release", Run("work", "release", "w-release", "--cabinet", "cab-math", "--db", db) == 0);
+    Check("work release queued", Contains(RunOut("work", "show", "w-release", "--db", db), "\"status\": \"queued\""));
     var messageSendOutput = RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db);
     Check("message send", Contains(messageSendOutput, "Hello Main"));
     Check("message dedup", Contains(RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db), "\"duplicate\": true"));
@@ -53,9 +66,11 @@ try
     var sha = ExtractJsonString(artifacts, "sha256");
     var outFile = Path.Combine(root, "artifact-out.md");
     Check("artifact get", sha is not null && Run("artifact", "get", sha, "--out", outFile, "--db", db) == 0 && File.ReadAllBytes(outFile).SequenceEqual(File.ReadAllBytes(auditFile)));
+    Check("artifact verify", sha is not null && Run("artifact", "verify", sha, "--db", db) == 0);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
+    Check("event verify", Run("event", "verify", "--db", db) == 0);
     Check("work done", Run("work", "done", "w-test", "--db", db) == 0);
     Check("adapter add", Contains(RunOut("adapter", "add", "Universal Harness A", "--id", "hp-a", "--transports", "mcp,cli", "--db", db), "hp-a"));
     Check("adapter list", Contains(RunOut("adapter", "list", "--db", db), "Universal Harness A"));
@@ -72,6 +87,7 @@ try
     Check("lit work list", Contains(RunOut("lit", "work", "list", "--db", db), "A paper"));
     Check("lit stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "Quote text", "--locator", "p.1", "--db", db), "ev-"));
     Check("lit stance list", Contains(RunOut("lit", "stance", "list", "--db", db), "w-paper"));
+    Check("lit validate", Run("lit", "validate", "--db", db) == 0);
     Check("resource add cpu", Contains(RunOut("resource", "add", "cpu-a", "--kind", "cpu", "--model", "CPU model", "--memory", "32GB", "--db", db), "cpu-a"));
     Check("resource list", Contains(RunOut("resource", "list", "--db", db), "CPU model"));
     Check("experiment add big", Contains(RunOut("experiment", "add", "Big run", "--requester", "cab-math", "--size", "big", "--id", "x-big", "--protocol", "v1", "--workload", "simulation", "--db", db), "x-big"));
@@ -86,6 +102,7 @@ try
     Check("experiment start after optimization", runId is not null);
     Check("experiment finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--actual-runtime", "50m", "--actual-cost", "small", "--db", db) == 0);
     Check("experiment runs", Contains(RunOut("experiment", "runs", "--db", db), "success"));
+    Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 1"));
 }
 finally
