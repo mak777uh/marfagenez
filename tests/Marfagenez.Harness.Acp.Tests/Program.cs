@@ -544,11 +544,12 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-integration-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.EvidenceRead, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
                 [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
-                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000)
+                [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 32_768, 65_536)
             },
             allowedSourceIds: ["host-evidence"],
             taskDescription: new BrokerTaskDescription(
@@ -663,10 +664,11 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-monitor-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            capabilities: [BrokerOperations.TaskCheckpointAppend, BrokerOperations.TaskDescribe],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
+                [BrokerOperations.TaskDescribe] = new(20, 32_768, 65_536)
             },
             taskDescription: new BrokerTaskDescription(
                 "Pipe task objective",
