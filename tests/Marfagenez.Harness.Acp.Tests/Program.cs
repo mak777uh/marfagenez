@@ -1425,9 +1425,10 @@ internal static class Program
                         (mode == "mcp-config" ? mcpServers.GetArrayLength() != 1 : mcpServers.GetArrayLength() != 0))
                         return 8;
                 }
-                if (mode == "mcp-config" && (method == "session/load" || method == "session/resume") &&
-                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway" ||
-                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("env").GetArrayLength() != 2)
+                if (mode == "mcp-config" &&
+                    (message.GetProperty("params").GetProperty("mcpServers").GetArrayLength() != 1 ||
+                     message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway" ||
+                     message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("env").GetArrayLength() != 2))
                     return 18;
 
                 await WriteAsync(output, new
