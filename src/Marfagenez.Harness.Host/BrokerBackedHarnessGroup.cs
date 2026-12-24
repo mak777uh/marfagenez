@@ -16,8 +16,42 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly BrokerIdempotencyLedger _ledger;
     private readonly HarnessGroupSupervisor _group;
     private readonly string _hostInstanceId;
+    private readonly string? _gatewayPackageDirectory;
     private readonly Dictionary<string, BrokerTaskActorSession> _actorSessions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, GatewayRuntime> _gatewayRuntimes = new(StringComparer.Ordinal);
+
+    private sealed record PendingGateway(
+        BrokerNamedPipeEndpoint Endpoint,
+        CancellationTokenSource AcceptCancellation,
+        Task<BrokerNamedPipeConnection> AcceptTask,
+        AcpLaunchSpec LaunchSpec);
+
+    private sealed class GatewayRuntime(
+        BrokerNamedPipeConnection connection,
+        CancellationTokenSource cancellation) : IAsyncDisposable
+    {
+        internal BrokerNamedPipeConnection Connection { get; } = connection;
+        internal CancellationTokenSource Cancellation { get; } = cancellation;
+        internal Task<long>? DispatchTask { get; set; }
+
+        public async ValueTask DisposeAsync()
+        {
+            Cancellation.Cancel();
+            await Connection.DisposeAsync().ConfigureAwait(false);
+            if (DispatchTask is not null)
+            {
+                try
+                {
+                    await DispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
+                {
+                }
+            }
+            Cancellation.Dispose();
+        }
+    }
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
     private static readonly JsonSerializerOptions GatewayCheckpointJsonOptions = new()
@@ -50,11 +84,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private bool _disposed;
     public string? LastSupervisorError { get; private set; }
 
-    private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
+    private BrokerBackedHarnessGroup(
+        BrokerIdempotencyLedger ledger,
+        BrokerTaskRunDescriptor task,
+        string hostInstanceId,
+        string? gatewayPackageDirectory)
     {
         _ledger = ledger;
         _task = task;
         _hostInstanceId = hostInstanceId;
+        _gatewayPackageDirectory = gatewayPackageDirectory;
         _group = new HarnessGroupSupervisor();
         _monitorTask = Task.Run(MonitorAsync);
     }
@@ -67,15 +106,20 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     public static async Task<BrokerBackedHarnessGroup> CreateAsync(
         BrokerIdempotencyLedger ledger, string runId, string taskRunId, string mainAgentId,
-        string hostInstanceId, CancellationToken cancellationToken = default)
+        string hostInstanceId, CancellationToken cancellationToken = default,
+        string? gatewayPackageDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(ledger);
         if (string.IsNullOrWhiteSpace(hostInstanceId) || hostInstanceId.Length > 128 ||
             hostInstanceId.Any(character => !(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-')))
             throw new ArgumentException("Host instance ID must be a bounded opaque identifier.", nameof(hostInstanceId));
+        if (gatewayPackageDirectory is not null &&
+            (!Path.IsPathFullyQualified(gatewayPackageDirectory) || !Directory.Exists(gatewayPackageDirectory)))
+            throw new ArgumentException("Gateway package directory must be an existing absolute directory.", nameof(gatewayPackageDirectory));
+        var gatewayRoot = gatewayPackageDirectory is null ? null : Path.GetFullPath(gatewayPackageDirectory);
         var task = await ledger.CreateTaskRunAsync(runId, taskRunId, mainAgentId, cancellationToken)
             .ConfigureAwait(false);
-        return new BrokerBackedHarnessGroup(ledger, task, hostInstanceId);
+        return new BrokerBackedHarnessGroup(ledger, task, hostInstanceId, gatewayRoot);
     }
 
     public async Task<HarnessAgentSnapshot> StartMainAsync(
