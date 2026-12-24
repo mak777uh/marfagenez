@@ -2194,3 +2194,10 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - Task-journal schema v3 adds `broker_task_descriptions` with immutable update/delete triggers and a v2-to-v3 migration.
 - Host task context verifies the canonical description digest and loads it with the authoritative task/run/attempt identity. `task.describe` executes through the broker authorization transaction with capability, response-size quota, idempotency, audit and actor-session recheck; absent metadata remains explicitly unavailable.
 - Windows tests cover canonical storage/digest, invalid input rejection, immutability, v1→v3 migration and successful task.describe over the authenticated named-pipe dispatch path.
+
+
+**Host-restart recovery entry point — conservative implementation slice on `ext/host-restart-recovery-entrypoint`.**
+- Exposed `BrokerIdempotencyLedger.QuarantineTaskRunAfterHostRestartAsync` as the public trusted-host startup operation.
+- It verifies the durable journal, preserves checkpoints, revokes active leases and commits `RecoveryRequired` plus recovery audit events. Corrupt/missing journals fail closed; repeat quarantine is idempotent.
+- This does not resume a process, restore an ACP session, reconnect a Gateway, or reissue authority. Exact PID/creation-time, Job, AppContainer SID, ACP session and IPC proof plus an explicit lease-recovery protocol remain unimplemented.
+- The previous Gateway integration slice is being validated separately; do not infer that this recovery API completes lifecycle recovery or H4.
