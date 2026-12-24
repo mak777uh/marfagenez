@@ -42,6 +42,7 @@ internal static class Program
             await TestRoundTripAndFailClosedPermissionsAsync(root).ConfigureAwait(false);
             await TestResumeSessionAsync(root).ConfigureAwait(false);
             await TestMcpServerRegistrationAsync(root).ConfigureAwait(false);
+            await TestInvalidMcpServerConfigurationAsync(root).ConfigureAwait(false);
             await TestCancellationDuringPermissionAsync(root).ConfigureAwait(false);
             await TestPermissionPolicyTimeoutAsync(root).ConfigureAwait(false);
             await TestUnsupportedLoadSessionAsync(root).ConfigureAwait(false);
@@ -194,7 +195,25 @@ internal static class Program
         await using var agent = await StartAgentAsync(root, "mcp-config", mcpServers: [server]).ConfigureAwait(false);
         await agent.CreateSessionAsync(root).ConfigureAwait(false);
         Assert(true, "Explicit MCP server configuration is accepted and serialized into session/new.");
+        await agent.LoadSessionAsync("mcp-config-session", root).ConfigureAwait(false);
         await agent.ResumeSessionAsync("mcp-config-session", root).ConfigureAwait(false);
+    }
+
+    private static async Task TestInvalidMcpServerConfigurationAsync(string root)
+    {
+        var executable = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The test process executable path is unavailable.");
+        var duplicate = new AcpMcpServerConfig { Name = "duplicate", Command = executable };
+        var rejected = false;
+        try
+        {
+            await StartAgentAsync(root, "normal", mcpServers: [duplicate, duplicate]).ConfigureAwait(false);
+        }
+        catch (ArgumentException)
+        {
+            rejected = true;
+        }
+        Assert(rejected, "Duplicate MCP server names are rejected before launching an ACP process.");
     }
 
     private static async Task TestResumeSessionAsync(string root)
@@ -1405,7 +1424,7 @@ internal static class Program
                         (mode == "mcp-config" ? mcpServers.GetArrayLength() != 1 : mcpServers.GetArrayLength() != 0))
                         return 8;
                 }
-                if (mode == "mcp-config" && method == "session/resume" &&
+                if (mode == "mcp-config" && (method == "session/load" || method == "session/resume") &&
                     message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway")
                     return 18;
 
