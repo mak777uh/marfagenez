@@ -562,6 +562,55 @@ internal static class Program
             async () => { _ = await monitoredGroup.GetSnapshotAsync().ConfigureAwait(false); },
             "The broker-backed background monitor observes unexpected Main exit and fail-closes before the next caller polls.")
             .ConfigureAwait(false);
+        var peerBinding = new BrokerRunBinding(
+            taskId: "host-peer-task",
+            runId: "host-peer-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-peer-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+            });
+        await ledger.RegisterRunAsync(peerBinding).ConfigureAwait(false);
+        await using var peerGroup = await BrokerBackedHarnessGroup.CreateAsync(
+            ledger, peerBinding.RunId, "host-peer-task-run", "host-peer-main", "host-peer-host")
+            .ConfigureAwait(false);
+        var peerLaunch = CreateAppContainerMockLaunchSpec("spawn-child");
+        var expectedPackageSid = peerLaunch.Spec.AppContainerContext!.PackageSid;
+        var peerMain = await peerGroup.StartMainAsync(peerLaunch.Spec, peerLaunch.WorkingDirectory)
+            .ConfigureAwait(false);
+        var gatewayProcessId = 0;
+        using (var eventTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+        {
+            await foreach (var item in peerGroup.ReadEventsAsync(peerMain.AgentId, eventTimeout.Token).ConfigureAwait(false))
+            {
+                if (item.Kind != "agent_message_chunk")
+                    continue;
+                var text = item.Payload.GetProperty("update").GetProperty("content").GetProperty("text").GetString();
+                if (int.TryParse(text, out gatewayProcessId))
+                    break;
+            }
+        }
+        Assert(gatewayProcessId > 0, "Mock ACP process creates a same-AppContainer descendant for gateway identity testing.");
+        using (var gatewayProcess = Process.GetProcessById(gatewayProcessId))
+        {
+            var gatewayStart = new DateTimeOffset(gatewayProcess.StartTime.ToUniversalTime());
+            Assert(await peerGroup.VerifyGatewayPeerAsync(peerMain.AgentId, gatewayProcessId, gatewayStart,
+                    expectedPackageSid).ConfigureAwait(false),
+                "Gateway peer identity requires the expected AppContainer SID and exact owning ACP Job Object membership.");
+            Assert(!await peerGroup.VerifyGatewayPeerAsync(peerMain.AgentId, gatewayProcessId, gatewayStart,
+                    "S-1-15-2-999999").ConfigureAwait(false),
+                "Gateway peer with a mismatched AppContainer package SID is rejected.");
+        }
+        using (var sameUserPeer = Process.GetCurrentProcess())
+        {
+            var sameUserStart = new DateTimeOffset(sameUserPeer.StartTime.ToUniversalTime());
+            Assert(!await peerGroup.VerifyGatewayPeerAsync(peerMain.AgentId, sameUserPeer.Id, sameUserStart,
+                    expectedPackageSid).ConfigureAwait(false),
+                "A same-user process outside the owning ACP Job Object is rejected.");
+        }
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(

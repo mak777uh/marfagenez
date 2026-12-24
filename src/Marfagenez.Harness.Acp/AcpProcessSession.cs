@@ -94,6 +94,27 @@ public sealed class AcpProcessSession : IAsyncDisposable
         catch (Win32Exception) { }
     }
 
+    internal bool VerifyDescendantProcessIdentity(int processId, DateTimeOffset expectedStartTimeUtc)
+    {
+        if (processId <= 0 || HasExited)
+            return false;
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            if (process.HasExited)
+                return false;
+            var actualStart = new DateTimeOffset(process.StartTime.ToUniversalTime());
+            if (actualStart != expectedStartTimeUtc.ToUniversalTime())
+                return false;
+            _job.VerifyMembership(process.Handle);
+            return true;
+        }
+        catch (ArgumentException) { return false; }
+        catch (InvalidOperationException) { return false; }
+        catch (Win32Exception) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
     public AcpAgentCapabilities? Capabilities { get; private set; }
     public string? SessionId => _sessionId;
     public int ProcessId => _processId;
