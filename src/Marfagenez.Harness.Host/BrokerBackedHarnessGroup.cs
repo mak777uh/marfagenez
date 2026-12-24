@@ -249,6 +249,114 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             agentId, processId, processStartedAtUtc, cancellationToken).ConfigureAwait(false);
     }
 
+    internal async Task<ReadOnlyMemory<byte>> DispatchGatewayRequestAsync(
+        string agentId,
+        ReadOnlyMemory<byte> utf8Request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        var request = BrokerGatewayPipeProtocol.ParseRequest(utf8Request);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "NO_ACTIVE_LEASE");
+
+        try
+        {
+            switch (request.Tool)
+            {
+                case BrokerOperations.TaskDescribe:
+                    if (request.Arguments.EnumerateObject().Any())
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
+
+                case BrokerOperations.EvidenceRead:
+                    if (!HasOnlyJsonProperties(request.Arguments, "sourceId", "offset", "maxBytes") ||
+                        !request.Arguments.TryGetProperty("sourceId", out var sourceId) ||
+                        sourceId.ValueKind != JsonValueKind.String ||
+                        sourceId.GetString() is not { Length: > 0 and <= 128 } ||
+                        !request.Arguments.TryGetProperty("offset", out var offset) ||
+                        !offset.TryGetInt64(out var offsetValue) || offsetValue < 0 ||
+                        !request.Arguments.TryGetProperty("maxBytes", out var maximum) ||
+                        !maximum.TryGetInt32(out var maximumBytes) ||
+                        maximumBytes is < 1 or > BrokerEvidenceSnapshotCatalog.MaximumReadBytes)
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+
+                    var evidence = await ReadEvidenceAsync(agentId, sourceId.GetString()!,
+                        offsetValue, maximumBytes, request.RequestId, cancellationToken).ConfigureAwait(false);
+                    if (evidence.Disposition is BrokerEvidenceReadDisposition.Read or BrokerEvidenceReadDisposition.Replayed)
+                    {
+                        if (evidence.Source is null)
+                            throw new InvalidDataException("Successful evidence read omitted its source descriptor.");
+                        var result = JsonSerializer.SerializeToElement(new
+                        {
+                            sourceId = evidence.Source.SourceId,
+                            contentDigest = evidence.Source.ContentDigest,
+                            byteLength = evidence.Source.ByteLength,
+                            mediaType = evidence.Source.MediaType,
+                            snapshotVersion = evidence.Source.SnapshotVersion,
+                            provenance = evidence.Source.Provenance,
+                            capturedAtUtc = evidence.Source.CapturedAtUtc,
+                            validationStatus = evidence.Source.ValidationStatus,
+                            offset = evidence.Offset,
+                            contentBase64 = Convert.ToBase64String(evidence.Content),
+                            isComplete = evidence.IsComplete,
+                            totalLength = evidence.TotalLength,
+                            isReplay = evidence.IsReplay
+                        });
+                        return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, result);
+                    }
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId,
+                        evidence.Disposition == BrokerEvidenceReadDisposition.Unavailable ? "unavailable" : "denied",
+                        evidence.Disposition switch
+                        {
+                            BrokerEvidenceReadDisposition.Denied => "EVIDENCE_READ_DENIED",
+                            BrokerEvidenceReadDisposition.Unknown => "EVIDENCE_SOURCE_UNKNOWN",
+                            BrokerEvidenceReadDisposition.Invalid => "EVIDENCE_READ_INVALID",
+                            _ => "EVIDENCE_READ_UNAVAILABLE"
+                        });
+
+                case BrokerOperations.TaskCheckpointAppend:
+                    if (!HasOnlyJsonProperties(request.Arguments, "checkpoint") ||
+                        !request.Arguments.TryGetProperty("checkpoint", out var checkpoint) ||
+                        checkpoint.ValueKind != JsonValueKind.Object)
+                        return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+
+                    var append = await AppendGatewayCheckpointAsync(
+                        agentId, request.RequestId, checkpoint, cancellationToken).ConfigureAwait(false);
+                    if (append.Disposition is BrokerLedgerDisposition.Executed or BrokerLedgerDisposition.Replayed)
+                    {
+                        if (string.IsNullOrWhiteSpace(append.ResponseJson))
+                            throw new InvalidDataException("Successful checkpoint append omitted its response.");
+                        using var response = JsonDocument.Parse(append.ResponseJson);
+                        if (response.RootElement.ValueKind != JsonValueKind.Object)
+                            throw new InvalidDataException("Checkpoint append response is not an object.");
+                        return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, response.RootElement);
+                    }
+                    return BrokerGatewayPipeProtocol.SerializeFailure(
+                        request.RequestId, "denied",
+                        append.Disposition == BrokerLedgerDisposition.Conflict
+                            ? "IDEMPOTENCY_CONFLICT"
+                            : "CHECKPOINT_APPEND_DENIED");
+
+                default:
+                    return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "UNKNOWN_TOOL");
+            }
+        }
+        catch (Exception exception) when (exception is InvalidDataException or ArgumentException or JsonException)
+        {
+            return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
+        }
+    }
+
+    private static bool HasOnlyJsonProperties(JsonElement element, params string[] allowed)
+    {
+        if (element.ValueKind != JsonValueKind.Object || !HasUniqueJsonProperties(element))
+            return false;
+        var names = new HashSet<string>(allowed, StringComparer.Ordinal);
+        return element.EnumerateObject().All(property => names.Contains(property.Name));
+    }
+
     public async Task<BrokerEvidenceReadResult> ReadEvidenceAsync(
         string agentId,
         string sourceId,
