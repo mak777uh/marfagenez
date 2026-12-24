@@ -482,7 +482,13 @@ internal static class Program
         try
         {
             var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath);
-            await ledger.RegisterRunAsync(CreateBinding(runId: "journal-run"));
+            var taskDescription = new BrokerTaskDescription(
+                "Persist a bounded task objective",
+                ["Use the broker-owned task context", "Keep evidence provenance intact"],
+                ["Description is immutable", "Harness receives exact acceptance criteria"],
+                ["Do not grant capabilities through descriptive metadata"]);
+            var expectedDescription = BrokerTaskDescriptionCodec.Serialize(taskDescription);
+            await ledger.RegisterRunAsync(CreateBinding(runId: "journal-run", taskDescription: taskDescription));
             await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = databasePath,
@@ -512,9 +518,28 @@ internal static class Program
                 return await command.ExecuteScalarAsync();
             }
 
+            Assert(string.Equals(Convert.ToString(await ScalarAsync(
+                       "SELECT description_json FROM broker_task_descriptions WHERE run_id = 'journal-run';")),
+                       expectedDescription.Json, StringComparison.Ordinal) &&
+                   string.Equals(Convert.ToString(await ScalarAsync(
+                       "SELECT description_digest FROM broker_task_descriptions WHERE run_id = 'journal-run';")),
+                       expectedDescription.Digest, StringComparison.Ordinal),
+                "Run registration stores the canonical task description and its SHA-256 digest.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                UPDATE broker_task_descriptions SET description_json = '{}'
+                WHERE run_id = 'journal-run';
+                """), "Task descriptions are immutable after run registration.");
+            await ExpectThrowsAsync<SqliteException>(() => ExecuteAsync("""
+                DELETE FROM broker_task_descriptions WHERE run_id = 'journal-run';
+                """), "Task descriptions cannot be deleted while their run provenance is retained.");
+            await ExpectThrowsAsync<ArgumentException>(() => ledger.RegisterRunAsync(
+                CreateBinding(runId: "invalid-description-run",
+                    taskDescription: new BrokerTaskDescription(" ", [], [], []))),
+                "Invalid task descriptions fail before run registration.");
+
             Assert(Convert.ToInt64(await ScalarAsync(
-                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 2,
-                "Opening the broker ledger initializes the independent task-journal schema version.");
+                "SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;")) == 3,
+                "Opening the broker ledger initializes task-journal schema v3.");
 
             await ExecuteAsync("""
                 INSERT INTO broker_task_runs
@@ -937,15 +962,15 @@ internal static class Program
                     return Convert.ToInt64(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
                 }
 
-                Assert(await ScalarLong("SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;") == 2,
-                    "A v1 task-journal schema migrates to v2.");
+                Assert(await ScalarLong("SELECT schema_version FROM broker_task_journal_meta WHERE singleton = 1;") == 3,
+                    "A v1 task-journal schema migrates through v2 to v3.");
                 Assert(await ScalarLong("SELECT COUNT(*) FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
                     "Migration creates one shared-order head for each legacy task run.");
                 Assert(await ScalarLong("SELECT legacy_event_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1 &&
                        await ScalarLong("SELECT legacy_checkpoint_count FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 1,
                     "The baseline records the exact legacy event and checkpoint counts.");
                 Assert(await ScalarLong("SELECT next_sequence FROM broker_task_journal_heads WHERE task_run_id = 'migration-task-run';") == 2,
-                    "After the first v2 append, the shared head advances from sequence one to two.");
+                    "After the first journal append, the shared head advances from sequence one to two.");
 
                 await using var hashCommand = verify.CreateCommand();
                 hashCommand.CommandText = """
@@ -1108,7 +1133,7 @@ internal static class Program
                 """;
             await using var reader = await check.ExecuteReaderAsync();
             Assert(await reader.ReadAsync() && reader.GetInt64(0) == 1 && reader.GetInt64(1) == 0,
-                "A failed migration rolls back v2 tables and retains schema-v1 metadata atomically.");
+                "A failed migration rolls back v2/v3 tables and retains schema-v1 metadata atomically.");
         }
         }
         finally
