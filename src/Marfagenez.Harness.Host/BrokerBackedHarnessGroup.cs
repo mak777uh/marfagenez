@@ -372,6 +372,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             switch (request.Tool)
             {
                 case BrokerOperations.TaskDescribe:
+                {
                     if (request.Arguments.EnumerateObject().Any())
                         return BrokerGatewayPipeProtocol.SerializeFailure(request.RequestId, "denied", "INVALID_ARGUMENTS");
 
@@ -434,6 +435,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         return BrokerGatewayPipeProtocol.SerializeFailure(
                             request.RequestId, "unavailable", "TASK_DESCRIPTION_UNAVAILABLE");
                     return BrokerGatewayPipeProtocol.SerializeSuccess(request.RequestId, describeDocument.RootElement);
+                }
 
                 case BrokerOperations.EvidenceRead:
                     if (!HasOnlyJsonProperties(request.Arguments, "sourceId", "offset", "maxBytes") ||
