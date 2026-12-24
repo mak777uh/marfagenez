@@ -38,18 +38,24 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         public async ValueTask DisposeAsync()
         {
             Cancellation.Cancel();
-            await Connection.DisposeAsync().ConfigureAwait(false);
-            if (DispatchTask is not null)
+            try
             {
-                try
+                await Connection.DisposeAsync().ConfigureAwait(false);
+                if (DispatchTask is not null)
                 {
-                    await DispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
-                {
+                    try
+                    {
+                        await DispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
+                    {
+                    }
                 }
             }
-            Cancellation.Dispose();
+            finally
+            {
+                Cancellation.Dispose();
+            }
         }
     }
     private readonly SemaphoreSlim _gate = new(1, 1);
