@@ -1667,6 +1667,15 @@ internal static class Program
         }
         Assert(dispatched.Count == 1, "Unknown tool names never reach the trusted dispatcher.");
 
+        var invalidArguments = await server.HandleMessageAsync(
+            "{\\"jsonrpc\\":\\"2.0\\",\\"id\\":6,\\"method\\":\\"tools/call\\",\\"params\\":{\\"name\\":\\"evidence.read\\",\\"arguments\\":{\\"sourceId\\":\\"source-1\\",\\"offset\\":0,\\"maxBytes\\":128,\\"path\\":\\"C:/secret\\"}}}");
+        using (var document = JsonDocument.Parse(invalidArguments!))
+        {
+            Assert(document.RootElement.GetProperty("result").GetProperty("isError").ValueKind == JsonValueKind.True,
+                "Evidence tool calls reject unknown argument properties before dispatch.");
+        }
+        Assert(dispatched.Count == 1, "Invalid tool arguments never reach the trusted dispatcher.");
+
         var notification = await server.HandleMessageAsync(
             "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
         Assert(notification is null, "JSON-RPC notifications do not produce responses.");
