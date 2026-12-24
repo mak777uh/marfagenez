@@ -685,7 +685,7 @@ internal static class Program
                 ("$canonical", new string('b', 64)),
                 ("$zero", new string('0', 64)),
                 ("$event", new string('c', 64))),
-                "The v1 checkpoint table is frozen after schema-v2 migration.");
+                "The v1 checkpoint table remains frozen after migration to schema v3.");
             await ExecuteAsync("""
                 INSERT INTO broker_task_file_claims
                     (task_run_id, path_key, display_path, agent_id, claim_mode, created_at_utc)
@@ -727,7 +727,7 @@ internal static class Program
                 VALUES ('taskrun-1', 3, 'TASK_STATE_CHANGED', 'agent-main', 'Active', 'Verifying',
                         $digest, '2026-12-23T00:03:00Z', $zero, $event);
                 """, ("$digest", Digest), ("$zero", new string('0', 64)), ("$event", new string('d', 64))),
-                "The v1 event table is frozen after schema-v2 migration.");
+                "The v1 event table remains frozen after migration to schema v3.");
             await ExecuteAsync("""
                 UPDATE broker_task_runs SET state = 'Completed', revision = 4,
                     updated_at_utc = '2026-12-23T00:04:00Z'
