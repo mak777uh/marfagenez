@@ -119,6 +119,7 @@ switch ($Command) {
             }
         }
         $gatewayPackageRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('marfagenez-mcp-gateway-' + [guid]::NewGuid().ToString('N'))
+        $previousGatewayPackage = $env:MFZ_TEST_MCP_GATEWAY_PACKAGE
         try {
             & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot -OutputPath $gatewayPackageRoot
             Assert-Condition ($?) 'MCP gateway transport tests and self-contained publish passed.'
@@ -138,7 +139,12 @@ switch ($Command) {
             Assert-Condition ($?) 'EXP-001 deterministic regenerative-closure model and analytic recovery tests passed.'
         }
         finally {
-            Remove-Item Env:MFZ_TEST_MCP_GATEWAY_PACKAGE -ErrorAction SilentlyContinue
+            if ($null -eq $previousGatewayPackage) {
+                Remove-Item Env:MFZ_TEST_MCP_GATEWAY_PACKAGE -ErrorAction SilentlyContinue
+            }
+            else {
+                $env:MFZ_TEST_MCP_GATEWAY_PACKAGE = $previousGatewayPackage
+            }
             if (Test-Path -LiteralPath $gatewayPackageRoot -PathType Container) {
                 Remove-Item -LiteralPath $gatewayPackageRoot -Recurse -Force -ErrorAction SilentlyContinue
             }
