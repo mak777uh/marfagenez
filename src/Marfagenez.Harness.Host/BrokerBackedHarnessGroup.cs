@@ -40,10 +40,13 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
                 return;
-            Cancellation.Cancel();
+            List<Exception>? failures = null;
             try
             {
-                await Connection.DisposeAsync().ConfigureAwait(false);
+                try { Cancellation.Cancel(); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
+                try { await Connection.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception exception) { (failures ??= []).Add(exception); }
                 if (DispatchTask is not null)
                 {
                     try
@@ -53,12 +56,18 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
                     {
                     }
+                    catch (Exception exception)
+                    {
+                        (failures ??= []).Add(exception);
+                    }
                 }
             }
             finally
             {
                 Cancellation.Dispose();
             }
+            if (failures is not null)
+                throw new AggregateException("Gateway runtime cleanup encountered errors.", failures);
         }
     }
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -1129,9 +1138,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         _packageSids.Clear();
         var gateways = _gatewayRuntimes.Values.ToArray();
         _gatewayRuntimes.Clear();
-        foreach (var gateway in gateways)
-            gateway.Cancellation.Cancel();
         List<Exception>? errors = null;
+        foreach (var gateway in gateways)
+        {
+            try { gateway.Cancellation.Cancel(); }
+            catch (Exception exception) { (errors ??= []).Add(exception); }
+        }
         foreach (var pair in sessions)
         {
             try
