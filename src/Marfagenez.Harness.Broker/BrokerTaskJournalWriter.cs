@@ -115,7 +115,7 @@ public sealed partial class BrokerIdempotencyLedger
                         throw new InvalidOperationException("Task journal head changed during checkpoint append.");
                 }
 
-                var quota = await ReadTaskCheckpointQuotaAsync(
+                var quota = await ReadOperationQuotaAsync(
                     connection, transaction, wireRequest, token);
                 return JsonSerializer.Serialize(new
                 {
