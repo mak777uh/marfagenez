@@ -48,6 +48,22 @@ switch ($Command) {
             'scripts/inventory-native-harnesses.ps1', 'global.json', 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj', 'src/Marfagenez.CodeIntelligence/Program.cs', 'src/Marfagenez.CodeIntelligence/Models.cs', 'src/Marfagenez.CodeIntelligence/WindowsFileGuard.cs', 'src/Marfagenez.CodeIntelligence/WorkspaceScanner.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexStore.cs', 'src/Marfagenez.CodeIntelligence/CSharpIndexer.cs', 'src/Marfagenez.CodeIntelligence/CodeIndexMcpServer.cs', 'tests/Marfagenez.CodeIntelligence.Tests/Marfagenez.CodeIntelligence.Tests.csproj', 'tests/Marfagenez.CodeIntelligence.Tests/Program.cs', 'src/Marfagenez.CodeIntelligence/packages.lock.json', 'tests/Marfagenez.CodeIntelligence.Tests/packages.lock.json', 'src/Marfagenez.Harness.Broker/Marfagenez.Harness.Broker.csproj', 'src/Marfagenez.Harness.Broker/BrokerAuthorization.cs', 'src/Marfagenez.Harness.Broker/BrokerWireCodec.cs', 'src/Marfagenez.Harness.Broker/BrokerIdempotencyLedger.cs', 'src/Marfagenez.Harness.Broker/BrokerRunAuthorityStore.cs', 'src/Marfagenez.Harness.Broker/BrokerRunLifecycleAudit.cs', 'src/Marfagenez.Harness.Broker/BrokerOutbox.cs', 'src/Marfagenez.Harness.Broker/BrokerOutboxAudit.cs', 'src/Marfagenez.Harness.Broker/BrokerOutboxDispatchJournal.cs', 'src/Marfagenez.Harness.Broker/BrokerEvidenceSnapshotCatalog.cs', 'src/Marfagenez.Harness.Broker/BrokerEvidenceSnapshotStore.cs', 'src/Marfagenez.Harness.Broker/BrokerArtifactQuarantine.cs', 'src/Marfagenez.Harness.Broker/BrokerArtifactQuarantineStore.cs', 'src/Marfagenez.Harness.Broker/WindowsRelativeOpenProbe.cs', 'spec/ARTIFACT-QUARANTINE-CONTRACT.md', 'spec/WINDOWS-HANDLE-ARTIFACT-STORE-DESIGN.md', 'spec/WINDOWS-HARNESS-ISOLATION-DESIGN.md', 'spec/WINDOWS-APPCONTAINER-PROBE.md', 'spec/WINDOWS-APPCONTAINER-NETWORK-PROBE-DESIGN.md', 'spec/WINDOWS-JOB-TREE-LIFECYCLE-PROBE.md', 'src/Marfagenez.WindowsIsolation.Probe/Marfagenez.WindowsIsolation.Probe.csproj', 'src/Marfagenez.WindowsIsolation.Probe/Program.cs', 'src/Marfagenez.WindowsIsolation.Probe/WorkspaceAclProbe.cs', 'src/Marfagenez.WindowsIsolation.Probe/AppContainerPipeProbe.cs', 'src/Marfagenez.WindowsIsolation.Probe/JobTreeProbe.cs', 'scripts/verify-windows-isolation-probe.ps1', 'src/Marfagenez.Harness.Broker/BrokerResponseCodec.cs', 'src/Marfagenez.Harness.Broker/Properties/AssemblyInfo.cs', 'src/Marfagenez.Harness.Broker/packages.lock.json', 'tests/Marfagenez.Harness.Broker.Tests/Marfagenez.Harness.Broker.Tests.csproj', 'tests/Marfagenez.Harness.Broker.Tests/Program.cs', 'tests/Marfagenez.Harness.Broker.Tests/packages.lock.json', 'scripts/verify-harness-broker.ps1')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $required) -PathType Leaf) "Required project file exists: $required"
         }
+        foreach ($requiredWorkbench in @(
+            'src/Marfagenez.Workbench/Marfagenez.Workbench.csproj',
+            'src/Marfagenez.Workbench/Program.cs',
+            'tests/Marfagenez.Workbench.Tests/Marfagenez.Workbench.Tests.csproj',
+            'tests/Marfagenez.Workbench.Tests/Program.cs',
+            'tests/Marfagenez.RoleScenarios/Marfagenez.RoleScenarios.csproj',
+            'tests/Marfagenez.RoleScenarios/Program.cs',
+            'scripts/verify-workbench.ps1',
+            'spec/WORKBENCH-V0-CONTRACT.md',
+            'spec/MATHGRAPH-V0.md',
+            'spec/PUBLICATION-EVIDENCE-GRAPH-V0.md',
+            'spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md')) {
+            Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $requiredWorkbench) -PathType Leaf) "Required Workbench file exists: $requiredWorkbench"
+        }
+        & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Workbench and role-scenario tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-fixtures.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Open code-intelligence fixture corpus and SHA-256 pins are valid.'
         & (Join-Path $repoRoot 'scripts/verify-code-donor-ledger.ps1') -RepoRoot $repoRoot
