@@ -36,6 +36,8 @@ internal static class Program
         }
         if (args.Length > 0 && args[0] == "--mock-broker-pipe-child")
         {
+            File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-diagnostic.txt"),
+                "child-started:" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
             var pipeName = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE");
             var nonce = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE");
             var result = !string.IsNullOrWhiteSpace(pipeName) && !string.IsNullOrWhiteSpace(nonce)
@@ -1027,7 +1029,12 @@ internal static class Program
             var diagnostic = File.Exists(diagnosticPath)
                 ? File.ReadAllText(diagnosticPath)
                 : "<broker pipe child did not publish a diagnostic>";
-            throw new TimeoutException("Broker pipe descendant did not connect: " + diagnostic, failure);
+            var launchPath = Path.Combine(pipeWorkspace, "broker-pipe-child-launched.txt");
+            var launchDiagnostic = File.Exists(launchPath)
+                ? File.ReadAllText(launchPath)
+                : "<broker pipe child was not launched by the ACP fixture>";
+            throw new TimeoutException("Broker pipe descendant did not connect: " + diagnostic +
+                "; launch=" + launchDiagnostic, failure);
         }
         await using var authenticatedConnection = authenticated;
         Assert(authenticatedConnection.Peer.ProcessId == expectedGatewayPid &&
@@ -1822,6 +1829,9 @@ internal static class Program
                             ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
                         MockChildProcesses.Add(brokerClient);
                         pipePeerProcessId = brokerClient.Id;
+                        File.WriteAllText(Path.Combine(message.GetProperty("params").GetProperty("cwd").GetString()!,
+                            "broker-pipe-child-launched.txt"),
+                            brokerClient.Id.ToString(CultureInfo.InvariantCulture) + ":" + childExecutable);
                         brokerClient.StandardInput.Close();
                         _ = brokerClient.StandardOutput.ReadToEndAsync();
                         _ = brokerClient.StandardError.ReadToEndAsync();
