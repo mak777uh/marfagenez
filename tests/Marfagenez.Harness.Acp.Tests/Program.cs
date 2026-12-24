@@ -34,6 +34,14 @@ internal static class Program
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
             return 0;
         }
+        if (args.Length > 0 && args[0] == "--mock-broker-pipe-child")
+        {
+            var pipeName = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE");
+            var nonce = Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE");
+            return !string.IsNullOrWhiteSpace(pipeName) && !string.IsNullOrWhiteSpace(nonce)
+                ? await ConnectBrokerPipeForTestAsync(pipeName, nonce).ConfigureAwait(false)
+                : 98;
+        }
         if (!OperatingSystem.IsWindows())
             return 2;
 
@@ -1589,12 +1597,21 @@ internal static class Program
             return 0;
         }
         if (mode == "idle" &&
-            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 } pipeName &&
-            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE") is { Length: > 0 } pipeNonce)
+            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 } &&
+            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE") is { Length: > 0 })
         {
-            var pipeResult = await ConnectBrokerPipeForTestAsync(pipeName, pipeNonce).ConfigureAwait(false);
-            if (pipeResult != 0)
-                return pipeResult;
+            var executable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("The mock ACP apphost path is unavailable.");
+            var childStart = new ProcessStartInfo(executable)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Environment.CurrentDirectory
+            };
+            childStart.ArgumentList.Add("--mock-broker-pipe-child");
+            var child = Process.Start(childStart)
+                ?? throw new InvalidOperationException("The mock broker pipe descendant did not start.");
+            MockChildProcesses.Add(child);
         }
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
