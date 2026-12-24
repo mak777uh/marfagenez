@@ -906,15 +906,19 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
         catch (Exception failure)
         {
+            var diagnostic = ReadBoundedGatewayDiagnostic(pending.DiagnosticPath);
             try
             {
                 await DisposePendingGatewayAsync(pending).ConfigureAwait(false);
             }
             catch (Exception cleanup)
             {
-                throw new AggregateException("Gateway accept failed and pending endpoint cleanup also failed.", failure, cleanup);
+                throw new AggregateException(
+                    "Gateway accept failed; gateway-diagnostic=" + diagnostic +
+                    "; pending endpoint cleanup also failed.", failure, cleanup);
             }
-            throw;
+            throw new InvalidOperationException(
+                "Gateway authenticated pipe accept failed; gateway-diagnostic=" + diagnostic, failure);
         }
 
         GatewayRuntime? runtime = null;
