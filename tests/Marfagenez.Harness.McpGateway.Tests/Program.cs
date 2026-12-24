@@ -46,6 +46,10 @@ internal static class Program
                     "Gateway client sends the versioned nonce handshake.");
             }
             await WriteFrameAsync(server, """{"version":1,"accepted":true}""").ConfigureAwait(false);
+            using (var ready = JsonDocument.Parse(await ReadFrameAsync(server, 4096).ConfigureAwait(false)))
+                Assert(ready.RootElement.GetProperty("version").GetInt32() == 1 &&
+                       ready.RootElement.GetProperty("ready").GetBoolean(),
+                    "Gateway client signals readiness only after MCP initialization and tool discovery.");
 
             var requestBytes = await ReadFrameAsync(server, BrokerGatewayPipeProtocol.MaximumMessageBytes)
                 .ConfigureAwait(false);
@@ -59,6 +63,7 @@ internal static class Program
         });
 
         await using var client = await BrokerGatewayPipeClient.ConnectAsync(pipeName, nonce).ConfigureAwait(false);
+        await client.MarkReadyAsync().ConfigureAwait(false);
         using var arguments = JsonDocument.Parse("""{"sourceId":"source-1","offset":0,"maxBytes":128}""");
         var result = await client.CallAsync("evidence.read", arguments.RootElement).ConfigureAwait(false);
         Assert(result.GetProperty("content").GetString() == "evidence",
@@ -76,6 +81,7 @@ internal static class Program
             await server.WaitForConnectionAsync().ConfigureAwait(false);
             _ = await ReadFrameAsync(server, 4096).ConfigureAwait(false);
             await WriteFrameAsync(server, """{"version":1,"accepted":true}""").ConfigureAwait(false);
+            _ = await ReadFrameAsync(server, 4096).ConfigureAwait(false);
             var request = BrokerGatewayPipeProtocol.ParseRequest(
                 await ReadFrameAsync(server, BrokerGatewayPipeProtocol.MaximumMessageBytes).ConfigureAwait(false));
             await WriteFrameAsync(server,
@@ -84,6 +90,7 @@ internal static class Program
         });
 
         await using var client = await BrokerGatewayPipeClient.ConnectAsync(pipeName, nonce).ConfigureAwait(false);
+        await client.MarkReadyAsync().ConfigureAwait(false);
         using var arguments = JsonDocument.Parse("{}");
         await ExpectThrowsAsync<BrokerGatewayToolException>(
             () => client.CallAsync("task.describe", arguments.RootElement),
@@ -101,6 +108,7 @@ internal static class Program
             await server.WaitForConnectionAsync().ConfigureAwait(false);
             _ = await ReadFrameAsync(server, 4096).ConfigureAwait(false);
             await WriteFrameAsync(server, """{"version":1,"accepted":true}""").ConfigureAwait(false);
+            _ = await ReadFrameAsync(server, 4096).ConfigureAwait(false);
             _ = BrokerGatewayPipeProtocol.ParseRequest(
                 await ReadFrameAsync(server, BrokerGatewayPipeProtocol.MaximumMessageBytes).ConfigureAwait(false));
             using var result = JsonDocument.Parse("{}");
@@ -110,6 +118,7 @@ internal static class Program
         });
 
         await using var client = await BrokerGatewayPipeClient.ConnectAsync(pipeName, nonce).ConfigureAwait(false);
+        await client.MarkReadyAsync().ConfigureAwait(false);
         using var arguments = JsonDocument.Parse("{}");
         await ExpectThrowsAsync<InvalidDataException>(
             () => client.CallAsync("task.describe", arguments.RootElement),
