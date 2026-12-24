@@ -429,6 +429,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Remove(pair.Key);
                     _packageSids.Remove(pair.Key);
+                    if (_gatewaySessions.Remove(pair.Key, out var staleGateway))
+                        await staleGateway.DisposeAsync().ConfigureAwait(false);
                 }
             }
             catch
@@ -578,6 +580,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, stale, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Remove(agentId);
                     _packageSids.Remove(agentId);
+                    if (_gatewaySessions.Remove(agentId, out var staleGateway))
+                        await staleGateway.DisposeAsync().ConfigureAwait(false);
                 }
                 catch
                 {
