@@ -922,9 +922,28 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             _gate.Release();
         }
+        Exception? gatewayFailure = null;
         if (gatewayRuntime is not null)
-            await gatewayRuntime.DisposeAsync().ConfigureAwait(false);
-        await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
+        {
+            try
+            {
+                await gatewayRuntime.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                gatewayFailure = exception;
+            }
+        }
+        try
+        {
+            await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception stopFailure) when (gatewayFailure is not null)
+        {
+            throw new AggregateException("Gateway disposal and worker process stop both failed.", gatewayFailure, stopFailure);
+        }
+        if (gatewayFailure is not null)
+            throw new InvalidOperationException("Gateway disposal failed after the worker process was stopped.", gatewayFailure);
     }
     public async ValueTask DisposeAsync()
     {
