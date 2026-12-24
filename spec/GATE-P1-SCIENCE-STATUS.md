@@ -16,3 +16,5 @@
 | S10 cold-start/restart/role acceptance | **для single-agent фазы готово** | role scenario reopen/DB persistence, кабинеты/роли; реальные внешние harnesses — после single-agent фазы |
 
 **Итог:** Gate P1-science **закрыт для single-agent фазы (DEC-0016)**. Доказательства: 82 Workbench + 57 role scenario + 60 stress checks, `run.ps1 verify` exit 0 (hardened security/ACP tests вынесены в optional profile per DEC-0006). Внешние harnesses, MCP stdio, реальные эксперименты и production-наполнение MathGraph остаются за рамками этой фазы; следующий шаг — отчёт владельцу и совместное решение о математике/дальнейшей доработке.
+
+**Обновление 2026-12-24 (после отчёта):** владелец выбрал строить **нормальный научный контур**, а не остановиться на минимальном single-agent Gate. Актуальная очищенная очередь — `GOAL-QUEUE.md` (C1–C10), новый аудит — `audits/2026-12-24-normal-contour-next-audit-brief.md`. Следующий Gate — **Gate Normal Contour** (C1–C9); математика/наполнение MathGraph после него и решения владельца.
