@@ -138,3 +138,6 @@ The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `e
 - Windows ACP tests cover initialize, the exact tool list, dispatch allowlisting, notification behavior, duplicate-key rejection, malformed JSON and oversize messages.
 
 **Explicitly not complete:** this class is not a standalone executable, does not own stdio or named-pipe framing, does not authenticate a peer, does not activate a pending connection after lease issuance, and has no production dispatcher. It must only be placed behind the authenticated per-agent transport. No ACP `mcpServers` registration is enabled by this change.
+
+
+A separate `BrokerNamedPipeRpcServer` framing loop is also implemented. It accepts only an already-authenticated duplex stream, processes one request at a time, enforces 1 MiB request/response bounds, rejects empty/partial/oversize frames, uses a bounded per-request cancellation timeout, and emits newline-delimited responses. The caller must delay starting this loop until actor lease issuance and current-authority verification. It is not yet wired to `BrokerNamedPipeEndpoint` or the supervisor, and it does not replace `BrokerWireCodec`/`BrokerResponseCodec` validation in the future dispatcher.
