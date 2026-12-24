@@ -25,7 +25,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         BrokerNamedPipeEndpoint Endpoint,
         CancellationTokenSource AcceptCancellation,
         Task<BrokerNamedPipeConnection> AcceptTask,
-        AcpLaunchSpec LaunchSpec);
+        AcpLaunchSpec LaunchSpec,
+        string DiagnosticPath);
 
     private sealed class GatewayRuntime(
         BrokerNamedPipeConnection connection,
@@ -817,6 +818,24 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             throw new AggregateException(message, new[] { startFailure }.Concat(cleanupFailures));
     }
 
+    private static string ReadBoundedGatewayDiagnostic(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return "<no-diagnostic-file>";
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var length = (int)Math.Min(stream.Length, 4096);
+            var bytes = new byte[length];
+            var read = stream.Read(bytes, 0, bytes.Length);
+            return Encoding.UTF8.GetString(bytes, 0, read).Replace("\r", " ").Replace("\n", " | ");
+        }
+        catch (Exception exception)
+        {
+            return "<diagnostic-read-failed:" + exception.GetType().Name + ">";
+        }
+    }
+
     private async Task<PendingGateway?> PrepareGatewayAsync(
         string agentId,
         AcpLaunchSpec launchSpec,
@@ -855,7 +874,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             acceptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
                 _monitorCancellation.Token, cancellationToken);
             var acceptTask = endpoint.AcceptAuthenticatedClientAsync(acceptCancellation.Token);
-            return new PendingGateway(endpoint, acceptCancellation, acceptTask, configuredLaunchSpec);
+            return new PendingGateway(endpoint, acceptCancellation, acceptTask, configuredLaunchSpec,
+                Path.Combine(staged.StagedDirectory, "gateway.diagnostic.log"));
         }
         catch (Exception failure)
         {
@@ -906,7 +926,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 agentId, connection.Peer, cancellationToken).ConfigureAwait(false);
             if (peerFailure is not null)
                 throw new UnauthorizedAccessException(
-                    "Accepted Gateway connection is not bound to the active broker lease: " + peerFailure);
+                    "Accepted Gateway connection is not bound to the active broker lease: " + peerFailure +
+                    "; gateway-diagnostic=" + ReadBoundedGatewayDiagnostic(pending.DiagnosticPath));
 
             _group.CompletePendingGatewayIdentityWindow(agentId);
             runtime = new GatewayRuntime(
