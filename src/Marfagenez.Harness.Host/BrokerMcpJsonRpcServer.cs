@@ -177,8 +177,8 @@ public sealed class BrokerMcpJsonRpcServer
             name = "evidence.read",
             description = "Read a bounded slice from an immutable, allowlisted evidence snapshot.",
             inputSchema = ObjectSchema(
-                [("sourceId", StringSchema(128)), ("offset", IntegerSchema(0, int.MaxValue)),
-                 ("maxBytes", IntegerSchema(1, 1_048_576))],
+                [("sourceId", StringSchema(128)), ("offset", IntegerSchema(0L, long.MaxValue)),
+                 ("maxBytes", IntegerSchema(1L, 1_048_576L))],
                 ["sourceId", "offset", "maxBytes"])
         },
         new
@@ -238,7 +238,7 @@ public sealed class BrokerMcpJsonRpcServer
     private static object StringSchema(int maximumLength) =>
         new { type = "string", minLength = 1, maxLength = maximumLength };
 
-    private static object IntegerSchema(int minimum, int maximum) =>
+    private static object IntegerSchema(long minimum, long maximum) =>
         new { type = "integer", minimum, maximum };
 
     private static string WriteResult(JsonElement id, object result) =>
