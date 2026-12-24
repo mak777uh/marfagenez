@@ -48,6 +48,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     public async Task<HarnessAgentSnapshot> StartMainAsync(
         AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default)
     {
+        var appContainerContext = launchSpec?.AppContainerContext;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -82,6 +83,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         finally
         {
             _gate.Release();
+            if (_disposed)
+                appContainerContext?.Dispose();
         }
     }
 
@@ -89,14 +92,21 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
         CancellationToken cancellationToken = default)
     {
+        var appContainerContext = launchSpec?.AppContainerContext;
         if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
+        {
+            appContainerContext?.Dispose();
             throw new ArgumentOutOfRangeException(nameof(role), "A valid non-Main worker role is required.");
+        }
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
             if (!_actorSessions.ContainsKey(_task.MainAgentId))
+            {
+                appContainerContext?.Dispose();
                 throw new InvalidOperationException("A broker-backed worker requires an active leased Main agent.");
+            }
             var snapshot = await _group.StartWorkerAsync(agentId, role, _task.MainAgentId, launchSpec,
                 workingDirectory, cancellationToken).ConfigureAwait(false);
             try
@@ -127,6 +137,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         finally
         {
             _gate.Release();
+            if (_disposed)
+                appContainerContext?.Dispose();
         }
     }
 
