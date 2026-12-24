@@ -251,6 +251,23 @@ MCP tool surface сейчас очень мала:
 Текущий master SHA: `5d8b306e4a270069129009051b80b32e2fd48327`. Для него найден успешный run [51516834097](https://github.com/mak777uh/marfagenez/actions/runs/51516834097). Workflow вызывает `run.ps1 verify`.
 
 Важно: `windows-latest` — это hosted Windows runner. Это не локальная приёмка на пользовательской Windows 11. Сам репозиторий корректно запрещает превращать отсутствие локального теста в PASS.
+### 2.10. Windows boundary и H4
+
+H4 нельзя считать закрытым. В системе уже есть AppContainer, Job Objects, ACL, peer identity и handle-relative storage probes, но это отдельные механизмы с разной доказательной силой:
+
+- Job Object ограничивает process tree и ресурсы, но сам по себе не является sandbox.
+- AppContainer задаёт restricted token/capabilities, но его реальная изоляция зависит от ACL, разрешённых объектов и сетевой политики.
+- Named-pipe peer check подтверждает PID, process start time, package SID и членство в конкретном Job Object для тестируемого пути; он не доказывает все варианты pipe squatting, cross-run replay и hostile same-user поведения.
+- В текущем ACP launch path остаётся важный вопрос о моменте назначения Job Object: если процесс сначала запускается, а затем присоединяется к Job, до назначения существует окно. Для unattended/untrusted режима нужен проверенный launch path вида create suspended → assign Job/limits → resume (или эквивалент с тем же доказательством).
+- Network-denial probes в плане ещё не дают полноценного доказательства: inconclusive timeout без positive control не равен доказанному запрету соединения.
+- Последний master commit усилил защиту handle-relative reads от reparse points и hardlinks; это не закрывает автоматически ADS, все TOCTOU/rename варианты и crash-safe filesystem publication.
+- Для memory pressure есть отдельный runtime тестовый пробел; CPU/time/disk/I/O aggregate quotas также нельзя объявлять принятыми без тестов.
+
+Поэтому write/execute capabilities и unattended execution должны оставаться закрытыми до H4 acceptance. Текущий CI runner и mock peer не заменяют adversarial tests на применимой Windows конфигурации.
+
+### 2.11. Agent-facing terminal ещё не является законченным продуктом
+
+`run.ps1` сейчас предоставляет `verify`, `doctor` и `code` entrypoints. Это полезный engineering/operator CLI, но это не role-scoped рабочий терминал агентов. В активном контуре пока нет единого `agent/workspace/task` command surface, из которого Main и workers могли бы получить bootstrap, inbox, board, ownership и handoff. Поэтому наличие Code Intelligence CLI/MCP нельзя приравнивать к наличию рабочего места команды.
 
 ---
 
@@ -679,7 +696,7 @@ MCP подходит для `workspace.bootstrap`, code/math/evidence tools, mai
 
 Текущий MCP gateway уже имеет правильную идею: агент не присылает сам себе task ID, agent ID или permission grant; доверенный host связывает конкретное соединение с агентом и run. Нужно закончить live wiring и расширять API осознанно.
 
-MCP Tasks extension описывает асинхронные длительные вызовы с durable task handle, `tasks/get`, `tasks/update`, `tasks/cancel`. В текущей спецификации это отдельное расширение; использовать как улучшение отдельных долгих вызовов, но не переносить в него всю доменную модель Marfagenez. [MCP Tasks overview](https://tasks.extensions.modelcontextprotocol.io/), [specification](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks).
+MCP Tasks extension описывает асинхронные длительные вызовы с durable task handle, `tasks/get`, `tasks/update`, `tasks/cancel`. На странице спецификации 2026-07-28 расширение помечено как Draft; использовать его только как потенциальное улучшение отдельных долгих вызовов, но не переносить в него всю доменную модель Marfagenez. [MCP Tasks overview](https://tasks.extensions.modelcontextprotocol.io/), [specification](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks).
 
 ### 7.3. A2A — хороший внешний ориентир, но не внутренняя база истины
 
