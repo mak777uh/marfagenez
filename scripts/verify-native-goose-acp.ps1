@@ -30,6 +30,13 @@ try {
     Write-Host "[INFO] Running Goose $version ACP smoke in a zero-capability AppContainer."
     & dotnet run --project $project --configuration Release --no-restore -- --real-acp-smoke $executable
     if ($LASTEXITCODE -ne 0) { throw "Goose ACP smoke failed with exit code $LASTEXITCODE." }
+
+    $gatewayPackage = $env:MFZ_TEST_MCP_GATEWAY_PACKAGE
+    if ([string]::IsNullOrWhiteSpace($gatewayPackage) -or -not (Test-Path -LiteralPath $gatewayPackage -PathType Container)) {
+        throw 'Published MCP Gateway package path is required for real Goose Gateway conformance.'
+    }
+    & dotnet run --project $project --configuration Release --no-restore -- --real-goose-gateway-smoke $executable $gatewayPackage
+    if ($LASTEXITCODE -ne 0) { throw "Real Goose MCP Gateway smoke failed with exit code $LASTEXITCODE." }
 }
 finally {
     if (Test-Path -LiteralPath $temporaryRoot) {
