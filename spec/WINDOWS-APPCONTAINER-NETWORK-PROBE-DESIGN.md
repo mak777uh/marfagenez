@@ -1,6 +1,6 @@
 # AppContainer network-isolation probe design
 
-**Status: design only. No network-denial result is claimed by the current launcher.**
+**Status: N1 runtime instrumentation added; exact policy result remains pending Windows CI. N2 remains design-only. No network-denial result is claimed.**
 
 ## Why this is a separate acceptance surface
 
@@ -57,4 +57,4 @@ The eventual ACP integration must preserve the same policy: no network capabilit
 
 ## Current implementation boundary
 
-The current repository probe still has no network test and makes no network-denial claim. This document is a test design, not an implementation or H4 approval.
+The Windows isolation probe now includes an N1 attempt against a parent-owned 127.0.0.1 listener. The parent first completes a positive-control connection; the child records `CONNECTED`, `SOCKET_ERROR` plus the numeric socket error, or `TIMEOUT`; the parent independently checks whether a connection was queued. The script fails if the child connected or the parent accepted a child connection. A non-connect outcome is reported as an observation only: timeout, refusal or other socket error is not automatically classified as policy denial. Only an explicit `WSAEACCES` / `SocketError.AccessDenied` with positive control and no accepted child connection may support the narrow N1 denial claim. Exact-head Windows CI must still establish the actual outcome. N2 remains design-only; no external egress-denial claim or H4 approval is made.
