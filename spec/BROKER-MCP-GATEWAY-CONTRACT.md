@@ -141,3 +141,13 @@ The v1 stdio MCP server shape uses `name`, `command`, `args` and `env`, where `e
 
 
 A separate `BrokerNamedPipeRpcServer` framing loop is also implemented. It accepts only an already-authenticated duplex stream, processes one request at a time, enforces 1 MiB request/response bounds, rejects empty/partial/oversize frames, uses a bounded per-request cancellation timeout, and emits newline-delimited responses. The caller must delay starting this loop until actor lease issuance and current-authority verification. It is not yet wired to `BrokerNamedPipeEndpoint` or the supervisor, and it does not replace `BrokerWireCodec`/`BrokerResponseCodec` validation in the future dispatcher.
+
+
+## Two-phase gateway bootstrap (2026-12-24)
+
+ACP may launch an MCP stdio child during `session/new`, while the broker actor lease is issued only after native session creation returns. Requiring a live lease during the initial pipe handshake creates a bootstrap deadlock/retry race. The Host now separates two checks:
+
+1. `VerifyGatewayPeerIdentityAsync` is pre-lease transport authentication only: it compares the OS-observed AppContainer package SID with the package SID supplied by the trusted launch context and verifies the PID/start-time tuple is a descendant of the exact owning ACP Job Object. It grants no tool authority.
+2. The accepted connection remains pending. Before any RPC dispatch, the Host must call `VerifyGatewayPeerAsync` again after actor-session issuance; this checks current live lease/process identity and the package SID recorded for the agent.
+
+The Windows integration fixture now makes the ACP `session/new` handler wait for the MCP child to complete its nonce handshake, proving that the identity phase can finish before `session/new` returns. It then verifies the post-lease activation check separately. The actual production endpoint-to-RPC loop orchestration remains to be wired; no tool dispatch is permitted during the pending phase.
