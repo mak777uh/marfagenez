@@ -322,7 +322,11 @@ public static partial class WorkbenchCli
 
     private static void RequireMainActor(SqliteConnection connection, Dictionary<string, string> options)
     {
-        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet)) return;
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet))
+        {
+            if (options.ContainsKey("system") || string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase)) return;
+            throw new InvalidOperationException("explicit actor required: --cabinet CABINET or --system / MZF_ACTOR=system");
+        }
         var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
         if (row is null) throw new ArgumentException("actor cabinet not found");
         if (!string.Equals((string)row[0]!, "main", StringComparison.OrdinalIgnoreCase))
@@ -331,7 +335,11 @@ public static partial class WorkbenchCli
 
     private static void RequireRoleActor(SqliteConnection connection, Dictionary<string, string> options, params string[] allowedRoles)
     {
-        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet)) return;
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet))
+        {
+            if (options.ContainsKey("system") || string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase)) return;
+            throw new InvalidOperationException("explicit actor required: --cabinet CABINET or --system / MZF_ACTOR=system");
+        }
         var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
         if (row is null) throw new ArgumentException("actor cabinet not found");
         var role = (string)row[0]!;

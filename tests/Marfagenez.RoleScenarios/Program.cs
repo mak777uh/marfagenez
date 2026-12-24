@@ -1,5 +1,6 @@
 using Marfagenez.Workbench;
 
+Environment.SetEnvironmentVariable("MZF_ACTOR", "system");
 var root = Path.Combine(Path.GetTempPath(), "mzf-role-scenario-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 var db = Path.Combine(root, "workbench.db");

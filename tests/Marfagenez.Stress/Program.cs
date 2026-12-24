@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Marfagenez.Workbench;
 
+Environment.SetEnvironmentVariable("MZF_ACTOR", "system");
 var repoRoot = FindRepoRoot();
 var exePath = Path.Combine(repoRoot, "src", "Marfagenez.Workbench", "bin", "Release", "net10.0", "win-x64", "Marfagenez.Workbench.exe");
 if (!File.Exists(exePath)) throw new FileNotFoundException("Workbench exe not built", exePath);
@@ -17,6 +18,8 @@ var timings = new Dictionary<string, List<double>>();
 try
 {
     Check("init", Run("init", "--db", db) == 0);
+    var noActor = RunProcess(exePath, new[] { "goal", "add", "No actor", "--db", db }, new Dictionary<string, string> { ["MZF_ACTOR"] = "" });
+    Check("mutation without actor rejected", noActor.code == 1 && Contains(noActor.output, "explicit actor required"));
     foreach (var (id, role) in new[] { ("cab-main", "main"), ("cab-math", "mathematician"), ("cab-lit", "literature"), ("cab-lab", "lab") })
         Check("cabinet " + id, Run("cabinet", "create", id, "--role", role, "--id", id, "--db", db) == 0);
     Check("goal", Run("goal", "add", "Stress cycle", "--id", "g-stress", "--priority", "1", "--db", db) == 0);

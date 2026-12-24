@@ -42,8 +42,8 @@
 - `lit validate` исправлен: `accepted` больше не противоречит списку статусов.
 - Experiment: start перепроверяет availability и запрещает повторный запуск плана; finish валидирует enum и уже завершённый run.
 - Goal: проверка существования deps/циклов; валидация статусов.
-- Stress-тест переписан на реально параллельный запуск 8 процессов; результаты — **86 Workbench + 57 role + 61 stress = 204 PASS**.
-- 2026-12-25, продолжение Wave 0: все оставшиеся `LogEvent`-вызовы переведены в ту же SQLite-транзакцию; добавлены schema migrations (`user_version`, v2: acceptance/result columns), `mzf backup` (`VACUUM INTO` + CAS manifest + event head), `mzf restore --to` с проверкой integrity/FK/event chain/CAS, `mzf artifact audit` (missing/mismatch/orphan). Добавлены failpoints `work_claim_before_commit`, `artifact_after_temp_before_move`, `artifact_after_move_before_commit` для kill-тестов. Проверка после этих изменений ещё не зафиксирована в этом файле.
+- Stress-тест переписан на реально параллельный запуск 8 процессов.
+- 2026-12-25, продолжение Wave 0: все оставшиеся `LogEvent`-вызовы переведены в ту же SQLite-транзакцию; добавлены schema migrations (`user_version`, v2: acceptance/result columns), `mzf backup` (`VACUUM INTO` + CAS manifest + event head), `mzf restore --to` с проверкой integrity/FK/event chain/CAS, `mzf artifact audit` (missing/mismatch/orphan), local NTFS guard, explicit actor requirement для main/role-мутаций (`--cabinet` или `--system`/`MZF_ACTOR=system`), failpoints для kill-тестов. Итог: **93 Workbench + 57 role + 69 stress = 219 PASS**; `run.ps1 verify` exit 0. Подробности — `reports/2026-12-25-wave0-validation.md`.
 
 ## 3. Принятые решения по порядку
 
