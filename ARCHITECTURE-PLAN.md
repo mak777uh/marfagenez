@@ -2112,3 +2112,13 @@ The ACP launch race described in earlier versions is closed for the ACP adapter 
 - Adds a bounded versioned nonce handshake, rejects unauthorized same-user clients, and transfers one authenticated connection to the trusted Host.
 - Windows ACP integration test launches a descendant inside an AppContainer, first attempts a same-user non-AppContainer connection, then verifies that only the in-job AppContainer descendant completes the handshake.
 - This is transport/peer authentication only. No MCP gateway executable, ACP `mcpServers` registration, task/evidence/checkpoint request routing, cancellation semantics or full endpoint lifecycle integration is claimed yet. Exact-head Windows CI is pending.
+
+
+### 18.16. Per-agent MCP broker gateway (2026-12-24)
+
+- Added the standalone `Marfagenez.Broker.McpGateway` stdio MCP executable. It implements initialize, tools/list and tools/call with bounded UTF-8 frames, a persistent local named-pipe client and no broker DB path or authority token.
+- ACP v1 `session/new` now accepts trusted-only per-agent stdio MCP server specs. The Host stages the gateway apphost/dependencies into each AppContainer workspace and registers one gateway per Main/worker; direct ACP use remains empty by default.
+- Host starts a per-agent `BrokerGatewayServer` behind the authenticated named-pipe endpoint. It rechecks OS peer identity before each request and routes only `task.describe` and `task.checkpoint.append`.
+- Added transaction-bound actor-authorized `task.describe`. Added gateway checkpoint adaptation that overwrites task/run/attempt/agent/role/lease identity and injects the trusted run binding digest before calling the existing transactional append API.
+- Added an ACP integration fixture that launches the actual gateway executable as an AppContainer descendant, initializes it over stdio, lists tools, calls task.describe and appends a checkpoint through the broker. Exact-head Windows CI is pending.
+- Evidence.read, multi-request reconnect, richer error/cancellation semantics and real Goose tool-call conformance remain open. No full H4 claim is made.
