@@ -53,7 +53,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     {
                         await DispatchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
+                    catch (Exception exception) when (Cancellation.IsCancellationRequested &&
+                        exception is OperationCanceledException or IOException or ObjectDisposedException)
                     {
                     }
                     catch (Exception exception)
