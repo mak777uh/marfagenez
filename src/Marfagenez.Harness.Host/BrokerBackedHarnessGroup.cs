@@ -770,6 +770,9 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 string.Equals(server.Name, "broker-gateway", StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("The launch spec already contains a broker-gateway MCP server.");
 
+        if (launchSpec.McpServers.Count >= 8)
+            throw new InvalidOperationException("No MCP server slot remains for the required broker-gateway endpoint.");
+
         var endpoint = BrokerNamedPipeEndpoint.Create(packageSid,
             async (processId, processStartedAtUtc, observedPackageSid, token) =>
             {
