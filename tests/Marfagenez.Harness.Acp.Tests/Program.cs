@@ -542,7 +542,7 @@ internal static class Program
     {
         var brokerRoot = Path.Combine(root, "broker-backed-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(brokerRoot);
-        var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
+        await using var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
         var binding = new BrokerRunBinding(
             taskId: "host-integration-task",
             runId: "host-integration-run",
