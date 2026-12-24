@@ -52,7 +52,8 @@ public sealed class HarnessGroupSupervisor : IAsyncDisposable
         CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
-        var appContainerContext = launchSpec?.AppContainerContext;
+        ArgumentNullException.ThrowIfNull(launchSpec);
+        var appContainerContext = launchSpec.AppContainerContext;
         try
         {
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
