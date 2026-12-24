@@ -45,7 +45,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
             ?? throw new InvalidOperationException("Current user SID is unavailable.");
         var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
-        var fullName = @"\\.\pipe\\" + pipeName;
+        var fullName = @"\\.\pipe\" + pipeName;
         var sddl = $"D:P(A;;GA;;;SY)(A;;GA;;;{userSid})(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl, SecurityDescriptorRevision, out var descriptor, out _))
@@ -122,8 +122,8 @@ internal sealed class AppContainerPipeProbe : IDisposable
             ReadExactly(_server, hello);
             var handshake = Encoding.ASCII.GetString(hello) == ClientHello;
             var ack = Encoding.ASCII.GetBytes(ServerAck);
-            _server.Write(ack, 0, ack.Length);
-            _server.Flush();
+            _server.WriteAsync(ack).AsTask().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+            _server.FlushAsync().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
 
             if (!pidMatches || !creationMatches ||
                 !string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal) ||
@@ -147,8 +147,8 @@ internal sealed class AppContainerPipeProbe : IDisposable
         using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
         client.Connect(10_000);
         var hello = Encoding.ASCII.GetBytes(ClientHello);
-        client.Write(hello, 0, hello.Length);
-        client.Flush();
+        client.WriteAsync(hello).AsTask().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        client.FlushAsync().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
         var ack = new byte[8];
         ReadExactly(client, ack);
         if (Encoding.ASCII.GetString(ack) != ServerAck)
@@ -189,7 +189,8 @@ internal sealed class AppContainerPipeProbe : IDisposable
         var offset = 0;
         while (offset < buffer.Length)
         {
-            var count = stream.Read(buffer, offset, buffer.Length - offset);
+            var count = stream.ReadAsync(buffer.AsMemory(offset, buffer.Length - offset))
+                .AsTask().WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             if (count == 0) throw new EndOfStreamException("Named-pipe peer disconnected during handshake.");
             offset += count;
         }
