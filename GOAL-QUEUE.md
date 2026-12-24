@@ -12,7 +12,8 @@
 - **Хранилище:** `%USERPROFILE%\\.marfagenez` вне Git. Подтверждено.
 - **Security:** решение делегировано Main. Решение Main: заморозить #125/#120 и H4 как optional hardened; не удалить код; сохранить полезные integrity-паттерны, но не развивать security в научном контуре. Goose-probe не требуется (Goose отсутствует, DEC-0009).
 - **Реализация:** пока не начинать. Сначала — последний внешний аудит по новому брифу; после него переходим к P0.
-- **Второй harness не фиксирован.** Доступны: DSH (Main), OpenCode, Kilo Code, Devin. Goose и Codex у владельца отсутствуют (DEC-0009) и не используются. Нужно сравнить доступные harnesses по ролям/бенчмаркам и выбрать оптимально.
+- **Подключение harnesses универсальное (DEC-0010).** Не фиксируем конкретное имя и не пишем код под отдельный harness. Ядро работает через общий адаптерный контракт (MCP/CLI/ACP/API + harness profile). Текущие установленные harnesses — только примеры для проверки; любой другой harness должен подключаться через тот же контракт.
+- **Политика аудитов (DEC-0011):** см. [AUDIT-POLICY.md](AUDIT-POLICY.md). Любой аудит — полный независимый обзор плана/кода/результатов/инструкций, а не только ответы на узкие вопросы; Main готовит пул вопросов после анализа всего контура.
 
 ## P0 — разбор аудитов и очередь целей (сделать первым)
 
@@ -29,7 +30,7 @@
 - [ ] **G1.3 — Durable mailbox.** Сообщения с типами (question, review_request, handoff, blocked, decision_proposal и т.д.), id, thread/correlation, intended recipient, ack/delivery; offline recipient; дедупликация; handoff атомарно меняет ownership и создаёт сообщение. Сообщение ссылается на артефакт, а не заменяет его.
 - [ ] **G1.4 — Write-once artifacts + evidence.** CAS по SHA-256, `artifact.put/get`, `evidence.add/read` с source locator/цитатой/хэшем; публикация не перезаписывается; исправление — новая версия со ссылкой.
 - [ ] **G1.5 — Checkpoints, events, cursor, cold-start.** Append-only события; structural checkpoint (этап, сделано/осталось, следующий шаг, вопросы, решения, refs, tests, cost, cursor); `workspace.delta`; smoke: убить/подменить harness-сессию — новый агент в том же кабинете продолжает по brief/DB.
-- [ ] **G1.6 — Two harnesses connected.** DSH (Main) + один реальный второй harness из доступных: OpenCode первым, Kilo Code — обязательное сравнение, Devin — доступный отдельный кандидат. Goose и Codex отсутствуют (DEC-0009) и не используются. Работают через `mzf`/MCP: bootstrap → задача → сообщение/handoff → артефакт. ACP в v0 не нужен.
+- [ ] **G1.6 — Two harnesses connected via universal adapter.** Два реальных доступных harnesses (Main + worker) подключаются через общий адаптерный контракт; имена не зашиты в ядро. `mzf`/MCP: bootstrap → задача → сообщение/handoff → артефакт. ACP в v0 не обязателен. Замена harness не требует изменения ядра.
 
 **Gate P1:** новый пустой агент за одно bootstrap получает состояние, выполняет назначенную задачу, отправляет результат/сообщение другому harness, а после рестарта продолжает без истории чата.
 
@@ -107,7 +108,7 @@
 - [ ] **G1.3** Durable mailbox/сообщения: типы, offline, ack, dedup UNIQUE(id); heartbeat = timestamp checkpoint; timeout → `stale` (не `dead`); эскалация reminder→reassign→Main. Handoff атомарен.
 - [ ] **G1.4** Write-once CAS artifacts; artifact publication staging→fsync→rename→DB commit; overwrite/hash mismatch → FAIL; evidence с locator.
 - [ ] **G1.5** Checkpoint/bundle v0: role, mission, WorkItem (acceptance/deps/status), next step, unread inbox, 5–10 refs, cursor, constraints; ≤~1500 токенов; bootstrap byte-replay 10/10; cold-start с frozen-вопросами.
-- [ ] **G1.6** Один стабильный system prefix, роль — tool-ответом (`role.assume`); тот же процесс Main может встать в роль; отдельная сессия — только другой harness/модель. Подключить DSH+второй harness: OpenCode первым, Kilo Code в сравнении, Devin как доступный отдельный кандидат. Goose/Codex не использовать.
+- [ ] **G1.6** Один стабильный system prefix, роль — tool-ответом (`role.assume`); тот же процесс Main может встать в роль; отдельная сессия — только другой harness/модель. Подключить два доступных harnesses через универсальный адаптер (DEC-0010); конкретные имена — конфигурация, не код ядра.
 - [ ] **G1.7** 7 базовых тестов до реальных harnesses: bootstrap replay; CAS race ровно один winner; mailbox dedup+offline; artifact immutability; cold-start replay; audit coverage gate; recovery failpoints staging→rename→commit.
 
 ### P1-parallel — math pilot
@@ -137,8 +138,8 @@
 
 - [ ] **G1.1d — Разделить идентификаторы:** `CabinetId`, `HarnessInstanceId`, `SessionId`, `RoleProfileId`, `WorkItemId`, `AttemptId`. Кабинет и история задач переживают перезапуск harness/сессии; личность Main не меняется при `role.assume(profile)`.
 - [ ] **G1.1e — Транспорт:** v0 = CLI + MCP stdio + общие SQLite WAL/CAS; core не зависит от MCP-соединения. Несколько stdio-процессов `mzf mcp` могут читать/писать одну базу. Локальный Streamable HTTP daemon — позже при измеренной потребности (push, много клиентов); HTTP только localhost + Origin check, без тяжёлой security.
-- [ ] **G1.6a — ACP-адаптеры (опционально):** проверить локальный `@deepseek-ai/dsh-acp` (npm 0.0.1-rc.1; возможности/лимиты, ACP v1 vs v2), OpenCode ACP, Kilo Code ACP/CLI, Devin (если применимо). ACP — для запуска/возобновления/отмены сессий; MCP/CLI остаётся основным доступом к Workbench. Не считать ACP полным доступом к внутреннему состоянию harness. Goose/Codex исключены (DEC-0009).
-- [ ] **G1.6b — Меж-harness acceptance:** Main в DSH назначает задачу второму harness (OpenCode первым; Kilo Code как сравнение; Devin как доступный отдельный кандидат); bootstrap → задача/роль/контекст → сообщение Main → артефакт → принятие → перезапуск Workbench → оба кабинета/история восстановлены; повторная доставка/устаревшие попытки не создают дубликатов.
+- [ ] **G1.6a — ACP-адаптеры (опционально):** ACP — один из транспортов универсального адаптера (наряду с MCP/CLI/API). Проверять возможность и лимиты конкретного harness через profile/capabilities, а не через код под имя. ACP — для запуска/возобновления/отмены сессий; MCP/CLI остаётся основным доступом к Workbench. Не считать ACP полным доступом к внутреннему состоянию harness.
+- [ ] **G1.6b — Меж-harness acceptance:** Main назначает задачу второму реальному harness через общий адаптер; bootstrap → задача/роль/контекст → сообщение Main → артефакт → принятие → перезапуск Workbench → оба кабинета/история восстановлены; повторная доставка/устаревшие попытки не создают дубликатов.
 
 ### P2/P3 — карта кода, научные источники, MathObject
 
@@ -151,17 +152,17 @@
 
 ## Gate P1-science — научный контур с рабочими местами закрыт до математики (DEC-0009)
 
-**Правило:** G2.0 (MathGraph migration/наполнение) и любая математическая работа начинаются только после выполнения этого gate. Схемы MathGraph и Literature/Publication Graph — часть контура, а не математическая работа. Goose и Codex не используются (отсутствуют).
+**Правило:** G2.0 (MathGraph migration/наполнение) и любая математическая работа начинаются только после выполнения этого gate. Схемы MathGraph и Literature/Publication Graph — часть контура, а не математическая работа. Подключение harnesses — универсальное (DEC-0010).
 
 - [ ] **S1 — Workbench core.** `mzf` CLI + MCP stdio; SQLite WAL/CAS; кабинеты, роли, identity (invite/env), bootstrap/delta; Goals + WorkItems + Attempts; mailbox/ack/handoff; artifacts/evidence; checkpoints/events; Audit Ledger; Decision Log; recovery/backup; 7+ базовых тестов.
-- [ ] **S2 — Рабочие места/роли.** Main (DSH), математик, литературный агент/научный граф, лаборатория/экспериментатор. Для каждого: role profile, доступные команды/views, права чтения/записи, inbox/outbox, что можно менять самому, что только предлагать. `role.assume(profile)` для Main; отдельные worker-сессии — по мере необходимости.
-- [ ] **S3 — Доступные harnesses.** DSH (Main), OpenCode, Kilo Code, Devin. Для каждого — статус (installed/version/лицензия/способ подключения: MCP/CLI/ACP/API), adapter plan. Реально подключить как минимум DSH + один worker (OpenCode первым; Kilo Code — сравнение; Devin — доступный отдельный кандидат); остальные — documented roadmap/status. Goose/Codex исключены.
+- [ ] **S2 — Рабочие места/роли.** Main, математик, литературный агент/научный граф, лаборатория/экспериментатор. Для каждого: role profile, доступные команды/views, права чтения/записи, inbox/outbox, что можно менять самому, что только предлагать. `role.assume(profile)` для Main; отдельные worker-сессии — по мере необходимости.
+- [ ] **S3 — Универсальный адаптер harnesses.** Общий контракт (harness profile: transports MCP/CLI/ACP/API, model, workspace, event mapping, capabilities, version) + минимальный adapter. Реально подключить как минимум два доступных harnesses через этот контракт; конкретные имена — конфигурация, не архитектурная зависимость. Замена harness не меняет ядро.
 - [ ] **S4 — Audit/Decision/Goal loop.** Audit Ledger ingest → extraction → coverage set-diff → enum → goals/changes; Decision Log; owner-audit cadence; dogfood на последнем разборе; 100% coverage.
 - [ ] **S5 — MathGraph v0 schema frozen.** 7 node types (definition, formula, claim, assumption, counterexample, proof, question) + 8 edges; separate status axes (formal/computational/empirical/literature/lifecycle); per-edge provenance/status; invariants; import rule «never raise status»; legacy_id/batch/commit/locator/hash/parser_version. Views/commands `mzf math list|show|depends|impact|evidence|gaps|delta`. Документ-схема + JSON schema/DDL.
 - [ ] **S6 — Literature/Publication/Evidence graph v0 schema frozen.** Work, WorkVersion, Author, Venue, Citation, Dataset/Software, ProviderSnapshot, EvidencePassage, stance_edge (supports/refutes/uses/defines/mentions + quote/locator/hash/decision_delta); reuse `literature-schema.json` v1; typed xrefs to MathObject/claim; citation ≠ support; provider adapters later (OpenAlex/Crossref/DataCite/arXiv; Europe PMC deferred). Views/commands `mzf lit ...`; no graph GUI.
 - [ ] **S7 — Graph boundaries/permissions.** CodeGraph (Roslyn), EvidenceGraph, MathGraph, Publication/LitGraph; одна SQLite с typed tables/xrefs; who can write/read each table; Main/math/lit/lab rights; candidate→verified transitions; orphan/quarantine; no dangling xrefs.
 - [ ] **S8 — Graph validation/tests.** schema validation; no dangling refs; deterministic import; accounting/coverage; import never raises status; duplicate/merge requires explicit decision; planted false-PASS caught; candidate edges cannot become accepted without review.
 - [ ] **S9 — Laboratory workspace contract.** ExperimentSpec → Runner → RunManifest → Artifacts → Result; protocol_version/env manifest; mini/big lanes; immutable results; LLM only diagnosis; deterministic runner interface (actual experiments after math).
-- [ ] **S10 — Cold-start/restart/harness acceptance.** Main DSH + one worker; bootstrap→task→message→artifact→accept→restart→recover; no duplicates; all workspaces/roles can be restored without chat history.
+- [ ] **S10 — Cold-start/restart/harness acceptance.** Main + one worker via universal adapter; bootstrap→task→message→artifact→accept→restart→recover; no duplicates; all workspaces/roles can be restored without chat history.
 
 **Gate P1-science:** все S1–S10 закрыты; схемы MathGraph/Publication/Evidence v0 зафиксированы и проверены; после этого — G2.0 (миграция/наполнение MathGraph) и математическая работа.
