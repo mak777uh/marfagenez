@@ -39,6 +39,7 @@ internal static class Program
         IntPtr caps = IntPtr.Zero, env = IntPtr.Zero, process = IntPtr.Zero, thread = IntPtr.Zero, token = IntPtr.Zero;
         bool profile = false, created = false, resumed = false;
         WorkspaceAclProbe.ProbePaths? aclPaths = null;
+        AppContainerPipeProbe? brokerPipe = null;
         try
         {
             var hr = CreateAppContainerProfile(name, "Marfagenez probe",
@@ -47,6 +48,7 @@ internal static class Program
             profile = true;
             var expectedSid = SidString(sid);
             aclPaths = WorkspaceAclProbe.Prepare(expectedSid);
+            brokerPipe = AppContainerPipeProbe.Create(expectedSid);
             exe = aclPaths.ChildExecutable;
 
             job = CreateJobObjectW(IntPtr.Zero, null);
@@ -102,7 +104,7 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid);
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid, brokerPipe.ClientPipeName);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
                 var cmd = new StringBuilder(commandLine);
@@ -123,6 +125,7 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
+            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)pi.ProcessId), process, expectedSid, job);
             var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
             using var descendantProcess = Process.GetProcessById(descendantPid);
             if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
@@ -146,6 +149,7 @@ internal static class Program
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
+                BrokerIpc = brokerIpcReport,
                 DescendantInExpectedJob = descendantInExpectedJob,
                 Scope = "No capabilities; disposable test root only; package SID granted access only to the test workspace; outside access denied by DACL; parent independently verifies the descendant against the exact Job Object handle; descendant token must carry the same AppContainer package SID; not an H4 approval."
             };
@@ -165,6 +169,7 @@ internal static class Program
             if (jobs != IntPtr.Zero) Marshal.FreeHGlobal(jobs);
             if (caps != IntPtr.Zero) Marshal.FreeHGlobal(caps);
             if (env != IntPtr.Zero) Marshal.FreeHGlobal(env);
+            brokerPipe?.Dispose();
             if (aclPaths is not null) WorkspaceAclProbe.Cleanup(aclPaths);
             if (sid != IntPtr.Zero) _ = FreeSid(sid);
             if (profile)
