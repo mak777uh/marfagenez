@@ -577,7 +577,7 @@ internal static class Program
             describeOperationId);
         Assert(describeResponse.Status == "ok" &&
                describeResponse.Result.GetProperty("objective").GetString() == "Test the broker-backed task description" &&
-               describeResponse.Result.GetProperty("acceptanceCriteria")[0].GetString() == "Return exact acceptance criteria",
+               describeResponse.Result.GetProperty("acceptance")[0].GetString() == "Return exact acceptance criteria",
             "task.describe returns the immutable run description persisted by the broker, not harness-supplied identity.");
 
         var evidenceRead = await group.ReadEvidenceAsync(
