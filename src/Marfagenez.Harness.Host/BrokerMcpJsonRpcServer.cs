@@ -184,7 +184,7 @@ public sealed class BrokerMcpJsonRpcServer
             name = "task.checkpoint.append",
             description = "Append a validated, idempotent checkpoint to the current task journal.",
             inputSchema = ObjectSchema(
-                [("checkpoint", new { type = "object", additionalProperties = false })],
+                [("checkpoint", new { type = "object" })],
                 ["checkpoint"])
         }
     ];
