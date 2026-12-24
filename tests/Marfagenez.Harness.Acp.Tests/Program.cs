@@ -1653,7 +1653,7 @@ internal static class Program
                 var request = BrokerGatewayPipeProtocol.SerializeRequest(
                     requestId, BrokerOperations.TaskDescribe, arguments.RootElement);
                 await client.WriteAsync(request).ConfigureAwait(false);
-                await client.WriteAsync(new byte[] { (byte)'\\n' }).ConfigureAwait(false);
+                await client.WriteAsync(new byte[] { (byte)'\n' }).ConfigureAwait(false);
                 await client.FlushAsync().ConfigureAwait(false);
                 var toolLine = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
                 if (toolLine is null)
