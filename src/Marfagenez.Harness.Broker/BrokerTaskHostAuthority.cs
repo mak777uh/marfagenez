@@ -44,7 +44,7 @@ public sealed partial class BrokerIdempotencyLedger
                        description.description_json, description.description_digest,
                        EXISTS (
                            SELECT 1 FROM broker_run_capabilities AS capability
-                           WHERE capability.run_id = run.run_id AND capability.capability = $task_describe
+                           WHERE capability.run_id = run.run_id AND capability.operation = $task_describe
                        )
                 FROM broker_runs AS run
                 LEFT JOIN broker_task_descriptions AS description ON description.run_id = run.run_id
