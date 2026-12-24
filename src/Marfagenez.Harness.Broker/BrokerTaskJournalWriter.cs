@@ -13,7 +13,8 @@ namespace Marfagenez.Harness.Broker;
 internal sealed record BrokerTaskActorSession(
     string AgentId,
     string SessionBindingDigest,
-    long LeaseEpoch = 0);
+    long LeaseEpoch = 0,
+    string Role = "");
 
 public sealed partial class BrokerIdempotencyLedger
 {
