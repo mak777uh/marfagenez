@@ -19,8 +19,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly BrokerTaskRunDescriptor _task;
     private bool _disposed;
 
-    private BrokerBackedHarnessGroup(
-        BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
+    private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
     {
         _ledger = ledger;
         _task = task;
@@ -35,12 +34,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     public string MainAgentId => _task.MainAgentId;
 
     public static async Task<BrokerBackedHarnessGroup> CreateAsync(
-        BrokerIdempotencyLedger ledger,
-        string runId,
-        string taskRunId,
-        string mainAgentId,
-        string hostInstanceId,
-        CancellationToken cancellationToken = default)
+        BrokerIdempotencyLedger ledger, string runId, string taskRunId, string mainAgentId,
+        string hostInstanceId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(ledger);
         if (string.IsNullOrWhiteSpace(hostInstanceId) || hostInstanceId.Length > 128 ||
@@ -52,8 +47,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     }
 
     public async Task<HarnessAgentSnapshot> StartMainAsync(
-        AcpLaunchSpec launchSpec, string workingDirectory,
-        CancellationToken cancellationToken = default,
+        AcpLaunchSpec launchSpec, string workingDirectory, CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -62,10 +56,10 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             ThrowIfDisposed();
             if (_actorSessions.ContainsKey(_task.MainAgentId))
                 throw new InvalidOperationException("Broker-backed main agent is already started.");
-            var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
-                cancellationToken, permissionPolicy).ConfigureAwait(false);
             try
             {
+                var snapshot = await _group.StartMainAsync(_task.MainAgentId, launchSpec, workingDirectory,
+                    cancellationToken, permissionPolicy).ConfigureAwait(false);
                 if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
                     throw new InvalidOperationException("Main ACP process identity failed verification before lease issuance.");
                 var actorSession = await _ledger.IssueTaskAgentSessionAsync(
@@ -74,9 +68,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Add(_task.MainAgentId, actorSession);
                 return snapshot;
             }
-            catch
+            catch (Exception failure)
             {
-                await FailClosedAsync().ConfigureAwait(false);
+                try
+                {
+                    await FailClosedCoreAsync().ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Main harness start failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
                 throw;
             }
         }
@@ -91,8 +92,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         CancellationToken cancellationToken = default,
         Func<JsonElement, CancellationToken, ValueTask<AcpPermissionDecision>>? permissionPolicy = null)
     {
-        if (role == HarnessAgentRole.Main)
-            throw new ArgumentException("Worker role cannot be Main.", nameof(role));
+        if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
+            throw new ArgumentOutOfRangeException(nameof(role), "A valid non-Main worker role is required.");
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -113,9 +114,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 _actorSessions.Add(agentId, actorSession);
                 return snapshot;
             }
-            catch
+            catch (Exception failure)
             {
-                await FailClosedAsync().ConfigureAwait(false);
+                try
+                {
+                    await FailClosedCoreAsync().ConfigureAwait(false);
+                }
+                catch (Exception cleanup)
+                {
+                    throw new AggregateException("Worker registration failed and fail-closed cleanup also failed.", failure, cleanup);
+                }
                 throw;
             }
         }
@@ -130,6 +138,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
         ArgumentNullException.ThrowIfNull(request);
+        if (!await IsLeasedAgentLiveAsync(agentId, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Checkpoint denied because no live broker lease is bound to this harness process.");
         BrokerTaskActorSession actorSession;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -141,11 +151,6 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         finally
         {
             _gate.Release();
-        }
-        if (!await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
-        {
-            await RevokeActorSessionAsync(agentId, actorSession, cancellationToken).ConfigureAwait(false);
-            throw new InvalidOperationException("Checkpoint denied because the bound ACP process identity is no longer live.");
         }
         return await _ledger.AppendTaskCheckpointAsync(request, actorSession, cancellationToken).ConfigureAwait(false);
     }
@@ -169,7 +174,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     public async Task<IReadOnlyList<HarnessAgentSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default)
     {
         var snapshot = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
-        var liveIds = snapshot.Select(agent => agent.AgentId).ToHashSet(StringComparer.Ordinal);
+        var mainLive = snapshot.Any(agent => agent.AgentId == _task.MainAgentId && agent.IsAlive) &&
+            await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false);
+        if (!mainLive)
+        {
+            await FailClosedAsync(cancellationToken).ConfigureAwait(false);
+            return Array.Empty<HarnessAgentSnapshot>();
+        }
+        var liveIds = snapshot.Where(agent => agent.IsAlive).Select(agent => agent.AgentId).ToHashSet(StringComparer.Ordinal);
         KeyValuePair<string, BrokerTaskActorSession>[] stale;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -190,54 +202,87 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     public async Task StopAgentAsync(string agentId, CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
+        if (string.Equals(agentId, _task.MainAgentId, StringComparison.Ordinal))
+        {
+            await FailClosedAsync(cancellationToken).ConfigureAwait(false);
+            return;
+        }
         BrokerTaskActorSession? actorSession = null;
-        KeyValuePair<string, BrokerTaskActorSession>[] revokeAll = [];
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
-            if (string.Equals(agentId, _task.MainAgentId, StringComparison.Ordinal))
-            {
-                revokeAll = _actorSessions.ToArray();
-                _actorSessions.Clear();
-            }
-            else if (_actorSessions.Remove(agentId, out var existing))
-            {
+            if (_actorSessions.Remove(agentId, out var existing))
                 actorSession = existing;
-            }
         }
         finally
         {
             _gate.Release();
         }
-        if (revokeAll.Length > 0)
-        {
-            foreach (var pair in revokeAll)
-                await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
-        }
-        else if (actorSession is not null)
-        {
+        if (actorSession is not null)
             await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
-        }
         await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync() => new(FailClosedAsync(CancellationToken.None));
+
+    private async Task<bool> IsLeasedAgentLiveAsync(string agentId, CancellationToken cancellationToken)
     {
-        KeyValuePair<string, BrokerTaskActorSession>[] sessions;
-        await _gate.WaitAsync().ConfigureAwait(false);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_actorSessions.ContainsKey(agentId))
+                return false;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        if (!await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false))
+        {
+            await FailClosedAsync(cancellationToken).ConfigureAwait(false);
+            return false;
+        }
+        if (await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
+            return true;
+        BrokerTaskActorSession? stale = null;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_actorSessions.Remove(agentId, out var actorSession))
+                stale = actorSession;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        if (stale is not null)
+            await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, stale, cancellationToken).ConfigureAwait(false);
+        return false;
+    }
+
+    private async Task FailClosedAsync(CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             if (_disposed)
                 return;
-            _disposed = true;
-            sessions = _actorSessions.ToArray();
-            _actorSessions.Clear();
+            await FailClosedCoreAsync().ConfigureAwait(false);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    private async Task FailClosedCoreAsync()
+    {
+        _disposed = true;
+        var sessions = _actorSessions.ToArray();
+        _actorSessions.Clear();
         List<Exception>? errors = null;
         foreach (var pair in sessions)
         {
@@ -266,60 +311,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             (errors ??= []).Add(exception);
         }
-        _gate.Dispose();
         if (errors is not null)
-            throw new AggregateException("Broker-backed harness group cleanup encountered errors.", errors);
-    }
-
-    private async Task<bool> IsLeasedAgentLiveAsync(string agentId, CancellationToken cancellationToken)
-    {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            ThrowIfDisposed();
-            if (!_actorSessions.ContainsKey(agentId))
-                return false;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-        if (await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
-            return true;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            if (_actorSessions.Remove(agentId, out var actorSession))
-                await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
-        }
-        finally
-        {
-            _gate.Release();
-        }
-        return false;
-    }
-
-    private async Task RevokeActorSessionAsync(
-        string agentId, BrokerTaskActorSession actorSession, CancellationToken cancellationToken)
-    {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            if (_actorSessions.TryGetValue(agentId, out var current) && current == actorSession)
-                _actorSessions.Remove(agentId);
-        }
-        finally
-        {
-            _gate.Release();
-        }
-        await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task FailClosedAsync()
-    {
-        try { await _ledger.RevokeRunAsync(_task.RunId).ConfigureAwait(false); } catch { }
-        try { await _group.DisposeAsync().ConfigureAwait(false); } catch { }
-        _actorSessions.Clear();
+            throw new AggregateException("Broker-backed harness fail-closed cleanup encountered errors.", errors);
     }
 
     private void ThrowIfDisposed()
