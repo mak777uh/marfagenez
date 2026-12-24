@@ -1492,22 +1492,23 @@ internal static class Program
                     foreach (var variable in server.GetProperty("env").EnumerateArray())
                         gatewayStart.Environment[variable.GetProperty("name").GetString()!] =
                             variable.GetProperty("value").GetString()!;
-                    gatewayProcess = Process.Start(gatewayStart)
+                    var activeGatewayProcess = Process.Start(gatewayStart)
                         ?? throw new InvalidOperationException("The staged MCP Gateway process did not start.");
-                    MockChildProcesses.Add(gatewayProcess);
-                    _ = gatewayProcess.StandardError.ReadToEndAsync();
+                    gatewayProcess = activeGatewayProcess;
+                    MockChildProcesses.Add(activeGatewayProcess);
+                    _ = activeGatewayProcess.StandardError.ReadToEndAsync();
 
-                    using (var initialize = await SendGatewayRequestAsync(gatewayProcess,
+                    using (var initialize = await SendGatewayRequestAsync(activeGatewayProcess,
                         """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"mock-acp-agent","version":"1"}}}""").ConfigureAwait(false))
                     {
                         if (initialize.RootElement.GetProperty("result").GetProperty("serverInfo")
                                 .GetProperty("name").GetString() != "marfagenez-broker-gateway")
                             return 21;
                     }
-                    await gatewayProcess.StandardInput.WriteLineAsync(
+                    await activeGatewayProcess.StandardInput.WriteLineAsync(
                         """{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}""").ConfigureAwait(false);
-                    await gatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
-                    using (var tools = await SendGatewayRequestAsync(gatewayProcess,
+                    await activeGatewayProcess.StandardInput.FlushAsync().ConfigureAwait(false);
+                    using (var tools = await SendGatewayRequestAsync(activeGatewayProcess,
                         """{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}""").ConfigureAwait(false))
                     {
                         var listed = tools.RootElement.GetProperty("result").GetProperty("tools");
@@ -1528,7 +1529,7 @@ internal static class Program
                                 await Task.Delay(20).ConfigureAwait(false);
                             if (!File.Exists(signal))
                                 throw new TimeoutException("Gateway lifecycle test signal was not received.");
-                            using var response = await SendGatewayRequestAsync(gatewayProcess,
+                            using var response = await SendGatewayRequestAsync(activeGatewayProcess,
                                 """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task.describe","arguments":{}}}""")
                                 .ConfigureAwait(false);
                             File.WriteAllText(Path.Combine(workspace, "broker-mcp-tool-report.txt"),
