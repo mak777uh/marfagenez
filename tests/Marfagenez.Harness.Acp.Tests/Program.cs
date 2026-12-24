@@ -612,6 +612,79 @@ internal static class Program
                     expectedPackageSid).ConfigureAwait(false),
                 "A same-user process outside the owning ACP Job Object is rejected.");
         }
+
+        var pipeBinding = new BrokerRunBinding(
+            taskId: "host-pipe-task",
+            runId: "host-pipe-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("host-pipe-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskCheckpointAppend],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000)
+            });
+        await ledger.RegisterRunAsync(pipeBinding).ConfigureAwait(false);
+        await using var pipeGroup = await BrokerBackedHarnessGroup.CreateAsync(
+            ledger, pipeBinding.RunId, "host-pipe-task-run", "host-pipe-main", "host-pipe-host")
+            .ConfigureAwait(false);
+        var pipeLaunch = CreateAppContainerMockLaunchSpec("spawn-child");
+        var pipePackageSid = pipeLaunch.Spec.AppContainerContext!.PackageSid;
+        var pipeWorkspace = pipeLaunch.Spec.AppContainerContext.WorkspacePath;
+        await using var endpoint = BrokerNamedPipeEndpoint.Create(pipePackageSid,
+            (pid, started, sid, token) => pipeGroup.VerifyGatewayPeerAsync(
+                "host-pipe-main", pid, started, sid, token));
+        using var acceptTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var acceptedTask = endpoint.AcceptAuthenticatedClientAsync(acceptTimeout.Token);
+
+        var impostorRejected = false;
+        using (var impostor = new NamedPipeClientStream(".", endpoint.PipeName,
+                   PipeDirection.InOut, PipeOptions.Asynchronous))
+        {
+            await impostor.ConnectAsync(2000).ConfigureAwait(false);
+            var one = new byte[1];
+            try
+            {
+                var read = await impostor.ReadAsync(one.AsMemory(), acceptTimeout.Token)
+                    .AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+                impostorRejected = read == 0;
+            }
+            catch (IOException) { impostorRejected = true; }
+        }
+        Assert(impostorRejected,
+            "The production broker pipe rejects a same-user non-AppContainer client before handshake.");
+
+        var pipeEnvironment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["MFZ_TEST_BROKER_PIPE"] = endpoint.PipeName,
+            ["MFZ_TEST_BROKER_NONCE"] = endpoint.Nonce
+        };
+        var pipeSpec = pipeLaunch.Spec with { EnvironmentOverrides = pipeEnvironment };
+        var pipeMain = await pipeGroup.StartMainAsync(pipeSpec, pipeLaunch.WorkingDirectory).ConfigureAwait(false);
+        var expectedGatewayPid = 0;
+        using (var eventTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+        {
+            await foreach (var item in pipeGroup.ReadEventsAsync(pipeMain.AgentId, eventTimeout.Token).ConfigureAwait(false))
+            {
+                if (item.Kind != "agent_message_chunk")
+                    continue;
+                var text = item.Payload.GetProperty("update").GetProperty("content").GetProperty("text").GetString();
+                if (int.TryParse(text, out expectedGatewayPid))
+                    break;
+            }
+        }
+        await using var authenticatedConnection = await acceptedTask.WaitAsync(TimeSpan.FromSeconds(20))
+            .ConfigureAwait(false);
+        Assert(authenticatedConnection.Peer.ProcessId == expectedGatewayPid &&
+               authenticatedConnection.Peer.PackageSid == pipePackageSid,
+            "Production broker pipe returns the OS-authenticated AppContainer descendant identity.");
+        var pipeReport = Path.Combine(pipeWorkspace, "broker-pipe-client-report.txt");
+        for (var attempt = 0; attempt < 100 && !File.Exists(pipeReport); attempt++)
+            await Task.Delay(20).ConfigureAwait(false);
+        Assert(File.Exists(pipeReport) &&
+               int.TryParse(File.ReadAllText(pipeReport), out var reportedGatewayPid) &&
+               reportedGatewayPid == expectedGatewayPid,
+            "AppContainer gateway child completed the nonce handshake and received the broker acknowledgement.");
     }
 
     private static BrokerWireRequest CreateCheckpointRequest(
