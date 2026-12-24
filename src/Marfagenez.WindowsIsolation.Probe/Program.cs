@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Net;
+using System.Net.Sockets;
 
 #pragma warning disable CS0649
 internal static class Program
@@ -50,6 +52,15 @@ internal static class Program
             var expectedSid = SidString(sid);
             aclPaths = WorkspaceAclProbe.Prepare(expectedSid);
             exe = aclPaths.ChildExecutable;
+
+            using var loopbackListener = new TcpListener(IPAddress.Loopback, 0);
+            loopbackListener.Start();
+            var loopbackPort = ((IPEndPoint)loopbackListener.LocalEndpoint).Port;
+            using (var positiveControlClient = new TcpClient())
+            {
+                positiveControlClient.Connect(IPAddress.Loopback, loopbackPort);
+                using var positiveControlAccepted = loopbackListener.AcceptTcpClient();
+            }
 
             job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) Fail("CreateJobObjectW");
@@ -105,7 +116,7 @@ internal static class Program
                 };
                 var block = string.Join('\0', environment.Select(pair => pair.Key + "=" + pair.Value)) + "\0\0";
                 env = Marshal.StringToHGlobalUni(block);
-                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid, brokerPipe.ClientPipeName);
+                var childArguments = WorkspaceAclProbe.BuildArguments(aclPaths, expectedSid, brokerPipe.ClientPipeName, loopbackPort);
                 var commandLine = WorkspaceAclProbe.Quote(exe) + " " +
                     string.Join(" ", childArguments.Select(WorkspaceAclProbe.Quote));
                 var cmd = new StringBuilder(commandLine);
@@ -148,6 +159,11 @@ internal static class Program
             WaitForJobEmpty(job, 5000);
             Console.WriteLine("[PASS] AppContainer Job Object reached zero active processes before workspace cleanup.");
             var aclReport = WorkspaceAclProbe.ReadAndValidate(aclPaths);
+            var loopbackParentAcceptedConnection = loopbackListener.Pending();
+            if (loopbackParentAcceptedConnection)
+            {
+                using var unexpectedClient = loopbackListener.AcceptTcpClient();
+            }
             return new
             {
                 SchemaVersion = 2, WindowsVersion = Environment.OSVersion.Version.ToString(),
@@ -155,6 +171,7 @@ internal static class Program
                 TokenIsAppContainer = appContainer, ProcessInExpectedJob = inJob,
                 CreationSuspended = true, ResumedAfterVerification = resumed, ChildExitCode = exitCode,
                 WorkspaceAcl = aclReport,
+                LoopbackParentAcceptedConnection = loopbackParentAcceptedConnection,
                 BrokerIpc = brokerIpcReport,
                 DescendantInExpectedJob = descendantInExpectedJob,
                 JobEmptyBeforeWorkspaceCleanup = true,
