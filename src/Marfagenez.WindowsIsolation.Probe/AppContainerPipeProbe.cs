@@ -32,6 +32,7 @@ internal sealed class AppContainerPipeProbe : IDisposable
         bool ClientPackageSidMatches,
         bool ClientInExpectedJob,
         bool RemoteClientRejectionConfigured,
+        bool SameUserNonAppContainerDenied,
         int ClientProcessId,
         string ClientPackageSid);
 
@@ -42,11 +43,9 @@ internal sealed class AppContainerPipeProbe : IDisposable
         if (string.IsNullOrWhiteSpace(packageSid) || !packageSid.StartsWith("S-1-15-2-", StringComparison.Ordinal))
             throw new ArgumentException("An AppContainer package SID is required.", nameof(packageSid));
 
-        var userSid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value
-            ?? throw new InvalidOperationException("Current user SID is unavailable.");
         var pipeName = "LOCAL\\MfzBrokerProbe_" + Guid.NewGuid().ToString("N");
         var fullName = @"\\.\pipe\" + pipeName;
-        var sddl = $"D:P(A;;GA;;;SY)(A;;GA;;;{userSid})(A;;GRGW;;;{packageSid})";
+        var sddl = $"D:P(A;;GA;;;SY)(A;;GRGW;;;{packageSid})";
         if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl, SecurityDescriptorRevision, out var descriptor, out _))
             Fail("ConvertStringSecurityDescriptorToSecurityDescriptorW");
@@ -74,7 +73,9 @@ internal sealed class AppContainerPipeProbe : IDisposable
                     throw new Win32Exception(error, "CreateNamedPipeW failed.");
                 }
                 var server = new NamedPipeServerStream(PipeDirection.InOut, true, false, handle);
-                return new AppContainerPipeProbe(pipeName, server);
+                var probe = new AppContainerPipeProbe(pipeName, server);
+                probe.AssertSameUserNonAppContainerDenied();
+                return probe;
             }
             finally
             {
@@ -134,11 +135,30 @@ internal sealed class AppContainerPipeProbe : IDisposable
 
             return new Report(handshake, pidMatches, creationMatches,
                 string.Equals(actualPackageSid, expectedPackageSid, StringComparison.Ordinal),
-                inExpectedJob, true, checked((int)clientPid), actualPackageSid);
+                inExpectedJob, true, SameUserNonAppContainerDenied: true, checked((int)clientPid), actualPackageSid);
         }
         finally
         {
             _ = CloseHandle(clientProcess);
+        }
+    }
+
+    private void AssertSameUserNonAppContainerDenied()
+    {
+        try
+        {
+            using var unauthorized = new NamedPipeClientStream(".", ClientPipeName,
+                PipeDirection.InOut, PipeOptions.Asynchronous);
+            unauthorized.Connect(1000);
+            throw new InvalidOperationException("A same-user non-AppContainer process unexpectedly connected to the package-SID-only broker pipe.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+        catch (IOException exception) when (
+            exception.HResult == unchecked((int)0x80070005) ||
+            exception.InnerException is Win32Exception { NativeErrorCode: 5 })
+        {
         }
     }
 
