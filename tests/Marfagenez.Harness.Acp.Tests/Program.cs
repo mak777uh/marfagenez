@@ -549,7 +549,7 @@ internal static class Program
             {
                 [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
                 [BrokerOperations.EvidenceRead] = new(20, BrokerEvidenceSnapshotCatalog.MaximumReadBytes, 4_000_000),
-                [BrokerOperations.TaskDescribe] = new(20, 32_768, 65_536)
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 131_072)
             },
             allowedSourceIds: ["host-evidence"],
             taskDescription: new BrokerTaskDescription(
@@ -668,7 +668,7 @@ internal static class Program
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
                 [BrokerOperations.TaskCheckpointAppend] = new(20, 65_536, 1_000_000),
-                [BrokerOperations.TaskDescribe] = new(20, 32_768, 65_536)
+                [BrokerOperations.TaskDescribe] = new(20, 65_536, 131_072)
             },
             taskDescription: new BrokerTaskDescription(
                 "Pipe task objective",
