@@ -674,9 +674,17 @@ internal static class Program
         var pipeLaunch = CreateAppContainerMockLaunchSpec("spawn-child");
         var pipePackageSid = pipeLaunch.Spec.AppContainerContext!.PackageSid;
         var pipeWorkspace = pipeLaunch.Spec.AppContainerContext.WorkspacePath;
+        var preLeaseIdentityAccepted = false;
         await using var endpoint = BrokerNamedPipeEndpoint.Create(pipePackageSid,
-            (pid, started, sid, token) => pipeGroup.VerifyGatewayPeerAsync(
-                "host-pipe-main", pid, started, sid, token));
+            async (pid, started, sid, token) =>
+            {
+                var identityValid = await pipeGroup.VerifyGatewayPeerIdentityAsync(
+                    "host-pipe-main", pid, started, sid, pipePackageSid, token).ConfigureAwait(false);
+                if (identityValid && !await pipeGroup.VerifyGatewayPeerAsync(
+                        "host-pipe-main", pid, started, sid, token).ConfigureAwait(false))
+                    preLeaseIdentityAccepted = true;
+                return identityValid;
+            });
         using var acceptTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var acceptedTask = endpoint.AcceptAuthenticatedClientAsync(acceptTimeout.Token);
 
@@ -721,6 +729,12 @@ internal static class Program
         Assert(authenticatedConnection.Peer.ProcessId == expectedGatewayPid &&
                authenticatedConnection.Peer.PackageSid == pipePackageSid,
             "Production broker pipe returns the OS-authenticated AppContainer descendant identity.");
+        Assert(preLeaseIdentityAccepted,
+            "The named-pipe bootstrap authenticates the AppContainer child before session/new returns and before broker lease issuance.");
+        Assert(await pipeGroup.VerifyGatewayPeerAsync(
+                pipeMain.AgentId, authenticatedConnection.Peer.ProcessId,
+                authenticatedConnection.Peer.ProcessStartedAtUtc, pipePackageSid).ConfigureAwait(false),
+            "The pending gateway connection is separately revalidated against the issued actor lease before it can dispatch tools.");
         var pipeReport = Path.Combine(pipeWorkspace, "broker-pipe-client-report.txt");
         for (var attempt = 0; attempt < 100 && !File.Exists(pipeReport); attempt++)
             await Task.Delay(20).ConfigureAwait(false);
