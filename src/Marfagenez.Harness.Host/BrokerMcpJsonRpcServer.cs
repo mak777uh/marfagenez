@@ -84,7 +84,7 @@ public sealed class BrokerMcpJsonRpcServer
             object result = method switch
             {
                 "initialize" => HandleInitialize(parameters),
-                "ping" => new { },
+                "ping" => new Dictionary<string, object?>(),
                 "tools/list" => new { tools = GetTools() },
                 "tools/call" => await HandleToolCallAsync(parameters, cancellationToken).ConfigureAwait(false),
                 _ => throw new InvalidOperationException("Closed MCP method dispatch invariant failed.")
