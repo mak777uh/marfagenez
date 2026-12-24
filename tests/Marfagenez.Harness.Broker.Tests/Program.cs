@@ -2161,7 +2161,7 @@ internal static class Program
         }
     }
 
-    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false, string taskId = "task-1")
+    private static BrokerRunBinding CreateBinding(DateTimeOffset? expiresAt = null, string runId = "run-1", long maximumRequests = 20, IEnumerable<string>? allowedSourceIds = null, bool grantArtifactSeal = false, string taskId = "task-1", BrokerTaskDescription? taskDescription = null)
     {
         var grants = new Dictionary<string, BrokerCapabilityGrant>(StringComparer.Ordinal)
         {
@@ -2174,7 +2174,7 @@ internal static class Program
             grants[BrokerOperations.ArtifactSeal] = new(maximumRequests, 0, 0);
         return new BrokerRunBinding(
             taskId, runId, 1, Digest, expiresAt ?? DateTimeOffset.UtcNow.AddHours(1),
-            grants.Keys, grants, allowedSourceIds ?? ["source-A"]);
+            grants.Keys, grants, allowedSourceIds ?? ["source-A"], taskDescription);
     }
 
     private static BrokerRunAuthority CreateAuthority(
