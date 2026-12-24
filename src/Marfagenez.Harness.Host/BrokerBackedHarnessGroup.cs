@@ -17,6 +17,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly string _hostInstanceId;
     private readonly Dictionary<string, BrokerTaskActorSession> _actorSessions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _packageSids = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, GatewayHostSession> _gatewaySessions = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
     private readonly CancellationTokenSource _monitorCancellation = new();
@@ -24,6 +25,77 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private int _disposeStarted;
     private bool _disposed;
     public string? LastSupervisorError { get; private set; }
+
+    private sealed class GatewayHostSession : IAsyncDisposable
+    {
+        private readonly BrokerNamedPipeEndpoint _endpoint;
+        private readonly CancellationTokenSource _cancellation;
+        private readonly Task _serverTask;
+        private int _disposed;
+
+        internal GatewayHostSession(
+            BrokerNamedPipeEndpoint endpoint,
+            CancellationTokenSource cancellation,
+            Task serverTask,
+            AcpMcpServerSpec serverSpec)
+        {
+            _endpoint = endpoint;
+            _cancellation = cancellation;
+            _serverTask = serverTask;
+            ServerSpec = serverSpec;
+        }
+
+        internal AcpMcpServerSpec ServerSpec { get; }
+
+        public async ValueTask DisposeAsync()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+                return;
+            _cancellation.Cancel();
+            await _endpoint.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                await _serverTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { }
+            catch (TimeoutException)
+            {
+                throw new TimeoutException("Broker gateway server did not stop within five seconds.");
+            }
+            finally
+            {
+                _cancellation.Dispose();
+            }
+        }
+    }
+
+    private GatewayHostSession CreateGatewaySession(
+        string agentId,
+        string packageSid,
+        string workingDirectory)
+    {
+        var sourceDirectory = AppContext.BaseDirectory;
+        var sourceExecutable = Path.Combine(sourceDirectory, "Marfagenez.Broker.McpGateway.exe");
+        if (!File.Exists(sourceExecutable))
+            throw new FileNotFoundException("Trusted broker MCP gateway apphost is not packaged with the Host.", sourceExecutable);
+
+        var gatewayDirectory = Path.Combine(workingDirectory, ".mfz-broker-gateway");
+        Directory.CreateDirectory(gatewayDirectory);
+        foreach (var source in Directory.EnumerateFiles(sourceDirectory, "Marfagenez.Broker.McpGateway.*"))
+            File.Copy(source, Path.Combine(gatewayDirectory, Path.GetFileName(source)), overwrite: true);
+        var executable = Path.Combine(gatewayDirectory, Path.GetFileName(sourceExecutable));
+
+        var endpoint = BrokerNamedPipeEndpoint.Create(packageSid,
+            (pid, started, sid, token) => VerifyGatewayPeerAsync(agentId, pid, started, sid, token));
+        var cancellation = new CancellationTokenSource();
+        var serverTask = Task.Run(() => BrokerGatewayServer.RunAsync(this, agentId, endpoint, cancellation.Token));
+        var serverSpec = new AcpMcpServerSpec(
+            "marfagenez-broker",
+            executable,
+            ["--pipe-name", endpoint.PipeName, "--nonce", endpoint.Nonce],
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+        return new GatewayHostSession(endpoint, cancellation, serverTask, serverSpec);
+    }
 
     private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
     {
