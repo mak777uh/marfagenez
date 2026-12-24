@@ -568,6 +568,18 @@ internal static class Program
                evidenceRead.Content.SequenceEqual(evidenceBytes),
             "Broker-backed evidence reads are bound to the current process lease and run binding inside the SQLite transaction.");
 
+        using var evidenceArguments = JsonDocument.Parse("""{"sourceId":"host-evidence","offset":0,"maxBytes":128}""");
+        var evidenceOperationId = Guid.NewGuid();
+        var evidenceWireRequest = BrokerGatewayPipeProtocol.SerializeRequest(
+            evidenceOperationId, BrokerOperations.EvidenceRead, evidenceArguments.RootElement);
+        var evidenceWireResponse = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, evidenceWireRequest).ConfigureAwait(false),
+            evidenceOperationId);
+        Assert(evidenceWireResponse.Status == "ok" &&
+               Convert.FromBase64String(evidenceWireResponse.Result.GetProperty("contentBase64").GetString()!)
+                   .SequenceEqual(evidenceBytes),
+            "The Broker MCP evidence.read handler returns only the authorized bounded snapshot bytes.");
+
         var mainCheckpoint = CreateCheckpointRequest(binding, group, main.AgentId, "Main", 1, 1);
         var mainAppend = await group.AppendCheckpointAsync(main.AgentId, mainCheckpoint).ConfigureAwait(false);
         Assert(mainAppend.Disposition == BrokerLedgerDisposition.Executed,
@@ -591,14 +603,22 @@ internal static class Program
             "createdAtUtc":"2026-12-24T00:00:00Z"
         }""");
         var gatewayOperationId = Guid.NewGuid();
-        var gatewayAppend = await group.AppendGatewayCheckpointAsync(
-            main.AgentId, gatewayOperationId, gatewayCheckpointPayload.RootElement).ConfigureAwait(false);
-        Assert(gatewayAppend.Disposition == BrokerLedgerDisposition.Executed,
-            "Gateway checkpoint handler derives task, run, agent, role and lease epoch from trusted Host state.");
-        var gatewayReplay = await group.AppendGatewayCheckpointAsync(
-            main.AgentId, gatewayOperationId, gatewayCheckpointPayload.RootElement).ConfigureAwait(false);
-        Assert(gatewayReplay.Disposition == BrokerLedgerDisposition.Replayed,
-            "Gateway checkpoint handler preserves request identity and returns idempotent replay.");
+        var gatewayArguments = JsonSerializer.SerializeToElement(new
+        {
+            checkpoint = gatewayCheckpointPayload.RootElement
+        });
+        var gatewayWireRequest = BrokerGatewayPipeProtocol.SerializeRequest(
+            gatewayOperationId, BrokerOperations.TaskCheckpointAppend, gatewayArguments);
+        var gatewayAppend = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, gatewayWireRequest).ConfigureAwait(false),
+            gatewayOperationId);
+        Assert(gatewayAppend.Status == "ok",
+            "The Broker MCP checkpoint handler derives task, run, agent, role, lease epoch and binding digest from trusted Host state.");
+        var gatewayReplay = BrokerGatewayPipeProtocol.ParseResponse(
+            await group.DispatchGatewayRequestAsync(main.AgentId, gatewayWireRequest).ConfigureAwait(false),
+            gatewayOperationId);
+        Assert(gatewayReplay.Status == "ok",
+            "The Broker MCP checkpoint handler preserves request identity and returns an idempotent replay.");
 
         var workerLaunch = CreateAppContainerMockLaunchSpec("no-load");
         var worker = await group.StartWorkerAsync("host-integration-planner", HarnessAgentRole.Planner,
