@@ -98,7 +98,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         string agentId, HarnessAgentRole role, AcpLaunchSpec launchSpec, string workingDirectory,
         CancellationToken cancellationToken = default)
     {
-        var appContainerContext = launchSpec?.AppContainerContext;
+        ArgumentNullException.ThrowIfNull(launchSpec);
+        var appContainerContext = launchSpec.AppContainerContext;
         try
         {
             if (!Enum.IsDefined(role) || role == HarnessAgentRole.Main)
