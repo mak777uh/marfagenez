@@ -56,7 +56,7 @@ internal static class BrokerTaskDescriptionCodec
     public static BrokerTaskDescription Deserialize(string json, string digest)
     {
         if (string.IsNullOrWhiteSpace(json) || Encoding.UTF8.GetByteCount(json) > MaximumDescriptionBytes ||
-            digest.Length != 64 || !digest.All(Uri.IsHexDigit))
+            string.IsNullOrWhiteSpace(digest) || digest.Length != 64 || !digest.All(Uri.IsHexDigit))
             throw new InvalidDataException("Stored task description envelope is invalid.");
 
         var bytes = Encoding.UTF8.GetBytes(json);
@@ -73,7 +73,15 @@ internal static class BrokerTaskDescriptionCodec
 
         var description = new BrokerTaskDescription(
             parsed.Objective, parsed.Scope, parsed.AcceptanceCriteria, parsed.NonGoals);
-        var canonical = Serialize(description);
+        (string Json, string Digest) canonical;
+        try
+        {
+            canonical = Serialize(description);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidDataException("Stored task description violates the bounded description contract.", exception);
+        }
         if (!string.Equals(canonical.Json, json, StringComparison.Ordinal) ||
             !string.Equals(canonical.Digest, digest, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Stored task description digest or canonical form does not match.");
