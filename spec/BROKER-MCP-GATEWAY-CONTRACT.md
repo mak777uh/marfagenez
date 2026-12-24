@@ -1,0 +1,94 @@
+# Broker MCP Tool Gateway Contract
+
+**Status:** implementation contract; no MCP gateway is exposed yet. The current ACP adapter sends an empty `mcpServers` list, and native ACP permission requests remain deny-by-default.
+
+## 1. Purpose and boundary
+
+Expose a deliberately small, task-scoped tool surface to native harnesses without giving harness processes direct access to the authoritative SQLite database, filesystem roots, credentials, or host process controls.
+
+Marfagenez remains the outer control plane. The selected native harness owns its agent loop, model/provider integration, native plugins, native subagents and conversation context. The gateway is an MCP capability adapter, not a second agent runtime.
+
+Initial tools, after their runtime handlers and tests exist:
+
+- `task.describe`: read-only bounded task/run/agent summary and current journal head.
+- `task.checkpoint.append`: append one validated checkpoint under the broker-issued actor session.
+- `evidence.read`: read a bounded slice from an immutable, allowlisted evidence snapshot.
+
+The following operations are not exposed by the first gateway release: `artifact.stage`, `artifact.seal`, `progress.append`, `claim.propose`, `run.cancel`, and `workspace.diff`. They require dedicated runtime handlers, independent validation or explicit outer-control-plane semantics. Membership in `BrokerOperations.All` is not sufficient to expose an MCP tool.
+
+## 2. Trust boundaries and identity
+
+1. A distinct gateway process runs per ACP agent inside that agent's AppContainer and Job Object tree.
+2. The gateway receives only an opaque per-run IPC endpoint and a short-lived connection nonce through its filtered launch environment. It never receives the broker database path or run-binding digest.
+3. The trusted host creates the IPC endpoint and binds it to exactly one `runId`, `taskRunId`, `agentId`, host instance and current actor-session lease.
+4. The broker derives actor identity from the authenticated IPC client process, its AppContainer package SID, Job Object membership and host-side process/session registry. Identity fields in MCP arguments are ignored or rejected.
+5. The broker rechecks process identity and current lease/authority on every operation, including idempotent replay. A stale PID, reused PID, mismatched package SID, wrong Job Object, revoked lease, expired run or wrong endpoint binding fails closed.
+6. No shared pipe name, caller-provided PID, actor ID, role, lease epoch, task ID, run ID or binding digest is accepted as authentication.
+
+Named-pipe ACLs are necessary but not sufficient. The server must obtain the connected client PID using the OS API, open and inspect the client token, compare the expected AppContainer package SID, verify that the process is in the expected Job Object, and bind the connection to a host-owned process handle/start-time tuple. If any identity proof is unavailable, the request is denied. The design must include pipe-instance limits, message-size bounds, handshake deadlines, per-client request limits and disconnect cleanup.
+
+## 3. Wire protocol
+
+- MCP transport: stdio between native harness and its per-agent gateway process.
+- Gateway-to-host transport: Windows named pipe with message framing; the broker endpoint is not exposed outside the local machine.
+- Protocol version and message schema are explicit and versioned.
+- Each request has a random operation ID, tool name and bounded JSON arguments. The trusted gateway supplies no authority: the broker attaches task/run/attempt/binding context from its endpoint registration.
+- Maximum request and response sizes are bounded before JSON parsing; strict UTF-8, duplicate-property rejection, depth limits and closed schemas apply.
+- Unknown methods, tools, properties, schema versions and capabilities are denied. No generic shell, arbitrary file, URL, process, SQL, reflection or dynamic plugin tool exists.
+- Tool discovery returns only the exact tools enabled by the task's broker-owned capability grants.
+
+## 4. Authorization and execution
+
+Every tool call follows this order:
+
+1. Validate IPC peer identity and endpoint registration.
+2. Parse and validate the MCP tool request against a closed tool-specific schema.
+3. Resolve the host-owned actor session; verify current process identity and lease.
+4. Construct a broker request using broker-owned task/run/attempt/binding data.
+5. Re-load run authority and evaluate capability, expiry, revocation and quotas.
+6. Re-check actor-session authority inside the same SQLite write transaction used for mutation and idempotency replay.
+7. Execute only transactional database effects in that transaction. Filesystem, process, network or other external effects must first be represented by a transactional outbox record and delivered by a separately idempotent worker.
+8. Persist response, idempotency record and append-only audit event atomically.
+9. Return a bounded, schema-validated response. Never return secrets, raw host paths, connection strings, process handles or session-binding digests.
+
+For checkpoint append, the broker overrides/validates actor identity, role, lease epoch, task/run/attempt and sequence. The host must not trust a checkpoint's claimed actor identity. The shared journal sequence and per-agent checkpoint sequence are assigned/checked transactionally.
+
+For evidence reads, the broker authorizes the source ID against the run allowlist, reserves byte/request quota and records the bounded read in the evidence audit chain. The tool cannot provide a URL or filesystem path.
+
+## 5. Error and retry semantics
+
+Stable machine-readable outcomes include: `INVALID_REQUEST`, `UNKNOWN_TOOL`, `NOT_AUTHORIZED`, `STALE_SESSION`, `QUOTA_EXCEEDED`, `SOURCE_NOT_FOUND`, `IDEMPOTENCY_CONFLICT`, `UNAVAILABLE` and `INTERNAL_ERROR`.
+
+- A repeated operation ID with the same canonical request digest returns the stored response only after current authority and actor-session checks.
+- Reusing an operation ID with different content returns an idempotency conflict.
+- A timeout after request submission is ambiguous; the client retries only with the same operation ID and identical request.
+- A pipe disconnect never implies that a side effect did not happen.
+- No external side effect is claimed exactly-once unless the downstream system supports a durable idempotency key and reconciliation.
+- Denials and protocol violations are audited without echoing sensitive payloads.
+
+## 6. Lifecycle
+
+- Gateway starts only after ACP process identity and broker actor-session issuance succeed.
+- Gateway is bound to the exact agent process/job and AppContainer workspace.
+- On worker stop, main stop, process exit, lease expiry, authority revocation or supervisor failure, the host closes the pipe, revokes the actor session and terminates the gateway process tree.
+- The gateway cannot outlive its agent or reconnect to another run.
+- Recovery creates a new authenticated endpoint only after host-side process/session verification. A journal lease alone is not proof of process liveness.
+
+## 7. Required acceptance tests
+
+- Positive: one permitted task.describe, checkpoint append and evidence read.
+- Negative: wrong AppContainer SID, wrong Job Object, wrong PID/start time, PID reuse, another agent's endpoint, another run/task, stale/revoked/expired lease, missing capability, quota exhaustion, malformed/oversize/duplicate-key JSON, unknown method/tool/property, path/URL injection, forged actor fields, invalid checkpoint sequence, evidence source not allowlisted.
+- Replay: same operation ID/same digest succeeds as replay after reauthorization; same ID/different digest conflicts; replay after revocation is denied.
+- Lifecycle: gateway killed, worker killed, Main killed, host killed, pipe disconnect during request, timeout before/after commit, duplicate delivery, supervisor restart.
+- Isolation: no DB file access, no inherited handles, no arbitrary host filesystem access, no network capability, no cross-agent pipe access.
+- Every negative case asserts both the response and absence of unauthorized state mutation.
+
+## 8. Implementation gates
+
+1. Implement and test a Windows named-pipe identity primitive independently.
+2. Implement a per-agent gateway process and authenticated host endpoint.
+3. Implement read-only task.describe and evidence.read handlers.
+4. Implement checkpoint append using the existing internal `BrokerTaskActorSession` and journal v2 writer.
+5. Add the MCP server config to ACP `session/new` only after the IPC and lifecycle tests pass.
+6. Run a real native harness smoke with no-secret deterministic fixtures; retain the empty MCP server list until that gate is green.
+7. Do not mark H4 complete from these tests alone; integrate with the full H4 adversarial suite and independent review.
