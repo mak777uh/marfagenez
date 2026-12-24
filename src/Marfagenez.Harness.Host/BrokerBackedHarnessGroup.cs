@@ -812,9 +812,16 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             connection = await pending.AcceptTask.WaitAsync(
                 TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
         }
-        catch
+        catch (Exception failure)
         {
-            await DisposePendingGatewayAsync(pending).ConfigureAwait(false);
+            try
+            {
+                await DisposePendingGatewayAsync(pending).ConfigureAwait(false);
+            }
+            catch (Exception cleanup)
+            {
+                throw new AggregateException("Gateway accept failed and pending endpoint cleanup also failed.", failure, cleanup);
+            }
             throw;
         }
 
