@@ -1330,7 +1330,8 @@ internal static class Program
                     if (configured.GetArrayLength() != 1 ||
                         configured[0].GetProperty("name").GetString() != "broker-gateway" ||
                         configured[0].GetProperty("args")[0].GetString() != "--mock-mcp-server" ||
-                        configured[0].GetProperty("env").GetProperty("MFZ_BROKER_PIPE").GetString() != "MfzBroker_test")
+                        configured[0].GetProperty("env").GetArrayLength() != 2 ||
+                        configured[0].GetProperty("env")[0].GetProperty("name").GetString() != "MFZ_BROKER_NONCE")
                         return 17;
                 }
                 if (mode == "hang-new")
@@ -1425,7 +1426,8 @@ internal static class Program
                         return 8;
                 }
                 if (mode == "mcp-config" && (method == "session/load" || method == "session/resume") &&
-                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway")
+                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("name").GetString() != "broker-gateway" ||
+                    message.GetProperty("params").GetProperty("mcpServers")[0].GetProperty("env").GetArrayLength() != 2)
                     return 18;
 
                 await WriteAsync(output, new
