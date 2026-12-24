@@ -55,6 +55,11 @@ internal static class Program
             await TestDisposeClosesProcessAsync(root).ConfigureAwait(false);
             await TestHarnessGroupSupervisorAsync(root).ConfigureAwait(false);
             await TestBrokerBackedHarnessGroupAsync(root).ConfigureAwait(false);
+            var gatewayPackage = Environment.GetEnvironmentVariable("MFZ_TEST_MCP_GATEWAY_PACKAGE");
+            if (!string.IsNullOrWhiteSpace(gatewayPackage))
+                await TestBrokerBackedGatewayLifecycleAsync(root, gatewayPackage).ConfigureAwait(false);
+            else
+                Console.WriteLine("[SKIP] Broker-backed Gateway lifecycle test: no published package was supplied.");
             await TestBrokerMcpJsonRpcServerAsync().ConfigureAwait(false);
             await TestBrokerNamedPipeRpcServerAsync().ConfigureAwait(false);
             await TestJobObjectKillsDescendantsAsync(root).ConfigureAwait(false);
@@ -1774,6 +1779,69 @@ internal static class Program
         }
         Assert(false, $"{message} Expected {typeof(TException).Name}.");
     }
+    [SupportedOSPlatform("windows")]
+    private static async Task TestBrokerBackedGatewayLifecycleAsync(string root, string gatewayPackageDirectory)
+    {
+        if (!Directory.Exists(gatewayPackageDirectory))
+            throw new DirectoryNotFoundException("Published Gateway package directory is missing.");
+        var brokerRoot = Path.Combine(root, "broker-gateway-lifecycle-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(brokerRoot);
+        var ledger = await BrokerIdempotencyLedger.OpenAsync(Path.Combine(brokerRoot, "broker.db")).ConfigureAwait(false);
+        var binding = new BrokerRunBinding(
+            taskId: "gateway-lifecycle-task",
+            runId: "gateway-lifecycle-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("gateway-lifecycle-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
+            capabilities: [BrokerOperations.TaskDescribe],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Gateway lifecycle task objective",
+                ["Host stages a private per-agent MCP server"],
+                ["Gateway authenticates over the named pipe", "Host dispatches after lease issuance"],
+                ["No caller-supplied actor identity"]));
+        await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+
+        var launch = CreateAppContainerMockLaunchSpec("gateway-lifecycle");
+        BrokerBackedHarnessGroup group;
+        try
+        {
+            group = await BrokerBackedHarnessGroup.CreateAsync(
+                ledger, binding.RunId, "gateway-lifecycle-task-run", "gateway-lifecycle-main",
+                "gateway-lifecycle-host", gatewayPackageDirectory: gatewayPackageDirectory).ConfigureAwait(false);
+        }
+        catch
+        {
+            launch.Spec.AppContainerContext?.Dispose();
+            throw;
+        }
+
+        await using (group.ConfigureAwait(false))
+        {
+            var main = await group.StartMainAsync(launch.Spec, launch.WorkingDirectory).ConfigureAwait(false);
+            Assert(main.Role == HarnessAgentRole.Main,
+                "Broker-backed Gateway lifecycle starts the Main harness with a staged MCP server.");
+            var workspace = launch.Spec.AppContainerContext!.WorkspacePath;
+            var stagedExecutable = Path.Combine(workspace, "broker-gateway", "Marfagenez.Harness.McpGateway.exe");
+            Assert(File.Exists(stagedExecutable),
+                "The trusted self-contained Gateway package is staged inside the agent's private AppContainer workspace.");
+
+            var toolReport = Path.Combine(workspace, "broker-pipe-tool-report.txt");
+            for (var attempt = 0; attempt < 500 && !File.Exists(toolReport); attempt++)
+                await Task.Delay(20).ConfigureAwait(false);
+            Assert(File.Exists(toolReport) &&
+                   File.ReadAllText(toolReport) == "ok:Gateway lifecycle task objective",
+                "The staged per-agent Gateway completes its pre-lease handshake and dispatches task.describe only after the Host issues the actor lease.");
+
+            var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
+            Assert(snapshot.Count == 1 && snapshot[0].IsAlive,
+                "The Gateway RPC connection remains active for the lifetime of the supervised harness.");
+        }
+    }
+
     private static async Task TestBrokerMcpJsonRpcServerAsync()
     {
         var dispatched = new List<string>();
