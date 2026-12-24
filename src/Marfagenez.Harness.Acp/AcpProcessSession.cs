@@ -1,3 +1,4 @@
+using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 using System.ComponentModel;
 using System.Collections.Concurrent;
@@ -96,6 +97,49 @@ public sealed class AcpProcessSession : IAsyncDisposable
         try { _job.Terminate(0xE0AC); }
         catch (ObjectDisposedException) { }
         catch (Win32Exception) { }
+    }
+
+    internal string? GetDescendantProcessIdentityFailure(
+        SafeProcessHandle processHandle,
+        int expectedProcessId,
+        DateTimeOffset expectedStartTimeUtc)
+    {
+        ArgumentNullException.ThrowIfNull(processHandle);
+        if (processHandle.IsInvalid || processHandle.IsClosed || HasExited)
+            return "GATEWAY_PROCESS_HANDLE_INVALID_OR_AGENT_NOT_LIVE";
+        var nativeHandle = processHandle.DangerousGetHandle();
+        var actualProcessId = GetProcessId(nativeHandle);
+        if (actualProcessId == 0)
+            return "GATEWAY_PROCESS_HANDLE_ID_QUERY_FAILED";
+        if (actualProcessId != (uint)expectedProcessId)
+            return "GATEWAY_PROCESS_HANDLE_PID_MISMATCH";
+
+        var wait = WaitForSingleObject(nativeHandle, 0);
+        if (wait == 0)
+        {
+            if (GetExitCodeProcess(nativeHandle, out var exitCode))
+                return "GATEWAY_PROCESS_EXITED_" + exitCode.ToString(CultureInfo.InvariantCulture);
+            return "GATEWAY_PROCESS_EXITED";
+        }
+        if (wait != 258)
+            return "GATEWAY_PROCESS_LIVENESS_QUERY_FAILED";
+
+        if (!GetProcessTimes(nativeHandle, out var creation, out _, out _, out _))
+            return "GATEWAY_PROCESS_CREATION_TIME_QUERY_FAILED";
+        var actualCreationFileTime = ((long)creation.High << 32) | creation.Low;
+        var expectedCreationFileTime = expectedStartTimeUtc.UtcDateTime.ToFileTimeUtc();
+        if (actualCreationFileTime != expectedCreationFileTime)
+            return "GATEWAY_PROCESS_CREATION_TIME_MISMATCH";
+
+        try
+        {
+            _job.VerifyMembership(nativeHandle);
+            return null;
+        }
+        catch (Win32Exception)
+        {
+            return "GATEWAY_NOT_IN_EXACT_AGENT_JOB";
+        }
     }
 
     internal bool VerifyDescendantProcessIdentity(int processId, DateTimeOffset expectedStartTimeUtc) =>
@@ -1071,6 +1115,16 @@ public sealed class AcpProcessSession : IAsyncDisposable
         public uint Low;
         public uint High;
     }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint GetProcessId(IntPtr process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
