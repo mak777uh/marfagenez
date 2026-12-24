@@ -37,6 +37,7 @@ internal static class Program
         var name = "MfzProbe_" + Guid.NewGuid().ToString("N");
         IntPtr sid = IntPtr.Zero, job = IntPtr.Zero, attrs = IntPtr.Zero, jobs = IntPtr.Zero;
         IntPtr caps = IntPtr.Zero, env = IntPtr.Zero, process = IntPtr.Zero, thread = IntPtr.Zero, token = IntPtr.Zero;
+        uint childProcessId = 0;
         bool profile = false, created = false, resumed = false;
         WorkspaceAclProbe.ProbePaths? aclPaths = null;
         AppContainerPipeProbe? brokerPipe = null;
@@ -111,7 +112,7 @@ internal static class Program
                 if (!CreateProcessW(exe, cmd, IntPtr.Zero, IntPtr.Zero, false,
                         Suspended | ExtendedStartup | UnicodeEnvironment, env,
                         Environment.SystemDirectory, siPtr, out var pi)) Fail("CreateProcessW");
-                process = pi.Process; thread = pi.Thread; created = true;
+                process = pi.Process; thread = pi.Thread; childProcessId = pi.ProcessId; created = true;
             }
             finally { Marshal.FreeHGlobal(siPtr); }
 
@@ -125,7 +126,7 @@ internal static class Program
 
             if (ResumeThread(thread) == uint.MaxValue) Fail("ResumeThread");
             resumed = true;
-            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)pi.ProcessId), process, expectedSid, job);
+            var brokerIpcReport = brokerPipe.AcceptAndVerify(checked((int)childProcessId), process, expectedSid, job);
             var descendantPid = WorkspaceAclProbe.WaitForDescendantProcessId(aclPaths);
             using var descendantProcess = Process.GetProcessById(descendantPid);
             if (!IsProcessInJob(descendantProcess.Handle, job, out var descendantInExpectedJob) || !descendantInExpectedJob)
