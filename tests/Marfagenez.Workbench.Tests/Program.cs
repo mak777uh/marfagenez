@@ -42,6 +42,7 @@ try
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
+    Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
     Check("work done by non-owner rejected", Run("work", "done", "w-test", "--cabinet", "cab-math2", "--db", db) == 1);
     Check("work double claim rejected", Run("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db) == 1);
     Check("work add lease", Run("work", "add", "Lease test", "--role", "mathematician", "--id", "w-lease", "--db", db) == 0);

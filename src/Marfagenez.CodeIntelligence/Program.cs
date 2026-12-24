@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Marfagenez.CodeIntelligence;
 
-internal static class Program
+public static class Program
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

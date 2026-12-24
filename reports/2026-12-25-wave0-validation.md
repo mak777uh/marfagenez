@@ -16,7 +16,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **93 Workbench + 57 role + 69 stress = 219 PASS**.
+- `scripts/verify-workbench.ps1`: **94 Workbench + 57 role + 70 stress = 221 PASS**.
 - `run.ps1 verify`: **exit 0** после всех изменений, включая local NTFS guard.
 - Реальный параллельный claim: 8 процессов → 1 winner.
 - Duplicate message: 8 процессов → 1 копия.
@@ -31,7 +31,7 @@
 4. **Audit Ledger** остаётся line-based; старые релевантные аудиты не перенесены (осознанно, но W0.5/C5 открыт).
 5. **Code map/MCP/ContextBundle** не встраивались; C1/C2/C4 остаются.
 6. **MathGraph/Scientific Graph** — только DEC-0019 (design-first с нуля); формат не спроектирован/не заморожен.
-7. **MCP stdio**; local NTFS guard добавлен и подключён в `Open` (проверено: все 219 тестов и `run.ps1 verify` проходят).
+7. **MCP stdio**; local NTFS guard добавлен и подключён в `Open`. Тонкий `mzf code` alias и `context-bundle` v0 добавлены; freshness/map-digest/token-budget ещё нет.
 8. **Docs sync** частично: баннеры есть, но `run.ps1` ещё содержит обязательный список замороженных security-файлов и не имеет `mzf` entrypoint.
 9. **`Init`/`status` schema version output** исправлен на `CurrentSchemaVersion` (2), но это не проверено новым тестом.
 

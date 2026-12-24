@@ -44,6 +44,7 @@ public static partial class WorkbenchCli
         var (options, positional) = Parse(rest);
         if (command == "capabilities") return Capabilities();
         if (command == "restore") return RestoreCommand(positional, options);
+        if (command == "code") return Marfagenez.CodeIntelligence.Program.Main(rest);
         var dbPath = options.TryGetValue("db", out var requested)
             ? Path.GetFullPath(requested)
             : DefaultDbPath();
@@ -65,6 +66,7 @@ public static partial class WorkbenchCli
                 "decision" => DecisionCommand(connection, positional, options),
                 "project-goal" => ProjectGoalCommand(connection, positional, options),
                 "bootstrap" => Bootstrap(connection, options),
+                "context-bundle" => ContextBundleCommand(connection, positional, options),
                 "cabinet" => CabinetCommand(connection, positional, options),
                 "work" => WorkCommand(connection, positional, options),
                 "msg" => MessageCommand(connection, positional, options),
@@ -105,7 +107,7 @@ public static partial class WorkbenchCli
             roles = new[] { "main", "mathematician", "literature", "lab", "worker" },
             commands = new[]
             {
-                "capabilities", "init", "status", "audit", "goal", "decision", "project-goal", "bootstrap",
+                "capabilities", "init", "status", "backup", "restore", "code", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
                 "resource", "experiment", "impact"
             },
@@ -2283,6 +2285,8 @@ public static partial class WorkbenchCli
               mzf decision list
               mzf project-goal show|set [--title TEXT] [--statement TEXT] [--levels JSON] [--sources TEXT]
               mzf bootstrap [--role main|mathematician|literature|lab|worker]
+              mzf context-bundle --cabinet CABINET
+              mzf code <inventory|index|status|files|symbols|calls|references|coverage|mcp> ...
               mzf cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID] | mzf cabinet list
               mzf work add <title> --role ROLE [--goal GOAL] [--id ID] | mzf work list [--role ROLE] [--status STATUS]
               mzf work next [--role ROLE] | mzf work claim <id> --cabinet CABINET | mzf work heartbeat <id>
