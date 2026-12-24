@@ -2163,3 +2163,6 @@ No scientific experiment was started. Infrastructure test runs are permitted. Th
 - The accepted connection remains pending until the post-lease `VerifyGatewayPeerAsync` check succeeds; only then may a future RPC loop dispatch requests.
 - The Windows fixture now blocks the mock ACP `session/new` response until the MCP child completes the nonce handshake, directly exercising the previously identified bootstrap ordering problem.
 - Production endpoint/RPC orchestration remains open; this is a tested identity/activation seam, not a complete Gateway.
+
+
+**Pre-lease verifier deadlock removed.** The supervisor previously held its lifecycle semaphore while waiting for ACP `session/new`, while descendant verification waited on the same semaphore. A concurrent pending-session map now publishes the started ACP session before `session/new`; the pre-lease verifier checks Job Object membership directly without waiting for session completion. The normal gated verifier remains mandatory after broker lease issuance. The mock fixture's session/new waits for the child handshake, so Windows CI exercises this ordering rather than only testing the happy path after startup.
