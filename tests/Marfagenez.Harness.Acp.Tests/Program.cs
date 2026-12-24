@@ -27,6 +27,8 @@ internal static class Program
             return await RunMockAgentAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--real-acp-smoke")
             return await RunRealAcpSmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
+        if (args.Length > 0 && args[0] == "--real-goose-gateway-smoke")
+            return await RunRealGooseGatewaySmokeAsync(args.Skip(1).ToArray()).ConfigureAwait(false);
         if (args.Length > 0 && args[0] == "--mock-job-child")
         {
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
@@ -124,6 +126,98 @@ internal static class Program
                     throw new InvalidOperationException("Pinned Goose omitted its native ACP agent identity.");
                 Console.WriteLine($"PASS: real Goose ACP v1 initialize; agent={agent.Capabilities.AgentName}; version={agent.Capabilities.AgentVersion}.");
                 return 0;
+            }
+        }
+        finally
+        {
+            context?.Dispose();
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static async Task<int> RunRealGooseGatewaySmokeAsync(string[] args)
+    {
+        if (!OperatingSystem.IsWindows() || args.Length != 2)
+            return 2;
+        var sourceExecutable = Path.GetFullPath(args[0]);
+        var gatewayPackageDirectory = Path.GetFullPath(args[1]);
+        if (!File.Exists(sourceExecutable))
+            throw new FileNotFoundException("Pinned Goose executable was not found.", sourceExecutable);
+        if (!Directory.Exists(gatewayPackageDirectory))
+            throw new DirectoryNotFoundException("Published MCP Gateway package directory was not found.");
+        var sourceDirectory = Path.GetDirectoryName(sourceExecutable)
+            ?? throw new InvalidOperationException("Goose executable has no parent directory.");
+        var root = Path.Combine(Path.GetTempPath(), "marfagenez-goose-gateway-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "broker.db");
+        await using var ledger = await BrokerIdempotencyLedger.OpenAsync(databasePath).ConfigureAwait(false);
+        var binding = new BrokerRunBinding(
+            taskId: "goose-gateway-task",
+            runId: "goose-gateway-run",
+            attempt: 1,
+            digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("goose-gateway-binding"))),
+            expiresAtUtc: DateTimeOffset.UtcNow.AddMinutes(10),
+            capabilities:
+            [
+                BrokerOperations.TaskDescribe,
+                BrokerOperations.EvidenceRead,
+                BrokerOperations.TaskCheckpointAppend
+            ],
+            grants: new Dictionary<string, BrokerCapabilityGrant>
+            {
+                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072),
+                [BrokerOperations.EvidenceRead] = new(10, 65_536, 131_072),
+                [BrokerOperations.TaskCheckpointAppend] = new(10, 16_384, 65_536)
+            },
+            taskDescription: new BrokerTaskDescription(
+                "Verify real Goose launches the authenticated Broker MCP Gateway over ACP v1.",
+                ["Goose starts the per-agent Gateway from its ACP MCP server configuration"],
+                ["Gateway child authenticates to the Host named pipe", "Host activates RPC only after issuing the actor lease"],
+                ["No external model call or network capability is required"]));
+        await ledger.RegisterRunAsync(binding).ConfigureAwait(false);
+
+        WindowsAppContainerRunContext? context = WindowsAppContainerRunContext.Create();
+        try
+        {
+            var stagedWorkspace = context.WorkspacePath;
+            var stagedDirectory = Path.Combine(stagedWorkspace, "native-harness");
+            CopyDirectory(sourceDirectory, stagedDirectory);
+            var stagedExecutable = Path.Combine(stagedDirectory, Path.GetFileName(sourceExecutable));
+            var gooseDataRoot = Path.Combine(stagedWorkspace, "goose-data");
+            Directory.CreateDirectory(gooseDataRoot);
+
+            var group = await BrokerBackedHarnessGroup.CreateAsync(
+                ledger, binding.RunId, "goose-gateway-task-run", "goose-gateway-main",
+                "goose-gateway-host", gatewayPackageDirectory: gatewayPackageDirectory).ConfigureAwait(false);
+            try
+            {
+                var launchSpec = new AcpLaunchSpec
+                {
+                    ExecutablePath = stagedExecutable,
+                    WorkingDirectory = stagedWorkspace,
+                    Arguments = ["acp"],
+                    EnvironmentOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        ["GOOSE_PATH_ROOT"] = gooseDataRoot,
+                        ["GOOSE_TELEMETRY_ENABLED"] = "false"
+                    },
+                    AppContainerContext = context,
+                    InitializeTimeout = TimeSpan.FromSeconds(30),
+                    RequestTimeout = TimeSpan.FromSeconds(30)
+                };
+                var main = await group.StartMainAsync(launchSpec, stagedWorkspace).ConfigureAwait(false);
+                context = null; // The supervised ACP session owns the AppContainer context.
+                if (main.Role != HarnessAgentRole.Main)
+                    throw new InvalidOperationException("Goose did not start as the broker-backed Main agent.");
+                var snapshot = await group.GetSnapshotAsync().ConfigureAwait(false);
+                if (snapshot.Count != 1 || !snapshot[0].IsAlive || group.LastSupervisorError is not null)
+                    throw new InvalidOperationException("Real Goose Gateway session did not remain healthy after broker lease activation.");
+                Console.WriteLine("PASS: pinned real Goose ACP v1 starts the staged MCP Gateway under AppContainer/Job; Host authenticates its named-pipe peer and activates the broker dispatcher after lease issuance.");
+                return 0;
+            }
+            finally
+            {
+                await group.DisposeAsync().ConfigureAwait(false);
             }
         }
         finally
