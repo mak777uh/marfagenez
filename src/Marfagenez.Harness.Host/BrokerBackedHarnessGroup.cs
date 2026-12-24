@@ -1074,9 +1074,14 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private async Task FailClosedCoreAsync()
     {
         _disposed = true;
+        _monitorCancellation.Cancel();
         var sessions = _actorSessions.ToArray();
         _actorSessions.Clear();
         _packageSids.Clear();
+        var gateways = _gatewayRuntimes.Values.ToArray();
+        _gatewayRuntimes.Clear();
+        foreach (var gateway in gateways)
+            gateway.Cancellation.Cancel();
         List<Exception>? errors = null;
         foreach (var pair in sessions)
         {
@@ -1096,6 +1101,17 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         catch (Exception exception)
         {
             (errors ??= []).Add(exception);
+        }
+        foreach (var gateway in gateways)
+        {
+            try
+            {
+                await gateway.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                (errors ??= []).Add(exception);
+            }
         }
         try
         {
