@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 using System.Reflection;
+using System.IO.Pipes;
 using System.Text.Json;
 using Marfagenez.Harness.Acp;
 using Marfagenez.Harness.Host;
@@ -1153,6 +1154,14 @@ internal static class Program
             await Task.Delay(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
             return 0;
         }
+        if (mode == "idle" &&
+            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_PIPE") is { Length: > 0 } pipeName &&
+            Environment.GetEnvironmentVariable("MFZ_TEST_BROKER_NONCE") is { Length: > 0 } pipeNonce)
+        {
+            var pipeResult = await ConnectBrokerPipeForTestAsync(pipeName, pipeNonce).ConfigureAwait(false);
+            if (pipeResult != 0)
+                return pipeResult;
+        }
         using var input = new StreamReader(Console.OpenStandardInput());
         using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
 
@@ -1404,6 +1413,42 @@ internal static class Program
                 continue;
             }
         }
+    }
+
+    private static async Task<int> ConnectBrokerPipeForTestAsync(string pipeName, string nonce)
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(20);
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut,
+                    PipeOptions.Asynchronous);
+                await client.ConnectAsync(500).ConfigureAwait(false);
+                var hello = Encoding.ASCII.GetBytes(JsonSerializer.Serialize(new { version = 1, nonce }) + "\\n");
+                await client.WriteAsync(hello).ConfigureAwait(false);
+                await client.FlushAsync().ConfigureAwait(false);
+                using var reader = new StreamReader(client, Encoding.UTF8, false, 1024, leaveOpen: true);
+                var line = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+                if (line is null)
+                    throw new IOException("Broker pipe rejected the not-yet-authorized peer.");
+                using var document = JsonDocument.Parse(line);
+                var response = document.RootElement;
+                if (!response.TryGetProperty("accepted", out var accepted) || accepted.ValueKind != JsonValueKind.True ||
+                    !response.TryGetProperty("version", out var version) || version.GetInt32() != 1)
+                    throw new InvalidDataException("Broker pipe acknowledgement is invalid.");
+                File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "broker-pipe-client-report.txt"),
+                    Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return 0;
+            }
+            catch (Exception exception) when (
+                exception is IOException or TimeoutException or UnauthorizedAccessException or
+                    System.ComponentModel.Win32Exception or InvalidDataException)
+            {
+                await Task.Delay(100).ConfigureAwait(false);
+            }
+        }
+        return 97;
     }
 
     private static Task WriteAsync(StreamWriter output, object message) =>
