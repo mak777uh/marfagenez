@@ -18,11 +18,11 @@ if ($r.SchemaVersion -ne 2 -or -not $r.TokenIsAppContainer -or -not $r.ProcessIn
 if (-not $r.BrokerIpc.HandshakeVerified -or -not $r.BrokerIpc.ClientPidMatches -or
     -not $r.BrokerIpc.ClientCreationTimeMatches -or -not $r.BrokerIpc.ClientPackageSidMatches -or
     -not $r.BrokerIpc.ClientInExpectedJob -or -not $r.BrokerIpc.RemoteClientRejectionConfigured -or
-    -not $r.BrokerIpc.SameUserNonAppContainerDenied) {
+    -not $r.BrokerIpc.SameUserNonAppContainerPeerRejected) {
     throw "Broker IPC peer identity acceptance failed: $($r.BrokerIpc | ConvertTo-Json -Depth 4)"
 }
 Write-Host '[PASS] AppContainer named-pipe peer is bound to the OS-reported PID, creation time, package SID and exact Job Object.'
-Write-Host '[PASS] Broker pipe is local-only, package-SID-only, and denies a same-user non-AppContainer client.'
+Write-Host '[PASS] Broker pipe is local-only, package-SID-only, and rejects a same-user non-AppContainer peer after OS identity inspection.'
 
 if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.WorkspaceWriteSucceeded -or
     -not $r.WorkspaceAcl.OutsideReadDenied -or -not $r.WorkspaceAcl.OutsideWriteDenied -or
