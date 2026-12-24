@@ -41,7 +41,7 @@ public sealed partial class BrokerIdempotencyLedger
                 throw new InvalidOperationException("Task creation requires an active, non-revoked broker run.");
             taskId = reader.GetString(0);
             attempt = reader.GetInt32(1);
-            runExpiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            runExpiry = DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture);
         }
         if (runExpiry <= now)
             throw new InvalidOperationException("Broker run authority expired before task creation.");
@@ -113,6 +113,15 @@ public sealed partial class BrokerIdempotencyLedger
                 ?? throw new InvalidOperationException("Worker registration requires an active task run.");
         }
         await EnsureTaskCheckpointCapabilityAsync(connection, transaction, runId, cancellationToken).ConfigureAwait(false);
+        await using (var roleCheck = connection.CreateCommand())
+        {
+            roleCheck.Transaction = transaction;
+            roleCheck.CommandText = "SELECT COUNT(*) FROM broker_task_agents WHERE task_run_id = $task_run AND role = $role;";
+            roleCheck.Parameters.AddWithValue("$task_run", taskRunId);
+            roleCheck.Parameters.AddWithValue("$role", role);
+            if (Convert.ToInt32(await roleCheck.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) != 0)
+                throw new InvalidOperationException($"Worker role {role} is already registered for this task run.");
+        }
         await using (var insert = connection.CreateCommand())
         {
             insert.Transaction = transaction;
@@ -168,7 +177,7 @@ public sealed partial class BrokerIdempotencyLedger
             leaseEpoch = reader.GetInt64(3);
             runExpiryText = reader.GetString(4);
         }
-        var runExpiry = DateTimeOffset.Parse(runExpiryText, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        var runExpiry = DateTimeOffset.Parse(runExpiryText, CultureInfo.InvariantCulture);
         if (runExpiry <= now)
             throw new InvalidOperationException("Broker run authority expired before agent session issuance.");
         await EnsureTaskCheckpointCapabilityAsync(connection, transaction, runId, cancellationToken).ConfigureAwait(false);
@@ -222,9 +231,10 @@ public sealed partial class BrokerIdempotencyLedger
         await using (var lookup = connection.CreateCommand())
         {
             lookup.Transaction = transaction;
-            lookup.CommandText = "SELECT agent.state FROM broker_task_agents AS agent JOIN broker_task_agent_leases AS lease ON lease.agent_id = agent.agent_id AND lease.lease_epoch = agent.lease_epoch WHERE agent.task_run_id = $task_run AND agent.agent_id = $agent AND lease.session_binding_digest = $digest AND lease.state = 'Active';";
+            lookup.CommandText = "SELECT agent.state FROM broker_task_agents AS agent JOIN broker_task_agent_leases AS lease ON lease.agent_id = agent.agent_id AND lease.lease_epoch = agent.lease_epoch WHERE agent.task_run_id = $task_run AND agent.agent_id = $agent AND agent.lease_epoch = $epoch AND lease.lease_epoch = $epoch AND lease.session_binding_digest = $digest AND lease.state = 'Active';";
             lookup.Parameters.AddWithValue("$task_run", taskRunId);
             lookup.Parameters.AddWithValue("$agent", actorSession.AgentId);
+            lookup.Parameters.AddWithValue("$epoch", actorSession.LeaseEpoch);
             lookup.Parameters.AddWithValue("$digest", actorSession.SessionBindingDigest);
             priorState = (string?)await lookup.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) ?? string.Empty;
         }
