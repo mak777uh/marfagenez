@@ -25,6 +25,10 @@ Write-Host '[PASS] AppContainer named-pipe peer is bound to the OS-reported PID,
 Write-Host '[PASS] Broker pipe is local-only, package-SID-only, and rejects a same-user non-AppContainer peer after OS identity inspection.'
 
 if (-not $r.JobEmptyBeforeWorkspaceCleanup) { throw 'AppContainer Job Object remained active before workspace cleanup.' }
+if (-not $r.WorkspaceAcl.LoopbackNotConnected -or $r.LoopbackParentAcceptedConnection) {
+    throw "AppContainer loopback probe unexpectedly connected: $($r.WorkspaceAcl | ConvertTo-Json -Depth 4)"
+}
+Write-Host "[INFO] AppContainer loopback outcome: $($r.WorkspaceAcl.LoopbackOutcome); socket error: $($r.WorkspaceAcl.LoopbackSocketErrorCode). This is a bounded non-connect observation, not a general outbound-network denial proof."
 if (-not $r.WorkspaceAcl.WorkspaceReadSucceeded -or -not $r.WorkspaceAcl.WorkspaceWriteSucceeded -or
     -not $r.WorkspaceAcl.OutsideReadDenied -or -not $r.WorkspaceAcl.OutsideWriteDenied -or
     -not $r.WorkspaceAcl.OutsideWriteTargetAbsent -or
