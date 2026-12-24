@@ -173,33 +173,31 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
 
     public async Task<IReadOnlyList<HarnessAgentSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default)
     {
-        var snapshot = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
-        var mainLive = snapshot.Any(agent => agent.AgentId == _task.MainAgentId && agent.IsAlive) &&
-            await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false);
-        if (!mainLive)
-        {
-            await FailClosedAsync(cancellationToken).ConfigureAwait(false);
-            return Array.Empty<HarnessAgentSnapshot>();
-        }
-        var liveIds = snapshot.Where(agent => agent.IsAlive).Select(agent => agent.AgentId).ToHashSet(StringComparer.Ordinal);
-        KeyValuePair<string, BrokerTaskActorSession>[] stale;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
-            stale = _actorSessions.Where(pair => !liveIds.Contains(pair.Key)).ToArray();
+            var snapshot = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+            var mainLive = snapshot.Any(agent => agent.AgentId == _task.MainAgentId && agent.IsAlive) &&
+                await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false);
+            if (!mainLive)
+            {
+                await FailClosedCoreAsync().ConfigureAwait(false);
+                return Array.Empty<HarnessAgentSnapshot>();
+            }
+            var liveIds = snapshot.Where(agent => agent.IsAlive).Select(agent => agent.AgentId).ToHashSet(StringComparer.Ordinal);
+            var stale = _actorSessions.Where(pair => !liveIds.Contains(pair.Key)).ToArray();
             foreach (var pair in stale)
                 _actorSessions.Remove(pair.Key);
+            foreach (var pair in stale)
+                await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
+            return snapshot;
         }
         finally
         {
             _gate.Release();
         }
-        foreach (var pair in stale)
-            await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
-        return snapshot;
     }
-
     public async Task StopAgentAsync(string agentId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentId);
