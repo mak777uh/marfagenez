@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Principal;
@@ -29,7 +31,9 @@ internal static class WorkspaceAclProbe
         bool DescendantTokenIsAppContainer,
         bool DescendantPackageSidMatches,
         int DescendantProcessId,
-        int DescendantExitCode);
+        int DescendantExitCode,
+        string LoopbackOutcome,
+        int? LoopbackSocketErrorCode);
 
     internal static ProbePaths Prepare(string packageSid)
     {
@@ -116,7 +120,7 @@ internal static class WorkspaceAclProbe
             throw new InvalidOperationException("icacls.exe failed: " + stdout + Environment.NewLine + stderr);
     }
 
-    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid, string brokerPipeName) =>
+    internal static string[] BuildArguments(ProbePaths paths, string expectedPackageSid, string brokerPipeName, int loopbackPort) =>
     [
         "--acl-child",
         paths.Workspace,
@@ -125,7 +129,8 @@ internal static class WorkspaceAclProbe
         paths.OutsideWrite,
         paths.Report,
         expectedPackageSid,
-        brokerPipeName
+        brokerPipeName,
+        loopbackPort.ToString(System.Globalization.CultureInfo.InvariantCulture)
     ];
 
     internal static string Quote(string value)
@@ -157,7 +162,7 @@ internal static class WorkspaceAclProbe
 
     internal static int Child(string[] args)
     {
-        if (args.Length != 8) return 80;
+        if (args.Length != 9) return 80;
         try
         {
             var workspace = args[1];
@@ -167,6 +172,7 @@ internal static class WorkspaceAclProbe
             var reportPath = args[5];
             var expectedPackageSid = args[6];
             var brokerPipeName = args[7];
+            if (!int.TryParse(args[8], out var loopbackPort) || loopbackPort is < 1 or > 65535) return 80;
 
             var readSucceeded = File.ReadAllText(marker) == "workspace-marker-v1";
             var childWritePath = Path.Combine(workspace, "child-write.txt");
@@ -174,6 +180,24 @@ internal static class WorkspaceAclProbe
             var workspaceWriteSucceeded = File.Exists(childWritePath);
             var outsideReadDenied = IsAccessDenied(() => _ = File.ReadAllText(outsideSecret));
             var outsideWriteDenied = IsAccessDenied(() => File.WriteAllText(outsideWrite, "must-not-exist"));
+            var loopbackOutcome = "UNKNOWN";
+            int? loopbackSocketErrorCode = null;
+            try
+            {
+                using var loopbackClient = new TcpClient();
+                loopbackClient.ConnectAsync(IPAddress.Loopback, loopbackPort)
+                    .WaitAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+                loopbackOutcome = "CONNECTED";
+            }
+            catch (SocketException exception)
+            {
+                loopbackOutcome = "SOCKET_ERROR";
+                loopbackSocketErrorCode = (int)exception.SocketErrorCode;
+            }
+            catch (TimeoutException)
+            {
+                loopbackOutcome = "TIMEOUT";
+            }
 
             using var self = Process.GetCurrentProcess();
             if (!IsProcessInJob(self.Handle, IntPtr.Zero, out var childInAnyJob))
@@ -234,10 +258,12 @@ internal static class WorkspaceAclProbe
                 descendantReport.TokenIsAppContainer,
                 packageSidMatches,
                 descendant.Id,
-                descendantExitCode);
+                descendantExitCode,
+                loopbackOutcome,
+                loopbackSocketErrorCode);
             File.WriteAllText(reportPath, JsonSerializer.Serialize(report));
             return readSucceeded && workspaceWriteSucceeded && outsideReadDenied && outsideWriteDenied &&
-                childInAnyJob && descendantInAnyJob && descendantExitCode == 0 &&
+                childInAnyJob && descendantInAnyJob && descendantExitCode == 0 && loopbackOutcome != "CONNECTED" &&
                 descendantReport.TokenIsAppContainer && packageSidMatches ? 0 : 81;
         }
         catch (Exception ex)
@@ -388,7 +414,7 @@ internal static class WorkspaceAclProbe
             !report.OutsideReadDenied || !report.OutsideWriteDenied ||
             !report.ChildInAnyJob || !report.DescendantCreated || !report.DescendantInAnyJob ||
             !report.DescendantTokenIsAppContainer || !report.DescendantPackageSidMatches ||
-            report.DescendantProcessId <= 0 || report.DescendantExitCode != 0 || !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
+            report.DescendantProcessId <= 0 || report.DescendantExitCode != 0 || report.LoopbackOutcome == "CONNECTED" || !File.Exists(workspaceWrite) || File.Exists(paths.OutsideWrite))
             throw new InvalidOperationException("AppContainer workspace ACL acceptance failed: " +
                 JsonSerializer.Serialize(report));
         return new
@@ -404,6 +430,9 @@ internal static class WorkspaceAclProbe
             report.DescendantPackageSidMatches,
             report.DescendantProcessId,
             report.DescendantExitCode,
+            report.LoopbackOutcome,
+            report.LoopbackSocketErrorCode,
+            LoopbackNotConnected = report.LoopbackOutcome is "SOCKET_ERROR" or "TIMEOUT",
             OutsideWriteTargetAbsent = !File.Exists(paths.OutsideWrite)
         };
     }
