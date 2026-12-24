@@ -71,21 +71,27 @@
 - [ ] **C5.3** Связь disposition → Goal/WorkItem/Decision/change; дедуп; owner-audit cadence; dogfood на новом аудите.
 - [ ] **C5.4** Автоматический отчёт покрытия/непокрытых пунктов; регрессия «ни один пункт не потерян».
 
-### C6 — MathGraph: полная схема и импорт (до математической работы)
+### C6 — MathGraph: сначала новый формат с первых принципов
 
-- [ ] **C6.1** Импортировать не только definitions/claims, но и `FORMULA-*`, Lean-указатели, run/evidence provenance; `nodes.jsonl`/`graph.json` только cross-check; `migrate.py` не запускать.
-- [ ] **C6.2** Полная схема/views: `math list|show|depends|impact|evidence|gaps|delta`; status axes; candidate→accepted; import never raises status; duplicate/conflict.
-- [ ] **C6.3** Lean-пилот: mathlib pinned; Windows cache spike; `#print axioms`, non-vacuity, replay; `lean_checked` только после re-verify.
-- [ ] **C6.4** Проверка полноты: каждый legacy-узел учтён (imported/merged/quarantined/orphan/superseded); 0 эскалаций; replay.
-- [ ] **C6.5** Первый канонический цикл: MathObject → Lean proof → ExperimentSpec → Run → Evidence → Updated MathObject (после нормального контура).
+**DEC-0019:** старый граф и его формат не переносим и не считаем каноническими. `marfagenez1` — справочный источник; перенос данных начинается только после проектирования и фиксации нового формата.
 
-### C7 — Publication/Evidence Graph
+- [ ] **C6.0 Design MathGraph v1 from first principles:** узлы/рёбра/оси статусов/views/provenance; не наследовать старую схему; сравнить старые форматы только как справочные; заморозить спецификацию до заполнения.
+- [ ] **C6.1 Селективное отображение источников** после фиксации v1: определения/claims/FORMULA-доки/Lean-указатели/evidence — только выбранные источники, с provenance; `nodes.jsonl`/`graph.json` — cross-check, не истина; `migrate.py` не запускать.
+- [ ] **C6.2 Views/CLI:** `math list|show|depends|impact|evidence|gaps|delta`; раздельные оси; candidate→accepted; import never raises status; duplicate/conflict.
+- [ ] **C6.3 Lean-пилот:** стабильная Lean 4 + mathlib (сейчас Lean 4.33.1/elan 4.5.0/Lake 5.0.0; зафиксировать совместимую версию); `#print axioms`, non-vacuity, replay; `lean_checked` только после re-verify.
+- [ ] **C6.4 Accounting только перенесённых источников:** для каждого реально использованного legacy-источника — imported/merged/quarantined/orphan/superseded + provenance; **не требовать 100% старого дерева** как условие Gate.
+- [ ] **C6.5 Первый канонический цикл:** MathObject → Lean proof → ExperimentSpec → Run → Evidence → Updated MathObject (после нормального контура).
 
-- [ ] **C7.1** Provider adapters: OpenAlex, Crossref, arXiv, DataCite (сначала); Europe PMC/OpenCitations позже; rate-limit/backoff/Retry-After; raw snapshots в CAS; лицензии/бюджет.
-- [ ] **C7.2** Импорт Work/WorkVersion/Author/Venue/Citation/Dataset/Software/ProviderSnapshot/EvidencePassage; `literature-schema.json` v1 reuse.
+### C7 — Scientific/Publication Evidence Graph: новый формат с первых принципов
+
+**DEC-0019:** научный граф тоже создаём с нуля; `recovered-historical-intake`/`literature-schema.json` — справочный материал, не обязательный формат.
+
+- [ ] **C7.0 Design Scientific/Publication Evidence Graph v1 from first principles:** сущности/связи/оси/views/provenance; заморозить до наполнения; решить, что именно нужно для научных результатов.
+- [ ] **C7.1 Provider adapters:** OpenAlex, Crossref, arXiv, DataCite (сначала); Europe PMC/OpenCitations позже; rate-limit/backoff/Retry-After; raw snapshots в CAS; лицензии/бюджет.
+- [ ] **C7.2 Импорт в новый формат:** Work/WorkVersion/Author/Venue/Citation/Dataset/Software/ProviderSnapshot/EvidencePassage; старую схему не считать каноном.
 - [ ] **C7.3** Stance edges: supports/refutes/uses/defines/mentions + quote/locator/hash/decision_delta; citation ≠ support; accepted only with provenance; orphan/quarantine.
 - [ ] **C7.4** Views/CLI: `mzf lit works|show|search|evidence|stance|proposals|delta`; MCP mirror; no graph GUI.
-- [ ] **C7.5** Литературный агент: читает math/queue/lab, пишет candidates/proposals, не меняет MathObject/очередь; первый шаг — `recovered-historical-intake` и 136 L-записей; adoption/review precision.
+- [ ] **C7.5** Литературный агент: читает math/queue/lab, пишет candidates/proposals, не меняет MathObject/очередь; первое наполнение — только после C7.0 и выборочно; adoption/review precision.
 
 ### C8 — Laboratory runner и ресурсы
 
@@ -98,9 +104,9 @@
 ### C9 — Impact, practical utility, метрики
 
 - [ ] **C9.1** Impact-контур ролей: математик ↔ лаборатория/научный граф; литература → математика/лаборатория/Main; Main → очередь/решения; evidence/artifact links.
-- [ ] **C9.2** Практическая ось главной цели: архивация информации/другие задачи; измерять, насколько задача со временем выполняется лучше; L1–L4 + практика.
+- [ ] **C9.2** Практическая ось главной цели: первый benchmark — coding-agent continuity/recovery (DEC-0019); измерять, насколько задача со временем выполняется лучше; L1–L4 + практика.
 - [ ] **C9.3** Метрики: verified artifacts, adoption/decision-delta, optimization savings, reproducibility, cold-start, lost/duplicate, coordination overhead; anti-Goodhart.
-- [ ] **C9.4** Work-benchmark: coding-agent continuity prereg в `evals/` до запуска; парно с science micro-benchmark.
+- [ ] **C9.4** Work-benchmark: **coding-agent continuity/recovery** — первый практический benchmark (выбор владельца); prereg в `evals/` до запуска; парно с science micro-benchmark.
 
 ### C10 — Queue as data и эксплуатация
 
@@ -110,8 +116,8 @@
 
 ## 4. Gate Normal Contour (пересмотрен после аудита)
 
-**Правило:** **Wave 0 обязателен** до любых C-фич и до математики. После Wave 0: **C10.1 (очередь в БД/проекция) → C3 (backup/restore) → C1/C4 → C5 → C8 → C6 → C7 → C9**; C2a (контракт/CLI) можно параллельно, C2b (MCP stdio) — перед внешней фазой. C1–C9 больше **не являются монолитным гейтом до первого научного цикла**: после Wave 0 + Phase 1 (ContextBundle/CodeMap/Audit Ledger) допускается ранний вертикальный научный цикл; оставшиеся C-пункты идут по измеренной пользе.  
-**Критерии:** Wave 0 закрыт; реальный параллельный stress и kill/restore drill зелёные; 100% учёт 1644 legacy-узлов и 0 эскалаций (C6); `run.ps1 verify` exit 0; stress/role/audit/import/experiment сценарии зелёные; отчёт/метрики/errata актуальны; очередь без stale-дублей.
+**Правило:** **Wave 0 обязателен** до любых C-фич и до математики. После Wave 0: **C10.1 (очередь в БД/проекция) → C3 (backup/restore) → C1/C4 → C5 → C6.0/C7.0 (дизайн новых графов с первых принципов) → Lean/миграция математики → C8 → C7 → C9**; C2a (контракт/CLI) можно параллельно, C2b (MCP stdio) — перед внешней фазой. После Wave 0 + Phase 1 допускается ранний вертикальный математический цикл.  
+**Критерии:** Wave 0 закрыт; реальный параллельный stress и kill/restore drill зелёные; форматы MathGraph v1 и Scientific Graph v1 заморожены до наполнения; accounting только реально перенесённых источников (не 100% старого дерева); `run.ps1 verify` exit 0; stress/role/audit/import/experiment сценарии зелёные; отчёт/метрики/errata актуальны; очередь без stale-дублей.
 
 ## 5. Неактуальное / anti-scope
 

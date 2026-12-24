@@ -14,7 +14,7 @@
 
 ## 2. Хранилище
 
-По умолчанию: `%USERPROFILE%\.marfagenez\workbench.db` (override: `MARFAGENEZ_HOME`/`MZF_HOME`/`--db`).
+По умолчанию: `C:\MarfagenezData\workbench.db` (override: `MARFAGENEZ_HOME`/`MZF_HOME`/`--db`). Старый `%USERPROFILE%\.marfagenez` — исторический каталог; его БД скопирована в новый путь как baseline.
 SQLite WAL, foreign keys, busy_timeout=5000. Схема создаётся идемпотентно (`EnsureSchema`).
 
 Таблицы: `meta`, `audit`, `audit_block`, `disposition`, `audit_closure`, `goal`, `decision`, `project_goal`, `event` (заготовка). 

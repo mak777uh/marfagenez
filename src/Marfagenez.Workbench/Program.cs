@@ -1953,7 +1953,7 @@ public static class WorkbenchCli
     {
         var root = Environment.GetEnvironmentVariable("MARFAGENEZ_HOME")
             ?? Environment.GetEnvironmentVariable("MZF_HOME")
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".marfagenez");
+            ?? @"C:\MarfagenezData";
         return Path.Combine(root, "workbench.db");
     }
 
@@ -2209,7 +2209,7 @@ public static class WorkbenchCli
               mzf experiment start <plan-id> | mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT]
               mzf experiment list|show|plans|runs|validate
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
-            Data root: %USERPROFILE%\.marfagenez (override MARFAGENEZ_HOME/MZF_HOME or --db).
+            Data root: C:\MarfagenezData (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }
 }
