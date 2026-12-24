@@ -1389,7 +1389,6 @@ internal static class Program
     private static async Task<int> RunMockAgentAsync(string[] args)
     {
         var mode = args.FirstOrDefault() ?? "normal";
-        Process? gatewayProcess = null;
         if (mode.StartsWith("appcontainer-check", StringComparison.Ordinal) &&
             !await CheckAppContainerWorkspaceAccessAsync().ConfigureAwait(false))
             return 98;
@@ -1494,7 +1493,6 @@ internal static class Program
                             variable.GetProperty("value").GetString()!;
                     var activeGatewayProcess = Process.Start(gatewayStart)
                         ?? throw new InvalidOperationException("The staged MCP Gateway process did not start.");
-                    gatewayProcess = activeGatewayProcess;
                     MockChildProcesses.Add(activeGatewayProcess);
                     _ = activeGatewayProcess.StandardError.ReadToEndAsync();
 
