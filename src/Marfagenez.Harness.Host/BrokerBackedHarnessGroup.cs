@@ -187,10 +187,19 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             }
             var liveIds = snapshot.Where(agent => agent.IsAlive).Select(agent => agent.AgentId).ToHashSet(StringComparer.Ordinal);
             var stale = _actorSessions.Where(pair => !liveIds.Contains(pair.Key)).ToArray();
-            foreach (var pair in stale)
-                _actorSessions.Remove(pair.Key);
-            foreach (var pair in stale)
-                await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                foreach (var pair in stale)
+                {
+                    await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, pair.Value, cancellationToken).ConfigureAwait(false);
+                    _actorSessions.Remove(pair.Key);
+                }
+            }
+            catch
+            {
+                await FailClosedCoreAsync().ConfigureAwait(false);
+                throw;
+            }
             return snapshot;
         }
         finally
@@ -206,23 +215,22 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
             await FailClosedAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
-        BrokerTaskActorSession? actorSession = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
-            if (_actorSessions.Remove(agentId, out var existing))
-                actorSession = existing;
+            if (_actorSessions.TryGetValue(agentId, out var actorSession))
+            {
+                await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
+                _actorSessions.Remove(agentId);
+            }
         }
         finally
         {
             _gate.Release();
         }
-        if (actorSession is not null)
-            await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, actorSession, cancellationToken).ConfigureAwait(false);
         await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
     }
-
     public ValueTask DisposeAsync() => new(FailClosedAsync(CancellationToken.None));
 
     private async Task<bool> IsLeasedAgentLiveAsync(string agentId, CancellationToken cancellationToken)
@@ -245,19 +253,27 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
         if (await _group.VerifyProcessIdentityAsync(agentId, cancellationToken).ConfigureAwait(false))
             return true;
-        BrokerTaskActorSession? stale = null;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_actorSessions.Remove(agentId, out var actorSession))
-                stale = actorSession;
+            if (_actorSessions.TryGetValue(agentId, out var stale))
+            {
+                try
+                {
+                    await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, stale, cancellationToken).ConfigureAwait(false);
+                    _actorSessions.Remove(agentId);
+                }
+                catch
+                {
+                    await FailClosedCoreAsync().ConfigureAwait(false);
+                    throw;
+                }
+            }
         }
         finally
         {
             _gate.Release();
         }
-        if (stale is not null)
-            await _ledger.RevokeTaskAgentSessionAsync(_task.TaskRunId, stale, cancellationToken).ConfigureAwait(false);
         return false;
     }
 
