@@ -16,7 +16,11 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly Dictionary<string, BrokerTaskActorSession> _actorSessions = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly BrokerTaskRunDescriptor _task;
+    private readonly CancellationTokenSource _monitorCancellation = new();
+    private readonly Task _monitorTask;
+    private int _disposeStarted;
     private bool _disposed;
+    public string? LastSupervisorError { get; private set; }
 
     private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
     {
@@ -24,6 +28,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         _task = task;
         _hostInstanceId = hostInstanceId;
         _group = new HarnessGroupSupervisor();
+        _monitorTask = Task.Run(MonitorAsync);
     }
 
     public string TaskRunId => _task.TaskRunId;
@@ -246,7 +251,81 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         }
         await _group.StopAgentAsync(agentId, cancellationToken).ConfigureAwait(false);
     }
-    public ValueTask DisposeAsync() => new(FailClosedAsync(CancellationToken.None));
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+        {
+            await _monitorTask.ConfigureAwait(false);
+            return;
+        }
+
+        _monitorCancellation.Cancel();
+        Exception? failure = null;
+        try
+        {
+            await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+            LastSupervisorError = exception.Message;
+        }
+
+        try
+        {
+            await _monitorTask.ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            failure = failure is null ? exception : new AggregateException(failure, exception);
+            LastSupervisorError = failure.Message;
+        }
+        finally
+        {
+            _monitorCancellation.Dispose();
+        }
+
+        if (failure is not null)
+            throw failure;
+    }
+
+    private async Task MonitorAsync()
+    {
+        var cancellationToken = _monitorCancellation.Token;
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    var snapshot = await GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+                    if (snapshot.Count == 0)
+                        return;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    LastSupervisorError = exception.Message;
+                    try
+                    {
+                        await FailClosedAsync(CancellationToken.None).ConfigureAwait(false);
+                    }
+                    catch (Exception cleanupError)
+                    {
+                        LastSupervisorError = new AggregateException(exception, cleanupError).Message;
+                    }
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
 
     private async Task<bool> IsLeasedAgentLiveAsync(string agentId, CancellationToken cancellationToken)
     {

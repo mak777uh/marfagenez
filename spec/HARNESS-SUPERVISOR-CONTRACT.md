@@ -1,6 +1,6 @@
 # Trusted harness group supervisor contract
 
-**Status:** v1 process/session orchestration and Broker task/checkpoint binding implemented; exact-head Windows CI passed. Broker-mediated tool permissions, task completion/pause, host heartbeat and restart recovery remain open.
+**Status:** v1 process/session orchestration and Broker task/checkpoint binding implemented; exact-head Windows CI passed. Broker-mediated tool permissions, durable host heartbeat and restart recovery remain open. The in-process broker-backed wrapper now monitors the supervisor and revokes leases after unexpected process/group loss.
 
 ## Ownership model
 
@@ -41,7 +41,7 @@ The actor-session digest is generated and retained by the Broker/host boundary. 
 
 ACP permission requests remain deny-by-default in this wrapper. The current implementation does not yet translate native permission requests into Broker operations; do not grant tool permissions through an ad hoc callback. The future permission adapter must derive the agent identity from the trusted host routing table and reauthorize each operation in Broker.
 
-Disposal and fail-closed paths revoke agent leases and the run, then tear down the supervised process group. This is intentionally terminal; durable host heartbeat, abandoned-lease process verification and automatic task resume are not implemented. The integration test uses mock ACP processes in separate AppContainers; it is not evidence of real Goose model/tool execution or complete H4.
+The broker-backed wrapper runs a bounded in-process liveness monitor. It polls the supervisor snapshot, detects unexpected Main exit or supervisor disposal, revokes all broker actor leases and run authority, and tears down the process group fail-closed. A regression test kills Main unexpectedly and waits for journal recovery classification to become `RecoveryRequired`. This is process-lifetime monitoring only; it is not a durable host heartbeat and does not survive host termination. Disposal and fail-closed paths revoke agent leases and the run, then tear down the supervised process group. This is intentionally terminal; durable host heartbeat, abandoned-lease process verification and automatic task resume are not implemented. After a host process crash, the new host must classify the journal and require fresh OS process/session proof; an unexpired lease alone is not sufficient. The integration test uses mock ACP processes in separate AppContainers; it is not evidence of real Goose model/tool execution or complete H4.
 
 ## Launch resource ownership and retry semantics
 
