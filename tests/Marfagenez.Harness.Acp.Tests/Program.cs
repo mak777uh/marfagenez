@@ -2040,7 +2040,9 @@ internal static class Program
                 exception is IOException or TimeoutException or UnauthorizedAccessException or
                     System.ComponentModel.Win32Exception or InvalidDataException)
             {
-                lastFailure = exception.GetType().Name + ":" + exception.Message;
+                var waitFailure = lastFailure;
+                lastFailure = exception.GetType().Name + ":" + exception.Message +
+                    (waitFailure is null ? string.Empty : ";native=" + waitFailure);
                 await Task.Delay(100).ConfigureAwait(false);
             }
         }
