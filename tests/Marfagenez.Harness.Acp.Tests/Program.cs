@@ -1968,10 +1968,11 @@ internal static class Program
             attempt: 1,
             digest: Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("gateway-lifecycle-binding"))),
             expiresAtUtc: DateTimeOffset.UtcNow.AddHours(1),
-            capabilities: [BrokerOperations.TaskDescribe],
+            capabilities: [BrokerOperations.TaskDescribe, BrokerOperations.TaskCheckpointAppend],
             grants: new Dictionary<string, BrokerCapabilityGrant>
             {
-                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072)
+                [BrokerOperations.TaskDescribe] = new(10, 65_536, 131_072),
+                [BrokerOperations.TaskCheckpointAppend] = new(10, 16_384, 65_536)
             },
             taskDescription: new BrokerTaskDescription(
                 "Gateway lifecycle task objective",
