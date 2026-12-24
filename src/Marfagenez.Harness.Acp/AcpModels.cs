@@ -2,6 +2,15 @@ using System.Text.Json;
 
 namespace Marfagenez.Harness.Acp;
 
+public sealed record AcpMcpServerConfig
+{
+    public required string Name { get; init; }
+    public required string Command { get; init; }
+    public IReadOnlyList<string> Arguments { get; init; } = Array.Empty<string>();
+    public IReadOnlyDictionary<string, string> Environment { get; init; } =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+}
+
 public sealed record AcpLaunchSpec
 {
     public required string ExecutablePath { get; init; }
@@ -9,6 +18,8 @@ public sealed record AcpLaunchSpec
     public IReadOnlyList<string> Arguments { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, string> EnvironmentOverrides { get; init; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Explicit, per-session MCP servers. Empty by default; no implicit tools are granted.</summary>
+    public IReadOnlyList<AcpMcpServerConfig> McpServers { get; init; } = Array.Empty<AcpMcpServerConfig>();
 
     /// <summary>
     /// Optional per-run AppContainer profile/workspace. After launch validation, StartAsync
