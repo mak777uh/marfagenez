@@ -1498,7 +1498,7 @@ internal static class Program
                 using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut,
                     PipeOptions.Asynchronous);
                 await client.ConnectAsync(500).ConfigureAwait(false);
-                var hello = Encoding.ASCII.GetBytes(JsonSerializer.Serialize(new { version = 1, nonce }) + "\\n");
+                var hello = Encoding.ASCII.GetBytes(JsonSerializer.Serialize(new { version = 1, nonce }) + "\n");
                 await client.WriteAsync(hello).ConfigureAwait(false);
                 await client.FlushAsync().ConfigureAwait(false);
                 using var reader = new StreamReader(client, Encoding.UTF8, false, 1024, leaveOpen: true);
