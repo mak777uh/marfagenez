@@ -374,3 +374,7 @@
 ## Раунд 51 (waiver show)
 
 - Добавлена команда `math waiver show <waiver-id>` для полного просмотра waiver record (proof, requested_by, approver, axioms, scope, rationale, status, created/expires). Тест `math waiver show` PASS; счётчик 219 Workbench + 60 role + 85 stress = 364 PASS.
+
+## Раунд 53 (live CI на текущем HEAD)
+
+- Live GitHub Actions run **51783135798** на commit `cc43b36872a8f130dfd0a35af8202b6d17f404d6` (math waiver show): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success. Локальный полный verify на этом HEAD также прошёл (219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway + 111 ACP).
