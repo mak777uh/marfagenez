@@ -392,6 +392,20 @@ try
     var rebuiltDb = Path.Combine(root, "rebuilt.db");
     var rebuildOut = RunOut("event", "rebuild", "--to", rebuiltDb, "--db", db);
     Check("event rebuild from row events", Contains(rebuildOut, "\"ok\": true") && Contains(rebuildOut, "\"mismatches\": []") && Run("event", "check-projection", "--db", db) == 0);
+    var nonEmptyTarget = Path.Combine(root, "non-empty-target.db");
+    File.WriteAllText(nonEmptyTarget, "not empty");
+    Check("event rebuild rejects non-empty target", Run("event", "rebuild", "--to", nonEmptyTarget, "--db", db) == 1);
+    var badChainDb = Path.Combine(root, "bad-chain-source.db");
+    Check("event rebuild bad chain fixture initialized", Run("init", "--db", badChainDb) == 0);
+    using (var badChainConnection = new SqliteConnection("Data Source=" + badChainDb))
+    {
+        badChainConnection.Open();
+        using var corrupt = badChainConnection.CreateCommand();
+        corrupt.CommandText = "INSERT INTO event(type,payload,prev_hash,hash,created_at) VALUES('bad', '{}', NULL, 'bad', '2026-01-01T00:00:00Z');";
+        corrupt.ExecuteNonQuery();
+    }
+    var precheckTarget = Path.Combine(root, "precheck-target.db");
+    Check("event rebuild rejects invalid source chain before creating target", Run("event", "rebuild", "--to", precheckTarget, "--db", badChainDb) == 1 && !File.Exists(precheckTarget));
     var graphDigestBefore = ExtractJsonString(RunOut("graph", "digest", "--db", db), "digest");
     var graphBackup = Path.Combine(root, "graph-backup");
     var graphRestored = Path.Combine(root, "graph-restored");

@@ -26,6 +26,9 @@ public static partial class WorkbenchCli
             throw new InvalidOperationException("rebuild target must be absent or an empty file: " + targetPath);
         var parent = Path.GetDirectoryName(targetPath);
         if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+        var sourceChainProblem = VerifyEventChain(connection);
+        if (sourceChainProblem is not null)
+            throw new InvalidOperationException("source event chain is invalid before rebuild: " + sourceChainProblem);
 
         var events = QueryAll(connection,
             "SELECT seq,type,payload,prev_hash,hash,created_at,hash_version,payload_sha256,actor_kind,actor_id,aggregate_kind,aggregate_id,aggregate_revision,correlation_id,causation_id,idempotency_key FROM event ORDER BY seq", null);

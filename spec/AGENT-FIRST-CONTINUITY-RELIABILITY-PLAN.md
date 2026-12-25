@@ -106,6 +106,7 @@ Human ↔ Main (native harness)
 ### Этап 2 — G2 Event Recovery (P1, блокер recovery-ready)
 
 - [x] **G2-MVP (раунд 11):** `event rebuild --to <fresh-db>` восстанавливает Graph V1 таблицы из `graph.v1.row` в новую SQLite-БД, проверяет integrity/FK/event chain и сравнивает canonical digest; тест `event rebuild from row events` проходит. Граница: object_registry/object_link, legacy V0 и migration fixtures пока исключены.
+- [x] **Rebuild preflight fail-closed (раунд 42):** source hash chain проверяется до создания target; non-empty target отклоняется; negative tests покрывают оба случая.
 - [x] **Schema v16→v18 migration fixture (раунд 25):** downgrade fixture + real `EnsureSchema` migration path + v18/v17 table checks in Workbench tests.
 - [x] **Schema v8→v18 migration fixture (раунд 26):** downgrade fixture removes v10/v13/v14/v15/v16/v17/v18 additions, real `EnsureSchema` path restores them; tests verify restored columns/tables.
 - [x] **v10/v13 migration fixtures (раунд 29):** отдельные downgrade fixtures + real migration paths; v10 retains v10 columns, v13 retains v10 but lacks v14+.

@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **215 Workbench + 60 role + 85 stress = 360 PASS**; includes real artifact replay success + missing-artifact/wrong-project negative tests.
+- `scripts/verify-workbench.ps1`: **218 Workbench + 60 role + 85 stress = 363 PASS**; includes event rebuild fail-closed checks, real artifact replay negative tests, Mathlib pilot checks separated as optional smokes.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

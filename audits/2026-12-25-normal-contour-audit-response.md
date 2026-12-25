@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 215 Workbench + 60 role + 85 stress = 360 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 218 Workbench + 60 role + 85 stress = 363 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -325,6 +325,11 @@
   - `Medium.p_star_eq_rho_div` — artifact `fc82453e…`.
 - Все четыре — PASS: `lake build` + `#print axioms` + `leanchecker`, axioms `[propext, Classical.choice, Quot.sound]`, exit 0. Вместе с тремя ранними targets проверены все **7 declarations** из `CheckAxioms.lean` в двух modules `ChannelExponents` и `BirthDeath`. Полные SHA и таблица — в [отчёте](../reports/2026-12-25-mathlib-proof-smoke.md).
 - Smoke script targets: `f018|f013|birthdeath|linear-refute|quadratic-refute|geom-median|p-star|all`; `all` проверяет все 7.
+
+## Раунд 42 (event rebuild preflight fail-closed)
+
+- `event rebuild --to` теперь проверяет `VerifyEventChain(source)` до создания target-файла: битый source ledger не оставляет частичную БД. Кроме того, non-empty target отклоняется до записи.
+- Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 218 Workbench + 60 role + 85 stress = 363 PASS.
 
 ## Раунд 40 (artifact replay negative cases)
 
