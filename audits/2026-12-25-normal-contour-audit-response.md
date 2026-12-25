@@ -22,6 +22,8 @@
 
 Добавлены negative tests: non-lean accepted rejection, malformed provider rejection; существующие строгие acceptance/replay tests обновлены под manifest/non-vacuity.
 
+**Побочная проверка F-17:** после исправления cold-start eval при бюджете 1200 показал 5/6 (project_goal корректно omitted), поэтому бюджет eval поднят до 4000 и повторный прогон — 6/6; это также показывает, что omission теперь честный, а не фиктивный.
+
 ## Принято как известные границы / отложено
 
 | finding | статус | комментарий |

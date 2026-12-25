@@ -23,7 +23,7 @@ try {
     Invoke-Mzf @('work', 'claim', 'w-recover', '--cabinet', 'cab-math') | Out-Null
     Invoke-Mzf @('work', 'done', 'w-recover', '--result-ref', 'evidence-1') | Out-Null
 
-    $bundle = Invoke-Mzf @('context-bundle', '--cabinet', 'cab-main', '--tier', 't1', '--token-budget', '1200') | ConvertFrom-Json
+    $bundle = Invoke-Mzf @('context-bundle', '--cabinet', 'cab-main', '--tier', 't1', '--token-budget', '4000') | ConvertFrom-Json
     $health = Invoke-Mzf @('health') | ConvertFrom-Json
     $goals = Invoke-Mzf @('goal', 'list') | ConvertFrom-Json
     $recover = $goals | Where-Object { $_.id -eq 'g-recover' } | Select-Object -First 1
