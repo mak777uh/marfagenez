@@ -241,6 +241,9 @@ try
     Check("graph impact", Contains(RunOut("graph", "impact", "mg_assertion:a-f018", "--db", db), "experiment_spec:x-big"));
     Check("graph contradiction link", Run("link", "add", "mg_assertion:a-f018", "contradicts", "mg_assertion:a-conflict", "--status", "accepted", "--rationale", "pilot conflict kept visible", "--db", db) == 0);
     Check("graph conflicts", Contains(RunOut("graph", "conflicts", "--db", db), "a-conflict"));
+    var rebuiltDb = Path.Combine(root, "rebuilt.db");
+    var rebuildOut = RunOut("event", "rebuild", "--to", rebuiltDb, "--db", db);
+    Check("event rebuild from row events", Contains(rebuildOut, "\"ok\": true") && Contains(rebuildOut, "\"mismatches\": []") && Run("event", "check-projection", "--db", db) == 0);
     var graphDigestBefore = ExtractJsonString(RunOut("graph", "digest", "--db", db), "digest");
     var graphBackup = Path.Combine(root, "graph-backup");
     var graphRestored = Path.Combine(root, "graph-restored");

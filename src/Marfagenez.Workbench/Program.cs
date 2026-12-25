@@ -90,7 +90,7 @@ public static partial class WorkbenchCli
                 "msg" => MessageCommand(connection, positional, options),
                 "artifact" => ArtifactCommand(connection, positional, options),
                 "checkpoint" => CheckpointCommand(connection, positional, options),
-                "event" => EventCommand(connection, positional),
+                "event" => EventCommand(connection, positional, options),
                 "adapter" => AdapterCommand(connection, positional, options),
                 "math" => MathCommand(connection, positional, options),
                 "lit" => LiteratureCommand(connection, positional, options),
@@ -1334,7 +1334,7 @@ public static partial class WorkbenchCli
         return 0;
     }
 
-    private static int EventCommand(SqliteConnection connection, List<string> args)
+    private static int EventCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         var rows = QueryAll(connection, "SELECT seq,type,payload,prev_hash,hash,created_at,hash_version,payload_sha256,actor_kind,actor_id,aggregate_kind,aggregate_id,aggregate_revision,correlation_id,causation_id,idempotency_key FROM event ORDER BY seq", null);
         if (args.Count > 0 && args[0].Equals("verify", StringComparison.OrdinalIgnoreCase))
@@ -1344,6 +1344,8 @@ public static partial class WorkbenchCli
             return invalid is null ? 0 : 1;
         }
         if (args.Count > 0 && args[0].Equals("replay", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
+        if (args.Count > 0 && args[0].Equals("check-projection", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
+        if (args.Count > 0 && args[0].Equals("rebuild", StringComparison.OrdinalIgnoreCase)) return EventRebuild(connection, args.Skip(1).ToList(), options);
         if (args.Count > 0 && !args[0].Equals("list", StringComparison.OrdinalIgnoreCase)) return Unknown("event " + args[0]);
         WriteJson(rows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5], hash_version = r[6], actor_kind = r[8], actor_id = r[9], aggregate_kind = r[10], aggregate_id = r[11], aggregate_revision = r[12] }).ToList());
         return 0;

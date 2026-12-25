@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 186 Workbench + 60 role + 85 stress = 331 PASS; реальный Lean 4.35.0 checker + FormalizationRecord на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 187 Workbench + 60 role + 85 stress = 332 PASS; реальный Lean 4.35.0 checker + FormalizationRecord на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -157,3 +157,10 @@
 - Команды `math formalization add` (mathematician) и `math formalization review --status approved|rejected` (main cabinet). Acceptance теоремы теперь требует **approved FormalizationRecord**, точно совпадающий с module/declaration проверенного VerificationArtifact и текущей revision/content hash; без него — отказ (`math acceptance requires approved formalization`).
 - Real `def11` script обновлён: proof verify → formalization add/review → accept; Workbench tests: 186 checks; total 331 PASS.
 - Остаётся в G1: отдельная waiver-authority/review таблица, trusted checker worker вне PATH, многомодульный/Mathlib verification, отдельный CI artifact replay; FormalizationRecord пока проверяет структурную привязку, а не содержательную корректность формализации (это внешний/научный аудит).
+
+## Раунд 11 (G2 MVP: clean-DB Graph V1 rebuild)
+
+- Новая команда `event rebuild --to <target-db>`: создаёт новую БД через текущую EnsureSchema, копирует event ledger с проверкой hash-chain, применяет `graph.v1.row` события по именам колонок (upsert по PK), затем проверяет `integrity_check`, `foreign_key_check` и сравнивает canonical snapshots/digest всех 14 Graph V1 таблиц с исходной БД. Event-копия сохраняет `schema_version`/payload; legacy row-event без `columns` даёт fail-closed `UNRECOVERABLE`.
+- Добавлен явный алиас `event check-projection`; `event replay --check` остаётся projection-consistency check.
+- Workbench test: `event rebuild from row events` — **PASS**; всего 187 Workbench + 60 role + 85 stress = 332 PASS.
+- **Граница MVP (не full G2):** rebuild покрывает только `math_*_v1`/`sci_*_v1` таблицы из row-events; `object_registry`/`object_link`, legacy V0, Markdown-проекции и миграционные fixtures v8/v10/v13→v14 ещё не входят. `event rebuild` не заявляется полным восстановлением всей Workbench.
