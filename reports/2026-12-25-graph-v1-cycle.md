@@ -11,7 +11,7 @@
 
 ## Verification
 
-- Workbench tests: **149**; role scenarios: **60**; stress: **82** = **291 PASS**.
+- Workbench tests: **150**; role scenarios: **60**; stress: **85** = **295 PASS**.
 - `scripts/verify-workbench.ps1` also confirms `GOAL-QUEUE.md` matches the DB projection.
 - Lean pilots: DEF-11 (Lean 4.35.0, `[propext, Quot.sound]`), F-018/F-013 (Mathlib v4.35.0, `[propext, Classical.choice, Quot.sound]`); see [DEF-11 report](2026-12-25-def11-lean-pilot.md) and [F-018/F-013 report](2026-12-25-f018-f013-lean-pilot.md).
 

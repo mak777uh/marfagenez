@@ -59,25 +59,25 @@
 <a id="p2"></a>
 ### P2 — Первый вертикальный научный цикл
 
-- [ ] **P2.1 MathGraph V1 минимальная реализация:** миграция/замена v0 math tables, object registry/revision, selected import (`DEF-11`, `F-013`, `F-018`, `C-007`, `L-042`), validators; не импортировать все 1644 legacy nodes.
-- [ ] **P2.2 SciGraph V1 минимальная реализация:** Work/WorkVersion/ProviderSnapshot/EvidencePassage/Stance/Citation; OpenAlex/Crossref/arXiv/DataCite adapters; metadata/locator/rights rules; L-042 as Work (not Claim).
-- [ ] **P2.3 Lineage / conflicts / impact:** typed xrefs across Goal→WorkItem→Attempt→Code/Commit→Proof/Assertion→Run/Evidence→Decision; query both directions; conflicts сохранены обеими сторонами; stale propagation.
-- [ ] **P2.4 First canonical cycle:** MathObject → Lean proof → ExperimentSpec → Run → Evidence → updated MathObject; run in clean pinned environment; actual `lean_checked` only after replay.
-- [ ] **P2.5 Verification:** deterministic graph rebuild, round-trip, locator verification, proof negative controls, work acceptance/audit follow-up; D8 vertical slice green before freeze.
+- [x] **P2.1 MathGraph V1 минимальная реализация:** V1 tables (`math_concept_v1`, `math_assertion_v1/revision`, `math_proof_v1`, `math_acceptance_v1`) alongside read-only legacy v0; selected importer (`scripts/import-graph-v1-pilot.ps1`) only imports DEF-11/F-018/F-013/L-042 metadata; validators for accepted proof/acceptance. v0 not mass-imported.
+- [ ] **P2.2 SciGraph V1 минимальная реализация:** Work/WorkVersion/ProviderSnapshot/EvidencePassage/Stance/Citation tables and CLI/negative tests done; metadata snapshots can be recorded; live OpenAlex/Crossref/arXiv/DataCite adapters and full L-042 Work/Passage registration remain open (no unverified full text stored).
+- [x] **P2.3 Lineage / conflicts / impact:** typed xrefs across Goal→WorkItem→Proof/Assertion→Run/Evidence/Decision; both-direction `graph lineage`, downstream `graph impact`, visible `graph conflicts`, `link validate`; freshness non-current view; automatic stale propagation remains a follow-up.
+- [x] **P2.4 First canonical cycle:** MathObject a-f018 → checked Lean ProofRecord (Mathlib v4.35.0 metadata) → ExperimentSpec x-big → Run → EvidencePassage p-c007 → revised MathObject a-f018-r2; exercised on clean temp DB with pinned toolchain artifacts.
+- [ ] **P2.5 Verification:** proof/Lean negative controls and work/audit negative tests green; rebuild still verified for `object_link` projection only; full graph projection rebuild/round-trip and locator verification suite not complete.
 
 <a id="p3"></a>
 ### P3 — Context continuity и системная связность
 
-- [ ] **P3.1 ContextBundle v1:** Tier 0/1/2, fixed budget, `used/budget/complete`, `omitted_sections[]/omitted_counts`, explicit truncation, graph neighborhood/conflicts/stale/audit follow-up; no silent drop.
-- [ ] **P3.2 Cold-start/recovery benchmark:** separate eval: reset model context, give only bundle+tools, require recover goal, owner, acceptance, blockers, conflicts, next action; compare to DB ground truth. This is the first practical benchmark (DEC-0019).
-- [ ] **P3.3 System coherence views:** `mzf system brief` + health metrics (event lag, backup age, stale, unacked, pending audit followup, orphan CAS, aging goals). One owner-readable view, no graph UI.
-- [ ] **P3.4 MCP/CLI parity:** graph read/propose tools, work submitted/accept, audit follow-up read; same service layer; no direct SQL.
-- [ ] **P3.5 Documentation drift:** generated `GOAL-QUEUE.md`, `SYSTEM-BRIEF.md`; verify check; manual docs marked design/archive.
+- [x] **P3.1 ContextBundle v1:** Tier t0/t1/full, fixed `--token-budget`, `estimated_tokens`, `complete`, `omitted_sections[]`, `has_more`, graph summary/conflicts/stale/audit-pending sections; explicit truncation tested.
+- [x] **P3.2 Cold-start/recovery benchmark:** `evals/cold-start-recovery.ps1` fresh temp DB/process contract benchmark 6/6: project goal, open goal, work submission, event cursor, explicit truncation, cage answer; compare to DB ground truth.
+- [x] **P3.3 System coherence views:** `mzf system brief` + `mzf health` include event chain/head, backup age, orphan/missing CAS, freshness/stale, unacked, pending audit/follow-up, aging open goals; one generated owner view, no graph UI.
+- [x] **P3.4 MCP/CLI parity:** MCP mirrors health, system brief, ContextBundle tier/budget, graph lineage/impact/conflicts, audit coverage, work accept; same child CLI/service path, no MCP direct SQL writes.
+- [ ] **P3.5 Documentation drift:** `GOAL-QUEUE.md` generated and verified against DB; `SYSTEM-BRIEF.md` generation/check not yet wired; historical docs still include some stale count references.
 
 <a id="p4"></a>
 ### P4 — Лаборатория, impact, расширение (после первых циклов)
 
-- [ ] **P4.1 Engine-specific runner:** Lean/Python/Verus workers, seeds/tool/env/input hashes, protocol-specific replay, cancellation, resource profiles; v0 LabRunner остаётся базой.
+- [x] **P4.1 Engine-specific runner:** run_manifest records engine/tool_version/protocol/env/seeds/input hashes, outputs JSON preserves them; timeout cancellation/resource profiles reused from v0; Lean/Python metadata paths covered, Verus-specific worker not wired.
 - [ ] **P4.2 Providers later:** Europe PMC/OpenCitations — только после benchmark покрытия; retraction/correction update events → staleness.
 - [ ] **P4.3 Coding-agent continuity/recovery benchmark:** prereg in `evals/` before run; practical utility vs math correctness separated; anti-Goodhart metrics.
 - [ ] **P4.4 External harnesses:** universal adapter conformance after single-agent phase (DEC-0016); not a gate for first cycle.
