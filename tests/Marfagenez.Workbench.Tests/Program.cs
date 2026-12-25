@@ -63,6 +63,23 @@ try
     Check("freshness set", Run("freshness", "set", "code_snapshot", "snap-1", "CURRENT", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness current", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness changed", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "def", "--db", db) == 1 && Contains(RunOut("freshness", "list", "--db", db), "STALE"));
+    Check("math v1 concept add", Run("math", "concept", "add", "def11", "--label", "Organization", "--db", db) == 0);
+    Check("math v1 definition add", Run("math", "assertion", "add", "a-def11", "--kind", "definition", "--statement", "Closed and self-maintaining set", "--concept", "def11", "--db", db) == 0);
+    Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
+    Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
+    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env leanchecker Organization", "--axioms", "propext,Quot.sound", "--db", db) == 0);
+    Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
+    Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
+    Check("sci work add", Run("sci", "work", "add", "w-c007", "--title", "Channel count pilot", "--type", "paper", "--year", "2026", "--db", db) == 0);
+    Check("sci version add", Run("sci", "version", "add", "v-c007", "--work", "w-c007", "--doi", "10.1007/s11538-006-9130-8", "--openalex", "W123", "--db", db) == 0);
+    Check("sci version same openalex second version", Run("sci", "version", "add", "v-c007-b", "--work", "w-c007", "--openalex", "W123", "--db", db) == 0);
+    Check("sci snapshot add", Run("sci", "snapshot", "add", "snap-c007", "--provider", "crossref", "--retrieved-at", "2026-12-25T00:00:00Z", "--http-status", "200", "--db", db) == 0);
+    Check("sci passage add", Run("sci", "passage", "add", "p-c007", "--work", "w-c007", "--version", "v-c007", "--snapshot", "snap-c007", "--locator-json", "{\"page\":1}", "--quote-original", "A short permitted quote", "--access-level", "fragment_read", "--db", db) == 0);
+    Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);
+    Check("sci stance add", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "mentions", "--rationale", "candidate only", "--db", db) == 0);
+    Check("sci stance math target rejected", Run("sci", "stance", "add", "st-bad", "--passage", "p-c007", "--target-kind", "math_assertion", "--target-id", "a-f018", "--rel", "mentions", "--db", db) == 1);
+    Check("sci citation add", Run("sci", "citation", "add", "cit-c007", "--src", "w-c007", "--dst", "w-c007", "--db", db) == 0);
+    Check("sci show", Contains(RunOut("sci", "show", "w-c007", "--db", db), "v-c007"));
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
@@ -143,6 +160,14 @@ try
     Check("experiment finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--actual-runtime", "50m", "--actual-cost", "small", "--db", db) == 0);
     Check("experiment runs", Contains(RunOut("experiment", "runs", "--db", db), "success"));
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
+    Check("graph cycle proof link", Run("link", "add", "mg_assertion:a-f018", "has_proof", "mg_proof:p-f018", "--db", db) == 0);
+    Check("graph cycle tested_by", Run("link", "add", "mg_assertion:a-f018", "tested_by", "experiment_spec:x-big", "--db", db) == 0);
+    Check("graph cycle run executes", runId is not null && Run("link", "add", "run_manifest:" + runId, "executes", "experiment_spec:x-big", "--db", db) == 0);
+    Check("graph cycle evidenced_by", Run("link", "add", "mg_assertion:a-f018", "evidenced_by", "sci_passage:p-c007", "--db", db) == 0);
+    Check("graph cycle assertion revise", Contains(RunOut("math", "assertion", "revise", "a-f018", "--statement", "Two linear channels have exponent 1; legacy m=2 1/(m+1)=1/3 corrected", "--db", db), "\"revision_no\": 2"));
+    Check("graph cycle show revision", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "a-f018-r2"));
+    Check("graph cycle link validate", Run("link", "validate", "--db", db) == 0);
+    Check("graph cycle replay", Run("event", "replay", "--check", "--db", db) == 0);
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 2"));
 }
 finally

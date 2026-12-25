@@ -101,6 +101,7 @@ public static partial class WorkbenchCli
                 "system" => SystemCommand(connection, positional, options),
                 "health" => HealthCommand(connection, positional, options),
                 "freshness" => FreshnessCommand(connection, positional, options),
+                "sci" => SciCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -131,7 +132,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact", "link", "system", "health", "freshness"
+                "resource", "experiment", "impact", "link", "system", "health", "freshness", "sci"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -1422,6 +1423,11 @@ public static partial class WorkbenchCli
             "edges" => MathEdges(connection),
             "import-kg" => MathImportKg(connection, args.Skip(1).ToList(), options),
             "validate" => MathValidate(connection),
+            "concept" => MathConceptCommand(connection, args.Skip(1).ToList(), options),
+            "assertion" => MathAssertionCommand(connection, args.Skip(1).ToList(), options),
+            "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
+            "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
+            "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
             _ => Unknown("math " + args[0])
         };
     }
@@ -2294,7 +2300,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 7;
+    private const int CurrentSchemaVersion = 9;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2396,6 +2402,95 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 7;
+        }
+        if (version < 8)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS math_concept_v1(
+                        concept_id TEXT PRIMARY KEY, label TEXT NOT NULL, summary TEXT,
+                        lifecycle TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS math_assertion_v1(
+                        assertion_id TEXT PRIMARY KEY,
+                        kind TEXT NOT NULL CHECK(kind IN ('definition','theorem','lemma','proposition','corollary','conjecture','hypothesis','assumption','observation','bound','axiom','counterexample')),
+                        statement TEXT NOT NULL, context_json TEXT NOT NULL DEFAULT '{}', lifecycle TEXT NOT NULL DEFAULT 'candidate',
+                        current_revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS math_assertion_revision_v1(
+                        revision_id TEXT PRIMARY KEY, assertion_id TEXT NOT NULL REFERENCES math_assertion_v1(assertion_id),
+                        revision_no INTEGER NOT NULL, statement TEXT NOT NULL, content_sha256 TEXT NOT NULL, created_at TEXT NOT NULL,
+                        UNIQUE(assertion_id, revision_no));
+                    CREATE TABLE IF NOT EXISTS math_definition_v1(
+                        assertion_id TEXT NOT NULL REFERENCES math_assertion_v1(assertion_id),
+                        concept_id TEXT NOT NULL REFERENCES math_concept_v1(concept_id), PRIMARY KEY(assertion_id, concept_id));
+                    CREATE TABLE IF NOT EXISTS math_proof_v1(
+                        proof_id TEXT PRIMARY KEY, target_assertion_id TEXT NOT NULL REFERENCES math_assertion_v1(assertion_id),
+                        proof_link TEXT NOT NULL CHECK(proof_link IN ('proves','proves_under_assumptions','formalizes','weaker_case','adjacent_model')),
+                        evidence_kind TEXT NOT NULL CHECK(evidence_kind IN ('informal','lean','computational','literature','axiom')),
+                        status TEXT NOT NULL CHECK(status IN ('checked','failed','incomplete','blocked','unknown')),
+                        toolchain TEXT, source_sha256 TEXT, command TEXT, axioms_json TEXT NOT NULL DEFAULT '[]',
+                        result_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS math_acceptance_v1(
+                        acceptance_id TEXT PRIMARY KEY,
+                        object_kind TEXT NOT NULL CHECK(object_kind IN ('concept','assertion','proof')),
+                        object_id TEXT NOT NULL, actor TEXT NOT NULL, rationale TEXT NOT NULL,
+                        evidence_refs_json TEXT NOT NULL DEFAULT '[]', scope_json TEXT NOT NULL DEFAULT '{}',
+                        accepted_at TEXT NOT NULL, revoked_at TEXT);
+                    CREATE TABLE IF NOT EXISTS sci_work_v1(
+                        work_id TEXT PRIMARY KEY, title TEXT NOT NULL, type TEXT, year INTEGER,
+                        canonical_locator TEXT, duplicate_of TEXT, lifecycle TEXT NOT NULL DEFAULT 'candidate',
+                        payload_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS sci_work_version_v1(
+                        version_id TEXT PRIMARY KEY, work_id TEXT NOT NULL REFERENCES sci_work_v1(work_id),
+                        doi TEXT, arxiv TEXT, arxiv_version TEXT, pmid TEXT, pmcid TEXT, openalex_work_id TEXT,
+                        date TEXT, version_label TEXT, license TEXT, url TEXT, content_sha256 TEXT,
+                        payload_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS sci_provider_snapshot_v1(
+                        snapshot_id TEXT PRIMARY KEY, provider TEXT NOT NULL, endpoint TEXT, query TEXT,
+                        retrieved_at TEXT NOT NULL, http_status INTEGER, raw_sha256 TEXT, artifact_ref TEXT,
+                        payload_json TEXT NOT NULL DEFAULT '{}');
+                    CREATE TABLE IF NOT EXISTS sci_evidence_passage_v1(
+                        passage_id TEXT PRIMARY KEY, work_id TEXT NOT NULL REFERENCES sci_work_v1(work_id),
+                        work_version_id TEXT NOT NULL REFERENCES sci_work_version_v1(version_id), snapshot_id TEXT,
+                        locator_json TEXT NOT NULL, quote_original TEXT, quote_norm TEXT, quote_sha256 TEXT, source_sha256 TEXT,
+                        quote_kind TEXT NOT NULL CHECK(quote_kind IN ('verbatim','ocr','translation')),
+                        access_level TEXT NOT NULL CHECK(access_level IN ('metadata_only','abstract_read','fragment_read','full_text_examined','secondary_only')),
+                        review_status TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS sci_stance_edge_v1(
+                        stance_id TEXT PRIMARY KEY, passage_id TEXT NOT NULL REFERENCES sci_evidence_passage_v1(passage_id),
+                        target_kind TEXT NOT NULL, target_id TEXT NOT NULL,
+                        rel TEXT NOT NULL CHECK(rel IN ('supports','refutes','uses','defines','mentions')),
+                        decision_delta_json TEXT,
+                        status TEXT NOT NULL DEFAULT 'candidate' CHECK(status IN ('candidate','verified','rejected','stale','superseded')),
+                        rationale TEXT, created_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS sci_citation_v1(
+                        citation_id TEXT PRIMARY KEY,
+                        src_work_id TEXT NOT NULL REFERENCES sci_work_v1(work_id),
+                        dst_work_id TEXT NOT NULL REFERENCES sci_work_v1(work_id),
+                        provider TEXT, snapshot_id TEXT, intent TEXT, created_at TEXT NOT NULL);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 8;
+        }
+        if (version < 9)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    INSERT OR IGNORE INTO relation_registry(rel,src_kind,dst_kind,inverse_rel,cycle_policy,requires_rationale) VALUES
+                        ('has_proof','mg_assertion','mg_proof','proof_of','allow',0),
+                        ('proof_of','mg_proof','mg_assertion','has_proof','allow',0),
+                        ('tested_by','mg_assertion','experiment_spec','tests','allow',0),
+                        ('tests','experiment_spec','mg_assertion','tested_by','allow',0),
+                        ('evidenced_by','mg_assertion','sci_passage','evidence_for','allow',0),
+                        ('evidence_for','sci_passage','mg_assertion','evidenced_by','allow',0);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 9;
         }
         using (var cmd = connection.CreateCommand())
         {

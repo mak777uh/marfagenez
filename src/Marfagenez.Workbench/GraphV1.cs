@@ -1,0 +1,552 @@
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace Marfagenez.Workbench;
+
+public static partial class WorkbenchCli
+{
+    private static readonly string[] AssertionKindsV1 =
+        { "definition", "theorem", "lemma", "proposition", "corollary", "conjecture", "hypothesis", "assumption", "observation", "bound", "axiom", "counterexample" };
+    private static readonly string[] ProofLinksV1 =
+        { "proves", "proves_under_assumptions", "formalizes", "weaker_case", "adjacent_model" };
+    private static readonly string[] EvidenceKindsV1 = { "informal", "lean", "computational", "literature", "axiom" };
+    private static readonly string[] ProofStatusesV1 = { "checked", "failed", "incomplete", "blocked", "unknown" };
+    private static readonly string[] QuoteKindsV1 = { "verbatim", "ocr", "translation" };
+    private static readonly string[] AccessLevelsV1 = { "metadata_only", "abstract_read", "fragment_read", "full_text_examined", "secondary_only" };
+    private static readonly string[] StanceRelsV1 = { "supports", "refutes", "uses", "defines", "mentions" };
+
+    private static int MathConceptCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math concept add <concept-id> --label TEXT [--summary TEXT]");
+        RequireRoleActor(connection, options, "mathematician");
+        var id = args[1];
+        var label = options.GetValueOrDefault("label") ?? throw new ArgumentException("--label is required");
+        var summary = options.GetValueOrDefault("summary");
+        using var transaction = BeginWrite(connection);
+        var now = Now();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_concept_v1(concept_id,label,summary,lifecycle,created_at,updated_at) VALUES(@id,@label,@summary,'candidate',@now,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@label", label);
+            cmd.Parameters.AddWithValue("@summary", (object?)summary ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "math.v1.concept.added", JsonSerializer.Serialize(new { id, label }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, concept_id = id, label });
+        return 0;
+    }
+
+    private static int MathAssertionCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count > 0 && args[0] == "revise") return MathAssertionRevise(connection, args.Skip(1).ToList(), options);
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math assertion add <assertion-id> --kind KIND --statement TEXT [--context JSON] [--concept CONCEPT] | math assertion revise <assertion-id> --statement TEXT [--context JSON]");
+        RequireRoleActor(connection, options, "mathematician");
+        var id = args[1];
+        var kind = options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required");
+        if (!AssertionKindsV1.Contains(kind)) throw new ArgumentException("invalid assertion kind");
+        var statement = options.GetValueOrDefault("statement") ?? throw new ArgumentException("--statement is required");
+        var contextJson = options.GetValueOrDefault("context") ?? "{}";
+        EnsureJson(contextJson, "--context");
+        var concept = options.GetValueOrDefault("concept");
+        if (concept is not null)
+        {
+            if (kind != "definition") throw new ArgumentException("--concept is only allowed with kind=definition");
+            if (Scalar(connection, "SELECT COUNT(*) FROM math_concept_v1 WHERE concept_id=@id", cmd => cmd.Parameters.AddWithValue("@id", concept)) == 0)
+                throw new ArgumentException("concept not found: " + concept);
+        }
+        using var transaction = BeginWrite(connection);
+        var now = Now();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_assertion_v1(assertion_id,kind,statement,context_json,lifecycle,current_revision,created_at,updated_at) VALUES(@id,@kind,@statement,@context,'candidate',1,@now,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@kind", kind);
+            cmd.Parameters.AddWithValue("@statement", statement);
+            cmd.Parameters.AddWithValue("@context", contextJson);
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        var revisionId = id + "-r1";
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_assertion_revision_v1(revision_id,assertion_id,revision_no,statement,content_sha256,created_at) VALUES(@rid,@id,1,@statement,@sha,@now)";
+            cmd.Parameters.AddWithValue("@rid", revisionId);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@statement", statement);
+            cmd.Parameters.AddWithValue("@sha", V1ContentHash("math-assertion-v1\n" + kind + "\n" + statement + "\n" + contextJson));
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        if (concept is not null)
+        {
+            using var def = connection.CreateCommand();
+            def.Transaction = transaction;
+            def.CommandText = "INSERT INTO math_definition_v1(assertion_id,concept_id) VALUES(@a,@c)";
+            def.Parameters.AddWithValue("@a", id);
+            def.Parameters.AddWithValue("@c", concept);
+            def.ExecuteNonQuery();
+        }
+        LogEvent(connection, "math.v1.assertion.added", JsonSerializer.Serialize(new { id, kind, concept }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, assertion_id = id, kind, revision_id = revisionId, lifecycle = "candidate" });
+        return 0;
+    }
+
+    private static int MathAssertionRevise(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: math assertion revise <assertion-id> --statement TEXT [--context JSON]");
+        RequireRoleActor(connection, options, "mathematician");
+        var id = args[0];
+        var current = QuerySingle(connection, "SELECT kind,statement,context_json,current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+        if (current is null) throw new ArgumentException("assertion not found: " + id);
+        var kind = Convert.ToString(current[0])!;
+        var statement = options.GetValueOrDefault("statement") ?? throw new ArgumentException("--statement is required");
+        var contextJson = options.GetValueOrDefault("context") ?? Convert.ToString(current[2]) ?? "{}";
+        EnsureJson(contextJson, "--context");
+        var nextRevision = Convert.ToInt32(current[3]) + 1;
+        var revisionId = id + "-r" + nextRevision;
+        using var transaction = BeginWrite(connection);
+        var now = Now();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE math_assertion_v1 SET statement=@statement, context_json=@context, lifecycle='candidate', current_revision=@rev, updated_at=@now WHERE assertion_id=@id";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@statement", statement);
+            cmd.Parameters.AddWithValue("@context", contextJson);
+            cmd.Parameters.AddWithValue("@rev", nextRevision);
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_assertion_revision_v1(revision_id,assertion_id,revision_no,statement,content_sha256,created_at) VALUES(@rid,@id,@rev,@statement,@sha,@now)";
+            cmd.Parameters.AddWithValue("@rid", revisionId);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@rev", nextRevision);
+            cmd.Parameters.AddWithValue("@statement", statement);
+            cmd.Parameters.AddWithValue("@sha", V1ContentHash("math-assertion-v1\n" + kind + "\n" + statement + "\n" + contextJson));
+            cmd.Parameters.AddWithValue("@now", now);
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "math.v1.assertion.revised", JsonSerializer.Serialize(new { id, revision_id = revisionId, revision_no = nextRevision }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, assertion_id = id, revision_id = revisionId, revision_no = nextRevision, lifecycle = "candidate" });
+        return 0;
+    }
+
+    private static int MathProofCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math proof add <proof-id> --target ASSERTION --kind lean --status checked --toolchain TEXT --source-sha SHA --command TEXT --axioms a,b [--proof-link proves] [--result-json JSON]");
+        RequireRoleActor(connection, options, "mathematician");
+        var id = args[1];
+        var target = options.GetValueOrDefault("target") ?? throw new ArgumentException("--target is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", target)) == 0)
+            throw new ArgumentException("target assertion not found: " + target);
+        var link = options.GetValueOrDefault("proof-link") ?? "proves";
+        if (!ProofLinksV1.Contains(link)) throw new ArgumentException("invalid proof-link");
+        var kind = options.GetValueOrDefault("kind") ?? "lean";
+        if (!EvidenceKindsV1.Contains(kind)) throw new ArgumentException("invalid proof kind");
+        var status = options.GetValueOrDefault("status") ?? "unknown";
+        if (!ProofStatusesV1.Contains(status)) throw new ArgumentException("invalid proof status");
+        var toolchain = options.GetValueOrDefault("toolchain");
+        var sourceSha = options.GetValueOrDefault("source-sha");
+        var command = options.GetValueOrDefault("command");
+        var axiomsRaw = options.GetValueOrDefault("axioms") ?? "";
+        var axioms = axiomsRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (kind == "lean" && status == "checked" && (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(sourceSha) || string.IsNullOrWhiteSpace(command) || axioms.Length == 0))
+            throw new ArgumentException("checked lean proof requires --toolchain, --source-sha, --command and --axioms");
+        var resultJson = options.GetValueOrDefault("result-json") ?? "{}";
+        EnsureJson(resultJson, "--result-json");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_proof_v1(proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,axioms_json,result_json,created_at) VALUES(@id,@target,@link,@kind,@status,@tool,@sha,@cmd,@ax,@result,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@target", target);
+            cmd.Parameters.AddWithValue("@link", link);
+            cmd.Parameters.AddWithValue("@kind", kind);
+            cmd.Parameters.AddWithValue("@status", status);
+            cmd.Parameters.AddWithValue("@tool", (object?)toolchain ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@sha", (object?)sourceSha ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@cmd", (object?)command ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@ax", JsonSerializer.Serialize(axioms));
+            cmd.Parameters.AddWithValue("@result", resultJson);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "math.v1.proof.added", JsonSerializer.Serialize(new { id, target, kind, status, toolchain }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, proof_id = id, target_assertion_id = target, status, evidence_kind = kind, toolchain });
+        return 0;
+    }
+
+    private static int MathV1Accept(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2) throw new ArgumentException("usage: math accept <concept|assertion|proof> <object-id> --rationale TEXT [--evidence-refs a,b]");
+        RequireMainActor(connection, options);
+        var objectKind = args[0].ToLowerInvariant();
+        var objectId = args[1];
+        if (objectKind is not ("concept" or "assertion" or "proof")) throw new ArgumentException("object kind must be concept|assertion|proof");
+        var rationale = options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required");
+        var exists = objectKind switch
+        {
+            "concept" => Scalar(connection, "SELECT COUNT(*) FROM math_concept_v1 WHERE concept_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)),
+            "assertion" => Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)),
+            _ => Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1 WHERE proof_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))
+        };
+        if (exists == 0) throw new ArgumentException(objectKind + " not found: " + objectId);
+        if (objectKind == "assertion")
+        {
+            var kind = Convert.ToString(QuerySingle(connection, "SELECT kind FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))![0]);
+            if (kind is not ("definition" or "axiom" or "assumption"))
+            {
+                var proofs = Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
+                if (proofs == 0) throw new InvalidOperationException("assertion acceptance requires a checked proves/proves_under_assumptions ProofRecord");
+            }
+        }
+        if (objectKind == "proof")
+        {
+            var status = Convert.ToString(QuerySingle(connection, "SELECT status FROM math_proof_v1 WHERE proof_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))![0]);
+            if (status != "checked") throw new InvalidOperationException("only checked proof records can be accepted");
+        }
+        var evidence = (options.GetValueOrDefault("evidence-refs") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var scopeJson = options.GetValueOrDefault("scope") ?? "{}";
+        EnsureJson(scopeJson, "--scope");
+        var id = "acc-" + Guid.NewGuid().ToString("N")[..12];
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO math_acceptance_v1(acceptance_id,object_kind,object_id,actor,rationale,evidence_refs_json,scope_json,accepted_at) VALUES(@id,@kind,@obj,@actor,@rationale,@ev,@scope,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@kind", objectKind);
+            cmd.Parameters.AddWithValue("@obj", objectId);
+            cmd.Parameters.AddWithValue("@actor", CurrentActorId ?? CurrentActorKind ?? "unknown");
+            cmd.Parameters.AddWithValue("@rationale", rationale);
+            cmd.Parameters.AddWithValue("@ev", JsonSerializer.Serialize(evidence));
+            cmd.Parameters.AddWithValue("@scope", scopeJson);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        if (objectKind == "concept")
+            V1Exec(connection, transaction, "UPDATE math_concept_v1 SET lifecycle='active', updated_at=@now WHERE concept_id=@id", cmd => { cmd.Parameters.AddWithValue("@id", objectId); cmd.Parameters.AddWithValue("@now", Now()); });
+        else if (objectKind == "assertion")
+            V1Exec(connection, transaction, "UPDATE math_assertion_v1 SET lifecycle='active', updated_at=@now WHERE assertion_id=@id", cmd => { cmd.Parameters.AddWithValue("@id", objectId); cmd.Parameters.AddWithValue("@now", Now()); });
+        LogEvent(connection, "math.v1.acceptance.added", JsonSerializer.Serialize(new { id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, acceptance_id = id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind });
+        return 0;
+    }
+
+    private static int MathV1Query(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0 || args[0] == "list")
+        {
+            var concepts = QueryAll(connection, "SELECT concept_id,label,summary,lifecycle FROM math_concept_v1 ORDER BY created_at", null);
+            var assertions = QueryAll(connection, "SELECT assertion_id,kind,statement,lifecycle FROM math_assertion_v1 ORDER BY created_at", null);
+            var proofs = QueryAll(connection, "SELECT proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain FROM math_proof_v1 ORDER BY created_at", null);
+            var acceptances = QueryAll(connection, "SELECT acceptance_id,object_kind,object_id,actor FROM math_acceptance_v1 ORDER BY accepted_at", null);
+            WriteJson(new { concepts = concepts.Select(r => new { concept_id = r[0], label = r[1], summary = r[2], lifecycle = r[3] }).ToList(), assertions = assertions.Select(r => new { assertion_id = r[0], kind = r[1], statement = r[2], lifecycle = r[3] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3] }).ToList() });
+            return 0;
+        }
+        if (args[0] == "show" && args.Count == 2)
+        {
+            var id = args[1];
+            var concept = QuerySingle(connection, "SELECT concept_id,label,summary,lifecycle FROM math_concept_v1 WHERE concept_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var assertion = QuerySingle(connection, "SELECT assertion_id,kind,statement,context_json,lifecycle,current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var revisions = QueryAll(connection, "SELECT revision_id,revision_no,statement,content_sha256,created_at FROM math_assertion_revision_v1 WHERE assertion_id=@id ORDER BY revision_no", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var proofs = QueryAll(connection, "SELECT proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,axioms_json FROM math_proof_v1 WHERE target_assertion_id=@id OR proof_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var acceptances = QueryAll(connection, "SELECT acceptance_id,object_kind,object_id,actor,rationale,accepted_at FROM math_acceptance_v1 WHERE object_id=@id ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+            WriteJson(new { concept = concept is null ? null : new { concept_id = concept[0], label = concept[1], summary = concept[2], lifecycle = concept[3] }, assertion = assertion is null ? null : new { assertion_id = assertion[0], kind = assertion[1], statement = assertion[2], context_json = assertion[3], lifecycle = assertion[4], current_revision = assertion[5] }, revisions = revisions.Select(r => new { revision_id = r[0], revision_no = r[1], statement = r[2], content_sha256 = r[3], created_at = r[4] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5], axioms_json = r[6] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3], rationale = r[4], accepted_at = r[5] }).ToList() });
+            return 0;
+        }
+        return Unknown("math v1");
+    }
+
+    private static int SciCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0) return Unknown("sci");
+        return args[0].ToLowerInvariant() switch
+        {
+            "work" => SciWorkCommand(connection, args.Skip(1).ToList(), options),
+            "version" => SciVersionCommand(connection, args.Skip(1).ToList(), options),
+            "snapshot" => SciSnapshotCommand(connection, args.Skip(1).ToList(), options),
+            "passage" => SciPassageCommand(connection, args.Skip(1).ToList(), options),
+            "stance" => SciStanceCommand(connection, args.Skip(1).ToList(), options),
+            "citation" => SciCitationCommand(connection, args.Skip(1).ToList(), options),
+            "list" => SciList(connection, options),
+            "show" => SciShow(connection, args.Skip(1).ToList()),
+            _ => Unknown("sci " + args[0])
+        };
+    }
+
+    private static int SciWorkCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci work add <work-id> --title TEXT [--type paper] [--year N] [--locator TEXT] [--duplicate-of WORK] [--payload JSON]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var title = options.GetValueOrDefault("title") ?? throw new ArgumentException("--title is required");
+        var type = options.GetValueOrDefault("type");
+        int? year = options.TryGetValue("year", out var y) && int.TryParse(y, out var n) ? n : null;
+        var payload = options.GetValueOrDefault("payload") ?? "{}";
+        EnsureJson(payload, "--payload");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_work_v1(work_id,title,type,year,canonical_locator,duplicate_of,lifecycle,payload_json,created_at,updated_at) VALUES(@id,@title,@type,@year,@loc,@dup,'candidate',@payload,@now,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@title", title);
+            cmd.Parameters.AddWithValue("@type", (object?)type ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@year", (object?)year ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@loc", (object?)options.GetValueOrDefault("locator") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@dup", (object?)options.GetValueOrDefault("duplicate-of") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@payload", payload);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.work.added", JsonSerializer.Serialize(new { id, title }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, work_id = id, title, lifecycle = "candidate" });
+        return 0;
+    }
+
+    private static int SciVersionCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci version add <version-id> --work WORK [--doi DOI] [--arxiv ID] [--openalex W...] [--license TEXT] [--url URL] [--payload JSON]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var work = options.GetValueOrDefault("work") ?? throw new ArgumentException("--work is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM sci_work_v1 WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", work)) == 0)
+            throw new ArgumentException("work not found: " + work);
+        var payload = options.GetValueOrDefault("payload") ?? "{}";
+        EnsureJson(payload, "--payload");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_work_version_v1(version_id,work_id,doi,arxiv,arxiv_version,pmid,pmcid,openalex_work_id,date,version_label,license,url,content_sha256,payload_json,created_at) VALUES(@id,@work,@doi,@arxiv,@arv,@pmid,@pmcid,@oa,@date,@label,@lic,@url,@sha,@payload,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@work", work);
+            cmd.Parameters.AddWithValue("@doi", (object?)options.GetValueOrDefault("doi") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@arxiv", (object?)options.GetValueOrDefault("arxiv") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@arv", (object?)options.GetValueOrDefault("arxiv-version") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@pmid", (object?)options.GetValueOrDefault("pmid") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@pmcid", (object?)options.GetValueOrDefault("pmcid") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@oa", (object?)options.GetValueOrDefault("openalex") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@date", (object?)options.GetValueOrDefault("date") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@label", (object?)options.GetValueOrDefault("label") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@lic", (object?)options.GetValueOrDefault("license") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@url", (object?)options.GetValueOrDefault("url") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@sha", (object?)options.GetValueOrDefault("content-sha") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@payload", payload);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.version.added", JsonSerializer.Serialize(new { id, work, openalex = options.GetValueOrDefault("openalex") }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, version_id = id, work_id = work, openalex_work_id = options.GetValueOrDefault("openalex") });
+        return 0;
+    }
+
+    private static int SciSnapshotCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci snapshot add <snapshot-id> --provider PROVIDER --retrieved-at ISO [--http-status N] [--endpoint URL] [--query TEXT] [--raw-sha SHA] [--artifact-ref REF] [--payload JSON]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var provider = options.GetValueOrDefault("provider") ?? throw new ArgumentException("--provider is required");
+        var retrieved = options.GetValueOrDefault("retrieved-at") ?? throw new ArgumentException("--retrieved-at is required");
+        int? status = options.TryGetValue("http-status", out var s) && int.TryParse(s, out var n) ? n : null;
+        var payload = options.GetValueOrDefault("payload") ?? "{}";
+        EnsureJson(payload, "--payload");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_provider_snapshot_v1(snapshot_id,provider,endpoint,query,retrieved_at,http_status,raw_sha256,artifact_ref,payload_json) VALUES(@id,@provider,@endpoint,@query,@retrieved,@status,@raw,@artifact,@payload)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@provider", provider);
+            cmd.Parameters.AddWithValue("@endpoint", (object?)options.GetValueOrDefault("endpoint") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@query", (object?)options.GetValueOrDefault("query") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@retrieved", retrieved);
+            cmd.Parameters.AddWithValue("@status", (object?)status ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@raw", (object?)options.GetValueOrDefault("raw-sha") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@artifact", (object?)options.GetValueOrDefault("artifact-ref") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@payload", payload);
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.snapshot.added", JsonSerializer.Serialize(new { id, provider, retrieved_at = retrieved }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, snapshot_id = id, provider, http_status = status });
+        return 0;
+    }
+
+    private static int SciPassageCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--snapshot SNAP] [--source-sha SHA]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var work = options.GetValueOrDefault("work") ?? throw new ArgumentException("--work is required");
+        var version = options.GetValueOrDefault("version") ?? throw new ArgumentException("--version is required");
+        var versionWork = QuerySingle(connection, "SELECT work_id FROM sci_work_version_v1 WHERE version_id=@id", cmd => cmd.Parameters.AddWithValue("@id", version));
+        if (versionWork is null) throw new ArgumentException("version not found: " + version);
+        if (!string.Equals(Convert.ToString(versionWork[0]), work, StringComparison.Ordinal)) throw new ArgumentException("version does not belong to work");
+        var snapshot = options.GetValueOrDefault("snapshot");
+        if (snapshot is not null && Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
+            throw new ArgumentException("snapshot not found: " + snapshot);
+        var locator = options.GetValueOrDefault("locator-json") ?? throw new ArgumentException("--locator-json is required");
+        EnsureJson(locator, "--locator-json");
+        var quoteOriginal = options.GetValueOrDefault("quote-original") ?? throw new ArgumentException("--quote-original is required");
+        var quoteNorm = options.GetValueOrDefault("quote-norm") ?? quoteOriginal;
+        var quoteKind = options.GetValueOrDefault("quote-kind") ?? "verbatim";
+        if (!QuoteKindsV1.Contains(quoteKind)) throw new ArgumentException("invalid quote-kind");
+        var access = options.GetValueOrDefault("access-level") ?? "fragment_read";
+        if (!AccessLevelsV1.Contains(access)) throw new ArgumentException("invalid access-level");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_evidence_passage_v1(passage_id,work_id,work_version_id,snapshot_id,locator_json,quote_original,quote_norm,quote_sha256,source_sha256,quote_kind,access_level,review_status,created_at) VALUES(@id,@work,@version,@snap,@locator,@orig,@norm,@qsha,@ssha,@qkind,@access,'candidate',@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@work", work);
+            cmd.Parameters.AddWithValue("@version", version);
+            cmd.Parameters.AddWithValue("@snap", (object?)snapshot ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@locator", locator);
+            cmd.Parameters.AddWithValue("@orig", quoteOriginal);
+            cmd.Parameters.AddWithValue("@norm", quoteNorm);
+            cmd.Parameters.AddWithValue("@qsha", Sha256(quoteNorm));
+            cmd.Parameters.AddWithValue("@ssha", (object?)options.GetValueOrDefault("source-sha") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@qkind", quoteKind);
+            cmd.Parameters.AddWithValue("@access", access);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.passage.added", JsonSerializer.Serialize(new { id, work, version }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, passage_id = id, work_id = work, work_version_id = version, review_status = "candidate" });
+        return 0;
+    }
+
+    private static int SciStanceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci stance add <stance-id> --passage PASSAGE --target-kind assertion|claim --target-id ID --rel supports|refutes|uses|defines|mentions [--decision-delta JSON] [--rationale TEXT]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var passage = options.GetValueOrDefault("passage") ?? throw new ArgumentException("--passage is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passage)) == 0)
+            throw new ArgumentException("passage not found: " + passage);
+        var targetKind = options.GetValueOrDefault("target-kind") ?? "assertion";
+        if (targetKind is "math" or "math_assertion") throw new ArgumentException("stance target must not be a MathGraph assertion; use typed xref/EvidenceRef");
+        if (targetKind is not ("assertion" or "claim" or "hypothesis" or "question")) throw new ArgumentException("invalid target-kind");
+        var target = options.GetValueOrDefault("target-id") ?? throw new ArgumentException("--target-id is required");
+        var rel = options.GetValueOrDefault("rel") ?? throw new ArgumentException("--rel is required");
+        if (!StanceRelsV1.Contains(rel)) throw new ArgumentException("invalid stance relation");
+        var delta = options.GetValueOrDefault("decision-delta");
+        if (rel is "supports" or "refutes")
+        {
+            if (string.IsNullOrWhiteSpace(delta)) throw new ArgumentException("supports/refutes requires --decision-delta JSON");
+            EnsureJson(delta, "--decision-delta");
+            using var doc = JsonDocument.Parse(delta);
+            if (doc.RootElement.TryGetProperty("kind", out var k) && k.GetString() == "none")
+            {
+                if (!doc.RootElement.TryGetProperty("explanation", out var ex) || string.IsNullOrWhiteSpace(ex.GetString()))
+                    throw new ArgumentException("decision-delta kind=none requires explanation");
+            }
+        }
+        if (delta is not null) EnsureJson(delta, "--decision-delta");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_stance_edge_v1(stance_id,passage_id,target_kind,target_id,rel,decision_delta_json,status,rationale,created_at) VALUES(@id,@passage,@kind,@target,@rel,@delta,'candidate',@rationale,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@passage", passage);
+            cmd.Parameters.AddWithValue("@kind", targetKind);
+            cmd.Parameters.AddWithValue("@target", target);
+            cmd.Parameters.AddWithValue("@rel", rel);
+            cmd.Parameters.AddWithValue("@delta", (object?)delta ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@rationale", (object?)options.GetValueOrDefault("rationale") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.stance.added", JsonSerializer.Serialize(new { id, passage, rel, target_kind = targetKind, target_id = target }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, stance_id = id, status = "candidate", target_kind = targetKind, target_id = target, rel });
+        return 0;
+    }
+
+    private static int SciCitationCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci citation add <citation-id> --src WORK --dst WORK [--provider TEXT] [--snapshot SNAP] [--intent TEXT]");
+        RequireRoleActor(connection, options, "literature");
+        var id = args[1];
+        var src = options.GetValueOrDefault("src") ?? throw new ArgumentException("--src is required");
+        var dst = options.GetValueOrDefault("dst") ?? throw new ArgumentException("--dst is required");
+        if (Scalar(connection, "SELECT COUNT(*) FROM sci_work_v1 WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", src)) == 0 || Scalar(connection, "SELECT COUNT(*) FROM sci_work_v1 WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", dst)) == 0)
+            throw new ArgumentException("citation work not found");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_citation_v1(citation_id,src_work_id,dst_work_id,provider,snapshot_id,intent,created_at) VALUES(@id,@src,@dst,@provider,@snap,@intent,@now)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@src", src);
+            cmd.Parameters.AddWithValue("@dst", dst);
+            cmd.Parameters.AddWithValue("@provider", (object?)options.GetValueOrDefault("provider") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@snap", (object?)options.GetValueOrDefault("snapshot") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@intent", (object?)options.GetValueOrDefault("intent") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "sci.citation.added", JsonSerializer.Serialize(new { id, src, dst }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, citation_id = id, src_work_id = src, dst_work_id = dst, note = "citation is not stance/support" });
+        return 0;
+    }
+
+    private static int SciList(SqliteConnection connection, Dictionary<string, string> options)
+    {
+        var rows = QueryAll(connection, "SELECT work_id,title,type,year,lifecycle FROM sci_work_v1 ORDER BY created_at", null);
+        WriteJson(rows.Select(r => new { work_id = r[0], title = r[1], type = r[2], year = r[3], lifecycle = r[4] }).ToList());
+        return 0;
+    }
+
+    private static int SciShow(SqliteConnection connection, List<string> args)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: sci show <work-id>");
+        var id = args[0];
+        var work = QuerySingle(connection, "SELECT work_id,title,type,year,canonical_locator,lifecycle,payload_json FROM sci_work_v1 WHERE work_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
+        if (work is null) throw new ArgumentException("work not found: " + id);
+        var versions = QueryAll(connection, "SELECT version_id,doi,arxiv,openalex_work_id,date,license FROM sci_work_version_v1 WHERE work_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+        var passages = QueryAll(connection, "SELECT passage_id,work_version_id,locator_json,quote_original,quote_sha256,quote_kind,access_level,review_status FROM sci_evidence_passage_v1 WHERE work_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+        var stances = QueryAll(connection, "SELECT stance_id,passage_id,target_kind,target_id,rel,status,decision_delta_json FROM sci_stance_edge_v1 WHERE passage_id IN (SELECT passage_id FROM sci_evidence_passage_v1 WHERE work_id=@id) ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+        WriteJson(new { work = new { work_id = work[0], title = work[1], type = work[2], year = work[3], canonical_locator = work[4], lifecycle = work[5], payload_json = work[6] }, versions = versions.Select(r => new { version_id = r[0], doi = r[1], arxiv = r[2], openalex_work_id = r[3], date = r[4], license = r[5] }).ToList(), passages = passages.Select(r => new { passage_id = r[0], work_version_id = r[1], locator_json = r[2], quote_original = r[3], quote_sha256 = r[4], quote_kind = r[5], access_level = r[6], review_status = r[7] }).ToList(), stances = stances.Select(r => new { stance_id = r[0], passage_id = r[1], target_kind = r[2], target_id = r[3], rel = r[4], status = r[5], decision_delta_json = r[6] }).ToList() });
+        return 0;
+    }
+
+    private static string V1ContentHash(string text) => Sha256(text);
+
+    private static void V1Exec(SqliteConnection connection, SqliteTransaction transaction, string sql, Action<SqliteCommand> configure)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        configure(command);
+        command.ExecuteNonQuery();
+    }
+
+    private static void EnsureJson(string text, string name)
+    {
+        try { using var _ = JsonDocument.Parse(text); }
+        catch (JsonException) { throw new ArgumentException(name + " must be valid JSON"); }
+    }
+}

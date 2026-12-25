@@ -24,7 +24,15 @@ public static partial class WorkbenchCli
         ["run_manifest"] = ("run_manifest", "id"),
         ["experiment_spec"] = ("experiment_spec", "id"),
         ["experiment_plan"] = ("experiment_plan", "id"),
-        ["resource_profile"] = ("resource_profile", "id")
+        ["resource_profile"] = ("resource_profile", "id"),
+        ["mg_concept"] = ("math_concept_v1", "concept_id"),
+        ["mg_assertion"] = ("math_assertion_v1", "assertion_id"),
+        ["mg_proof"] = ("math_proof_v1", "proof_id"),
+        ["sci_work"] = ("sci_work_v1", "work_id"),
+        ["sci_version"] = ("sci_work_version_v1", "version_id"),
+        ["sci_snapshot"] = ("sci_provider_snapshot_v1", "snapshot_id"),
+        ["sci_passage"] = ("sci_evidence_passage_v1", "passage_id"),
+        ["sci_stance"] = ("sci_stance_edge_v1", "stance_id")
     };
 
     private static string ObjectId(string kind, string sourceId) => kind + ":" + sourceId;
@@ -32,6 +40,8 @@ public static partial class WorkbenchCli
     private static string ObjectContext(string kind) => kind switch
     {
         "math_node" => "math",
+        "mg_concept" or "mg_assertion" or "mg_proof" => "math",
+        "sci_work" or "sci_version" or "sci_snapshot" or "sci_passage" or "sci_stance" => "publication",
         "publication_work" or "publication_work_version" or "provider_snapshot" or "evidence_passage" or "stance_edge" => "publication",
         "run_manifest" or "experiment_spec" or "experiment_plan" or "resource_profile" => "experiment",
         "audit_block" => "audit",
