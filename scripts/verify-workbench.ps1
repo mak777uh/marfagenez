@@ -26,3 +26,15 @@ if (-not (Test-Path -LiteralPath $stressProject -PathType Leaf)) { throw "Stress
 & dotnet run --project $stressProject --configuration Release
 if ($LASTEXITCODE -ne 0) { throw "Stress tests failed with exit code $LASTEXITCODE" }
 Write-Host '[PASS] Workbench, role scenario and stress tests passed.'
+
+# Local owner-side drift check: GOAL-QUEUE.md must be the projection of the default DB.
+# CI has no C:\MarfagenezData, so the check is intentionally skipped there.
+$workbenchExe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
+$defaultDb = 'C:\MarfagenezData\workbench.db'
+if ((Test-Path -LiteralPath $workbenchExe) -and (Test-Path -LiteralPath $defaultDb)) {
+    & $workbenchExe goal export-md --out (Join-Path $RepoRoot 'GOAL-QUEUE.md') --db $defaultDb --check | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "GOAL-QUEUE.md differs from Workbench DB projection" }
+    Write-Host '[PASS] GOAL-QUEUE.md matches Workbench DB projection.'
+} else {
+    Write-Host '[SKIP] Default Workbench DB not present; GOAL-QUEUE.md drift check skipped.'
+}

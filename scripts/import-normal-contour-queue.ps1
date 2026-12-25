@@ -22,17 +22,11 @@ if ($DbPath) { $dbArgs = @('--db', $DbPath) }
 $existing = @((& $exe goal list --all @dbArgs) | ConvertFrom-Json)
 $ids = @($existing | ForEach-Object { $_.id })
 $goals = @(
-    @{ id = 'g-wave0'; title = 'Wave 0 — integrity foundation after audit'; priority = 5; deps = ''; source = 'GOAL-QUEUE.md#wave-0' },
-    @{ id = 'g-c3'; title = 'C3 — backup/restore, integrity and crash safety'; priority = 15; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c3' },
-    @{ id = 'g-c1'; title = 'C1 — code map integration, freshness and map-digest'; priority = 20; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c1' },
-    @{ id = 'g-c4'; title = 'C4 — Workbench lifecycle, ownership and context bundle'; priority = 25; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c4' },
-    @{ id = 'g-c2'; title = 'C2 — MCP stdio facade and universal adapter'; priority = 30; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c2' },
-    @{ id = 'g-c5'; title = 'C5 — Audit Ledger full coverage'; priority = 35; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c5' },
-    @{ id = 'g-c6'; title = 'C6 — MathGraph format from first principles and selective import'; priority = 40; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c6' },
-    @{ id = 'g-c7'; title = 'C7 — Scientific/Publication graph from first principles'; priority = 45; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c7' },
-    @{ id = 'g-c8'; title = 'C8 — laboratory runner and resource selection'; priority = 50; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c8' },
-    @{ id = 'g-c9'; title = 'C9 — impact, practical utility and metrics'; priority = 60; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c9' },
-    @{ id = 'g-c10'; title = 'C10 — queue as data and operations'; priority = 70; deps = 'g-wave0'; source = 'GOAL-QUEUE.md#c10' }
+    @{ id = 'g-p0'; title = 'P0 — spine: typed objects/xref, event replay boundary, audit follow-up, docs sync, health'; priority = 10; deps = ''; source = 'spec/NORMAL-CONTOUR-PLAN.md#p0' },
+    @{ id = 'g-p1'; title = 'P1 — Graph V1 semantics, Lean pin and pilot freeze'; priority = 20; deps = 'g-p0'; source = 'spec/NORMAL-CONTOUR-PLAN.md#p1' },
+    @{ id = 'g-p2'; title = 'P2 — first vertical scientific cycle'; priority = 30; deps = 'g-p1'; source = 'spec/NORMAL-CONTOUR-PLAN.md#p2' },
+    @{ id = 'g-p3'; title = 'P3 — ContextBundle, cold-start eval, system brief and docs sync'; priority = 40; deps = 'g-p2'; source = 'spec/NORMAL-CONTOUR-PLAN.md#p3' },
+    @{ id = 'g-p4'; title = 'P4 — engine-aware lab runner, benchmark and closeout'; priority = 50; deps = 'g-p3'; source = 'spec/NORMAL-CONTOUR-PLAN.md#p4' }
 )
 foreach ($goal in $goals) {
     if ($ids -contains $goal.id) { Write-Host "[SKIP] $($goal.id) already exists"; continue }
@@ -42,4 +36,18 @@ foreach ($goal in $goals) {
     if ($LASTEXITCODE -ne 0) { throw "goal add failed for $($goal.id)" }
     Write-Host "[ADD] $($goal.id)"
 }
-Write-Host "[PASS] Normal-contour queue imported into Workbench goal table."
+# Старые C1–C10 и Wave-0 не должны продолжать висеть как open: новая очередь поглотила их.
+foreach ($old in @('g-wave0', 'g-c1', 'g-c2', 'g-c3', 'g-c4', 'g-c5', 'g-c6', 'g-c7', 'g-c8', 'g-c9', 'g-c10')) {
+    if ($ids -contains $old) {
+        $newStatus = if ($old -eq 'g-wave0') { 'done' } else { 'superseded' }
+        & $exe goal set-status $old $newStatus @dbArgs | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "goal status update failed for $old" }
+        Write-Host "[STATUS] $old -> $newStatus"
+    }
+}
+$out = Join-Path $RepoRoot 'GOAL-QUEUE.md'
+& $exe goal export-md --out $out @dbArgs | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "goal export failed" }
+& $exe goal export-md --out $out --check @dbArgs | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "goal export check failed" }
+Write-Host "[PASS] Active Normal-Contour goals and generated GOAL-QUEUE.md are in sync."

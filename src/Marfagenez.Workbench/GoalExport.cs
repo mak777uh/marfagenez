@@ -18,8 +18,17 @@ public static partial class WorkbenchCli
         builder.AppendLine("|---|---|---|---:|---|---|---|");
         foreach (var row in rows)
             builder.AppendLine($"| {Escape(Convert.ToString(row[0]))} | {Escape(Convert.ToString(row[1]))} | {Escape(Convert.ToString(row[2]))} | {row[3]} | {Escape(Convert.ToString(row[4]))} | {Escape(Convert.ToString(row[5]))} | {Escape(Convert.ToString(row[6]))} |");
-        File.WriteAllText(Path.GetFullPath(output), builder.ToString(), new UTF8Encoding(false));
-        WriteJson(new { ok = true, out_path = Path.GetFullPath(output), goals = rows.Count });
+        var path = Path.GetFullPath(output);
+        var text = builder.ToString();
+        if (options.ContainsKey("check"))
+        {
+            var actual = File.Exists(path) ? File.ReadAllText(path) : "";
+            var matches = string.Equals(actual.Replace("\r\n", "\n"), text.Replace("\r\n", "\n"), StringComparison.Ordinal);
+            WriteJson(new { ok = matches, check = true, out_path = path, goals = rows.Count });
+            return matches ? 0 : 1;
+        }
+        File.WriteAllText(path, text, new UTF8Encoding(false));
+        WriteJson(new { ok = true, out_path = path, goals = rows.Count });
         return 0;
     }
 

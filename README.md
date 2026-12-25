@@ -55,7 +55,7 @@ pwsh ./run.ps1 mzf mcp --cabinet CABINET
 
 | Тема | Документы |
 |---|---|
-| Старт и правила | [AGENTS.md](AGENTS.md), [KERNEL.md](KERNEL.md), [DECISIONS.md](DECISIONS.md), [GOAL-QUEUE.md](GOAL-QUEUE.md) |
+| Старт и правила | [AGENTS.md](AGENTS.md), [KERNEL.md](KERNEL.md), [DECISIONS.md](DECISIONS.md), [GOAL-QUEUE.md](GOAL-QUEUE.md) (генерируемая очередь), [NORMAL-CONTOUR-PLAN.md](spec/NORMAL-CONTOUR-PLAN.md) (нарративный план) |
 | Workbench и контракты | [spec/WORKBENCH-V0-CONTRACT.md](spec/WORKBENCH-V0-CONTRACT.md), [EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md](spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md), [TASK-CONTRACT.md](spec/TASK-CONTRACT.md), [TASK-JOURNAL-CONTRACT.md](spec/TASK-JOURNAL-CONTRACT.md) |
 | Code Intelligence | [spec/CODE-INTELLIGENCE-CONTRACT.md](spec/CODE-INTELLIGENCE-CONTRACT.md), [spec/OWNED-CODE-INTELLIGENCE.md](spec/OWNED-CODE-INTELLIGENCE.md), [ADR/0004-owned-code-intelligence.md](ADR/0004-owned-code-intelligence.md) |
 | Дизайн графов | [GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md), [GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md](spec/GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [MATHGRAPH-V0.md](spec/MATHGRAPH-V0.md), [PUBLICATION-EVIDENCE-GRAPH-V0.md](spec/PUBLICATION-EVIDENCE-GRAPH-V0.md) |

@@ -20,6 +20,9 @@ try
     Check("goal next respects deps", Contains(RunOut("goal", "next", "--db", db), "g-root"));
     var exportedGoals = Path.Combine(root, "exported-goals.md");
     Check("goal export-md", Run("goal", "export-md", "--out", exportedGoals, "--db", db) == 0 && File.ReadAllText(exportedGoals).Contains("g-root"));
+    Check("goal export-md check", Run("goal", "export-md", "--out", exportedGoals, "--check", "--db", db) == 0);
+    File.AppendAllText(exportedGoals, "\nchanged\n");
+    Check("goal export-md drift rejected", Run("goal", "export-md", "--out", exportedGoals, "--check", "--db", db) == 1);
     var worker = RunOut("bootstrap", "--role", "mathematician", "--db", db);
     Check("worker sees project goal", Contains(worker, "Эволюционирующая организация"));
     Check("worker sees queue", Contains(worker, "g-root") && Contains(worker, "g-child"));

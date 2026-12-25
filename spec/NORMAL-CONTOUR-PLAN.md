@@ -1,0 +1,114 @@
+# NORMAL-CONTOUR-PLAN — нарративный план Normal Contour (2026-12-25)
+
+**Статус:** нарративный план; переписан после внешних аудитов Graph V1 / coherence и решений **DEC-0020, DEC-0021, DEC-0022**. Каноническая очередь целей и статусов — SQLite; `GOAL-QUEUE.md` генерируется из неё. Этот документ объясняет «почему» и порядок, а не заменяет таблицу статусов.
+**Правило:** строим **нормальный научный контур**, никуда не спешим. Внешние harnesses, graph DB, RDF, GUI и security-гейты не являются условиями первого научного цикла. После DEC-0019/0020 **MathGraph и Scientific Graph проектируются с первых принципов**, старый KG не канон.
+
+**Проверено на 2026-12-25:** `run.ps1 verify` exit 0; **100 Workbench + 60 role + 79 stress = 239 PASS**. Основные опоры: [README](../README.md), [DECISIONS.md](../DECISIONS.md), [WORKBENCH-V0-CONTRACT](WORKBENCH-V0-CONTRACT.md), [актуальный аудит](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [рекомендации](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [вопросник](GRAPH-DESIGN-OPEN-QUESTIONS.md).
+
+---
+
+## 1. Что уже закрыто и не является активной работой
+
+- **Wave 0:** event integrity в SQLite-транзакциях, hash-chain/`event verify`, explicit actor для основных мутаций, WorkItem owner/lease/FSM, schema migrations до v3, `VACUUM INTO` backup + restore-проверки, artifact audit/CAS, NTFS guard, kill-тесты.
+- **Workbench:** кабинеты/роли, WorkItems/Attempts, mailbox/ack/idempotency, checkpoints, goals/decisions/project goal, impact, resources/experiment planning, events, audit ledger с markdown-блоками и `disposition_history`.
+- **Acceptance gate (COH-MF-01):** `work done|submit` требует `--result-ref` и переводит в `submitted`; `work accept` (Main/system) переводит в `done` с `accepted_at`. `work show` показывает criteria/result/accepted_at.
+- **Context/integrity baseline:** `mzf context-bundle` v0, `mzf map-digest` v0 (inventory + git freshness heuristic), `mzf code` alias, `mzf mcp` read-only + bound-cabinet mutating tools, `mzf backup/restore`, `mzf artifact audit`.
+- **Lab:** `mzf experiment run` v0 — реальный процесс, timeout, stdout/stderr в CAS, run_manifest/exit/duration/hashes; не заменяет engine-specific runner.
+- **Audit/intake:** markdown-block parser, coverage, `audit history`; off-target dogfood 119/119; рекомендации/аудиты Graph V1 и coherence сохранены в `spec/` и `audits/`.
+- **Графы:** решение **DEC-0020 (D1–D8)** принято; **DEC-0021** — политика текстов/прав; **DEC-0022** — Lean pin, canonical authority, stance verification, work acceptance, C-007, L-042, DB-canon очереди. Наполнения MathGraph/SciGraph ещё нет.
+
+---
+
+## 2. Что аудит требует закрыть до freeze V1
+
+Это не «ещё один большой рефакторинг», а минимальные контракты, без которых граф снова станет набором несвязанных таблиц:
+
+1. **COH-MF-02 — typed identity/xref.** Общие строковые ссылки (`result_ref`, `evidence_ref`, `target_id`, `snapshot_ref`) должны получить typed object registry + typed cross-reference; доменные словари при этом остаются раздельными.
+2. **COH-MF-03 — честный event/replay contract.** Сейчас есть hash-chain журнал, но не доказано, что графовые проекции восстанавливаются replay’ем. Либо доказать replay на новых Graph V1 projections, либо явно называть `event` журналом, а не event sourcing. До этого не заявлять «event-sourced».
+3. **COH-MF-04 — audit follow-through.** `audit close` сейчас проверяет только disposition coverage. Нужно связать `accept/modify/defer` с Goal/WorkItem/Decision/waiver и проверять follow-through coverage.
+4. **GV1-01 — version-aware ProofRecord.** Lean-пин после проверки mathlib-cache ≥4.35; хранить toolchain/Lake/import/declaration/axiom/command/replay manifest; `sorryAx` fail, native/custom axioms — waiver; не заявлять Linux-only sandbox на Windows.
+5. **GV1-02 — Work vs WorkVersion.** OpenAlex смешивает версии; внутренний Work/WorkVersion не должен зависеть от OpenAlex work_id. Provider IDs — locators, не PK версии.
+6. **GRAPH-PILOT-01 — C-007.** Исправить арифметику (`1/(m+1)=1/3` при `m=2`, не `2`) по первичному доказательству; не наследовать legacy-текст как факт.
+7. **Документы/канон:** `GOAL-QUEUE.md` должен стать генерируемой проекцией SQLite (verify drift), `DECISIONS.md` — Git-канон; `run.ps1 verify` должен проверять sync.
+
+---
+
+## 3. Активная очередь
+
+<a id="p0"></a>
+### P0 — Спина связности и freeze-контракты (блокирует Graph V1)
+
+- [ ] **P0.1 Typed objects + cross-reference.** Ввести общий `object_registry` (object_id, kind, bounded_context, revision/lifecycle) и typed `object_link`; relation allowlist (domain/range/inverse/cycles); доменные `math_*`, `stance_edge`, `citation`, `runtime` остаются отдельными. Добавить `mzf link validate` + negative tests: dangling, illegal pair, forbidden cycle, alias collision.
+- [ ] **P0.2 Event envelope + replay boundary.** Ввести версионированный envelope (aggregate, revision, actor, correlation/causation, idempotency, payload hash, prev hash) для новых Graph V1 projections; deterministic replay/rebuild тест на чистой БД. Пока тест не готов — в отчётах и docs называть `event` журналом, не event sourcing. Restore/backup проверяет и журнал, и replay digest.
+- [ ] **P0.3 Audit follow-through.** `audit dispose` для `accept/modify` требует ссылку на Goal/WorkItem/Decision; `defer` — rationale + owner + условие пересмотра; `audit close` выводит `disposition_coverage` и `followup_coverage`. Block identity — по content hash, не только по ordinal.
+- [ ] **P0.4 Queue/docs sync.** SQLite goal table — канон (DEC-0022); `GOAL-QUEUE.md` генерируется через `goal export-md`; `--check` в verify; `DECISIONS.md` остаётся Git-каноном. Старые ручные дубли удалить.
+- [ ] **P0.5 Work acceptance hardening.** Уже есть staged submit/accept; добавить negative tests: no result_ref → fail, accept без submitted → fail, non-Main accept → fail, accepted_at/event. Связать с typed xref (result_ref может быть object link/artifact/run/commit). MCP mirror `work_submit`/`work_accept`.
+- [ ] **P0.6 Health / system brief v0.** Одна команда `mzf system brief` (JSON+Markdown) из DB: active goals, owned/submitted work, unacked messages, unresolved audit findings, stale flags, backup/verify/event head. Никакого ручного owner-документа как источника истины.
+- [ ] **P0.7 Stale/revalidation contract.** Для graph/proof/evidence/derived views хранить входные fingerprints (toolchain, provider snapshot, source revision, code snapshot); изменение зависимости → `STALE/UNKNOWN`, не тихий `CURRENT`. Пока — view + negative test для map/proof/evidence.
+- [ ] **P0.8 Source provenance.** Проверить/зафиксировать фактические commit/tree/blob-привязки legacy-архива; текущая локальная история не содержит `5d8b…`, `6cacb8f7…` содержит совпадающий blob `kg/claims.jsonl`; расхождение с одним из аудитов зафиксировать в intake, не переписывая факт под желаемое.
+
+<a id="p1"></a>
+### P1 — Семантика Graph V1 (заморозить до наполнения)
+
+- [ ] **P1.1 MathGraph V1 spec.** `Concept / Assertion(kind) / ProofRecord / EvidenceRef`, определения через `defines`, relation registry (логические рёбра, proof-link, cross-domain xref), versioned revisions, status axes как computed views; `question/gap` → WorkItem; no truth axis.
+- [ ] **P1.2 Scientific/Publication–Evidence V1 spec.** `Work`, `WorkVersion`, `ProviderSnapshot`, `EvidencePassage`, `StanceEdge`, `Citation`; Author/Venue/Dataset/Software как JSON до появления запроса; citation ≠ stance; provider order OpenAlex→Crossref→arXiv→DataCite.
+- [ ] **P1.3 Lean ProofRecord v1.** Зафиксировать toolchain после `lake exe cache get`/проверки mathlib; version-aware policy; `leanchecker`/`lake check` (где доступно), `#print axioms`, non-vacuity, `sorry`/native/custom waiver; DEF-11 core pilot.
+- [ ] **P1.4 Pilot fixtures.** `DEF-11` (core Lean, 6 theorems, negative controls), `L-042` (Work/WorkVersion/passage, DOI, rights-limited PDF), `F-018↔C-007` (refutes/counterexample after C-007 correction), `F-013` (assumptions/asymptotics). Никаких legacy-статусов как новых.
+- [ ] **P1.5 Freeze checklist + negative tests.** D1–D8 semantics/relation registry; domain invariant math/empirical; citation≠stance; locator/decision_delta; replay digest; no unlicensed full text; work acceptance/audit follow-up; context bundle truncation/cold-start. V1 freeze только после P0 must-fix + пилотного vertical slice.
+
+<a id="p2"></a>
+### P2 — Первый вертикальный научный цикл
+
+- [ ] **P2.1 MathGraph V1 минимальная реализация:** миграция/замена v0 math tables, object registry/revision, selected import (`DEF-11`, `F-013`, `F-018`, `C-007`, `L-042`), validators; не импортировать все 1644 legacy nodes.
+- [ ] **P2.2 SciGraph V1 минимальная реализация:** Work/WorkVersion/ProviderSnapshot/EvidencePassage/Stance/Citation; OpenAlex/Crossref/arXiv/DataCite adapters; metadata/locator/rights rules; L-042 as Work (not Claim).
+- [ ] **P2.3 Lineage / conflicts / impact:** typed xrefs across Goal→WorkItem→Attempt→Code/Commit→Proof/Assertion→Run/Evidence→Decision; query both directions; conflicts сохранены обеими сторонами; stale propagation.
+- [ ] **P2.4 First canonical cycle:** MathObject → Lean proof → ExperimentSpec → Run → Evidence → updated MathObject; run in clean pinned environment; actual `lean_checked` only after replay.
+- [ ] **P2.5 Verification:** deterministic graph rebuild, round-trip, locator verification, proof negative controls, work acceptance/audit follow-up; D8 vertical slice green before freeze.
+
+<a id="p3"></a>
+### P3 — Context continuity и системная связность
+
+- [ ] **P3.1 ContextBundle v1:** Tier 0/1/2, fixed budget, `used/budget/complete`, `omitted_sections[]/omitted_counts`, explicit truncation, graph neighborhood/conflicts/stale/audit follow-up; no silent drop.
+- [ ] **P3.2 Cold-start/recovery benchmark:** separate eval: reset model context, give only bundle+tools, require recover goal, owner, acceptance, blockers, conflicts, next action; compare to DB ground truth. This is the first practical benchmark (DEC-0019).
+- [ ] **P3.3 System coherence views:** `mzf system brief` + health metrics (event lag, backup age, stale, unacked, pending audit followup, orphan CAS, aging goals). One owner-readable view, no graph UI.
+- [ ] **P3.4 MCP/CLI parity:** graph read/propose tools, work submitted/accept, audit follow-up read; same service layer; no direct SQL.
+- [ ] **P3.5 Documentation drift:** generated `GOAL-QUEUE.md`, `SYSTEM-BRIEF.md`; verify check; manual docs marked design/archive.
+
+<a id="p4"></a>
+### P4 — Лаборатория, impact, расширение (после первых циклов)
+
+- [ ] **P4.1 Engine-specific runner:** Lean/Python/Verus workers, seeds/tool/env/input hashes, protocol-specific replay, cancellation, resource profiles; v0 LabRunner остаётся базой.
+- [ ] **P4.2 Providers later:** Europe PMC/OpenCitations — только после benchmark покрытия; retraction/correction update events → staleness.
+- [ ] **P4.3 Coding-agent continuity/recovery benchmark:** prereg in `evals/` before run; practical utility vs math correctness separated; anti-Goodhart metrics.
+- [ ] **P4.4 External harnesses:** universal adapter conformance after single-agent phase (DEC-0016); not a gate for first cycle.
+
+---
+
+## 4. Порядок и gates
+
+**Сейчас (P0/P1):** не начинать массовый импорт и не замораживать SQL-схему; сначала spine contracts и V1 spec. `work acceptance` уже enforced; `typed xref`, replay boundary, audit follow-through, queue/document sync, Lean pin — следующие.
+**Freeze V1:** только когда закрыты P0.1–P0.8 и P1.1–P1.5 и пройден D8 vertical slice (DEF-11 core proof + L-042 Work/Passage + F-018/C-007 counterexample + F-013 assumptions). V1 freeze — это семантический контракт + typed spine + пилот, не наполнение всего графа.
+**Первый научный цикл:** P2.4; затем P3 continuity; P4 lab/impact/external — позже. Не перескакивать к наполнению/LLM-математике до freeze.
+**Verify:** `run.ps1 verify` exit 0; negative tests: dangling typed refs, no result_ref, non-Main accept, citation→support, status escalation on import, unlicensed full text, stale proof silently current, silent bundle truncation, replay digest mismatch.
+
+---
+
+## 5. Анти-scope / что не делаем сейчас
+
+- RDF/OWL reasoner, graph DB/vector DB, event bus, Temporal, GUI, graph UI.
+- Автоматический proof search/asset generation, autonomous acceptance, auto-merge, composite truth score.
+- Полная миграция 1644 legacy nodes; accounting только реально перенесённых (DEC-0019).
+- External harnesses/ACP/API until single-agent phase is stable; security/H4/AppContainer — optional hardened, not gate.
+- Хранить полный PDF/текст без прав (DEC-0021); ключи/секреты в графе; запускать `marfagenez1/`/recovered-скрипты.
+- Называть `event` event sourcing/replay до доказанного deterministic projection rebuild.
+
+---
+
+## 6. Ссылки для работы
+
+- [DECISIONS.md](../DECISIONS.md) — DEC-0019/0020/0021/0022 и границы.
+- [audits/2026-12-25-graph-v1-coherence-external-audit.md](../audits/2026-12-25-graph-v1-coherence-external-audit.md) — must-fix и вопросы.
+- [spec/GRAPH-DESIGN-OPEN-QUESTIONS.md](GRAPH-DESIGN-OPEN-QUESTIONS.md) — 163 вопроса, часть закрыта.
+- [spec/GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md) — предложения и пилот.
+- [spec/WORKBENCH-V0-CONTRACT.md](WORKBENCH-V0-CONTRACT.md) — реализованное состояние.
+- [WORKBENCH-BRIEF for external audit](../audits/2026-12-25-graph-v1-coherence-audit-brief.md) — контекст для следующего аудита.
