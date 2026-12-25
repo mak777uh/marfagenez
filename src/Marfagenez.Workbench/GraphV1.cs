@@ -34,6 +34,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "math_concept_v1", "concept_id", id);
         LogEvent(connection, "math.v1.concept.added", JsonSerializer.Serialize(new { id, label }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, concept_id = id, label });
@@ -91,7 +92,10 @@ public static partial class WorkbenchCli
             def.Parameters.AddWithValue("@a", id);
             def.Parameters.AddWithValue("@c", concept);
             def.ExecuteNonQuery();
+            LogV1Row(connection, transaction, "math_definition_v1", "assertion_id", id);
         }
+        LogV1Row(connection, transaction, "math_assertion_v1", "assertion_id", id);
+        LogV1Row(connection, transaction, "math_assertion_revision_v1", "revision_id", revisionId);
         LogEvent(connection, "math.v1.assertion.added", JsonSerializer.Serialize(new { id, kind, concept }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, assertion_id = id, kind, revision_id = revisionId, lifecycle = "candidate" });
@@ -136,6 +140,8 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "math_assertion_v1", "assertion_id", id);
+        LogV1Row(connection, transaction, "math_assertion_revision_v1", "revision_id", revisionId);
         LogEvent(connection, "math.v1.assertion.revised", JsonSerializer.Serialize(new { id, revision_id = revisionId, revision_no = nextRevision }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, assertion_id = id, revision_id = revisionId, revision_no = nextRevision, lifecycle = "candidate" });
@@ -197,6 +203,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@nonvac", nonVacuityJson);
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "math_proof_v1", "proof_id", id);
         LogEvent(connection, "math.v1.proof.added", JsonSerializer.Serialize(new { id, target, kind, status, toolchain }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, proof_id = id, target_assertion_id = target, status, evidence_kind = kind, toolchain });
@@ -252,9 +259,16 @@ public static partial class WorkbenchCli
             cmd.ExecuteNonQuery();
         }
         if (objectKind == "concept")
+        {
             V1Exec(connection, transaction, "UPDATE math_concept_v1 SET lifecycle='active', updated_at=@now WHERE concept_id=@id", cmd => { cmd.Parameters.AddWithValue("@id", objectId); cmd.Parameters.AddWithValue("@now", Now()); });
+            LogV1Row(connection, transaction, "math_concept_v1", "concept_id", objectId);
+        }
         else if (objectKind == "assertion")
+        {
             V1Exec(connection, transaction, "UPDATE math_assertion_v1 SET lifecycle='active', updated_at=@now WHERE assertion_id=@id", cmd => { cmd.Parameters.AddWithValue("@id", objectId); cmd.Parameters.AddWithValue("@now", Now()); });
+            LogV1Row(connection, transaction, "math_assertion_v1", "assertion_id", objectId);
+        }
+        LogV1Row(connection, transaction, "math_acceptance_v1", "acceptance_id", id);
         LogEvent(connection, "math.v1.acceptance.added", JsonSerializer.Serialize(new { id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, acceptance_id = id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind });
@@ -329,6 +343,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_work_v1", "work_id", id);
         LogEvent(connection, "sci.work.added", JsonSerializer.Serialize(new { id, title }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, work_id = id, title, lifecycle = "candidate" });
@@ -367,6 +382,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_work_version_v1", "version_id", id);
         LogEvent(connection, "sci.version.added", JsonSerializer.Serialize(new { id, work, openalex = options.GetValueOrDefault("openalex") }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, version_id = id, work_id = work, openalex_work_id = options.GetValueOrDefault("openalex") });
@@ -399,6 +415,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@payload", payload);
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_provider_snapshot_v1", "snapshot_id", id);
         LogEvent(connection, "sci.snapshot.added", JsonSerializer.Serialize(new { id, provider, retrieved_at = retrieved }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, snapshot_id = id, provider, http_status = status });
@@ -446,6 +463,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_evidence_passage_v1", "passage_id", id);
         LogEvent(connection, "sci.passage.added", JsonSerializer.Serialize(new { id, work, version }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, passage_id = id, work_id = work, work_version_id = version, review_status = "candidate" });
@@ -529,6 +547,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_stance_edge_v1", "stance_id", id);
         LogEvent(connection, "sci.stance.added", JsonSerializer.Serialize(new { id, passage, rel, target_kind = targetKind, target_id = target }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, stance_id = id, status = "candidate", target_kind = targetKind, target_id = target, rel });
@@ -558,6 +577,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.ExecuteNonQuery();
         }
+        LogV1Row(connection, transaction, "sci_citation_v1", "citation_id", id);
         LogEvent(connection, "sci.citation.added", JsonSerializer.Serialize(new { id, src, dst }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, citation_id = id, src_work_id = src, dst_work_id = dst, note = "citation is not stance/support" });

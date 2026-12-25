@@ -8,6 +8,7 @@
 - First canonical cycle in the test DB: `math object a-f018` → Lean `ProofRecord p-f018` (Mathlib tag v4.35.0, checked) → `experiment_spec:x-big` → `run_manifest:runId` → SciGraph `evidence_passage:p-c007` → `a-f018` revised to revision 2; contradictions remain visible.
 - Backup state recorded in `backup_state`; health reports backup age, orphan CAS, missing artifacts, freshness counts and event-chain validity.
 - Cold-start benchmark: `evals/cold-start-recovery.ps1` — 6/6 checks, explicit tier/token truncation (`omitted_sections`), event cursor matches health event head.
+- Deterministic verification: `graph digest` covers V1 tables + registry/links; backup→restore round-trip digest PASS; `event replay --check` reconstructs all V1 graph tables from `graph.v1.row` events plus `object_link`, compares canonical rows. Provider metadata adapters: Crossref live-smoked for L-042 DOI; offline fixtures pass. `sci passage verify` checks quote hash + structural locator.
 
 ## Verification
 
@@ -15,8 +16,8 @@
 - `scripts/verify-workbench.ps1` also confirms `GOAL-QUEUE.md` matches the DB projection.
 - Lean pilots: DEF-11 (Lean 4.35.0, `[propext, Quot.sound]`), F-018/F-013 (Mathlib v4.35.0, `[propext, Classical.choice, Quot.sound]`); see [DEF-11 report](2026-12-25-def11-lean-pilot.md) and [F-018/F-013 report](2026-12-25-f018-f013-lean-pilot.md).
 
-## Remaining before P2 close
+## Explicit boundaries
 
-- Real provider adapters (OpenAlex/Crossref/arXiv/DataCite) and full L-042 Work registration are not yet wired to network; current SciGraph commands validate and store explicit provider snapshots/metadata without copying unlicensed PDFs.
-- Full graph projection rebuild from a clean DB is still limited to `object_link`; the table-level canonical cycle is tested on a clean temp DB.
-- Freeze/implementation checks for stale propagation and full D8 suite continue in P2/P3.
+- Provider adapters are metadata-only and store hashed snapshots; no unlicensed PDFs/full text are copied. OpenAlex/arXiv/DataCite paths are implemented, only Crossref was live-smoked.
+- Legacy v0 `math_node`/`publication_work` projections are not reconstructed by the V1 event replay; legacy tables remain read-only legacy inputs.
+- Europe PMC/OpenCitations remain disabled pending benchmark coverage; external harnesses remain after the single-agent phase.

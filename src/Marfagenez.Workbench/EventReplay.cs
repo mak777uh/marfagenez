@@ -108,8 +108,57 @@ public static partial class WorkbenchCli
         }
         var currentJson = JsonSerializer.Serialize(current);
         var replayedJson = JsonSerializer.Serialize(replayed);
-        var matches = string.Equals(currentJson, replayedJson, StringComparison.Ordinal);
-        WriteJson(new { ok = matches, projection = "object_link", current_links = current.Count, replayed_links = replayed.Count, replay_limited_to = "object.link.added; full Graph V1 projections are added in P2" });
+        var linkMatches = string.Equals(currentJson, replayedJson, StringComparison.Ordinal);
+        var graphTables = new[]
+        {
+            "math_concept_v1", "math_assertion_v1", "math_assertion_revision_v1", "math_definition_v1",
+            "math_proof_v1", "math_acceptance_v1", "sci_work_v1", "sci_work_version_v1",
+            "sci_provider_snapshot_v1", "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1"
+        };
+        var replayedRows = graphTables.ToDictionary(table => table, _ => new Dictionary<string, string>(StringComparer.Ordinal));
+        foreach (var row in QueryAll(connection, "SELECT payload FROM event WHERE type='graph.v1.row' ORDER BY seq", null))
+        {
+            using var document = JsonDocument.Parse(Convert.ToString(row[0])!);
+            var root = document.RootElement;
+            var table = root.GetProperty("table").GetString()!;
+            var key = root.GetProperty("key").GetString()!;
+            if (replayedRows.ContainsKey(table)) replayedRows[table][key] = root.GetProperty("row").GetRawText();
+        }
+        var mismatches = new List<object>();
+        foreach (var table in graphTables)
+        {
+            var currentRows = QueryAll(connection, $"SELECT * FROM {table}", null)
+                .Select(row => JsonSerializer.Serialize(row.Select(value => value is DBNull ? null : value).ToArray()))
+                .OrderBy(text => text, StringComparer.Ordinal).ToList();
+            var eventsRows = replayedRows[table].Values.OrderBy(text => text, StringComparer.Ordinal).ToList();
+            if (!currentRows.SequenceEqual(eventsRows, StringComparer.Ordinal))
+                mismatches.Add(new { table, current_rows = currentRows.Count, replayed_rows = eventsRows.Count });
+        }
+        var matches = linkMatches && mismatches.Count == 0;
+        WriteJson(new
+        {
+            ok = matches,
+            projection = "object_link + graph_v1",
+            current_links = current.Count,
+            replayed_links = replayed.Count,
+            graph_v1_tables = graphTables.Length,
+            mismatches,
+            replay_limited_to = "object.link.added and graph.v1.row events; legacy v0 tables and projections without row events are not reconstructed"
+        });
         return matches ? 0 : 1;
+    }
+
+    private static void LogV1Row(SqliteConnection connection, SqliteTransaction transaction, string table, string keyColumn, string keyValue)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = $"SELECT * FROM {table} WHERE {keyColumn}=@key ORDER BY rowid LIMIT 1";
+        command.Parameters.AddWithValue("@key", keyValue);
+        using var reader = command.ExecuteReader();
+        if (!reader.Read()) return;
+        var values = new object?[reader.FieldCount];
+        for (var index = 0; index < reader.FieldCount; index++)
+            values[index] = reader.IsDBNull(index) ? null : reader.GetValue(index);
+        LogEvent(connection, "graph.v1.row", JsonSerializer.Serialize(new { table, key = keyValue, row = values }), transaction);
     }
 }

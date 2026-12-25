@@ -57,6 +57,7 @@ public static partial class WorkbenchCli
             cmd.ExecuteNonQuery();
         }
         InsertArtifactRow(connection, transaction, rawSha, bytes.LongLength, "provider-raw:" + provider, endpoint);
+        LogV1Row(connection, transaction, "sci_provider_snapshot_v1", "snapshot_id", snapshotId);
         LogEvent(connection, "sci.provider.snapshot.added", JsonSerializer.Serialize(new { id = snapshotId, provider, provider_id = providerId, raw_sha256 = rawSha, http_status = httpStatus }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, snapshot_id = snapshotId, provider, provider_id = providerId, http_status = httpStatus, raw_sha256 = rawSha, extracted });

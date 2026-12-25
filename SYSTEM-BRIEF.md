@@ -2,7 +2,7 @@
 
 - **Статус:** `warn`
 - **База:** `C:\MarfagenezData\workbench.db` (schema v13)
-- **События:** 41, seq=41, chain valid=True
+- **События:** 44, seq=44, chain valid=True
 - **Work:** `{}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
@@ -12,9 +12,7 @@
 - **Freshness:** `{}`
 
 ## Открытые цели
-- `g-p2` — P2 — first vertical scientific cycle (in_progress, priority 30)
-- `g-p3` — P3 — ContextBundle, cold-start eval, system brief and docs sync (open, priority 40)
-- `g-p4` — P4 — engine-aware lab runner, benchmark and closeout (open, priority 50)
+- `g-p4` — P4 — engine-aware lab runner, benchmark and closeout (in_progress, priority 50)
 
 ## Work, ожидающий принятия
 - нет
