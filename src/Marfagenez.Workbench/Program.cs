@@ -46,6 +46,7 @@ public static partial class WorkbenchCli
         if (command == "restore") return RestoreCommand(positional, options);
         if (command == "code") return Marfagenez.CodeIntelligence.Program.Main(rest);
         if (command == "mcp") return RunMcpServer(rest.ToList(), options);
+        if (command == "map-digest") return MapDigestCommand(positional, options);
         var dbPath = options.TryGetValue("db", out var requested)
             ? Path.GetFullPath(requested)
             : DefaultDbPath();
@@ -108,7 +109,7 @@ public static partial class WorkbenchCli
             roles = new[] { "main", "mathematician", "literature", "lab", "worker" },
             commands = new[]
             {
-                "capabilities", "init", "status", "backup", "restore", "code", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
+                "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
                 "resource", "experiment", "impact"
             },
@@ -328,6 +329,7 @@ public static partial class WorkbenchCli
             "add" => GoalAdd(connection, args.Skip(1).ToList(), options),
             "list" => GoalList(connection, options),
             "next" => GoalNext(connection),
+            "export-md" => GoalExportCommand(connection, options),
             "reorder" => GoalReorder(connection, args.Skip(1).ToList(), options),
             "done" => GoalSetStatus(connection, args.Skip(1).ToList(), "done", options),
             "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null, options),
@@ -2324,8 +2326,9 @@ public static partial class WorkbenchCli
               mzf decision list
               mzf project-goal show|set [--title TEXT] [--statement TEXT] [--levels JSON] [--sources TEXT]
               mzf bootstrap [--role main|mathematician|literature|lab|worker]
-              mzf context-bundle --cabinet CABINET
+              mzf context-bundle --cabinet CABINET [--workspace PATH]
               mzf code <inventory|index|status|files|symbols|calls|references|coverage|mcp> ...
+              mzf map-digest --workspace PATH [--max-items N]
               mzf mcp [--db PATH] [--cabinet CABINET]
               mzf cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID] | mzf cabinet list
               mzf work add <title> --role ROLE [--goal GOAL] [--id ID] | mzf work list [--role ROLE] [--status STATUS]

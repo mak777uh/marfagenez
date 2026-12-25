@@ -25,6 +25,9 @@ public static partial class WorkbenchCli
             cmd => cmd.Parameters.AddWithValue("@cab", cabinet))
             .Select(row => new { id = row[0], work_item_id = row[1], summary = row[2], cursor = row[3], created_at = row[4] }).ToList();
         var cursor = Scalar(connection, "SELECT COALESCE(MAX(seq),0) FROM event");
+        object? mapDigest = null;
+        if (options.TryGetValue("workspace", out var workspace) && !string.IsNullOrWhiteSpace(workspace))
+            mapDigest = BuildMapDigest(workspace, 10);
         var payload = new
         {
             ok = true,
@@ -36,7 +39,8 @@ public static partial class WorkbenchCli
             work_items = workItems,
             inbox_unacked = inbox,
             checkpoints,
-            limits = new { inbox_max = 10, checkpoints_max = 5, note = "derived bundle; code map digest not yet integrated" }
+            code_map_digest = mapDigest,
+            limits = new { inbox_max = 10, checkpoints_max = 5, note = "derived bundle; code_map_digest is present only when --workspace was supplied; freshness is a git working-tree heuristic" }
         };
         WriteJson(payload);
         return 0;

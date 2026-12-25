@@ -26,6 +26,7 @@ try
     Check("work race", Run("work", "add", "Race claim", "--id", "w-race", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work stale", Run("work", "add", "Stale lease", "--id", "w-stale", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work kill", Run("work", "add", "Crash before commit", "--id", "w-kill", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
+    Check("work mcp", Run("work", "add", "MCP claim", "--id", "w-mcp", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work handoff", Run("work", "add", "Handoff work", "--id", "w-handoff", "--role", "mathematician", "--goal", "g-stress", "--db", db) == 0);
     Check("work claim handoff", Run("work", "claim", "w-handoff", "--cabinet", "cab-math", "--db", db) == 0);
     Check("work handoff to second math", Run("work", "handoff", "w-handoff", "--from", "cab-math", "--to", "cab-math2", "--db", db) == 1);
@@ -124,11 +125,14 @@ try
     Check("kill during artifact leaves no db row", Contains(RunOut("artifact", "list", "--db", killDb), "[]"));
     Check("artifact audit reports orphan cas", Contains(RunOut("artifact", "audit", "--db", killDb), "orphan_cas_files"));
 
-    var mcpInput = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_goal_list\",\"arguments\":{}}}\n";
-    var mcp = RunProcessWithInput(exePath, new[] { "mcp", "--db", db }, mcpInput);
+    var mcpInput = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_goal_list\",\"arguments\":{}}}\n{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_work_claim\",\"arguments\":{\"id\":\"w-mcp\"}}}\n";
+    var mcp = RunProcessWithInput(exePath, new[] { "mcp", "--db", db, "--cabinet", "cab-math" }, mcpInput);
     Check("mcp initialize", mcp.code == 0 && Contains(mcp.output, "\"protocolVersion\""));
     Check("mcp tools list", Contains(mcp.output, "mzf_context_bundle") && Contains(mcp.output, "mzf_work_list"));
     Check("mcp goal list", Contains(mcp.output, "g-stress"));
+    Check("mcp work claim", Contains(mcp.output, "w-mcp") && Contains(mcp.output, "attempt_no"));
+    var digest = RunProcess(exePath, new[] { "map-digest", "--workspace", repoRoot, "--max-items", "5" });
+    Check("map digest", digest.code == 0 && Contains(digest.output, "\"freshness_state\"") && Contains(digest.output, "\"coverage_state\"") && Contains(digest.output, "\"snapshot_id\""));
 
     var externalBootstrap = RunProcess(exePath, new[] { "bootstrap", "--cabinet", "cab-main", "--db", db });
     Check("new process bootstrap", externalBootstrap.code == 0 && Contains(externalBootstrap.output, "g-stress"));

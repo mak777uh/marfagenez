@@ -18,6 +18,8 @@ try
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));
     Check("goal add child", Contains(RunOut("goal", "add", "Child", "--id", "g-child", "--priority", "5", "--deps", "g-root", "--db", db), "g-child"));
     Check("goal next respects deps", Contains(RunOut("goal", "next", "--db", db), "g-root"));
+    var exportedGoals = Path.Combine(root, "exported-goals.md");
+    Check("goal export-md", Run("goal", "export-md", "--out", exportedGoals, "--db", db) == 0 && File.ReadAllText(exportedGoals).Contains("g-root"));
     var worker = RunOut("bootstrap", "--role", "mathematician", "--db", db);
     Check("worker sees project goal", Contains(worker, "Эволюционирующая организация"));
     Check("worker sees queue", Contains(worker, "g-root") && Contains(worker, "g-child"));

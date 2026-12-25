@@ -1,46 +1,45 @@
 # Wave 0 + нормальный контур — отчёт о срезе (2026-12-25)
 
-**Статус:** `in_progress_after_audit`; Wave 0 не закрыт полностью, но большая часть исправлена и проверена.
-**Коммит-база:** `8bd9bd4c4` + незакоммиченные изменения этого среза (см. git log).
-**Данные:** `C:\MarfagenezData\workbench.db` (миграция v2 выполнена на копии старой БД), Lean 4.33.1 / elan 4.5.0 / Lake 5.0.0.
+**Статус:** `in_progress_after_audit`; Wave 0 в основном закрыт технически, но полный Normal Contour ещё не завершён: остаются C1/C4 semantic/token layers, реальный lab runner и design-first графы (DEC-0019).
+**Коммиты:** `54dbca14f` и последующие коммиты этого среза (см. GitHub `master`).
+**Данные:** `C:\MarfagenezData\workbench.db` — миграция v3, 11 goals, 5 кабинетов; Lean 4.33.1 / elan 4.5.0 / Lake 5.0.0.
 
-## Что сделано в этом срезе
+## Что сделано
 
-- **Event integrity:** все оставшиеся `LogEvent`-вызовы переведены в ту же SQLite-транзакцию; `BEGIN IMMEDIATE` для транзакций; `event verify` проверяет цепочку.
-- **Migrations:** `PRAGMA user_version` + `meta.schema_version`; v2 добавляет `work_item.acceptance_criteria`, `result_ref`, `accepted_at`. Проверено на старой копии БД: `user_version = 2`, колонки на месте.
-- **Backup/restore:** `mzf backup <out-dir>` (`VACUUM INTO` + `manifest.json` + `cas/`), `mzf restore <backup> --to <target>` — проверка SHA БД, `PRAGMA integrity_check`, `foreign_key_check`, hash-chain, event head, CAS-файлов и artifact-строк. Проверено в Workbench тесте.
-- **Artifact audit:** `mzf artifact audit` — missing/mismatch/orphan; возвращает ok=false только при missing/mismatch.
-- **Kill-mid-transaction failpoints:** `work_claim_before_commit`, `artifact_after_temp_before_move`, `artifact_after_move_before_commit`; тесты подтверждают откат claim и отсутствие DB-строки при убийстве после CAS move, с обнаружением orphan.
-- **Оставшиеся LogEvent-мутации:** math/lit/resource/experiment/impact/adapter/checkpoint/cabinet/work-add переведены на event в той же транзакции.
-- **Docs:** добавлены статусные баннеры в README/KERNEL/BASELINE/RISK-REGISTER/ARCHITECTURE-PLAN/AGENTS; ARCHITECTURE-PLAN помечен как исторический/архивный; `environment-manifest.status` обновлён. `audits/ARCHIVE.md` — архив старых аудитов; PR #125/#120 закрыты.
-- **Audit parser:** Markdown-блоки вместо строк; fenced code blocks пропускаются (на off-target dogfood: 119 логических блоков вместо 151 строк), append-only `disposition_history`, команда `audit history`; migration v3.
-- **Acceptance/result:** `work add --acceptance`, `work done --result-ref`; поля видны в `work show` (колонки из migration v2).
-- **Queue as data:** `scripts/import-normal-contour-queue.ps1` импортирует Wave0/C1–C10 в Workbench goal table; в `C:\MarfagenezData\workbench.db` теперь есть 11 goals; `goal next` → `g-wave0`.
+- **Event integrity:** все `LogEvent`-вызовы в той же SQLite-транзакции; `BEGIN IMMEDIATE`; `event verify`.
+- **Actor:** explicit actor для main/role/audit/admin-мутаций: `--cabinet` или `--system` / `MZF_ACTOR=system`; без actor — отказ. Тесты и скрипты используют system-actor.
+- **WorkItem:** owner/FSM guards, cleared lease/owner, handoff Attempt segments; `work add --acceptance`, `work done --result-ref`, `work show` показывает поля.
+- **Migrations:** `PRAGMA user_version`; v2 — acceptance/result; v3 — `disposition_history`.
+- **Backup/restore:** `mzf backup` (`VACUUM INTO` + CAS manifest + event head); `mzf restore --to` проверяет SHA БД, `integrity_check`, `foreign_key_check`, hash-chain, event head, CAS и artifact rows.
+- **Artifact:** `artifact audit` (missing/mismatch/orphan), SHA validation, fsync/atomic CAS put, local NTFS/OneDrive guard.
+- **Kill tests:** failpoints для claim и artifact; kill проверен.
+- **Audit Ledger:** Markdown-block parser вместо строк; fenced code blocks пропускаются; `disposition_history` append-only; `audit history`; off-target dogfood — 119/119 blocks (было 151 строк).
+- **C1/C4 basic:** `mzf code` alias к CodeIntelligence; `mzf map-digest --workspace` (inventory + git working-tree freshness heuristic, top-level/extensions/anchors); `mzf context-bundle --cabinet [--workspace]` v0 с code-map digest; `mzf goal export-md`.
+- **C2:** `mzf mcp` stdio — read-only tools + bound-cabinet mutating tools (work claim/heartbeat/finish, msg send/ack, artifact put, checkpoint add). `capabilities` transports = `cli,mcp_stdio`.
+- **C10.1:** `scripts/import-normal-contour-queue.ps1` — 11 goals в БД; `goal export-md` — Markdown-проекция.
+- **Docs:** статусные баннеры в README/KERNEL/BASELINE/RISK-REGISTER/ARCHITECTURE-PLAN/AGENTS; ARCHITECTURE-PLAN — исторический; `audits/ARCHIVE.md`; PR #125/#120 закрыты; `run.ps1 mzf` entrypoint.
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **97 Workbench + 57 role + 73 stress = 227 PASS**.
-- `run.ps1 verify`: **exit 0** после всех изменений, включая local NTFS guard.
-- Реальный параллельный claim: 8 процессов → 1 winner; off-target dogfood через новый parser — 119 blocks / 119 covered.
-- Duplicate message: 8 процессов → 1 копия.
-- `backup`/`restore` — PASS; `artifact audit` — PASS; kill claim/artifact — PASS.
-- Копия production-БД в `C:\MarfagenezData` мигрирована до v2; `mzf status` открывает её.
+- `scripts/verify-workbench.ps1`: **98 Workbench + 57 role + 76 stress = 231 PASS**.
+- `run.ps1 verify`: **exit 0**.
+- Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
+- Off-target dogfood через новый parser: **119 blocks / 119 covered**.
+- Backup/restore, artifact audit, kill claim/artifact, MCP initialize/tools/goal_list/work_claim, map-digest — PASS.
 
-## Что ещё открыто (честно)
+## Что ещё открыто
 
-1. **Actor/ownership fail-closed:** при отсутствии `--cabinet` вызовы по-прежнему считаются system; явный `--system`/обязательный actor не введён. Role checks работают, но opt-in для части команд.
-2. **Acceptance/result flow:** колонки добавлены, но команды `work accept`/обязательный acceptance predicate/result-ref ещё не реализованы; FSM состоит из queued/running/done/failed/cancelled.
-3. **Kill during backup** и Schema migration failure scenarios не тестировались.
-4. **Audit Ledger** остаётся line-based; старые релевантные аудиты не перенесены (осознанно, но W0.5/C5 открыт).
-5. **Code map/MCP/ContextBundle** не встраивались; C1/C2/C4 остаются.
-6. **MathGraph/Scientific Graph** — только DEC-0019 (design-first с нуля); формат не спроектирован/не заморожен.
-7. **MCP stdio**; local NTFS guard добавлен и подключён в `Open`. Тонкий `mzf code` alias и `context-bundle` v0 добавлены; freshness/map-digest/token-budget ещё нет.
-8. **Docs sync** частично: баннеры есть, но `run.ps1` ещё содержит обязательный список замороженных security-файлов и не имеет `mzf` entrypoint.
-9. **`Init`/`status` schema version output** исправлен на `CurrentSchemaVersion` (2), но это не проверено новым тестом.
+1. **C1:** нет семантического ranking/symbol-level map, token budget; freshness — только git working-tree heuristic.
+2. **C4:** ContextBundle без жёсткого token budget/cold-start measurement, нет `workspace.delta`/cursor command и отдельного acceptance-review состояния.
+3. **Лаборатория:** нет реального runner/исполнения ExperimentSpec; только planning/manifest/optimization history.
+4. **C6/C7:** форматы MathGraph и Scientific/Publication Graph с первых принципов ещё не спроектированы/не заморожены; наполнения нет (DEC-0019).
+5. **C5:** исторические релевантные аудиты не перенесены в ledger (архив по решению); новые аудиты идут через новый parser.
+6. **C8/C9:** нет реального lab runner и полного impact benchmark; coding-agent continuity benchmark ещё не предрегистрирован в `evals/`.
+7. **Docs/ops:** `run.ps1` всё ещё содержит старый обязательный список security-файлов; sync `GOAL-QUEUE.md` из БД автоматически не проверяется.
+8. **MCP:** mutating tools ограничены bound-cabinet CLI child calls; современный `2026-07-28` handshake/server-discover не реализован (только `2025-11-25` initialize).
+9. **Math:** не начата; ожидает совместного решения владельца по формату графов.
 
 ## Следующий фокус
 
-- Явный actor/system, acceptance/result, local NTFS guard call.
-- Audit ledger markdown-AST и 100% покрытие новых аудитов.
-- C10.1 очередь в БД, ContextBundle, `mzf code`.
-- Дизайн MathGraph v1 / Scientific Graph v1 с первых принципов (DEC-0019) — до любого наполнения.
+- C1/C4 semantic map + token budget; C8 real runner; C9 prereg benchmark.
+- Design-first MathGraph v1 / Scientific Graph v1 — до любого наполнения.

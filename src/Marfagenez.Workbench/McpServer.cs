@@ -82,6 +82,37 @@ public static partial class WorkbenchCli
                 break;
             case "mzf_artifact_list": command.Add("artifact"); command.Add("list"); break;
             case "mzf_event_verify": command.Add("event"); command.Add("verify"); break;
+            case "mzf_work_claim":
+                command.Add("work"); command.Add("claim"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                break;
+            case "mzf_work_heartbeat":
+                command.Add("work"); command.Add("heartbeat"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                AddOptionalOption(command, arguments, "lease_seconds", "--lease-seconds");
+                break;
+            case "mzf_work_finish":
+                var finishStatus = OptionalArg(arguments, "status") ?? "done";
+                if (finishStatus is not ("done" or "failed" or "cancelled")) throw new InvalidOperationException("status must be done|failed|cancelled");
+                command.Add("work"); command.Add(finishStatus is "done" ? "done" : finishStatus is "failed" ? "fail" : "cancel"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                AddOptionalOption(command, arguments, "result_ref", "--result-ref");
+                break;
+            case "mzf_msg_send":
+                command.Add("msg"); command.Add("send"); command.Add(RequiredArg(arguments, "to")); command.Add(RequiredArg(arguments, "body")); command.Add("--from"); command.Add(BoundCabinet(defaultCabinet));
+                AddOptionalOption(command, arguments, "type", "--type");
+                AddOptionalOption(command, arguments, "thread", "--thread");
+                AddOptionalOption(command, arguments, "key", "--key");
+                break;
+            case "mzf_msg_ack":
+                command.Add("msg"); command.Add("ack"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                break;
+            case "mzf_artifact_put":
+                command.Add("artifact"); command.Add("put"); command.Add(RequiredArg(arguments, "path")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                AddOptionalOption(command, arguments, "kind", "--kind");
+                break;
+            case "mzf_checkpoint_add":
+                command.Add("checkpoint"); command.Add("add"); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet)); command.Add("--summary"); command.Add(RequiredArg(arguments, "summary"));
+                AddOptionalOption(command, arguments, "work_item", "--work-item");
+                AddOptionalOption(command, arguments, "cursor", "--cursor");
+                break;
             default: throw new InvalidOperationException("unknown tool: " + name);
         }
         var result = InvokeWorkbenchChild(command.ToArray(), db);
@@ -101,6 +132,15 @@ public static partial class WorkbenchCli
         }
     }
 
+    private static string? OptionalArg(JsonElement arguments, string name)
+        => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static string RequiredArg(JsonElement arguments, string name)
+        => OptionalArg(arguments, name) ?? throw new InvalidOperationException("tool argument is required: " + name);
+
+    private static string BoundCabinet(string? cabinet)
+        => string.IsNullOrWhiteSpace(cabinet) ? throw new InvalidOperationException("start mcp with --cabinet CABINET for mutating tools") : cabinet;
+
     private static object[] McpToolDefinitions()
     {
         object Tool(string name, string description, object properties, string[] required) => new
@@ -118,7 +158,14 @@ public static partial class WorkbenchCli
             Tool("mzf_work_list", "List WorkItems.", new { role = new { type = "string" }, status = new { type = "string" } }, Array.Empty<string>()),
             Tool("mzf_msg_inbox", "List unacknowledged messages for a cabinet.", new { cabinet = new { type = "string" } }, new[] { "cabinet" }),
             Tool("mzf_artifact_list", "List CAS artifacts.", new { }, Array.Empty<string>()),
-            Tool("mzf_event_verify", "Verify the event hash chain.", new { }, Array.Empty<string>())
+            Tool("mzf_event_verify", "Verify the event hash chain.", new { }, Array.Empty<string>()),
+            Tool("mzf_work_claim", "Claim a WorkItem for the bound cabinet.", new { id = new { type = "string" } }, new[] { "id" }),
+            Tool("mzf_work_heartbeat", "Renew the lease for a WorkItem owned by the bound cabinet.", new { id = new { type = "string" }, lease_seconds = new { type = "integer" } }, new[] { "id" }),
+            Tool("mzf_work_finish", "Finish a WorkItem (done/failed/cancelled) as the bound cabinet.", new { id = new { type = "string" }, status = new { type = "string", @enum = new[] { "done", "failed", "cancelled" } }, result_ref = new { type = "string" } }, new[] { "id" }),
+            Tool("mzf_msg_send", "Send a message from the bound cabinet.", new { to = new { type = "string" }, body = new { type = "string" }, type = new { type = "string" }, thread = new { type = "string" }, key = new { type = "string" } }, new[] { "to", "body" }),
+            Tool("mzf_msg_ack", "Acknowledge a message for the bound cabinet.", new { id = new { type = "string" } }, new[] { "id" }),
+            Tool("mzf_artifact_put", "Store a local file as a CAS artifact (bound cabinet).", new { path = new { type = "string" }, kind = new { type = "string" } }, new[] { "path" }),
+            Tool("mzf_checkpoint_add", "Add a structured checkpoint for the bound cabinet.", new { summary = new { type = "string" }, work_item = new { type = "string" }, cursor = new { type = "string" } }, new[] { "summary" })
         };
     }
 
