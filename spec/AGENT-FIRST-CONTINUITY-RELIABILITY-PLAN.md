@@ -85,7 +85,8 @@ Human ↔ Main (native harness)
 - [x] **Pinned checker path (раунд 15):** `math proof verify` использует `%USERPROFILE%\.elan\bin\lake.exe` вместо PATH; `checker_path` пишется в артефакт.
 - [x] **Mathlib F-018 verification (раунд 37):** `ChannelExponents` / `Medium.twoLinearChannels_ratio` real build + #print axioms + leanchecker PASS (~209s), artifact `7e3059a5…`; optional `scripts/smoke-mathlib-proof.ps1` + report; default timeout 600s.
 - [x] **F-013 Mathlib verification (раунд 38):** `Medium.twoQuadraticChannels_ratio` in `ChannelExponents` real build + #print axioms + leanchecker PASS (~101s), artifact `458d33aa…`; smoke supports `-Target f013`.
-- [ ] Остаётся до полного G1: более широкий multi-module Mathlib набор (`BirthDeath` declarations), CI с прогретым Mathlib cache; содержательная проверка формализации — внешний аудит.
+- [x] **BirthDeath module verification (раунд 39):** `Medium.geom_dist_sums_to_one` real build + axioms + leanchecker PASS (~101s), artifact `a9412a7b…`; smoke targets cover two modules (`ChannelExponents`, `BirthDeath`).
+- [ ] Остаётся до полного G1: более широкий multi-module Mathlib набор (остальные declarations), CI с прогретым Mathlib cache; содержательная проверка формализации — внешний аудит.
 - [x] **Отдельный Lean CI job (раунд 32):** `lean-proof-replay` job в windows-ci запускает `scripts/verify-proof-checker.ps1` с pinned Lean 4.35.0.
 - [x] **Local artifact replay (раунд 33):** `math proof replay-artifact <sha> --project DIR` re-loads CAS artifact, rebuilds pinned Lean project, re-runs #print axioms + leanchecker and compares axioms; no DB mutation.
 - [x] **Cross-runner artifact export/replay (раунды 34/36):** `verify-proof-checker.ps1 -ExportDir` → CI upload artifact → `verify-proof-artifact-replay.ps1` / `lean-proof-replay` job; локально PASS и **live GitHub Actions run 51774320659 success** (все три job'а). Ограничение: оба job'а на `windows-latest`, не разные machine/architecture environments.

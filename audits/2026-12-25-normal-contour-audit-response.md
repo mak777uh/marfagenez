@@ -310,4 +310,9 @@
 - `Medium.twoQuadraticChannels_ratio` (F-013; источник `ChannelExponents.lean`, module `ChannelExponents`) — **PASS**: `lake build` + `#print axioms` + `leanchecker`, axioms `[propext, Classical.choice, Quot.sound]`, artifact `458d33aa64eb691052166a3ff3cb429fab6f0a2c5256a44388761cd9dfa149a2`, elapsed ~101s.
 - Попытка с ошибочным module/source `BirthDeath`/`BirthDeath.lean` ожидаемо не прошла axiom check (объявление находится в `ChannelExponents`); это зафиксировано как корректировка smoke, а не научный FAIL.
 - `scripts/smoke-mathlib-proof.ps1` расширен `-Target f018|f013|all`, default `all`; F-013 target проверяется отдельно. Mathlib build по-прежнему зависит от локального cache/сети и не входит в deterministic verify.
+
+## Раунд 39 (BirthDeath — второй Mathlib module)
+
+- `Medium.geom_dist_sums_to_one` на `BirthDeath.lean` / module `BirthDeath` — **PASS**: `lake build` + `#print axioms` + `leanchecker BirthDeath`, axioms `[propext, Classical.choice, Quot.sound]`, artifact `a9412a7ba867ee8c4ef6715fb45b901e9f39b1cf0c6f8b03c920c6b5f843baef`, elapsed ~101s.
+- `scripts/smoke-mathlib-proof.ps1` теперь поддерживает targets `f018`, `f013`, `birthdeath`, `all`; на этом наборе подтверждены declarations в двух module: `ChannelExponents` и `BirthDeath`.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).

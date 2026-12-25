@@ -26,6 +26,15 @@ Second target on the same project/module: declaration `Medium.twoQuadraticChanne
 - artifact SHA-256: `458d33aa64eb691052166a3ff3cb429fab6f0a2c5256a44388761cd9dfa149a2`;
 - elapsed about 101 seconds.
 
-The smoke script now accepts `-Target f018|f013|all` (default `all`) and runs the same real verification path for both declarations.
+## BirthDeath (second module)
+
+Target on `BirthDeath.lean` / module `BirthDeath`: declaration `Medium.geom_dist_sums_to_one`.
+
+- `lake build`, `#print axioms`, `leanchecker BirthDeath` — exit 0;
+- axioms: `[propext, Classical.choice, Quot.sound]`;
+- artifact SHA-256: `a9412a7ba867ee8c4ef6715fb45b901e9f39b1cf0c6f8b03c920c6b5f843baef`;
+- elapsed about 101 seconds.
+
+The smoke script accepts `-Target f018|f013|birthdeath|all` (default `all`) and runs the same real verification path for all three declarations across two modules.
 
 Because the Mathlib replay commonly exceeds the previous 180-second limit, the default checker timeout is raised to 600 seconds; `MZF_PROOF_TIMEOUT_SECONDS` can override it. This smoke is optional and not part of deterministic `run.ps1 verify` because it depends on cached Mathlib build artifacts and is slow.

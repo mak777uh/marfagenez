@@ -2,7 +2,7 @@
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
     [int]$TimeoutSeconds = 900,
-    [ValidateSet('f018', 'f013', 'all')]
+    [ValidateSet('f018', 'f013', 'birthdeath', 'all')]
     [string]$Target = 'all'
 )
 Set-StrictMode -Version Latest
@@ -17,7 +17,8 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('mzf-mathlib-proof-' + [guid]::New
 New-Item -ItemType Directory -Path $root -Force | Out-Null
 $db = Join-Path $root 'mathlib.db'
 try {
-    $sourceSha = (Get-FileHash -LiteralPath (Join-Path $project 'ChannelExponents.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sourceShaChannel = (Get-FileHash -LiteralPath (Join-Path $project 'ChannelExponents.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sourceShaBirthDeath = (Get-FileHash -LiteralPath (Join-Path $project 'BirthDeath.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $project 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
     function Invoke-Mzf {
         param([string[]]$Arguments)
@@ -26,8 +27,9 @@ try {
         return ($out -join "`n")
     }
     $targets = @(
-        @{ Id = 'f018'; Assertion = 'a-f018'; Proof = 'p-f018'; Statement = 'F-018 two linear channels ratio'; Declaration = 'Medium.twoLinearChannels_ratio'; Witness = 'F-018' },
-        @{ Id = 'f013'; Assertion = 'a-f013'; Proof = 'p-f013'; Statement = 'F-013 quadratic channels ratio'; Declaration = 'Medium.twoQuadraticChannels_ratio'; Witness = 'F-013' }
+        @{ Id = 'f018'; Assertion = 'a-f018'; Proof = 'p-f018'; Statement = 'F-018 two linear channels ratio'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoLinearChannels_ratio'; Witness = 'F-018' },
+        @{ Id = 'f013'; Assertion = 'a-f013'; Proof = 'p-f013'; Statement = 'F-013 quadratic channels ratio'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoQuadraticChannels_ratio'; Witness = 'F-013' },
+        @{ Id = 'birthdeath'; Assertion = 'a-bd'; Proof = 'p-bd'; Statement = 'BirthDeath geometric distribution sums to one'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.geom_dist_sums_to_one'; Witness = 'BirthDeath' }
     )
     $null = Invoke-Mzf @('init')
     $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main')
@@ -35,12 +37,12 @@ try {
         if ($Target -ne 'all' -and $Target -ne $item.Id) { continue }
         $null = Invoke-Mzf @('math', 'assertion', 'add', $item.Assertion, '--kind', 'theorem', '--statement', $item.Statement)
         $null = Invoke-Mzf @('math', 'proof', 'add', $item.Proof, '--target', $item.Assertion, '--kind', 'lean', '--status', 'unknown',
-            '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
+            '--toolchain', '4.35.0', '--source-sha', $item.SourceSha, '--command', 'lake build',
             '--axioms', 'propext,Classical.choice,Quot.sound',
             '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--manifest-sha', $manifestSha,
             '--non-vacuity', ('{"witness":"' + $item.Witness + '"}'), '--checker-kind', 'leanchecker', '--checker-version', '4.35.0')
         $verify = Invoke-Mzf @('math', 'proof', 'verify', $item.Proof, '--project', $project,
-            '--source', 'ChannelExponents.lean', '--module', 'ChannelExponents', '--declaration', $item.Declaration)
+            '--source', $item.Source, '--module', $item.Module, '--declaration', $item.Declaration)
         if ($verify -notmatch '"recheck_exit_code"\s*:\s*0') { throw "Mathlib checker did not report recheck success: $verify" }
         Write-Host "[PASS] Mathlib $($item.Witness) verification: $verify"
     }
