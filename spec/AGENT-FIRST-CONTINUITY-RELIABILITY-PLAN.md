@@ -78,6 +78,9 @@ Human ↔ Main (native harness)
 
 ### Этап 1 — G1 Real Lean Verification (P0, блокер scientific acceptance)
 
+- [x] **G1-MVP (раунд 9):** реализованы schema v15 (`math_verification_v1`, acceptance `verification_sha256`), команда `math proof verify` с реальным `lake build` / `#print axioms` / `leanchecker`, CAS-артефакт и обязательный artifact-backed acceptance. Positive test на `def11` проходит через `scripts/verify-proof-checker.ps1`; Workbench tests используют реальный pinned Lean 4.35.0; CI workflow устанавливает elan/Lean.
+- [ ] Остаётся до полного G1: FormalizationRecord, waiver-authority/review, trusted checker worker вне PATH, Mathlib/multi-module verification, отдельный Lean CI job с воспроизведением artifact.
+
 1. Ввести отдельные сущности/записи: `ProofSubmission`, `VerificationArtifact`, `Acceptance`; `kernel_verified` выставляет только checker worker.
 2. Windows-native Lean worker: pinned toolchain (Lean 4.35.0 / Mathlib pin), materialize source by CAS SHA, recompute hashes, `lake build`/`lake check` (включая `lake check --paranoid`, если доступно), `#print axioms`, exit code, stdout/stderr digest, environment digest, artifact CAS.
 3. Acceptance требует `verification_artifact_ref`; `math accept assertion` не проходит по одной декларации; `proof add --status unknown` допустим, `checked` вправе выставить только worker (fixture-режим явно отделён).

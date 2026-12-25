@@ -1,5 +1,6 @@
 using Marfagenez.Workbench;
 using Microsoft.Data.Sqlite;
+using System.Security.Cryptography;
 
 Environment.SetEnvironmentVariable("MZF_ACTOR", "system");
 var root = Path.Combine(Path.GetTempPath(), "mzf-workbench-test-" + Guid.NewGuid().ToString("N"));
@@ -15,6 +16,10 @@ var badProviderFixture = Path.Combine(root, "bad-provider-fixture.html");
 File.WriteAllText(badProviderFixture, "<html>not a provider metadata response</html>");
 var wrongDoiFixture = Path.Combine(root, "wrong-doi-fixture.json");
 File.WriteAllText(wrongDoiFixture, "{\"message\":{\"title\":[\"Different work\"],\"DOI\":\"10.9999/wrong\",\"URL\":\"https://doi.org/10.9999/wrong\"}}");
+var verifyProject = Path.Combine(FindRepoRoot(), "pilots", "def11-organization");
+var verifySource = Path.Combine(verifyProject, "Organization.lean");
+var verifySourceSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(verifySource))).ToLowerInvariant();
+var verifyManifestSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(verifyProject, "lake-manifest.json")))).ToLowerInvariant();
 
 var passed = 0;
 try
@@ -104,6 +109,9 @@ try
         if (Run("math", "proof", "add", "p-bad-nonvacuity-" + nonVacuousBadRejected, "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", badNonVacuity, "--db", db) == 1) nonVacuousBadRejected++;
     }
     Check("math proof rejects array/string/bool non-vacuity", nonVacuousBadRejected == nonVacuousBad.Length);
+    Check("math proof add for checker", Run("math", "proof", "add", "p-def11", "--target", "a-f018", "--kind", "lean", "--status", "unknown", "--toolchain", "4.35.0", "--source-sha", verifySourceSha, "--command", "lake build", "--axioms", "propext,Quot.sound", "--core-only", "--manifest-sha", verifyManifestSha, "--non-vacuity", "{\"witness\":\"def11\"}", "--db", db) == 0);
+    Check("math proof verify rejects wrong source", Run("math", "proof", "verify", "p-def11", "--project", verifyProject, "--source", "CheckAxioms.lean", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--db", db) == 1);
+    Check("math proof verify writes artifact", Contains(RunOut("math", "proof", "verify", "p-def11", "--project", verifyProject, "--source", "Organization.lean", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--db", db), "\"artifact_sha256\":"));
     Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math acceptance rejects system bypass", Run("math", "accept", "assertion", "a-f018", "--rationale", "system bypass", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--cabinet", "cab-main", "--db", db) == 0);
@@ -154,8 +162,7 @@ try
     Check("message ack event", Contains(RunOut("event", "list", "--db", db), "message.acked"));
     Check("message inbox empty", !Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
     Check("artifact put", Contains(RunOut("artifact", "put", auditFile, "--kind", "audit", "--db", db), "\"ok\": true"));
-    var artifacts = RunOut("artifact", "list", "--db", db);
-    var sha = ExtractJsonString(artifacts, "sha256");
+    var sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(auditFile))).ToLowerInvariant();
     var outFile = Path.Combine(root, "artifact-out.md");
     Check("artifact get", sha is not null && Run("artifact", "get", sha, "--out", outFile, "--db", db) == 0 && File.ReadAllBytes(outFile).SequenceEqual(File.ReadAllBytes(auditFile)));
     Check("artifact verify", sha is not null && Run("artifact", "verify", sha, "--db", db) == 0);
@@ -170,7 +177,7 @@ try
     Check("backup excludes orphan CAS", sha is not null && !File.Exists(Path.Combine(backupDir, "cas", orphanCasName)) && File.Exists(Path.Combine(backupDir, "cas", sha)));
     Check("health backup age", Contains(RunOut("health", "--db", db), "\"backup_age_hours\":") && !Contains(RunOut("health", "--db", db), "\"backup_age_hours\": null"));
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
-    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)));
+    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 2") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
     Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));

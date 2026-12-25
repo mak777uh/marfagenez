@@ -41,6 +41,7 @@ public static partial class WorkbenchCli
             math_assertions = Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1"),
             math_proofs = Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1"),
             math_acceptances = Scalar(connection, "SELECT COUNT(*) FROM math_acceptance_v1"),
+            math_verifications = Scalar(connection, "SELECT COUNT(*) FROM math_verification_v1"),
             sci_works = Scalar(connection, "SELECT COUNT(*) FROM sci_work_v1"),
             sci_passages = Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1"),
             sci_stances = Scalar(connection, "SELECT COUNT(*) FROM sci_stance_edge_v1")

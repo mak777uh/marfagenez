@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 177 Workbench + 60 role + 85 stress = 322 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 183 Workbench + 60 role + 85 stress = 328 PASS; реальный Lean 4.35.0 checker на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -137,3 +137,16 @@
 - **Operational:** production backup `20261225-112457` создан; orphan CAS перемещён в карантин `20261225-112511`; health `ok`; goals `g-g1`, `g-task-continuity`, `g-g2`, `g-g3` добавлены, `goal next` → `g-g1`. Технические backup/cleanup решения не требуют ожидания ручного разрешения владельца, но остаются журналируемыми и обратимыми.
 - **Источники:** локально разрешено хранить полные тексты/PDF в `sources/local-fulltext/` (ignored, не синхронизируется, не коммитится); в GitHub/публичный граф — только законно публикуемое (метаданные, ссылки, hashes, locators, допустимые короткие цитаты). См. [SOURCE-STORAGE-POLICY.md](../spec/SOURCE-STORAGE-POLICY.md).
 - **Внешние аудиты:** Main готовит self-contained пакет по [EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md](EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md): описание проекта и научного пути, формулы, MathGraph/Scientific Graph, ссылки на репозиторий/коммит/пробники, текущие вопросы. Владелец передаёт этот пакет разным моделям/поисковым агентам; внешние аудиторы не должны рассчитывать на локальную папку full texts.
+
+## Раунд 9 (G1-MVP: реальный Lean checker)
+
+- Schema v15: добавлена `math_verification_v1`; `math_acceptance_v1.verification_sha256`. `math_verification_v1` входит в row-events, `event replay` и graph digest.
+- Новая команда `math proof verify <proof-id> --project DIR --source FILE --module MODULE --declaration NAME`:
+  - требует существующий proof и explicit actor; не принимает `--lake` override;
+  - проверяет source SHA-256 по реальному файлу, `lean-toolchain` против proof toolchain, `lake-manifest.json` SHA и `packages=[]` для `core_only`;
+  - запускает `lake env lean --version`, `lake build`, сгенерированный `#print axioms <declaration>`, и `leanchecker <module>`;
+  - парсит реальные axioms, сравнивает с заявленными, запрещает `sorryAx`/`Lean.ofReduceBool`/`Lean.ofReduceNat`, проверяет waiver;
+  - сохраняет `VerificationArtifact` JSON в CAS, пишет `math_verification_v1`, обновляет proof status=checked и row-events/event.
+- `math accept assertion/proof` теперь **требует** verification artifact: для assertion — совпадающий по revision/content hash proof, для proof — verification с artifact SHA; artifact проверяется в CAS по SHA-256. `--system`/env bypass acceptance остаётся запрещён.
+- Workbench tests используют реальный pinned Lean 4.35.0 на `pilots/def11-organization` (183 checks); dedicated `scripts/verify-proof-checker.ps1` проверяет positive artifact-backed acceptance и negative acceptance-before-verification. Workflow `windows-ci.yml` устанавливает elan/Lean 4.35.0 перед `run.ps1 verify`.
+- **Остаётся в G1 (не заявляется done):** FormalizationRecord (NL → formal model → Lean declaration), отдельная waiver-authority таблица/review, независимый от PATH/trusted checker worker, проверка многомодульных/Mathlib-проектов, отдельный CI job/плановое воспроизведение artifact; в основном DB V1-строки всё ещё 0.

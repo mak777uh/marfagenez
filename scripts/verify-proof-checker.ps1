@@ -1,0 +1,62 @@
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+    [string]$Exe = ''
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$env:MZF_ACTOR = 'system'
+
+if ([string]::IsNullOrWhiteSpace($Exe)) {
+    $Exe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
+}
+if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) { throw "Workbench executable not found: $Exe" }
+$lake = Get-Command lake -ErrorAction SilentlyContinue
+if ($null -eq $lake) { throw 'Lean lake executable not found on PATH; install the pinned Lean 4.35.0 toolchain before running the real checker gate.' }
+
+$project = Join-Path $RepoRoot 'pilots/def11-organization'
+$root = Join-Path ([IO.Path]::GetTempPath()) ('mzf-proof-checker-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$db = Join-Path $root 'checker.db'
+try {
+    $sourceSha = (Get-FileHash -LiteralPath (Join-Path $project 'Organization.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $manifestSha = (Get-FileHash -LiteralPath (Join-Path $project 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    function Invoke-Mzf {
+        param([string[]]$Arguments, [switch]$AllowFailure)
+        $output = & $Exe @Arguments --db $db 2>&1
+        $code = $LASTEXITCODE
+        if (-not $AllowFailure -and $code -ne 0) { throw "mzf $($Arguments -join ' ') failed ($code): $($output -join "`n")" }
+        return [pscustomobject]@{ Code = $code; Output = ($output -join "`n") }
+    }
+
+    Invoke-Mzf @('init') | Out-Null
+    Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main') | Out-Null
+    Invoke-Mzf @('math', 'assertion', 'add', 'a-def11', '--kind', 'theorem', '--statement', 'Organization theorem (DEF-11 core pilot)') | Out-Null
+    Invoke-Mzf @('math', 'proof', 'add', 'p-def11', '--target', 'a-def11', '--kind', 'lean', '--status', 'unknown',
+        '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
+        '--axioms', 'propext,Quot.sound', '--core-only', '--manifest-sha', $manifestSha,
+        '--non-vacuity', '{"witness":"def11"}') | Out-Null
+
+    $unverified = Invoke-Mzf @('math', 'accept', 'assertion', 'a-def11', '--rationale', 'must fail without artifact', '--cabinet', 'cab-main') -AllowFailure
+    if ($unverified.Code -eq 0) { throw 'acceptance before verification unexpectedly succeeded' }
+
+    $verify = Invoke-Mzf @('math', 'proof', 'verify', 'p-def11', '--project', $project, '--source', 'Organization.lean',
+        '--module', 'Organization', '--declaration', 'Medium.COT.organization_iff_organizationB')
+    if ($verify.Output -notmatch '"exit_code"\s*:\s*0' -or $verify.Output -notmatch '"recheck_exit_code"\s*:\s*0') {
+        throw "real Lean checker did not report success: $($verify.Output)"
+    }
+    $accept = Invoke-Mzf @('math', 'accept', 'assertion', 'a-def11', '--rationale', 'kernel verified def11', '--cabinet', 'cab-main')
+    if ($accept.Output -notmatch '"verification_sha256"') {
+        # The accept output is intentionally compact; the show query is the authoritative check.
+        $show = Invoke-Mzf @('math', 'v1', 'show', 'a-def11')
+        if ($show.Output -notmatch '"verification_sha256":\s*"[0-9a-f]{64}"') { throw 'acceptance did not record a verification artifact SHA' }
+    }
+    $replay = Invoke-Mzf @('event', 'replay', '--check')
+    if ($replay.Output -notmatch '"ok":\s*true') { throw "event replay failed: $($replay.Output)" }
+    Write-Host "[PASS] Real Lean proof checker: $($verify.Output)"
+}
+finally {
+    Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
+}

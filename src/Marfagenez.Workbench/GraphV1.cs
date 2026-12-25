@@ -197,6 +197,7 @@ public static partial class WorkbenchCli
 
     private static int MathProofCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
+        if (args.Count == 2 && args[0] == "verify") return MathProofVerifyCommand(connection, args, options);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math proof add <proof-id> --target ASSERTION --kind lean --status checked --toolchain TEXT --source-sha SHA --command TEXT --axioms a,b [--proof-link proves] [--result-json JSON]");
         RequireRoleActor(connection, options, "mathematician");
         var id = args[1];
@@ -302,6 +303,7 @@ public static partial class WorkbenchCli
         if (exists == 0) throw new ArgumentException(objectKind + " not found: " + objectId);
         int? acceptedRevision = null;
         string? acceptedContentHash = null;
+        string? acceptanceVerificationSha = null;
         if (objectKind == "assertion")
         {
             var assertionCurrent = QuerySingle(connection, "SELECT a.kind,a.current_revision,r.content_sha256 FROM math_assertion_v1 a JOIN math_assertion_revision_v1 r ON r.assertion_id=a.assertion_id AND r.revision_no=a.current_revision WHERE a.assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)) ?? throw new InvalidOperationException("assertion has no current revision");
@@ -310,11 +312,14 @@ public static partial class WorkbenchCli
             acceptedContentHash = Convert.ToString(assertionCurrent[2]);
             if (kind is not ("definition" or "axiom" or "assumption"))
             {
-                var proofRows = QueryAll(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256 FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
-                if (!proofRows.Any(row => IsStrictCheckedProof(row) &&
+                var proofRows = QueryAll(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256,proof_id FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
+                var verifiedProof = proofRows.FirstOrDefault(row => IsStrictCheckedProof(row) &&
                     (row[12] is not DBNull && Convert.ToInt32(row[12]) == acceptedRevision) &&
-                    string.Equals(row[13] is DBNull ? null : Convert.ToString(row[13]), acceptedContentHash, StringComparison.Ordinal)))
-                    throw new InvalidOperationException("assertion acceptance requires a version-aware checked Lean ProofRecord for this exact revision (toolchain, source, command, axioms, non-vacuity; allowed axioms/waiver)");
+                    string.Equals(row[13] is DBNull ? null : Convert.ToString(row[13]), acceptedContentHash, StringComparison.Ordinal) &&
+                    FindVerificationArtifact(connection, Convert.ToString(row[14])!, acceptedRevision, acceptedContentHash) is not null);
+                if (verifiedProof is null)
+                    throw new InvalidOperationException("assertion acceptance requires a kernel-verified ProofRecord artifact for this exact revision (run: math proof verify)");
+                acceptanceVerificationSha = FindVerificationArtifact(connection, Convert.ToString(verifiedProof[14])!, acceptedRevision, acceptedContentHash);
             }
         }
         if (objectKind == "proof")
@@ -324,6 +329,8 @@ public static partial class WorkbenchCli
                 throw new InvalidOperationException("only strict version-aware checked Lean proof records can be accepted");
             acceptedRevision = proofRow[12] is DBNull ? null : Convert.ToInt32(proofRow[12]);
             acceptedContentHash = proofRow[13] is DBNull ? null : Convert.ToString(proofRow[13]);
+            acceptanceVerificationSha = FindVerificationArtifact(connection, objectId, acceptedRevision, acceptedContentHash)
+                ?? throw new InvalidOperationException("proof acceptance requires a kernel-verified VerificationArtifact for this proof (run: math proof verify)");
         }
         var evidence = (options.GetValueOrDefault("evidence-refs") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var scopeJson = options.GetValueOrDefault("scope") ?? "{}";
@@ -333,7 +340,7 @@ public static partial class WorkbenchCli
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO math_acceptance_v1(acceptance_id,object_kind,object_id,actor,rationale,evidence_refs_json,scope_json,accepted_at,revision_no,content_sha256) VALUES(@id,@kind,@obj,@actor,@rationale,@ev,@scope,@now,@rev,@hash)";
+            cmd.CommandText = "INSERT INTO math_acceptance_v1(acceptance_id,object_kind,object_id,actor,rationale,evidence_refs_json,scope_json,accepted_at,revision_no,content_sha256,verification_sha256) VALUES(@id,@kind,@obj,@actor,@rationale,@ev,@scope,@now,@rev,@hash,@verification)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@kind", objectKind);
             cmd.Parameters.AddWithValue("@obj", objectId);
@@ -344,6 +351,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.Parameters.AddWithValue("@rev", (object?)acceptedRevision ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@hash", (object?)acceptedContentHash ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@verification", (object?)acceptanceVerificationSha ?? DBNull.Value);
             cmd.ExecuteNonQuery();
         }
         if (objectKind == "concept")
@@ -382,8 +390,9 @@ public static partial class WorkbenchCli
             var revisions = QueryAll(connection, "SELECT revision_id,revision_no,statement,content_sha256,created_at FROM math_assertion_revision_v1 WHERE assertion_id=@id ORDER BY revision_no", cmd => cmd.Parameters.AddWithValue("@id", id));
             var definitions = QueryAll(connection, "SELECT concept_id FROM math_definition_v1 WHERE assertion_id=@id ORDER BY concept_id", cmd => cmd.Parameters.AddWithValue("@id", id));
             var proofs = QueryAll(connection, "SELECT proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,axioms_json,mathlib_rev,checker_kind,axiom_waiver_json,target_revision_no,target_content_sha256,core_only FROM math_proof_v1 WHERE target_assertion_id=@id OR proof_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
-            var acceptances = QueryAll(connection, "SELECT acceptance_id,object_kind,object_id,actor,rationale,accepted_at,revision_no,content_sha256,revoked_at FROM math_acceptance_v1 WHERE object_id=@id ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
-            WriteJson(new { concept = concept is null ? null : new { concept_id = concept[0], label = concept[1], summary = concept[2], lifecycle = concept[3] }, assertion = assertion is null ? null : new { assertion_id = assertion[0], kind = assertion[1], statement = assertion[2], context_json = assertion[3], lifecycle = assertion[4], current_revision = assertion[5] }, definitions = definitions.Select(r => new { concept_id = r[0] }).ToList(), revisions = revisions.Select(r => new { revision_id = r[0], revision_no = r[1], statement = r[2], content_sha256 = r[3], created_at = r[4] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5], axioms_json = r[6], mathlib_rev = r[7], checker_kind = r[8], axiom_waiver_json = r[9], target_revision_no = r[10], target_content_sha256 = r[11], core_only = r[12] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3], rationale = r[4], accepted_at = r[5], revision_no = r[6], content_sha256 = r[7], revoked_at = r[8] }).ToList() });
+            var verifications = QueryAll(connection, "SELECT artifact_sha256,proof_id,target_revision_no,target_content_sha256,module,declaration,source_sha256,manifest_sha256,toolchain,core_only,axioms_json,exit_code,recheck_exit_code,verified_at FROM math_verification_v1 WHERE proof_id IN (SELECT proof_id FROM math_proof_v1 WHERE target_assertion_id=@id) OR proof_id=@id ORDER BY verified_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var acceptances = QueryAll(connection, "SELECT acceptance_id,object_kind,object_id,actor,rationale,accepted_at,revision_no,content_sha256,revoked_at,verification_sha256 FROM math_acceptance_v1 WHERE object_id=@id ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+            WriteJson(new { concept = concept is null ? null : new { concept_id = concept[0], label = concept[1], summary = concept[2], lifecycle = concept[3] }, assertion = assertion is null ? null : new { assertion_id = assertion[0], kind = assertion[1], statement = assertion[2], context_json = assertion[3], lifecycle = assertion[4], current_revision = assertion[5] }, definitions = definitions.Select(r => new { concept_id = r[0] }).ToList(), revisions = revisions.Select(r => new { revision_id = r[0], revision_no = r[1], statement = r[2], content_sha256 = r[3], created_at = r[4] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5], axioms_json = r[6], mathlib_rev = r[7], checker_kind = r[8], axiom_waiver_json = r[9], target_revision_no = r[10], target_content_sha256 = r[11], core_only = r[12] }).ToList(), verifications = verifications.Select(r => new { artifact_sha256 = r[0], proof_id = r[1], target_revision_no = r[2], target_content_sha256 = r[3], module = r[4], declaration = r[5], source_sha256 = r[6], manifest_sha256 = r[7], toolchain = r[8], core_only = r[9], axioms_json = r[10], exit_code = r[11], recheck_exit_code = r[12], verified_at = r[13] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3], rationale = r[4], accepted_at = r[5], revision_no = r[6], content_sha256 = r[7], revoked_at = r[8], verification_sha256 = r[9] }).ToList() });
             return 0;
         }
         return Unknown("math v1");

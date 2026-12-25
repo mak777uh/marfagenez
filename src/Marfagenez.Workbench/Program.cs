@@ -2328,7 +2328,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 14;
+    private const int CurrentSchemaVersion = 15;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2569,6 +2569,40 @@ public static partial class WorkbenchCli
             AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "revision_no", "INTEGER");
             AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "content_sha256", "TEXT");
             version = 14;
+        }
+        if (version < 15)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS math_verification_v1(
+                        artifact_sha256 TEXT PRIMARY KEY,
+                        proof_id TEXT NOT NULL REFERENCES math_proof_v1(proof_id),
+                        target_assertion_id TEXT NOT NULL,
+                        target_revision_no INTEGER,
+                        target_content_sha256 TEXT,
+                        module TEXT NOT NULL,
+                        declaration TEXT NOT NULL,
+                        source_sha256 TEXT NOT NULL,
+                        manifest_sha256 TEXT NOT NULL,
+                        toolchain TEXT NOT NULL,
+                        mathlib_rev TEXT,
+                        core_only INTEGER NOT NULL DEFAULT 0,
+                        command TEXT NOT NULL,
+                        exit_code INTEGER NOT NULL,
+                        recheck_kind TEXT NOT NULL,
+                        recheck_exit_code INTEGER NOT NULL,
+                        axioms_json TEXT NOT NULL,
+                        stdout_sha256 TEXT NOT NULL,
+                        stderr_sha256 TEXT NOT NULL,
+                        verified_at TEXT NOT NULL,
+                        checker_kind TEXT NOT NULL);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "verification_sha256", "TEXT");
+            version = 15;
         }
         using (var cmd = connection.CreateCommand())
         {
