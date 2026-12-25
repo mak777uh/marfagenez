@@ -232,7 +232,7 @@ public static partial class WorkbenchCli
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("failed to start Lean checker: " + lake);
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
-        var timeoutSeconds = 180;
+        var timeoutSeconds = 600;
         if (int.TryParse(Environment.GetEnvironmentVariable("MZF_PROOF_TIMEOUT_SECONDS"), out var configuredTimeout) && configuredTimeout > 0)
             timeoutSeconds = configuredTimeout;
         if (!process.WaitForExit(timeoutSeconds * 1000))

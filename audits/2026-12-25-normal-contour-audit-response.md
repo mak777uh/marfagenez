@@ -298,4 +298,10 @@
 - Live run **51774320659** на commit `85907106307af90e1ad48bba455a2f16b20159a4`: **completed/success**. Все три job'а `lean-proof-export`, `windows-contract`, `lean-proof-replay` — success.
 - Это подтверждает: `run.ps1 verify` проходит на GitHub `windows-latest`; real def11 Lean checker/export/upload проходит; artifact переносится в отдельный job на свежем runner, там replay подтверждает `axioms_match: true`.
 - Оговорка: `lean-proof-export` и `lean-proof-replay` — отдельные job'ы на одинаковом образе `windows-latest`, не разные машины/архитектуры; artifact-перенос между job'ами подтверждён live, независимость окружений ограничена одинаковым runner image.
+
+## Раунд 37 (Mathlib F-018 real verification)
+
+- `math proof verify p-f018` на `pilots/f018-f013-lean`: module `ChannelExponents`, declaration `Medium.twoLinearChannels_ratio`, pinned Lean 4.35.0 / Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Результат: **PASS**, axioms `[propext, Classical.choice, Quot.sound]`, `exit_code=0`, `recheck_exit_code=0` (`leanchecker ChannelExponents`), elapsed ~209s, artifact `7e3059a5ceb3e7d4f5d1349fce1b971766db77994e02f27c1be6f2bbef593059`. Добавлены optional script `scripts/smoke-mathlib-proof.ps1` и отчёт [2026-12-25-mathlib-proof-smoke.md](../reports/2026-12-25-mathlib-proof-smoke.md).
+- Дефолтный таймаут checker поднят с 180 до 600 секунд (`MZF_PROOF_TIMEOUT_SECONDS` по-прежнему переопределяет).
+- Это подтверждает реальный Mathlib-зависимый Lean proof + leanchecker для F-018; F-013/BirthDeath и более широкий multi-module набор отдельными smoke пока не покрыты, и Mathlib build зависит от локального кеша/сети.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).

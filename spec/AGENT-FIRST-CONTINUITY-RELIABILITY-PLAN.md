@@ -83,7 +83,8 @@ Human ↔ Main (native harness)
 - [x] **Waiver authority (раунд 12):** schema v17 `math_waiver_v1` + `math waiver add/list`; unknown axioms требуют approved waiver record, self-waiver запрещён, expiry/coverage проверяются.
 - [x] **Waiver revoke (раунд 27):** `math waiver revoke` + row-event/idempotent status change; проверяется в Workbench tests.
 - [x] **Pinned checker path (раунд 15):** `math proof verify` использует `%USERPROFILE%\.elan\bin\lake.exe` вместо PATH; `checker_path` пишется в артефакт.
-- [ ] Остаётся до полного G1: Mathlib/multi-module verification (локальный `leanchecker ChannelExponents` превысил практическое окно; добавлен env `MZF_PROOF_TIMEOUT_SECONDS`, default 180), отдельный Lean CI job с воспроизведением artifact; содержательная проверка формализации — внешний аудит.
+- [x] **Mathlib F-018 verification (раунд 37):** `ChannelExponents` / `Medium.twoLinearChannels_ratio` real build + #print axioms + leanchecker PASS (~209s), artifact `7e3059a5…`; optional `scripts/smoke-mathlib-proof.ps1` + report; default timeout 600s.
+- [ ] Остаётся до полного G1: F-013/BirthDeath и более широкий multi-module Mathlib набор, CI с прогретым Mathlib cache; содержательная проверка формализации — внешний аудит.
 - [x] **Отдельный Lean CI job (раунд 32):** `lean-proof-replay` job в windows-ci запускает `scripts/verify-proof-checker.ps1` с pinned Lean 4.35.0.
 - [x] **Local artifact replay (раунд 33):** `math proof replay-artifact <sha> --project DIR` re-loads CAS artifact, rebuilds pinned Lean project, re-runs #print axioms + leanchecker and compares axioms; no DB mutation.
 - [x] **Cross-runner artifact export/replay (раунды 34/36):** `verify-proof-checker.ps1 -ExportDir` → CI upload artifact → `verify-proof-artifact-replay.ps1` / `lean-proof-replay` job; локально PASS и **live GitHub Actions run 51774320659 success** (все три job'а). Ограничение: оба job'а на `windows-latest`, не разные machine/architecture environments.
