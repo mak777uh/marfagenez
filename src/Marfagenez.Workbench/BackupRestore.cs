@@ -90,10 +90,11 @@ public static partial class WorkbenchCli
         var artifacts = QueryAll(connection, "SELECT sha256,size,kind FROM artifact ORDER BY created_at", null)
             .Select(row => new { sha256 = (string)row[0]!, size = Convert.ToInt64(row[1]), kind = row[2] as string })
             .ToList();
+        var createdAt = Now();
         var manifest = new
         {
             format = "mzf-backup-v1",
-            created_at = Now(),
+            created_at = createdAt,
             source_db = connection.DataSource,
             schema_version = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]),
             database_sha256 = dbHash,
@@ -102,6 +103,20 @@ public static partial class WorkbenchCli
             cas_files = casEntries
         };
         File.WriteAllText(Path.Combine(outputDir, "manifest.json"), JsonSerializer.Serialize(manifest, JsonOptions));
+        using (var transaction = BeginWrite(connection))
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = "INSERT INTO backup_state(singleton,backup_dir,database_sha256,created_at) VALUES(1,@dir,@sha,@now) ON CONFLICT(singleton) DO UPDATE SET backup_dir=excluded.backup_dir, database_sha256=excluded.database_sha256, created_at=excluded.created_at";
+                cmd.Parameters.AddWithValue("@dir", outputDir);
+                cmd.Parameters.AddWithValue("@sha", dbHash);
+                cmd.Parameters.AddWithValue("@now", createdAt);
+                cmd.ExecuteNonQuery();
+            }
+            LogEvent(connection, "backup.created", JsonSerializer.Serialize(new { backup_dir = outputDir, database_sha256 = dbHash }), transaction);
+            transaction.Commit();
+        }
         WriteJson(new { ok = true, backup = outputDir, database = backupDb, database_sha256 = dbHash, artifacts = artifacts.Count, cas_files = casEntries.Count, schema_version = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]) });
         return 0;
     }

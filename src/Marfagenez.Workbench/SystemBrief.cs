@@ -51,6 +51,25 @@ public static partial class WorkbenchCli
         var casDir = Path.Combine(Path.GetDirectoryName(db) ?? "", "cas");
         var missingArtifacts = QueryAll(connection, "SELECT sha256 FROM artifact", null)
             .Count(r => !File.Exists(Path.Combine(casDir, Convert.ToString(r[0])!)));
+        var artifactShas = QueryAll(connection, "SELECT sha256 FROM artifact", null).Select(r => Convert.ToString(r[0])!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var orphanCasFiles = Directory.Exists(casDir)
+            ? Directory.GetFiles(casDir).Count(file => !Path.GetFileName(file).Contains(".tmp-", StringComparison.Ordinal) && !artifactShas.Contains(Path.GetFileName(file)))
+            : 0;
+        var backupRow = QuerySingle(connection, "SELECT backup_dir,created_at FROM backup_state WHERE singleton=1", null);
+        double? backupAgeHours = null;
+        string? lastBackupAt = null;
+        string? lastBackupDir = null;
+        if (backupRow is not null)
+        {
+            lastBackupDir = DbString(backupRow[0]);
+            lastBackupAt = DbString(backupRow[1]);
+            if (DateTimeOffset.TryParse(lastBackupAt, out var backupAt))
+                backupAgeHours = Math.Round((DateTimeOffset.UtcNow - backupAt).TotalHours, 2);
+        }
+        var oldestOpenGoalAt = QuerySingle(connection, "SELECT MIN(created_at) FROM goal WHERE status IN ('open','in_progress')", null)?[0] as string;
+        double? oldestOpenGoalAgeHours = null;
+        if (DateTimeOffset.TryParse(oldestOpenGoalAt, out var goalAt))
+            oldestOpenGoalAgeHours = Math.Round((DateTimeOffset.UtcNow - goalAt).TotalHours, 2);
         var freshnessCounts = QueryAll(connection, "SELECT state,COUNT(*) FROM freshness_state GROUP BY state", null)
             .ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToInt64(r[1]));
         var nonCurrentFreshness = QueryAll(connection, "SELECT subject_kind,subject_id,state,reason FROM freshness_state WHERE state<>'CURRENT' ORDER BY state,subject_kind,subject_id", null)
@@ -59,6 +78,9 @@ public static partial class WorkbenchCli
         if (!eventValid) warnings.Add("event hash-chain invalid");
         if (danglingLinks != 0) warnings.Add($"{danglingLinks} dangling object links");
         if (missingArtifacts != 0) warnings.Add($"{missingArtifacts} artifacts missing from CAS");
+        if (orphanCasFiles != 0) warnings.Add($"{orphanCasFiles} orphan CAS files");
+        if (backupAgeHours is null) warnings.Add("no backup recorded");
+        else if (backupAgeHours > 24) warnings.Add($"last backup is {backupAgeHours} hours old");
         if (missingFollowup != 0) warnings.Add($"{missingFollowup} audit dispositions missing follow-up");
         if (unacked != 0) warnings.Add($"{unacked} unacknowledged messages");
         var staleCount = freshnessCounts.GetValueOrDefault("STALE");
@@ -85,6 +107,11 @@ public static partial class WorkbenchCli
             ["dangling_object_links"] = danglingLinks,
             ["artifacts"] = artifactRows,
             ["missing_artifacts"] = missingArtifacts,
+            ["orphan_cas_files"] = orphanCasFiles,
+            ["last_backup_at"] = lastBackupAt,
+            ["backup_dir"] = lastBackupDir,
+            ["backup_age_hours"] = backupAgeHours,
+            ["oldest_open_goal_age_hours"] = oldestOpenGoalAgeHours,
             ["freshness_counts"] = freshnessCounts,
             ["non_current_freshness"] = nonCurrentFreshness,
             ["warnings"] = warnings,
@@ -105,6 +132,7 @@ public static partial class WorkbenchCli
         builder.AppendLine($"- **Audit blocks без disposition:** {health["pending_audit_blocks"]}; follow-up missing: {health["audit_followup_missing"]}");
         builder.AppendLine($"- **Object links:** {health["object_links"]}; dangling: {health["dangling_object_links"]}");
         builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
+        builder.AppendLine($"- **CAS orphan files:** {health["orphan_cas_files"]}; **backup age (h):** {health["backup_age_hours"] ?? "unknown"}");
         builder.AppendLine($"- **Freshness:** `{System.Text.Json.JsonSerializer.Serialize(health["freshness_counts"])}`");
         builder.AppendLine();
         builder.AppendLine("## Открытые цели");

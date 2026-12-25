@@ -102,6 +102,7 @@ public static partial class WorkbenchCli
                 "health" => HealthCommand(connection, positional, options),
                 "freshness" => FreshnessCommand(connection, positional, options),
                 "sci" => SciCommand(connection, positional, options),
+                "graph" => GraphCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -132,7 +133,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact", "link", "system", "health", "freshness", "sci"
+                "resource", "experiment", "impact", "link", "system", "health", "freshness", "sci", "graph"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -2300,7 +2301,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 10;
+    private const int CurrentSchemaVersion = 12;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2497,6 +2498,33 @@ public static partial class WorkbenchCli
             foreach (var column in new[] { "mathlib_rev", "toolchain_manifest_sha256", "checker_kind", "checker_version", "axiom_waiver_json", "non_vacuity_json" })
                 AddColumnIfMissing(connection, transaction, "math_proof_v1", column, "TEXT");
             version = 10;
+        }
+        if (version < 11)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    INSERT OR IGNORE INTO relation_registry(rel,src_kind,dst_kind,inverse_rel,cycle_policy,requires_rationale) VALUES
+                        ('contradicts','mg_assertion','mg_assertion',NULL,'allow',1);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 11;
+        }
+        if (version < 12)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS backup_state(
+                        singleton INTEGER PRIMARY KEY CHECK(singleton=1), backup_dir TEXT NOT NULL,
+                        database_sha256 TEXT NOT NULL, created_at TEXT NOT NULL);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 12;
         }
         using (var cmd = connection.CreateCommand())
         {

@@ -66,6 +66,7 @@ try
     Check("math v1 concept add", Run("math", "concept", "add", "def11", "--label", "Organization", "--db", db) == 0);
     Check("math v1 definition add", Run("math", "assertion", "add", "a-def11", "--kind", "definition", "--statement", "Closed and self-maintaining set", "--concept", "def11", "--db", db) == 0);
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
+    Check("math v1 conflict candidate add", Run("math", "assertion", "add", "a-conflict", "--kind", "conjecture", "--statement", "Conflicting candidate to keep visible", "--db", db) == 0);
     Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
     Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
@@ -123,6 +124,7 @@ try
     var backupDir = Path.Combine(root, "backup");
     var restoredDir = Path.Combine(root, "restored");
     Check("backup", Run("backup", backupDir, "--db", db) == 0 && File.Exists(Path.Combine(backupDir, "manifest.json")));
+    Check("health backup age", Contains(RunOut("health", "--db", db), "\"backup_age_hours\":") && !Contains(RunOut("health", "--db", db), "\"backup_age_hours\": null"));
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
     Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
@@ -171,6 +173,10 @@ try
     Check("graph cycle show revision", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "a-f018-r2"));
     Check("graph cycle link validate", Run("link", "validate", "--db", db) == 0);
     Check("graph cycle replay", Run("event", "replay", "--check", "--db", db) == 0);
+    Check("graph lineage", Contains(RunOut("graph", "lineage", "mg_assertion:a-f018", "--db", db), "tested_by"));
+    Check("graph impact", Contains(RunOut("graph", "impact", "mg_assertion:a-f018", "--db", db), "experiment_spec:x-big"));
+    Check("graph contradiction link", Run("link", "add", "mg_assertion:a-f018", "contradicts", "mg_assertion:a-conflict", "--status", "accepted", "--rationale", "pilot conflict kept visible", "--db", db) == 0);
+    Check("graph conflicts", Contains(RunOut("graph", "conflicts", "--db", db), "a-conflict"));
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 2"));
 }
 finally
