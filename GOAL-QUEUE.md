@@ -8,10 +8,10 @@
 | g-p0 | P0 — spine: typed objects/xref, event replay boundary, audit follow-up, docs sync, health | contour | 10 | done | [] | spec/NORMAL-CONTOUR-PLAN.md#p0 |
 | g-c3 | C3 — backup/restore, integrity and crash safety | contour | 15 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c3 |
 | g-c1 | C1 — code map integration, freshness and map-digest | contour | 20 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c1 |
-| g-p1 | P1 — Graph V1 semantics, Lean pin and pilot freeze | contour | 20 | in_progress | ["g-p0"] | spec/NORMAL-CONTOUR-PLAN.md#p1 |
+| g-p1 | P1 — Graph V1 semantics, Lean pin and pilot freeze | contour | 20 | done | ["g-p0"] | spec/NORMAL-CONTOUR-PLAN.md#p1 |
 | g-c4 | C4 — Workbench lifecycle, ownership and context bundle | contour | 25 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c4 |
 | g-c2 | C2 — MCP stdio facade and universal adapter | contour | 30 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c2 |
-| g-p2 | P2 — first vertical scientific cycle | contour | 30 | open | ["g-p1"] | spec/NORMAL-CONTOUR-PLAN.md#p2 |
+| g-p2 | P2 — first vertical scientific cycle | contour | 30 | in_progress | ["g-p1"] | spec/NORMAL-CONTOUR-PLAN.md#p2 |
 | g-c5 | C5 — Audit Ledger full coverage | contour | 35 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c5 |
 | g-c6 | C6 — MathGraph format from first principles and selective import | contour | 40 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c6 |
 | g-p3 | P3 — ContextBundle, cold-start eval, system brief and docs sync | contour | 40 | open | ["g-p2"] | spec/NORMAL-CONTOUR-PLAN.md#p3 |

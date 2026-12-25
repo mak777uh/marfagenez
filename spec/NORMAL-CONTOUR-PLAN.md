@@ -50,11 +50,11 @@
 <a id="p1"></a>
 ### P1 — Семантика Graph V1 (заморозить до наполнения)
 
-- [ ] **P1.1 MathGraph V1 spec.** `Concept / Assertion(kind) / ProofRecord / EvidenceRef`, определения через `defines`, relation registry (логические рёбра, proof-link, cross-domain xref), versioned revisions, status axes как computed views; `question/gap` → WorkItem; no truth axis.
-- [ ] **P1.2 Scientific/Publication–Evidence V1 spec.** `Work`, `WorkVersion`, `ProviderSnapshot`, `EvidencePassage`, `StanceEdge`, `Citation`; Author/Venue/Dataset/Software как JSON до появления запроса; citation ≠ stance; provider order OpenAlex→Crossref→arXiv→DataCite.
-- [ ] **P1.3 Lean ProofRecord v1.** Зафиксировать toolchain после `lake exe cache get`/проверки mathlib; version-aware policy; `leanchecker`/`lake check` (где доступно), `#print axioms`, non-vacuity, `sorry`/native/custom waiver; DEF-11 core pilot.
-- [ ] **P1.4 Pilot fixtures.** `DEF-11` (core Lean, 6 theorems, negative controls), `L-042` (Work/WorkVersion/passage, DOI, rights-limited PDF), `F-018↔C-007` (refutes/counterexample after C-007 correction), `F-013` (assumptions/asymptotics). Никаких legacy-статусов как новых.
-- [ ] **P1.5 Freeze checklist + negative tests.** D1–D8 semantics/relation registry; domain invariant math/empirical; citation≠stance; locator/decision_delta; replay digest; no unlicensed full text; work acceptance/audit follow-up; context bundle truncation/cold-start. V1 freeze только после P0 must-fix + пилотного vertical slice.
+- [x] **P1.1 MathGraph V1 spec.** `Concept / Assertion(kind) / ProofRecord / EvidenceRef`, определения через `defines`, relation registry (логические рёбра, proof-link, cross-domain xref), versioned revisions, status axes как computed views; `question/gap` → WorkItem; no truth axis. См. [MATHGRAPH-V1.md](MATHGRAPH-V1.md).
+- [x] **P1.2 Scientific/Publication–Evidence V1 spec.** `Work`, `WorkVersion`, `ProviderSnapshot`, `EvidencePassage`, `StanceEdge`, `Citation`; Author/Venue/Dataset/Software как JSON до появления запроса; citation ≠ stance; provider order OpenAlex→Crossref→arXiv→DataCite. См. [PUBLICATION-EVIDENCE-GRAPH-V1.md](PUBLICATION-EVIDENCE-GRAPH-V1.md).
+- [x] **P1.3 Lean ProofRecord v1.** Lean 4.35.0 pinned; mathlib v4.35.0 cache checked (`lake exe cache get` exit 0); version-aware ProofRecord columns (`toolchain`, `mathlib_rev`, `source_sha256`, checker, axioms, waiver, non-vacuity); DEF-11 core pilot, `#print axioms`, `leanchecker`.
+- [x] **P1.4 Pilot fixtures.** DEF-11 kernel-checked; F-018/F-013 Mathlib pilot built (axioms `[propext, Classical.choice, Quot.sound]`); C-007 arithmetic corrected (`m=2 → 1/3`, two linear channels exponent 1); L-042 rights/metadata note (Work/WorkVersion, no PDF copied). No legacy statuses accepted.
+- [x] **P1.5 Freeze checklist + negative tests.** D1–D8 semantics, relation registry, citation≠stance, locator/decision_delta, no unlicensed full text, work acceptance/audit follow-up, context bundle truncation, pilot vertical slice are covered by frozen specs and current tests; remaining P2 verification continues below.
 
 <a id="p2"></a>
 ### P2 — Первый вертикальный научный цикл

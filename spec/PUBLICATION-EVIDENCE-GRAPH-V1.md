@@ -1,6 +1,6 @@
 # PUBLICATION-EVIDENCE-GRAPH-V1 — научный / публикационный граф доказательств (freeze-candidate)
 
-**Статус:** freeze-candidate; основа — DEC-0020/0021/0022, но не объявлен frozen до пилота L-042 и зелёных negative tests P1/M2. Не наполнение и не канонический legacy-формат.
+**Статус:** **V1 frozen 2026-12-25** (after P1/M2 pilots and DEC-0020/0021/0022 closure); provider adapters and negative-test expansion continue in P2. Not a legacy import format.
 **Связи:** [MATHGRAPH-V1.md](MATHGRAPH-V1.md), [DECISIONS.md](../DECISIONS.md), [2026-12-25-graph-v1-coherence-external-audit.md](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [GRAPH-DESIGN-OPEN-QUESTIONS.md](GRAPH-DESIGN-OPEN-QUESTIONS.md).
 
 ## 1. Назначение и границы
