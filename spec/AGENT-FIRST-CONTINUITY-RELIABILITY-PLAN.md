@@ -126,6 +126,7 @@ Human ↔ Main (native harness)
 
 ### Этап 3 — Task Continuity + Broker Gateway (P0/P1)
 
+- [x] **ACP startup monitor race fix (раунд 48):** `BrokerBackedHarnessGroup.MonitorAsync` tolerates empty/exception startup window while no actor sessions exist, preventing false FailClosed/disposed before `StartMainAsync` finishes; ACP suite 111 assertions PASS.
 - [x] **Broker baseline в verify (раунд 18):** `verify-harness-broker.ps1` (238 assertions) и `verify-harness-mcp-gateway.ps1` включены в `run.ps1 verify`; это проверенная основа run authority/journal/outbox/MCP transport, но не полный end-to-end PoC с реальным DeepSeek Harness.
 - [x] **ACP transport baseline в verify (раунд 31):** `verify-harness-acp.ps1` (111 assertions) включён в `run.ps1 verify`; один AppContainer loopback probe остаётся INCONCLUSIVE_TIMEOUT и не заявляется policy proof.
 - [x] **Workbench process-restart smoke (раунд 23):** `scripts/smoke-task-continuity.ps1` — lease expiry/requeue/attempt 2/checkpoint/done/accept через отдельные CLI-процессы; отчёт [2026-12-25-task-continuity-smoke.md](../reports/2026-12-25-task-continuity-smoke.md). Native DeepSeek Harness/ACP end-to-end остаётся открытым.

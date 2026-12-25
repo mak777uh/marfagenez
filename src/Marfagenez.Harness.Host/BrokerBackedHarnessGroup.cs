@@ -715,7 +715,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 {
                     var snapshot = await GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
                     if (snapshot.Count == 0)
+                    {
+                        // A freshly created group has no actors until StartMainAsync completes.
+                        // Do not treat that startup window as end-of-run or as a monitor failure.
+                        if (_actorSessions.Count == 0) continue;
                         return;
+                    }
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
@@ -723,6 +728,12 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 }
                 catch (Exception exception)
                 {
+                    if (_actorSessions.Count == 0 && !cancellationToken.IsCancellationRequested)
+                    {
+                        try { await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false); }
+                        catch (OperationCanceledException) { return; }
+                        continue;
+                    }
                     LastSupervisorError = exception.Message;
                     try
                     {

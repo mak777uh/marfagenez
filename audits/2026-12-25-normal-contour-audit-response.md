@@ -356,6 +356,10 @@
 - В main DB цель `g-g3` отмечена `done`: offline fixtures/identity cross-check для Crossref/OpenAlex/arXiv/DataCite, `sci_rights_record_v1` + rights add/show/list enforcement, локальная rights-gated source-text verification, optional live smoke всех 4 провайдеров. `goal next` остаётся `g-task-continuity`.
 - `GOAL-QUEUE.md`/`SYSTEM-BRIEF.md` перегенерированы, drift-check проходит. Оставшиеся G3-хвосты (page/locator semantics, полнота provider coverage) остаются явно в плане.
 
+## Раунд 48 (fix ACP startup monitor race)
+
+- Воспроизведён `ObjectDisposedException` в `BrokerBackedHarnessGroup.StartMainAsync` теста `TestBrokerBackedHarnessGroupAsync`: фоновый `MonitorAsync`, запущенный в конструкторе, мог увидеть пустой snapshot до завершения `StartMainAsync` / временную ошибку в startup-window и вызвать `FailClosedAsync`, выставляя `_disposed=true`. Исправлено: при отсутствии actor sessions пустой snapshot или monitor exception не завершает/не закрывает group, а ждёт следующего 250ms тика; при cancellation monitor корректно выходит. После фикса `verify-harness-acp.ps1` — PASS (111 ACP assertions).
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
