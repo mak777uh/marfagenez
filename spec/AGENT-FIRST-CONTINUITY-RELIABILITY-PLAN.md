@@ -1,0 +1,188 @@
+# Agent-First Continuity & Reliability Plan
+
+**Статус:** рабочий план после внешнего архитектурного аудита и обзора подходов (2026-12-25). Он не отменяет `NORMAL-CONTOUR-PLAN.md`, `DECISIONS.md` и семантический freeze MathGraph/Scientific Graph V1.
+
+## 1. Цель и границы
+
+Marfagenez — **внешняя система координации, долговременной памяти и проверки** для нативных harness-агентов, а не замена их внутреннего runtime.
+
+Главная цель ближайшего этапа: сделать сквозной цикл
+
+`Main → задача/роль → worker (native harness) → artifact → независимая проверка → принятое знание → восстановление после сбоя/смены контекста → следующая задача`
+
+воспроизводимым и проверяемым. Основная научная БД остаётся без V1-наполнения до прохождения G1/G2.
+
+Инварианты:
+
+1. **Один факт — один авторитетный владелец.** Workbench хранит исследовательское состояние/принятие; Broker — исполнение, полномочия, попытки и их журнал; CAS — неизменяемое содержимое; Graph — авторитетные знания/ревизии. Markdown, summaries, embeddings, ContextBundle — производные представления.
+2. **Память не зависит от жизни агента.** Завершение Main/worker, смена модели или harness не должны терять состояние; после рестарта работа восстанавливается из авторитетных записей, а не из истории чата.
+3. **Декларация не равна проверке.** `status=checked`, `--cabinet`, `--rights-basis` — полезная атрибуция/metadata, но не доказательство выполнения Lean, не аутентификация и не юридическое разрешение.
+4. **Stale ≠ false.** Исторический acceptance сохраняется; меняется текущая актуальность/применимость.
+5. **Не строить инфраструктуру ради инфраструктуры.** Не переносить SQLite на распределённую платформу, не заменять нативный harness своим agent runtime, не добавлять сервис без измеренной пользы.
+6. **Каждое существенное изменение оценивается воспроизводимо.** Ошибки превращаются в регрессионные проверки; улучшение должно показывать эффект относительно предыдущей версии.
+
+## 2. Архитектурные разрывы, которые закрывает план
+
+| Область | Сейчас | Что должно появиться | Gate |
+|---|---|---|---|
+| Goal continuity | `GoalNext()` выбирает первую доступную цель; при отсутствии открытых целей возвращает null; очередь может не содержать следующего шага | Goal Frontier: кандидаты с ожидаемым вкладом, стоимостью, риском, зависимости, критерии проверки; объяснимый выбор следующей задачи | P0/P1 |
+| Task continuity | WorkItem/attempt/checkpoint partial; Broker MCP пока узкий; checkpoint не доказывает выполнение | Единый Task Journal для run/attempt (цель, scope, acceptance, результаты, артефакты, тесты, commit/patch, environment, status, recovery); полный набор Broker-операций для worker | P0 |
+| Memory | ContextBundle ограничен по числу сообщений/checkpoint; decisions не входят; нет полного API продолжения; event cursor не даёт универсальный catch-up | Task Journal + Organizational Memory + Derived Memory; decisions/negative results/constraints доступны; paging/cursor API; пропуск секции явно продолжается запросом | P0/P1 |
+| G1 Proof verification | Strict metadata gate; Lean не запускается; агент может сам объявить `checked` | ProofSubmission vs VerificationArtifact vs Acceptance; независимый Lean worker; source/manifest/toolchain hashes пересчитываются; `#print axioms`; artifact CAS; acceptance привязан к artifact id; FormalizationRecord | P0 |
+| G2 Recovery | `event replay --check` — in-memory projection consistency; нет clean-DB rebuild | Canonical typed event schema/upcasters; migration fixtures; восстановление в новую SQLite; integrity/foreign_key/event chain/CAS/digest; явные non-goals | P1 |
+| Dependency/Freshness | Ручные freshness; `GraphImpact` обходит все исходящие связи без семантики; один граф смешивает knowledge и dependency | Два логических графа (knowledge relations vs operational dependencies); typed `dependency_registry` с revision/hash; selective invalidation + recheck queue; stale/unknown/blocked/not_applicable | P1/P2 |
+| G3 Sources/rights | Crossref live; остальные static; `--rights-basis` — строка; passage verify не сверяет источник | Offline positive/adversarial fixtures; provider contract; Work/WorkVersion identity; RightsRecord; source-text locator verification; live smoke отдельной lane | P2 |
+| Schema/API | часть lifecycle/review_status без CHECK; polymorphic refs; string result_ref | v15 schema hardening: CHECK/typed refs/registry; result_ref resolving to artifact/CAS | P2 |
+| Backup/ops | Backup копирует CAS и читает manifest из live DB (риск смешения моментов); main DB без backup; 1 orphan CAS | Manifest и CAS closure из одного read-only snapshot; restore drill; backup health; owner-approved backup; отдельный audit orphan | P1/P2 |
+| Authority | CLI cabinet/from/system — атрибуция, не auth; waiver actor — строка | Trusted invocation context (supervisor/Broker); provenance of attribution; self-waiver запрещён; role/capability policies | P2 |
+| Evaluation | 321 core checks; cold-start eval отдельно; benchmark preregistered | Continuity benchmark (Inspect-style: lost decision, negative memory, stale awareness, crash recovery, duplicate effects, goal continuity); regression datasets | P1 |
+
+## 3. Целевая схема
+
+```
+Human ↔ Main (native harness)
+            │
+            ▼
+   Goal Frontier / planner ──► Workbench (authoritative research state)
+            │                         │
+            ▼                         ├── Task Journal / checkpoints
+   Broker (identity, leases,          ├── Math/Sci Graph V1 revisions
+   permissions, attempts, journal)    ├── decisions / goals / messages
+            │                         └── event ledger
+            ▼
+   Native worker harnesses
+            │
+            ├── task artifacts ──► CAS (immutable, hash-addressed)
+            ├── proof submission ─► Lean checker worker ──► VerificationArtifact
+            └── experiments ──────► Lab Runner ──────────► artifacts/results
+
+   Derivative indexes (FTS/embeddings/Graphiti/summaries/ContextBundle) are rebuildable.
+```
+
+### Память: три уровня
+
+- **Task Journal** — текущая задача/попытка: objective, scope, acceptance, completed_items, next_actions, open_questions, decisions, negative_results, tests, evidence_refs, artifact_refs, repository_commit, worktree_patch_digest, toolchain/environment, status/recovery classification.
+- **Organizational Memory** — принятые факты/решения/ограничения/гипотезы/отрицательные результаты/противоречия/открытые вопросы; ревизуемо и переживает смену агента.
+- **Derived Memory** — поиск, embeddings, резюме, graph views, ContextBundle; пересоздаётся из авторитетных записей и не является источником истины.
+
+## 4. Приоритетный план работ
+
+### Этап 0 — немедленные исправления и защита (сделано/в работе)
+
+- [x] Backup manifest/CAS closure строится из одного read-only snapshot БД; orphan CAS не попадает в пакет; restore проверяет snapshot/CAS/event chain. (см. текущий diff, тест `backup excludes orphan CAS`).
+- [x] M1 non-vacuity: только JSON-объект с непустым `witness`/`example`.
+- [x] Fixture provenance: `source_mode=fixture`, `http_status=null`, `fixture_sha256`; `--store-raw` требует `--rights-basis`.
+- [x] Environment-aware guard основной БД + fail-closed `msg send`.
+- [ ] **Owner decision:** backup production DB and reconcile orphan CAS separately; не делать автоматически.
+- [ ] Цели/задачи следующего цикла: G1 core-only MVP, G2 fixtures/rebuild, Task Continuity, Goal Frontier — добавить в активную очередь (сейчас `g-p0..g-p4` done и открытых целей нет).
+
+### Этап 1 — G1 Real Lean Verification (P0, блокер scientific acceptance)
+
+1. Ввести отдельные сущности/записи: `ProofSubmission`, `VerificationArtifact`, `Acceptance`; `kernel_verified` выставляет только checker worker.
+2. Windows-native Lean worker: pinned toolchain (Lean 4.35.0 / Mathlib pin), materialize source by CAS SHA, recompute hashes, `lake build`/`lake check` (включая `lake check --paranoid`, если доступно), `#print axioms`, exit code, stdout/stderr digest, environment digest, artifact CAS.
+3. Acceptance требует `verification_artifact_ref`; `math accept assertion` не проходит по одной декларации; `proof add --status unknown` допустим, `checked` вправе выставить только worker (fixture-режим явно отделён).
+4. Negative/planted controls: неверный source/manifest SHA, отсутствующий файл, чужая declaration, `sorryAx`, запрещённые/неизвестные axioms без waiver, failed exit, неверный toolchain, изменённый source после verification → reject/stale.
+5. Waiver: отдельный authority record (actor/approver/scope/axioms/expiry), self-waiver запрещён; `--core-only` определяется профилем проекта/checker, а не желанием агента.
+6. FormalizationRecord: natural-language Assertion revision → formal statement/declaration/assumptions/domain mapping → review; несколько формализаций допустимы; `proves` vs `proves_under_assumptions` не смешивать.
+7. Lean CI: отдельный job (`proof-verification-contract`) + быстрый core-only MVP; большой Mathlib build — по необходимости/pinned cache.
+
+**Приёмка G1:** реальный корректный core-only пилот проходит; все planted-defect сценарии отклоняются; artifact воспроизводим; acceptance ссылается на artifact; старый proof не принимается для новой revision; без artifact — отказ.
+
+### Этап 2 — G2 Event Recovery (P1, блокер recovery-ready)
+
+1. Зафиксировать canonical event schema: typed key object, typed payload, `schema_version`, explicit upsert/delete, deterministic serialization; не переписывать старые события.
+2. Ввести upcasters с явным `UNRECOVERABLE/UNKNOWN`, если старый формат не даёт однозначных данных; старые позиционные row-events без `columns` не интерпретировать по текущему порядку колонок.
+3. Migration fixtures: v8/v10/v13→v14, `NOT NULL DEFAULT`, reordered/dropped columns, legacy events, две definitions, acceptance revocation, tombstone/delete, unknown event version.
+4. Команда восстановления в **новую** БД: fresh schema → migrations → replay events → validate FK/typed refs → verify CAS closure → compare canonical digest/counts/keys/event head.
+5. Явные non-goals: legacy V0/registry/search/caches могут быть вне rebuild; они должны быть перечислены и не заявляться восстановленными.
+6. `event replay --check` переименовать/алиасить как projection-consistency check; `event rebuild` — отдельная команда.
+
+**Приёмка G2:** новая пустая БД восстанавливается из журнала+схем+необходимых артефактов; digest совпадает; planted corruption (payload/sequence/hash/missing artifact/FK) обнаруживается; неизвестный формат fail-closed.
+
+### Этап 3 — Task Continuity + Broker Gateway (P0/P1)
+
+1. Один реальный end-to-end PoC на Windows 11 с установленным native harness: Main ставит задачу, worker получает её через Broker, пишет checkpoint/journal, публикует artifact, завершает/падает.
+2. Расширить Broker MCP API до полного проверяемого набора: task describe/claim/checkpoint, artifact publish/read, result submit, verification request/status, accept/reject; idempotency key для каждой операции; identity и capabilities из bound context, не из аргументов агента.
+3. Убедиться, что worker не может читать/менять чужие данные, указывая чужой cabinet; policy/capability проверяются Broker.
+4. Единый Task Journal: хранить objective/scope/acceptance/результаты/тесты/артефакты/commit/patch/environment; checkpoint — claim агента, не доказательство результата.
+5. Проверить отказ/рестарт: после kill -9 процесса новая сессия восстанавливает состояние, не повторяет уже совершённые побочные эффекты, продолжает с next action.
+
+**Приёмка:** полный цикл Main→worker→artifact→checkpoint→restart→continue; повторная операция идемпотентна; actor/authority не подделывается простым `agent_id`/`cabinet` в JSON; recovery classification корректен.
+
+### Этап 4 — Organizational Memory & Context (P1)
+
+1. В ContextBundle добавить decisions (ревизии/причины), submitted/accepted results, отрицательные результаты/ограничения, freshness/stale reasons, а не только открытые цели/задачи/последние checkpoints.
+2. Добавить API продолжения после `omitted_sections`: paging/cursor по всем авторитетным таблицам и событиям; `event_cursor` должен уметь выдавать все изменения после указанной позиции.
+3. Разделить Task Journal / Organizational Memory / Derived Memory; summaries/embeddings всегда ссылаются на первичные записи.
+4. Оценить PoC Graphiti/Mem0 как derived semantic index **только** поверх Workbench записей; не передавать им авторитетное хранение.
+5. Continuity benchmark: lost decision, negative memory, evidence recall, crash recovery, no duplicate effects, goal continuity, stale awareness.
+
+**Приёмка:** новый Main с пустой сессией за ограниченный бюджет восстанавливает принятое решение, его доказательства, причину отказа от альтернативы и следующее действие; при нехватке данных отвечает `UNKNOWN`, а не выдумывает.
+
+### Этап 5 — Dependency/Freshness + G3 + Schema (P1/P2)
+
+1. Разделить Knowledge Graph (supports/refutes/cites/contradicts/mentions) и Dependency Graph (derived_from/depends_on/verified_against/built_from/generated_by).
+2. `dependency_registry`: source/target kind/id/revision/hash, dependency kind, created_by; direct invalidation rules per relation; outbox/queue; idempotent recheck; stale reasons; historical acceptance remains.
+3. Freshness states: `current/stale/unknown/blocked/not_applicable`; `stale != false`; downstream dependents не пересчитываются по cites/mentions/contradicts.
+4. G3: offline fixtures для Crossref/OpenAlex/arXiv/DataCite (positive/adversarial/error/multi-version), contract tests, identity normalization, live smoke отдельной lane, RightsRecord, source-text passage verification (L-042 после этого).
+5. Schema v15: CHECK constraints для lifecycle/review_status, typed references/registry, result_ref resolution; делать вместе с migration fixtures G2.
+
+**Приёмка:** planted change определения/тулчейна/manifest/snapshot помечает только реально зависимые результаты; unrelated не затронут; повторная обработка идемпотентна; права и provenance проходят negative tests.
+
+### Этап 6 — Backup/Ops, Measured Self-Improvement (P2)
+
+1. Backup package: SQLite snapshot + manifest из snapshot + только необходимый CAS closure + event head + restore drill в temp dir; атомарное переключение после проверки; periodic restore tests.
+2. Health: разделить DB/CAS/event ledger/backup; orphan CAS не удалять автоматически; owner approval для production backup/cleanup.
+3. Scheduler: Windows Task Scheduler/local process для периодического health, backup drills, dependency recheck, Goal Frontier refresh; не делать внешний кластер.
+4. Measured improvement: regression dataset из реальных ошибок, сравнение старой/новой версии (Inspect AI-like evaluator), rollback; метрики verified knowledge gain, uncertainty reduction, hypothesis discrimination, goal impact, evidence coverage, recovery accuracy, context loss, dependency freshness, cost per verified result, regression rate.
+5. RO-Crate/in-toto/OpenLineage экспорт как переносимый формат исследовательских результатов/проверок/экспериментов; не заменять ими внутреннюю БД.
+
+## 5. Внешние подходы: что изучить/пилотировать (не тащить целиком)
+
+> Это результаты внешнего обзора, которые нужно проверить локальными PoC; ссылки не считать подтверждёнными без проверки версии/лицензии/совместимости.
+
+| Приоритет | Подход/проект | Что взять | Что не брать |
+|---|---|---|---|
+| 1 | Lean 4 `lake check --paranoid`, lean4lean/nanoda/con-leche | Проверяемая инфраструктура независимого checker; core-only MVP | Не писать свой proof checker; не требовать несколько checker'ов сразу |
+| 1 | Inspect AI | Внешний evaluator, dataset/solver/scorer/eval log, continuity benchmark | Не заменять им Main/agent runtime |
+| 2 | Graphiti (1.0) | Temporal graph/memory index, conflict/staleness/time queries — только derived PoC | Не авторитетное хранилище научных утверждений |
+| 2 | Mem0 | Извлечение кандидатных воспоминаний/дедупликация для derived index | Не единственная память; учитывать разницу OSS/Platform |
+| 2 | Snakemake rerun-triggers / Nextflow cache | Fingerprint входов/params/environment; selective recomputation | Не устанавливать как обязательный runtime сейчас |
+| 2 | Temporal patterns | Durable execution, timers, idempotency, replay, external signals | Не поднимать Temporal server/Postgres для локального MVP |
+| 3 | RO-Crate + in-toto/SLSA | Переносимый research object; verification provenance statement; custom predicate `MarfagenezProofVerification/v1` | Не заменять внутренний ledger; не подменять математическую проверку подписью |
+| 3 | MLflow / OpenTelemetry / Langfuse (patterns) | Trace-to-regression dataset, observability, cost/latency, eval versions | Не тащить тяжёлый стек Langfuse/MLflow в основной runtime |
+| 3 | Ax / Optuna | Параметрическая оптимизация экспериментов; Goal Frontier scoring | Не делать их главным научным планировщиком и не сводить всё к одному числу |
+| 4 | OpenHands (patterns) | Event stream/action-observation/runtime abstraction для сравнения | Не импортировать внутренний agent runtime |
+| 4 | sqlite-vec | Поздний локальный vector index поверх SQLite | Не pre-1.0 зависимость ядра; embeddings не источник истины |
+
+## 6. Метрики и проверяемые свойства
+
+Не измерять успех числом сообщений, токенов, файлов, коммитов или узлов графа. Основные:
+
+- verified knowledge gain (сколько утверждений/ограничений действительно установлено);
+- uncertainty reduction и hypothesis discrimination;
+- goal impact (связь с L1–L4);
+- evidence coverage (доля принятых выводов с проверяемыми основаниями);
+- recovery accuracy (новая сессия восстанавливает состояние/решение);
+- context loss (повторные задачи, потерянные решения/ограничения);
+- dependency freshness (обнаруженные stale и отсутствие ложных);
+- cost per verified result;
+- regression rate.
+
+## 7. Ближайшие конкретные задачи (следующий спринт)
+
+1. **P0 G1-MVP:** core-only Lean worker на DEF-11: source из CAS → pinned Lean → `#print axioms` → VerificationArtifact → acceptance by artifact id; planted-defect tests; отдельный CI job.
+2. **P0/G2-MVP:** fixtures v8/v10/v13→v14 + clean-DB rebuild + canonical digest; неизвестный формат fail-closed.
+3. **P0 Task Continuity:** один реальный native harness PoC: Main→Broker→worker→artifact→checkpoint→restart→continue; чтение/запись только через bound identity/capabilities.
+4. **P1 Goal Frontier:** включить цели следующего цикла в очередь; реализовать объяснимые кандидаты (impact/cost/risk/dependencies/acceptance) и `goal next` без ручной правки очереди.
+5. **P1 Memory:** decisions/negative results/constraints в ContextBundle + paging/cursor API; continuity benchmark 20–30 сценариев.
+6. **P1 Backup:** owner-approved backup основной БД и отдельный reconcile orphan CAS; restore drill на временном каталоге.
+7. **P2:** dependency_registry + разделение graph semantics; G3 fixtures/rights; schema v15.
+
+## 8. Открытые вопросы для владельца/следующего аудита
+
+- Кто является доверенным authority для waiver и acceptance в локальном single-operator контуре: Main, отдельный reviewer cabinet или владелец?
+- Какой минимальный набор native harness/операционной среды для первого end-to-end PoC на Windows 11?
+- Разрешать ли production backup основной БД сейчас и по какому каталогу/retention?
+- Нужен ли отдельный read-only/derived Graphiti worker или достаточно SQLite FTS/Graph V1 до первых реальных противоречий?
+- Какой бюджет/латентность допустимы для Lean/Mathlib CI перед первым scientific acceptance?

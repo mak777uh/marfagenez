@@ -72,37 +72,51 @@ public static partial class WorkbenchCli
         }
         var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var cas = Path.Combine(home, "cas");
-        var casEntries = new List<object>();
-        if (Directory.Exists(cas))
-        {
-            var outCas = Path.Combine(outputDir, "cas");
-            Directory.CreateDirectory(outCas);
-            foreach (var file in Directory.GetFiles(cas))
-            {
-                var name = Path.GetFileName(file);
-                if (name.Contains(".tmp-", StringComparison.Ordinal)) continue;
-                File.Copy(file, Path.Combine(outCas, name), overwrite: true);
-                casEntries.Add(new { file = name, size = new FileInfo(file).Length });
-            }
-        }
         var dbHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(backupDb))).ToLowerInvariant();
-        var head = QuerySingle(connection, "SELECT seq,hash FROM event ORDER BY seq DESC LIMIT 1", null);
-        var artifacts = QueryAll(connection, "SELECT sha256,size,kind FROM artifact ORDER BY created_at", null)
-            .Select(row => new { sha256 = (string)row[0]!, size = Convert.ToInt64(row[1]), kind = row[2] as string })
-            .ToList();
         var createdAt = Now();
-        var manifest = new
+        int schemaVersion;
+        int artifactCount;
+        int casFileCount;
+        using (var snapshot = OpenReadOnly(backupDb))
         {
-            format = "mzf-backup-v1",
-            created_at = createdAt,
-            source_db = connection.DataSource,
-            schema_version = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]),
-            database_sha256 = dbHash,
-            event_head = head is null ? null : new { seq = Convert.ToInt64(head[0]), hash = (string)head[1]! },
-            artifacts,
-            cas_files = casEntries
-        };
-        File.WriteAllText(Path.Combine(outputDir, "manifest.json"), JsonSerializer.Serialize(manifest, JsonOptions));
+            // Derive the manifest and CAS closure from the same read-only snapshot
+            // as the database. Reading event rows from the live connection could
+            // describe a later state than the database snapshot being backed up.
+            schemaVersion = Convert.ToInt32(QuerySingle(snapshot, "PRAGMA user_version", null)![0]);
+            var head = QuerySingle(snapshot, "SELECT seq,hash FROM event ORDER BY seq DESC LIMIT 1", null);
+            var artifacts = QueryAll(snapshot, "SELECT sha256,size,kind FROM artifact ORDER BY created_at", null)
+                .Select(row => new { sha256 = (string)row[0]!, size = Convert.ToInt64(row[1]), kind = row[2] as string })
+                .ToList();
+            var casEntries = new List<object>();
+            var outCas = Path.Combine(outputDir, "cas");
+            foreach (var artifact in artifacts)
+            {
+                RequireArtifactSha(artifact.sha256);
+                var sourceFile = Path.Combine(cas, artifact.sha256);
+                if (!File.Exists(sourceFile)) throw new InvalidDataException("artifact missing from live CAS during backup: " + artifact.sha256);
+                var sourceBytes = File.ReadAllBytes(sourceFile);
+                var actual = Convert.ToHexString(SHA256.HashData(sourceBytes)).ToLowerInvariant();
+                if (!string.Equals(actual, artifact.sha256, StringComparison.OrdinalIgnoreCase) || sourceBytes.LongLength != artifact.size)
+                    throw new InvalidDataException("artifact CAS hash/size mismatch during backup: " + artifact.sha256);
+                Directory.CreateDirectory(outCas);
+                File.Copy(sourceFile, Path.Combine(outCas, artifact.sha256), overwrite: true);
+                casEntries.Add(new { file = artifact.sha256, sha256 = artifact.sha256, size = artifact.size });
+            }
+            artifactCount = artifacts.Count;
+            casFileCount = casEntries.Count;
+            var manifest = new
+            {
+                format = "mzf-backup-v1",
+                created_at = createdAt,
+                source_db = connection.DataSource,
+                schema_version = schemaVersion,
+                database_sha256 = dbHash,
+                event_head = head is null ? null : new { seq = Convert.ToInt64(head[0]), hash = (string)head[1]! },
+                artifacts,
+                cas_files = casEntries
+            };
+            File.WriteAllText(Path.Combine(outputDir, "manifest.json"), JsonSerializer.Serialize(manifest, JsonOptions));
+        }
         using (var transaction = BeginWrite(connection))
         {
             using (var cmd = connection.CreateCommand())
@@ -117,7 +131,7 @@ public static partial class WorkbenchCli
             LogEvent(connection, "backup.created", JsonSerializer.Serialize(new { backup_dir = outputDir, database_sha256 = dbHash }), transaction);
             transaction.Commit();
         }
-        WriteJson(new { ok = true, backup = outputDir, database = backupDb, database_sha256 = dbHash, artifacts = artifacts.Count, cas_files = casEntries.Count, schema_version = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]) });
+        WriteJson(new { ok = true, backup = outputDir, database = backupDb, database_sha256 = dbHash, artifacts = artifactCount, cas_files = casFileCount, schema_version = schemaVersion });
         return 0;
     }
 

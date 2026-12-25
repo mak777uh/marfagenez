@@ -150,10 +150,14 @@ try
     Check("artifact path traversal rejected", Run("artifact", "verify", "../workbench.db", "--db", db) == 1);
     var backupDir = Path.Combine(root, "backup");
     var restoredDir = Path.Combine(root, "restored");
+    var orphanCasName = new string('f', 64);
+    Directory.CreateDirectory(Path.Combine(root, "cas"));
+    File.WriteAllText(Path.Combine(root, "cas", orphanCasName), "orphan");
     Check("backup", Run("backup", backupDir, "--db", db) == 0 && File.Exists(Path.Combine(backupDir, "manifest.json")));
+    Check("backup excludes orphan CAS", sha is not null && !File.Exists(Path.Combine(backupDir, "cas", orphanCasName)) && File.Exists(Path.Combine(backupDir, "cas", sha)));
     Check("health backup age", Contains(RunOut("health", "--db", db), "\"backup_age_hours\":") && !Contains(RunOut("health", "--db", db), "\"backup_age_hours\": null"));
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
-    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
+    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
     Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));

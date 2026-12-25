@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 176 Workbench + 60 role + 85 stress = 321 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 177 Workbench + 60 role + 85 stress = 322 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
 
 ## Исправлено в коде/скриптах
 
@@ -105,3 +105,10 @@
 - **G2:** migration fixtures v8/v10/v13→v14, legacy events, reordered/dropped columns, two definitions, deletion/tombstone, clean-DB rebuild + FK/integrity/digest comparison. `event replay --check` остаётся projection-consistency check.
 - **G3:** позитивные fixtures/live smoke arXiv/OpenAlex/DataCite; provider pipeline разделён лишь частично.
 - **F-07/F-15/F-21/F-22/F-23, waiver authentication, backup package/точка R4-06** — следующие gates; backup/очистку main DB без явного разрешения владельца не запускал.
+
+## Раунд 5 (архитектурный аудит + snapshot backup)
+
+- Backup теперь строит manifest, schema_version, event_head и CAS closure **из одного read-only snapshot БД**, а не смешивает snapshot с чтением live connection/копированием всего CAS-каталога; копируются только artifact-refs из snapshot, orphan CAS в пакет не попадает; restore проверяет snapshot/CAS/event chain. Добавлен тест `backup excludes orphan CAS`, обновлены restored-state проверки.
+- `verify`: 177 Workbench + 60 role + 85 stress = **322 PASS**; pilot smoke PASS; cold-start eval 6/6; default DB V1 = 0.
+- Внешний обзор архитектуры и подходов зафиксирован в [AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](../spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md): Goal Frontier, Task Journal/Organizational/Derived Memory, G1 real Lean worker (`lake check --paranoid`, artifact provenance), G2 clean-DB rebuild/fixtures, G3 rights/fixtures, dependency/freshness graph split, backup/ops, continuity eval, measured self-improvement и исследовательские PoC (Inspect AI, Graphiti, Snakemake/Nextflow patterns, Temporal patterns, RO-Crate/in-toto, etc.).
+- Принятые ограничения: не строить собственный agent runtime, не переходить на graph DB/микросервисы, не делать внешние проекты источником истины, не запускать production backup/очистку без владельца.
