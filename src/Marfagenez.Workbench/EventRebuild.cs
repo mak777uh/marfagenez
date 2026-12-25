@@ -40,6 +40,12 @@ public static partial class WorkbenchCli
             fkOff.ExecuteNonQuery();
         }
         var rebuiltRows = 0;
+        var rebuiltLinks = 0;
+        var skippedLinks = 0;
+        var v1ObjectKinds = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "mg_concept", "mg_assertion", "mg_proof", "sci_work", "sci_version", "sci_snapshot", "sci_passage", "sci_stance"
+        };
         using (var tx = BeginWrite(target))
         {
             foreach (var eventRow in events)
@@ -84,6 +90,48 @@ public static partial class WorkbenchCli
                 UpsertRebuiltRow(target, tx, table, columns, values);
                 rebuiltRows++;
             }
+            foreach (var eventRow in events)
+            {
+                if (!string.Equals(Convert.ToString(eventRow[1]), "object.link.added", StringComparison.Ordinal)) continue;
+                using var document = JsonDocument.Parse(Convert.ToString(eventRow[2])!);
+                var root = document.RootElement;
+                string Part(string name) => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+                var src = Part("src");
+                var dst = Part("dst");
+                var rel = Part("rel");
+                var id = Part("id");
+                var srcKind = src.Split(':', 2)[0];
+                var dstKind = dst.Split(':', 2)[0];
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(rel) || string.IsNullOrWhiteSpace(src) || string.IsNullOrWhiteSpace(dst) ||
+                    !v1ObjectKinds.Contains(srcKind) || !v1ObjectKinds.Contains(dstKind))
+                {
+                    skippedLinks++;
+                    continue;
+                }
+                try
+                {
+                    EnsureObjectById(target, tx, src);
+                    EnsureObjectById(target, tx, dst);
+                }
+                catch (ArgumentException)
+                {
+                    skippedLinks++;
+                    continue;
+                }
+                using var insertLink = target.CreateCommand();
+                insertLink.Transaction = tx;
+                insertLink.CommandText = "INSERT OR REPLACE INTO object_link(id,src_object_id,rel,dst_object_id,provenance_event_id,status,rationale,created_at) VALUES(@id,@src,@rel,@dst,@seq,@status,@rationale,@created)";
+                insertLink.Parameters.AddWithValue("@id", id);
+                insertLink.Parameters.AddWithValue("@src", src);
+                insertLink.Parameters.AddWithValue("@rel", rel);
+                insertLink.Parameters.AddWithValue("@dst", dst);
+                insertLink.Parameters.AddWithValue("@seq", eventRow[0] ?? DBNull.Value);
+                insertLink.Parameters.AddWithValue("@status", root.TryGetProperty("status", out var status) && status.ValueKind == JsonValueKind.String ? status.GetString() ?? "candidate" : "candidate");
+                insertLink.Parameters.AddWithValue("@rationale", root.TryGetProperty("rationale", out var rationale) && rationale.ValueKind == JsonValueKind.String ? rationale.GetString() ?? (object)DBNull.Value : DBNull.Value);
+                insertLink.Parameters.AddWithValue("@created", Convert.ToString(eventRow[5]) ?? Now());
+                insertLink.ExecuteNonQuery();
+                rebuiltLinks++;
+            }
             tx.Commit();
         }
         using (var fkOn = target.CreateCommand())
@@ -100,22 +148,37 @@ public static partial class WorkbenchCli
         var mismatches = RebuildGraphV1Tables.Where(t => !string.Equals(sourceSnapshots[t], targetSnapshots[t], StringComparison.Ordinal)).ToList();
         var sourceDigest = Sha256(string.Join("\n", RebuildGraphV1Tables.Select(t => t + ":" + sourceSnapshots[t])));
         var targetDigest = Sha256(string.Join("\n", RebuildGraphV1Tables.Select(t => t + ":" + targetSnapshots[t])));
+        const string v1KindsSql = "('mg_concept','mg_assertion','mg_proof','sci_work','sci_version','sci_snapshot','sci_passage','sci_stance')";
+        var sourceLinkSnapshot = JsonSerializer.Serialize(QueryAll(connection,
+            $"SELECT l.id,l.src_object_id,l.rel,l.dst_object_id,l.status,l.rationale FROM object_link l JOIN object_registry s ON s.object_id=l.src_object_id JOIN object_registry d ON d.object_id=l.dst_object_id WHERE s.kind IN {v1KindsSql} AND d.kind IN {v1KindsSql}", null)
+            .Select(r => JsonSerializer.Serialize(r.Select(v => v is DBNull ? null : v).ToArray())).OrderBy(x => x, StringComparer.Ordinal).ToList());
+        var targetLinkSnapshot = JsonSerializer.Serialize(QueryAll(target,
+            "SELECT id,src_object_id,rel,dst_object_id,status,rationale FROM object_link ORDER BY id", null)
+            .Select(r => JsonSerializer.Serialize(r.Select(v => v is DBNull ? null : v).ToArray())).OrderBy(x => x, StringComparer.Ordinal).ToList());
+        var linkMismatch = !string.Equals(sourceLinkSnapshot, targetLinkSnapshot, StringComparison.Ordinal);
+        var sourceLinkDigest = Sha256(sourceLinkSnapshot);
+        var targetLinkDigest = Sha256(targetLinkSnapshot);
         var ok = chainProblem is null && integrity is not null && string.Equals(Convert.ToString(integrity[0]), "ok", StringComparison.OrdinalIgnoreCase) &&
-            fkProblems.Count == 0 && mismatches.Count == 0 && string.Equals(sourceDigest, targetDigest, StringComparison.Ordinal);
+            fkProblems.Count == 0 && mismatches.Count == 0 && string.Equals(sourceDigest, targetDigest, StringComparison.Ordinal) && !linkMismatch;
         WriteJson(new
         {
             ok,
             target_db = targetPath,
             events = events.Count,
             graph_v1_rows = rebuiltRows,
+            object_links_rebuilt = rebuiltLinks,
+            object_links_skipped_non_v1 = skippedLinks,
             tables = RebuildGraphV1Tables.Length,
             source_digest = sourceDigest,
             target_digest = targetDigest,
             mismatches,
+            source_v1_link_digest = sourceLinkDigest,
+            target_v1_link_digest = targetLinkDigest,
+            object_link_mismatch = linkMismatch,
             event_chain_ok = chainProblem is null,
             integrity_ok = integrity is not null && string.Equals(Convert.ToString(integrity[0]), "ok", StringComparison.OrdinalIgnoreCase),
             foreign_key_problems = fkProblems.Count,
-            rebuild_scope = "Graph V1 tables from graph.v1.row events only; object_registry/object_link/legacy V0/Markdown projections are excluded"
+            rebuild_scope = "Graph V1 tables from graph.v1.row and object_link rows whose endpoints are V1 objects (registry rows recreated for those endpoints); non-V1 registry/link/legacy V0/Markdown projections are excluded"
         });
         return ok ? 0 : 1;
     }

@@ -336,6 +336,12 @@
 - В main DB цель `g-g1-mathlib` отмечена `done`: пилотные F-018/F-013/BirthDeath (7 declarations, 2 modules) проверены real Lean+leanchecker, external artifact replay и live CI (export→upload→replay) подтверждены. `goal next` возвращает `g-task-continuity`.
 - `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы, drift-check проходит. Оставшийся G1-хвост (более широкий библиотечный охват/Mathlib cache CI/семантический аудит формализации) зафиксирован в плане, не скрыт в done.
 
+## Раунд 44 (G2: object_link rebuild для V1 endpoints)
+
+- `event rebuild --to` теперь применяет `object.link.added` для ссылок, у которых обе стороны — V1 object kinds (`mg_concept/mg_assertion/mg_proof/sci_work/sci_version/sci_snapshot/sci_passage/sci_stance`): пересоздаёт их `object_registry` rows через `EnsureObject`, пишет `object_link` (id, endpoints, rel, status, rationale, provenance_event_id, created_at из event) и сверяет digest V1-link rows (id/src/rel/dst/status/rationale) с source; `object_link_mismatch` входит в `ok`.
+- Ссылки с V0 endpoints (goal/work_item/etc.) пропускаются и считаются в `object_links_skipped_non_v1`; non-V1 registry/link rows, legacy V0 и Markdown projections остаются вне rebuild scope. `created_at` ссылки берётся из event timestamp и в digest не входит (событие его не содержит).
+- Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 218 Workbench + 60 role + 85 stress = 363 PASS.
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
