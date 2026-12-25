@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 204 Workbench + 60 role + 85 stress = 349 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 205 Workbench + 60 role + 85 stress = 350 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -251,3 +251,8 @@
 
 - `math waiver revoke <id>` (explicit main cabinet): переводит `math_waiver_v1.status` в `revoked`, пишет row-event + `math.v1.waiver.revoked`; повторный revoke идемпотентен (`changed: false`). После revoke verification с неизвестными аксиомами отвергает waiver по status.
 - Тест `math waiver revoke` PASS; проверка: 204 Workbench + 60 role + 85 stress = 349 PASS.
+
+## Раунд 28 (accepted results memory)
+
+- ContextBundle включил секцию `accepted_results`: последние 10 принятых work_item (`status='done'`, `accepted_at IS NOT NULL`) с id, title, role, goal_id, result_ref, accepted_at; участвует в token-budget/tier/`--section`. Тест `context bundle accepted results` PASS (с generous budget).
+- Проверка: 205 Workbench + 60 role + 85 stress = 350 PASS.

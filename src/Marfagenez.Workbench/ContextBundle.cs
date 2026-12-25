@@ -28,6 +28,9 @@ public static partial class WorkbenchCli
         var decisions = QueryAll(connection,
             "SELECT id,context,decision,rationale,links,created_at FROM decision ORDER BY created_at DESC LIMIT 10", null)
             .Select(row => new { id = row[0], context = row[1], decision = row[2], rationale = row[3], links = row[4], created_at = row[5] }).ToList();
+        var acceptedResults = QueryAll(connection,
+            "SELECT id,title,role,goal_id,result_ref,accepted_at FROM work_item WHERE status='done' AND accepted_at IS NOT NULL ORDER BY accepted_at DESC LIMIT 10", null)
+            .Select(row => new { id = row[0], title = row[1], role = row[2], goal_id = row[3], result_ref = row[4], accepted_at = row[5] }).ToList();
         var cursor = Scalar(connection, "SELECT COALESCE(MAX(seq),0) FROM event");
         long? afterCursor = options.TryGetValue("after", out var rawAfter) && long.TryParse(rawAfter, out var parsedAfter) ? parsedAfter : null;
         object? mapDigest = null;
@@ -67,6 +70,7 @@ public static partial class WorkbenchCli
             ("inbox_unacked", "T1", inbox),
             ("checkpoints", "T1", checkpoints),
             ("decisions", "T1", decisions),
+            ("accepted_results", "T1", acceptedResults),
             ("graph_v1", "T1", graphV1),
             ("conflicts", "T1", conflicts),
             ("freshness_noncurrent", "T1", nonCurrentFreshness),
@@ -109,6 +113,7 @@ public static partial class WorkbenchCli
             ["inbox_unacked"] = selected.GetValueOrDefault("inbox_unacked"),
             ["checkpoints"] = selected.GetValueOrDefault("checkpoints"),
             ["decisions"] = selected.GetValueOrDefault("decisions"),
+            ["accepted_results"] = selected.GetValueOrDefault("accepted_results"),
             ["graph_v1"] = selected.GetValueOrDefault("graph_v1"),
             ["conflicts"] = selected.GetValueOrDefault("conflicts"),
             ["freshness_noncurrent"] = selected.GetValueOrDefault("freshness_noncurrent"),

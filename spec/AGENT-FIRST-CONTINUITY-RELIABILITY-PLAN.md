@@ -127,6 +127,7 @@ Human ↔ Main (native harness)
 ### Этап 4 — Organizational Memory & Context (P1)
 
 - [x] **ContextBundle memory (раунд 13):** секция `decisions` и submitted work добавлены в ContextBundle.
+- [x] **Accepted results memory (раунд 28):** секция `accepted_results` в ContextBundle (последние принятые work_item с result_ref/accepted_at).
 - [x] **Catch-up API (раунд 14):** `event list --after/--limit` и `context-bundle --after` (`events_since`) дают продолжение после курсора; paging по arbitrary `omitted_sections` и отдельная Derived/Organizational Memory модель остаются следующими шагами.
 - [x] **Section fetch (раунд 16):** `context-bundle --section <name>` позволяет запросить полную выбранную секцию отдельно от общего bundle; полный paging/cursor API для всех авторитетных таблиц остаётся.
 
