@@ -647,7 +647,7 @@ public static partial class WorkbenchCli
         if (!args[0].Equals("create", StringComparison.OrdinalIgnoreCase))
             return Unknown("cabinet " + args[0]);
         if (args.Count != 2) throw new ArgumentException("usage: cabinet create <name> [--role ROLE] [--workspace PATH] [--id ID]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "cab-" + Guid.NewGuid().ToString("N")[..8];
         var role = options.GetValueOrDefault("role") ?? "worker";
         var home = Path.GetDirectoryName(connection.DataSource) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -1577,6 +1577,9 @@ public static partial class WorkbenchCli
         if (args.Count != 1) throw new ArgumentException("usage: math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME]");
         RequireExplicitActor(connection, options);
         if (!options.ContainsKey("db")) throw new ArgumentException("--db is required for import commands; the default main DB is protected from bulk imports");
+        var targetDb = Path.GetFullPath(connection.DataSource ?? DefaultDbPath());
+        if (!options.ContainsKey("dry-run") && string.Equals(targetDb, Path.GetFullPath(DefaultDbPath()), StringComparison.OrdinalIgnoreCase) && !options.ContainsKey("allow-main-db"))
+            throw new InvalidOperationException("bulk import into the main Workbench DB is refused; use a temporary/separate DB (or explicit --allow-main-db only with owner approval)");
         var dir = Path.GetFullPath(args[0]);
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("kg directory not found: " + dir);
         var dryRun = options.ContainsKey("dry-run");

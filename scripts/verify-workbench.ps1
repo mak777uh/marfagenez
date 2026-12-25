@@ -31,6 +31,26 @@ Write-Host '[PASS] Workbench, role scenario and stress tests passed.'
 # CI has no C:\MarfagenezData, so the check is intentionally skipped there.
 $workbenchExe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
 $defaultDb = 'C:\MarfagenezData\workbench.db'
+
+# Exercise the real Graph V1 pilot importer against a disposable DB. This catches
+# drift between the importer and stricter ProofRecord/acceptance gates without
+# ever touching the owner's main DB.
+if (Test-Path -LiteralPath $workbenchExe -PathType Leaf) {
+    $pilotDir = Join-Path ([IO.Path]::GetTempPath()) ('mzf-pilot-smoke-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $pilotDir -Force | Out-Null
+    $previousActor = $env:MZF_ACTOR
+    try {
+        $pilotDb = Join-Path $pilotDir 'pilot.db'
+        & (Join-Path $RepoRoot 'scripts/import-graph-v1-pilot.ps1') -Db $pilotDb -Exe $workbenchExe | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Graph V1 pilot importer failed with exit code $LASTEXITCODE" }
+        & $workbenchExe event replay --check --db $pilotDb | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Graph V1 pilot event replay failed with exit code $LASTEXITCODE" }
+        Write-Host '[PASS] Graph V1 pilot importer smoke test.'
+    } finally {
+        $env:MZF_ACTOR = $previousActor
+        Remove-Item -LiteralPath $pilotDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
 if ((Test-Path -LiteralPath $workbenchExe) -and (Test-Path -LiteralPath $defaultDb)) {
     & $workbenchExe goal export-md --out (Join-Path $RepoRoot 'GOAL-QUEUE.md') --db $defaultDb --check | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "GOAL-QUEUE.md differs from Workbench DB projection" }

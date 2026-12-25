@@ -54,6 +54,7 @@ try
     Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
     Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
     Check("cabinet worker 2", Contains(RunOut("cabinet", "create", "Mathematician 2", "--role", "mathematician", "--id", "cab-math2", "--db", db), "cab-math2"));
+    Check("cabinet ghost actor rejected", Run("cabinet", "create", "Ghost", "--cabinet", "cab-nope", "--db", db) == 1);
     Check("msg sender mismatch rejected", Run("msg", "send", "cab-main", "hello", "--from", "cab-main", "--cabinet", "cab-math", "--db", db) == 1);
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
     Check("link add", Run("link", "add", "goal:g-root", "has_work", "work_item:w-test", "--db", db) == 0);
@@ -83,6 +84,7 @@ try
     Check("math proof add informal checked", Run("math", "proof", "add", "p-informal", "--target", "a-f018", "--kind", "informal", "--status", "checked", "--db", db) == 0);
     Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--db", db) == 1);
     Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
+    Check("math proof rejects note-only non-vacuity", Run("math", "proof", "add", "p-bad-witness", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"note\":\"not a witness\"}", "--db", db) == 1);
     Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
@@ -92,6 +94,7 @@ try
     Check("sci version same openalex second version", Run("sci", "version", "add", "v-c007-b", "--work", "w-c007", "--openalex", "W123", "--db", db) == 0);
     Check("sci snapshot add", Run("sci", "snapshot", "add", "snap-c007", "--provider", "crossref", "--retrieved-at", "2026-12-25T00:00:00Z", "--http-status", "200", "--db", db) == 0);
     Check("sci passage add", Run("sci", "passage", "add", "p-c007", "--work", "w-c007", "--version", "v-c007", "--snapshot", "snap-c007", "--locator-json", "{\"page\":1}", "--quote-original", "A short permitted quote", "--access-level", "fragment_read", "--db", db) == 0);
+    Check("sci passage requires snapshot", Run("sci", "passage", "add", "p-no-snapshot", "--work", "w-c007", "--version", "v-c007", "--locator-json", "{\"page\":1}", "--quote-original", "No snapshot quote", "--db", db) == 1);
     Check("sci passage verify", Contains(RunOut("sci", "passage", "verify", "p-c007", "--db", db), "\"quote_hash_ok\": true"));
     Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);
     Check("sci stance add", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "mentions", "--rationale", "candidate only", "--db", db) == 0);
@@ -146,6 +149,8 @@ try
     Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     Check("sci provider malformed rejected", Run("sci", "provider", "fetch", "snap-provider-bad-json", "--provider", "crossref", "--id", "x", "--file", badProviderFixture, "--db", db) == 1);
+    Check("sci provider store-raw requires rights basis", Run("sci", "provider", "fetch", "snap-provider-no-rights", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--db", db) == 1);
+    Check("sci provider store raw explicit", Contains(RunOut("sci", "provider", "fetch", "snap-provider-raw", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--rights-basis", "public metadata license", "--db", db), "\"raw_stored_in_cas\": true"));
     Check("sci provider invalid rejected", Run("sci", "provider", "fetch", "snap-provider-bad", "--provider", "nope", "--id", "x", "--file", crossrefFixture, "--db", db) == 1);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));

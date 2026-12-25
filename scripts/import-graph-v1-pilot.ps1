@@ -1,10 +1,12 @@
 param(
     [string]$Db = '',
-    [string]$Exe = (Join-Path $PSScriptRoot '..\src\Marfagenez.Workbench\bin\Release\net10.0\win-x64\Marfagenez.Workbench.exe')
+    [string]$Exe = (Join-Path $PSScriptRoot '..\src\Marfagenez.Workbench\bin\Release\net10.0\win-x64\Marfagenez.Workbench.exe'),
+    [switch]$AllowMainDb
 )
 
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($Db)) { throw 'Pass -Db explicitly. The main Workbench DB is intentionally protected from pilot/test imports.' }
+if (-not $AllowMainDb -and [string]::Equals([IO.Path]::GetFullPath($Db), [IO.Path]::GetFullPath('C:\MarfagenezData\workbench.db'), [StringComparison]::OrdinalIgnoreCase)) { throw 'Refusing bulk pilot import into the main Workbench DB without explicit owner approval (-AllowMainDb).' }
 $env:MZF_ACTOR = 'system'
 $repo = Split-Path $PSScriptRoot -Parent
 $sources = @{
@@ -20,6 +22,7 @@ foreach ($item in $sources.GetEnumerator()) {
     $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $item.Value) { throw "source hash mismatch for $($item.Key): $actual" }
 }
+$manifestSha = (Get-FileHash -LiteralPath (Join-Path $repo 'pilots\f018-f013-lean\lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
 
 function Invoke-Mzf {
     param([string[]]$Arguments)
@@ -31,9 +34,9 @@ function Invoke-Mzf {
 Invoke-Mzf @('math', 'concept', 'add', 'pilot-def11', '--label', 'Organization (COT)', '--summary', 'Selected DEF-11 core pilot') | Out-Null
 Invoke-Mzf @('math', 'assertion', 'add', 'pilot-def11-definition', '--kind', 'definition', '--statement', 'A set is an organization when it is closed and self-maintaining.', '--concept', 'pilot-def11', '--context', '{"source":"DEF-11","source_sha256":"d48b149d"}') | Out-Null
 Invoke-Mzf @('math', 'assertion', 'add', 'pilot-f018', '--kind', 'theorem', '--statement', 'Two linear channels have response exponent 1; the m=2 value of 1/(m+1) is 1/3.', '--context', '{"source":"F-018 + corrected C-007","legacy_epistemic":"not_inherited"}') | Out-Null
-Invoke-Mzf @('math', 'proof', 'add', 'pilot-f018-proof', '--target', 'pilot-f018', '--kind', 'lean', '--status', 'checked', '--toolchain', '4.35.0', '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--source-sha', '146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec', '--command', 'lake build', '--axioms', 'propext,Classical.choice,Quot.sound', '--checker-kind', 'leanchecker') | Out-Null
+Invoke-Mzf @('math', 'proof', 'add', 'pilot-f018-proof', '--target', 'pilot-f018', '--kind', 'lean', '--status', 'checked', '--toolchain', '4.35.0', '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--manifest-sha', $manifestSha, '--source-sha', '146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec', '--command', 'lake build', '--axioms', 'propext,Classical.choice,Quot.sound', '--non-vacuity', '{"witness":"pilot-fixture"}', '--checker-kind', 'leanchecker') | Out-Null
 Invoke-Mzf @('math', 'assertion', 'add', 'pilot-f013', '--kind', 'proposition', '--statement', 'Birth-death geometric stationary/median lemmas under rho<1, +-1 steps and a reflecting lower wall.', '--context', '{"source":"F-013","assumptions":"explicit; no legacy status inherited"}') | Out-Null
-Invoke-Mzf @('math', 'proof', 'add', 'pilot-f013-proof', '--target', 'pilot-f013', '--kind', 'lean', '--status', 'checked', '--toolchain', '4.35.0', '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--source-sha', 'e9cdf920c9321885375d84e89af3cf940ab15b7808e4fe51b9d1d653fc4558f0', '--command', 'lake build', '--axioms', 'propext,Classical.choice,Quot.sound', '--checker-kind', 'leanchecker') | Out-Null
+Invoke-Mzf @('math', 'proof', 'add', 'pilot-f013-proof', '--target', 'pilot-f013', '--kind', 'lean', '--status', 'checked', '--toolchain', '4.35.0', '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--manifest-sha', $manifestSha, '--source-sha', 'e9cdf920c9321885375d84e89af3cf940ab15b7808e4fe51b9d1d653fc4558f0', '--command', 'lake build', '--axioms', 'propext,Classical.choice,Quot.sound', '--non-vacuity', '{"witness":"pilot-fixture"}', '--checker-kind', 'leanchecker') | Out-Null
 Invoke-Mzf @('sci', 'work', 'add', 'pilot-l042', '--title', 'Chemical Organisation Theory', '--type', 'paper', '--year', '2007', '--locator', 'doi:10.1007/s11538-006-9130-8') | Out-Null
 Invoke-Mzf @('sci', 'version', 'add', 'pilot-l042-v1', '--work', 'pilot-l042', '--doi', '10.1007/s11538-006-9130-8', '--license', 'metadata-only; PDF not stored') | Out-Null
 Invoke-Mzf @('sci', 'snapshot', 'add', 'pilot-l042-snapshot', '--provider', 'crossref', '--retrieved-at', '2026-12-25T00:00:00Z', '--http-status', '200', '--payload', '{"scope":"metadata only; no full text stored"}') | Out-Null

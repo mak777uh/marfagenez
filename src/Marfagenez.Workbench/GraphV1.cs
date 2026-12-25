@@ -234,7 +234,7 @@ public static partial class WorkbenchCli
             if (!IsSha256Hex(sourceSha)) throw new ArgumentException("--source-sha must be a 64-character SHA-256 hex digest");
             if (!string.IsNullOrWhiteSpace(mathlibRev) && !IsSha256Hex(manifestSha))
                 throw new ArgumentException("--manifest-sha must be a 64-character SHA-256 hex digest when using Mathlib");
-            if (!IsNonVacuousJson(nonVacuityJson)) throw new ArgumentException("--non-vacuity must be a non-empty JSON object/array with a non-empty witness");
+            if (!IsNonVacuousJson(nonVacuityJson)) throw new ArgumentException("--non-vacuity must be a JSON object with a non-empty witness or example field");
             if (!WaiverAcceptable(waiverJson)) throw new ArgumentException("--axiom-waiver must be null or an object with non-empty actor, rationale and scope");
         }
         var resultJson = options.GetValueOrDefault("result-json") ?? "{}";
@@ -504,7 +504,7 @@ public static partial class WorkbenchCli
     private static int SciPassageCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 2 && args[0] == "verify") return SciPassageVerify(connection, args[1]);
-        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--snapshot SNAP] [--source-sha SHA]");
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --snapshot SNAP --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--source-sha SHA]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
         var work = options.GetValueOrDefault("work") ?? throw new ArgumentException("--work is required");
@@ -512,8 +512,8 @@ public static partial class WorkbenchCli
         var versionWork = QuerySingle(connection, "SELECT work_id FROM sci_work_version_v1 WHERE version_id=@id", cmd => cmd.Parameters.AddWithValue("@id", version));
         if (versionWork is null) throw new ArgumentException("version not found: " + version);
         if (!string.Equals(Convert.ToString(versionWork[0]), work, StringComparison.Ordinal)) throw new ArgumentException("version does not belong to work");
-        var snapshot = options.GetValueOrDefault("snapshot");
-        if (snapshot is not null && Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
+        var snapshot = options.GetValueOrDefault("snapshot") ?? throw new ArgumentException("--snapshot is required for V1 evidence passages");
+        if (Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
             throw new ArgumentException("snapshot not found: " + snapshot);
         var locator = options.GetValueOrDefault("locator-json") ?? throw new ArgumentException("--locator-json is required");
         EnsureJson(locator, "--locator-json");
@@ -725,7 +725,8 @@ public static partial class WorkbenchCli
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
             if (root.ValueKind == JsonValueKind.Object)
-                return root.EnumerateObject().Any(property => JsonValueNonEmpty(property.Value));
+                return root.EnumerateObject().Any(property =>
+                    (property.NameEquals("witness") || property.NameEquals("example")) && JsonValueNonEmpty(property.Value));
             if (root.ValueKind == JsonValueKind.Array)
                 return root.EnumerateArray().Any(JsonValueNonEmpty);
             return JsonValueNonEmpty(root);

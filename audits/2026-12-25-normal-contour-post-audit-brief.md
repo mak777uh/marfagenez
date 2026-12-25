@@ -1,6 +1,6 @@
 # Следующий аудит Normal Contour: вопросы после hardening
 
-**Snapshot:** ветка [`plan/agent-first-20261224`](https://github.com/mak777uh/marfagenez/tree/plan/agent-first-20261224) / `master` после исправлений по предыдущему аудиту; базовый hardening commit — [`d943e7c8508bf02cafd6c74d3bcc6bd8a294107b`](https://github.com/mak777uh/marfagenez/commit/d943e7c8508bf02cafd6c74d3bcc6bd8a294107b), затем раунд 2 по второму аудиту. **Проверка на локальной Windows-машине:** `./run.ps1 verify` → exit 0, **169 Workbench + 60 role + 85 stress = 314 PASS**; cold-start eval после правки бюджета — **6/6**. Основной DB `C:\MarfagenezData\workbench.db` по-прежнему имеет **0 строк** во всех V1 MathGraph/SciGraph-таблицах. Актуальные фиксы и открытые остатки — в [ответе на аудит](2026-12-25-normal-contour-audit-response.md).
+**Snapshot:** ветка [`plan/agent-first-20261224`](https://github.com/mak777uh/marfagenez/tree/plan/agent-first-20261224) / `master` после исправлений по предыдущим аудитам; базовый hardening commit — [`d943e7c8508bf02cafd6c74d3bcc6bd8a294107b`](https://github.com/mak777uh/marfagenez/commit/d943e7c8508bf02cafd6c74d3bcc6bd8a294107b), затем раунды 2–3. **Проверка на локальной Windows-машине:** `./run.ps1 verify` → exit 0, **174 Workbench + 60 role + 85 stress = 319 PASS** (включая smoke-тест пилотного импортёра на временной БД); cold-start eval после правки бюджета — **6/6**. Основной DB `C:\MarfagenezData\workbench.db` по-прежнему имеет **0 строк** во всех V1 MathGraph/SciGraph-таблицах. Актуальные фиксы и открытые остатки — в [ответе на аудит](2026-12-25-normal-contour-audit-response.md).
 
 **Предыдущие материалы:** [подробный исходный бриф](2026-12-25-normal-contour-closeout-audit-brief.md), [ответ на findings](2026-12-25-normal-contour-audit-response.md), [closeout](../reports/2026-12-25-normal-contour-closeout.md). Этот файл — не повтор аудита, а список конкретных вопросов к следующей проверке после исправлений.
 
@@ -48,7 +48,7 @@
 ### 2.6. Что осталось deferred / как честно классифицировать
 
 15. F-07 auto-stale/retraction, F-12 stance lifecycle/target resolution, F-13 acceptance revision binding, F-15 CHECK constraints, F-16 legacy marking, F-19 two-phase backup, F-20 event-sourced registry, F-21 FK/locator validation, F-22 result_ref resolution, F-23 impact direction. Проверить, что ни один из этих пунктов не спрятан как «done» в актуальных доках; предложить, какие пометить `deferred`, `partial` или `out-of-scope`.
-16. `run.ps1 verify` (306 PASS) не запускает Lean-пилоты и не собирает Mathlib; cold-start eval 6/6 — отдельный скрипт после правки бюджета 4000; scored coding-agent benchmark только preregistered. Достаточно ли этого для текущего closeout-заявления или нужны CI/Playwright/Lean jobs?
+16. `run.ps1 verify` (319 PASS, включая pilot importer smoke) не запускает Lean-пилоты/сборку Mathlib; cold-start eval 6/6 — отдельный скрипт после правки бюджета 4000; scored coding-agent benchmark только preregistered. Достаточно ли этого для текущего closeout-заявления или нужны CI/Playwright/Lean jobs?
 
 ## 3. Как проверить
 

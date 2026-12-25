@@ -143,13 +143,12 @@ public static partial class WorkbenchCli
         var mismatches = new List<object>();
         foreach (var table in graphTables)
         {
-            var columns = QueryAll(connection, "SELECT name FROM pragma_table_info(@table)", cmd => cmd.Parameters.AddWithValue("@table", table))
-                .Select(row => Convert.ToString(row[0])!).ToList();
+            var columns = ReadTableColumns(connection, table);
             var currentRows = QueryAll(connection, $"SELECT * FROM {table}", null).Select(row =>
             {
                 var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
                 for (var index = 0; index < columns.Count; index++)
-                    mapped[columns[index]] = row[index] is DBNull ? null : row[index];
+                    mapped[columns[index].Name] = row[index] is DBNull ? null : row[index];
                 return CanonicalReplayRow(mapped, columns);
             }).OrderBy(text => text, StringComparer.Ordinal).ToList();
             var eventsRows = replayedRows[table].Values.Select(mapped =>
@@ -158,7 +157,7 @@ public static partial class WorkbenchCli
                 {
                     mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
                     var values = JsonSerializer.Deserialize<object?[]>(legacyJson) ?? Array.Empty<object?>();
-                    for (var index = 0; index < columns.Count && index < values.Length; index++) mapped[columns[index]] = values[index];
+                    for (var index = 0; index < columns.Count && index < values.Length; index++) mapped[columns[index].Name] = values[index];
                 }
                 return CanonicalReplayRow(mapped, columns);
             }).OrderBy(text => text, StringComparer.Ordinal).ToList();
@@ -198,7 +197,7 @@ public static partial class WorkbenchCli
             columns[index] = reader.GetName(index);
             values[index] = reader.IsDBNull(index) ? null : reader.GetValue(index);
         }
-        LogEvent(connection, "graph.v1.row", JsonSerializer.Serialize(new { table, key = keyText, columns, row = values }), transaction);
+        LogEvent(connection, "graph.v1.row", JsonSerializer.Serialize(new { table, key = keyText, columns, row = values, schema_version = CurrentSchemaVersion }), transaction);
     }
 
     private static object? JsonElementToValue(JsonElement element) => element.ValueKind switch
@@ -211,10 +210,32 @@ public static partial class WorkbenchCli
         _ => element.GetRawText()
     };
 
-    private static string CanonicalReplayRow(Dictionary<string, object?> row, List<string> columns)
+    private static List<(string Name, object? DefaultValue)> ReadTableColumns(SqliteConnection connection, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name,dflt_value FROM pragma_table_info(@table) ORDER BY cid";
+        command.Parameters.AddWithValue("@table", table);
+        using var reader = command.ExecuteReader();
+        var columns = new List<(string Name, object? DefaultValue)>();
+        while (reader.Read())
+            columns.Add((reader.GetString(0), ParseDefault(reader.IsDBNull(1) ? null : Convert.ToString(reader.GetValue(1)))));
+        return columns;
+    }
+
+    private static object? ParseDefault(string? raw)
+    {
+        if (raw is null || raw.Equals("NULL", StringComparison.OrdinalIgnoreCase)) return null;
+        if (raw.Length >= 2 && raw[0] == '\'' && raw[^1] == '\'') return raw[1..^1].Replace("''", "'", StringComparison.Ordinal);
+        if (long.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var integer)) return integer;
+        if (double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)) return number;
+        return raw;
+    }
+
+    private static string CanonicalReplayRow(Dictionary<string, object?> row, List<(string Name, object? DefaultValue)> columns)
     {
         var sorted = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var column in columns) sorted[column] = row.TryGetValue(column, out var value) ? value : null;
+        foreach (var column in columns)
+            sorted[column.Name] = row.TryGetValue(column.Name, out var value) ? value : column.DefaultValue;
         return JsonSerializer.Serialize(sorted);
     }
 }

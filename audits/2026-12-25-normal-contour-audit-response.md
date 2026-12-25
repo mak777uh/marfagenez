@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ — commit с post-audit hardening. **Проверка после исправлений:** см. `run.ps1 verify` в текущем HEAD; ожидаемо 161 Workbench + 60 role + 85 stress = 306 PASS. Основной DB остаётся без V1-научных строк; Lean-пилоты не пересобирались в этом раунде.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 174 Workbench + 60 role + 85 stress = 319 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
 
 ## Исправлено в коде/скриптах
 
@@ -30,7 +30,7 @@
 |---|---|---|
 | F-07 automatic stale propagation | **deferred** | freshness остаётся manual set/check; документация/notes теперь явно это говорит. Нужен отдельный runtime gate. |
 | F-12 stance lifecycle/target resolution | deferred | `sci stance` остаётся candidate-only; JSON delta validation минимальна; ID-резолв target — следующий контракт. |
-| F-13 acceptance revision binding | deferred | `math_acceptance_v1` пока не хранит revision_id; нужна миграция и invalidation policy. |
+| F-13 acceptance revision binding | fixed (partial) | миграция v14: acceptance хранит `revision_no`/`content_sha256`, proof — target revision; `revise` отзывает активные acceptance. Automatic invalidation of downstream dependents remains F-07 deferred. |
 | F-15 status CHECK constraints | deferred | lifecycle/review_status в V1 таблицах без CHECK; CLI пишет литералы; schema hardening — отдельная миграция. |
 | F-19 two-phase backup | accepted as semantic boundary | backup_state отражает последний backup линии; restore не содержит отметки себя. Полный two-phase backup — следующий слой. |
 | F-20 object registry event-sourcing | accepted boundary | registry всё ещё lazy cache, не event-sourced; replay явно его не восстанавливает. |
@@ -50,7 +50,7 @@
 
 Дополнительно исправлено:
 
-- **Q1 strict proof:** source SHA и manifest SHA валидируются как 64-hex; `--core-only` персистится в `math_proof_v1.core_only` и проверяется в acceptance; `non_vacuity_json` требует непустой semantic witness, а не просто non-null; `axiom_waiver_json` требует объект с `actor`, `rationale`, `scope`, а неизвестные axioms покрываются явным списком `axioms`; `Lean.ofReduceBool`/`Lean.ofReduceNat` заблокированы как `sorryAx`. `math accept proof` теперь проходит тот же strict Lean predicate. Revision target хранится в proof (`target_revision_no`, `target_content_sha256`).
+- **Q1 strict proof:** source SHA и manifest SHA валидируются как 64-hex; `--core-only` персистится в `math_proof_v1.core_only` и проверяется в acceptance; `non_vacuity_json` теперь требует JSON-объект с непустым `witness` или `example` (это структурная, не семантическая проверка); `axiom_waiver_json` требует объект с `actor`, `rationale`, `scope`, а неизвестные axioms покрываются явным списком `axioms`; `Lean.ofReduceBool`/`Lean.ofReduceNat` заблокированы как `sorryAx`. `math accept proof` теперь проходит тот же strict Lean predicate. Revision target хранится в proof (`target_revision_no`, `target_content_sha256`). Это по-прежнему декларативный metadata gate без фактического выполнения Lean/checker.
 - **Q2 revision-bound acceptance:** миграция v14 добавляет `math_acceptance_v1.revision_no/content_sha256`; `math assertion revise` помечает активные acceptance как `revoked_at`, пишет обновлённые acceptance row-events; повторное принятие старого proof отвергается (negative test). Старые acceptance остаются историей.
 - **Q3 definitions:** добавлена команда `math definition add <assertion> <concept>`; тест на две definitions; replay использует composite key, а `|` в composite key экранируется.
 - **Q7 provider raw:** по умолчанию сырой ответ **не пишется** в CAS; хранится только hash + extracted metadata. Полный raw — только с явным `--store-raw`; `artifact_ref` тогда заполняется. Добавлен pre-read size limit для file и `MaxResponseContentBufferSize` для HTTP.
@@ -64,3 +64,24 @@
 - Q8 provider live/фикстуры: Crossref live-smoked; OpenAlex/arXiv/DataCite static-only, позитивные fixtures не добавлены.
 - Q9 L-042 passage/source-text verification — deferred.
 - F-07/F-12/F-15/F-16/F-19/F-20/F-21/F-22/F-23 и Lean CI (Q16) — deferred/следующий reliability gate. Перед первым реальным scientific acceptance нужен Lean/checker execution job с artifact provenance.
+
+## Раунд 3 (третий аудит)
+
+**Проверка:** `run.ps1 verify` → 174 Workbench + 60 role + 85 stress = 319 PASS; добавлен smoke-тест пилотного импортёра на временной БД и replay этой БД; cold-start eval 6/6; default V1 = 0 строк.
+
+Исправлено:
+
+- **Pilot importer drift:** `scripts/import-graph-v1-pilot.ps1` теперь передаёт фактический SHA-256 `lake-manifest.json`, `--manifest-sha` и `--non-vacuity` для обоих Mathlib proof; `scripts/verify-workbench.ps1` запускает импортёр на disposable temp DB и проверяет `event replay --check`. CI/local verify больше не пропустят такую несовместимость.
+- **Cabinet bootstrap guard:** `cabinet create` использует DB-aware overload; ghost `--cabinet` отвергается (bootstrap идёт через `--system`/env system); добавлен negative test.
+- **Main DB import guard:** `math import-kg` и пилотный скрипт отказывают при целевом пути основного DB (сравнение нормализованного пути), без явного `--allow-main-db`/`-AllowMainDb`; hash/agent guard не заменяет проверку пути.
+- **EvidencePassage snapshot:** `sci passage add` теперь требует `--snapshot` и проверяет существование snapshot; добавлен negative test.
+- **Raw provider rights:** `--store-raw` требует явный непустой `--rights-basis` и сохраняет его в payload snapshot; без него команда падает; добавлены negative и explicit-positive tests.
+- **Replay migration default:** `CanonicalReplayRow` при отсутствующей в старом row-event колонке подставляет `dflt_value` из `pragma_table_info`, а не только null; `graph.v1.row` пишет `schema_version`; это устраняет ложный drift для `NOT NULL DEFAULT 0` при обновлении со старой схемы (полный fixture-набор миграций всё ещё нужно добавить).
+- **Документация:** README обновлён с 234 до актуальных 319 PASS; план больше не называет legacy V0 read-only, а говорит, что часть старых CLI-команд ещё пишет в него.
+
+Остаётся открытым (не overclaim):
+
+- **G1 checker provenance:** strict gate — метаданные; реальный Lean/checker execution job с source hash, toolchain, manifest, `#print axioms`, exit code и CAS-артефактом не реализован. До первого реального scientific acceptance он обязателен.
+- **G2 replay migration fixtures:** default теперь обрабатывается, но fixtures старой схемы → новой, reordered legacy events, dropped columns и composite-key replay с двумя definitions нужно добавить отдельным тестом; clean-DB rebuild не реализован (`event replay` — projection consistency check).
+- **G3 providers:** положительные fixtures и live-smoke для OpenAlex/arXiv/DataCite; `doi:` prefix добавлен в OpenAlex normalization, но live не проверен.
+- **Прочее:** waiver actor не аутентифицирован; `--core-only` — декларация; L-042 source-text verification deferred; default DB по-прежнему имеет 1 orphan CAS и no backup (`warn`), backup/чистка не запускались.
