@@ -9,6 +9,17 @@ public static partial class WorkbenchCli
 
     private static int SciRightsCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
+        if (args.Count == 1 && args[0] == "list")
+        {
+            var rows = QueryAll(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at FROM sci_rights_record_v1 ORDER BY approved_at", null);
+            WriteJson(rows.Select(r => new
+            {
+                rights_id = r[0], source = r[1], content_type = r[2], licence_uri = r[3],
+                permission_reference = r[4], ownership_basis = r[5], scope = r[6],
+                approved_by = r[7], approved_at = r[8], expires_at = r[9]
+            }).ToList());
+            return 0;
+        }
         if (args.Count == 2 && args[0] == "show")
         {
             var shown = QuerySingle(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]))
@@ -22,7 +33,7 @@ public static partial class WorkbenchCli
             return 0;
         }
         if (args.Count != 2 || args[0] != "add")
-            throw new ArgumentException("usage: sci rights add <rights-id> --source SRC --content-type metadata|abstract|excerpt|full_text|pdf --scope TEXT [--licence-uri URI] [--permission-reference TEXT] [--ownership-basis TEXT] [--expires-at ISO] | sci rights show <rights-id>");
+            throw new ArgumentException("usage: sci rights add <rights-id> --source SRC --content-type metadata|abstract|excerpt|full_text|pdf --scope TEXT [--licence-uri URI] [--permission-reference TEXT] [--ownership-basis TEXT] [--expires-at ISO] | sci rights show <rights-id> | sci rights list");
         RequireMainCabinetForAcceptance(connection, options);
         var id = args[1];
         var source = options.GetValueOrDefault("source") ?? throw new ArgumentException("--source is required");

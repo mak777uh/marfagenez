@@ -342,6 +342,10 @@
 - Ссылки с V0 endpoints (goal/work_item/etc.) пропускаются и считаются в `object_links_skipped_non_v1`; non-V1 registry/link rows, legacy V0 и Markdown projections остаются вне rebuild scope. `created_at` ссылки берётся из event timestamp и в digest не входит (событие его не содержит).
 - Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 218 Workbench + 60 role + 85 stress = 363 PASS.
 
+## Раунд 45 (RightsRecord visibility)
+
+- Добавлена команда `sci rights list` (все rights records с source, content_type, licence/permission/ownership, scope, approved_by/at, expires_at); тест `sci rights add/show` расширен проверкой list. Это audit visibility поверх уже существующего enforcement в `--store-raw` и `sci passage verify --source-file`.
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
