@@ -240,6 +240,8 @@ try
     Check("math proof verify writes artifact", Contains(verifiedProofOutput, "\"artifact_sha256\":"));
     var verifiedProofArtifact = ExtractJsonString(verifiedProofOutput, "artifact_sha256");
     Check("math proof replay artifact", verifiedProofArtifact is not null && Run("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", verifyProject, "--db", db) == 0 && Contains(RunOut("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", verifyProject, "--db", db), "\"axioms_match\": true"));
+    Check("math proof replay rejects missing artifact", Run("math", "proof", "replay-artifact", new string('0', 64), "--project", verifyProject, "--db", db) == 1);
+    Check("math proof replay rejects wrong project", verifiedProofArtifact is not null && Run("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", Path.Combine(FindRepoRoot(), "pilots", "f018-f013-lean"), "--db", db) == 1);
     Check("math acceptance requires approved formalization", Run("math", "accept", "assertion", "a-f018", "--rationale", "missing formalization", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math formalization add", Run("math", "formalization", "add", "f-f018", "--assertion", "a-f018", "--formal-statement", "Two linear channels have exponent 1", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--mapping-kind", "proves", "--db", db) == 0);
     Check("math formalization review", Run("math", "formalization", "review", "f-f018", "--status", "approved", "--rationale", "mapping reviewed", "--cabinet", "cab-main", "--db", db) == 0);

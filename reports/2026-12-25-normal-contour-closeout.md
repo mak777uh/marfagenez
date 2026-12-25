@@ -11,7 +11,7 @@
 ## Verification evidence
 
 - `./run.ps1 verify` → **exit 0**.
-- **213 Workbench + 60 role + 85 stress = 358 PASS** (adds `math proof replay-artifact` real Lean CAS replay to envelope validation, accepted-results memory, waiver revoke, migration fixtures, real Lean def11, `event rebuild --to`, ContextBundle, providers, RightsRecord and source-text checks).
+- **215 Workbench + 60 role + 85 stress = 360 PASS** (adds artifact replay negative tests to the earlier real Lean CAS replay, envelope validation, memory, waiver, migrations, rebuild, providers, RightsRecord and source-text checks).
 - `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
 - Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
 - Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).

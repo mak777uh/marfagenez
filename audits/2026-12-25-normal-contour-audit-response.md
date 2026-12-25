@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 213 Workbench + 60 role + 85 stress = 358 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 215 Workbench + 60 role + 85 stress = 360 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -315,4 +315,9 @@
 
 - `Medium.geom_dist_sums_to_one` на `BirthDeath.lean` / module `BirthDeath` — **PASS**: `lake build` + `#print axioms` + `leanchecker BirthDeath`, axioms `[propext, Classical.choice, Quot.sound]`, artifact `a9412a7ba867ee8c4ef6715fb45b901e9f39b1cf0c6f8b03c920c6b5f843baef`, elapsed ~101s.
 - `scripts/smoke-mathlib-proof.ps1` теперь поддерживает targets `f018`, `f013`, `birthdeath`, `all`; на этом наборе подтверждены declarations в двух module: `ChannelExponents` и `BirthDeath`.
+
+## Раунд 40 (artifact replay negative cases)
+
+- Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
+- Проверка: 215 Workbench + 60 role + 85 stress = 360 PASS.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
