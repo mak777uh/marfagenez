@@ -1452,6 +1452,7 @@ public static partial class WorkbenchCli
             "assertion" => MathAssertionCommand(connection, args.Skip(1).ToList(), options),
             "definition" => MathDefinitionCommand(connection, args.Skip(1).ToList(), options),
             "formalization" => MathFormalizationCommand(connection, args.Skip(1).ToList(), options),
+            "waiver" => MathWaiverCommand(connection, args.Skip(1).ToList(), options),
             "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
             "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
             "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
@@ -2331,7 +2332,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 16;
+    private const int CurrentSchemaVersion = 17;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2632,6 +2633,29 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 16;
+        }
+        if (version < 17)
+        {
+            AddColumnIfMissing(connection, transaction, "math_proof_v1", "created_by", "TEXT");
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS math_waiver_v1(
+                        waiver_id TEXT PRIMARY KEY,
+                        proof_id TEXT NOT NULL REFERENCES math_proof_v1(proof_id),
+                        requested_by TEXT,
+                        approver TEXT NOT NULL,
+                        axioms_json TEXT NOT NULL,
+                        scope TEXT NOT NULL,
+                        rationale TEXT NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'approved' CHECK(status IN ('approved','revoked')),
+                        created_at TEXT NOT NULL,
+                        expires_at TEXT);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 17;
         }
         using (var cmd = connection.CreateCommand())
         {

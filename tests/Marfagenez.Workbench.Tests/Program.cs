@@ -115,6 +115,7 @@ try
     Check("math acceptance requires approved formalization", Run("math", "accept", "assertion", "a-f018", "--rationale", "missing formalization", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math formalization add", Run("math", "formalization", "add", "f-f018", "--assertion", "a-f018", "--formal-statement", "Two linear channels have exponent 1", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--mapping-kind", "proves", "--db", db) == 0);
     Check("math formalization review", Run("math", "formalization", "review", "f-f018", "--status", "approved", "--rationale", "mapping reviewed", "--cabinet", "cab-main", "--db", db) == 0);
+    Check("math waiver add/list", Run("math", "waiver", "add", "w-informal", "--proof", "p-informal", "--axioms", "Test.axiom", "--scope", "fixture only", "--rationale", "explicit review", "--cabinet", "cab-main", "--db", db) == 0 && Contains(RunOut("math", "waiver", "list", "--db", db), "w-informal"));
     Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math acceptance rejects system bypass", Run("math", "accept", "assertion", "a-f018", "--rationale", "system bypass", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--cabinet", "cab-main", "--db", db) == 0);

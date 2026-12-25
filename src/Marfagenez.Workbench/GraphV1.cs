@@ -246,7 +246,7 @@ public static partial class WorkbenchCli
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO math_proof_v1(proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,axioms_json,result_json,created_at,mathlib_rev,toolchain_manifest_sha256,checker_kind,checker_version,axiom_waiver_json,non_vacuity_json,target_revision_no,target_content_sha256,core_only) VALUES(@id,@target,@link,@kind,@status,@tool,@sha,@cmd,@ax,@result,@now,@mathlib,@manifest,@ckind,@cver,@waiver,@nonvac,@trev,@thash,@core)";
+            cmd.CommandText = "INSERT INTO math_proof_v1(proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,axioms_json,result_json,created_at,mathlib_rev,toolchain_manifest_sha256,checker_kind,checker_version,axiom_waiver_json,non_vacuity_json,target_revision_no,target_content_sha256,core_only,created_by) VALUES(@id,@target,@link,@kind,@status,@tool,@sha,@cmd,@ax,@result,@now,@mathlib,@manifest,@ckind,@cver,@waiver,@nonvac,@trev,@thash,@core,@created_by)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@target", target);
             cmd.Parameters.AddWithValue("@link", link);
@@ -267,6 +267,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@trev", targetRevision);
             cmd.Parameters.AddWithValue("@thash", targetContentHash);
             cmd.Parameters.AddWithValue("@core", coreOnly ? 1 : 0);
+            cmd.Parameters.AddWithValue("@created_by", (object?)CurrentActorId ?? CurrentActorKind ?? "unknown");
             cmd.ExecuteNonQuery();
         }
         LogV1Row(connection, transaction, "math_proof_v1", "proof_id", id);

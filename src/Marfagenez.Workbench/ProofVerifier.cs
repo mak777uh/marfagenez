@@ -102,8 +102,25 @@ public static partial class WorkbenchCli
                 throw new InvalidOperationException($"axiom set mismatch: expected [{string.Join(", ", expectedAxioms)}], got [{string.Join(", ", actualAxioms)}]");
             if (actualAxioms.Any(a => a is "sorryAx" or "Lean.ofReduceBool" or "Lean.ofReduceNat"))
                 throw new InvalidOperationException("forbidden axiom found in Lean output");
-            if (!actualAxioms.All(a => new[] { "propext", "Classical.choice", "Quot.sound" }.Contains(a, StringComparer.Ordinal)) && !WaiverCoversUnknown(waiverJson, actualAxioms.Where(a => !new[] { "propext", "Classical.choice", "Quot.sound" }.Contains(a, StringComparer.Ordinal)).ToArray()))
-                throw new InvalidOperationException("unknown axioms are not covered by an authorized waiver");
+            var unknownAxioms = actualAxioms.Where(a => !new[] { "propext", "Classical.choice", "Quot.sound" }.Contains(a, StringComparer.Ordinal)).ToArray();
+            if (unknownAxioms.Length > 0)
+            {
+                if (!WaiverCoversUnknown(waiverJson, unknownAxioms))
+                    throw new InvalidOperationException("unknown axioms are not covered by an authorized waiver");
+                var waiverId = WaiverIdFromJson(waiverJson) ?? throw new InvalidOperationException("unknown axioms require a registered waiver_id");
+                var waiver = QuerySingle(connection, "SELECT axioms_json,status,expires_at FROM math_waiver_v1 WHERE waiver_id=@id AND proof_id=@proof", cmd =>
+                {
+                    cmd.Parameters.AddWithValue("@id", waiverId);
+                    cmd.Parameters.AddWithValue("@proof", proofId);
+                }) ?? throw new InvalidOperationException("unknown axioms require an approved math_waiver_v1 record: " + waiverId);
+                if (!string.Equals(Convert.ToString(waiver[1]), "approved", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("waiver is not approved: " + waiverId);
+                if (waiver[2] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(waiver[2]), out var expires) && expires < DateTimeOffset.UtcNow)
+                    throw new InvalidOperationException("waiver has expired: " + waiverId);
+                var waiverAxioms = JsonSerializer.Deserialize<string[]>(Convert.ToString(waiver[0]) ?? "[]") ?? Array.Empty<string>();
+                if (!unknownAxioms.All(a => waiverAxioms.Contains(a, StringComparer.Ordinal)))
+                    throw new InvalidOperationException("waiver record does not cover all unknown axioms: " + waiverId);
+            }
 
             // leanchecker replays the .olean through an independent kernel pass.
             // The upstream `--fresh` flag is not supported by the pinned Lean 4.35
@@ -260,5 +277,18 @@ public static partial class WorkbenchCli
         var bytes = File.ReadAllBytes(file);
         var actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         return string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase) ? sha : null;
+    }
+
+    private static string? WaiverIdFromJson(string? waiverJson)
+    {
+        if (string.IsNullOrWhiteSpace(waiverJson) || waiverJson == "null") return null;
+        try
+        {
+            using var document = JsonDocument.Parse(waiverJson);
+            return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("waiver_id", out var id) && id.ValueKind == JsonValueKind.String
+                ? id.GetString()
+                : null;
+        }
+        catch (JsonException) { return null; }
     }
 }

@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 187 Workbench + 60 role + 85 stress = 332 PASS; реальный Lean 4.35.0 checker + FormalizationRecord на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 188 Workbench + 60 role + 85 stress = 333 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -164,3 +164,10 @@
 - Добавлен явный алиас `event check-projection`; `event replay --check` остаётся projection-consistency check.
 - Workbench test: `event rebuild from row events` — **PASS**; всего 187 Workbench + 60 role + 85 stress = 332 PASS.
 - **Граница MVP (не full G2):** rebuild покрывает только `math_*_v1`/`sci_*_v1` таблицы из row-events; `object_registry`/`object_link`, legacy V0, Markdown-проекции и миграционные fixtures v8/v10/v13→v14 ещё не входят. `event rebuild` не заявляется полным восстановлением всей Workbench.
+
+## Раунд 12 (waiver authority)
+
+- Schema v17: `math_waiver_v1` (proof_id, requested_by, approver, axioms_json, scope, rationale, status, created_at, expires_at) + `math_proof_v1.created_by`; таблица входит в replay/rebuild/graph digest.
+- `math waiver add` требует explicit main cabinet; self-waiver запрещён (approver != proof.created_by); `math waiver list` доступен для проверки.
+- Proof verification с неизвестными аксиомами теперь требует одновременно waiver JSON на proof и approved, не истёкшую `math_waiver_v1` запись, покрывающую все неизвестные аксиомы; одного свободного JSON недостаточно.
+- Проверка: 188 Workbench + 60 role + 85 stress = 333 PASS; real def11 script PASS; основной DB V1 = 0.
