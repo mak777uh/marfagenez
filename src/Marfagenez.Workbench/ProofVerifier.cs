@@ -78,7 +78,9 @@ public static partial class WorkbenchCli
         if (!computedCoreOnly && string.IsNullOrWhiteSpace(mathlibRev))
             throw new InvalidOperationException("non-core proof requires mathlib_rev");
 
-        var lake = "lake";
+        var lake = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".elan", "bin", "lake.exe");
+        if (!File.Exists(lake))
+            throw new InvalidOperationException("pinned elan lake.exe not found at " + lake + "; install the pinned Lean 4.35.0 toolchain with elan instead of relying on PATH");
         var projectName = Path.GetFileName(project.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var checkFile = "MarfagenezCheckAxioms_" + Guid.NewGuid().ToString("N") + ".lean";
         var checkPath = Path.Combine(project, checkFile);
@@ -151,6 +153,7 @@ public static partial class WorkbenchCli
                 core_only = computedCoreOnly,
                 command = expectedCommand,
                 checker_kind = "lean",
+                checker_path = lake,
                 checker_version = leanVersion,
                 exit_code = axiomsRun.ExitCode,
                 build_exit_code = buildRun.ExitCode,

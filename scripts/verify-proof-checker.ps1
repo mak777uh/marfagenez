@@ -12,8 +12,8 @@ if ([string]::IsNullOrWhiteSpace($Exe)) {
     $Exe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
 }
 if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) { throw "Workbench executable not found: $Exe" }
-$lake = Get-Command lake -ErrorAction SilentlyContinue
-if ($null -eq $lake) { throw 'Lean lake executable not found on PATH; install the pinned Lean 4.35.0 toolchain before running the real checker gate.' }
+$lakePath = Join-Path $HOME '.elan/bin/lake.exe'
+if (-not (Test-Path -LiteralPath $lakePath -PathType Leaf)) { throw "Pinned Lean lake executable not found at $lakePath; install the pinned Lean 4.35.0 toolchain before running the real checker gate." }
 
 $project = Join-Path $RepoRoot 'pilots/def11-organization'
 $root = Join-Path ([IO.Path]::GetTempPath()) ('mzf-proof-checker-' + [guid]::NewGuid().ToString('N'))

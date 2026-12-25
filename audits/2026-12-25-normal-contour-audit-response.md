@@ -182,3 +182,8 @@
 - `event list --after <seq> --limit <n>` — универсальный catch-up по event ledger; добавлен тест `event catch-up after cursor`.
 - `context-bundle --after <seq>` добавляет `events_since` (до 50 событий после курсора), участвующий в token-budget и `omitted_sections`; добавлен тест `context bundle catch-up events`. Default behavior без `--after` не меняется.
 - Проверка: 191 Workbench + 60 role + 85 stress = 336 PASS; cold-start eval 6/6; default DB V1 = 0.
+
+## Раунд 15 (pinned checker executable)
+
+- `math proof verify` больше не берёт `lake` из PATH: используется pinned `%USERPROFILE%\.elan\bin\lake.exe`; при отсутствии — явная ошибка. `checker_path` записывается в VerificationArtifact. `scripts/verify-proof-checker.ps1` проверяет тот же pinned путь.
+- Real def11 script после изменения — PASS; args `--lake` отсутствуют. Число проверок остаётся 336.
