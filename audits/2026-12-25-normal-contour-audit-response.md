@@ -411,3 +411,9 @@
 ## Раунд 70 (ACP disposed root cause)
 
 - Найдена настоящая причина flake: `MonitorAsync` вызывает public `GetSnapshotAsync`, который в pre-main состоянии видел `mainLive=false` и сам вызывал `FailClosedCoreAsync` -> `_disposed=true`; monitor guard не помогал, потому что disposed происходил внутри GetSnapshotAsync. Исправлено: при `!_mainStarted` GetSnapshotAsync возвращает snapshot без fail-closed. После этого ACP suite прошла **3 раза подряд** (111 assertions), затем полный verify — exit 0 (220 Workbench + 60 role + 85 stress = 365 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+
+## Раунд 71 (G2 closure + ACP root cause live CI)
+
+- ACP pre-main bug: public GetSnapshotAsync вызывал FailClosedCoreAsync до старта main; исправлено ранним return при !_mainStarted. Локально ACP suite 3x PASS, полный verify PASS; live CI run **51787986119** на commit f34cb2ece — success (все три job'а).
+- G2 закрыт на уровне projection recovery: migration fixtures v8/v10/v13/v16→v18, envelope validation + reject future/missing schema_version, source-chain preflight, V1 tables + V1 object_link rebuild, digest compare, non-V1 skipped/require-full gate. Явные non-goals: V0 workbench tables, non-V1 registry/links, search/cache/Markdown — только backup/restore; event rebuild не является full-database recovery. g-g2 отмечена done; остался g-task-continuity.
+- Native DeepSeek Harness headless probe на этой машине: default deepseek-official -> 401 invalid API key; qwen-cloud-subscription -> INVALID_CONFIG протокола; i888 -> 402 monthly API budget exhausted; qwen-token-plan -> MISSING_CREDENTIAL. End-to-end native harness PoC пока заблокирован конфигурацией/кредитами локального headless profile.

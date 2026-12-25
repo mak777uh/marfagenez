@@ -84,6 +84,8 @@ public static partial class WorkbenchCli
                 var columns = columnsElement.EnumerateArray().Select(c => c.GetString() ?? throw new InvalidDataException("empty column name in graph.v1.row")).ToArray();
                 if (!root.TryGetProperty("row", out var rowElement) || rowElement.ValueKind != JsonValueKind.Array)
                     throw new InvalidDataException("graph.v1.row has no row array");
+                if (!root.TryGetProperty("schema_version", out var schemaVersion) || schemaVersion.ValueKind != JsonValueKind.Number || !schemaVersion.TryGetInt32(out var version) || version < 1 || version > CurrentSchemaVersion)
+                    throw new InvalidDataException($"UNRECOVERABLE: graph.v1.row has missing or unsupported schema_version at seq {eventRow[0]}");
                 var values = rowElement.EnumerateArray().Select(JsonElementToValue).ToArray();
                 if (columns.Length != values.Length)
                     throw new InvalidDataException($"graph.v1.row column/value arity mismatch for {table} at seq {eventRow[0]}");

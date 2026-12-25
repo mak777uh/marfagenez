@@ -36,6 +36,8 @@ public static partial class WorkbenchCli
                         throw new InvalidDataException("graph.v1.row row array missing or arity mismatch");
                     if (!root.TryGetProperty("schema_version", out var schemaVersion) || schemaVersion.ValueKind != JsonValueKind.Number || !schemaVersion.TryGetInt32(out var version) || version < 1)
                         throw new InvalidDataException("graph.v1.row missing positive integer schema_version");
+                    if (version > CurrentSchemaVersion)
+                        throw new InvalidDataException("graph.v1.row has unknown future schema_version " + version);
                 }
                 else if (type == "object.link.added")
                 {

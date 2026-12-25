@@ -11,7 +11,7 @@
 | g-task-continuity | Task Continuity: Main -> Broker -> native DeepSeek Harness -> artifact -> recovery | task | 15 | open | [] |  |
 | g-c1 | C1 — code map integration, freshness and map-digest | contour | 20 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c1 |
 | g-p1 | P1 — Graph V1 semantics, Lean pin and pilot freeze | contour | 20 | done | ["g-p0"] | spec/NORMAL-CONTOUR-PLAN.md#p1 |
-| g-g2 | G2: migration fixtures, canonical event envelope, and clean-DB rebuild | task | 20 | open | [] |  |
+| g-g2 | G2: migration fixtures, canonical event envelope, and clean-DB rebuild | task | 20 | done | [] |  |
 | g-c4 | C4 — Workbench lifecycle, ownership and context bundle | contour | 25 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c4 |
 | g-g1-mathlib | G1 follow-up: Mathlib/multi-module verification and artifact replay CI | task | 25 | done | [] |  |
 | g-c2 | C2 — MCP stdio facade and universal adapter | contour | 30 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c2 |
