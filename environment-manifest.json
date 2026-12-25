@@ -11,7 +11,7 @@
   "toolchain": {
     "orchestrator": "C# / .NET 10 LTS",
     "science": "CPython 3.14 x64",
-    "formal": "Lean 4 + mathlib (exact toolchain pin pending P0)",
+    "formal": "Lean 4.35.0 for DEF-11 core pilot (pinned); mathlib rev pin pending cache check for F-013/F-018",
     "exact_patches": "captured by P0 on the target machine"
   },
   "storage": {
