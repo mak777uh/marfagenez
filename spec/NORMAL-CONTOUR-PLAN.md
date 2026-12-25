@@ -63,7 +63,7 @@
 - [x] **P2.2 SciGraph V1 минимальная реализация:** Work/WorkVersion/ProviderSnapshot/EvidencePassage/Stance/Citation tables/CLI/negative tests; `sci provider fetch` implements OpenAlex/Crossref/arXiv/DataCite metadata-only endpoints with hash/CAS snapshot; Crossref live-smoked for L-042 DOI; L-042 Work/Version/snapshot in selected importer; passage remains rights/locator limited (no PDF).
 - [x] **P2.3 Lineage / conflicts / impact:** typed xrefs across Goal→WorkItem→Proof/Assertion→Run/Evidence/Decision; both-direction `graph lineage`, downstream `graph impact`, visible `graph conflicts`, `link validate`; freshness non-current view; automatic stale propagation remains a follow-up.
 - [x] **P2.4 First canonical cycle:** MathObject a-f018 → checked Lean ProofRecord (Mathlib v4.35.0 metadata) → ExperimentSpec x-big → Run → EvidencePassage p-c007 → revised MathObject a-f018-r2; exercised on clean temp DB with pinned toolchain artifacts.
-- [ ] **P2.5 Verification:** proof/Lean negative controls and work/audit negative tests green; rebuild still verified for `object_link` projection only; full graph projection rebuild/round-trip and locator verification suite not complete.
+- [ ] **P2.5 Verification:** proof/Lean negative controls, work/audit negative tests, `graph digest` and backup/restore round-trip digest, structural passage locator/hash verification green; `event replay --check` still covers `object_link` only, so full event-to-graph projection rebuild remains open.
 
 <a id="p3"></a>
 ### P3 — Context continuity и системная связность

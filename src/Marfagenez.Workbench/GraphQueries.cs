@@ -13,8 +13,32 @@ public static partial class WorkbenchCli
             "lineage" => GraphLineage(connection, args.Skip(1).ToList()),
             "impact" => GraphImpact(connection, args.Skip(1).ToList()),
             "conflicts" => GraphConflicts(connection, options),
+            "digest" => GraphDigest(connection),
             _ => Unknown("graph " + args[0])
         };
+    }
+
+    private static int GraphDigest(SqliteConnection connection)
+    {
+        var tables = new[]
+        {
+            "math_concept_v1", "math_assertion_v1", "math_assertion_revision_v1", "math_definition_v1",
+            "math_proof_v1", "math_acceptance_v1", "sci_work_v1", "sci_work_version_v1",
+            "sci_provider_snapshot_v1", "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1",
+            "object_registry", "object_link"
+        };
+        var builder = new System.Text.StringBuilder();
+        var counts = new Dictionary<string, long>();
+        foreach (var table in tables)
+        {
+            var rows = QueryAll(connection, $"SELECT * FROM {table} ORDER BY 1,2", null);
+            counts[table] = rows.Count;
+            builder.Append(table).Append('\n');
+            builder.Append(JsonSerializer.Serialize(rows.Select(r => r.Select(v => v is DBNull ? null : v).ToArray()))).Append('\n');
+        }
+        var digest = Sha256(builder.ToString());
+        WriteJson(new { ok = true, digest, counts });
+        return 0;
     }
 
     private static int GraphLineage(SqliteConnection connection, List<string> args)

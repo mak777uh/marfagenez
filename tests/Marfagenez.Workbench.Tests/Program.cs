@@ -82,6 +82,7 @@ try
     Check("sci version same openalex second version", Run("sci", "version", "add", "v-c007-b", "--work", "w-c007", "--openalex", "W123", "--db", db) == 0);
     Check("sci snapshot add", Run("sci", "snapshot", "add", "snap-c007", "--provider", "crossref", "--retrieved-at", "2026-12-25T00:00:00Z", "--http-status", "200", "--db", db) == 0);
     Check("sci passage add", Run("sci", "passage", "add", "p-c007", "--work", "w-c007", "--version", "v-c007", "--snapshot", "snap-c007", "--locator-json", "{\"page\":1}", "--quote-original", "A short permitted quote", "--access-level", "fragment_read", "--db", db) == 0);
+    Check("sci passage verify", Contains(RunOut("sci", "passage", "verify", "p-c007", "--db", db), "\"quote_hash_ok\": true"));
     Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);
     Check("sci stance add", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "mentions", "--rationale", "candidate only", "--db", db) == 0);
     Check("sci stance math target rejected", Run("sci", "stance", "add", "st-bad", "--passage", "p-c007", "--target-kind", "math_assertion", "--target-id", "a-f018", "--rel", "mentions", "--db", db) == 1);
@@ -185,6 +186,13 @@ try
     Check("graph impact", Contains(RunOut("graph", "impact", "mg_assertion:a-f018", "--db", db), "experiment_spec:x-big"));
     Check("graph contradiction link", Run("link", "add", "mg_assertion:a-f018", "contradicts", "mg_assertion:a-conflict", "--status", "accepted", "--rationale", "pilot conflict kept visible", "--db", db) == 0);
     Check("graph conflicts", Contains(RunOut("graph", "conflicts", "--db", db), "a-conflict"));
+    var graphDigestBefore = ExtractJsonString(RunOut("graph", "digest", "--db", db), "digest");
+    var graphBackup = Path.Combine(root, "graph-backup");
+    var graphRestored = Path.Combine(root, "graph-restored");
+    Check("graph backup", graphDigestBefore is not null && Run("backup", graphBackup, "--db", db) == 0);
+    Check("graph restore", Run("restore", graphBackup, "--to", graphRestored, "--db", db) == 0);
+    var graphDigestAfter = ExtractJsonString(RunOut("graph", "digest", "--db", Path.Combine(graphRestored, "workbench.db")), "digest");
+    Check("graph roundtrip digest", graphDigestBefore is not null && graphDigestAfter == graphDigestBefore);
     Check("status", Contains(RunOut("status", "--db", db), "\"audits\": 2"));
 }
 finally

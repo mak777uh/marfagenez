@@ -407,6 +407,7 @@ public static partial class WorkbenchCli
 
     private static int SciPassageCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
+        if (args.Count == 2 && args[0] == "verify") return SciPassageVerify(connection, args[1]);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--snapshot SNAP] [--source-sha SHA]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
@@ -449,6 +450,41 @@ public static partial class WorkbenchCli
         transaction.Commit();
         WriteJson(new { ok = true, passage_id = id, work_id = work, work_version_id = version, review_status = "candidate" });
         return 0;
+    }
+
+    private static int SciPassageVerify(SqliteConnection connection, string passageId)
+    {
+        var row = QuerySingle(connection, "SELECT quote_norm,quote_original,quote_sha256,locator_json,quote_kind,access_level,review_status FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageId));
+        if (row is null) throw new ArgumentException("passage not found: " + passageId);
+        var quoteNorm = Convert.ToString(row[0]) ?? "";
+        var quoteOriginal = Convert.ToString(row[1]) ?? "";
+        var storedHash = Convert.ToString(row[2]);
+        var locator = Convert.ToString(row[3]) ?? "";
+        var hashOk = string.Equals(storedHash, Sha256(quoteNorm), StringComparison.Ordinal);
+        var locatorOk = false;
+        try
+        {
+            using var doc = JsonDocument.Parse(locator);
+            var root = doc.RootElement;
+            locatorOk = root.ValueKind == JsonValueKind.Object && root.EnumerateObject().Any() ||
+                root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0;
+        }
+        catch (JsonException) { }
+        var quotePresent = !string.IsNullOrWhiteSpace(quoteNorm) || !string.IsNullOrWhiteSpace(quoteOriginal);
+        var verified = hashOk && locatorOk && quotePresent;
+        WriteJson(new
+        {
+            ok = verified,
+            passage_id = passageId,
+            quote_hash_ok = hashOk,
+            locator_present = locatorOk,
+            quote_present = quotePresent,
+            quote_kind = row[4],
+            access_level = row[5],
+            review_status = row[6],
+            note = "structural locator + quote hash check; source-text comparison is a separate rights-gated verification"
+        });
+        return verified ? 0 : 1;
     }
 
     private static int SciStanceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
