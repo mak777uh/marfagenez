@@ -8,8 +8,8 @@ public static partial class WorkbenchCli
     private static int AuditHistory(SqliteConnection connection, List<string> args)
     {
         if (args.Count != 1) throw new ArgumentException("usage: audit history <block-id>");
-        var rows = QueryAll(connection, "SELECT id,block_id,verdict,rationale,created_at FROM disposition_history WHERE block_id=@id ORDER BY id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
-        WriteJson(rows.Select(row => new { id = row[0], block_id = row[1], verdict = row[2], rationale = row[3], created_at = row[4] }).ToList());
+        var rows = QueryAll(connection, "SELECT id,block_id,verdict,rationale,created_at,followup_kind,followup_ref,followup_owner,revisit_condition FROM disposition_history WHERE block_id=@id ORDER BY id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        WriteJson(rows.Select(row => new { id = row[0], block_id = row[1], verdict = row[2], rationale = row[3], created_at = row[4], followup_kind = row[5], followup_ref = row[6], followup_owner = row[7], revisit_condition = row[8] }).ToList());
         return 0;
     }
 

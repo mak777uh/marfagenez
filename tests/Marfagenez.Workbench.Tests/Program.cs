@@ -36,7 +36,8 @@ try
     Check("audit blocks exclude fenced text", !Contains(RunOut("audit", "blocks", "fenceaudit", "--db", db), "not an audit block"));
     Check("audit duplicate", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"existing\": true"));
     Check("audit coverage missing", Run("audit", "coverage", "testaudit", "--db", db) == 1);
-    Check("dispose 1", Run("audit", "dispose", "testaudit-b0001", "accept", "--rationale", "checked", "--db", db) == 0);
+    Check("followup required for accept", Run("audit", "dispose", "testaudit-b0001", "accept", "--rationale", "checked", "--db", db) == 1);
+    Check("dispose 1", Run("audit", "dispose", "testaudit-b0001", "accept", "--rationale", "checked", "--followup-kind", "goal", "--followup-ref", "g-root", "--db", db) == 0);
     Check("audit disposition history", Contains(RunOut("audit", "history", "testaudit-b0001", "--db", db), "\"verdict\": \"accept\""));
     Check("dispose 2", Run("audit", "dispose", "testaudit-b0002", "not_applicable", "--rationale", "meta", "--db", db) == 0);
     Check("audit coverage complete", Run("audit", "coverage", "testaudit", "--db", db) == 0);

@@ -263,13 +263,33 @@ public static partial class WorkbenchCli
 
     private static int AuditDispose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
-        if (args.Count != 2) throw new ArgumentException("usage: audit dispose <block-id> <verdict> --rationale TEXT");
+        if (args.Count != 2) throw new ArgumentException("usage: audit dispose <block-id> <verdict> --rationale TEXT [--followup-kind goal|work_item|decision] [--followup-ref ID] [--followup-owner CABINET] [--revisit-condition TEXT]");
         RequireExplicitActor(options);
         var blockId = args[0];
         var verdict = args[1].ToLowerInvariant();
         if (!Verdicts.Contains(verdict)) throw new ArgumentException("verdict must be accept|modify|reject|defer|verify|not_applicable");
         if (!options.TryGetValue("rationale", out var rationale) || string.IsNullOrWhiteSpace(rationale))
             throw new ArgumentException("--rationale is required");
+        var followupKind = options.GetValueOrDefault("followup-kind");
+        var followupRef = options.GetValueOrDefault("followup-ref");
+        var followupOwner = options.GetValueOrDefault("followup-owner");
+        var revisitCondition = options.GetValueOrDefault("revisit-condition");
+        if (verdict is "accept" or "modify")
+        {
+            if (string.IsNullOrWhiteSpace(followupKind) || string.IsNullOrWhiteSpace(followupRef))
+                throw new ArgumentException("accept|modify requires --followup-kind and --followup-ref");
+            if (followupKind is not ("goal" or "work_item" or "decision")) throw new ArgumentException("followup-kind must be goal|work_item|decision");
+            if (ObjectSources.TryGetValue(followupKind, out var source))
+            {
+                var count = Scalar(connection, $"SELECT COUNT(*) FROM {source.Table} WHERE {source.Column}=@id", cmd => cmd.Parameters.AddWithValue("@id", followupRef));
+                if (count == 0) throw new ArgumentException("followup target not found: " + followupKind + ":" + followupRef);
+            }
+        }
+        else if (verdict == "defer")
+        {
+            if (string.IsNullOrWhiteSpace(followupOwner) || string.IsNullOrWhiteSpace(revisitCondition))
+                throw new ArgumentException("defer requires --followup-owner and --revisit-condition");
+        }
         var exists = Scalar(connection, "SELECT COUNT(*) FROM audit_block WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", blockId));
         if (exists == 0) throw new ArgumentException("audit block not found: " + blockId);
         var auditId = QuerySingle(connection, "SELECT audit_id FROM audit_block WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", blockId))![0] as string;
@@ -279,25 +299,33 @@ public static partial class WorkbenchCli
         var now = Now();
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
-        cmd.CommandText = "INSERT INTO disposition(block_id,verdict,rationale,created_at) VALUES(@id,@v,@r,@now) ON CONFLICT(block_id) DO UPDATE SET verdict=excluded.verdict, rationale=excluded.rationale, created_at=excluded.created_at";
+        cmd.CommandText = "INSERT INTO disposition(block_id,verdict,rationale,created_at,followup_kind,followup_ref,followup_owner,revisit_condition) VALUES(@id,@v,@r,@now,@fk,@fr,@fo,@rc) ON CONFLICT(block_id) DO UPDATE SET verdict=excluded.verdict, rationale=excluded.rationale, created_at=excluded.created_at, followup_kind=excluded.followup_kind, followup_ref=excluded.followup_ref, followup_owner=excluded.followup_owner, revisit_condition=excluded.revisit_condition";
         cmd.Parameters.AddWithValue("@id", blockId);
         cmd.Parameters.AddWithValue("@v", verdict);
         cmd.Parameters.AddWithValue("@r", rationale);
         cmd.Parameters.AddWithValue("@now", now);
+        cmd.Parameters.AddWithValue("@fk", (object?)followupKind ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@fr", (object?)followupRef ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@fo", (object?)followupOwner ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@rc", (object?)revisitCondition ?? DBNull.Value);
         cmd.ExecuteNonQuery();
         using (var history = connection.CreateCommand())
         {
             history.Transaction = transaction;
-            history.CommandText = "INSERT INTO disposition_history(block_id,verdict,rationale,created_at) VALUES(@id,@v,@r,@now)";
+            history.CommandText = "INSERT INTO disposition_history(block_id,verdict,rationale,created_at,followup_kind,followup_ref,followup_owner,revisit_condition) VALUES(@id,@v,@r,@now,@fk,@fr,@fo,@rc)";
             history.Parameters.AddWithValue("@id", blockId);
             history.Parameters.AddWithValue("@v", verdict);
             history.Parameters.AddWithValue("@r", rationale);
             history.Parameters.AddWithValue("@now", now);
+            history.Parameters.AddWithValue("@fk", (object?)followupKind ?? DBNull.Value);
+            history.Parameters.AddWithValue("@fr", (object?)followupRef ?? DBNull.Value);
+            history.Parameters.AddWithValue("@fo", (object?)followupOwner ?? DBNull.Value);
+            history.Parameters.AddWithValue("@rc", (object?)revisitCondition ?? DBNull.Value);
             history.ExecuteNonQuery();
         }
-        LogEvent(connection, "audit.disposed", JsonSerializer.Serialize(new { block_id = blockId, verdict }), transaction);
+        LogEvent(connection, "audit.disposed", JsonSerializer.Serialize(new { block_id = blockId, verdict, followup_kind = followupKind, followup_ref = followupRef }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, block_id = blockId, verdict, rationale });
+        WriteJson(new { ok = true, block_id = blockId, verdict, rationale, followup_kind = followupKind, followup_ref = followupRef });
         return 0;
     }
 
@@ -310,8 +338,23 @@ public static partial class WorkbenchCli
         var missing = QueryAll(connection,
             "SELECT b.id, b.ordinal, b.text FROM audit_block b LEFT JOIN disposition d ON d.block_id=b.id WHERE b.audit_id=@id AND d.block_id IS NULL ORDER BY b.ordinal",
             cmd => cmd.Parameters.AddWithValue("@id", auditId));
-        WriteJson(new { audit_id = auditId, total, covered, missing = total - covered, missing_blocks = missing.Select(m => new { block_id = m[0], ordinal = m[1], text = m[2] }).ToList() });
-        return missing.Count == 0 ? 0 : 1;
+        var followupSql = "SELECT d.block_id, b.ordinal, d.verdict, d.followup_kind, d.followup_ref, d.followup_owner, d.revisit_condition FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE b.audit_id=@id AND (d.verdict IN ('accept','modify','defer'))";
+        var followupRows = QueryAll(connection, followupSql, cmd => cmd.Parameters.AddWithValue("@id", auditId));
+        var followupMissing = followupRows.Where(r =>
+        {
+            var verdict = Convert.ToString(r[2]);
+            if (verdict == "defer") return string.IsNullOrWhiteSpace(Convert.ToString(r[5])) || string.IsNullOrWhiteSpace(Convert.ToString(r[6]));
+            return string.IsNullOrWhiteSpace(Convert.ToString(r[3])) || string.IsNullOrWhiteSpace(Convert.ToString(r[4]));
+        }).ToList();
+        var followupCovered = followupRows.Count - followupMissing.Count;
+        WriteJson(new
+        {
+            audit_id = auditId, total, covered, missing = total - covered,
+            missing_blocks = missing.Select(m => new { block_id = m[0], ordinal = m[1], text = m[2] }).ToList(),
+            followup_required = followupRows.Count, followup_covered = followupCovered, followup_missing = followupMissing.Count,
+            followup_missing_blocks = followupMissing.Select(r => new { block_id = r[0], ordinal = r[1], verdict = r[2] }).ToList()
+        });
+        return missing.Count == 0 && followupMissing.Count == 0 ? 0 : 1;
     }
 
     private static int AuditClose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
@@ -321,8 +364,16 @@ public static partial class WorkbenchCli
         var auditId = args[0];
         var total = Scalar(connection, "SELECT COUNT(*) FROM audit_block WHERE audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
         var covered = Scalar(connection, "SELECT COUNT(*) FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE b.audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
+        var followupRows = QueryAll(connection, "SELECT d.verdict,d.followup_kind,d.followup_ref,d.followup_owner,d.revisit_condition FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE b.audit_id=@id AND d.verdict IN ('accept','modify','defer')", cmd => cmd.Parameters.AddWithValue("@id", auditId));
+        var followupMissing = followupRows.Where(r =>
+        {
+            var verdict = Convert.ToString(r[0]);
+            if (verdict == "defer") return string.IsNullOrWhiteSpace(Convert.ToString(r[3])) || string.IsNullOrWhiteSpace(Convert.ToString(r[4]));
+            return string.IsNullOrWhiteSpace(Convert.ToString(r[1])) || string.IsNullOrWhiteSpace(Convert.ToString(r[2]));
+        }).Count();
         if (total == 0) throw new ArgumentException("audit has no blocks or does not exist");
         if (covered != total) throw new InvalidOperationException($"cannot close: {total - covered} blocks without disposition");
+        if (followupMissing != 0) throw new InvalidOperationException($"cannot close: {followupMissing} accepted/modified/deferred findings without follow-up");
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
@@ -332,7 +383,7 @@ public static partial class WorkbenchCli
         cmd.Parameters.AddWithValue("@total", total);
         cmd.Parameters.AddWithValue("@covered", covered);
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "audit.closed", JsonSerializer.Serialize(new { audit_id = auditId, total, covered }), transaction);
+        LogEvent(connection, "audit.closed", JsonSerializer.Serialize(new { audit_id = auditId, total, covered, followup_required = followupRows.Count, followup_covered = followupRows.Count - followupMissing }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, audit_id = auditId, closed = true, total, covered });
         return 0;
@@ -2240,7 +2291,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 5;
+    private const int CurrentSchemaVersion = 6;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2318,6 +2369,15 @@ public static partial class WorkbenchCli
             AddColumnIfMissing(connection, transaction, "event", "causation_id", "TEXT");
             AddColumnIfMissing(connection, transaction, "event", "idempotency_key", "TEXT");
             version = 5;
+        }
+        if (version < 6)
+        {
+            foreach (var column in new[] { "followup_kind", "followup_ref", "followup_owner", "revisit_condition" })
+            {
+                AddColumnIfMissing(connection, transaction, "disposition", column, "TEXT");
+                AddColumnIfMissing(connection, transaction, "disposition_history", column, "TEXT");
+            }
+            version = 6;
         }
         using (var cmd = connection.CreateCommand())
         {
