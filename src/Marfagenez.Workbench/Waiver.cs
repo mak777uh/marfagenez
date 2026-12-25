@@ -13,8 +13,33 @@ public static partial class WorkbenchCli
             WriteJson(rows.Select(r => new { waiver_id = r[0], proof_id = r[1], requested_by = r[2], approver = r[3], axioms = r[4], scope = r[5], rationale = r[6], status = r[7], created_at = r[8], expires_at = r[9] }).ToList());
             return 0;
         }
+        if (args.Count == 2 && args[0] == "revoke")
+        {
+            RequireMainCabinetForAcceptance(connection, options);
+            var revokeId = args[1];
+            var exists = QuerySingle(connection, "SELECT status FROM math_waiver_v1 WHERE waiver_id=@id", cmd => cmd.Parameters.AddWithValue("@id", revokeId))
+                ?? throw new ArgumentException("waiver not found: " + revokeId);
+            if (string.Equals(Convert.ToString(exists[0]), "revoked", StringComparison.OrdinalIgnoreCase))
+            {
+                WriteJson(new { ok = true, waiver_id = revokeId, status = "revoked", changed = false });
+                return 0;
+            }
+            using var revokeTransaction = BeginWrite(connection);
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = revokeTransaction;
+                cmd.CommandText = "UPDATE math_waiver_v1 SET status='revoked' WHERE waiver_id=@id";
+                cmd.Parameters.AddWithValue("@id", revokeId);
+                cmd.ExecuteNonQuery();
+            }
+            LogV1Row(connection, revokeTransaction, "math_waiver_v1", "waiver_id", revokeId);
+            LogEvent(connection, "math.v1.waiver.revoked", JsonSerializer.Serialize(new { id = revokeId, rationale = options.GetValueOrDefault("rationale") ?? "" }), revokeTransaction);
+            revokeTransaction.Commit();
+            WriteJson(new { ok = true, waiver_id = revokeId, status = "revoked", changed = true });
+            return 0;
+        }
         if (args.Count != 2 || args[0] != "add")
-            throw new ArgumentException("usage: math waiver add <waiver-id> --proof PROOF --axioms a,b --scope TEXT --rationale TEXT [--expires-at ISO] | math waiver list");
+            throw new ArgumentException("usage: math waiver add <waiver-id> --proof PROOF --axioms a,b --scope TEXT --rationale TEXT [--expires-at ISO] | math waiver revoke <waiver-id> | math waiver list");
         RequireMainCabinetForAcceptance(connection, options);
         var id = args[1];
         var proofId = options.GetValueOrDefault("proof") ?? throw new ArgumentException("--proof is required");

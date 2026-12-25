@@ -81,6 +81,7 @@ Human ↔ Main (native harness)
 - [x] **G1-MVP (раунд 9):** реализованы schema v15 (`math_verification_v1`, acceptance `verification_sha256`), команда `math proof verify` с реальным `lake build` / `#print axioms` / `leanchecker`, CAS-артефакт и обязательный artifact-backed acceptance. Positive test на `def11` проходит через `scripts/verify-proof-checker.ps1`; Workbench tests используют реальный pinned Lean 4.35.0; CI workflow устанавливает elan/Lean.
 - [x] **Formalization binding (раунд 10):** schema v16 `math_formalization_v1` + `math formalization add/review`; theorem acceptance требует approved binding, совпадающий с проверенным module/declaration и ревизией.
 - [x] **Waiver authority (раунд 12):** schema v17 `math_waiver_v1` + `math waiver add/list`; unknown axioms требуют approved waiver record, self-waiver запрещён, expiry/coverage проверяются.
+- [x] **Waiver revoke (раунд 27):** `math waiver revoke` + row-event/idempotent status change; проверяется в Workbench tests.
 - [x] **Pinned checker path (раунд 15):** `math proof verify` использует `%USERPROFILE%\.elan\bin\lake.exe` вместо PATH; `checker_path` пишется в артефакт.
 - [ ] Остаётся до полного G1: Mathlib/multi-module verification (локальный `leanchecker ChannelExponents` превысил практическое окно; добавлен env `MZF_PROOF_TIMEOUT_SECONDS`, default 180), отдельный Lean CI job с воспроизведением artifact; содержательная проверка формализации — внешний аудит.
 
