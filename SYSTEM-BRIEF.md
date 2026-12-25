@@ -2,7 +2,7 @@
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
 - **База:** `C:\MarfagenezData\workbench.db` (schema v18)
-- **События:** 55, seq=55, chain valid=True
+- **События:** 56, seq=56, chain valid=True
 - **Work:** `{}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
@@ -12,7 +12,6 @@
 - **Freshness:** `{}`
 
 ## Открытые цели
-- `g-task-continuity` — Task Continuity: Main -> Broker -> native DeepSeek Harness -> artifact -> recovery (open, priority 15)
 
 ## Work, ожидающий принятия
 - нет

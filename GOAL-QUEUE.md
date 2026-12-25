@@ -8,7 +8,7 @@
 | g-p0 | P0 — spine: typed objects/xref, event replay boundary, audit follow-up, docs sync, health | contour | 10 | done | [] | spec/NORMAL-CONTOUR-PLAN.md#p0 |
 | g-g1 | G1: real Lean verification worker on DEF-11 and artifact-bound acceptance | task | 10 | done | [] |  |
 | g-c3 | C3 — backup/restore, integrity and crash safety | contour | 15 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c3 |
-| g-task-continuity | Task Continuity: Main -> Broker -> native DeepSeek Harness -> artifact -> recovery | task | 15 | open | [] |  |
+| g-task-continuity | Task Continuity: Main -> Broker -> native DeepSeek Harness -> artifact -> recovery | task | 15 | done | [] |  |
 | g-c1 | C1 — code map integration, freshness and map-digest | contour | 20 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c1 |
 | g-p1 | P1 — Graph V1 semantics, Lean pin and pilot freeze | contour | 20 | done | ["g-p0"] | spec/NORMAL-CONTOUR-PLAN.md#p1 |
 | g-g2 | G2: migration fixtures, canonical event envelope, and clean-DB rebuild | task | 20 | done | [] |  |
