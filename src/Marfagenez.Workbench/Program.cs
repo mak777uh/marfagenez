@@ -1343,6 +1343,7 @@ public static partial class WorkbenchCli
             WriteJson(new { ok = invalid is null, valid = invalid is null, count = rows.Count, first_invalid = invalid });
             return invalid is null ? 0 : 1;
         }
+        if (args.Count > 0 && args[0].Equals("validate", StringComparison.OrdinalIgnoreCase)) return EventValidateCommand(connection);
         if (args.Count > 0 && args[0].Equals("replay", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
         if (args.Count > 0 && args[0].Equals("check-projection", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
         if (args.Count > 0 && args[0].Equals("rebuild", StringComparison.OrdinalIgnoreCase)) return EventRebuild(connection, args.Skip(1).ToList(), options);

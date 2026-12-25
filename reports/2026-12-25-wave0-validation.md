@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **211 Workbench + 60 role + 85 stress = 356 PASS**; includes accepted-results ContextBundle memory, waiver revoke, schema v8/v10/v13/v16→v18 migration fixtures plus RightsRecord-gated local source-text verification and earlier Graph V1/Lean/provider checks.
+- `scripts/verify-workbench.ps1`: **212 Workbench + 60 role + 85 stress = 357 PASS**; adds event envelope validation to accepted-results memory, waiver revoke, schema v8/v10/v13/v16→v18 fixtures, RightsRecord-gated local source-text and earlier checks.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

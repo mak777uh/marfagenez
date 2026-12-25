@@ -101,6 +101,7 @@ Human ↔ Main (native harness)
 - [x] **Schema v16→v18 migration fixture (раунд 25):** downgrade fixture + real `EnsureSchema` migration path + v18/v17 table checks in Workbench tests.
 - [x] **Schema v8→v18 migration fixture (раунд 26):** downgrade fixture removes v10/v13/v14/v15/v16/v17/v18 additions, real `EnsureSchema` path restores them; tests verify restored columns/tables.
 - [x] **v10/v13 migration fixtures (раунд 29):** отдельные downgrade fixtures + real migration paths; v10 retains v10 columns, v13 retains v10 but lacks v14+.
+- [x] **Envelope validation (раунд 30):** `event validate` checks typed table/key/columns/row/schema_version for graph.v1.row and required id/src/rel/dst for object.link.added; legacy positional envelopes fail-closed.
 - [ ] Остаётся full G2: fixtures v8/v10/v13→v14, canonical envelope/upcasters, legacy positional `UNRECOVERABLE`, dropped/reordered columns, object_link/registry rebuild policy.
 
 1. Зафиксировать canonical event schema: typed key object, typed payload, `schema_version`, explicit upsert/delete, deterministic serialization; не переписывать старые события.

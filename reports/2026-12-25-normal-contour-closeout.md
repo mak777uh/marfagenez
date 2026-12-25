@@ -11,7 +11,7 @@
 ## Verification evidence
 
 - `./run.ps1 verify` → **exit 0**.
-- **211 Workbench + 60 role + 85 stress = 356 PASS** (adds v10/v13 migration fixtures to accepted-results memory, waiver revoke and v8/v16 migration fixtures, real Lean def11, `event rebuild --to`, ContextBundle, four-provider fixtures/live smoke, RightsRecord and local source-text checks).
+- **212 Workbench + 60 role + 85 stress = 357 PASS** (adds event envelope validation to accepted-results memory, waiver revoke, v8/v10/v13/v16 migration fixtures, real Lean def11, `event rebuild --to`, ContextBundle, provider fixtures/live smoke, RightsRecord and local source-text checks).
 - `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
 - Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
 - Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).

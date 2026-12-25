@@ -379,6 +379,7 @@ try
     Check("graph cycle show revision", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "a-f018-r2"));
     Check("graph cycle link validate", Run("link", "validate", "--db", db) == 0);
     Check("graph cycle replay", Run("event", "replay", "--check", "--db", db) == 0);
+    Check("event envelope validate", Contains(RunOut("event", "validate", "--db", db), "\"ok\": true") && Contains(RunOut("event", "validate", "--db", db), "\"errors\": []"));
     Check("graph lineage", Contains(RunOut("graph", "lineage", "mg_assertion:a-f018", "--db", db), "tested_by"));
     Check("graph impact", Contains(RunOut("graph", "impact", "mg_assertion:a-f018", "--db", db), "experiment_spec:x-big"));
     Check("graph contradiction link", Run("link", "add", "mg_assertion:a-f018", "contradicts", "mg_assertion:a-conflict", "--status", "accepted", "--rationale", "pilot conflict kept visible", "--db", db) == 0);
