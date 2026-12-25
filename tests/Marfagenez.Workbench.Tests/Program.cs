@@ -407,6 +407,8 @@ try
     }
     var precheckTarget = Path.Combine(root, "precheck-target.db");
     Check("event rebuild rejects invalid source chain before creating target", Run("event", "rebuild", "--to", precheckTarget, "--db", badChainDb) == 1 && !File.Exists(precheckTarget));
+    var fullTarget = Path.Combine(root, "full-target.db");
+    Check("event rebuild require-full rejects partial V1 rebuild when non-V1 links exist", Run("event", "rebuild", "--to", fullTarget, "--require-full", "--db", db) == 1);
     var graphDigestBefore = ExtractJsonString(RunOut("graph", "digest", "--db", db), "digest");
     var graphBackup = Path.Combine(root, "graph-backup");
     var graphRestored = Path.Combine(root, "graph-restored");

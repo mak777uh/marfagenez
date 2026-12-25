@@ -158,8 +158,10 @@ public static partial class WorkbenchCli
         var linkMismatch = !string.Equals(sourceLinkSnapshot, targetLinkSnapshot, StringComparison.Ordinal);
         var sourceLinkDigest = Sha256(sourceLinkSnapshot);
         var targetLinkDigest = Sha256(targetLinkSnapshot);
+        var requireFull = options.ContainsKey("require-full");
+        var fullCoverage = !requireFull || skippedLinks == 0;
         var ok = chainProblem is null && integrity is not null && string.Equals(Convert.ToString(integrity[0]), "ok", StringComparison.OrdinalIgnoreCase) &&
-            fkProblems.Count == 0 && mismatches.Count == 0 && string.Equals(sourceDigest, targetDigest, StringComparison.Ordinal) && !linkMismatch;
+            fkProblems.Count == 0 && mismatches.Count == 0 && string.Equals(sourceDigest, targetDigest, StringComparison.Ordinal) && !linkMismatch && fullCoverage;
         WriteJson(new
         {
             ok,
@@ -175,6 +177,8 @@ public static partial class WorkbenchCli
             source_v1_link_digest = sourceLinkDigest,
             target_v1_link_digest = targetLinkDigest,
             object_link_mismatch = linkMismatch,
+            full_rebuild_requested = requireFull,
+            full_rebuild_gate = fullCoverage,
             event_chain_ok = chainProblem is null,
             integrity_ok = integrity is not null && string.Equals(Convert.ToString(integrity[0]), "ok", StringComparison.OrdinalIgnoreCase),
             foreign_key_problems = fkProblems.Count,
