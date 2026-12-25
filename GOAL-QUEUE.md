@@ -67,6 +67,7 @@
 - [ ] **C4.3** Checkpoint/ContextBundle: `workspace.delta`, cursor, role/mission/acceptance, unread inbox, refs, limits; bootstrap replay 10/10; измерять cold-start/tokens/cached_tokens (где harness отдаёт).
 - [ ] **C4.4** Роли: один кабинет на агента с role-profile; `role.assume`; proposals от worker к Main как first-class (сейчас сообщения); права/видимость графов; Main может встать в любую роль.
 - [ ] **C4.5** Context/observability: manifest/digest, stale cursor, cost/token metrics, prompt prefix стабильность; без собственного proxy.
+- [ ] **C4.6** System coherence / continuity: связать роли, WorkItems, code map, MathGraph/SciGraph, audit, experiments и ContextBundle в единую живую систему; отдельный внешний аудит и 30-дневный план — [audits/2026-12-25-graph-v1-coherence-audit-brief.md](audits/2026-12-25-graph-v1-coherence-audit-brief.md) (раздел 5).
 
 ### C5 — Audit Ledger полностью
 
