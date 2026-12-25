@@ -165,11 +165,19 @@ public static partial class WorkbenchCli
             throw new ArgumentException("checked lean proof requires --toolchain, --source-sha, --command and --axioms");
         var resultJson = options.GetValueOrDefault("result-json") ?? "{}";
         EnsureJson(resultJson, "--result-json");
+        var mathlibRev = options.GetValueOrDefault("mathlib-rev");
+        var manifestSha = options.GetValueOrDefault("manifest-sha");
+        var checkerKind = options.GetValueOrDefault("checker-kind");
+        var checkerVersion = options.GetValueOrDefault("checker-version");
+        var waiverJson = options.GetValueOrDefault("axiom-waiver") ?? "null";
+        var nonVacuityJson = options.GetValueOrDefault("non-vacuity") ?? "null";
+        EnsureJson(waiverJson, "--axiom-waiver");
+        EnsureJson(nonVacuityJson, "--non-vacuity");
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO math_proof_v1(proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,axioms_json,result_json,created_at) VALUES(@id,@target,@link,@kind,@status,@tool,@sha,@cmd,@ax,@result,@now)";
+            cmd.CommandText = "INSERT INTO math_proof_v1(proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,axioms_json,result_json,created_at,mathlib_rev,toolchain_manifest_sha256,checker_kind,checker_version,axiom_waiver_json,non_vacuity_json) VALUES(@id,@target,@link,@kind,@status,@tool,@sha,@cmd,@ax,@result,@now,@mathlib,@manifest,@ckind,@cver,@waiver,@nonvac)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@target", target);
             cmd.Parameters.AddWithValue("@link", link);
@@ -181,6 +189,12 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@ax", JsonSerializer.Serialize(axioms));
             cmd.Parameters.AddWithValue("@result", resultJson);
             cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@mathlib", (object?)mathlibRev ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@manifest", (object?)manifestSha ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@ckind", (object?)checkerKind ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@cver", (object?)checkerVersion ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@waiver", waiverJson);
+            cmd.Parameters.AddWithValue("@nonvac", nonVacuityJson);
             cmd.ExecuteNonQuery();
         }
         LogEvent(connection, "math.v1.proof.added", JsonSerializer.Serialize(new { id, target, kind, status, toolchain }), transaction);
@@ -264,9 +278,9 @@ public static partial class WorkbenchCli
             var concept = QuerySingle(connection, "SELECT concept_id,label,summary,lifecycle FROM math_concept_v1 WHERE concept_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
             var assertion = QuerySingle(connection, "SELECT assertion_id,kind,statement,context_json,lifecycle,current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
             var revisions = QueryAll(connection, "SELECT revision_id,revision_no,statement,content_sha256,created_at FROM math_assertion_revision_v1 WHERE assertion_id=@id ORDER BY revision_no", cmd => cmd.Parameters.AddWithValue("@id", id));
-            var proofs = QueryAll(connection, "SELECT proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,axioms_json FROM math_proof_v1 WHERE target_assertion_id=@id OR proof_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+            var proofs = QueryAll(connection, "SELECT proof_id,target_assertion_id,proof_link,evidence_kind,status,toolchain,axioms_json,mathlib_rev,checker_kind,axiom_waiver_json FROM math_proof_v1 WHERE target_assertion_id=@id OR proof_id=@id ORDER BY created_at", cmd => cmd.Parameters.AddWithValue("@id", id));
             var acceptances = QueryAll(connection, "SELECT acceptance_id,object_kind,object_id,actor,rationale,accepted_at FROM math_acceptance_v1 WHERE object_id=@id ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
-            WriteJson(new { concept = concept is null ? null : new { concept_id = concept[0], label = concept[1], summary = concept[2], lifecycle = concept[3] }, assertion = assertion is null ? null : new { assertion_id = assertion[0], kind = assertion[1], statement = assertion[2], context_json = assertion[3], lifecycle = assertion[4], current_revision = assertion[5] }, revisions = revisions.Select(r => new { revision_id = r[0], revision_no = r[1], statement = r[2], content_sha256 = r[3], created_at = r[4] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5], axioms_json = r[6] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3], rationale = r[4], accepted_at = r[5] }).ToList() });
+            WriteJson(new { concept = concept is null ? null : new { concept_id = concept[0], label = concept[1], summary = concept[2], lifecycle = concept[3] }, assertion = assertion is null ? null : new { assertion_id = assertion[0], kind = assertion[1], statement = assertion[2], context_json = assertion[3], lifecycle = assertion[4], current_revision = assertion[5] }, revisions = revisions.Select(r => new { revision_id = r[0], revision_no = r[1], statement = r[2], content_sha256 = r[3], created_at = r[4] }).ToList(), proofs = proofs.Select(r => new { proof_id = r[0], target_assertion_id = r[1], proof_link = r[2], evidence_kind = r[3], status = r[4], toolchain = r[5], axioms_json = r[6], mathlib_rev = r[7], checker_kind = r[8], axiom_waiver_json = r[9] }).ToList(), acceptances = acceptances.Select(r => new { acceptance_id = r[0], object_kind = r[1], object_id = r[2], actor = r[3], rationale = r[4], accepted_at = r[5] }).ToList() });
             return 0;
         }
         return Unknown("math v1");

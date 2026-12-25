@@ -9,4 +9,4 @@
 - **Dependencies:** mathlib plus plausible, LeanSearchClient, importGraph, proofwidgets, aesop, Qq, batteries, Cli (resolved by `lake update` against tag v4.35.0).
 - **Cache:** `lake exe cache get` completed with exit 0; cache `.ltar` files downloaded/decompressed (9031 files reported present).
 - **Pilot files:** `ChannelExponents.lean` and `BirthDeath.lean` are byte copies of archived sources; `CheckAxioms.lean` prints axioms for the target theorems.
-- **Status:** sources and dependency pin are fixed; build/axioms result is recorded in the report only after the `lake build` command completes. Not accepted graph records until the Graph V1 implementation.
+- **Status:** `lake build` and `lake env lean CheckAxioms.lean` passed (exit 0); all inspected declarations depend only on `[propext, Classical.choice, Quot.sound]`. No `sorry`/`axiom`/`native_decide`/`unsafe` occurrences in copied sources. Not accepted graph records until the Graph V1 implementation.

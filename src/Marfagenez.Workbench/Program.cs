@@ -2300,7 +2300,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 9;
+    private const int CurrentSchemaVersion = 10;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2491,6 +2491,12 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 9;
+        }
+        if (version < 10)
+        {
+            foreach (var column in new[] { "mathlib_rev", "toolchain_manifest_sha256", "checker_kind", "checker_version", "axiom_waiver_json", "non_vacuity_json" })
+                AddColumnIfMissing(connection, transaction, "math_proof_v1", column, "TEXT");
+            version = 10;
         }
         using (var cmd = connection.CreateCommand())
         {

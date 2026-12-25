@@ -67,9 +67,10 @@ try
     Check("math v1 definition add", Run("math", "assertion", "add", "a-def11", "--kind", "definition", "--statement", "Closed and self-maintaining set", "--concept", "def11", "--db", db) == 0);
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
     Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
-    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env leanchecker Organization", "--axioms", "propext,Quot.sound", "--db", db) == 0);
+    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
+    Check("math v1 proof version-aware", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "56a005855ea17e0b0958f73ec801ae140b0a1679"));
     Check("sci work add", Run("sci", "work", "add", "w-c007", "--title", "Channel count pilot", "--type", "paper", "--year", "2026", "--db", db) == 0);
     Check("sci version add", Run("sci", "version", "add", "v-c007", "--work", "w-c007", "--doi", "10.1007/s11538-006-9130-8", "--openalex", "W123", "--db", db) == 0);
     Check("sci version same openalex second version", Run("sci", "version", "add", "v-c007-b", "--work", "w-c007", "--openalex", "W123", "--db", db) == 0);
