@@ -398,3 +398,7 @@
 ## Раунд 59 (ACP monitor guard усилен)
 
 - Добавлен явный флаг `_mainStarted`: MonitorAsync не вызывает FailClosed для группы, где StartMainAsync ещё ни разу не успешно завершился; это закрывает race даже при пустом/исключительном startup snapshot и не зависит от косвенного `_actorSessions.Count`. Два последовательных запуска `verify-harness-acp.ps1` — PASS (111 assertions), затем ACP suite возвращена в run.ps1 verify; полный verify — exit 0 (219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+
+## Раунд 67 (live CI после ACP mainStarted guard)
+
+- Live GitHub Actions run **51785959527** на commit `00c928cdda814d881958b3f52b94fd4f0a26f82b`: **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success. ACP suite возвращена в verify и live CI её прошёл.
