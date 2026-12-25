@@ -81,6 +81,7 @@ public static partial class WorkbenchCli
                 "resource" => ResourceCommand(connection, positional, options),
                 "experiment" => ExperimentCommand(connection, positional, options),
                 "impact" => ImpactCommand(connection, positional, options),
+                "link" => LinkCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -111,7 +112,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact"
+                "resource", "experiment", "impact", "link"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -2231,7 +2232,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 3;
+    private const int CurrentSchemaVersion = 4;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2255,6 +2256,46 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 3;
+        }
+        if (version < 4)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS object_registry(
+                        object_id TEXT PRIMARY KEY, kind TEXT NOT NULL, bounded_context TEXT NOT NULL,
+                        source_id TEXT NOT NULL, current_revision_id TEXT, lifecycle TEXT NOT NULL,
+                        created_at TEXT NOT NULL, UNIQUE(kind, source_id));
+                    CREATE TABLE IF NOT EXISTS object_revision(
+                        revision_id TEXT PRIMARY KEY, object_id TEXT NOT NULL REFERENCES object_registry(object_id),
+                        revision_no INTEGER NOT NULL, content_sha256 TEXT NOT NULL, schema_version INTEGER NOT NULL,
+                        created_event_id INTEGER, supersedes_revision_id TEXT, created_at TEXT NOT NULL,
+                        UNIQUE(object_id, revision_no));
+                    CREATE TABLE IF NOT EXISTS relation_registry(
+                        rel TEXT PRIMARY KEY, src_kind TEXT NOT NULL, dst_kind TEXT NOT NULL,
+                        inverse_rel TEXT, cycle_policy TEXT NOT NULL CHECK(cycle_policy IN ('allow','dag','forbid')),
+                        requires_rationale INTEGER NOT NULL DEFAULT 1);
+                    CREATE TABLE IF NOT EXISTS object_link(
+                        id TEXT PRIMARY KEY,
+                        src_object_id TEXT NOT NULL REFERENCES object_registry(object_id),
+                        rel TEXT NOT NULL REFERENCES relation_registry(rel),
+                        dst_object_id TEXT NOT NULL REFERENCES object_registry(object_id),
+                        source_revision_id TEXT, provenance_event_id INTEGER,
+                        status TEXT NOT NULL, rationale TEXT, created_at TEXT NOT NULL,
+                        UNIQUE(src_object_id, rel, dst_object_id));
+                    INSERT OR IGNORE INTO relation_registry(rel,src_kind,dst_kind,inverse_rel,cycle_policy,requires_rationale) VALUES
+                        ('has_work','goal','work_item','tracks','allow',0),
+                        ('tracks','work_item','goal','has_work','allow',0),
+                        ('produces','work_item','artifact','produced_by','allow',0),
+                        ('produced_by','artifact','work_item','produces','allow',0),
+                        ('executes','run_manifest','experiment_spec','executed_by','allow',0),
+                        ('executed_by','experiment_spec','run_manifest','executes','allow',0),
+                        ('depends_on','goal','goal',NULL,'dag',0);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 4;
         }
         using (var cmd = connection.CreateCommand())
         {
@@ -2424,6 +2465,7 @@ public static partial class WorkbenchCli
               mzf experiment run <plan-id> --command FILE [--args-json JSON_ARRAY] [--timeout-seconds N] [--working-dir DIR]
               mzf experiment list|show|plans|runs|validate
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
+              mzf link add <object-id> <rel> <object-id> [--status candidate] [--rationale TEXT] | mzf link list | mzf link validate
             Data root: C:\MarfagenezData (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }

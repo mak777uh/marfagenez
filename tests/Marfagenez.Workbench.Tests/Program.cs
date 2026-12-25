@@ -50,6 +50,12 @@ try
     Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
     Check("cabinet worker 2", Contains(RunOut("cabinet", "create", "Mathematician 2", "--role", "mathematician", "--id", "cab-math2", "--db", db), "cab-math2"));
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
+    Check("link add", Run("link", "add", "goal:g-root", "has_work", "work_item:w-test", "--db", db) == 0);
+    Check("link list", Contains(RunOut("link", "list", "--db", db), "has_work"));
+    Check("link validate", Run("link", "validate", "--db", db) == 0);
+    Check("link unknown relation rejected", Run("link", "add", "goal:g-root", "nonsense", "work_item:w-test", "--db", db) == 1);
+    Check("link dag add", Run("link", "add", "goal:g-root", "depends_on", "goal:g-child", "--db", db) == 0);
+    Check("link cycle rejected", Run("link", "add", "goal:g-child", "depends_on", "goal:g-root", "--db", db) == 1);
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
