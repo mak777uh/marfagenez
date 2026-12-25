@@ -3,7 +3,7 @@
 **Статус:** нарративный план; переписан после внешних аудитов Graph V1 / coherence и решений **DEC-0020, DEC-0021, DEC-0022**. Каноническая очередь целей и статусов — SQLite; `GOAL-QUEUE.md` генерируется из неё. Этот документ объясняет «почему» и порядок, а не заменяет таблицу статусов.
 **Правило:** строим **нормальный научный контур**, никуда не спешим. Внешние harnesses, graph DB, RDF, GUI и security-гейты не являются условиями первого научного цикла. После DEC-0019/0020 **MathGraph и Scientific Graph проектируются с первых принципов**, старый KG не канон.
 
-**Проверено на 2026-12-25:** `run.ps1 verify` exit 0; **100 Workbench + 60 role + 79 stress = 239 PASS**. Основные опоры: [README](../README.md), [DECISIONS.md](../DECISIONS.md), [WORKBENCH-V0-CONTRACT](WORKBENCH-V0-CONTRACT.md), [актуальный аудит](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [рекомендации](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [вопросник](GRAPH-DESIGN-OPEN-QUESTIONS.md).
+**Проверено на 2026-12-25:** `run.ps1 verify` exit 0; **158 Workbench + 60 role + 85 stress = 303 PASS**. Основные опоры: [README](../README.md), [DECISIONS.md](../DECISIONS.md), [WORKBENCH-V0-CONTRACT](WORKBENCH-V0-CONTRACT.md), [актуальный аудит](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [рекомендации](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [вопросник](GRAPH-DESIGN-OPEN-QUESTIONS.md).
 
 ---
 
@@ -86,7 +86,7 @@
 
 ## 4. Порядок и gates
 
-**Сейчас (после P0/P1):** P0 spine и P1 семантика закрыты; Graph V1 заморожен, Lean 4.35.0/mathlib v4.35.0 проверены, пилоты DEF-11/F-018/F-013 прошли. P2 минимальный вертикальный цикл, typed lineage/conflicts, context bundle и MCP read parity реализованы; открыты P2.2 live-адаптеры/L-042 passage, P2.5 полный graph rebuild, P3.5 SYSTEM-BRIEF drift и P4.2/P4.3.
+**Сейчас (closeout 2026-12-25):** P0–P4 отмечены done в [GOAL-QUEUE.md](../GOAL-QUEUE.md); Graph V1 заморожен, Lean 4.35.0/mathlib v4.35.0 проверены, пилоты DEF-11/F-018/F-013 прошли; основной V1-граф данными не наполнялся. Явно отложены/не заявлены завершёнными: реальные L-042 passage и source-text verification, автоматическая stale/retraction propagation, Europe PMC/OpenCitations до benchmark coverage, scored coding-agent benchmark, Verus worker и внешние harnesses. Актуальные границы — [normal-contour-closeout.md](../reports/2026-12-25-normal-contour-closeout.md).
 **Freeze V1:** только когда закрыты P0.1–P0.8 и P1.1–P1.5 и пройден D8 vertical slice (DEF-11 core proof + L-042 Work/Passage + F-018/C-007 counterexample + F-013 assumptions). V1 freeze — это семантический контракт + typed spine + пилот, не наполнение всего графа.
 **Первый научный цикл:** P2.4; затем P3 continuity; P4 lab/impact/external — позже. Не перескакивать к наполнению/LLM-математике до freeze.
 **Verify:** `run.ps1 verify` exit 0; negative tests: dangling typed refs, no result_ref, non-Main accept, citation→support, status escalation on import, unlicensed full text, stale proof silently current, silent bundle truncation, replay digest mismatch.

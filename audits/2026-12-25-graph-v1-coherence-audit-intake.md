@@ -3,7 +3,7 @@
 **Дата intake:** 2026-12-25
 **Аудит:** [2026-12-25-graph-v1-coherence-external-audit.md](2026-12-25-graph-v1-coherence-external-audit.md)
 **Бриф:** [2026-12-25-graph-v1-coherence-audit-brief.md](2026-12-25-graph-v1-coherence-audit-brief.md)
-**Статус:** принят как вход; D1–D8 переоткрывать без нового доказанного противоречия не требуется.
+**Статус:** принят как вход; D1–D8 переоткрывать без нового доказанного противоречия не требуется. После closeout 2026-12-25 все пункты таблицы закрыты для V1; актуальные границы — [normal-contour-closeout.md](../reports/2026-12-25-normal-contour-closeout.md).
 
 ## Решения владельца
 
@@ -17,11 +17,11 @@
 |---|---|---|
 | COH-MF-01 work acceptance | **closed** (2026-12-25) | `work done|submit --result-ref` → `submitted`; `work accept` → `done` + `accepted_at`; negative tests; см. коммит `d77d7bfd8` |
 | COH-MF-02 typed object/xref | **closed** | `object_registry`, `object_revision`, `relation_registry`, `object_link`; `mzf link add/list/validate`; cycles/kind pair tests — коммит `7f13289eb` |
-| COH-MF-03 event/replay boundary | **closed for object_link projection; full graph projection later** | event envelope/hash v2, legacy v1 verify, `mzf event replay --check` for `object_link`; full Graph V1 projections — P2/M3; docs не называют event-sourcing весь graph |
+| COH-MF-03 event/replay boundary | **closed for V1 projections** | event envelope/hash v2, legacy v1 verify; `mzf event replay --check` reconstructs all V1 graph tables from `graph.v1.row` events plus `object_link` from `object.link.added`; full legacy v0 replay не заявляется |
 | COH-MF-04 audit follow-through | **closed** | `audit dispose` follow-up fields/rules; coverage/close; `audit history`; tests — коммит `affe80fd4` |
-| GV1-01 version-aware ProofRecord | **open** | M2.2/M3: проверить mathlib-cache/pin, поля toolchain/manifest/axioms/replay/checker, version-aware аксиомы |
-| GV1-02 Work vs WorkVersion/OpenAlex | **open** | M2.3/M3: OpenAlex work_id — alias, не PK версии; provider-version identity |
-| GRAPH-PILOT-01 C-007 arithmetic | **open** | M2.3: вернуться к первичному определению; `1/(m+1)=1/3` при `m=2`; не переносить legacy-пояснение как факт |
+| GV1-01 version-aware ProofRecord | **closed** | Lean 4.35.0 + Mathlib v4.35.0; `math_proof_v1` хранит toolchain/mathlib_rev/source/checker/axioms/waiver/non-vacuity; DEF-11/F-018/F-013 реально собраны; отчёт [DEF-11](../reports/2026-12-25-def11-lean-pilot.md), [F-018/F-013](../reports/2026-12-25-f018-f013-lean-pilot.md) |
+| GV1-02 Work vs WorkVersion/OpenAlex | **closed** | `sci_work_v1`/`sci_work_version_v1`; OpenAlex id — alias, не PK; provider snapshots hashed; `sci version add` отдельные версии; L-042 metadata pilot |
+| GRAPH-PILOT-01 C-007 arithmetic | **closed** | C-007 corrected: `1/(m+1)=1/3` at `m=2`, two linear channels exponent 1; counterexample theorem kernel-checked in F-018/F-013 pilot |
 
 ## Проверка provenance (спорный пункт)
 
@@ -32,8 +32,8 @@
 - compare `5d8b...86b0e9bf` → HTTP 404;
 - `6cacb8f7d13f7c2675c3c529e033e4782a521ccb` существует; blob `kg/claims.jsonl` совпадает с `marfagenez1/kg/claims.jsonl` (`7a959af…`).
 
-**Вывод:** `5d8b…` не использовать как provenance; default `MathImportKg` оставлен на `6cacb8f7…`. Расхождение с текстом аудита зафиксировано как **UNVERIFIED/contradicted by live check**, а не переписано под желаемое. При появлении remote-клона/полной истории с `5d8b…` перепроверить отдельно.
+**Обновление:** старый клон `C:\111\marfagenez` позже был найден; в нём действительно есть коммит `5d8b306e4` (parent `c05a33403`). Его изменения в `WindowsRelativeOpenProbe.cs` и тестах совпадают с текущим main; сам коммит не входит в текущую master-историю GitHub (API 422 для default branch). Коммит сохранён в GitHub-ветке [`archive/111-marfagenez-20261225`](https://github.com/mak777uh/marfagenez/tree/archive/111-marfagenez-20261225). Это не делает `5d8b…` предком архивного снимка `6cacb8f7…` и не используется как его provenance; `default MathImportKg` остаётся на `6cacb8f7…`. Расхождение с текстом аудита зафиксировано честно.
 
 ## Что дальше
 
-Открытые GV1-01/GV1-02/GRAPH-PILOT-01 и полный Graph V1 replay — в M2/M3 по [GOAL-QUEUE.md](../GOAL-QUEUE.md) и [NORMAL-CONTOUR-PLAN.md](../spec/NORMAL-CONTOUR-PLAN.md).
+Актуальный статус и отложенные follow-up — в [normal-contour-closeout.md](../reports/2026-12-25-normal-contour-closeout.md), [GOAL-QUEUE.md](../GOAL-QUEUE.md), [NORMAL-CONTOUR-PLAN.md](../spec/NORMAL-CONTOUR-PLAN.md).
