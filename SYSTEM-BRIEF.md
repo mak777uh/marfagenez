@@ -8,7 +8,7 @@
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
 - **Artifacts:** 0; missing in CAS: 0
-- **CAS orphan files:** 1; **backup age (h):** unknown
+- **CAS orphan files:** 1; **last backup at:** none
 - **Freshness:** `{}`
 
 ## Открытые цели
@@ -21,6 +21,6 @@
 - no backup recorded
 
 ## Ограничения
-- backup age is not tracked yet
-- freshness_state is a generic contract; automatic proof/provider invalidation is added with Graph V1
+- backup_state records the last backup command; health derives backup age from it
+- freshness_state is a manual check/list contract; automatic proof/provider invalidation is deferred and not implemented
 - system brief is derived from the current SQLite DB

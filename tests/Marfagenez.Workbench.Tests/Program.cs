@@ -10,6 +10,8 @@ var fenceAuditFile = Path.Combine(root, "fence-audit.md");
 File.WriteAllText(fenceAuditFile, "# Fence audit\n\nParagraph outside fence.\n\n```\nthis is not an audit block\n```\n\n- List item outside fence.\n");
 var crossrefFixture = Path.Combine(root, "crossref-fixture.json");
 File.WriteAllText(crossrefFixture, "{\"message\":{\"title\":[\"Chemical Organisation Theory\"],\"DOI\":\"10.1007/s11538-006-9130-8\",\"URL\":\"https://doi.org/10.1007/s11538-006-9130-8\",\"container-title\":[\"Bulletin of Mathematical Biology\"],\"issued\":{\"date-parts\":[[2007,4,18]]}}}");
+var badProviderFixture = Path.Combine(root, "bad-provider-fixture.html");
+File.WriteAllText(badProviderFixture, "<html>not a provider metadata response</html>");
 
 var passed = 0;
 try
@@ -73,7 +75,9 @@ try
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
     Check("math v1 conflict candidate add", Run("math", "assertion", "add", "a-conflict", "--kind", "conjecture", "--statement", "Conflicting candidate to keep visible", "--db", db) == 0);
     Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
-    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
+    Check("math proof add informal checked", Run("math", "proof", "add", "p-informal", "--target", "a-f018", "--kind", "informal", "--status", "checked", "--db", db) == 0);
+    Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--db", db) == 1);
+    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "pilot-manifest-sha", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
     Check("math v1 proof version-aware", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "56a005855ea17e0b0958f73ec801ae140b0a1679"));
@@ -135,6 +139,7 @@ try
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
     Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
+    Check("sci provider malformed rejected", Run("sci", "provider", "fetch", "snap-provider-bad-json", "--provider", "crossref", "--id", "x", "--file", badProviderFixture, "--db", db) == 1);
     Check("sci provider invalid rejected", Run("sci", "provider", "fetch", "snap-provider-bad", "--provider", "nope", "--id", "x", "--file", crossrefFixture, "--db", db) == 1);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));

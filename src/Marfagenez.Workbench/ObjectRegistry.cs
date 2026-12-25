@@ -67,6 +67,9 @@ public static partial class WorkbenchCli
     {
         if (args.Count != 3) throw new ArgumentException("usage: link add <object-id> <rel> <object-id> [--status candidate] [--rationale TEXT]");
         RequireExplicitActor(options);
+        if (options.TryGetValue("cabinet", out var actorCabinet) && !string.IsNullOrWhiteSpace(actorCabinet) &&
+            Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", actorCabinet)) == 0)
+            throw new ArgumentException("actor cabinet not found: " + actorCabinet);
         var relation = QuerySingle(connection, "SELECT src_kind,dst_kind,cycle_policy,requires_rationale FROM relation_registry WHERE rel=@rel", cmd => cmd.Parameters.AddWithValue("@rel", args[1]));
         if (relation is null) throw new ArgumentException("unknown link relation: " + args[1]);
         var status = options.GetValueOrDefault("status") ?? "candidate";

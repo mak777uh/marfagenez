@@ -1,9 +1,10 @@
 param(
-    [string]$Db = 'C:\MarfagenezData\workbench.db',
+    [string]$Db = '',
     [string]$Exe = (Join-Path $PSScriptRoot '..\src\Marfagenez.Workbench\bin\Release\net10.0\win-x64\Marfagenez.Workbench.exe')
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($Db)) { throw 'Pass -Db explicitly. The main Workbench DB is intentionally protected from pilot/test imports.' }
 $env:MZF_ACTOR = 'system'
 $repo = Split-Path $PSScriptRoot -Parent
 $sources = @{

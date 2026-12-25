@@ -126,7 +126,12 @@ public static partial class WorkbenchCli
             ["freshness_counts"] = freshnessCounts,
             ["non_current_freshness"] = nonCurrentFreshness,
             ["warnings"] = warnings,
-            ["notes"] = new[] { "backup age is not tracked yet", "freshness_state is a generic contract; automatic proof/provider invalidation is added with Graph V1", "system brief is derived from the current SQLite DB" }
+            ["notes"] = new[]
+            {
+                "backup_state records the last backup command; health derives backup age from it",
+                "freshness_state is a manual check/list contract; automatic proof/provider invalidation is deferred and not implemented",
+                "system brief is derived from the current SQLite DB"
+            }
         };
     }
 
@@ -143,7 +148,7 @@ public static partial class WorkbenchCli
         builder.AppendLine($"- **Audit blocks без disposition:** {health["pending_audit_blocks"]}; follow-up missing: {health["audit_followup_missing"]}");
         builder.AppendLine($"- **Object links:** {health["object_links"]}; dangling: {health["dangling_object_links"]}");
         builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
-        builder.AppendLine($"- **CAS orphan files:** {health["orphan_cas_files"]}; **backup age (h):** {health["backup_age_hours"] ?? "unknown"}");
+        builder.AppendLine($"- **CAS orphan files:** {health["orphan_cas_files"]}; **last backup at:** {health["last_backup_at"] ?? "none"}");
         builder.AppendLine($"- **Freshness:** `{System.Text.Json.JsonSerializer.Serialize(health["freshness_counts"])}`");
         builder.AppendLine();
         builder.AppendLine("## Открытые цели");

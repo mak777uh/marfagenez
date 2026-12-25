@@ -1103,6 +1103,7 @@ public static partial class WorkbenchCli
     private static int MessageSend(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]");
+        RequireExplicitActor(options);
         var from = options.GetValueOrDefault("from") ?? throw new ArgumentException("--from is required");
         if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", from)) == 0)
             throw new ArgumentException("sender cabinet not found");
@@ -1130,6 +1131,8 @@ public static partial class WorkbenchCli
             WriteJson(new { ok = true, duplicate = true, key });
             return 0;
         }
+        CurrentActorKind = "cabinet";
+        CurrentActorId = from;
         LogEvent(connection, "message.sent", JsonSerializer.Serialize(new { id, from, to = args[0], key }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread = options.GetValueOrDefault("thread"), type = options.GetValueOrDefault("type") ?? "message" });
@@ -1558,7 +1561,7 @@ public static partial class WorkbenchCli
         var dryRun = options.ContainsKey("dry-run");
         var limit = int.TryParse(options.GetValueOrDefault("limit"), out var parsed) ? parsed : int.MaxValue;
         var batch = options.GetValueOrDefault("batch") ?? "kg-import-v0";
-        var sourceCommit = options.GetValueOrDefault("commit") ?? "6cacb8f7d13f7c2675c3c529e033e4782a521ccb";
+        var sourceCommit = options.GetValueOrDefault("commit") ?? "unpinned";
         var records = new List<(string File, int Line, JsonElement Root, string Kind)>();
         foreach (var fileName in new[] { "definitions.jsonl", "claims.jsonl" })
         {

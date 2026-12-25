@@ -92,7 +92,7 @@ public static partial class WorkbenchCli
             def.Parameters.AddWithValue("@a", id);
             def.Parameters.AddWithValue("@c", concept);
             def.ExecuteNonQuery();
-            LogV1Row(connection, transaction, "math_definition_v1", "assertion_id", id);
+            LogV1Row(connection, transaction, "math_definition_v1", "assertion_id", id, "concept_id", concept);
         }
         LogV1Row(connection, transaction, "math_assertion_v1", "assertion_id", id);
         LogV1Row(connection, transaction, "math_assertion_revision_v1", "revision_id", revisionId);
@@ -167,16 +167,24 @@ public static partial class WorkbenchCli
         var command = options.GetValueOrDefault("command");
         var axiomsRaw = options.GetValueOrDefault("axioms") ?? "";
         var axioms = axiomsRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (kind == "lean" && status == "checked" && (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(sourceSha) || string.IsNullOrWhiteSpace(command) || axioms.Length == 0))
-            throw new ArgumentException("checked lean proof requires --toolchain, --source-sha, --command and --axioms");
-        var resultJson = options.GetValueOrDefault("result-json") ?? "{}";
-        EnsureJson(resultJson, "--result-json");
         var mathlibRev = options.GetValueOrDefault("mathlib-rev");
         var manifestSha = options.GetValueOrDefault("manifest-sha");
         var checkerKind = options.GetValueOrDefault("checker-kind");
         var checkerVersion = options.GetValueOrDefault("checker-version");
         var waiverJson = options.GetValueOrDefault("axiom-waiver") ?? "null";
         var nonVacuityJson = options.GetValueOrDefault("non-vacuity") ?? "null";
+        if (kind == "lean" && status == "checked")
+        {
+            if (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(sourceSha) || string.IsNullOrWhiteSpace(command) || axioms.Length == 0)
+                throw new ArgumentException("checked lean proof requires --toolchain, --source-sha, --command and --axioms");
+            if (string.IsNullOrWhiteSpace(mathlibRev) && !options.ContainsKey("core-only"))
+                throw new ArgumentException("checked lean proof requires --mathlib-rev (or explicit --core-only for a core Lean project)");
+            if (!string.IsNullOrWhiteSpace(mathlibRev) && string.IsNullOrWhiteSpace(manifestSha))
+                throw new ArgumentException("Mathlib proof requires --manifest-sha (Lake manifest hash)");
+            if (nonVacuityJson == "null") throw new ArgumentException("checked lean proof requires --non-vacuity evidence");
+        }
+        var resultJson = options.GetValueOrDefault("result-json") ?? "{}";
+        EnsureJson(resultJson, "--result-json");
         EnsureJson(waiverJson, "--axiom-waiver");
         EnsureJson(nonVacuityJson, "--non-vacuity");
         using var transaction = BeginWrite(connection);
@@ -230,8 +238,8 @@ public static partial class WorkbenchCli
             var kind = Convert.ToString(QuerySingle(connection, "SELECT kind FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))![0]);
             if (kind is not ("definition" or "axiom" or "assumption"))
             {
-                var proofs = Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
-                if (proofs == 0) throw new InvalidOperationException("assertion acceptance requires a checked proves/proves_under_assumptions ProofRecord");
+                var proofRows = QueryAll(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
+                if (!proofRows.Any(IsStrictCheckedProof)) throw new InvalidOperationException("assertion acceptance requires a version-aware checked Lean ProofRecord (toolchain, source, command, axioms, non-vacuity; allowed axioms/waiver)");
             }
         }
         if (objectKind == "proof")
@@ -605,6 +613,33 @@ public static partial class WorkbenchCli
     }
 
     private static string V1ContentHash(string text) => Sha256(text);
+
+    private static bool IsStrictCheckedProof(object?[] row)
+    {
+        if (Convert.ToString(row[1]) != "lean") return false;
+        if (row[3] is DBNull || row[4] is DBNull || row[5] is DBNull) return false;
+        if (string.IsNullOrWhiteSpace(Convert.ToString(row[3])) || string.IsNullOrWhiteSpace(Convert.ToString(row[4])) || string.IsNullOrWhiteSpace(Convert.ToString(row[5]))) return false;
+        var mathlibRev = row[6] is DBNull ? null : Convert.ToString(row[6]);
+        var manifestSha = row[7] is DBNull ? null : Convert.ToString(row[7]);
+        if (!string.IsNullOrWhiteSpace(mathlibRev) && string.IsNullOrWhiteSpace(manifestSha)) return false;
+        var nonVacuity = row[10] is DBNull ? null : Convert.ToString(row[10]);
+        if (string.IsNullOrWhiteSpace(nonVacuity) || nonVacuity == "null") return false;
+        var axiomsJson = row[8] is DBNull ? "[]" : Convert.ToString(row[8]) ?? "[]";
+        string[] axioms;
+        try
+        {
+            using var doc = JsonDocument.Parse(axiomsJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) return false;
+            axioms = doc.RootElement.EnumerateArray().Select(element => element.GetString() ?? "").ToArray();
+        }
+        catch (JsonException) { return false; }
+        if (axioms.Length == 0 || axioms.Any(axiom => string.IsNullOrWhiteSpace(axiom))) return false;
+        if (axioms.Any(axiom => axiom == "sorryAx")) return false;
+        var allowed = new HashSet<string>(StringComparer.Ordinal) { "propext", "Classical.choice", "Quot.sound" };
+        if (axioms.All(axiom => allowed.Contains(axiom))) return true;
+        var waiver = row[9] is DBNull ? null : Convert.ToString(row[9]);
+        return !string.IsNullOrWhiteSpace(waiver) && waiver != "null";
+    }
 
     private static void V1Exec(SqliteConnection connection, SqliteTransaction transaction, string sql, Action<SqliteCommand> configure)
     {

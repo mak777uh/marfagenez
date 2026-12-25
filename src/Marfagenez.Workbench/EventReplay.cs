@@ -115,22 +115,53 @@ public static partial class WorkbenchCli
             "math_proof_v1", "math_acceptance_v1", "sci_work_v1", "sci_work_version_v1",
             "sci_provider_snapshot_v1", "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1"
         };
-        var replayedRows = graphTables.ToDictionary(table => table, _ => new Dictionary<string, string>(StringComparer.Ordinal));
+        var replayedRows = graphTables.ToDictionary(table => table, _ => new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal));
         foreach (var row in QueryAll(connection, "SELECT payload FROM event WHERE type='graph.v1.row' ORDER BY seq", null))
         {
             using var document = JsonDocument.Parse(Convert.ToString(row[0])!);
             var root = document.RootElement;
             var table = root.GetProperty("table").GetString()!;
             var key = root.GetProperty("key").GetString()!;
-            if (replayedRows.ContainsKey(table)) replayedRows[table][key] = root.GetProperty("row").GetRawText();
+            if (!replayedRows.ContainsKey(table)) continue;
+            var values = root.GetProperty("row").EnumerateArray().Select(JsonElementToValue).ToList();
+            var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (root.TryGetProperty("columns", out var columnsElement) && columnsElement.ValueKind == JsonValueKind.Array)
+            {
+                var index = 0;
+                foreach (var column in columnsElement.EnumerateArray())
+                {
+                    mapped[column.GetString()!] = index < values.Count ? values[index] : null;
+                    index++;
+                }
+            }
+            else
+            {
+                mapped["__legacy_row"] = JsonSerializer.Serialize(values);
+            }
+            replayedRows[table][key] = mapped;
         }
         var mismatches = new List<object>();
         foreach (var table in graphTables)
         {
-            var currentRows = QueryAll(connection, $"SELECT * FROM {table}", null)
-                .Select(row => JsonSerializer.Serialize(row.Select(value => value is DBNull ? null : value).ToArray()))
-                .OrderBy(text => text, StringComparer.Ordinal).ToList();
-            var eventsRows = replayedRows[table].Values.OrderBy(text => text, StringComparer.Ordinal).ToList();
+            var columns = QueryAll(connection, "SELECT name FROM pragma_table_info(@table)", cmd => cmd.Parameters.AddWithValue("@table", table))
+                .Select(row => Convert.ToString(row[0])!).ToList();
+            var currentRows = QueryAll(connection, $"SELECT * FROM {table}", null).Select(row =>
+            {
+                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
+                for (var index = 0; index < columns.Count; index++)
+                    mapped[columns[index]] = row[index] is DBNull ? null : row[index];
+                return CanonicalReplayRow(mapped, columns);
+            }).OrderBy(text => text, StringComparer.Ordinal).ToList();
+            var eventsRows = replayedRows[table].Values.Select(mapped =>
+            {
+                if (mapped.TryGetValue("__legacy_row", out var legacy) && legacy is string legacyJson)
+                {
+                    mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
+                    var values = JsonSerializer.Deserialize<object?[]>(legacyJson) ?? Array.Empty<object?>();
+                    for (var index = 0; index < columns.Count && index < values.Length; index++) mapped[columns[index]] = values[index];
+                }
+                return CanonicalReplayRow(mapped, columns);
+            }).OrderBy(text => text, StringComparer.Ordinal).ToList();
             if (!currentRows.SequenceEqual(eventsRows, StringComparer.Ordinal))
                 mismatches.Add(new { table, current_rows = currentRows.Count, replayed_rows = eventsRows.Count });
         }
@@ -143,22 +174,47 @@ public static partial class WorkbenchCli
             replayed_links = replayed.Count,
             graph_v1_tables = graphTables.Length,
             mismatches,
-            replay_limited_to = "object.link.added and graph.v1.row events; legacy v0 tables and projections without row events are not reconstructed"
+            replay_limited_to = "object.link.added and graph.v1.row events; legacy v0 tables and projections without row events are not reconstructed; row comparison maps columns and ignores columns absent from older row events"
         });
         return matches ? 0 : 1;
     }
 
-    private static void LogV1Row(SqliteConnection connection, SqliteTransaction transaction, string table, string keyColumn, string keyValue)
+    private static void LogV1Row(SqliteConnection connection, SqliteTransaction transaction, string table, string keyColumn, string keyValue,
+        string? secondKeyColumn = null, string? secondKeyValue = null)
     {
+        var keyText = secondKeyColumn is null ? keyValue : keyValue + "|" + secondKeyValue;
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = $"SELECT * FROM {table} WHERE {keyColumn}=@key ORDER BY rowid LIMIT 1";
+        command.CommandText = $"SELECT * FROM {table} WHERE {keyColumn}=@key" +
+            (secondKeyColumn is null ? "" : $" AND {secondKeyColumn}=@key2") + " ORDER BY rowid LIMIT 1";
         command.Parameters.AddWithValue("@key", keyValue);
+        if (secondKeyColumn is not null) command.Parameters.AddWithValue("@key2", secondKeyValue);
         using var reader = command.ExecuteReader();
         if (!reader.Read()) return;
+        var columns = new string[reader.FieldCount];
         var values = new object?[reader.FieldCount];
         for (var index = 0; index < reader.FieldCount; index++)
+        {
+            columns[index] = reader.GetName(index);
             values[index] = reader.IsDBNull(index) ? null : reader.GetValue(index);
-        LogEvent(connection, "graph.v1.row", JsonSerializer.Serialize(new { table, key = keyValue, row = values }), transaction);
+        }
+        LogEvent(connection, "graph.v1.row", JsonSerializer.Serialize(new { table, key = keyText, columns, row = values }), transaction);
+    }
+
+    private static object? JsonElementToValue(JsonElement element) => element.ValueKind switch
+    {
+        JsonValueKind.Null or JsonValueKind.Undefined => null,
+        JsonValueKind.String => element.GetString(),
+        JsonValueKind.Number => element.TryGetInt64(out var integer) ? integer : element.GetDouble(),
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        _ => element.GetRawText()
+    };
+
+    private static string CanonicalReplayRow(Dictionary<string, object?> row, List<string> columns)
+    {
+        var sorted = new SortedDictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var column in columns) sorted[column] = row.TryGetValue(column, out var value) ? value : null;
+        return JsonSerializer.Serialize(sorted);
     }
 }

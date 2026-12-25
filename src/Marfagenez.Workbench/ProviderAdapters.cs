@@ -34,12 +34,16 @@ public static partial class WorkbenchCli
             httpStatus = (int)response.StatusCode;
             bytes = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
             if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"provider {provider} returned HTTP {httpStatus}");
-            if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("provider response exceeds 4 MiB metadata budget");
         }
+        if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("provider response exceeds 4 MiB metadata budget");
         var body = Encoding.UTF8.GetString(bytes);
         var extracted = ExtractProviderMetadata(provider, body);
+        if (extracted.TryGetValue("parse_error", out var parseError) && parseError is not null)
+            throw new InvalidDataException("provider response parse failed: " + parseError);
+        if (string.IsNullOrWhiteSpace(Convert.ToString(extracted.GetValueOrDefault("title"))))
+            throw new InvalidDataException("provider response has no title");
         var rawSha = StoreCasBytes(Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing"), bytes);
-        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, endpoint, raw_stored_in_cas = true });
+        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, endpoint, raw_stored_in_cas = true, adapter_version = "v1" });
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -67,7 +71,7 @@ public static partial class WorkbenchCli
     private static string DefaultProviderEndpoint(string provider, string id) => provider switch
     {
         "crossref" => "https://api.crossref.org/works/" + Uri.EscapeDataString(id),
-        "openalex" => id.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? id : "https://api.openalex.org/works/" + Uri.EscapeDataString(id),
+        "openalex" => DefaultOpenAlexEndpoint(id),
         "arxiv" => "https://export.arxiv.org/api/query?id_list=" + Uri.EscapeDataString(id),
         "datacite" => "https://api.datacite.org/dois/" + Uri.EscapeDataString(id),
         _ => throw new ArgumentException("unknown provider")
@@ -83,10 +87,17 @@ public static partial class WorkbenchCli
                 var document = XDocument.Parse(body);
                 XNamespace atom = "http://www.w3.org/2005/Atom";
                 var entry = document.Root?.Element(atom + "entry");
-                result["title"] = entry?.Element(atom + "title")?.Value.Trim();
+                var title = entry?.Element(atom + "title")?.Value.Trim();
+                if (entry is null || string.IsNullOrWhiteSpace(title) || string.Equals(title, "Error", StringComparison.OrdinalIgnoreCase))
+                {
+                    result["parse_error"] = "arXiv entry missing or error feed";
+                    return result;
+                }
+                result["title"] = title;
                 var published = entry?.Element(atom + "published")?.Value;
                 result["year"] = published is not null && published.Length >= 4 && int.TryParse(published[..4], out var year) ? year : null;
-                result["doi"] = entry?.Element(atom + "doi")?.Value;
+                XNamespace arxiv = "http://arxiv.org/schemas/atom";
+                result["doi"] = entry?.Element(arxiv + "doi")?.Value;
                 result["url"] = entry?.Element(atom + "id")?.Value;
                 return result;
             }
@@ -127,6 +138,19 @@ public static partial class WorkbenchCli
             result["parse_error"] = exception.Message;
         }
         return result;
+    }
+
+    private static string DefaultOpenAlexEndpoint(string id)
+    {
+        if (id.StartsWith("https://openalex.org/", StringComparison.OrdinalIgnoreCase))
+            return "https://api.openalex.org/works/" + Uri.EscapeDataString(id[(id.LastIndexOf('/') + 1)..]);
+        if (id.StartsWith("https://doi.org/", StringComparison.OrdinalIgnoreCase))
+            return "https://api.openalex.org/works/doi:" + Uri.EscapeDataString(id["https://doi.org/".Length..]);
+        if (id.StartsWith("http://doi.org/", StringComparison.OrdinalIgnoreCase))
+            return "https://api.openalex.org/works/doi:" + Uri.EscapeDataString(id["http://doi.org/".Length..]);
+        if (id.StartsWith("10.", StringComparison.Ordinal))
+            return "https://api.openalex.org/works/doi:" + Uri.EscapeDataString(id);
+        return "https://api.openalex.org/works/" + Uri.EscapeDataString(id);
     }
 
     private static string? StringAt(JsonElement element, string name)

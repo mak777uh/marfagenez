@@ -3,7 +3,7 @@
 **Статус:** нарративный план; переписан после внешних аудитов Graph V1 / coherence и решений **DEC-0020, DEC-0021, DEC-0022**. Каноническая очередь целей и статусов — SQLite; `GOAL-QUEUE.md` генерируется из неё. Этот документ объясняет «почему» и порядок, а не заменяет таблицу статусов.
 **Правило:** строим **нормальный научный контур**, никуда не спешим. Внешние harnesses, graph DB, RDF, GUI и security-гейты не являются условиями первого научного цикла. После DEC-0019/0020 **MathGraph и Scientific Graph проектируются с первых принципов**, старый KG не канон.
 
-**Проверено на 2026-12-25:** `run.ps1 verify` exit 0; **158 Workbench + 60 role + 85 stress = 303 PASS**. Основные опоры: [README](../README.md), [DECISIONS.md](../DECISIONS.md), [WORKBENCH-V0-CONTRACT](WORKBENCH-V0-CONTRACT.md), [актуальный аудит](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [рекомендации](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [вопросник](GRAPH-DESIGN-OPEN-QUESTIONS.md).
+**Проверено на 2026-12-25 (post-audit hardening):** `run.ps1 verify` exit 0; **161 Workbench + 60 role + 85 stress = 306 PASS**. Основные опоры: [README](../README.md), [DECISIONS.md](../DECISIONS.md), [WORKBENCH-V0-CONTRACT](WORKBENCH-V0-CONTRACT.md), [актуальный аудит](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [рекомендации](GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [вопросник](GRAPH-DESIGN-OPEN-QUESTIONS.md), [ответ на независимый аудит](../audits/2026-12-25-normal-contour-audit-response.md).
 
 ---
 

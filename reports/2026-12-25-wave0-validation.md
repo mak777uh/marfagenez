@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **158 Workbench + 60 role + 85 stress = 303 PASS**.
+- `scripts/verify-workbench.ps1`: **161 Workbench + 60 role + 85 stress = 306 PASS**.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

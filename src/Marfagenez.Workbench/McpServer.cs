@@ -224,10 +224,16 @@ public static partial class WorkbenchCli
         if (!string.IsNullOrWhiteSpace(db)) { psi.ArgumentList.Add("--db"); psi.ArgumentList.Add(db); }
         psi.Environment["MZF_ACTOR"] = "system";
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("failed to start Workbench child");
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
-        process.WaitForExit(30000);
-        if (!process.HasExited) { process.Kill(true); throw new TimeoutException("Workbench child timed out"); }
+        var stdoutTask = process.StandardOutput.ReadToEndAsync();
+        var stderrTask = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(30000))
+        {
+            try { process.Kill(true); } catch { }
+            throw new TimeoutException("Workbench child timed out");
+        }
+        if (!stdoutTask.Wait(5000) || !stderrTask.Wait(5000)) throw new TimeoutException("Workbench child output drain timed out");
+        var stdout = stdoutTask.Result;
+        var stderr = stderrTask.Result;
         return (process.ExitCode, stdout + stderr);
     }
 }

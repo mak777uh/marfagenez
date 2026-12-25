@@ -86,7 +86,7 @@ public static partial class WorkbenchCli
             ["cabinet_id"] = cabinet,
             ["role"] = role,
             ["event_cursor"] = cursor,
-            ["project_goal"] = projectGoal,
+            ["project_goal"] = selected.GetValueOrDefault("project_goal"),
             ["open_goals"] = selected.GetValueOrDefault("open_goals"),
             ["work_items"] = selected.GetValueOrDefault("work_items"),
             ["inbox_unacked"] = selected.GetValueOrDefault("inbox_unacked"),
