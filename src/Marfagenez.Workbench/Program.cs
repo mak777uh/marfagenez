@@ -2051,8 +2051,8 @@ public static partial class WorkbenchCli
 
     private static int ExperimentRuns(SqliteConnection connection)
     {
-        var rows = QueryAll(connection, "SELECT id,experiment_id,plan_id,resource_id,started_at,finished_at,actual_runtime,actual_cost,exit_status,outputs_json,limitations FROM run_manifest ORDER BY started_at", null);
-        WriteJson(rows.Select(r => new { id = r[0], experiment_id = r[1], plan_id = r[2], resource_id = r[3], started_at = r[4], finished_at = r[5], actual_runtime = r[6], actual_cost = r[7], exit_status = r[8], outputs_json = r[9], limitations = r[10] }).ToList());
+        var rows = QueryAll(connection, "SELECT id,experiment_id,plan_id,resource_id,started_at,finished_at,actual_runtime,actual_cost,exit_status,outputs_json,limitations,engine,tool_version,protocol FROM run_manifest ORDER BY started_at", null);
+        WriteJson(rows.Select(r => new { id = r[0], experiment_id = r[1], plan_id = r[2], resource_id = r[3], started_at = r[4], finished_at = r[5], actual_runtime = r[6], actual_cost = r[7], exit_status = r[8], outputs_json = r[9], limitations = r[10], engine = r[11], tool_version = r[12], protocol = r[13] }).ToList());
         return 0;
     }
 
@@ -2301,7 +2301,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 12;
+    private const int CurrentSchemaVersion = 13;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2525,6 +2525,12 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 12;
+        }
+        if (version < 13)
+        {
+            foreach (var column in new[] { "engine", "tool_version", "env_json", "seeds_json", "input_hashes_json", "protocol" })
+                AddColumnIfMissing(connection, transaction, "run_manifest", column, "TEXT");
+            version = 13;
         }
         using (var cmd = connection.CreateCommand())
         {

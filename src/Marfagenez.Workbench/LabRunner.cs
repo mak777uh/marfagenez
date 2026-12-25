@@ -15,7 +15,7 @@ public static partial class WorkbenchCli
         RequireRoleActor(connection, options, "lab");
         var planId = args[0];
         var commandFile = options.GetValueOrDefault("command") ?? throw new ArgumentException("--command is required");
-        var plan = QuerySingle(connection, "SELECT p.experiment_id,p.resource_id,e.size,r.availability FROM experiment_plan p JOIN experiment_spec e ON e.id=p.experiment_id JOIN resource_profile r ON r.id=p.resource_id WHERE p.id=@id", cmd => cmd.Parameters.AddWithValue("@id", planId));
+        var plan = QuerySingle(connection, "SELECT p.experiment_id,p.resource_id,e.size,r.availability,p.engine FROM experiment_plan p JOIN experiment_spec e ON e.id=p.experiment_id JOIN resource_profile r ON r.id=p.resource_id WHERE p.id=@id", cmd => cmd.Parameters.AddWithValue("@id", planId));
         if (plan is null) throw new ArgumentException("plan not found");
         var experimentId = (string)plan[0]!;
         var size = (string)plan[2]!;
@@ -34,6 +34,15 @@ public static partial class WorkbenchCli
         }
         var timeoutSeconds = int.TryParse(options.GetValueOrDefault("timeout-seconds"), out var parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 60;
         var workingDirectory = options.GetValueOrDefault("working-dir") ?? Environment.CurrentDirectory;
+        var engine = options.GetValueOrDefault("engine") ?? Convert.ToString(plan[4]) ?? "unknown";
+        var toolVersion = options.GetValueOrDefault("tool-version");
+        var protocol = options.GetValueOrDefault("protocol");
+        var envJson = options.GetValueOrDefault("env-json") ?? "{}";
+        var seedsJson = options.GetValueOrDefault("seeds-json") ?? "{}";
+        var inputHashesJson = options.GetValueOrDefault("input-hashes-json") ?? "{}";
+        EnsureJson(envJson, "--env-json");
+        EnsureJson(seedsJson, "--seeds-json");
+        EnsureJson(inputHashesJson, "--input-hashes-json");
         var runId = "r-" + Guid.NewGuid().ToString("N")[..8];
         var startedAt = Now();
         using (var transaction = BeginWrite(connection))
@@ -41,12 +50,18 @@ public static partial class WorkbenchCli
             using (var cmd = connection.CreateCommand())
             {
                 cmd.Transaction = transaction;
-                cmd.CommandText = "INSERT INTO run_manifest(id,experiment_id,plan_id,resource_id,started_at,exit_status,created_at) VALUES(@id,@exp,@plan,@res,@now,'running',@now)";
+                cmd.CommandText = "INSERT INTO run_manifest(id,experiment_id,plan_id,resource_id,started_at,exit_status,created_at,engine,tool_version,env_json,seeds_json,input_hashes_json,protocol) VALUES(@id,@exp,@plan,@res,@now,'running',@now,@engine,@tool,@env,@seeds,@inputs,@protocol)";
                 cmd.Parameters.AddWithValue("@id", runId);
                 cmd.Parameters.AddWithValue("@exp", experimentId);
                 cmd.Parameters.AddWithValue("@plan", planId);
                 cmd.Parameters.AddWithValue("@res", plan[1]!);
                 cmd.Parameters.AddWithValue("@now", startedAt);
+                cmd.Parameters.AddWithValue("@engine", engine);
+                cmd.Parameters.AddWithValue("@tool", (object?)toolVersion ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@env", envJson);
+                cmd.Parameters.AddWithValue("@seeds", seedsJson);
+                cmd.Parameters.AddWithValue("@inputs", inputHashesJson);
+                cmd.Parameters.AddWithValue("@protocol", (object?)protocol ?? DBNull.Value);
                 cmd.ExecuteNonQuery();
             }
             using (var cmd = connection.CreateCommand())
@@ -110,6 +125,12 @@ public static partial class WorkbenchCli
         {
             command = commandFile,
             args = argumentList,
+            engine,
+            tool_version = toolVersion,
+            protocol,
+            env = envJson,
+            seeds = seedsJson,
+            input_hashes = inputHashesJson,
             exit_code = exitCode,
             duration_ms = stopwatch.ElapsedMilliseconds,
             stdout_sha256 = stdoutSha,
@@ -147,7 +168,7 @@ public static partial class WorkbenchCli
             LogEvent(connection, "experiment.finished", JsonSerializer.Serialize(new { run = runId, status }), transaction);
             transaction.Commit();
         }
-        WriteJson(new { ok = success, run_id = runId, status, exit_code = exitCode, duration_ms = stopwatch.ElapsedMilliseconds, stdout_sha256 = stdoutSha, stderr_sha256 = stderrSha, limitation });
+        WriteJson(new { ok = success, run_id = runId, status, exit_code = exitCode, engine, tool_version = toolVersion, duration_ms = stopwatch.ElapsedMilliseconds, stdout_sha256 = stdoutSha, stderr_sha256 = stderrSha, limitation });
         return success ? 0 : 1;
     }
 

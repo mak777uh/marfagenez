@@ -89,8 +89,10 @@ try
     Check("runner experiment", Run("experiment", "add", "Runner smoke", "--id", "x-runner", "--requester", "cab-lab", "--size", "small", "--db", db) == 0);
     var runnerPlanOut = RunOut("experiment", "plan", "x-runner", "--resource", "stress-cpu", "--engine", "cmd", "--rationale", "runner smoke", "--db", db);
     var runnerPlanId = ExtractJsonString(runnerPlanOut, "id");
-    var runnerOut = RunOut("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo runner-ok\"]", "--timeout-seconds", "15", "--db", db);
-    Check("experiment run real process", Contains(runnerOut, "stdout_sha256") && Contains(runnerOut, "success"));
+    Check("runner rejects invalid env json", Run("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--env-json", "{", "--db", db) == 1);
+    var runnerOut = RunOut("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo runner-ok\"]", "--timeout-seconds", "15", "--engine", "python", "--tool-version", "Python 3.14", "--protocol", "stress-v1", "--env-json", "{\"PYTHONHASHSEED\":\"0\"}", "--seeds-json", "{\"seed\":42}", "--input-hashes-json", "{\"input.txt\":\"abc\"}", "--db", db);
+    Check("experiment run real process", Contains(runnerOut, "stdout_sha256") && Contains(runnerOut, "success") && Contains(runnerOut, "\"engine\": \"python\"") && Contains(runnerOut, "Python 3.14"));
+    Check("experiment runs engine metadata", Contains(RunOut("experiment", "runs", "--db", db), "\"engine\": \"python\"") && Contains(RunOut("experiment", "runs", "--db", db), "stress-v1"));
     Check("runner validate", Run("experiment", "validate", "--db", db) == 0);
 
     var raceArgs = Enumerable.Range(0, 8).Select(_ => new[] { "work", "claim", "w-race", "--cabinet", "cab-math", "--db", db }).ToList();
