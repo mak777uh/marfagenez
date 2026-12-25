@@ -43,7 +43,7 @@
 - Experiment: start перепроверяет availability и запрещает повторный запуск плана; finish валидирует enum и уже завершённый run.
 - Goal: проверка существования deps/циклов; валидация статусов.
 - Stress-тест переписан на реально параллельный запуск 8 процессов.
-- 2026-12-25, продолжение Wave 0: все оставшиеся `LogEvent`-вызовы переведены в ту же SQLite-транзакцию; schema migrations v2/v3 (acceptance/result + disposition_history), backup/restore, artifact audit, local NTFS guard, explicit actor для main/role/audit/admin-мутаций, kill failpoints, `mzf code` alias, `context-bundle` v0, Markdown-block Audit Ledger (fenced code blocks пропускаются; dogfood 119/119), `work add --acceptance`/`work done --result-ref`, импорт 11 целей, read-only `mzf mcp` stdio с 8 tools. Итог: **98 Workbench + 57 role + 76 stress = 231 PASS**; `run.ps1 verify` exit 0. Подробности — `reports/2026-12-25-wave0-validation.md`.
+- 2026-12-25, продолжение Wave 0: все оставшиеся `LogEvent`-вызовы переведены в ту же SQLite-транзакцию; schema migrations v2/v3 (acceptance/result + disposition_history), backup/restore, artifact audit, local NTFS guard, explicit actor для main/role/audit/admin-мутаций, kill failpoints, `mzf code` alias, `context-bundle` v0, Markdown-block Audit Ledger (fenced code blocks пропускаются; dogfood 119/119), `work add --acceptance`/`work done --result-ref`, импорт 11 целей, read-only `mzf mcp` stdio с 8 tools. Итог: **98 Workbench + 57 role + 79 stress = 234 PASS**; `run.ps1 verify` exit 0. Подробности — `reports/2026-12-25-wave0-validation.md`.
 
 ## 3. Принятые решения по порядку
 

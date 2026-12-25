@@ -23,7 +23,7 @@
 
 ## Wave 0 — фундамент целостности (блокирующий, до C1–C9)
 
-**Статус 2026-12-25 (после среза + текущие правки):** W0.1 event integrity — выполнено; W0.3 CAS/SQLite + artifact audit — выполнено; W0.4 migrations + backup/restore — выполнено; W0.5 honest validation + kill tests + markdown-block Audit Ledger — выполнено (**98 Workbench + 57 role + 76 stress = 231 PASS**); W0.2 actor/ownership/FSM — почти выполнено (explicit actor для main/role/audit/admin-мутаций; acceptance/result через `work add --acceptance`, `work done --result-ref`); W0.6 docs sync — **частично** (`run.ps1` всё ещё содержит старый обязательный security-список; `mzf` entrypoint добавлен). Начаты C1 (`mzf code` alias), C4 (`context-bundle` v0), C2.1a read-only MCP stdio и C10.1 (11 goals в `C:\MarfagenezData`); map-digest/freshness/token budget и mutating MCP — открыты.
+**Статус 2026-12-25 (после среза + текущие правки):** W0.1 event integrity — выполнено; W0.3 CAS/SQLite + artifact audit — выполнено; W0.4 migrations + backup/restore — выполнено; W0.5 honest validation + kill tests + markdown-block Audit Ledger — выполнено (**98 Workbench + 57 role + 79 stress = 234 PASS**); W0.2 actor/ownership/FSM — почти выполнено (explicit actor для main/role/audit/admin-мутаций; acceptance/result через `work add --acceptance`, `work done --result-ref`); W0.6 docs sync — **частично** (`run.ps1` всё ещё содержит старый обязательный security-список; `mzf` entrypoint добавлен). Начаты C1 (`mzf code` alias), C4 (`context-bundle` v0), C2.1a read-only MCP stdio и C10.1 (11 goals в `C:\MarfagenezData`); map-digest/freshness/token budget и mutating MCP — открыты.
 
 - [ ] **W0.1 Event integrity.** Все значимые мутации пишут событие в той же SQLite-транзакции; `BEGIN IMMEDIATE`/serialized append; `event verify`; tamper-negative; actor в payload. Покрыть goal/audit/decision/project-goal/msg ack/work heartbeat и остальные мутации.
 - [ ] **W0.2 Actor/ownership/FSM.** Явный actor или явный system; owner-проверки `heartbeat/done/fail/cancel/release/handoff`; `queued != done`; очистка lease/owner при завершении; acceptance/result; Attempt-сегменты при handoff; `decision`/`impact`/роль-проверки.
@@ -100,6 +100,7 @@
 ### C8 — Laboratory runner и ресурсы
 
 - [ ] **C8.1** Реальный детерминированный runner: ExperimentSpec → Runner → RunManifest → Artifacts → Result; Python/uv workers; seeds/tool versions/env; no LLM as executor.
+- [x] **C8.1a Runner v0 (2026-12-25):** `mzf experiment run` — ad-hoc command+args, timeout, stdout/stderr в CAS + artifact rows, exit/duration/hash в `run_manifest`, plan→running→success/failed, event logs; engine-specific pinning/seed/protocol ещё открыты (v0 не заменяет C8.1).
 - [ ] **C8.2** Resource selection: CPU/GPU/движок/бюджет по данным; availability; protocol/env manifest; pinned re-run; неизвестное → UNKNOWN/VOID.
 - [ ] **C8.3** Optimization history: перед big-run обязательная попытка сокращения; expected/actual saving; история; метрики.
 - [ ] **C8.4** Планировщик: mini/big lanes, priority/aging/fair-share, daily caps, big non-preemptible; GPU/CPU resource profiles.

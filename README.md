@@ -43,6 +43,8 @@ pwsh ./run.ps1 mzf backup <out-dir>
 pwsh ./run.ps1 mzf restore <backup-dir> --to <target-dir>
 pwsh ./run.ps1 mzf artifact audit
 pwsh ./run.ps1 mzf code inventory --workspace <absolute-local-path>
+pwsh ./run.ps1 mzf map-digest --workspace <absolute-local-path>
+pwsh ./run.ps1 mzf experiment run <plan-id> --command <executable> --args-json '["--flag","value"]'
 pwsh ./run.ps1 mzf mcp --cabinet CABINET
 ```
 

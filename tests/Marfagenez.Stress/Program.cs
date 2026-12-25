@@ -86,6 +86,12 @@ try
     Check("big start after optimization", runId is not null);
     Check("run finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--db", db) == 0);
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
+    Check("runner experiment", Run("experiment", "add", "Runner smoke", "--id", "x-runner", "--requester", "cab-lab", "--size", "small", "--db", db) == 0);
+    var runnerPlanOut = RunOut("experiment", "plan", "x-runner", "--resource", "stress-cpu", "--engine", "cmd", "--rationale", "runner smoke", "--db", db);
+    var runnerPlanId = ExtractJsonString(runnerPlanOut, "id");
+    var runnerOut = RunOut("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo runner-ok\"]", "--timeout-seconds", "15", "--db", db);
+    Check("experiment run real process", Contains(runnerOut, "stdout_sha256") && Contains(runnerOut, "success"));
+    Check("runner validate", Run("experiment", "validate", "--db", db) == 0);
 
     var raceArgs = Enumerable.Range(0, 8).Select(_ => new[] { "work", "claim", "w-race", "--cabinet", "cab-math", "--db", db }).ToList();
     var raceResults = RunProcessesParallel(exePath, raceArgs);

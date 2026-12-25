@@ -1713,6 +1713,7 @@ public static partial class WorkbenchCli
             "plan" => ExperimentPlan(connection, args.Skip(1).ToList(), options),
             "optimize" => ExperimentOptimize(connection, args.Skip(1).ToList(), options),
             "start" => ExperimentStart(connection, args.Skip(1).ToList(), options),
+            "run" => ExperimentRun(connection, args.Skip(1).ToList(), options),
             "finish" => ExperimentFinish(connection, args.Skip(1).ToList(), options),
             "plans" => ExperimentPlans(connection),
             "runs" => ExperimentRuns(connection),
@@ -2353,6 +2354,7 @@ public static partial class WorkbenchCli
               mzf experiment plan <exp-id> --resource RES --engine ENGINE --rationale TEXT [--expected-runtime TEXT] [--expected-cost TEXT]
               mzf experiment optimize <exp-id> --kind KIND --description TEXT [--expected-saving TEXT] [--measured-saving TEXT]
               mzf experiment start <plan-id> | mzf experiment finish <run-id> --status success|failed [--actual-runtime TEXT] [--actual-cost TEXT]
+              mzf experiment run <plan-id> --command FILE [--args-json JSON_ARRAY] [--timeout-seconds N] [--working-dir DIR]
               mzf experiment list|show|plans|runs|validate
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
             Data root: C:\MarfagenezData (override MARFAGENEZ_HOME/MZF_HOME or --db).
