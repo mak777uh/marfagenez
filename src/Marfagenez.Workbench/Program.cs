@@ -184,7 +184,7 @@ public static partial class WorkbenchCli
     private static int AuditIngest(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: audit ingest <path> [--id ID] [--title TITLE]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var path = Path.GetFullPath(args[0]);
         if (!File.Exists(path)) throw new FileNotFoundException("audit file not found", path);
         var text = File.ReadAllText(path);
@@ -269,7 +269,7 @@ public static partial class WorkbenchCli
     private static int AuditDispose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: audit dispose <block-id> <verdict> --rationale TEXT [--followup-kind goal|work_item|decision] [--followup-ref ID] [--followup-owner CABINET] [--revisit-condition TEXT]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var blockId = args[0];
         var verdict = args[1].ToLowerInvariant();
         if (!Verdicts.Contains(verdict)) throw new ArgumentException("verdict must be accept|modify|reject|defer|verify|not_applicable");
@@ -365,7 +365,7 @@ public static partial class WorkbenchCli
     private static int AuditClose(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: audit close <audit-id>");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var auditId = args[0];
         var total = Scalar(connection, "SELECT COUNT(*) FROM audit_block WHERE audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
         var covered = Scalar(connection, "SELECT COUNT(*) FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE b.audit_id=@id", cmd => cmd.Parameters.AddWithValue("@id", auditId));
@@ -428,6 +428,14 @@ public static partial class WorkbenchCli
         if (options.ContainsKey("cabinet") || options.ContainsKey("system") ||
             string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase)) return;
         throw new InvalidOperationException("explicit actor required: --cabinet CABINET or --system / MZF_ACTOR=system");
+    }
+
+    private static void RequireExplicitActor(SqliteConnection connection, Dictionary<string, string> options)
+    {
+        RequireExplicitActor(options);
+        if (options.TryGetValue("cabinet", out var cabinet) && !string.IsNullOrWhiteSpace(cabinet) &&
+            Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet)) == 0)
+            throw new ArgumentException("actor cabinet not found: " + cabinet);
     }
 
     private static void RequireRoleActor(SqliteConnection connection, Dictionary<string, string> options, params string[] allowedRoles)
@@ -801,7 +809,7 @@ public static partial class WorkbenchCli
     private static int WorkHeartbeat(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work heartbeat <id> [--cabinet CABINET] [--lease-seconds N]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var leaseSeconds = 600;
         if (options.TryGetValue("lease-seconds", out var leaseValue) && (!int.TryParse(leaseValue, out leaseSeconds) || leaseSeconds <= 0))
             throw new ArgumentException("--lease-seconds must be a positive integer");
@@ -985,7 +993,7 @@ public static partial class WorkbenchCli
     private static int WorkSetStatus(SqliteConnection connection, List<string> args, string status, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work " + status + " <id>");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var work = QuerySingle(connection, "SELECT owner_cabinet,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
         if (work is null) throw new ArgumentException("work item not found");
         if ((string)work[1]! != "running") throw new InvalidOperationException("only a running work item can be completed, failed or cancelled");
@@ -1026,7 +1034,7 @@ public static partial class WorkbenchCli
     private static int WorkSubmit(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work done|submit <id> --result-ref REF");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var resultRef = options.GetValueOrDefault("result-ref");
         if (string.IsNullOrWhiteSpace(resultRef)) throw new ArgumentException("--result-ref is required when submitting a work item");
         var work = QuerySingle(connection, "SELECT owner_cabinet,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
@@ -1103,8 +1111,11 @@ public static partial class WorkbenchCli
     private static int MessageSend(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var from = options.GetValueOrDefault("from") ?? throw new ArgumentException("--from is required");
+        if (options.TryGetValue("cabinet", out var actorCabinet) && !string.IsNullOrWhiteSpace(actorCabinet) &&
+            !string.Equals(actorCabinet, from, StringComparison.Ordinal))
+            throw new InvalidOperationException("msg send --from must match --cabinet");
         if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", from)) == 0)
             throw new ArgumentException("sender cabinet not found");
         if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0])) == 0)
@@ -1131,8 +1142,16 @@ public static partial class WorkbenchCli
             WriteJson(new { ok = true, duplicate = true, key });
             return 0;
         }
-        CurrentActorKind = "cabinet";
-        CurrentActorId = from;
+        if (options.TryGetValue("cabinet", out var eventCabinet) && !string.IsNullOrWhiteSpace(eventCabinet))
+        {
+            CurrentActorKind = "cabinet";
+            CurrentActorId = eventCabinet;
+        }
+        else
+        {
+            CurrentActorKind = "system";
+            CurrentActorId = "system";
+        }
         LogEvent(connection, "message.sent", JsonSerializer.Serialize(new { id, from, to = args[0], key }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread = options.GetValueOrDefault("thread"), type = options.GetValueOrDefault("type") ?? "message" });
@@ -1186,7 +1205,7 @@ public static partial class WorkbenchCli
     private static int ArtifactPut(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: artifact put <path> [--kind TYPE]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var path = Path.GetFullPath(args[0]);
         if (!File.Exists(path)) throw new FileNotFoundException("artifact file not found", path);
         var bytes = File.ReadAllBytes(path);
@@ -1393,7 +1412,7 @@ public static partial class WorkbenchCli
         }
         if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("adapter " + args[0]);
         if (args.Count != 2) throw new ArgumentException("usage: adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] [--notes TEXT]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var id = options.GetValueOrDefault("id") ?? "h-" + Guid.NewGuid().ToString("N")[..8];
         var transports = (options.GetValueOrDefault("transports") ?? "mcp,cli").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var now = Now();
@@ -1429,6 +1448,7 @@ public static partial class WorkbenchCli
             "validate" => MathValidate(connection),
             "concept" => MathConceptCommand(connection, args.Skip(1).ToList(), options),
             "assertion" => MathAssertionCommand(connection, args.Skip(1).ToList(), options),
+            "definition" => MathDefinitionCommand(connection, args.Skip(1).ToList(), options),
             "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
             "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
             "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
@@ -1555,7 +1575,8 @@ public static partial class WorkbenchCli
     private static int MathImportKg(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: math import-kg <kg-dir> [--dry-run] [--limit N] [--batch NAME]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
+        if (!options.ContainsKey("db")) throw new ArgumentException("--db is required for import commands; the default main DB is protected from bulk imports");
         var dir = Path.GetFullPath(args[0]);
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("kg directory not found: " + dir);
         var dryRun = options.ContainsKey("dry-run");
@@ -2304,7 +2325,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 13;
+    private const int CurrentSchemaVersion = 14;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2534,6 +2555,15 @@ public static partial class WorkbenchCli
             foreach (var column in new[] { "engine", "tool_version", "env_json", "seeds_json", "input_hashes_json", "protocol" })
                 AddColumnIfMissing(connection, transaction, "run_manifest", column, "TEXT");
             version = 13;
+        }
+        if (version < 14)
+        {
+            AddColumnIfMissing(connection, transaction, "math_proof_v1", "target_revision_no", "INTEGER");
+            AddColumnIfMissing(connection, transaction, "math_proof_v1", "target_content_sha256", "TEXT");
+            AddColumnIfMissing(connection, transaction, "math_proof_v1", "core_only", "INTEGER NOT NULL DEFAULT 0");
+            AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "revision_no", "INTEGER");
+            AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "content_sha256", "TEXT");
+            version = 14;
         }
         using (var cmd = connection.CreateCommand())
         {

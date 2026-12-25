@@ -182,7 +182,7 @@ public static partial class WorkbenchCli
     private static void LogV1Row(SqliteConnection connection, SqliteTransaction transaction, string table, string keyColumn, string keyValue,
         string? secondKeyColumn = null, string? secondKeyValue = null)
     {
-        var keyText = secondKeyColumn is null ? keyValue : keyValue + "|" + secondKeyValue;
+        var keyText = secondKeyColumn is null ? keyValue : Uri.EscapeDataString(keyValue) + "|" + Uri.EscapeDataString(secondKeyValue ?? "");
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = $"SELECT * FROM {table} WHERE {keyColumn}=@key" +

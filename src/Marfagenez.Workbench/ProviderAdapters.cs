@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -24,11 +25,16 @@ public static partial class WorkbenchCli
         if (options.TryGetValue("file", out var file))
         {
             if (!File.Exists(file)) throw new FileNotFoundException("provider fixture file not found", file);
+            if (new FileInfo(file).Length > 4 * 1024 * 1024) throw new InvalidDataException("provider response exceeds 4 MiB metadata budget");
             bytes = File.ReadAllBytes(file);
         }
         else
         {
-            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(options.TryGetValue("timeout-seconds", out var rawTimeout) && int.TryParse(rawTimeout, out var timeout) && timeout > 0 ? timeout : 20) };
+            using var client = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(options.TryGetValue("timeout-seconds", out var rawTimeout) && int.TryParse(rawTimeout, out var timeout) && timeout > 0 ? timeout : 20),
+                MaxResponseContentBufferSize = 4 * 1024 * 1024
+            };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Marfagenez-Workbench/0.1 (scientific metadata adapter)");
             using var response = client.GetAsync(endpoint).GetAwaiter().GetResult();
             httpStatus = (int)response.StatusCode;
@@ -42,8 +48,10 @@ public static partial class WorkbenchCli
             throw new InvalidDataException("provider response parse failed: " + parseError);
         if (string.IsNullOrWhiteSpace(Convert.ToString(extracted.GetValueOrDefault("title"))))
             throw new InvalidDataException("provider response has no title");
-        var rawSha = StoreCasBytes(Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing"), bytes);
-        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, endpoint, raw_stored_in_cas = true, adapter_version = "v1" });
+        var rawSha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var storeRaw = options.ContainsKey("store-raw");
+        var storedSha = storeRaw ? StoreCasBytes(Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing"), bytes) : null;
+        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, artifact_ref = storedSha, endpoint, raw_stored_in_cas = storeRaw, access_level = storeRaw ? "raw_response_explicitly_stored" : "metadata_only", adapter_version = "v1" });
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -56,15 +64,15 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@now", Now());
             cmd.Parameters.AddWithValue("@status", httpStatus);
             cmd.Parameters.AddWithValue("@sha", rawSha);
-            cmd.Parameters.AddWithValue("@artifact", rawSha);
+            cmd.Parameters.AddWithValue("@artifact", (object?)storedSha ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@payload", payload);
             cmd.ExecuteNonQuery();
         }
-        InsertArtifactRow(connection, transaction, rawSha, bytes.LongLength, "provider-raw:" + provider, endpoint);
+        if (storeRaw && storedSha is not null) InsertArtifactRow(connection, transaction, storedSha, bytes.LongLength, "provider-raw:" + provider, endpoint);
         LogV1Row(connection, transaction, "sci_provider_snapshot_v1", "snapshot_id", snapshotId);
         LogEvent(connection, "sci.provider.snapshot.added", JsonSerializer.Serialize(new { id = snapshotId, provider, provider_id = providerId, raw_sha256 = rawSha, http_status = httpStatus }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, snapshot_id = snapshotId, provider, provider_id = providerId, http_status = httpStatus, raw_sha256 = rawSha, extracted });
+        WriteJson(new { ok = true, snapshot_id = snapshotId, provider, provider_id = providerId, http_status = httpStatus, raw_sha256 = rawSha, raw_stored_in_cas = storeRaw, extracted });
         return 0;
     }
 

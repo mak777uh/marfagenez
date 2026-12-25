@@ -43,3 +43,24 @@
 - Нельзя заявлять, что Lean proof acceptance «полностью закрывает» D3 для всех возможных cores/waivers: текущий gate — fail-closed для Lean checked и явно отклоняет informal theorem acceptance; core-only использует отдельный `--core-only`.
 - Нельзя заявлять автоматическую stale propagation, full clean-DB event rebuild legacy v0, проверенный source-text L-042 или scored coding benchmark.
 - После этих правок один внешний аудит на модернизированный HEAD всё ещё полезен: проверить acceptance negative cases, replay с миграцией/несколькими definitions, provider live-smoke и state drift.
+
+## Раунд 2 post-audit hardening (по второму независимому отчёту)
+
+**Проверка:** `run.ps1 verify` → 169 Workbench + 60 role + 85 stress = 314 PASS; default DB V1 = 0 строк.
+
+Дополнительно исправлено:
+
+- **Q1 strict proof:** source SHA и manifest SHA валидируются как 64-hex; `--core-only` персистится в `math_proof_v1.core_only` и проверяется в acceptance; `non_vacuity_json` требует непустой semantic witness, а не просто non-null; `axiom_waiver_json` требует объект с `actor`, `rationale`, `scope`, а неизвестные axioms покрываются явным списком `axioms`; `Lean.ofReduceBool`/`Lean.ofReduceNat` заблокированы как `sorryAx`. `math accept proof` теперь проходит тот же strict Lean predicate. Revision target хранится в proof (`target_revision_no`, `target_content_sha256`).
+- **Q2 revision-bound acceptance:** миграция v14 добавляет `math_acceptance_v1.revision_no/content_sha256`; `math assertion revise` помечает активные acceptance как `revoked_at`, пишет обновлённые acceptance row-events; повторное принятие старого proof отвергается (negative test). Старые acceptance остаются историей.
+- **Q3 definitions:** добавлена команда `math definition add <assertion> <concept>`; тест на две definitions; replay использует composite key, а `|` в composite key экранируется.
+- **Q7 provider raw:** по умолчанию сырой ответ **не пишется** в CAS; хранится только hash + extracted metadata. Полный raw — только с явным `--store-raw`; `artifact_ref` тогда заполняется. Добавлен pre-read size limit для file и `MaxResponseContentBufferSize` для HTTP.
+- **Q10 SYSTEM-BRIEF:** Markdown больше не печатает time-variant status и age warnings (`last backup is …`); это остаётся в динамическом `mzf health`. Markdown хранит `last_backup_at` и стабильные warnings; drift-check стабилен после backup и через >24ч.
+- **Q12/Q13/Q14 actors/imports:** `msg send --from` обязан совпадать с `--cabinet`, иначе событие получает actor=system без cabinet; большинство mutation-путей используют `RequireExplicitActor(connection, options)` с проверкой существования cabinet; `math import-kg` требует `--db` (default main DB защищена). Legacy V0 больше не называется read-only: в closeout указано, что старые CLI-команды ещё могут писать в него.
+
+**Остаётся открытым/отложенным (не done):**
+
+- Q5 replay migration fixtures: кода стало больше (columns + composite keys), но полноценные migration/replay тесты (старая схема → новая схема, `NOT NULL DEFAULT`, reordered legacy events, missing/dropped columns) ещё не добавлены; `schema_version` в row-event не персистится. Это главный оставшийся verification-gap.
+- Q4/event naming: `event replay --check` остаётся projection-consistency check, не clean-DB rebuild; отдельный alias `check-projection`/rebuild — следующий gate.
+- Q8 provider live/фикстуры: Crossref live-smoked; OpenAlex/arXiv/DataCite static-only, позитивные fixtures не добавлены.
+- Q9 L-042 passage/source-text verification — deferred.
+- F-07/F-12/F-15/F-16/F-19/F-20/F-21/F-22/F-23 и Lean CI (Q16) — deferred/следующий reliability gate. Перед первым реальным scientific acceptance нужен Lean/checker execution job с artifact provenance.

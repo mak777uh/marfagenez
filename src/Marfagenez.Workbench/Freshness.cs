@@ -20,7 +20,7 @@ public static partial class WorkbenchCli
     private static int FreshnessSet(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 3) throw new ArgumentException("usage: freshness set <kind> <id> CURRENT|STALE|UNKNOWN [--fingerprint TEXT] [--reason TEXT]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var state = args[2].ToUpperInvariant();
         if (state is not ("CURRENT" or "STALE" or "UNKNOWN")) throw new ArgumentException("state must be CURRENT|STALE|UNKNOWN");
         var fingerprint = options.GetValueOrDefault("fingerprint");
@@ -32,7 +32,7 @@ public static partial class WorkbenchCli
     private static int FreshnessCheck(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: freshness check <kind> <id> --fingerprint TEXT");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         var fingerprint = options.GetValueOrDefault("fingerprint") ?? throw new ArgumentException("--fingerprint is required");
         var existing = QuerySingle(connection, "SELECT fingerprint,state FROM freshness_state WHERE subject_kind=@kind AND subject_id=@id", cmd =>
         {

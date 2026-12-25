@@ -140,7 +140,7 @@ public static partial class WorkbenchCli
         var builder = new StringBuilder();
         builder.AppendLine("# SYSTEM-BRIEF — состояние контура");
         builder.AppendLine();
-        builder.AppendLine($"- **Статус:** `{health["status"]}`");
+        builder.AppendLine("- **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)");
         builder.AppendLine($"- **База:** `{health["db"]}` (schema v{health["schema_version"]})");
         builder.AppendLine($"- **События:** {health["event_count"]}, seq={health["event_seq"]}, chain valid={health["event_hash_chain_valid"]}");
         builder.AppendLine($"- **Work:** `{System.Text.Json.JsonSerializer.Serialize(health["work_counts"])}`");
@@ -161,8 +161,10 @@ public static partial class WorkbenchCli
         else builder.AppendLine("- нет");
         builder.AppendLine();
         builder.AppendLine("## Warnings");
-        if (health["warnings"] is List<string> warnings && warnings.Count > 0)
-            foreach (var warning in warnings) builder.AppendLine($"- {warning}");
+        var stableWarnings = (health["warnings"] as List<string> ?? new List<string>())
+            .Where(warning => !warning.StartsWith("last backup is ", StringComparison.Ordinal)).ToList();
+        if (stableWarnings.Count > 0)
+            foreach (var warning in stableWarnings) builder.AppendLine($"- {warning}");
         else builder.AppendLine("- нет");
         builder.AppendLine();
         builder.AppendLine("## Ограничения");

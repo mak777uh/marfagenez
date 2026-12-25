@@ -21,7 +21,7 @@
 - **Europe PMC / OpenCitations:** intentionally not enabled until benchmark coverage is measured (P4.2). Current adapters cover OpenAlex/Crossref/arXiv/DataCite metadata only; Crossref live smoke passed, other providers are implemented but not all live-smoked. Retraction/correction-driven automatic stale propagation is not claimed complete.
 - **External harness/ACP conformance:** deferred until after the single-agent phase; explicitly not a gate for this contour (P4.4).
 - **Coding-agent continuity benchmark:** preregistered (`evals/coding-agent-continuity-prereg.md`); scored multi-seed model runs are follow-ups, not claimed results.
-- **Legacy v0 tables:** `math_node`/`publication_work` remain read-only legacy inputs and are not reconstructed by V1 event replay; no 1644-node bulk import was performed.
+- **Legacy v0 tables:** `math_node`/`publication_work` remain a separate legacy layer; some legacy CLI mutation commands can still write them, V1 event replay does not reconstruct them, and no 1644-node bulk import was performed.
 - **Rights:** no unlicensed full-text PDF/body was introduced; L-042 is metadata/WorkVersion/snapshot only in the selected importer.
 
 ## Goal-queue state

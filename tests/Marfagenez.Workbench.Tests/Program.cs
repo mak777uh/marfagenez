@@ -54,6 +54,7 @@ try
     Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
     Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
     Check("cabinet worker 2", Contains(RunOut("cabinet", "create", "Mathematician 2", "--role", "mathematician", "--id", "cab-math2", "--db", db), "cab-math2"));
+    Check("msg sender mismatch rejected", Run("msg", "send", "cab-main", "hello", "--from", "cab-main", "--cabinet", "cab-math", "--db", db) == 1);
     Check("work add", Contains(RunOut("work", "add", "Prove a tiny lemma", "--role", "mathematician", "--goal", "g-child", "--id", "w-test", "--db", db), "w-test"));
     Check("link add", Run("link", "add", "goal:g-root", "has_work", "work_item:w-test", "--db", db) == 0);
     Check("link list", Contains(RunOut("link", "list", "--db", db), "has_work"));
@@ -70,14 +71,19 @@ try
     Check("freshness set", Run("freshness", "set", "code_snapshot", "snap-1", "CURRENT", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness current", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness changed", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "def", "--db", db) == 1 && Contains(RunOut("freshness", "list", "--db", db), "STALE"));
+    Check("freshness invalid cabinet rejected", Run("freshness", "set", "code_snapshot", "x", "CURRENT", "--cabinet", "cab-nope", "--db", db) == 1);
     Check("math v1 concept add", Run("math", "concept", "add", "def11", "--label", "Organization", "--db", db) == 0);
+    Check("math v1 second concept", Run("math", "concept", "add", "def11b", "--label", "Second organization concept", "--db", db) == 0);
     Check("math v1 definition add", Run("math", "assertion", "add", "a-def11", "--kind", "definition", "--statement", "Closed and self-maintaining set", "--concept", "def11", "--db", db) == 0);
+    Check("math v1 definition link second", Run("math", "definition", "add", "a-def11", "def11b", "--db", db) == 0);
+    Check("math v1 definitions visible", Contains(RunOut("math", "v1", "show", "a-def11", "--db", db), "def11b"));
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
     Check("math v1 conflict candidate add", Run("math", "assertion", "add", "a-conflict", "--kind", "conjecture", "--statement", "Conflicting candidate to keep visible", "--db", db) == 0);
     Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
     Check("math proof add informal checked", Run("math", "proof", "add", "p-informal", "--target", "a-f018", "--kind", "informal", "--status", "checked", "--db", db) == 0);
     Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--db", db) == 1);
-    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "pilot-manifest-sha", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
+    Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
+    Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
     Check("math v1 proof version-aware", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "56a005855ea17e0b0958f73ec801ae140b0a1679"));
@@ -184,6 +190,8 @@ try
     Check("graph cycle run executes", runId is not null && Run("link", "add", "run_manifest:" + runId, "executes", "experiment_spec:x-big", "--db", db) == 0);
     Check("graph cycle evidenced_by", Run("link", "add", "mg_assertion:a-f018", "evidenced_by", "sci_passage:p-c007", "--db", db) == 0);
     Check("graph cycle assertion revise", Contains(RunOut("math", "assertion", "revise", "a-f018", "--statement", "Two linear channels have exponent 1; legacy m=2 1/(m+1)=1/3 corrected", "--db", db), "\"revision_no\": 2"));
+    Check("acceptance revoked by revise", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "\"revoked_at\": \""));
+    Check("stale proof acceptance rejected", Run("math", "accept", "assertion", "a-f018", "--rationale", "stale proof", "--db", db) == 1);
     Check("graph cycle show revision", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "a-f018-r2"));
     Check("graph cycle link validate", Run("link", "validate", "--db", db) == 0);
     Check("graph cycle replay", Run("event", "replay", "--check", "--db", db) == 0);

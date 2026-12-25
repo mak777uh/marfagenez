@@ -11,7 +11,7 @@ public static partial class WorkbenchCli
     private static int ExperimentRun(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment run <plan-id> --command FILE [--args-json JSON_ARRAY] [--timeout-seconds N] [--working-dir DIR]");
-        RequireExplicitActor(options);
+        RequireExplicitActor(connection, options);
         RequireRoleActor(connection, options, "lab");
         var planId = args[0];
         var commandFile = options.GetValueOrDefault("command") ?? throw new ArgumentException("--command is required");
