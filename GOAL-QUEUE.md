@@ -16,7 +16,7 @@
 | g-g1-mathlib | G1 follow-up: Mathlib/multi-module verification and artifact replay CI | task | 25 | done | [] |  |
 | g-c2 | C2 — MCP stdio facade and universal adapter | contour | 30 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c2 |
 | g-p2 | P2 — first vertical scientific cycle | contour | 30 | done | ["g-p1"] | spec/NORMAL-CONTOUR-PLAN.md#p2 |
-| g-g3 | G3: provider fixtures, identity cross-check, rights record, and passage verification | task | 30 | open | [] |  |
+| g-g3 | G3: provider fixtures, identity cross-check, rights record, and passage verification | task | 30 | done | [] |  |
 | g-c5 | C5 — Audit Ledger full coverage | contour | 35 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c5 |
 | g-c6 | C6 — MathGraph format from first principles and selective import | contour | 40 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c6 |
 | g-p3 | P3 — ContextBundle, cold-start eval, system brief and docs sync | contour | 40 | done | ["g-p2"] | spec/NORMAL-CONTOUR-PLAN.md#p3 |

@@ -351,6 +351,11 @@
 - На commit `ad05787805eeec2e08fd5b7a4f8975b9a2658ffd` локальный `run.ps1 verify` — exit 0: 218 Workbench + 60 role + 85 stress = 363 PASS, 238 broker + 15 MCP gateway + 111 ACP assertions.
 - Live GitHub Actions run **51780450475** на том же commit — **completed/success**, все три job'а (`windows-contract`, `lean-proof-export`, `lean-proof-replay`) success. Предыдущий run 51780276132 на `d0be7c9e0` также success.
 
+## Раунд 47 (очередь: G3 MVP done)
+
+- В main DB цель `g-g3` отмечена `done`: offline fixtures/identity cross-check для Crossref/OpenAlex/arXiv/DataCite, `sci_rights_record_v1` + rights add/show/list enforcement, локальная rights-gated source-text verification, optional live smoke всех 4 провайдеров. `goal next` остаётся `g-task-continuity`.
+- `GOAL-QUEUE.md`/`SYSTEM-BRIEF.md` перегенерированы, drift-check проходит. Оставшиеся G3-хвосты (page/locator semantics, полнота provider coverage) остаются явно в плане.
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.

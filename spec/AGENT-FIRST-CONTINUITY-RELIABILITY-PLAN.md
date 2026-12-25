@@ -155,6 +155,7 @@ Human ↔ Main (native harness)
 
 ### Этап 5 — Dependency/Freshness + G3 + Schema (P1/P2)
 
+- [x] **G3 MVP goal done (раунд 47):** provider fixtures/identity, RightsRecord, local source-text verification, live smoke; queue `g-g3` done.
 - [x] **G3 offline fixtures (раунд 19):** положительные fixtures для OpenAlex/arXiv/DataCite добавлены к Crossref; identity cross-check проверяется в тестах.
 - [x] **RightsRecord + local source text (раунды 20–21):** `sci_rights_record_v1` gating raw provider storage и локального source-text verify.
 - [x] **Live provider smoke (раунд 22):** optional `scripts/smoke-provider-adapters.ps1` + отчёт; все четыре провайдера вернули HTTP 200 live. Это ручной/ночной smoke, не часть deterministic verify.
