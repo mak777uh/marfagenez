@@ -219,3 +219,8 @@
 - `sci passage verify <id> --source-file <local-file> --rights-record <rights-id>`: требует `sci_rights_record_v1` с content_type `full_text`/`pdf` (проверяет expiry), читает локальный файл (временный/локальный, не коммитится), проверяет вхождение quoteNorm/quoteOriginal; output `source_text_match`; структурный verify без source-file остаётся прежним.
 - Добавлены положительный и отрицательный тесты локального совпадения; полные тексты не попадают в repo. Page/locator semantics по-прежнему не проверяются и не заявляются проверенными.
 - Проверка: 199 Workbench + 60 role + 85 stress = 344 PASS; default DB V1 = 0.
+
+## Раунд 22 (live provider smoke)
+
+- Добавлен optional `scripts/smoke-provider-adapters.ps1` (network, не входит в deterministic verify) + отчёт [2026-12-25-provider-live-smoke.md](../reports/2026-12-25-provider-live-smoke.md). Live-запросы: OpenAlex W2741809807, Crossref 10.1007/s11538-006-9130-8, arXiv 0704.0001, DataCite 10.5281/zenodo.3727209 — все HTTP 200, `source_mode=live`, PASS; raw не сохранялся. Скрипт прогнан после создания — exit 0.
+- Это подтверждает live-путь чтения метаданных, но не является CI/nightly контрактом и не сохраняет provider raw.

@@ -136,7 +136,9 @@ Human ↔ Main (native harness)
 
 ### Этап 5 — Dependency/Freshness + G3 + Schema (P1/P2)
 
-- [x] **G3 offline fixtures (раунд 19):** положительные fixtures для OpenAlex/arXiv/DataCite добавлены к Crossref; identity cross-check проверяется в тестах. Live smoke, RightsRecord и source-text passage verification остаются.
+- [x] **G3 offline fixtures (раунд 19):** положительные fixtures для OpenAlex/arXiv/DataCite добавлены к Crossref; identity cross-check проверяется в тестах.
+- [x] **RightsRecord + local source text (раунды 20–21):** `sci_rights_record_v1` gating raw provider storage и локального source-text verify.
+- [x] **Live provider smoke (раунд 22):** optional `scripts/smoke-provider-adapters.ps1` + отчёт; все четыре провайдера вернули HTTP 200 live. Это ручной/ночной smoke, не часть deterministic verify.
 
 1. Разделить Knowledge Graph (supports/refutes/cites/contradicts/mentions) и Dependency Graph (derived_from/depends_on/verified_against/built_from/generated_by).
 2. `dependency_registry`: source/target kind/id/revision/hash, dependency kind, created_by; direct invalidation rules per relation; outbox/queue; idempotent recheck; stale reasons; historical acceptance remains.
