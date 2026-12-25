@@ -382,3 +382,7 @@
 ## Раунд 54 (event list type filter)
 
 - `event list` получил `--type TYPE` фильтр (case-insensitive) в дополнение к `--after`/`--limit`; тест `event catch-up after cursor` расширен проверкой type filter. Счётчик остаётся 219 Workbench + 60 role + 85 stress = 364 PASS.
+
+## Раунд 56 (live CI на event type filter)
+
+- Live GitHub Actions run **51783754294** на commit `99500cbf3c4e9f2604de0d5c19893204bd88fc07` (event list --type): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success.
