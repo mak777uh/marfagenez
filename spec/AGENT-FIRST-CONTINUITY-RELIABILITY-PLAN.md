@@ -86,7 +86,7 @@ Human ↔ Main (native harness)
 - [ ] Остаётся до полного G1: Mathlib/multi-module verification (локальный `leanchecker ChannelExponents` превысил практическое окно; добавлен env `MZF_PROOF_TIMEOUT_SECONDS`, default 180), отдельный Lean CI job с воспроизведением artifact; содержательная проверка формализации — внешний аудит.
 - [x] **Отдельный Lean CI job (раунд 32):** `lean-proof-replay` job в windows-ci запускает `scripts/verify-proof-checker.ps1` с pinned Lean 4.35.0.
 - [x] **Local artifact replay (раунд 33):** `math proof replay-artifact <sha> --project DIR` re-loads CAS artifact, rebuilds pinned Lean project, re-runs #print axioms + leanchecker and compares axioms; no DB mutation.
-- [x] **Cross-runner artifact export/replay (раунд 34):** `verify-proof-checker.ps1 -ExportDir` → CI upload artifact → `verify-proof-artifact-replay.ps1` / `lean-proof-replay` job; локально export→replay PASS. Live GitHub Actions прогон не выполнялся.
+- [x] **Cross-runner artifact export/replay (раунды 34/36):** `verify-proof-checker.ps1 -ExportDir` → CI upload artifact → `verify-proof-artifact-replay.ps1` / `lean-proof-replay` job; локально PASS и **live GitHub Actions run 51774320659 success** (все три job'а). Ограничение: оба job'а на `windows-latest`, не разные machine/architecture environments.
 
 1. Ввести отдельные сущности/записи: `ProofSubmission`, `VerificationArtifact`, `Acceptance`; `kernel_verified` выставляет только checker worker.
 2. Windows-native Lean worker: pinned toolchain (Lean 4.35.0 / Mathlib pin), materialize source by CAS SHA, recompute hashes, `lake build`/`lake check` (включая `lake check --paranoid`, если доступно), `#print axioms`, exit code, stdout/stderr digest, environment digest, artifact CAS.

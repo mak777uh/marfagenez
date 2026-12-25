@@ -292,4 +292,10 @@
 ## Раунд 35 (live GitHub Actions: исправление elan-init)
 
 - Проверка GitHub Actions API показала: свежие runs на `master` падали на шаге **Install pinned Lean 4.35.0 toolchain** (в обоих job'ах), до самого verify. Причина: workflow вызывал `./elan-init.ps1 -y`, но актуальный elan-init принимает булев параметр **`-NoPrompt`** (не `-y`). Первая попытка `-NoPrompt` без значения дала `Missing an argument for parameter 'NoPrompt'`; исправлено на `-NoPrompt $true`. Live run 51773835764: job `lean-proof-export` (с `-NoPrompt $true`) полностью прошёл — real Lean checker, export и artifact upload — а `windows-contract` падал из-за оставшегося третьего `-y`; третий вызов также исправлен. `lean-proof-replay` в этом run был ещё in_progress. Следующий live run должен проверить все три job'а.
+
+## Раунд 36 (live CI: все три job'а зелёные)
+
+- Live run **51774320659** на commit `85907106307af90e1ad48bba455a2f16b20159a4`: **completed/success**. Все три job'а `lean-proof-export`, `windows-contract`, `lean-proof-replay` — success.
+- Это подтверждает: `run.ps1 verify` проходит на GitHub `windows-latest`; real def11 Lean checker/export/upload проходит; artifact переносится в отдельный job на свежем runner, там replay подтверждает `axioms_match: true`.
+- Оговорка: `lean-proof-export` и `lean-proof-replay` — отдельные job'ы на одинаковом образе `windows-latest`, не разные машины/архитектуры; artifact-перенос между job'ами подтверждён live, независимость окружений ограничена одинаковым runner image.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
