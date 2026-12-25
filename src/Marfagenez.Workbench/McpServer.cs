@@ -74,6 +74,16 @@ public static partial class WorkbenchCli
                 break;
             case "mzf_health": command.Add("health"); break;
             case "mzf_system_brief": command.Add("system"); command.Add("brief"); break;
+            case "mzf_graph_lineage":
+                command.Add("graph"); command.Add("lineage"); command.Add(RequiredArg(arguments, "object_id"));
+                break;
+            case "mzf_graph_impact":
+                command.Add("graph"); command.Add("impact"); command.Add(RequiredArg(arguments, "object_id"));
+                break;
+            case "mzf_graph_conflicts": command.Add("graph"); command.Add("conflicts"); break;
+            case "mzf_audit_coverage":
+                command.Add("audit"); command.Add("coverage"); command.Add(RequiredArg(arguments, "audit_id"));
+                break;
             case "mzf_goal_list": command.Add("goal"); command.Add("list"); break;
             case "mzf_work_list":
                 command.Add("work"); command.Add("list");
@@ -174,6 +184,10 @@ public static partial class WorkbenchCli
             Tool("mzf_context_bundle", "Return role ContextBundle v1 with explicit tier and token budget.", new { cabinet = new { type = "string" }, tier = new { type = "string", @enum = new[] { "t0", "t1", "full" } }, token_budget = new { type = "integer", minimum = 1 } }, new[] { "cabinet" }),
             Tool("mzf_health", "Return Workbench health summary derived from the DB.", new { }, Array.Empty<string>()),
             Tool("mzf_system_brief", "Return system brief derived from the DB.", new { }, Array.Empty<string>()),
+            Tool("mzf_graph_lineage", "Return typed incoming/outgoing graph links for an object.", new { object_id = new { type = "string" } }, new[] { "object_id" }),
+            Tool("mzf_graph_impact", "Return downstream typed graph impact for an object.", new { object_id = new { type = "string" } }, new[] { "object_id" }),
+            Tool("mzf_graph_conflicts", "Return visible contradiction links.", new { }, Array.Empty<string>()),
+            Tool("mzf_audit_coverage", "Return disposition and follow-up coverage for an audit.", new { audit_id = new { type = "string" } }, new[] { "audit_id" }),
             Tool("mzf_goal_list", "List goals.", new { }, Array.Empty<string>()),
             Tool("mzf_work_list", "List WorkItems.", new { role = new { type = "string" }, status = new { type = "string" } }, Array.Empty<string>()),
             Tool("mzf_msg_inbox", "List unacknowledged messages for a cabinet.", new { cabinet = new { type = "string" } }, new[] { "cabinet" }),
