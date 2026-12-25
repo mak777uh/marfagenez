@@ -1,0 +1,64 @@
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace Marfagenez.Workbench;
+
+public static partial class WorkbenchCli
+{
+    private static readonly string[] RightsContentTypes = { "metadata", "abstract", "excerpt", "full_text", "pdf" };
+
+    private static int SciRightsCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 2 && args[0] == "show")
+        {
+            var shown = QuerySingle(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]))
+                ?? throw new ArgumentException("rights record not found: " + args[1]);
+            WriteJson(new
+            {
+                rights_id = shown[0], source = shown[1], content_type = shown[2], licence_uri = shown[3],
+                permission_reference = shown[4], ownership_basis = shown[5], scope = shown[6],
+                approved_by = shown[7], approved_at = shown[8], expires_at = shown[9]
+            });
+            return 0;
+        }
+        if (args.Count != 2 || args[0] != "add")
+            throw new ArgumentException("usage: sci rights add <rights-id> --source SRC --content-type metadata|abstract|excerpt|full_text|pdf --scope TEXT [--licence-uri URI] [--permission-reference TEXT] [--ownership-basis TEXT] [--expires-at ISO] | sci rights show <rights-id>");
+        RequireMainCabinetForAcceptance(connection, options);
+        var id = args[1];
+        var source = options.GetValueOrDefault("source") ?? throw new ArgumentException("--source is required");
+        var contentType = options.GetValueOrDefault("content-type") ?? throw new ArgumentException("--content-type is required");
+        if (!RightsContentTypes.Contains(contentType)) throw new ArgumentException("invalid content-type");
+        var licenceUri = options.GetValueOrDefault("licence-uri");
+        var permissionReference = options.GetValueOrDefault("permission-reference");
+        var ownershipBasis = options.GetValueOrDefault("ownership-basis");
+        if (string.IsNullOrWhiteSpace(licenceUri) && string.IsNullOrWhiteSpace(permissionReference) && string.IsNullOrWhiteSpace(ownershipBasis))
+            throw new ArgumentException("rights record needs --licence-uri, --permission-reference, or --ownership-basis");
+        var scope = options.GetValueOrDefault("scope") ?? throw new ArgumentException("--scope is required");
+        var expiresAt = options.GetValueOrDefault("expires-at");
+        if (!string.IsNullOrWhiteSpace(expiresAt) && !DateTimeOffset.TryParse(expiresAt, out _))
+            throw new ArgumentException("--expires-at must be an ISO date/time");
+        var approvedBy = CurrentActorId ?? CurrentActorKind ?? "unknown";
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "INSERT INTO sci_rights_record_v1(rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at) VALUES(@id,@source,@type,@licence,@permission,@ownership,@scope,@approved,@now,@expires)";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@source", source);
+            cmd.Parameters.AddWithValue("@type", contentType);
+            cmd.Parameters.AddWithValue("@licence", (object?)licenceUri ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@permission", (object?)permissionReference ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@ownership", (object?)ownershipBasis ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@scope", scope);
+            cmd.Parameters.AddWithValue("@approved", approvedBy);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@expires", (object?)expiresAt ?? DBNull.Value);
+            cmd.ExecuteNonQuery();
+        }
+        LogV1Row(connection, transaction, "sci_rights_record_v1", "rights_id", id);
+        LogEvent(connection, "sci.rights.added", JsonSerializer.Serialize(new { id, source, content_type = contentType, scope, approved_by = approvedBy }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, rights_id = id, source, content_type = contentType, scope, approved_by = approvedBy, expires_at = expiresAt });
+        return 0;
+    }
+}

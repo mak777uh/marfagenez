@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **195 Workbench + 60 role + 85 stress = 340 PASS**; includes Graph V1 pilot importer smoke test, real Lean checker/formalization/waiver tests, Graph V1 event-rebuild test, ContextBundle memory/catch-up/section tests, and offline provider fixtures for Crossref/OpenAlex/arXiv/DataCite.
+- `scripts/verify-workbench.ps1`: **196 Workbench + 60 role + 85 stress = 341 PASS**; includes the above and RightsRecord gate for `--store-raw`.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

@@ -52,11 +52,21 @@ public static partial class WorkbenchCli
         var rawSha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var sourceMode = isFixture ? "fixture" : "live";
         var storeRaw = options.ContainsKey("store-raw");
+        var rightsRecordId = options.GetValueOrDefault("rights-record");
         var rightsBasis = options.GetValueOrDefault("rights-basis");
-        if (storeRaw && string.IsNullOrWhiteSpace(rightsBasis))
-            throw new ArgumentException("--store-raw requires --rights-basis TEXT (explicit license/rights confirmation)");
+        string? rightsBasisResolved = null;
+        if (storeRaw)
+        {
+            if (string.IsNullOrWhiteSpace(rightsRecordId))
+                throw new ArgumentException("--store-raw requires --rights-record ID (a registered sci_rights_record_v1 row)");
+            var rights = QuerySingle(connection, "SELECT source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsRecordId))
+                ?? throw new ArgumentException("rights record not found: " + rightsRecordId);
+            if (rights[8] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[8]), out var expires) && expires < DateTimeOffset.UtcNow)
+                throw new InvalidOperationException("rights record expired: " + rightsRecordId);
+            rightsBasisResolved = $"{Convert.ToString(rights[1])}:{Convert.ToString(rights[5])}";
+        }
         var storedSha = storeRaw ? StoreCasBytes(Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing"), bytes) : null;
-        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, artifact_ref = storedSha, endpoint, source_mode = sourceMode, fixture_sha256 = isFixture ? rawSha : null, raw_stored_in_cas = storeRaw, access_level = storeRaw ? "raw_response_explicitly_stored" : "metadata_only", rights_basis = storeRaw ? rightsBasis : null, adapter_version = "v1" });
+        var payload = JsonSerializer.Serialize(new { provider, provider_id = providerId, extracted, raw_sha256 = rawSha, artifact_ref = storedSha, endpoint, source_mode = sourceMode, fixture_sha256 = isFixture ? rawSha : null, raw_stored_in_cas = storeRaw, access_level = storeRaw ? "raw_response_explicitly_stored" : "metadata_only", rights_record_id = storeRaw ? rightsRecordId : null, rights_basis = rightsBasisResolved, rights_note = storeRaw ? rightsBasis : null, adapter_version = "v1" });
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {

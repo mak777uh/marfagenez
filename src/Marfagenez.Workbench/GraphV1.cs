@@ -420,6 +420,7 @@ public static partial class WorkbenchCli
             "version" => SciVersionCommand(connection, args.Skip(1).ToList(), options),
             "snapshot" => SciSnapshotCommand(connection, args.Skip(1).ToList(), options),
             "passage" => SciPassageCommand(connection, args.Skip(1).ToList(), options),
+            "rights" => SciRightsCommand(connection, args.Skip(1).ToList(), options),
             "stance" => SciStanceCommand(connection, args.Skip(1).ToList(), options),
             "citation" => SciCitationCommand(connection, args.Skip(1).ToList(), options),
             "provider" => SciProviderCommand(connection, args.Skip(1).ToList(), options),

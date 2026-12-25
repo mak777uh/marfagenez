@@ -2335,7 +2335,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 17;
+    private const int CurrentSchemaVersion = 18;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2659,6 +2659,29 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 17;
+        }
+        if (version < 18)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS sci_rights_record_v1(
+                        rights_id TEXT PRIMARY KEY,
+                        source TEXT NOT NULL,
+                        content_type TEXT NOT NULL CHECK(content_type IN ('metadata','abstract','excerpt','full_text','pdf')),
+                        licence_uri TEXT,
+                        permission_reference TEXT,
+                        ownership_basis TEXT,
+                        scope TEXT NOT NULL,
+                        approved_by TEXT NOT NULL,
+                        approved_at TEXT NOT NULL,
+                        expires_at TEXT,
+                        CHECK(licence_uri IS NOT NULL OR permission_reference IS NOT NULL OR ownership_basis IS NOT NULL));
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 18;
         }
         using (var cmd = connection.CreateCommand())
         {

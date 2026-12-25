@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 195 Workbench + 60 role + 85 stress = 340 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 196 Workbench + 60 role + 85 stress = 341 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -207,3 +207,9 @@
 
 - Добавлены положительные offline fixtures и тесты для OpenAlex, arXiv Atom, DataCite (включая identity cross-check против запрошенного id); теперь все четыре провайдера имеют deterministic positive + negative fixtures (Crossref уже был). Live-smoke для OpenAlex/arXiv/DataCite, RightsRecord, source-text passage verification остаются открытыми.
 - Проверка: 195 Workbench + 60 role + 85 stress = 340 PASS; full verify включает 238 broker + 15 MCP gateway assertions; default DB V1 = 0.
+
+## Раунд 20 (RightsRecord)
+
+- Schema v18: `sci_rights_record_v1` (source, content_type metadata/abstract/excerpt/full_text/pdf, licence_uri/permission_reference/ownership_basis, scope, approved_by/at, expires_at) + `sci rights add|show`.
+- `sci provider fetch --store-raw` теперь требует зарегистрированный `--rights-record ID`; проверяются existence и expiry; `--rights-basis` остаётся только заметкой в payload, а не разрешением. Тест `sci rights add/show` + positive raw storage через rights-1 PASS.
+- Проверка: 196 Workbench + 60 role + 85 stress = 341 PASS; default DB V1 = 0.
