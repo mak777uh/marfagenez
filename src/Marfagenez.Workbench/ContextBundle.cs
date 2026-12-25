@@ -78,8 +78,16 @@ public static partial class WorkbenchCli
         var selected = new Dictionary<string, object?>();
         var omitted = new List<string>();
         var used = 0;
+        var requestedSection = options.GetValueOrDefault("section");
+        if (!string.IsNullOrWhiteSpace(requestedSection) && !sections.Any(s => string.Equals(s.Name, requestedSection, StringComparison.Ordinal)))
+            throw new ArgumentException("unknown section: " + requestedSection);
         foreach (var section in sections)
         {
+            if (!string.IsNullOrWhiteSpace(requestedSection) && !string.Equals(section.Name, requestedSection, StringComparison.Ordinal))
+            {
+                omitted.Add(section.Name);
+                continue;
+            }
             if (!enabled.Contains(section.Tier)) { omitted.Add(section.Name); continue; }
             if (section.Content is null && section.Name == "code_map_digest") continue;
             var tokens = (JsonSerializer.Serialize(section.Content).Length + 3) / 4;
@@ -112,6 +120,7 @@ public static partial class WorkbenchCli
             ["has_more"] = omitted.Count > 0,
             ["complete"] = omitted.Count == 0,
             ["token_budget"] = budget,
+            ["requested_section"] = requestedSection,
             ["estimated_tokens"] = used,
             ["limits"] = new { inbox_max = 10, checkpoints_max = 5, token_estimate = "UTF-8 JSON chars / 4; budget is an approximation, not a model tokenizer" }
         };

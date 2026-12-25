@@ -122,6 +122,7 @@ Human ↔ Main (native harness)
 
 - [x] **ContextBundle memory (раунд 13):** секция `decisions` и submitted work добавлены в ContextBundle.
 - [x] **Catch-up API (раунд 14):** `event list --after/--limit` и `context-bundle --after` (`events_since`) дают продолжение после курсора; paging по arbitrary `omitted_sections` и отдельная Derived/Organizational Memory модель остаются следующими шагами.
+- [x] **Section fetch (раунд 16):** `context-bundle --section <name>` позволяет запросить полную выбранную секцию отдельно от общего bundle; полный paging/cursor API для всех авторитетных таблиц остаётся.
 
 1. В ContextBundle добавить decisions (ревизии/причины), submitted/accepted results, отрицательные результаты/ограничения, freshness/stale reasons, а не только открытые цели/задачи/последние checkpoints.
 2. Добавить API продолжения после `omitted_sections`: paging/cursor по всем авторитетным таблицам и событиям; `event_cursor` должен уметь выдавать все изменения после указанной позиции.

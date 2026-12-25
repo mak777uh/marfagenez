@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 191 Workbench + 60 role + 85 stress = 336 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 192 Workbench + 60 role + 85 stress = 337 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -187,3 +187,8 @@
 
 - `math proof verify` больше не берёт `lake` из PATH: используется pinned `%USERPROFILE%\.elan\bin\lake.exe`; при отсутствии — явная ошибка. `checker_path` записывается в VerificationArtifact. `scripts/verify-proof-checker.ps1` проверяет тот же pinned путь.
 - Real def11 script после изменения — PASS; args `--lake` отсутствуют. Число проверок остаётся 336.
+
+## Раунд 16 (section fetch)
+
+- `context-bundle --section <name>` возвращает выбранную секцию (например, decisions или events_since) с явным `requested_section` и обычным token-budget/omitted_sections; добавлен тест `context bundle section fetch`.
+- Проверка: 192 Workbench + 60 role + 85 stress = 337 PASS; реальный Lean checker PASS; cold-start eval 6/6; default DB V1 = 0.

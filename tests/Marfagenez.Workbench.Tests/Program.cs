@@ -139,6 +139,7 @@ try
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
     Check("context bundle decisions", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "Use universal adapter"));
     Check("context bundle catch-up events", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--after", "0", "--token-budget", "100000", "--db", db), "\"events_since\""));
+    Check("context bundle section fetch", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--section", "decisions", "--db", db), "\"requested_section\": \"decisions\"") && Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--section", "decisions", "--db", db), "Use universal adapter"));
     Check("context bundle complete flag", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"complete\": true"));
     Check("context tier t0", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--tier", "t0", "--db", db), "\"has_more\": true"));
     Check("context token budget", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "1", "--db", db), "\"open_goals\": null"));
