@@ -96,6 +96,68 @@ try
         return Convert.ToInt32(command.ExecuteScalar()) == 1;
     }
     Check("schema v8 fixture migrates to v18", migrated8 && HasColumn(legacy8Db, "math_proof_v1", "core_only") && HasColumn(legacy8Db, "math_proof_v1", "mathlib_rev") && HasColumn(legacy8Db, "math_proof_v1", "created_by") && HasColumn(legacy8Db, "math_acceptance_v1", "revision_no") && HasColumn(legacy8Db, "run_manifest", "engine") && Run("sci", "rights", "add", "rights-mig8", "--source", "fixture", "--content-type", "metadata", "--scope", "v8 migration", "--ownership-basis", "local fixture", "--cabinet", "cab-main", "--db", legacy8Db) == 0 && RunOut("math", "waiver", "list", "--db", legacy8Db).Trim() == "[]");
+    bool HasTable(string path, string table)
+    {
+        using var connection = new SqliteConnection("Data Source=" + path);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=@name";
+        command.Parameters.AddWithValue("@name", table);
+        return Convert.ToInt32(command.ExecuteScalar()) == 1;
+    }
+    var legacy13Db = Path.Combine(root, "schema-v13-fixture.db");
+    Check("schema v13 fixture initialized", Run("init", "--db", legacy13Db) == 0 && Run("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", legacy13Db) == 0);
+    using (var legacy13Connection = new SqliteConnection("Data Source=" + legacy13Db))
+    {
+        legacy13Connection.Open();
+        using var downgrade13 = legacy13Connection.CreateCommand();
+        downgrade13.CommandText = """
+            DROP TABLE sci_rights_record_v1;
+            DROP TABLE math_waiver_v1;
+            DROP TABLE math_formalization_v1;
+            DROP TABLE math_verification_v1;
+            ALTER TABLE math_proof_v1 DROP COLUMN created_by;
+            ALTER TABLE math_proof_v1 DROP COLUMN core_only;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_revision_no;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_content_sha256;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN revision_no;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN content_sha256;
+            PRAGMA user_version=13;
+            """;
+        downgrade13.ExecuteNonQuery();
+    }
+    Check("schema v13 fixture migrates to v18", Run("status", "--db", legacy13Db) == 0 && HasColumn(legacy13Db, "math_proof_v1", "core_only") && HasColumn(legacy13Db, "math_acceptance_v1", "content_sha256") && HasColumn(legacy13Db, "math_proof_v1", "created_by") && HasTable(legacy13Db, "math_verification_v1") && HasTable(legacy13Db, "math_formalization_v1") && HasTable(legacy13Db, "math_waiver_v1") && HasTable(legacy13Db, "sci_rights_record_v1"));
+    var legacy10Db = Path.Combine(root, "schema-v10-fixture.db");
+    Check("schema v10 fixture initialized", Run("init", "--db", legacy10Db) == 0 && Run("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", legacy10Db) == 0);
+    using (var legacy10Connection = new SqliteConnection("Data Source=" + legacy10Db))
+    {
+        legacy10Connection.Open();
+        using var downgrade10 = legacy10Connection.CreateCommand();
+        downgrade10.CommandText = """
+            DROP TABLE sci_rights_record_v1;
+            DROP TABLE math_waiver_v1;
+            DROP TABLE math_formalization_v1;
+            DROP TABLE math_verification_v1;
+            DROP TABLE backup_state;
+            ALTER TABLE math_proof_v1 DROP COLUMN created_by;
+            ALTER TABLE math_proof_v1 DROP COLUMN core_only;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_revision_no;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_content_sha256;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN revision_no;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN content_sha256;
+            ALTER TABLE run_manifest DROP COLUMN engine;
+            ALTER TABLE run_manifest DROP COLUMN tool_version;
+            ALTER TABLE run_manifest DROP COLUMN env_json;
+            ALTER TABLE run_manifest DROP COLUMN seeds_json;
+            ALTER TABLE run_manifest DROP COLUMN input_hashes_json;
+            ALTER TABLE run_manifest DROP COLUMN protocol;
+            PRAGMA user_version=10;
+            """;
+        downgrade10.ExecuteNonQuery();
+    }
+    Check("schema v10 fixture migrates to v18", Run("status", "--db", legacy10Db) == 0);
+    Check("schema v10 migration restores proof and run columns", HasColumn(legacy10Db, "run_manifest", "engine") && HasColumn(legacy10Db, "math_proof_v1", "mathlib_rev") && HasColumn(legacy10Db, "math_proof_v1", "core_only") && HasColumn(legacy10Db, "math_proof_v1", "created_by"));
+    Check("schema v10 migration restores v12+ tables", HasTable(legacy10Db, "backup_state") && HasTable(legacy10Db, "math_verification_v1") && HasTable(legacy10Db, "math_formalization_v1") && HasTable(legacy10Db, "math_waiver_v1") && HasTable(legacy10Db, "sci_rights_record_v1"));
     Check("capabilities", Contains(RunOut("capabilities", "--db", db), "no harness name is hardcoded"));
     Check("project goal", Contains(RunOut("project-goal", "show", "--db", db), "Эволюционирующая организация"));
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));

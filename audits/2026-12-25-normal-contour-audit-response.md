@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 205 Workbench + 60 role + 85 stress = 350 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 211 Workbench + 60 role + 85 stress = 356 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -256,3 +256,9 @@
 
 - ContextBundle включил секцию `accepted_results`: последние 10 принятых work_item (`status='done'`, `accepted_at IS NOT NULL`) с id, title, role, goal_id, result_ref, accepted_at; участвует в token-budget/tier/`--section`. Тест `context bundle accepted results` PASS (с generous budget).
 - Проверка: 205 Workbench + 60 role + 85 stress = 350 PASS.
+
+## Раунд 29 (v10 и v13 migration fixtures)
+
+- Добавлены отдельные downgrade-фикстуры v13 (v14+ additions removed; v13 retains v10 columns) и v10 (v11+ additions removed; v10 retains v10 columns). После `status` проверяется реальный путь v10/v13→…→v18: восстановление v14 proof/acceptance columns, v13 run_manifest columns, v12 backup_state, v15 math_verification, v16 math_formalization, v17 math_waiver/created_by, v18 sci_rights_record.
+- При отладке подтверждено, что v10 fixture должна сохранять v10-колонки (mathlib_rev и др.), поскольку ветка `<10` их не добавляет; v8 fixture, напротив, их удаляет. Тесты v10/v13 PASS.
+- Проверка: 211 Workbench + 60 role + 85 stress = 356 PASS.
