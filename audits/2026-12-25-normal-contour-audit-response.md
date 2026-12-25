@@ -316,6 +316,16 @@
 - `Medium.geom_dist_sums_to_one` на `BirthDeath.lean` / module `BirthDeath` — **PASS**: `lake build` + `#print axioms` + `leanchecker BirthDeath`, axioms `[propext, Classical.choice, Quot.sound]`, artifact `a9412a7ba867ee8c4ef6715fb45b901e9f39b1cf0c6f8b03c920c6b5f843baef`, elapsed ~101s.
 - `scripts/smoke-mathlib-proof.ps1` теперь поддерживает targets `f018`, `f013`, `birthdeath`, `all`; на этом наборе подтверждены declarations в двух module: `ChannelExponents` и `BirthDeath`.
 
+## Раунд 41 (оставшиеся Mathlib declarations)
+
+- Дополнительно проверены все оставшиеся declarations из `pilots/f018-f013-lean/CheckAxioms.lean`:
+  - `Medium.twoLinearChannels_refute_count_law` — artifact `fbe40359…`;
+  - `Medium.twoQuadraticChannels_refute_count_law` — artifact `cf745558…`;
+  - `Medium.geom_median_rho` — artifact `cd6caf1b…`;
+  - `Medium.p_star_eq_rho_div` — artifact `fc82453e…`.
+- Все четыре — PASS: `lake build` + `#print axioms` + `leanchecker`, axioms `[propext, Classical.choice, Quot.sound]`, exit 0. Вместе с тремя ранними targets проверены все **7 declarations** из `CheckAxioms.lean` в двух modules `ChannelExponents` и `BirthDeath`. Полные SHA и таблица — в [отчёте](../reports/2026-12-25-mathlib-proof-smoke.md).
+- Smoke script targets: `f018|f013|birthdeath|linear-refute|quadratic-refute|geom-median|p-star|all`; `all` проверяет все 7.
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.

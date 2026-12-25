@@ -2,7 +2,7 @@
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
     [int]$TimeoutSeconds = 900,
-    [ValidateSet('f018', 'f013', 'birthdeath', 'all')]
+    [ValidateSet('f018', 'f013', 'birthdeath', 'linear-refute', 'quadratic-refute', 'geom-median', 'p-star', 'all')]
     [string]$Target = 'all'
 )
 Set-StrictMode -Version Latest
@@ -29,7 +29,11 @@ try {
     $targets = @(
         @{ Id = 'f018'; Assertion = 'a-f018'; Proof = 'p-f018'; Statement = 'F-018 two linear channels ratio'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoLinearChannels_ratio'; Witness = 'F-018' },
         @{ Id = 'f013'; Assertion = 'a-f013'; Proof = 'p-f013'; Statement = 'F-013 quadratic channels ratio'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoQuadraticChannels_ratio'; Witness = 'F-013' },
-        @{ Id = 'birthdeath'; Assertion = 'a-bd'; Proof = 'p-bd'; Statement = 'BirthDeath geometric distribution sums to one'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.geom_dist_sums_to_one'; Witness = 'BirthDeath' }
+        @{ Id = 'birthdeath'; Assertion = 'a-bd'; Proof = 'p-bd'; Statement = 'BirthDeath geometric distribution sums to one'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.geom_dist_sums_to_one'; Witness = 'BirthDeath' },
+        @{ Id = 'linear-refute'; Assertion = 'a-f018-refute'; Proof = 'p-f018-refute'; Statement = 'F-018 linear channels refute count law'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoLinearChannels_refute_count_law'; Witness = 'F-018-refute' },
+        @{ Id = 'quadratic-refute'; Assertion = 'a-f013-refute'; Proof = 'p-f013-refute'; Statement = 'F-013 quadratic channels refute count law'; Source = 'ChannelExponents.lean'; SourceSha = $sourceShaChannel; Module = 'ChannelExponents'; Declaration = 'Medium.twoQuadraticChannels_refute_count_law'; Witness = 'F-013-refute' },
+        @{ Id = 'geom-median'; Assertion = 'a-bd-median'; Proof = 'p-bd-median'; Statement = 'BirthDeath geometric median rho'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.geom_median_rho'; Witness = 'BirthDeath-median' },
+        @{ Id = 'p-star'; Assertion = 'a-bd-pstar'; Proof = 'p-bd-pstar'; Statement = 'BirthDeath p star equals rho div'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.p_star_eq_rho_div'; Witness = 'BirthDeath-pstar' }
     )
     $null = Invoke-Mzf @('init')
     $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main')

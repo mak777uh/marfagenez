@@ -35,6 +35,19 @@ Target on `BirthDeath.lean` / module `BirthDeath`: declaration `Medium.geom_dist
 - artifact SHA-256: `a9412a7ba867ee8c4ef6715fb45b901e9f39b1cf0c6f8b03c920c6b5f843baef`;
 - elapsed about 101 seconds.
 
-The smoke script accepts `-Target f018|f013|birthdeath|all` (default `all`) and runs the same real verification path for all three declarations across two modules.
+The smoke script accepts `-Target f018|f013|birthdeath|linear-refute|quadratic-refute|geom-median|p-star|all` (default `all`) and runs the same real verification path for all seven declarations in `CheckAxioms.lean` across two modules.
+
+## Remaining CheckAxioms declarations (all verified)
+
+Additional targets verified with the same script (all `lake build`, `#print axioms`, `leanchecker` exit 0; axioms `[propext, Classical.choice, Quot.sound]` in every case):
+
+| Target | Module | Declaration | Artifact SHA-256 |
+|---|---|---|---|
+| `linear-refute` | `ChannelExponents` | `Medium.twoLinearChannels_refute_count_law` | `fbe4035933b2fafb2a254d898e66dd066c98a0c9d2af1dc55d8b4f78e2d30753` |
+| `quadratic-refute` | `ChannelExponents` | `Medium.twoQuadraticChannels_refute_count_law` | `cf745558ede4f7b8641d18c686c3ee8c009f17e59b54df24355c32cc97fabfdb` |
+| `geom-median` | `BirthDeath` | `Medium.geom_median_rho` | `cd6caf1b691c5f54dc0411ebc445ebdc318b970c0ccad1db20636cdaed650eb5` |
+| `p-star` | `BirthDeath` | `Medium.p_star_eq_rho_div` | `fc82453eca62caaeec963d580d777086e59dd01ca2115fec7d69808977520c9c` |
+
+Combined with the first three targets, all seven declarations printed by the pilot `CheckAxioms.lean` have been independently rechecked by `leanchecker` in this local Mathlib cache environment. This is still a seven-declaration pilot, not proof of the full library.
 
 Because the Mathlib replay commonly exceeds the previous 180-second limit, the default checker timeout is raised to 600 seconds; `MZF_PROOF_TIMEOUT_SECONDS` can override it. This smoke is optional and not part of deterministic `run.ps1 verify` because it depends on cached Mathlib build artifacts and is slow.
