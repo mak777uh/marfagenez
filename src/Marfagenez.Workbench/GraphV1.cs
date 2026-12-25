@@ -20,7 +20,7 @@ public static partial class WorkbenchCli
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math concept add <concept-id> --label TEXT [--summary TEXT]");
         RequireRoleActor(connection, options, "mathematician");
         var id = args[1];
-        var label = options.GetValueOrDefault("label") ?? throw new ArgumentException("--label is required");
+        var label = RequireNonEmptyText(options.GetValueOrDefault("label"), "--label");
         var summary = options.GetValueOrDefault("summary");
         using var transaction = BeginWrite(connection);
         var now = Now();
@@ -49,7 +49,7 @@ public static partial class WorkbenchCli
         var id = args[1];
         var kind = options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required");
         if (!AssertionKindsV1.Contains(kind)) throw new ArgumentException("invalid assertion kind");
-        var statement = options.GetValueOrDefault("statement") ?? throw new ArgumentException("--statement is required");
+        var statement = RequireNonEmptyText(options.GetValueOrDefault("statement"), "--statement");
         var contextJson = options.GetValueOrDefault("context") ?? "{}";
         EnsureJson(contextJson, "--context");
         var concept = options.GetValueOrDefault("concept");
@@ -110,7 +110,7 @@ public static partial class WorkbenchCli
         var current = QuerySingle(connection, "SELECT kind,statement,context_json,current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id));
         if (current is null) throw new ArgumentException("assertion not found: " + id);
         var kind = Convert.ToString(current[0])!;
-        var statement = options.GetValueOrDefault("statement") ?? throw new ArgumentException("--statement is required");
+        var statement = RequireNonEmptyText(options.GetValueOrDefault("statement"), "--statement");
         var contextJson = options.GetValueOrDefault("context") ?? Convert.ToString(current[2]) ?? "{}";
         EnsureJson(contextJson, "--context");
         var nextRevision = Convert.ToInt32(current[3]) + 1;
@@ -436,7 +436,7 @@ public static partial class WorkbenchCli
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci work add <work-id> --title TEXT [--type paper] [--year N] [--locator TEXT] [--duplicate-of WORK] [--payload JSON]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
-        var title = options.GetValueOrDefault("title") ?? throw new ArgumentException("--title is required");
+        var title = RequireNonEmptyText(options.GetValueOrDefault("title"), "--title");
         var type = options.GetValueOrDefault("type");
         int? year = options.TryGetValue("year", out var y) && int.TryParse(y, out var n) ? n : null;
         var payload = options.GetValueOrDefault("payload") ?? "{}";
@@ -550,9 +550,9 @@ public static partial class WorkbenchCli
         if (Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
             throw new ArgumentException("snapshot not found: " + snapshot);
         var locator = options.GetValueOrDefault("locator-json") ?? throw new ArgumentException("--locator-json is required");
-        EnsureJson(locator, "--locator-json");
-        var quoteOriginal = options.GetValueOrDefault("quote-original") ?? throw new ArgumentException("--quote-original is required");
-        var quoteNorm = options.GetValueOrDefault("quote-norm") ?? quoteOriginal;
+        EnsureNonEmptyJsonContainer(locator, "--locator-json");
+        var quoteOriginal = RequireNonEmptyText(options.GetValueOrDefault("quote-original"), "--quote-original");
+        var quoteNorm = RequireNonEmptyText(options.GetValueOrDefault("quote-norm") ?? quoteOriginal, "--quote-norm");
         var quoteKind = options.GetValueOrDefault("quote-kind") ?? "verbatim";
         if (!QuoteKindsV1.Contains(quoteKind)) throw new ArgumentException("invalid quote-kind");
         var access = options.GetValueOrDefault("access-level") ?? "fragment_read";
@@ -837,5 +837,24 @@ public static partial class WorkbenchCli
     {
         try { using var _ = JsonDocument.Parse(text); }
         catch (JsonException) { throw new ArgumentException(name + " must be valid JSON"); }
+    }
+
+    private static string RequireNonEmptyText(string? value, string name)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException(name + " must not be empty");
+        return value;
+    }
+
+    private static void EnsureNonEmptyJsonContainer(string text, string name)
+    {
+        EnsureJson(text, name);
+        using var document = JsonDocument.Parse(text);
+        var root = document.RootElement;
+        var nonEmpty = root.ValueKind == JsonValueKind.Object
+            ? root.EnumerateObject().Any()
+            : root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0;
+        if (!nonEmpty)
+            throw new ArgumentException(name + " must be a non-empty JSON object or array");
     }
 }

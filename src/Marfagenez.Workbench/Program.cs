@@ -706,6 +706,7 @@ public static partial class WorkbenchCli
     {
         if (args.Count != 1) throw new ArgumentException("usage: work add <title> --role ROLE [--goal GOAL] [--id ID]");
         RequireMainActor(connection, options);
+        RequireNonEmptyText(args[0], "title");
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "w-" + Guid.NewGuid().ToString("N")[..8];
         var role = options.GetValueOrDefault("role") ?? throw new ArgumentException("--role is required");
         var goal = options.GetValueOrDefault("goal");
@@ -1470,6 +1471,7 @@ public static partial class WorkbenchCli
     {
         if (args.Count != 2) throw new ArgumentException("usage: math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified]");
         RequireRoleActor(connection, options, "mathematician");
+        RequireNonEmptyText(args[1], "canonical_text");
         var kind = args[0].ToLowerInvariant();
         if (kind is not ("definition" or "formula" or "claim" or "assumption" or "counterexample" or "proof" or "question"))
             throw new ArgumentException("kind must be definition|formula|claim|assumption|counterexample|proof|question");
@@ -1743,6 +1745,7 @@ public static partial class WorkbenchCli
             {
                 if (args.Count != 3) throw new ArgumentException("usage: lit work add <title> [--id ID] [--type article] [--year YEAR] [--doi DOI] [--locator LOCATOR]");
                 RequireRoleActor(connection, options, "literature");
+                RequireNonEmptyText(args[2], "title");
                 var id = options.GetValueOrDefault("id") ?? "w-" + Guid.NewGuid().ToString("N")[..8];
                 var now = Now();
                 using var transaction = BeginWrite(connection);
@@ -1857,15 +1860,17 @@ public static partial class WorkbenchCli
         RequireRoleActor(connection, options, "lab");
         var kind = (options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required")).ToLowerInvariant();
         if (kind is not ("cpu" or "gpu")) throw new ArgumentException("--kind must be cpu|gpu");
+        var availability = (options.GetValueOrDefault("availability") ?? "available").ToLowerInvariant();
+        if (availability is not ("available" or "unavailable")) throw new ArgumentException("--availability must be available|unavailable");
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO resource_profile(id,kind,model,memory,availability,cost_rate,notes,created_at) VALUES(@id,@kind,@model,@memory,@availability,@cost,@notes,@now)";
         cmd.Parameters.AddWithValue("@id", args[1]);
         cmd.Parameters.AddWithValue("@kind", kind);
-        cmd.Parameters.AddWithValue("@model", options.GetValueOrDefault("model") ?? throw new ArgumentException("--model is required"));
+        cmd.Parameters.AddWithValue("@model", RequireNonEmptyText(options.GetValueOrDefault("model"), "--model"));
         cmd.Parameters.AddWithValue("@memory", (object?)options.GetValueOrDefault("memory") ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@availability", options.GetValueOrDefault("availability") ?? "available");
+        cmd.Parameters.AddWithValue("@availability", availability);
         cmd.Parameters.AddWithValue("@cost", (object?)options.GetValueOrDefault("cost-rate") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@notes", (object?)options.GetValueOrDefault("notes") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
@@ -1900,6 +1905,10 @@ public static partial class WorkbenchCli
     {
         if (args.Count != 1) throw new ArgumentException("usage: experiment add <title> --requester CABINET --size small|big [--id ID] [--protocol VERSION] [--workload TEXT] [--budget TEXT] [--expected-runtime TEXT] [--expected-cost TEXT] [--success-criteria TEXT]");
         RequireRoleActor(connection, options, "lab");
+        RequireNonEmptyText(args[0], "title");
+        var requester = RequireNonEmptyText(options.GetValueOrDefault("requester"), "--requester");
+        if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", requester)) == 0)
+            throw new ArgumentException("requester cabinet not found: " + requester);
         var size = (options.GetValueOrDefault("size") ?? "small").ToLowerInvariant();
         if (size is not ("small" or "big")) throw new ArgumentException("--size must be small|big");
         var id = options.GetValueOrDefault("id") ?? "x-" + Guid.NewGuid().ToString("N")[..8];
@@ -1909,7 +1918,7 @@ public static partial class WorkbenchCli
         cmd.CommandText = "INSERT INTO experiment_spec(id,title,requester,protocol_version,workload,size,budget,expected_runtime,expected_cost,success_criteria,created_at,updated_at) VALUES(@id,@title,@req,@proto,@workload,@size,@budget,@ert,@ec,@crit,@now,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@title", args[0]);
-        cmd.Parameters.AddWithValue("@req", options.GetValueOrDefault("requester") ?? throw new ArgumentException("--requester is required"));
+        cmd.Parameters.AddWithValue("@req", requester);
         cmd.Parameters.AddWithValue("@proto", options.GetValueOrDefault("protocol") ?? "v1");
         cmd.Parameters.AddWithValue("@workload", (object?)options.GetValueOrDefault("workload") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@size", size);
@@ -1921,7 +1930,7 @@ public static partial class WorkbenchCli
         cmd.ExecuteNonQuery();
         LogEvent(connection, "experiment.added", JsonSerializer.Serialize(new { id, size }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id, title = args[0], size, requester = options.GetValueOrDefault("requester") });
+        WriteJson(new { ok = true, id, title = args[0], size, requester });
         return 0;
     }
 
@@ -1947,6 +1956,8 @@ public static partial class WorkbenchCli
         RequireRoleActor(connection, options, "lab");
         var exp = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
+        var engine = RequireNonEmptyText(options.GetValueOrDefault("engine"), "--engine");
+        var rationale = RequireNonEmptyText(options.GetValueOrDefault("rationale"), "--rationale");
         var resource = options.GetValueOrDefault("resource") ?? throw new ArgumentException("--resource is required");
         var resRow = QuerySingle(connection, "SELECT kind,model,availability FROM resource_profile WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", resource));
         if (resRow is null) throw new ArgumentException("resource not found");
@@ -1959,15 +1970,15 @@ public static partial class WorkbenchCli
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@exp", exp);
         cmd.Parameters.AddWithValue("@res", resource);
-        cmd.Parameters.AddWithValue("@engine", options.GetValueOrDefault("engine") ?? throw new ArgumentException("--engine is required"));
+        cmd.Parameters.AddWithValue("@engine", engine);
         cmd.Parameters.AddWithValue("@ert", (object?)options.GetValueOrDefault("expected-runtime") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@ec", (object?)options.GetValueOrDefault("expected-cost") ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@rat", options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required"));
+        cmd.Parameters.AddWithValue("@rat", rationale);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
         LogEvent(connection, "experiment.planned", JsonSerializer.Serialize(new { id, exp, resource }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id, experiment_id = exp, resource_id = resource, resource_kind = resRow[0], engine = options.GetValueOrDefault("engine"), status = "planned" });
+        WriteJson(new { ok = true, id, experiment_id = exp, resource_id = resource, resource_kind = resRow[0], engine, status = "planned" });
         return 0;
     }
 
@@ -1977,6 +1988,11 @@ public static partial class WorkbenchCli
         RequireRoleActor(connection, options, "lab");
         var exp = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM experiment_spec WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", exp)) == 0) throw new ArgumentException("experiment not found");
+        var kind = RequireNonEmptyText(options.GetValueOrDefault("kind"), "--kind").ToLowerInvariant();
+        if (kind is not ("algorithm" or "parameters" or "batch" or "parallelism" or "resource" or "cache" or "other"))
+            throw new ArgumentException("--kind must be algorithm|parameters|batch|parallelism|resource|cache|other");
+        var description = RequireNonEmptyText(options.GetValueOrDefault("description"), "--description");
+        var optimizationStatus = RequireNonEmptyText(options.GetValueOrDefault("status") ?? "attempted", "--status");
         var id = "o-" + Guid.NewGuid().ToString("N")[..8];
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
@@ -1984,17 +2000,17 @@ public static partial class WorkbenchCli
         cmd.CommandText = "INSERT INTO optimization_attempt(id,experiment_id,kind,description,expected_saving,measured_saving,status,evidence_ref,created_at) VALUES(@id,@exp,@kind,@desc,@es,@ms,@status,@ev,@now)";
         cmd.Parameters.AddWithValue("@id", id);
         cmd.Parameters.AddWithValue("@exp", exp);
-        cmd.Parameters.AddWithValue("@kind", options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required"));
-        cmd.Parameters.AddWithValue("@desc", options.GetValueOrDefault("description") ?? throw new ArgumentException("--description is required"));
+        cmd.Parameters.AddWithValue("@kind", kind);
+        cmd.Parameters.AddWithValue("@desc", description);
         cmd.Parameters.AddWithValue("@es", (object?)options.GetValueOrDefault("expected-saving") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@ms", (object?)options.GetValueOrDefault("measured-saving") ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@status", options.GetValueOrDefault("status") ?? "attempted");
+        cmd.Parameters.AddWithValue("@status", optimizationStatus);
         cmd.Parameters.AddWithValue("@ev", (object?)options.GetValueOrDefault("evidence-ref") ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
         LogEvent(connection, "experiment.optimized", JsonSerializer.Serialize(new { id, exp, kind = options.GetValueOrDefault("kind") }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id, experiment_id = exp, kind = options.GetValueOrDefault("kind"), status = options.GetValueOrDefault("status") ?? "attempted" });
+        WriteJson(new { ok = true, id, experiment_id = exp, kind, status = optimizationStatus });
         return 0;
     }
 
@@ -2050,6 +2066,8 @@ public static partial class WorkbenchCli
         var status = options.GetValueOrDefault("status") ?? "success";
         if (status is not ("success" or "failed" or "cancelled")) throw new ArgumentException("status must be success|failed|cancelled");
         if (!string.Equals(row[1] as string, "running", StringComparison.Ordinal)) throw new InvalidOperationException("run is already finished");
+        var outputs = options.GetValueOrDefault("outputs");
+        if (outputs is not null) EnsureJson(outputs, "--outputs");
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -2059,7 +2077,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@rt", (object?)options.GetValueOrDefault("actual-runtime") ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@cost", (object?)options.GetValueOrDefault("actual-cost") ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@status", status);
-            cmd.Parameters.AddWithValue("@out", (object?)options.GetValueOrDefault("outputs") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@out", (object?)outputs ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@lim", (object?)options.GetValueOrDefault("limitations") ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@id", run);
             cmd.ExecuteNonQuery();
