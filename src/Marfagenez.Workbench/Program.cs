@@ -98,6 +98,8 @@ public static partial class WorkbenchCli
                 "experiment" => ExperimentCommand(connection, positional, options),
                 "impact" => ImpactCommand(connection, positional, options),
                 "link" => LinkCommand(connection, positional, options),
+                "system" => SystemCommand(connection, positional, options),
+                "health" => HealthCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -128,7 +130,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact", "link"
+                "resource", "experiment", "impact", "link", "system", "health"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -2548,6 +2550,7 @@ public static partial class WorkbenchCli
               mzf experiment list|show|plans|runs|validate
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
               mzf link add <object-id> <rel> <object-id> [--status candidate] [--rationale TEXT] | mzf link list | mzf link validate
+              mzf system brief [--out FILE] | mzf health
             Data root: C:\MarfagenezData (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }

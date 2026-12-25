@@ -1,0 +1,118 @@
+using System.Text;
+using Microsoft.Data.Sqlite;
+
+namespace Marfagenez.Workbench;
+
+public static partial class WorkbenchCli
+{
+    private static int SystemCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count == 0 || args[0].Equals("brief", StringComparison.OrdinalIgnoreCase))
+        {
+            var health = BuildHealth(connection);
+            if (options.TryGetValue("out", out var output) && !string.IsNullOrWhiteSpace(output))
+            {
+                File.WriteAllText(Path.GetFullPath(output), BuildSystemBriefMarkdown(health), new UTF8Encoding(false));
+                health["brief_path"] = Path.GetFullPath(output);
+            }
+            WriteJson(health);
+            return 0;
+        }
+        return Unknown("system " + args[0]);
+    }
+
+    private static int HealthCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        WriteJson(BuildHealth(connection));
+        return 0;
+    }
+
+    private static Dictionary<string, object?> BuildHealth(SqliteConnection connection)
+    {
+        var db = Path.GetFullPath(connection.DataSource ?? "");
+        var eventValid = VerifyEventChain(connection) is null;
+        var eventCount = Scalar(connection, "SELECT COUNT(*) FROM event");
+        var eventSeq = Scalar(connection, "SELECT COALESCE(MAX(seq),0) FROM event");
+        var goalsOpen = QueryAll(connection, "SELECT id,title,status,priority FROM goal WHERE status IN ('open','in_progress') ORDER BY priority, created_at", null)
+            .Select(r => new Dictionary<string, object?> { ["id"] = r[0], ["title"] = r[1], ["status"] = r[2], ["priority"] = r[3] }).ToList();
+        var workCounts = QueryAll(connection, "SELECT status,COUNT(*) FROM work_item GROUP BY status ORDER BY status", null)
+            .ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToInt64(r[1]));
+        var submitted = QueryAll(connection, "SELECT id,title,role,owner_cabinet,result_ref FROM work_item WHERE status='submitted' ORDER BY created_at", null)
+            .Select(r => new Dictionary<string, object?> { ["id"] = r[0], ["title"] = r[1], ["role"] = r[2], ["owner_cabinet"] = r[3], ["result_ref"] = r[4] }).ToList();
+        var unacked = Scalar(connection, "SELECT COUNT(*) FROM message WHERE acked_at IS NULL");
+        var pendingAudit = Scalar(connection, "SELECT COUNT(*) FROM audit_block b LEFT JOIN disposition d ON d.block_id=b.id WHERE d.block_id IS NULL");
+        var missingFollowup = QueryAll(connection, "SELECT d.block_id,d.verdict,d.followup_kind,d.followup_ref,d.followup_owner,d.revisit_condition FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE d.verdict IN ('accept','modify','defer')", null)
+            .Count(r => Convert.ToString(r[1]) == "defer"
+                ? string.IsNullOrWhiteSpace(Convert.ToString(r[4])) || string.IsNullOrWhiteSpace(Convert.ToString(r[5]))
+                : string.IsNullOrWhiteSpace(Convert.ToString(r[2])) || string.IsNullOrWhiteSpace(Convert.ToString(r[3])));
+        var linkCount = Scalar(connection, "SELECT COUNT(*) FROM object_link");
+        var danglingLinks = Scalar(connection, "SELECT COUNT(*) FROM object_link l LEFT JOIN object_registry s ON s.object_id=l.src_object_id LEFT JOIN object_registry d ON d.object_id=l.dst_object_id WHERE s.object_id IS NULL OR d.object_id IS NULL");
+        var artifactRows = Scalar(connection, "SELECT COUNT(*) FROM artifact");
+        var casDir = Path.Combine(Path.GetDirectoryName(db) ?? "", "cas");
+        var missingArtifacts = QueryAll(connection, "SELECT sha256 FROM artifact", null)
+            .Count(r => !File.Exists(Path.Combine(casDir, Convert.ToString(r[0])!)));
+        var warnings = new List<string>();
+        if (!eventValid) warnings.Add("event hash-chain invalid");
+        if (danglingLinks != 0) warnings.Add($"{danglingLinks} dangling object links");
+        if (missingArtifacts != 0) warnings.Add($"{missingArtifacts} artifacts missing from CAS");
+        if (missingFollowup != 0) warnings.Add($"{missingFollowup} audit dispositions missing follow-up");
+        if (unacked != 0) warnings.Add($"{unacked} unacknowledged messages");
+        var critical = !eventValid || danglingLinks != 0 || missingArtifacts != 0;
+        return new Dictionary<string, object?>
+        {
+            ["ok"] = !critical,
+            ["status"] = critical ? "critical" : warnings.Count > 0 ? "warn" : "ok",
+            ["db"] = db,
+            ["schema_version"] = Convert.ToInt32(Scalar(connection, "PRAGMA user_version")),
+            ["event_count"] = eventCount,
+            ["event_seq"] = eventSeq,
+            ["event_hash_chain_valid"] = eventValid,
+            ["open_goals"] = goalsOpen,
+            ["work_counts"] = workCounts,
+            ["submitted_work"] = submitted,
+            ["unacked_messages"] = unacked,
+            ["pending_audit_blocks"] = pendingAudit,
+            ["audit_followup_missing"] = missingFollowup,
+            ["object_links"] = linkCount,
+            ["dangling_object_links"] = danglingLinks,
+            ["artifacts"] = artifactRows,
+            ["missing_artifacts"] = missingArtifacts,
+            ["warnings"] = warnings,
+            ["notes"] = new[] { "backup age is not tracked yet", "stale/revalidation flags are added in P0.7", "system brief is derived from the current SQLite DB" }
+        };
+    }
+
+    private static string BuildSystemBriefMarkdown(Dictionary<string, object?> health)
+    {
+        var builder = new StringBuilder();
+        builder.AppendLine("# SYSTEM-BRIEF — состояние контура");
+        builder.AppendLine();
+        builder.AppendLine($"- **Статус:** `{health["status"]}`");
+        builder.AppendLine($"- **База:** `{health["db"]}` (schema v{health["schema_version"]})");
+        builder.AppendLine($"- **События:** {health["event_count"]}, seq={health["event_seq"]}, chain valid={health["event_hash_chain_valid"]}");
+        builder.AppendLine($"- **Work:** `{System.Text.Json.JsonSerializer.Serialize(health["work_counts"])}`");
+        builder.AppendLine($"- **Сообщения без ack:** {health["unacked_messages"]}");
+        builder.AppendLine($"- **Audit blocks без disposition:** {health["pending_audit_blocks"]}; follow-up missing: {health["audit_followup_missing"]}");
+        builder.AppendLine($"- **Object links:** {health["object_links"]}; dangling: {health["dangling_object_links"]}");
+        builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
+        builder.AppendLine();
+        builder.AppendLine("## Открытые цели");
+        if (health["open_goals"] is List<Dictionary<string, object?>> goals)
+            foreach (var goal in goals) builder.AppendLine($"- `{goal["id"]}` — {goal["title"]} ({goal["status"]}, priority {goal["priority"]})");
+        builder.AppendLine();
+        builder.AppendLine("## Work, ожидающий принятия");
+        if (health["submitted_work"] is List<Dictionary<string, object?>> submitted && submitted.Count > 0)
+            foreach (var work in submitted) builder.AppendLine($"- `{work["id"]}` — {work["title"]} (role {work["role"]}, result `{work["result_ref"]}`)");
+        else builder.AppendLine("- нет");
+        builder.AppendLine();
+        builder.AppendLine("## Warnings");
+        if (health["warnings"] is List<string> warnings && warnings.Count > 0)
+            foreach (var warning in warnings) builder.AppendLine($"- {warning}");
+        else builder.AppendLine("- нет");
+        builder.AppendLine();
+        builder.AppendLine("## Ограничения");
+        if (health["notes"] is string[] notes)
+            foreach (var note in notes) builder.AppendLine($"- {note}");
+        return builder.ToString();
+    }
+}
