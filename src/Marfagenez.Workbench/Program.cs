@@ -100,6 +100,7 @@ public static partial class WorkbenchCli
                 "link" => LinkCommand(connection, positional, options),
                 "system" => SystemCommand(connection, positional, options),
                 "health" => HealthCommand(connection, positional, options),
+                "freshness" => FreshnessCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -130,7 +131,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact", "link", "system", "health"
+                "resource", "experiment", "impact", "link", "system", "health", "freshness"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -2293,7 +2294,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 6;
+    private const int CurrentSchemaVersion = 7;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2380,6 +2381,21 @@ public static partial class WorkbenchCli
                 AddColumnIfMissing(connection, transaction, "disposition_history", column, "TEXT");
             }
             version = 6;
+        }
+        if (version < 7)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS freshness_state(
+                        subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, fingerprint TEXT,
+                        state TEXT NOT NULL CHECK(state IN ('CURRENT','STALE','UNKNOWN')), reason TEXT,
+                        event_seq INTEGER, checked_at TEXT NOT NULL, PRIMARY KEY(subject_kind, subject_id));
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 7;
         }
         using (var cmd = connection.CreateCommand())
         {
@@ -2551,6 +2567,7 @@ public static partial class WorkbenchCli
               mzf impact add --from CABINET --target math|lab|literature|main|queue --summary TEXT [--evidence-ref REF] | mzf impact list [--from CABINET] [--target TARGET]
               mzf link add <object-id> <rel> <object-id> [--status candidate] [--rationale TEXT] | mzf link list | mzf link validate
               mzf system brief [--out FILE] | mzf health
+              mzf freshness set <kind> <id> CURRENT|STALE|UNKNOWN [--fingerprint TEXT] | mzf freshness check <kind> <id> --fingerprint TEXT | mzf freshness list
             Data root: C:\MarfagenezData (override MARFAGENEZ_HOME/MZF_HOME or --db).
             """);
     }

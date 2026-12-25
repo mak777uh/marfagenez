@@ -51,12 +51,20 @@ public static partial class WorkbenchCli
         var casDir = Path.Combine(Path.GetDirectoryName(db) ?? "", "cas");
         var missingArtifacts = QueryAll(connection, "SELECT sha256 FROM artifact", null)
             .Count(r => !File.Exists(Path.Combine(casDir, Convert.ToString(r[0])!)));
+        var freshnessCounts = QueryAll(connection, "SELECT state,COUNT(*) FROM freshness_state GROUP BY state", null)
+            .ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToInt64(r[1]));
+        var nonCurrentFreshness = QueryAll(connection, "SELECT subject_kind,subject_id,state,reason FROM freshness_state WHERE state<>'CURRENT' ORDER BY state,subject_kind,subject_id", null)
+            .Select(r => new Dictionary<string, object?> { ["subject_kind"] = r[0], ["subject_id"] = r[1], ["state"] = r[2], ["reason"] = r[3] }).ToList();
         var warnings = new List<string>();
         if (!eventValid) warnings.Add("event hash-chain invalid");
         if (danglingLinks != 0) warnings.Add($"{danglingLinks} dangling object links");
         if (missingArtifacts != 0) warnings.Add($"{missingArtifacts} artifacts missing from CAS");
         if (missingFollowup != 0) warnings.Add($"{missingFollowup} audit dispositions missing follow-up");
         if (unacked != 0) warnings.Add($"{unacked} unacknowledged messages");
+        var staleCount = freshnessCounts.GetValueOrDefault("STALE");
+        var unknownCount = freshnessCounts.GetValueOrDefault("UNKNOWN");
+        if (staleCount != 0) warnings.Add($"{staleCount} stale subjects");
+        if (unknownCount != 0) warnings.Add($"{unknownCount} unknown-freshness subjects");
         var critical = !eventValid || danglingLinks != 0 || missingArtifacts != 0;
         return new Dictionary<string, object?>
         {
@@ -77,8 +85,10 @@ public static partial class WorkbenchCli
             ["dangling_object_links"] = danglingLinks,
             ["artifacts"] = artifactRows,
             ["missing_artifacts"] = missingArtifacts,
+            ["freshness_counts"] = freshnessCounts,
+            ["non_current_freshness"] = nonCurrentFreshness,
             ["warnings"] = warnings,
-            ["notes"] = new[] { "backup age is not tracked yet", "stale/revalidation flags are added in P0.7", "system brief is derived from the current SQLite DB" }
+            ["notes"] = new[] { "backup age is not tracked yet", "freshness_state is a generic contract; automatic proof/provider invalidation is added with Graph V1", "system brief is derived from the current SQLite DB" }
         };
     }
 
@@ -95,6 +105,7 @@ public static partial class WorkbenchCli
         builder.AppendLine($"- **Audit blocks без disposition:** {health["pending_audit_blocks"]}; follow-up missing: {health["audit_followup_missing"]}");
         builder.AppendLine($"- **Object links:** {health["object_links"]}; dangling: {health["dangling_object_links"]}");
         builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
+        builder.AppendLine($"- **Freshness:** `{System.Text.Json.JsonSerializer.Serialize(health["freshness_counts"])}`");
         builder.AppendLine();
         builder.AppendLine("## Открытые цели");
         if (health["open_goals"] is List<Dictionary<string, object?>> goals)

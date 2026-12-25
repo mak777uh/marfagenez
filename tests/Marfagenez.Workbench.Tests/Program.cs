@@ -60,6 +60,9 @@ try
     Check("event replay object links", Run("event", "replay", "--check", "--db", db) == 0);
     Check("health", Contains(RunOut("health", "--db", db), "\"event_hash_chain_valid\""));
     Check("system brief", Contains(RunOut("system", "brief", "--db", db), "\"open_goals\""));
+    Check("freshness set", Run("freshness", "set", "code_snapshot", "snap-1", "CURRENT", "--fingerprint", "abc", "--db", db) == 0);
+    Check("freshness current", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "abc", "--db", db) == 0);
+    Check("freshness changed", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "def", "--db", db) == 1 && Contains(RunOut("freshness", "list", "--db", db), "STALE"));
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
