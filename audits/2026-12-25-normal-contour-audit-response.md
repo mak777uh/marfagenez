@@ -129,3 +129,11 @@
 - Orphan CAS `4dd190d5…` не удалён, а перемещён в карантин `C:\MarfagenezData\orphan-quarantine\20261225-112511`; `artifact audit` → 0 orphan, `health` → `ok`, warnings `[]`.
 - В очередь добавлены цели: `g-g1` (priority 10), `g-task-continuity` (15), `g-g2` (20), `g-g3` (30); `goal next` → `g-g1`. `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы и проходят drift-check.
 - Основная DB V1-таблицы по-прежнему пусты; следующий инженерный фокус — G1-MVP на `def11` в DeepSeek Harness.
+
+## Раунд 8 (уточнения владельца)
+
+- **Native harness:** DeepSeek Harness (текущая среда Main), не внешний harness.
+- **Acceptance/waiver:** окончательное принятие — Main cabinet/уполномоченный агент после проверки; автор не принимает свою работу. Нестандартные аксиомы/waiver Main и агенты решают сами по checker-политике, без вопросов владельцу; self-waiver запрещён, дополнительные предположения должны быть видны. Владелец не выступает математическим/техническим approver'ом — он помогает внешними аудитами и интуицией.
+- **Operational:** production backup `20261225-112457` создан; orphan CAS перемещён в карантин `20261225-112511`; health `ok`; goals `g-g1`, `g-task-continuity`, `g-g2`, `g-g3` добавлены, `goal next` → `g-g1`. Технические backup/cleanup решения не требуют ожидания ручного разрешения владельца, но остаются журналируемыми и обратимыми.
+- **Источники:** локально разрешено хранить полные тексты/PDF в `sources/local-fulltext/` (ignored, не синхронизируется, не коммитится); в GitHub/публичный граф — только законно публикуемое (метаданные, ссылки, hashes, locators, допустимые короткие цитаты). См. [SOURCE-STORAGE-POLICY.md](../spec/SOURCE-STORAGE-POLICY.md).
+- **Внешние аудиты:** Main готовит self-contained пакет по [EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md](EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md): описание проекта и научного пути, формулы, MathGraph/Scientific Graph, ссылки на репозиторий/коммит/пробники, текущие вопросы. Владелец передаёт этот пакет разным моделям/поисковым агентам; внешние аудиторы не должны рассчитывать на локальную папку full texts.

@@ -82,7 +82,7 @@ Human ↔ Main (native harness)
 2. Windows-native Lean worker: pinned toolchain (Lean 4.35.0 / Mathlib pin), materialize source by CAS SHA, recompute hashes, `lake build`/`lake check` (включая `lake check --paranoid`, если доступно), `#print axioms`, exit code, stdout/stderr digest, environment digest, artifact CAS.
 3. Acceptance требует `verification_artifact_ref`; `math accept assertion` не проходит по одной декларации; `proof add --status unknown` допустим, `checked` вправе выставить только worker (fixture-режим явно отделён).
 4. Negative/planted controls: неверный source/manifest SHA, отсутствующий файл, чужая declaration, `sorryAx`, запрещённые/неизвестные axioms без waiver, failed exit, неверный toolchain, изменённый source после verification → reject/stale.
-5. Waiver: отдельный authority record (actor/approver/scope/axioms/expiry), self-waiver запрещён; `--core-only` определяется профилем проекта/checker, а не желанием агента.
+5. Waiver: отдельный authority record (actor/approver/scope/axioms/expiry), self-waiver запрещён; approval даёт Main/уполномоченный агент, **не владелец-человек**; нестандартные аксиомы Main/агенты решают сами по правилам checker-политики. `--core-only` определяется профилем проекта/checker, а не желанием агента.
 6. FormalizationRecord: natural-language Assertion revision → formal statement/declaration/assumptions/domain mapping → review; несколько формализаций допустимы; `proves` vs `proves_under_assumptions` не смешивать.
 7. Lean CI: отдельный job (`proof-verification-contract`) + быстрый core-only MVP; большой Mathlib build — по необходимости/pinned cache.
 
@@ -132,7 +132,7 @@ Human ↔ Main (native harness)
 ### Этап 6 — Backup/Ops, Measured Self-Improvement (P2)
 
 1. Backup package: SQLite snapshot + manifest из snapshot + только необходимый CAS closure + event head + restore drill в temp dir; атомарное переключение после проверки; periodic restore tests.
-2. Health: разделить DB/CAS/event ledger/backup; orphan CAS не удалять автоматически; owner approval для production backup/cleanup.
+2. Health: разделить DB/CAS/event ledger/backup; orphan CAS не удалять автоматически — сначала карантин/аудит; production backup выполняется Main/оператором с записью в журнал (owner не является техническим approver'ом).
 3. Scheduler: Windows Task Scheduler/local process для периодического health, backup drills, dependency recheck, Goal Frontier refresh; не делать внешний кластер.
 4. Measured improvement: regression dataset из реальных ошибок, сравнение старой/новой версии (Inspect AI-like evaluator), rollback; метрики verified knowledge gain, uncertainty reduction, hypothesis discrimination, goal impact, evidence coverage, recovery accuracy, context loss, dependency freshness, cost per verified result, regression rate.
 5. RO-Crate/in-toto/OpenLineage экспорт как переносимый формат исследовательских результатов/проверок/экспериментов; не заменять ими внутреннюю БД.
@@ -173,19 +173,22 @@ Human ↔ Main (native harness)
 
 1. **P0 G1-MVP:** core-only Lean worker на DEF-11: source из CAS → pinned Lean → `#print axioms` → VerificationArtifact → acceptance by artifact id; planted-defect tests; отдельный CI job.
 2. **P0/G2-MVP:** fixtures v8/v10/v13→v14 + clean-DB rebuild + canonical digest; неизвестный формат fail-closed.
-3. **P0 Task Continuity:** один реальный native harness PoC: Main→Broker→worker→artifact→checkpoint→restart→continue; чтение/запись только через bound identity/capabilities.
+3. **P0 Task Continuity:** один реальный PoC с native harness **DeepSeek Harness**: Main→Broker→worker→artifact→checkpoint→restart→continue; чтение/запись только через bound identity/capabilities.
 4. **P1 Goal Frontier:** включить цели следующего цикла в очередь; реализовать объяснимые кандидаты (impact/cost/risk/dependencies/acceptance) и `goal next` без ручной правки очереди.
 5. **P1 Memory:** decisions/negative results/constraints в ContextBundle + paging/cursor API; continuity benchmark 20–30 сценариев.
-6. **P1 Backup:** owner-approved backup основной БД и отдельный reconcile orphan CAS; restore drill на временном каталоге.
+6. **P1 Backup:** production backup уже выполнен (`20261225-112457`), orphan CAS в карантине; остаётся restore drill на временном каталоге и периодические проверки.
 7. **P2:** dependency_registry + разделение graph semantics; G3 fixtures/rights; schema v15.
 
-## 8. Открытые вопросы для владельца/следующего аудита
+## 8. Решения владельца и operating model (2026-12-25)
 
-- Кто является доверенным authority для waiver и acceptance в локальном single-operator контуре: Main, отдельный reviewer cabinet или владелец?
-- Какой минимальный набор native harness/операционной среды для первого end-to-end PoC на Windows 11?
-- Разрешать ли production backup основной БД сейчас и по какому каталогу/retention?
-- Нужен ли отдельный read-only/derived Graphiti worker или достаточно SQLite FTS/Graph V1 до первых реальных противоречий?
-- Какой бюджет/латентность допустимы для Lean/Mathlib CI перед первым scientific acceptance?
+- **Native harness:** DeepSeek Harness (текущая среда Main); отдельный внешний harness для первого PoC не требуется.
+- **Acceptance:** окончательное `math accept` делает Main cabinet/уполномоченный агент после проверки; автор/другой агент не принимает свою работу. Владелец-человек не утверждает теоремы и не проверяет их вручную.
+- **Waiver / нестандартные аксиомы:** Main/уполномоченные агенты решают сами по checker-политике и фиксируют authority record; спрашивать владельца не нужно. Self-waiver запрещён; waiver не скрывает дополнительные предположения.
+- **Production operations:** backup выполнен, orphan CAS в карантине; технические backup/cleanup решения — на стороне Main/оператора с журналом и обратимостью, а не через ожидание ручного разрешения владельца.
+- **Источники:** local full text/PDF разрешено хранить на машине в `sources/local-fulltext/` (not synced/never committed); в Git/GitHub и публичный граф попадает только законно публикуемое (metadata, links, hashes, locators, допустимые короткие цитаты). См. [SOURCE-STORAGE-POLICY.md](SOURCE-STORAGE-POLICY.md).
+- **Роль владельца:** внешние аудиты разными моделями и человеческая интуиция; владелец не является техническим/математическим approver'ом и не отвечает на вопросы по кодингу, аксиомам или формальной верификации.
+- **Что нужно готовить для внешнего аудита:** Main пишет self-contained пакет по шаблону [EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md](../audits/EXTERNAL-AUDIT-PACKAGE-TEMPLATE.md): общее описание проекта и научного пути, формулы/модели, MathGraph и Scientific Graph, ссылки на репозиторий/коммит/пробники/CI, текущие вопросы и непонятные места. Ссылки на локальные full texts не обещать внешнему аудитору; использовать публичные URL/DOI и locators.
+- **Функциональные проверки:** выбирает и развивает Main/инженерный контур (G1/G2/G3, Inspect AI/continuity benchmark, restore drill, provider fixtures); владелец не обязан выбирать инструменты.
 
 ## 9. Дополнения из второго внешнего ответа (Qwen, snapshot 7d2d3be74)
 

@@ -22,6 +22,9 @@ __pycache__/
 *.db-wal
 *.db-shm
 
+# Local full-text sources: allowed on this machine, never committed/synced.
+sources/local-fulltext/
+
 # Windows
 Thumbs.db
 Desktop.ini
