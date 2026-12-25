@@ -612,6 +612,8 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
         {
             ThrowIfDisposed();
             var snapshot = await _group.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+            if (!_mainStarted)
+                return snapshot;
             var mainLive = snapshot.Any(agent => agent.AgentId == _task.MainAgentId && agent.IsAlive) &&
                 await _group.VerifyProcessIdentityAsync(_task.MainAgentId, cancellationToken).ConfigureAwait(false);
             if (!mainLive)

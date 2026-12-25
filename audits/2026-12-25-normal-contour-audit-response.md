@@ -407,3 +407,7 @@
 ## Раунд 69 (event rebuild require-full gate)
 
 - `event rebuild --to ... --require-full` теперь возвращает exit 1, если в ledger есть non-V1 object links, которые не входят в V1 rebuild scope (`full_rebuild_gate=false`); обычный rebuild без флага остаётся успешным с явными `object_links_skipped_non_v1`. Тест `event rebuild require-full rejects partial V1 rebuild when non-V1 links exist` PASS; 220 Workbench + 60 role + 85 stress = 365 PASS.
+
+## Раунд 70 (ACP disposed root cause)
+
+- Найдена настоящая причина flake: `MonitorAsync` вызывает public `GetSnapshotAsync`, который в pre-main состоянии видел `mainLive=false` и сам вызывал `FailClosedCoreAsync` -> `_disposed=true`; monitor guard не помогал, потому что disposed происходил внутри GetSnapshotAsync. Исправлено: при `!_mainStarted` GetSnapshotAsync возвращает snapshot без fail-closed. После этого ACP suite прошла **3 раза подряд** (111 assertions), затем полный verify — exit 0 (220 Workbench + 60 role + 85 stress = 365 PASS, 238 broker + 15 MCP gateway + 111 ACP).
