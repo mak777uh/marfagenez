@@ -35,6 +35,14 @@ if ((Test-Path -LiteralPath $workbenchExe) -and (Test-Path -LiteralPath $default
     & $workbenchExe goal export-md --out (Join-Path $RepoRoot 'GOAL-QUEUE.md') --db $defaultDb --check | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "GOAL-QUEUE.md differs from Workbench DB projection" }
     Write-Host '[PASS] GOAL-QUEUE.md matches Workbench DB projection.'
+    $systemBrief = Join-Path $RepoRoot 'SYSTEM-BRIEF.md'
+    if (Test-Path -LiteralPath $systemBrief) {
+        & $workbenchExe system brief --out $systemBrief --check --db $defaultDb | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "SYSTEM-BRIEF.md differs from Workbench health projection" }
+        Write-Host '[PASS] SYSTEM-BRIEF.md matches Workbench health projection.'
+    } else {
+        Write-Host '[SKIP] SYSTEM-BRIEF.md absent; health drift check skipped.'
+    }
 } else {
     Write-Host '[SKIP] Default Workbench DB not present; GOAL-QUEUE.md drift check skipped.'
 }

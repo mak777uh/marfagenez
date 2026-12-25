@@ -72,7 +72,7 @@
 - [x] **P3.2 Cold-start/recovery benchmark:** `evals/cold-start-recovery.ps1` fresh temp DB/process contract benchmark 6/6: project goal, open goal, work submission, event cursor, explicit truncation, cage answer; compare to DB ground truth.
 - [x] **P3.3 System coherence views:** `mzf system brief` + `mzf health` include event chain/head, backup age, orphan/missing CAS, freshness/stale, unacked, pending audit/follow-up, aging open goals; one generated owner view, no graph UI.
 - [x] **P3.4 MCP/CLI parity:** MCP mirrors health, system brief, ContextBundle tier/budget, graph lineage/impact/conflicts, audit coverage, work accept; same child CLI/service path, no MCP direct SQL writes.
-- [ ] **P3.5 Documentation drift:** `GOAL-QUEUE.md` generated and verified against DB; `SYSTEM-BRIEF.md` generation/check not yet wired; historical docs still include some stale count references.
+- [x] **P3.5 Documentation drift:** `GOAL-QUEUE.md` and generated `SYSTEM-BRIEF.md` are produced from the default DB; `verify-workbench.ps1` runs both `--check` projections when the local DB is present; historical docs/count references updated in the validation report.
 
 <a id="p4"></a>
 ### P4 — Лаборатория, impact, расширение (после первых циклов)

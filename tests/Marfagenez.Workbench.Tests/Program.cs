@@ -62,6 +62,9 @@ try
     Check("event replay object links", Run("event", "replay", "--check", "--db", db) == 0);
     Check("health", Contains(RunOut("health", "--db", db), "\"event_hash_chain_valid\""));
     Check("system brief", Contains(RunOut("system", "brief", "--db", db), "\"open_goals\""));
+    var systemBriefFile = Path.Combine(root, "system-brief.md");
+    Check("system brief out", Run("system", "brief", "--out", systemBriefFile, "--db", db) == 0 && File.Exists(systemBriefFile));
+    Check("system brief check", Run("system", "brief", "--out", systemBriefFile, "--check", "--db", db) == 0);
     Check("freshness set", Run("freshness", "set", "code_snapshot", "snap-1", "CURRENT", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness current", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "abc", "--db", db) == 0);
     Check("freshness changed", Run("freshness", "check", "code_snapshot", "snap-1", "--fingerprint", "def", "--db", db) == 1 && Contains(RunOut("freshness", "list", "--db", db), "STALE"));

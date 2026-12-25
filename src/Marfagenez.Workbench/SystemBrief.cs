@@ -12,8 +12,19 @@ public static partial class WorkbenchCli
             var health = BuildHealth(connection);
             if (options.TryGetValue("out", out var output) && !string.IsNullOrWhiteSpace(output))
             {
-                File.WriteAllText(Path.GetFullPath(output), BuildSystemBriefMarkdown(health), new UTF8Encoding(false));
-                health["brief_path"] = Path.GetFullPath(output);
+                var path = Path.GetFullPath(output);
+                var rendered = BuildSystemBriefMarkdown(health);
+                if (options.ContainsKey("check"))
+                {
+                    var matches = File.Exists(path) && string.Equals(File.ReadAllText(path), rendered, StringComparison.Ordinal);
+                    health["brief_path"] = path;
+                    health["brief_check"] = matches;
+                    health["ok"] = matches && Equals(health["ok"], true);
+                    WriteJson(health);
+                    return matches ? 0 : 1;
+                }
+                File.WriteAllText(path, rendered, new UTF8Encoding(false));
+                health["brief_path"] = path;
             }
             WriteJson(health);
             return 0;
