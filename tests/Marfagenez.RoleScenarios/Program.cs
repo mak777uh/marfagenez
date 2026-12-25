@@ -76,9 +76,12 @@ try
     Check("main impact list sees all targets", Contains(RunOut("impact", "list", "--db", db), "\"target\": \"lab\"") && Contains(RunOut("impact", "list", "--db", db), "\"target\": \"math\"") && Contains(RunOut("impact", "list", "--db", db), "\"target\": \"main\""));
     Check("main sees all role messages", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Literature review ready") && Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Lab run finished"));
     Check("main can reorder queue", Run("goal", "reorder", "g-role", "2", "--db", db) == 0);
-    Check("main completes math work", Run("work", "done", "w-math", "--db", db) == 0);
-    Check("main completes literature work", Run("work", "done", "w-lit", "--db", db) == 0);
-    Check("main completes lab work", Run("work", "done", "w-lab", "--db", db) == 0);
+    Check("main submits math work", Run("work", "done", "w-math", "--result-ref", "math-result", "--db", db) == 0);
+    Check("main accepts math work", Run("work", "accept", "w-math", "--db", db) == 0);
+    Check("main submits literature work", Run("work", "done", "w-lit", "--result-ref", "literature-result", "--db", db) == 0);
+    Check("main accepts literature work", Run("work", "accept", "w-lit", "--db", db) == 0);
+    Check("main submits lab work", Run("work", "done", "w-lab", "--result-ref", "lab-result", "--db", db) == 0);
+    Check("main accepts lab work", Run("work", "accept", "w-lab", "--db", db) == 0);
 
     var reportPath = Path.Combine(root, "role-scenario-report.txt");
     File.WriteAllText(reportPath, "Role scenario: Main -> math/literature/lab -> impacts -> main; 63+ checks; state persisted in Workbench SQLite/CAS.\n");

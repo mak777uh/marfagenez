@@ -8,7 +8,7 @@
 
 - **Event integrity:** все `LogEvent`-вызовы в той же SQLite-транзакции; `BEGIN IMMEDIATE`; `event verify`.
 - **Actor:** explicit actor для main/role/audit/admin-мутаций: `--cabinet` или `--system` / `MZF_ACTOR=system`; без actor — отказ. Тесты и скрипты используют system-actor.
-- **WorkItem:** owner/FSM guards, cleared lease/owner, handoff Attempt segments; `work add --acceptance`, `work done --result-ref`, `work show` показывает поля.
+- **WorkItem:** owner/FSM guards, cleared lease/owner, handoff Attempt segments; `work done|submit --result-ref` → `submitted`, `work accept` (Main/system) → `done` + `accepted_at`; `work show` показывает acceptance/result/accepted_at.
 - **Migrations:** `PRAGMA user_version`; v2 — acceptance/result; v3 — `disposition_history`.
 - **Backup/restore:** `mzf backup` (`VACUUM INTO` + CAS manifest + event head); `mzf restore --to` проверяет SHA БД, `integrity_check`, `foreign_key_check`, hash-chain, event head, CAS и artifact rows.
 - **Artifact:** `artifact audit` (missing/mismatch/orphan), SHA validation, fsync/atomic CAS put, local NTFS/OneDrive guard.
@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **98 Workbench + 57 role + 79 stress = 234 PASS**.
+- `scripts/verify-workbench.ps1`: **100 Workbench + 60 role + 79 stress = 239 PASS**.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

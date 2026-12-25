@@ -612,7 +612,9 @@ public static partial class WorkbenchCli
             "requeue-stale" => WorkRequeueStale(connection),
             "release" => WorkRelease(connection, args.Skip(1).ToList(), options),
             "handoff" => WorkHandoff(connection, args.Skip(1).ToList(), options),
-            "done" => WorkSetStatus(connection, args.Skip(1).ToList(), "done", options),
+            "done" => WorkSubmit(connection, args.Skip(1).ToList(), options),
+            "submit" => WorkSubmit(connection, args.Skip(1).ToList(), options),
+            "accept" => WorkAccept(connection, args.Skip(1).ToList(), options),
             "fail" => WorkSetStatus(connection, args.Skip(1).ToList(), "failed", options),
             "cancel" => WorkSetStatus(connection, args.Skip(1).ToList(), "cancelled", options),
             _ => Unknown("work " + args[0])
@@ -659,9 +661,9 @@ public static partial class WorkbenchCli
     private static int WorkShow(SqliteConnection connection, List<string> args)
     {
         if (args.Count != 1) throw new ArgumentException("usage: work show <id>");
-        var row = QuerySingle(connection, "SELECT id,title,role,status,owner_cabinet,attempt_no,lease_until,goal_id,created_at,updated_at,acceptance_criteria,result_ref FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        var row = QuerySingle(connection, "SELECT id,title,role,status,owner_cabinet,attempt_no,lease_until,goal_id,created_at,updated_at,acceptance_criteria,result_ref,accepted_at FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
         if (row is null) throw new ArgumentException("work item not found");
-        WriteJson(new { id = row[0], title = row[1], role = row[2], status = row[3], owner_cabinet = row[4], attempt_no = row[5], lease_until = row[6], goal_id = row[7], created_at = row[8], updated_at = row[9], acceptance_criteria = row[10], result_ref = row[11] });
+        WriteJson(new { id = row[0], title = row[1], role = row[2], status = row[3], owner_cabinet = row[4], attempt_no = row[5], lease_until = row[6], goal_id = row[7], created_at = row[8], updated_at = row[9], acceptance_criteria = row[10], result_ref = row[11], accepted_at = row[12] });
         return 0;
     }
 
@@ -945,6 +947,71 @@ public static partial class WorkbenchCli
         LogEvent(connection, "work.status", JsonSerializer.Serialize(new { id = args[0], status }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id = args[0], status });
+        return 0;
+    }
+
+    private static int WorkSubmit(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: work done|submit <id> --result-ref REF");
+        RequireExplicitActor(options);
+        var resultRef = options.GetValueOrDefault("result-ref");
+        if (string.IsNullOrWhiteSpace(resultRef)) throw new ArgumentException("--result-ref is required when submitting a work item");
+        var work = QuerySingle(connection, "SELECT owner_cabinet,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        if (work is null) throw new ArgumentException("work item not found");
+        if ((string)work[1]! != "running") throw new InvalidOperationException("only a running work item can be submitted");
+        if (options.TryGetValue("cabinet", out var cabinet) && !string.IsNullOrWhiteSpace(cabinet))
+        {
+            var actor = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
+            if (actor is null) throw new ArgumentException("actor cabinet not found");
+            var isMain = string.Equals((string)actor[0]!, "main", StringComparison.OrdinalIgnoreCase);
+            if (!isMain && !string.Equals(work[0] as string, cabinet, StringComparison.Ordinal))
+                throw new InvalidOperationException("only the current owner or Main may submit this work item");
+        }
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE work_item SET status='submitted', owner_cabinet=NULL, lease_until=NULL, result_ref=@result, updated_at=@now WHERE id=@id AND status='running'";
+            cmd.Parameters.AddWithValue("@result", resultRef);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", args[0]);
+            if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("work item is no longer running");
+        }
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE attempt SET ended_at=@now, status='submitted' WHERE work_item_id=@id AND ended_at IS NULL";
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", args[0]);
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "work.submitted", JsonSerializer.Serialize(new { id = args[0], result_ref = resultRef }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, id = args[0], status = "submitted", result_ref = resultRef });
+        return 0;
+    }
+
+    private static int WorkAccept(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: work accept <id> [--rationale TEXT]");
+        RequireMainActor(connection, options);
+        var work = QuerySingle(connection, "SELECT status,result_ref FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0]));
+        if (work is null) throw new ArgumentException("work item not found");
+        if (!string.Equals(work[0] as string, "submitted", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("only a submitted work item can be accepted");
+        if (string.IsNullOrWhiteSpace(work[1] as string)) throw new InvalidOperationException("work item has no result_ref");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE work_item SET status='done', accepted_at=@now, updated_at=@now WHERE id=@id AND status='submitted'";
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", args[0]);
+            if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("work item is no longer submitted");
+        }
+        LogEvent(connection, "work.accepted", JsonSerializer.Serialize(new { id = args[0], result_ref = work[1], rationale = options.GetValueOrDefault("rationale") }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, id = args[0], status = "done", accepted = true });
         return 0;
     }
 
@@ -2336,7 +2403,7 @@ public static partial class WorkbenchCli
               mzf work next [--role ROLE] | mzf work claim <id> --cabinet CABINET | mzf work heartbeat <id>
               mzf work claim <id> --cabinet CABINET [--lease-seconds N] | mzf work stale | mzf work requeue-stale
               mzf work release <id> --cabinet CABINET | mzf work handoff <id> --from CABINET --to CABINET
-              mzf work done|fail|cancel <id>
+              mzf work done|submit <id> --result-ref REF | mzf work accept <id> [--rationale TEXT] | mzf work fail|cancel <id>
               mzf msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]
               mzf msg inbox <cabinet> [--all] | mzf msg ack <id> --cabinet CABINET
               mzf artifact put <path> [--kind TYPE] | mzf artifact list | mzf artifact get <sha> --out PATH | mzf artifact verify <sha>

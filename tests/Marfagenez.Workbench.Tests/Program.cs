@@ -50,7 +50,7 @@ try
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
-    Check("work done by non-owner rejected", Run("work", "done", "w-test", "--cabinet", "cab-math2", "--db", db) == 1);
+    Check("work done by non-owner rejected", Run("work", "done", "w-test", "--cabinet", "cab-math2", "--result-ref", "non-owner", "--db", db) == 1);
     Check("work double claim rejected", Run("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db) == 1);
     Check("work add lease", Run("work", "add", "Lease test", "--role", "mathematician", "--id", "w-lease", "--db", db) == 0);
     Check("work claim short lease", Contains(RunOut("work", "claim", "w-lease", "--cabinet", "cab-math", "--lease-seconds", "1", "--db", db), "lease_until"));
@@ -93,7 +93,9 @@ try
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
     Check("event verify", Run("event", "verify", "--db", db) == 0);
-    Check("work done", Run("work", "done", "w-test", "--db", db) == 0);
+    Check("work submit", Run("work", "done", "w-test", "--result-ref", "test-result", "--db", db) == 0);
+    Check("work accept", Run("work", "accept", "w-test", "--db", db) == 0);
+    Check("work accepted visible", Contains(RunOut("work", "show", "w-test", "--db", db), "\"accepted_at\"") && Contains(RunOut("work", "show", "w-test", "--db", db), "test-result"));
     Check("adapter add", Contains(RunOut("adapter", "add", "Universal Harness A", "--id", "hp-a", "--transports", "mcp,cli", "--db", db), "hp-a"));
     Check("adapter list", Contains(RunOut("adapter", "list", "--db", db), "Universal Harness A"));
     Check("math add definition", Contains(RunOut("math", "add", "definition", "A cell is a bounded organization.", "--id", "m-def", "--db", db), "m-def"));

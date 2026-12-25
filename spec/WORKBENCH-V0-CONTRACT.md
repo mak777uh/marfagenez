@@ -72,7 +72,7 @@ mzf work list [--role ROLE] [--status STATUS]
 mzf work next [--role ROLE]
 mzf work claim <id> --cabinet CABINET
 mzf work heartbeat <id>
-mzf work done|fail|cancel <id>
+mzf work done|submit <id> --result-ref REF | mzf work accept <id> | mzf work fail|cancel <id>
 mzf msg send <to> <body> --from CABINET [--type TYPE] [--thread THREAD] [--key KEY]
 mzf msg inbox <cabinet> [--all]
 mzf msg ack <id> --cabinet CABINET
@@ -187,8 +187,9 @@ mzf math validate | mzf lit validate | mzf experiment validate
 ```
 
 - `work requeue-stale` атомарно возвращает running с истёкшим lease в queued, закрывает Attempt как `stale`; `work release`/`handoff` поддерживают явный отказ и передачу.
+- `work done`/`work submit` требуют `--result-ref` и переводят running → submitted (владелец/lease очищаются, Attempt закрывается как submitted). `work accept` доступен Main/system, требует submitted+result_ref и выставляет `accepted_at` + status=done.
 - `event verify` пересчитывает hash-chain; `artifact verify`/`get` проверяют SHA-256 CAS-файла.
 - `--cabinet` actor: math mutations — mathematician/main, lit — literature/main, resource/experiment — lab/main; Main может любую роль.
 - Валидаторы math/lit/experiment проверяют инварианты; bad accepted edge, malformed import, unavailable GPU, big-run без optimization отклоняются.
-- `mzf capabilities` transports = `cli`, `mcp_stdio`; `acp`/`api` указаны только как future. Реализован **read-only MCP stdio** (`mzf mcp`) для capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify; mutating MCP tools ещё открыты.
-- Итог: 82 Workbench + 57 role scenario + 60 stress checks; `run.ps1 verify` exit 0; optional hardened profile вынесен в `scripts/verify-hardened.ps1`; отчёт — `audits/2026-12-24-scientific-contour-validation-report.md`.
+- `mzf capabilities` transports = `cli`, `mcp_stdio`; `acp`/`api` указаны только как future. `mzf mcp` реализует read-only tools (capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify) и bound-cabinet mutating tools (work claim/heartbeat/finish/accept, msg send/ack, artifact put, checkpoint add).
+- Итог последнего среза (2026-12-25): 100 Workbench + 60 role scenario + 79 stress = 239 PASS; `run.ps1 verify` exit 0; optional hardened profile — `scripts/verify-hardened.ps1`; отчёт — `reports/2026-12-25-wave0-validation.md`.

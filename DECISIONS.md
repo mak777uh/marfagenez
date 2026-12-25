@@ -134,3 +134,16 @@
 - **Решение:** в CAS постоянно хранить **собственные** материалы и материалы с явно разрешённой лицензией (permissive/public-domain); для остальных источников хранить metadata, ссылку/идентификатор, короткие цитаты с locator/hash и provenance. Полный текст/PDF без разрешения не сохранять; API-ключи, секреты и credentials вне графа.
 - **Evidence:** цитата/пассаж допустимы с `access_level` и locator; provider snapshot может хранить разрешённый сырой ответ; для ограниченных источников — только разрешённые метаданные и короткие цитаты.
 - **Границы:** это не юридическая консультация; конкретные лицензии/условия проверяются per-source перед сохранением. Ключевые провайдеры (OpenAlex/Crossref/arXiv/DataCite) проверяются отдельно; при конфликте лицензий действует более строгое ограничение.
+
+## DEC-0022 — Решения после внешнего аудита Graph V1 / coherence (2026-12-25)
+
+Владелец ответил через `ask_user_question` после [аудита](audits/2026-12-25-graph-v1-coherence-external-audit.md) и [вопросника](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md):
+
+- **Lean pin:** проверить mathlib-cache на машине и пинить актуальный стабильный Lean/mathlib `≥4.35.x` до mathlib-шага; ProofRecord policy должна быть version-aware. DEF-11 core Lean можно использовать как ранний де-риск, но окончательный пин — после проверки кэша.
+- **DECISIONS authority:** `DECISIONS.md` — канон владельца в Git; запись `decision` в SQLite — импортированная проекция с commit/blob provenance. `GOAL-QUEUE` наоборот: канон в SQLite, Markdown генерируется.
+- **stance verification:** D6 применяется именно к семантической проверке `EvidencePassage → Assertion`; Main может быть reviewer из другого кабинета; если независимого кабинета нет — stance остаётся `candidate`; универсальный второй reviewer для каждого WorkItem/Assertion не вводится (DEC-0008 сохраняется).
+- **work acceptance gate:** `done`/`submit` всегда требует `--result-ref`; `accepted` — отдельное решение Main; `accepted` только после submitted с result_ref; waiver — явный, с актором и rationale. `work accept` реализован; `work show` показывает `accepted_at` и `result_ref`.
+- **C-007 arithmetic:** вернуться к первичному определению и исправить формулу/statement; legacy-пояснение с `1/(m+1)=2 при m=2` не переносить как факт, хранить только как provenance/quarantine.
+- **L-042 PDF:** по DEC-0021 в активный CAS — только metadata, DOI/locator и разрешённые короткие цитаты; полный PDF не переносить до подтверждения прав.
+- **Очередь целей:** `GOAL-QUEUE.md` — генерируемая проекция SQLite; `verify` должен проверять drift; ручные дизайн-документы не считать каноном статуса.
+- **Audit intake:** must-fix `COH-MF-01` (acceptance) закрыт первым срезом — см. реализацию `work done|submit`, `work accept`, тесты; `COH-MF-02` (typed xref), `COH-MF-03` (event replay/projections), `COH-MF-04` (audit follow-up), `GV1-01` (Lean) и `GV1-02` (OpenAlex WorkVersion) остаются открытыми до V1 freeze.

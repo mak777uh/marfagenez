@@ -95,6 +95,10 @@ public static partial class WorkbenchCli
                 command.Add("work"); command.Add(finishStatus is "done" ? "done" : finishStatus is "failed" ? "fail" : "cancel"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
                 AddOptionalOption(command, arguments, "result_ref", "--result-ref");
                 break;
+            case "mzf_work_accept":
+                command.Add("work"); command.Add("accept"); command.Add(RequiredArg(arguments, "id")); command.Add("--cabinet"); command.Add(BoundCabinet(defaultCabinet));
+                AddOptionalOption(command, arguments, "rationale", "--rationale");
+                break;
             case "mzf_msg_send":
                 command.Add("msg"); command.Add("send"); command.Add(RequiredArg(arguments, "to")); command.Add(RequiredArg(arguments, "body")); command.Add("--from"); command.Add(BoundCabinet(defaultCabinet));
                 AddOptionalOption(command, arguments, "type", "--type");
@@ -162,6 +166,7 @@ public static partial class WorkbenchCli
             Tool("mzf_work_claim", "Claim a WorkItem for the bound cabinet.", new { id = new { type = "string" } }, new[] { "id" }),
             Tool("mzf_work_heartbeat", "Renew the lease for a WorkItem owned by the bound cabinet.", new { id = new { type = "string" }, lease_seconds = new { type = "integer" } }, new[] { "id" }),
             Tool("mzf_work_finish", "Finish a WorkItem (done/failed/cancelled) as the bound cabinet.", new { id = new { type = "string" }, status = new { type = "string", @enum = new[] { "done", "failed", "cancelled" } }, result_ref = new { type = "string" } }, new[] { "id" }),
+            Tool("mzf_work_accept", "Accept a submitted WorkItem as Main.", new { id = new { type = "string" }, rationale = new { type = "string" } }, new[] { "id" }),
             Tool("mzf_msg_send", "Send a message from the bound cabinet.", new { to = new { type = "string" }, body = new { type = "string" }, type = new { type = "string" }, thread = new { type = "string" }, key = new { type = "string" } }, new[] { "to", "body" }),
             Tool("mzf_msg_ack", "Acknowledge a message for the bound cabinet.", new { id = new { type = "string" } }, new[] { "id" }),
             Tool("mzf_artifact_put", "Store a local file as a CAS artifact (bound cabinet).", new { path = new { type = "string" }, kind = new { type = "string" } }, new[] { "path" }),
