@@ -224,3 +224,8 @@
 
 - Добавлен optional `scripts/smoke-provider-adapters.ps1` (network, не входит в deterministic verify) + отчёт [2026-12-25-provider-live-smoke.md](../reports/2026-12-25-provider-live-smoke.md). Live-запросы: OpenAlex W2741809807, Crossref 10.1007/s11538-006-9130-8, arXiv 0704.0001, DataCite 10.5281/zenodo.3727209 — все HTTP 200, `source_mode=live`, PASS; raw не сохранялся. Скрипт прогнан после создания — exit 0.
 - Это подтверждает live-путь чтения метаданных, но не является CI/nightly контрактом и не сохраняет provider raw.
+
+## Раунд 23 (Workbench task-continuity smoke)
+
+- Добавлен `scripts/smoke-task-continuity.ps1` + отчёт [2026-12-25-task-continuity-smoke.md](../reports/2026-12-25-task-continuity-smoke.md). Он запускает каждый шаг отдельным процессом CLI на временной БД: goal/work → claim с 1s lease → checkpoint → fresh process видит checkpoint в ContextBundle → expiry → stale → requeue → claim attempt 2 → checkpoint → done/submit → accept → durable result ref. Прогон 2026-12-25: exit 0.
+- **Граница:** это Workbench task state across process restarts, не end-to-end native DeepSeek Harness/ACP PoC; broker/gateway suites (238+15 assertions) проверяют транспорт/журнал отдельно.
