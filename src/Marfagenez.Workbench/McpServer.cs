@@ -69,7 +69,11 @@ public static partial class WorkbenchCli
             case "mzf_context_bundle":
                 if (string.IsNullOrWhiteSpace(cabinet)) throw new InvalidOperationException("cabinet is required");
                 command.Add("context-bundle"); command.Add("--cabinet"); command.Add(cabinet);
+                AddOptionalOption(command, arguments, "tier", "--tier");
+                AddOptionalNumber(command, arguments, "token_budget", "--token-budget");
                 break;
+            case "mzf_health": command.Add("health"); break;
+            case "mzf_system_brief": command.Add("system"); command.Add("brief"); break;
             case "mzf_goal_list": command.Add("goal"); command.Add("list"); break;
             case "mzf_work_list":
                 command.Add("work"); command.Add("list");
@@ -136,6 +140,16 @@ public static partial class WorkbenchCli
         }
     }
 
+    private static void AddOptionalNumber(List<string> command, JsonElement arguments, string name, string option)
+    {
+        if (arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var value) &&
+            (value.ValueKind == JsonValueKind.Number || value.ValueKind == JsonValueKind.String))
+        {
+            command.Add(option);
+            command.Add(value.ValueKind == JsonValueKind.Number ? value.GetRawText() : value.GetString()!);
+        }
+    }
+
     private static string? OptionalArg(JsonElement arguments, string name)
         => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
@@ -157,7 +171,9 @@ public static partial class WorkbenchCli
         {
             Tool("mzf_capabilities", "Return Workbench protocol, roles and commands.", new { }, Array.Empty<string>()),
             Tool("mzf_bootstrap", "Return project goal, open queue and inbox.", new { cabinet = new { type = "string", description = "Cabinet id; optional if server was started with --cabinet." } }, Array.Empty<string>()),
-            Tool("mzf_context_bundle", "Return role ContextBundle v0.", new { cabinet = new { type = "string" } }, new[] { "cabinet" }),
+            Tool("mzf_context_bundle", "Return role ContextBundle v1 with explicit tier and token budget.", new { cabinet = new { type = "string" }, tier = new { type = "string", @enum = new[] { "t0", "t1", "full" } }, token_budget = new { type = "integer", minimum = 1 } }, new[] { "cabinet" }),
+            Tool("mzf_health", "Return Workbench health summary derived from the DB.", new { }, Array.Empty<string>()),
+            Tool("mzf_system_brief", "Return system brief derived from the DB.", new { }, Array.Empty<string>()),
             Tool("mzf_goal_list", "List goals.", new { }, Array.Empty<string>()),
             Tool("mzf_work_list", "List WorkItems.", new { role = new { type = "string" }, status = new { type = "string" } }, Array.Empty<string>()),
             Tool("mzf_msg_inbox", "List unacknowledged messages for a cabinet.", new { cabinet = new { type = "string" } }, new[] { "cabinet" }),

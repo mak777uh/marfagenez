@@ -131,12 +131,15 @@ try
     Check("kill during artifact leaves no db row", Contains(RunOut("artifact", "list", "--db", killDb), "[]"));
     Check("artifact audit reports orphan cas", Contains(RunOut("artifact", "audit", "--db", killDb), "orphan_cas_files"));
 
-    var mcpInput = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_goal_list\",\"arguments\":{}}}\n{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_work_claim\",\"arguments\":{\"id\":\"w-mcp\"}}}\n";
+    var mcpInput = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_goal_list\",\"arguments\":{}}}\n{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_work_claim\",\"arguments\":{\"id\":\"w-mcp\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_health\",\"arguments\":{}}}\n{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_system_brief\",\"arguments\":{}}}\n{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"mzf_context_bundle\",\"arguments\":{\"tier\":\"t0\",\"token_budget\":100}}}\n";
     var mcp = RunProcessWithInput(exePath, new[] { "mcp", "--db", db, "--cabinet", "cab-math" }, mcpInput);
     Check("mcp initialize", mcp.code == 0 && Contains(mcp.output, "\"protocolVersion\""));
     Check("mcp tools list", Contains(mcp.output, "mzf_context_bundle") && Contains(mcp.output, "mzf_work_list"));
     Check("mcp goal list", Contains(mcp.output, "g-stress"));
     Check("mcp work claim", Contains(mcp.output, "w-mcp") && Contains(mcp.output, "attempt_no"));
+    Check("mcp health", Contains(mcp.output, "event_hash_chain_valid"));
+    Check("mcp system brief", Contains(mcp.output, "open_goals"));
+    Check("mcp context tier budget", Contains(mcp.output, "omitted_sections") && Contains(mcp.output, "has_more"));
     var digest = RunProcess(exePath, new[] { "map-digest", "--workspace", repoRoot, "--max-items", "5" });
     Check("map digest", digest.code == 0 && Contains(digest.output, "\"freshness_state\"") && Contains(digest.output, "\"coverage_state\"") && Contains(digest.output, "\"snapshot_id\""));
 
