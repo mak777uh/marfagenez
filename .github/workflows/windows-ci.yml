@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri https://elan.lean-lang.org/elan-init.ps1 -OutFile elan-init.ps1
-          ./elan-init.ps1 -NoPrompt
+          ./elan-init.ps1 -NoPrompt $true
           "$HOME\.elan\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           & "$HOME\.elan\bin\elan.exe" toolchain install leanprover/lean4:v4.35.0
       - name: Build Workbench
@@ -51,7 +51,7 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri https://elan.lean-lang.org/elan-init.ps1 -OutFile elan-init.ps1
-          ./elan-init.ps1 -NoPrompt
+          ./elan-init.ps1 -NoPrompt $true
           "$HOME\.elan\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           & "$HOME\.elan\bin\elan.exe" toolchain install leanprover/lean4:v4.35.0
       - name: Download verification artifact bundle

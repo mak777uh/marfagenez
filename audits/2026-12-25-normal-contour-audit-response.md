@@ -291,5 +291,5 @@
 
 ## Раунд 35 (live GitHub Actions: исправление elan-init)
 
-- Проверка GitHub Actions API показала: свежие runs на `master` падали на шаге **Install pinned Lean 4.35.0 toolchain** (в обоих job'ах), до самого verify. Причина: workflow вызывал `./elan-init.ps1 -y`, но актуальный elan-init принимает параметр **`-NoPrompt`** (не `-y`). Исправлено в обоих job'ах workflow.
+- Проверка GitHub Actions API показала: свежие runs на `master` падали на шаге **Install pinned Lean 4.35.0 toolchain** (в обоих job'ах), до самого verify. Причина: workflow вызывал `./elan-init.ps1 -y`, но актуальный elan-init принимает булев параметр **`-NoPrompt`** (не `-y`). Первая попытка `-NoPrompt` без значения дала `Missing an argument for parameter 'NoPrompt'`; исправлено на `-NoPrompt $true` в обоих job'ах.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
