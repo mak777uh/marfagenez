@@ -14,7 +14,7 @@ public static partial class WorkbenchCli
         var openGoals = QueryAll(connection, "SELECT id,title,type,priority,status,deps_json,source,created_at,updated_at FROM goal WHERE status='open' ORDER BY priority, created_at", null)
             .Select(GoalFromRow).ToList();
         var workItems = QueryAll(connection,
-            "SELECT id,title,role,status,owner_cabinet,attempt_no,goal_id,acceptance_criteria,result_ref FROM work_item WHERE status IN ('queued','running') AND (role=@role OR owner_cabinet=@cab) ORDER BY created_at",
+            "SELECT id,title,role,status,owner_cabinet,attempt_no,goal_id,acceptance_criteria,result_ref FROM work_item WHERE status IN ('queued','running','submitted') AND (role=@role OR owner_cabinet=@cab) ORDER BY created_at",
             cmd => { cmd.Parameters.AddWithValue("@role", role); cmd.Parameters.AddWithValue("@cab", cabinet); })
             .Select(row => new { id = row[0], title = row[1], role = row[2], status = row[3], owner_cabinet = row[4], attempt_no = row[5], goal_id = row[6], acceptance_criteria = row[7], result_ref = row[8] }).ToList();
         var inbox = QueryAll(connection,
@@ -25,7 +25,11 @@ public static partial class WorkbenchCli
             "SELECT id,work_item_id,summary,cursor,created_at FROM checkpoint WHERE cabinet_id=@cab ORDER BY created_at DESC LIMIT 5",
             cmd => cmd.Parameters.AddWithValue("@cab", cabinet))
             .Select(row => new { id = row[0], work_item_id = row[1], summary = row[2], cursor = row[3], created_at = row[4] }).ToList();
+        var decisions = QueryAll(connection,
+            "SELECT id,context,decision,rationale,links,created_at FROM decision ORDER BY created_at DESC LIMIT 10", null)
+            .Select(row => new { id = row[0], context = row[1], decision = row[2], rationale = row[3], links = row[4], created_at = row[5] }).ToList();
         var cursor = Scalar(connection, "SELECT COALESCE(MAX(seq),0) FROM event");
+        long? afterCursor = options.TryGetValue("after", out var rawAfter) && long.TryParse(rawAfter, out var parsedAfter) ? parsedAfter : null;
         object? mapDigest = null;
         if (options.TryGetValue("workspace", out var workspace) && !string.IsNullOrWhiteSpace(workspace))
             mapDigest = BuildMapDigest(workspace, 10);
@@ -52,6 +56,8 @@ public static partial class WorkbenchCli
             .Select(r => new { subject_kind = r[0], subject_id = r[1], state = r[2], reason = r[3], checked_at = r[4] }).ToList();
         var auditPending = QueryAll(connection, "SELECT b.audit_id,COUNT(*) FROM audit_block b LEFT JOIN disposition d ON d.block_id=b.id WHERE d.block_id IS NULL GROUP BY b.audit_id ORDER BY b.audit_id", null)
             .Select(r => new { audit_id = r[0], pending_blocks = r[1] }).ToList();
+        var eventsSince = afterCursor is null ? null : QueryAll(connection, "SELECT seq,type,payload,created_at FROM event WHERE seq>@after ORDER BY seq LIMIT 50", cmd => cmd.Parameters.AddWithValue("@after", afterCursor.Value))
+            .Select(r => new { seq = r[0], type = r[1], payload = r[2], created_at = r[3] }).ToList();
         var sections = new List<(string Name, string Tier, object? Content)>
         {
             ("identity", "T0", new { bundle_version = 1, cabinet_id = cabinet, role, event_cursor = cursor }),
@@ -60,12 +66,14 @@ public static partial class WorkbenchCli
             ("work_items", "T1", workItems),
             ("inbox_unacked", "T1", inbox),
             ("checkpoints", "T1", checkpoints),
+            ("decisions", "T1", decisions),
             ("graph_v1", "T1", graphV1),
             ("conflicts", "T1", conflicts),
             ("freshness_noncurrent", "T1", nonCurrentFreshness),
             ("audit_pending", "T1", auditPending),
             ("code_map_digest", "T2", mapDigest)
         };
+        if (afterCursor is not null) sections.Add(("events_since", "T1", eventsSince));
         var enabled = tier == "t0" ? new HashSet<string> { "T0" } : tier == "t1" ? new HashSet<string> { "T0", "T1" } : new HashSet<string> { "T0", "T1", "T2" };
         var selected = new Dictionary<string, object?>();
         var omitted = new List<string>();
@@ -92,10 +100,12 @@ public static partial class WorkbenchCli
             ["work_items"] = selected.GetValueOrDefault("work_items"),
             ["inbox_unacked"] = selected.GetValueOrDefault("inbox_unacked"),
             ["checkpoints"] = selected.GetValueOrDefault("checkpoints"),
+            ["decisions"] = selected.GetValueOrDefault("decisions"),
             ["graph_v1"] = selected.GetValueOrDefault("graph_v1"),
             ["conflicts"] = selected.GetValueOrDefault("conflicts"),
             ["freshness_noncurrent"] = selected.GetValueOrDefault("freshness_noncurrent"),
             ["audit_pending"] = selected.GetValueOrDefault("audit_pending"),
+            ["events_since"] = selected.GetValueOrDefault("events_since"),
             ["code_map_digest"] = selected.GetValueOrDefault("code_map_digest"),
             ["sections"] = selected,
             ["omitted_sections"] = omitted,

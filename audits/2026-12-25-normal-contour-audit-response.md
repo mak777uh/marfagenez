@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 189 Workbench + 60 role + 85 stress = 334 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 191 Workbench + 60 role + 85 stress = 336 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -176,3 +176,9 @@
 
 - ContextBundle включает секцию `decisions` (последние 10 записей decision) и `work_items` со статусами `queued`, `running` и `submitted`, а не только queued/running; добавлено в payload, token-budget и tier handling. Тест `context bundle decisions` PASS; cold-start eval по-прежнему 6/6. Полный paging/catch-up API после omitted_sections остаётся в плане.
 - Проверка: 189 Workbench + 60 role + 85 stress = 334 PASS; default DB V1 = 0.
+
+## Раунд 14 (catch-up API)
+
+- `event list --after <seq> --limit <n>` — универсальный catch-up по event ledger; добавлен тест `event catch-up after cursor`.
+- `context-bundle --after <seq>` добавляет `events_since` (до 50 событий после курсора), участвующий в token-budget и `omitted_sections`; добавлен тест `context bundle catch-up events`. Default behavior без `--after` не меняется.
+- Проверка: 191 Workbench + 60 role + 85 stress = 336 PASS; cold-start eval 6/6; default DB V1 = 0.

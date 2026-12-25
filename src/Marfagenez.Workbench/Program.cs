@@ -1347,7 +1347,10 @@ public static partial class WorkbenchCli
         if (args.Count > 0 && args[0].Equals("check-projection", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
         if (args.Count > 0 && args[0].Equals("rebuild", StringComparison.OrdinalIgnoreCase)) return EventRebuild(connection, args.Skip(1).ToList(), options);
         if (args.Count > 0 && !args[0].Equals("list", StringComparison.OrdinalIgnoreCase)) return Unknown("event " + args[0]);
-        WriteJson(rows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5], hash_version = r[6], actor_kind = r[8], actor_id = r[9], aggregate_kind = r[10], aggregate_id = r[11], aggregate_revision = r[12] }).ToList());
+        var after = long.TryParse(options.GetValueOrDefault("after"), out var parsedAfter) ? parsedAfter : 0;
+        var limit = int.TryParse(options.GetValueOrDefault("limit"), out var parsedLimit) && parsedLimit > 0 ? parsedLimit : int.MaxValue;
+        var visibleRows = rows.Where(r => Convert.ToInt64(r[0]) > after).Take(limit);
+        WriteJson(visibleRows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5], hash_version = r[6], actor_kind = r[8], actor_id = r[9], aggregate_kind = r[10], aggregate_id = r[11], aggregate_revision = r[12] }).ToList());
         return 0;
     }
 

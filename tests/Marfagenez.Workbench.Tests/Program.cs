@@ -51,6 +51,7 @@ try
     Check("main can edit goals", Contains(RunOut("bootstrap", "--role", "main", "--db", db), "\"can_edit_goals\": true"));
     Check("decision add", Contains(RunOut("decision", "add", "Use universal adapter", "--rationale", "owner decision", "--db", db), "Use universal adapter"));
     Check("decision event", Contains(RunOut("event", "list", "--db", db), "decision.added"));
+    Check("event catch-up after cursor", RunOut("event", "list", "--after", "999999", "--db", db).Trim() == "[]");
     Check("decision list", Contains(RunOut("decision", "list", "--db", db), "Use universal adapter"));
     Check("audit ingest", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"blocks\": 2"));
     Check("audit ingest skips code fences", Contains(RunOut("audit", "ingest", fenceAuditFile, "--id", "fenceaudit", "--db", db), "\"blocks\": 2"));
@@ -137,6 +138,7 @@ try
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
     Check("context bundle decisions", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "Use universal adapter"));
+    Check("context bundle catch-up events", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--after", "0", "--token-budget", "100000", "--db", db), "\"events_since\""));
     Check("context bundle complete flag", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"complete\": true"));
     Check("context tier t0", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--tier", "t0", "--db", db), "\"has_more\": true"));
     Check("context token budget", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "1", "--db", db), "\"open_goals\": null"));
