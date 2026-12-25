@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
-    [int]$TimeoutSeconds = 900
+    [int]$TimeoutSeconds = 900,
+    [ValidateSet('f018', 'f013', 'all')]
+    [string]$Target = 'all'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -23,18 +25,25 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "mzf $($Arguments -join ' ') failed: $($out -join "`n")" }
         return ($out -join "`n")
     }
+    $targets = @(
+        @{ Id = 'f018'; Assertion = 'a-f018'; Proof = 'p-f018'; Statement = 'F-018 two linear channels ratio'; Declaration = 'Medium.twoLinearChannels_ratio'; Witness = 'F-018' },
+        @{ Id = 'f013'; Assertion = 'a-f013'; Proof = 'p-f013'; Statement = 'F-013 quadratic channels ratio'; Declaration = 'Medium.twoQuadraticChannels_ratio'; Witness = 'F-013' }
+    )
     $null = Invoke-Mzf @('init')
     $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main')
-    $null = Invoke-Mzf @('math', 'assertion', 'add', 'a-f018', '--kind', 'theorem', '--statement', 'F-018 two linear channels ratio')
-    $null = Invoke-Mzf @('math', 'proof', 'add', 'p-f018', '--target', 'a-f018', '--kind', 'lean', '--status', 'unknown',
-        '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
-        '--axioms', 'propext,Classical.choice,Quot.sound',
-        '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--manifest-sha', $manifestSha,
-        '--non-vacuity', '{"witness":"F-018"}', '--checker-kind', 'leanchecker', '--checker-version', '4.35.0')
-    $verify = Invoke-Mzf @('math', 'proof', 'verify', 'p-f018', '--project', $project,
-        '--source', 'ChannelExponents.lean', '--module', 'ChannelExponents', '--declaration', 'Medium.twoLinearChannels_ratio')
-    if ($verify -notmatch '"recheck_exit_code"\s*:\s*0') { throw "Mathlib checker did not report recheck success: $verify" }
-    Write-Host "[PASS] Mathlib F-018 verification: $verify"
+    foreach ($item in $targets) {
+        if ($Target -ne 'all' -and $Target -ne $item.Id) { continue }
+        $null = Invoke-Mzf @('math', 'assertion', 'add', $item.Assertion, '--kind', 'theorem', '--statement', $item.Statement)
+        $null = Invoke-Mzf @('math', 'proof', 'add', $item.Proof, '--target', $item.Assertion, '--kind', 'lean', '--status', 'unknown',
+            '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
+            '--axioms', 'propext,Classical.choice,Quot.sound',
+            '--mathlib-rev', '56a005855ea17e0b0958f73ec801ae140b0a1679', '--manifest-sha', $manifestSha,
+            '--non-vacuity', ('{"witness":"' + $item.Witness + '"}'), '--checker-kind', 'leanchecker', '--checker-version', '4.35.0')
+        $verify = Invoke-Mzf @('math', 'proof', 'verify', $item.Proof, '--project', $project,
+            '--source', 'ChannelExponents.lean', '--module', 'ChannelExponents', '--declaration', $item.Declaration)
+        if ($verify -notmatch '"recheck_exit_code"\s*:\s*0') { throw "Mathlib checker did not report recheck success: $verify" }
+        Write-Host "[PASS] Mathlib $($item.Witness) verification: $verify"
+    }
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue

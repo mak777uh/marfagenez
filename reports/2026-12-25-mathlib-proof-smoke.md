@@ -17,4 +17,15 @@ Observed 2026-12-25 on the local Windows machine:
 - verification artifact SHA-256: `7e3059a5ceb3e7d4f5d1349fce1b971766db77994e02f27c1be6f2bbef593059`;
 - elapsed about 209 seconds with `MZF_PROOF_TIMEOUT_SECONDS=900`.
 
+## F-013 (quadratic channels)
+
+Second target on the same project/module: declaration `Medium.twoQuadraticChannels_ratio`, source `ChannelExponents.lean`.
+
+- `lake build`, `#print axioms`, `leanchecker ChannelExponents` — exit 0;
+- axioms: `[propext, Classical.choice, Quot.sound]`;
+- artifact SHA-256: `458d33aa64eb691052166a3ff3cb429fab6f0a2c5256a44388761cd9dfa149a2`;
+- elapsed about 101 seconds.
+
+The smoke script now accepts `-Target f018|f013|all` (default `all`) and runs the same real verification path for both declarations.
+
 Because the Mathlib replay commonly exceeds the previous 180-second limit, the default checker timeout is raised to 600 seconds; `MZF_PROOF_TIMEOUT_SECONDS` can override it. This smoke is optional and not part of deterministic `run.ps1 verify` because it depends on cached Mathlib build artifacts and is slow.

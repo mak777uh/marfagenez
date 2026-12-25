@@ -304,4 +304,10 @@
 - `math proof verify p-f018` на `pilots/f018-f013-lean`: module `ChannelExponents`, declaration `Medium.twoLinearChannels_ratio`, pinned Lean 4.35.0 / Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Результат: **PASS**, axioms `[propext, Classical.choice, Quot.sound]`, `exit_code=0`, `recheck_exit_code=0` (`leanchecker ChannelExponents`), elapsed ~209s, artifact `7e3059a5ceb3e7d4f5d1349fce1b971766db77994e02f27c1be6f2bbef593059`. Добавлены optional script `scripts/smoke-mathlib-proof.ps1` и отчёт [2026-12-25-mathlib-proof-smoke.md](../reports/2026-12-25-mathlib-proof-smoke.md).
 - Дефолтный таймаут checker поднят с 180 до 600 секунд (`MZF_PROOF_TIMEOUT_SECONDS` по-прежнему переопределяет).
 - Это подтверждает реальный Mathlib-зависимый Lean proof + leanchecker для F-018; F-013/BirthDeath и более широкий multi-module набор отдельными smoke пока не покрыты, и Mathlib build зависит от локального кеша/сети.
+
+## Раунд 38 (F-013 Mathlib proof)
+
+- `Medium.twoQuadraticChannels_ratio` (F-013; источник `ChannelExponents.lean`, module `ChannelExponents`) — **PASS**: `lake build` + `#print axioms` + `leanchecker`, axioms `[propext, Classical.choice, Quot.sound]`, artifact `458d33aa64eb691052166a3ff3cb429fab6f0a2c5256a44388761cd9dfa149a2`, elapsed ~101s.
+- Попытка с ошибочным module/source `BirthDeath`/`BirthDeath.lean` ожидаемо не прошла axiom check (объявление находится в `ChannelExponents`); это зафиксировано как корректировка smoke, а не научный FAIL.
+- `scripts/smoke-mathlib-proof.ps1` расширен `-Target f018|f013|all`, default `all`; F-013 target проверяется отдельно. Mathlib build по-прежнему зависит от локального cache/сети и не входит в deterministic verify.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
