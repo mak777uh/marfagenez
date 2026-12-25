@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 201 Workbench + 60 role + 85 stress = 346 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 203 Workbench + 60 role + 85 stress = 348 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -240,3 +240,9 @@
 - В Workbench tests создаётся реальная v16-фикстура (копия init, downgrade SQL: remove v17/v18 tables/column, `PRAGMA user_version=16`), затем `status` открывает её и прогоняет migrations v16→v17→v18; проверяется `sci rights add/show` (новая v18 таблица) и пустой `math waiver list` (v17 таблица). Тесты `schema v16 fixture initialized/migrates to v18` PASS.
 - Это узкий migration fixture для v16→v18; v8/v10/v13 fixtures, canonical upcasters, object_link/registry rebuild остаются открытыми G2.
 - Проверка: 201 Workbench + 60 role + 85 stress = 346 PASS.
+
+## Раунд 26 (schema v8→v18 fixture)
+
+- Добавлена v8-фикстура: после `init` удаляются v18/v17/v16/v15/v12 таблицы и v10/v13/v14/v17 колонки, выставляется `user_version=8`; `status` прогоняет реальный путь v8→…→v18; проверяются колонки `core_only`, `mathlib_rev`, `created_by`, `revision_no`, `run_manifest.engine`, новая v18 таблица и v17 waiver list. Тесты `schema v8 fixture initialized/migrates to v18` PASS.
+- v10/v13 fixtures отдельно пока не выделены (их колонки входят в путь v8→v18); canonical upcasters/object_link/registry остаются открытыми.
+- Проверка: 203 Workbench + 60 role + 85 stress = 348 PASS.

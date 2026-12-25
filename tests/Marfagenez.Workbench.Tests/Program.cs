@@ -50,6 +50,52 @@ try
         downgrade.ExecuteNonQuery();
     }
     Check("schema v16 fixture migrates to v18", Run("status", "--db", legacyDb) == 0 && Run("sci", "rights", "add", "rights-mig", "--source", "fixture", "--content-type", "metadata", "--scope", "migration test", "--ownership-basis", "local fixture", "--cabinet", "cab-main", "--db", legacyDb) == 0 && Contains(RunOut("sci", "rights", "show", "rights-mig", "--db", legacyDb), "rights-mig") && RunOut("math", "waiver", "list", "--db", legacyDb).Trim() == "[]");
+    var legacy8Db = Path.Combine(root, "schema-v8-fixture.db");
+    Check("schema v8 fixture initialized", Run("init", "--db", legacy8Db) == 0 && Run("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", legacy8Db) == 0);
+    using (var legacy8Connection = new SqliteConnection("Data Source=" + legacy8Db))
+    {
+        legacy8Connection.Open();
+        using var downgrade8 = legacy8Connection.CreateCommand();
+        downgrade8.CommandText = """
+            DROP TABLE sci_rights_record_v1;
+            DROP TABLE math_waiver_v1;
+            DROP TABLE math_formalization_v1;
+            DROP TABLE math_verification_v1;
+            DROP TABLE backup_state;
+            ALTER TABLE math_proof_v1 DROP COLUMN created_by;
+            ALTER TABLE math_proof_v1 DROP COLUMN core_only;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_revision_no;
+            ALTER TABLE math_proof_v1 DROP COLUMN target_content_sha256;
+            ALTER TABLE math_proof_v1 DROP COLUMN mathlib_rev;
+            ALTER TABLE math_proof_v1 DROP COLUMN toolchain_manifest_sha256;
+            ALTER TABLE math_proof_v1 DROP COLUMN checker_kind;
+            ALTER TABLE math_proof_v1 DROP COLUMN checker_version;
+            ALTER TABLE math_proof_v1 DROP COLUMN axiom_waiver_json;
+            ALTER TABLE math_proof_v1 DROP COLUMN non_vacuity_json;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN revision_no;
+            ALTER TABLE math_acceptance_v1 DROP COLUMN content_sha256;
+            ALTER TABLE run_manifest DROP COLUMN engine;
+            ALTER TABLE run_manifest DROP COLUMN tool_version;
+            ALTER TABLE run_manifest DROP COLUMN env_json;
+            ALTER TABLE run_manifest DROP COLUMN seeds_json;
+            ALTER TABLE run_manifest DROP COLUMN input_hashes_json;
+            ALTER TABLE run_manifest DROP COLUMN protocol;
+            PRAGMA user_version=8;
+            """;
+        downgrade8.ExecuteNonQuery();
+    }
+    var migrated8 = Run("status", "--db", legacy8Db) == 0;
+    bool HasColumn(string path, string table, string column)
+    {
+        using var connection = new SqliteConnection("Data Source=" + path);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM pragma_table_info(@table) WHERE name=@name";
+        command.Parameters.AddWithValue("@table", table);
+        command.Parameters.AddWithValue("@name", column);
+        return Convert.ToInt32(command.ExecuteScalar()) == 1;
+    }
+    Check("schema v8 fixture migrates to v18", migrated8 && HasColumn(legacy8Db, "math_proof_v1", "core_only") && HasColumn(legacy8Db, "math_proof_v1", "mathlib_rev") && HasColumn(legacy8Db, "math_proof_v1", "created_by") && HasColumn(legacy8Db, "math_acceptance_v1", "revision_no") && HasColumn(legacy8Db, "run_manifest", "engine") && Run("sci", "rights", "add", "rights-mig8", "--source", "fixture", "--content-type", "metadata", "--scope", "v8 migration", "--ownership-basis", "local fixture", "--cabinet", "cab-main", "--db", legacy8Db) == 0 && RunOut("math", "waiver", "list", "--db", legacy8Db).Trim() == "[]");
     Check("capabilities", Contains(RunOut("capabilities", "--db", db), "no harness name is hardcoded"));
     Check("project goal", Contains(RunOut("project-goal", "show", "--db", db), "Эволюционирующая организация"));
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));

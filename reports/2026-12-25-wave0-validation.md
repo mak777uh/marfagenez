@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **201 Workbench + 60 role + 85 stress = 346 PASS**; includes schema v16→v18 migration fixture plus RightsRecord-gated local source-text verification and earlier Graph V1/Lean/memory/provider checks.
+- `scripts/verify-workbench.ps1`: **203 Workbench + 60 role + 85 stress = 348 PASS**; includes schema v8→v18 and v16→v18 migration fixtures plus RightsRecord-gated local source-text verification and earlier Graph V1/Lean/memory/provider checks.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.
