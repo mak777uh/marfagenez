@@ -97,6 +97,7 @@ Human ↔ Main (native harness)
 ### Этап 2 — G2 Event Recovery (P1, блокер recovery-ready)
 
 - [x] **G2-MVP (раунд 11):** `event rebuild --to <fresh-db>` восстанавливает Graph V1 таблицы из `graph.v1.row` в новую SQLite-БД, проверяет integrity/FK/event chain и сравнивает canonical digest; тест `event rebuild from row events` проходит. Граница: object_registry/object_link, legacy V0 и migration fixtures пока исключены.
+- [x] **Schema v16→v18 migration fixture (раунд 25):** downgrade fixture + real `EnsureSchema` migration path + v18/v17 table checks in Workbench tests.
 - [ ] Остаётся full G2: fixtures v8/v10/v13→v14, canonical envelope/upcasters, legacy positional `UNRECOVERABLE`, dropped/reordered columns, object_link/registry rebuild policy.
 
 1. Зафиксировать canonical event schema: typed key object, typed payload, `schema_version`, explicit upsert/delete, deterministic serialization; не переписывать старые события.

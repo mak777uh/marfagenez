@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 199 Workbench + 60 role + 85 stress = 344 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 201 Workbench + 60 role + 85 stress = 346 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -234,3 +234,9 @@
 
 - Локальный probe `lake env leanchecker ChannelExponents` на `pilots/f018-f013-lean` (Mathlib-проект) не завершился за практическое окно (~2–3 минуты) и был остановлен; это не PASS и не FAIL, а подтверждение того, что текущий фиксированный 180-секундный таймаут недостаточен для полноценного Mathlib replay.
 - Добавлена env-настройка `MZF_PROOF_TIMEOUT_SECONDS` (positive integer; default 180) для `math proof verify` / `leanchecker`, чтобы длинный Mathlib replay можно было запускать без изменения кода; проверка Mathlib/multi-module остаётся открытой задачей `g-g1-mathlib`.
+
+## Раунд 25 (schema v16→v18 migration fixture)
+
+- В Workbench tests создаётся реальная v16-фикстура (копия init, downgrade SQL: remove v17/v18 tables/column, `PRAGMA user_version=16`), затем `status` открывает её и прогоняет migrations v16→v17→v18; проверяется `sci rights add/show` (новая v18 таблица) и пустой `math waiver list` (v17 таблица). Тесты `schema v16 fixture initialized/migrates to v18` PASS.
+- Это узкий migration fixture для v16→v18; v8/v10/v13 fixtures, canonical upcasters, object_link/registry rebuild остаются открытыми G2.
+- Проверка: 201 Workbench + 60 role + 85 stress = 346 PASS.

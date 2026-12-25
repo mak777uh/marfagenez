@@ -11,7 +11,7 @@
 ## Verification evidence
 
 - `./run.ps1 verify` → **exit 0**.
-- **199 Workbench + 60 role + 85 stress = 344 PASS** (includes Graph V1 pilot importer smoke test, real Lean checker + approved FormalizationRecord on def11, waiver authority, `event rebuild --to`, ContextBundle memory/catch-up/section fetch, offline fixtures for all four providers, RightsRecord-gated raw storage and local source-text passage match/mismatch; backup snapshot excludes orphan CAS and derives manifest from the snapshot).
+- **201 Workbench + 60 role + 85 stress = 346 PASS** (adds schema v16→v18 migration fixture to the earlier Graph V1 pilot, real Lean def11, waiver authority, `event rebuild --to`, ContextBundle, four-provider fixtures/live smoke, RightsRecord and local source-text checks).
 - `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
 - Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
 - Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).

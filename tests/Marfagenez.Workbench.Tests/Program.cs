@@ -40,6 +40,16 @@ try
         futureCommand.ExecuteNonQuery();
     }
     Check("future schema rejected", Run("init", "--db", futureDb) == 1);
+    var legacyDb = Path.Combine(root, "schema-v16-fixture.db");
+    Check("schema v16 fixture initialized", Run("init", "--db", legacyDb) == 0 && Run("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", legacyDb) == 0);
+    using (var legacyConnection = new SqliteConnection("Data Source=" + legacyDb))
+    {
+        legacyConnection.Open();
+        using var downgrade = legacyConnection.CreateCommand();
+        downgrade.CommandText = "DROP TABLE sci_rights_record_v1; DROP TABLE math_waiver_v1; ALTER TABLE math_proof_v1 DROP COLUMN created_by; PRAGMA user_version=16;";
+        downgrade.ExecuteNonQuery();
+    }
+    Check("schema v16 fixture migrates to v18", Run("status", "--db", legacyDb) == 0 && Run("sci", "rights", "add", "rights-mig", "--source", "fixture", "--content-type", "metadata", "--scope", "migration test", "--ownership-basis", "local fixture", "--cabinet", "cab-main", "--db", legacyDb) == 0 && Contains(RunOut("sci", "rights", "show", "rights-mig", "--db", legacyDb), "rights-mig") && RunOut("math", "waiver", "list", "--db", legacyDb).Trim() == "[]");
     Check("capabilities", Contains(RunOut("capabilities", "--db", db), "no harness name is hardcoded"));
     Check("project goal", Contains(RunOut("project-goal", "show", "--db", db), "Эволюционирующая организация"));
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));
