@@ -86,7 +86,7 @@
 
 ## 4. Порядок и gates
 
-**Сейчас (P0/P1):** не начинать массовый импорт и не замораживать SQL-схему; сначала spine contracts и V1 spec. `work acceptance` уже enforced; `typed xref`, replay boundary, audit follow-through, queue/document sync, Lean pin — следующие.
+**Сейчас (после P0/P1):** P0 spine и P1 семантика закрыты; Graph V1 заморожен, Lean 4.35.0/mathlib v4.35.0 проверены, пилоты DEF-11/F-018/F-013 прошли. P2 минимальный вертикальный цикл, typed lineage/conflicts, context bundle и MCP read parity реализованы; открыты P2.2 live-адаптеры/L-042 passage, P2.5 полный graph rebuild, P3.5 SYSTEM-BRIEF drift и P4.2/P4.3.
 **Freeze V1:** только когда закрыты P0.1–P0.8 и P1.1–P1.5 и пройден D8 vertical slice (DEF-11 core proof + L-042 Work/Passage + F-018/C-007 counterexample + F-013 assumptions). V1 freeze — это семантический контракт + typed spine + пилот, не наполнение всего графа.
 **Первый научный цикл:** P2.4; затем P3 continuity; P4 lab/impact/external — позже. Не перескакивать к наполнению/LLM-математике до freeze.
 **Verify:** `run.ps1 verify` exit 0; negative tests: dangling typed refs, no result_ref, non-Main accept, citation→support, status escalation on import, unlicensed full text, stale proof silently current, silent bundle truncation, replay digest mismatch.
