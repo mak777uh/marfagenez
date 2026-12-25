@@ -135,6 +135,13 @@ try
     Check("sci passage add", Run("sci", "passage", "add", "p-c007", "--work", "w-c007", "--version", "v-c007", "--snapshot", "snap-c007", "--locator-json", "{\"page\":1}", "--quote-original", "A short permitted quote", "--access-level", "fragment_read", "--db", db) == 0);
     Check("sci passage requires snapshot", Run("sci", "passage", "add", "p-no-snapshot", "--work", "w-c007", "--version", "v-c007", "--locator-json", "{\"page\":1}", "--quote-original", "No snapshot quote", "--db", db) == 1);
     Check("sci passage verify", Contains(RunOut("sci", "passage", "verify", "p-c007", "--db", db), "\"quote_hash_ok\": true"));
+    var localSourceFile = Path.Combine(root, "local-source.txt");
+    File.WriteAllText(localSourceFile, "A short permitted quote appears in this local source-only fixture. Copyrighted text is not committed.");
+    var missingSourceFile = Path.Combine(root, "missing-source.txt");
+    File.WriteAllText(missingSourceFile, "This local file does not contain the selected passage.");
+    Check("sci fulltext rights add", Run("sci", "rights", "add", "rights-fulltext", "--source", "local-fixture", "--content-type", "full_text", "--ownership-basis", "local test fixture", "--scope", "local verification test", "--cabinet", "cab-main", "--db", db) == 0);
+    Check("sci passage local source match", Contains(RunOut("sci", "passage", "verify", "p-c007", "--source-file", localSourceFile, "--rights-record", "rights-fulltext", "--db", db), "\"source_text_match\": true"));
+    Check("sci passage local source mismatch", Run("sci", "passage", "verify", "p-c007", "--source-file", missingSourceFile, "--rights-record", "rights-fulltext", "--db", db) == 1);
     Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);
     Check("sci stance add", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "mentions", "--rationale", "candidate only", "--db", db) == 0);
     Check("sci stance math target rejected", Run("sci", "stance", "add", "st-bad", "--passage", "p-c007", "--target-kind", "math_assertion", "--target-id", "a-f018", "--rel", "mentions", "--db", db) == 1);

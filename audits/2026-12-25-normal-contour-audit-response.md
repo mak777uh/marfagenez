@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 196 Workbench + 60 role + 85 stress = 341 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 199 Workbench + 60 role + 85 stress = 344 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -213,3 +213,9 @@
 - Schema v18: `sci_rights_record_v1` (source, content_type metadata/abstract/excerpt/full_text/pdf, licence_uri/permission_reference/ownership_basis, scope, approved_by/at, expires_at) + `sci rights add|show`.
 - `sci provider fetch --store-raw` теперь требует зарегистрированный `--rights-record ID`; проверяются existence и expiry; `--rights-basis` остаётся только заметкой в payload, а не разрешением. Тест `sci rights add/show` + positive raw storage через rights-1 PASS.
 - Проверка: 196 Workbench + 60 role + 85 stress = 341 PASS; default DB V1 = 0.
+
+## Раунд 21 (права-гейт source-text verification)
+
+- `sci passage verify <id> --source-file <local-file> --rights-record <rights-id>`: требует `sci_rights_record_v1` с content_type `full_text`/`pdf` (проверяет expiry), читает локальный файл (временный/локальный, не коммитится), проверяет вхождение quoteNorm/quoteOriginal; output `source_text_match`; структурный verify без source-file остаётся прежним.
+- Добавлены положительный и отрицательный тесты локального совпадения; полные тексты не попадают в repo. Page/locator semantics по-прежнему не проверяются и не заявляются проверенными.
+- Проверка: 199 Workbench + 60 role + 85 stress = 344 PASS; default DB V1 = 0.

@@ -536,7 +536,7 @@ public static partial class WorkbenchCli
 
     private static int SciPassageCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
-        if (args.Count == 2 && args[0] == "verify") return SciPassageVerify(connection, args[1]);
+        if (args.Count == 2 && args[0] == "verify") return SciPassageVerify(connection, args[1], options);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --snapshot SNAP --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--source-sha SHA]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
@@ -582,7 +582,7 @@ public static partial class WorkbenchCli
         return 0;
     }
 
-    private static int SciPassageVerify(SqliteConnection connection, string passageId)
+    private static int SciPassageVerify(SqliteConnection connection, string passageId, Dictionary<string, string> options)
     {
         var row = QuerySingle(connection, "SELECT quote_norm,quote_original,quote_sha256,locator_json,quote_kind,access_level,review_status FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageId));
         if (row is null) throw new ArgumentException("passage not found: " + passageId);
@@ -601,7 +601,22 @@ public static partial class WorkbenchCli
         }
         catch (JsonException) { }
         var quotePresent = !string.IsNullOrWhiteSpace(quoteNorm) || !string.IsNullOrWhiteSpace(quoteOriginal);
-        var verified = hashOk && locatorOk && quotePresent;
+        bool? sourceTextMatch = null;
+        if (options.TryGetValue("source-file", out var sourceFile))
+        {
+            var rightsId = options.GetValueOrDefault("rights-record") ?? throw new ArgumentException("--source-file requires --rights-record ID");
+            var rights = QuerySingle(connection, "SELECT content_type,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsId))
+                ?? throw new ArgumentException("rights record not found: " + rightsId);
+            var contentType = Convert.ToString(rights[0]);
+            if (contentType is not ("full_text" or "pdf")) throw new InvalidOperationException("source-file verification requires a full_text or pdf rights record");
+            if (rights[1] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[1]), out var expires) && expires < DateTimeOffset.UtcNow)
+                throw new InvalidOperationException("rights record expired: " + rightsId);
+            var path = Path.GetFullPath(sourceFile);
+            if (!File.Exists(path)) throw new FileNotFoundException("source text file not found", path);
+            var text = File.ReadAllText(path);
+            sourceTextMatch = text.Contains(quoteNorm, StringComparison.OrdinalIgnoreCase) || text.Contains(quoteOriginal, StringComparison.OrdinalIgnoreCase);
+        }
+        var verified = hashOk && locatorOk && quotePresent && (sourceTextMatch is null || sourceTextMatch.Value);
         WriteJson(new
         {
             ok = verified,
@@ -612,7 +627,10 @@ public static partial class WorkbenchCli
             quote_kind = row[4],
             access_level = row[5],
             review_status = row[6],
-            note = "structural locator + quote hash check; source-text comparison is a separate rights-gated verification"
+            source_text_match = sourceTextMatch,
+            note = sourceTextMatch is null
+                ? "structural locator + quote hash check; pass --source-file with --rights-record for local source-text comparison"
+                : "structural locator + quote hash + local source-file substring check; page/locator semantics are still not verified"
         });
         return verified ? 0 : 1;
     }
