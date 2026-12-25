@@ -229,3 +229,8 @@
 
 - Добавлен `scripts/smoke-task-continuity.ps1` + отчёт [2026-12-25-task-continuity-smoke.md](../reports/2026-12-25-task-continuity-smoke.md). Он запускает каждый шаг отдельным процессом CLI на временной БД: goal/work → claim с 1s lease → checkpoint → fresh process видит checkpoint в ContextBundle → expiry → stale → requeue → claim attempt 2 → checkpoint → done/submit → accept → durable result ref. Прогон 2026-12-25: exit 0.
 - **Граница:** это Workbench task state across process restarts, не end-to-end native DeepSeek Harness/ACP PoC; broker/gateway suites (238+15 assertions) проверяют транспорт/журнал отдельно.
+
+## Раунд 24 (Mathlib probe / timeout config)
+
+- Локальный probe `lake env leanchecker ChannelExponents` на `pilots/f018-f013-lean` (Mathlib-проект) не завершился за практическое окно (~2–3 минуты) и был остановлен; это не PASS и не FAIL, а подтверждение того, что текущий фиксированный 180-секундный таймаут недостаточен для полноценного Mathlib replay.
+- Добавлена env-настройка `MZF_PROOF_TIMEOUT_SECONDS` (positive integer; default 180) для `math proof verify` / `leanchecker`, чтобы длинный Mathlib replay можно было запускать без изменения кода; проверка Mathlib/multi-module остаётся открытой задачей `g-g1-mathlib`.

@@ -82,7 +82,7 @@ Human ↔ Main (native harness)
 - [x] **Formalization binding (раунд 10):** schema v16 `math_formalization_v1` + `math formalization add/review`; theorem acceptance требует approved binding, совпадающий с проверенным module/declaration и ревизией.
 - [x] **Waiver authority (раунд 12):** schema v17 `math_waiver_v1` + `math waiver add/list`; unknown axioms требуют approved waiver record, self-waiver запрещён, expiry/coverage проверяются.
 - [x] **Pinned checker path (раунд 15):** `math proof verify` использует `%USERPROFILE%\.elan\bin\lake.exe` вместо PATH; `checker_path` пишется в артефакт.
-- [ ] Остаётся до полного G1: Mathlib/multi-module verification, отдельный Lean CI job с воспроизведением artifact; содержательная проверка формализации — внешний аудит.
+- [ ] Остаётся до полного G1: Mathlib/multi-module verification (локальный `leanchecker ChannelExponents` превысил практическое окно; добавлен env `MZF_PROOF_TIMEOUT_SECONDS`, default 180), отдельный Lean CI job с воспроизведением artifact; содержательная проверка формализации — внешний аудит.
 
 1. Ввести отдельные сущности/записи: `ProofSubmission`, `VerificationArtifact`, `Acceptance`; `kernel_verified` выставляет только checker worker.
 2. Windows-native Lean worker: pinned toolchain (Lean 4.35.0 / Mathlib pin), materialize source by CAS SHA, recompute hashes, `lake build`/`lake check` (включая `lake check --paranoid`, если доступно), `#print axioms`, exit code, stdout/stderr digest, environment digest, artifact CAS.
