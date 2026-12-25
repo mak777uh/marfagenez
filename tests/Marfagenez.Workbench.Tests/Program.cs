@@ -392,7 +392,7 @@ try
     Check("graph conflicts", Contains(RunOut("graph", "conflicts", "--db", db), "a-conflict"));
     var rebuiltDb = Path.Combine(root, "rebuilt.db");
     var rebuildOut = RunOut("event", "rebuild", "--to", rebuiltDb, "--db", db);
-    Check("event rebuild from row events", Contains(rebuildOut, "\"ok\": true") && Contains(rebuildOut, "\"mismatches\": []") && !Contains(rebuildOut, "\"object_links_rebuilt\": 0") && Contains(rebuildOut, "\"object_link_mismatch\": false") && Run("event", "check-projection", "--db", db) == 0);
+    Check("event rebuild from row events", Contains(rebuildOut, "\"ok\": true") && Contains(rebuildOut, "\"mismatches\": []") && !Contains(rebuildOut, "\"object_links_rebuilt\": 0") && !Contains(rebuildOut, "\"object_links_skipped_non_v1\": 0") && Contains(rebuildOut, "\"object_link_mismatch\": false") && Run("event", "check-projection", "--db", db) == 0);
     var nonEmptyTarget = Path.Combine(root, "non-empty-target.db");
     File.WriteAllText(nonEmptyTarget, "not empty");
     Check("event rebuild rejects non-empty target", Run("event", "rebuild", "--to", nonEmptyTarget, "--db", db) == 1);

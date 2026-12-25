@@ -386,3 +386,7 @@
 ## Раунд 56 (live CI на event type filter)
 
 - Live GitHub Actions run **51783754294** на commit `99500cbf3c4e9f2604de0d5c19893204bd88fc07` (event list --type): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success.
+
+## Раунд 57 (rebuild skipped-link assertion)
+
+- Rebuild test теперь явно требует наличие пропущенных non-V1 links (`object_links_skipped_non_v1 > 0`) наряду с rebuilt V1 links и нулевым mismatch; это фиксирует политику V1-only link rebuild в тесте. Workbench tests: 219 checks PASS.
