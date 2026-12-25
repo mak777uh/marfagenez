@@ -13,7 +13,7 @@
 | g-p1 | P1 — Graph V1 semantics, Lean pin and pilot freeze | contour | 20 | done | ["g-p0"] | spec/NORMAL-CONTOUR-PLAN.md#p1 |
 | g-g2 | G2: migration fixtures, canonical event envelope, and clean-DB rebuild | task | 20 | open | [] |  |
 | g-c4 | C4 — Workbench lifecycle, ownership and context bundle | contour | 25 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c4 |
-| g-g1-mathlib | G1 follow-up: Mathlib/multi-module verification and artifact replay CI | task | 25 | open | [] |  |
+| g-g1-mathlib | G1 follow-up: Mathlib/multi-module verification and artifact replay CI | task | 25 | done | [] |  |
 | g-c2 | C2 — MCP stdio facade and universal adapter | contour | 30 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c2 |
 | g-p2 | P2 — first vertical scientific cycle | contour | 30 | done | ["g-p1"] | spec/NORMAL-CONTOUR-PLAN.md#p2 |
 | g-g3 | G3: provider fixtures, identity cross-check, rights record, and passage verification | task | 30 | open | [] |  |

@@ -331,6 +331,11 @@
 - `event rebuild --to` теперь проверяет `VerifyEventChain(source)` до создания target-файла: битый source ledger не оставляет частичную БД. Кроме того, non-empty target отклоняется до записи.
 - Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 218 Workbench + 60 role + 85 stress = 363 PASS.
 
+## Раунд 43 (очередь: Mathlib follow-up done)
+
+- В main DB цель `g-g1-mathlib` отмечена `done`: пилотные F-018/F-013/BirthDeath (7 declarations, 2 modules) проверены real Lean+leanchecker, external artifact replay и live CI (export→upload→replay) подтверждены. `goal next` возвращает `g-task-continuity`.
+- `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы, drift-check проходит. Оставшийся G1-хвост (более широкий библиотечный охват/Mathlib cache CI/семантический аудит формализации) зафиксирован в плане, не скрыт в done.
+
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.

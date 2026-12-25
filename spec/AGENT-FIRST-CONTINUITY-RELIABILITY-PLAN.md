@@ -87,6 +87,7 @@ Human ↔ Main (native harness)
 - [x] **F-013 Mathlib verification (раунд 38):** `Medium.twoQuadraticChannels_ratio` in `ChannelExponents` real build + #print axioms + leanchecker PASS (~101s), artifact `458d33aa…`; smoke supports `-Target f013`.
 - [x] **BirthDeath module verification (раунд 39):** `Medium.geom_dist_sums_to_one` real build + axioms + leanchecker PASS (~101s), artifact `a9412a7b…`; smoke targets cover two modules (`ChannelExponents`, `BirthDeath`).
 - [x] **All 7 CheckAxioms declarations verified (раунд 41):** `ChannelExponents` + `BirthDeath` targets, real build/#print axioms/leanchecker PASS; smoke `-Target all` covers all 7. Это pilot scope, не вся Mathlib.
+- [x] **Goal queue (раунд 43):** `g-g1-mathlib` отмечена done после 7 declarations + external artifact replay + live CI; `goal next` = `g-task-continuity`.
 - [ ] Остаётся до полного G1: CI с прогретым Mathlib cache (Mathlib smoke не входит в быстрый verify) и более широкий библиотечный охват; содержательная проверка формализации — внешний аудит.
 - [x] **Отдельный Lean CI job (раунд 32):** `lean-proof-replay` job в windows-ci запускает `scripts/verify-proof-checker.ps1` с pinned Lean 4.35.0.
 - [x] **Local artifact replay (раунд 33):** `math proof replay-artifact <sha> --project DIR` re-loads CAS artifact, rebuilds pinned Lean project, re-runs #print axioms + leanchecker and compares axioms; no DB mutation.
