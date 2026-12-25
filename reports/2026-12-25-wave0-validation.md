@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **174 Workbench + 60 role + 85 stress = 319 PASS**; includes Graph V1 pilot importer smoke test on a disposable DB.
+- `scripts/verify-workbench.ps1`: **176 Workbench + 60 role + 85 stress = 321 PASS**; includes Graph V1 pilot importer smoke test on a disposable DB.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.

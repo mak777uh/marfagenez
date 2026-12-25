@@ -6,7 +6,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($Db)) { throw 'Pass -Db explicitly. The main Workbench DB is intentionally protected from pilot/test imports.' }
-if (-not $AllowMainDb -and [string]::Equals([IO.Path]::GetFullPath($Db), [IO.Path]::GetFullPath('C:\MarfagenezData\workbench.db'), [StringComparison]::OrdinalIgnoreCase)) { throw 'Refusing bulk pilot import into the main Workbench DB without explicit owner approval (-AllowMainDb).' }
+$defaultRoot = if (-not [string]::IsNullOrWhiteSpace($env:MARFAGENEZ_HOME)) { $env:MARFAGENEZ_HOME } elseif (-not [string]::IsNullOrWhiteSpace($env:MZF_HOME)) { $env:MZF_HOME } else { 'C:\MarfagenezData' }
+$defaultDb = [IO.Path]::GetFullPath((Join-Path $defaultRoot 'workbench.db'))
+if (-not $AllowMainDb -and [string]::Equals([IO.Path]::GetFullPath($Db), $defaultDb, [StringComparison]::OrdinalIgnoreCase)) { throw 'Refusing bulk pilot import into the main Workbench DB without explicit owner approval (-AllowMainDb).' }
 $env:MZF_ACTOR = 'system'
 $repo = Split-Path $PSScriptRoot -Parent
 $sources = @{

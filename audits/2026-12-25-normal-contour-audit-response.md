@@ -1,12 +1,12 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 174 Workbench + 60 role + 85 stress = 319 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 176 Workbench + 60 role + 85 stress = 321 PASS; основной DB остаётся без V1-научных строк. Lean-пилоты не пересобирались.
 
 ## Исправлено в коде/скриптах
 
 | finding | статус | что изменено |
 |---|---|---|
-| F-01 acceptance/ProofRecord | fixed (strict) | `math proof add --status checked --kind lean` требует toolchain/source-sha/command/axioms; Mathlib требует `--mathlib-rev` и `--manifest-sha` (core — явный `--core-only`); требуется `--non-vacuity`. `math accept assertion` принимает только `evidence_kind=lean`, `status=checked`, `proves/proves_under_assumptions`, полный metadata, непустые axioms; `sorryAx` запрещён; неизвестные аксиомы только при явном `axiom_waiver`. Не-lean checked proof больше не проводит theorem acceptance. |
+| F-01 acceptance/ProofRecord | partial (strict metadata gate; G1 open) | `math proof add --status checked --kind lean` требует toolchain/source-sha/command/axioms; Mathlib требует `--mathlib-rev` и `--manifest-sha` (core — явный `--core-only`); требуется `--non-vacuity`. `math accept assertion` принимает только `evidence_kind=lean`, `status=checked`, `proves/proves_under_assumptions`, полный metadata, непустые axioms; `sorryAx` запрещён; неизвестные аксиомы только при явном `axiom_waiver`. Не-lean checked proof больше не проводит theorem acceptance. **Остаётся открытым:** фактическое выполнение Lean/checker и привязка acceptance к проверенному артефакту (G1). |
 | F-02 replay migration | fixed | row-event теперь хранит `columns:[...]`; replay сравнивает по именам колонок (а не по позиционной арности), поддерживает column mapping, игнорирует отсутствующие в старом event поля как null. `PRAGMA table_info` заменён на `pragma_table_info()` table-valued query. |
 | F-03 composite definition key | fixed | `LogV1Row(math_definition_v1)` использует composite key `assertion_id|concept_id` и WHERE по обеим колонкам. |
 | F-04 provider parse_error | fixed | malformed/HTML/JSON с `parse_error` теперь завершает команду ошибкой до CAS/snapshot; 4 MiB лимит применяется и к `--file`. |
@@ -85,3 +85,23 @@
 - **G2 replay migration fixtures:** default теперь обрабатывается, но fixtures старой схемы → новой, reordered legacy events, dropped columns и composite-key replay с двумя definitions нужно добавить отдельным тестом; clean-DB rebuild не реализован (`event replay` — projection consistency check).
 - **G3 providers:** положительные fixtures и live-smoke для OpenAlex/arXiv/DataCite; `doi:` prefix добавлен в OpenAlex normalization, но live не проверен.
 - **Прочее:** waiver actor не аутентифицирован; `--core-only` — декларация; L-042 source-text verification deferred; default DB по-прежнему имеет 1 orphan CAS и no backup (`warn`), backup/чистка не запускались.
+
+## Раунд 4 (четвёртый аудит)
+
+**Проверка:** `run.ps1 verify` → 176 Workbench + 60 role + 85 stress = 321 PASS; pilot importer smoke PASS; cold-start eval 6/6; default V1 = 0 строк.
+
+Исправлено:
+
+- **M1 / R4-04 non-vacuity:** `IsNonVacuousJson` теперь принимает только JSON-объект верхнего уровня с непустым `witness` или `example`; массивы, строки, числа и boolean отклоняются. Добавлен negative test на массив/строку/boolean (плюс существующий note-only negative). Это структурная проверка; семантическая проверка witness остаётся частью G1.
+- **R4-01 msg send:** код уже был fail-closed при несовпадении `--from` и `--cabinet` (throw, без downgrade в system). Probe на временной БД подтвердил: mismatch → exit 1, отсутствие explicit actor без env → exit 1. Формулировка в ответе уточнена: actor=system допустим только для явного системного вызова без `--cabinet`, не при mismatch.
+- **R4-02 pilot smoke:** `verify-workbench.ps1` теперь падает, если executable Workbench отсутствует после тестов; smoke-тест больше не может молча пропасть.
+- **R4-03 env-aware guard:** пилотный скрипт вычисляет default DB так же, как CLI (`MARFAGENEZ_HOME` → `MZF_HOME` → `C:\MarfagenezData`) и сравнивает эффективный путь; `math import-kg` использует `DefaultDbPath()` env-aware. Probe с `MZF_HOME=<temp>` и импортом в эффективную default DB вернул отказ. Защита по path identity (junction/8.3) остаётся в G2/line-identity.
+- **R4-07 fixture provenance:** `sci provider fetch --file` больше не пишет фиктивный HTTP 200: в snapshot `http_status` = null, payload содержит `source_mode: "fixture"` и `fixture_sha256`; live-запросы помечаются `source_mode: "live"` с реальным статусом. Добавлен positive test, что fixture snapshot не выглядит live.
+- **Документация:** closeout переименовывает replay в projection-consistency check и обновлён на 321 PASS; README/план/бриф синхронизированы. F-01 переклассифицирован в `partial` до G1.
+
+Остаётся открытым (и не выдаётся за done):
+
+- **G1 / M2 blocker для научного acceptance:** реальный Lean/checker worker, source hash, toolchain/manifest, `#print axioms`, exit code, CAS execution artifact, acceptance, привязанный к artifact_id; waiver authority и семантическая non-vacuity. CLI всё ещё позволяет `math accept assertion` при самодекларированных `checked` metadata; до G1 главный DB должен оставаться без научных proof-строк.
+- **G2:** migration fixtures v8/v10/v13→v14, legacy events, reordered/dropped columns, two definitions, deletion/tombstone, clean-DB rebuild + FK/integrity/digest comparison. `event replay --check` остаётся projection-consistency check.
+- **G3:** позитивные fixtures/live smoke arXiv/OpenAlex/DataCite; provider pipeline разделён лишь частично.
+- **F-07/F-15/F-21/F-22/F-23, waiver authentication, backup package/точка R4-06** — следующие gates; backup/очистку main DB без явного разрешения владельца не запускал.

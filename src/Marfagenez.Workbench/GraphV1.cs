@@ -724,12 +724,9 @@ public static partial class WorkbenchCli
         {
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
-            if (root.ValueKind == JsonValueKind.Object)
-                return root.EnumerateObject().Any(property =>
-                    (property.NameEquals("witness") || property.NameEquals("example")) && JsonValueNonEmpty(property.Value));
-            if (root.ValueKind == JsonValueKind.Array)
-                return root.EnumerateArray().Any(JsonValueNonEmpty);
-            return JsonValueNonEmpty(root);
+            if (root.ValueKind != JsonValueKind.Object) return false;
+            return root.EnumerateObject().Any(property =>
+                (property.NameEquals("witness") || property.NameEquals("example")) && JsonValueNonEmpty(property.Value));
         }
         catch (JsonException) { return false; }
     }

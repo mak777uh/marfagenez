@@ -85,6 +85,13 @@ try
     Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--db", db) == 1);
     Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
     Check("math proof rejects note-only non-vacuity", Run("math", "proof", "add", "p-bad-witness", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"note\":\"not a witness\"}", "--db", db) == 1);
+    var nonVacuousBad = new[] { "[\"not a witness\"]", "\"anything\"", "true" };
+    var nonVacuousBadRejected = 0;
+    foreach (var badNonVacuity in nonVacuousBad)
+    {
+        if (Run("math", "proof", "add", "p-bad-nonvacuity-" + nonVacuousBadRejected, "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", badNonVacuity, "--db", db) == 1) nonVacuousBadRejected++;
+    }
+    Check("math proof rejects array/string/bool non-vacuity", nonVacuousBadRejected == nonVacuousBad.Length);
     Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
@@ -148,6 +155,8 @@ try
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
     Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
+    var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
+    Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));
     Check("sci provider malformed rejected", Run("sci", "provider", "fetch", "snap-provider-bad-json", "--provider", "crossref", "--id", "x", "--file", badProviderFixture, "--db", db) == 1);
     Check("sci provider store-raw requires rights basis", Run("sci", "provider", "fetch", "snap-provider-no-rights", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--db", db) == 1);
     Check("sci provider store raw explicit", Contains(RunOut("sci", "provider", "fetch", "snap-provider-raw", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--rights-basis", "public metadata license", "--db", db), "\"raw_stored_in_cas\": true"));
