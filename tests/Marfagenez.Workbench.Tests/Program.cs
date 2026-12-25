@@ -56,6 +56,7 @@ try
     Check("link unknown relation rejected", Run("link", "add", "goal:g-root", "nonsense", "work_item:w-test", "--db", db) == 1);
     Check("link dag add", Run("link", "add", "goal:g-root", "depends_on", "goal:g-child", "--db", db) == 0);
     Check("link cycle rejected", Run("link", "add", "goal:g-child", "depends_on", "goal:g-root", "--db", db) == 1);
+    Check("event replay object links", Run("event", "replay", "--check", "--db", db) == 0);
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));

@@ -93,7 +93,7 @@ public static partial class WorkbenchCli
         insert.Parameters.AddWithValue("@rationale", (object?)rationale ?? DBNull.Value);
         insert.Parameters.AddWithValue("@now", Now());
         insert.ExecuteNonQuery();
-        LogEvent(connection, "object.link.added", JsonSerializer.Serialize(new { id, src, rel = args[1], dst, status }), transaction);
+        LogEvent(connection, "object.link.added", JsonSerializer.Serialize(new { id, src, rel = args[1], dst, status, rationale }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id, src = args[0], rel = args[1], dst = args[2], status });
         return 0;

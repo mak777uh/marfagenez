@@ -42,6 +42,22 @@ public static partial class WorkbenchCli
         var command = args[0].ToLowerInvariant();
         var rest = args.Skip(1).ToArray();
         var (options, positional) = Parse(rest);
+        var explicitCabinet = options.GetValueOrDefault("cabinet");
+        if (!string.IsNullOrWhiteSpace(explicitCabinet))
+        {
+            CurrentActorKind = "cabinet";
+            CurrentActorId = explicitCabinet;
+        }
+        else if (options.ContainsKey("system") || string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase))
+        {
+            CurrentActorKind = "system";
+            CurrentActorId = "system";
+        }
+        else
+        {
+            CurrentActorKind = "anonymous";
+            CurrentActorId = null;
+        }
         if (command == "capabilities") return Capabilities();
         if (command == "restore") return RestoreCommand(positional, options);
         if (command == "code") return Marfagenez.CodeIntelligence.Program.Main(rest);
@@ -1242,32 +1258,16 @@ public static partial class WorkbenchCli
 
     private static int EventCommand(SqliteConnection connection, List<string> args)
     {
-        var rows = QueryAll(connection, "SELECT seq,type,payload,prev_hash,hash,created_at FROM event ORDER BY seq", null);
+        var rows = QueryAll(connection, "SELECT seq,type,payload,prev_hash,hash,created_at,hash_version,payload_sha256,actor_kind,actor_id,aggregate_kind,aggregate_id,aggregate_revision,correlation_id,causation_id,idempotency_key FROM event ORDER BY seq", null);
         if (args.Count > 0 && args[0].Equals("verify", StringComparison.OrdinalIgnoreCase))
         {
-            var previous = "";
-            var invalid = (object?)null;
-            foreach (var row in rows)
-            {
-                var seq = Convert.ToInt64(row[0]);
-                var type = (string)row[1]!;
-                var payload = (string)row[2]!;
-                var storedPrev = (string)row[3]!;
-                var storedHash = (string)row[4]!;
-                var createdAt = (string)row[5]!;
-                var expected = Sha256(storedPrev + "|" + type + "|" + payload + "|" + createdAt);
-                if (!string.Equals(storedPrev, previous, StringComparison.Ordinal) || !string.Equals(storedHash, expected, StringComparison.Ordinal))
-                {
-                    invalid = new { seq, reason = !string.Equals(storedPrev, previous, StringComparison.Ordinal) ? "prev_hash mismatch" : "hash mismatch" };
-                    break;
-                }
-                previous = storedHash;
-            }
+            var invalid = VerifyEventChain(connection);
             WriteJson(new { ok = invalid is null, valid = invalid is null, count = rows.Count, first_invalid = invalid });
             return invalid is null ? 0 : 1;
         }
+        if (args.Count > 0 && args[0].Equals("replay", StringComparison.OrdinalIgnoreCase)) return EventReplay(connection);
         if (args.Count > 0 && !args[0].Equals("list", StringComparison.OrdinalIgnoreCase)) return Unknown("event " + args[0]);
-        WriteJson(rows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5] }).ToList());
+        WriteJson(rows.Select(r => new { seq = r[0], type = r[1], payload = r[2], prev_hash = r[3], hash = r[4], created_at = r[5], hash_version = r[6], actor_kind = r[8], actor_id = r[9], aggregate_kind = r[10], aggregate_id = r[11], aggregate_revision = r[12] }).ToList());
         return 0;
     }
 
@@ -1296,15 +1296,23 @@ public static partial class WorkbenchCli
             prevHash = prevCmd.ExecuteScalar() as string ?? "";
         }
         var now = Now();
-        var hash = Sha256(prevHash + "|" + type + "|" + payload + "|" + now);
+        var aggregate = EventAggregate(connection, transaction, type, payload);
+        var hash = EventHashV2(prevHash, type, payload, now, CurrentActorKind, CurrentActorId, aggregate.Kind, aggregate.Id,
+            aggregate.Revision, null, null, null);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
-        cmd.CommandText = "INSERT INTO event(type,payload,prev_hash,hash,created_at) VALUES(@type,@payload,@prev,@hash,@now)";
+        cmd.CommandText = "INSERT INTO event(type,payload,prev_hash,hash,created_at,hash_version,payload_sha256,actor_kind,actor_id,aggregate_kind,aggregate_id,aggregate_revision) VALUES(@type,@payload,@prev,@hash,@now,2,@payloadSha,@actorKind,@actorId,@aggregateKind,@aggregateId,@aggregateRevision)";
         cmd.Parameters.AddWithValue("@type", type);
         cmd.Parameters.AddWithValue("@payload", payload);
         cmd.Parameters.AddWithValue("@prev", prevHash);
         cmd.Parameters.AddWithValue("@hash", hash);
         cmd.Parameters.AddWithValue("@now", now);
+        cmd.Parameters.AddWithValue("@payloadSha", Sha256(payload));
+        cmd.Parameters.AddWithValue("@actorKind", (object?)CurrentActorKind ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@actorId", (object?)CurrentActorId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@aggregateKind", (object?)aggregate.Kind ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@aggregateId", (object?)aggregate.Id ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@aggregateRevision", (object?)aggregate.Revision ?? DBNull.Value);
         cmd.ExecuteNonQuery();
     }
 
@@ -2232,7 +2240,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 4;
+    private const int CurrentSchemaVersion = 5;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2296,6 +2304,20 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 4;
+        }
+        if (version < 5)
+        {
+            AddColumnIfMissing(connection, transaction, "event", "hash_version", "INTEGER NOT NULL DEFAULT 1");
+            AddColumnIfMissing(connection, transaction, "event", "payload_sha256", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "actor_kind", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "actor_id", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "aggregate_kind", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "aggregate_id", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "aggregate_revision", "INTEGER");
+            AddColumnIfMissing(connection, transaction, "event", "correlation_id", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "causation_id", "TEXT");
+            AddColumnIfMissing(connection, transaction, "event", "idempotency_key", "TEXT");
+            version = 5;
         }
         using (var cmd = connection.CreateCommand())
         {
@@ -2449,7 +2471,7 @@ public static partial class WorkbenchCli
               mzf msg inbox <cabinet> [--all] | mzf msg ack <id> --cabinet CABINET
               mzf artifact put <path> [--kind TYPE] | mzf artifact list | mzf artifact get <sha> --out PATH | mzf artifact verify <sha>
               mzf checkpoint add --cabinet CABINET --summary TEXT [--work-item ID] [--cursor CURSOR] | mzf checkpoint list [--cabinet CABINET]
-              mzf event list | mzf event verify
+              mzf event list | mzf event verify | mzf event replay --check
               mzf adapter add <name> [--id ID] [--transports mcp,cli,acp,api] [--status candidate] [--version VERSION] | mzf adapter list|show
               mzf math add <kind> <canonical_text> [--id ID] [--lifecycle imported_unverified] | mzf math list|show|edges
               mzf math link <src> <rel> <dst> [--status candidate] [--rationale TEXT]

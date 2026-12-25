@@ -140,20 +140,7 @@ public static partial class WorkbenchCli
             throw new InvalidDataException("restored database failed integrity_check");
         if (QueryAll(connection, "PRAGMA foreign_key_check", null).Count != 0)
             throw new InvalidDataException("restored database failed foreign_key_check");
-        var events = QueryAll(connection, "SELECT type,payload,prev_hash,hash,created_at FROM event ORDER BY seq", null);
-        var previous = "";
-        foreach (var row in events)
-        {
-            var type = (string)row[0]!;
-            var payload = (string)row[1]!;
-            var storedPrev = (string)row[2]!;
-            var storedHash = (string)row[3]!;
-            var createdAt = (string)row[4]!;
-            var expected = Sha256(storedPrev + "|" + type + "|" + payload + "|" + createdAt);
-            if (!string.Equals(storedPrev, previous, StringComparison.Ordinal) || !string.Equals(storedHash, expected, StringComparison.Ordinal))
-                throw new InvalidDataException("restored event hash-chain verification failed");
-            previous = storedHash;
-        }
+        if (VerifyEventChain(connection) is not null) throw new InvalidDataException("restored event hash-chain verification failed");
         if (root.TryGetProperty("event_head", out var eventHead) && eventHead.ValueKind == JsonValueKind.Object)
         {
             var expectedSeq = eventHead.GetProperty("seq").GetInt64();
@@ -183,7 +170,8 @@ public static partial class WorkbenchCli
             if (!string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("restored artifact hash mismatch: " + sha);
         }
         var schemaVersion = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]);
-        WriteJson(new { ok = true, restored_to = target, database_sha256 = actualDbHash, schema_version = schemaVersion, events = events.Count, cas_files = casFiles.Length, artifacts = artifacts.Count });
+        var eventCount = Convert.ToInt32(Scalar(connection, "SELECT COUNT(*) FROM event"));
+        WriteJson(new { ok = true, restored_to = target, database_sha256 = actualDbHash, schema_version = schemaVersion, events = eventCount, cas_files = casFiles.Length, artifacts = artifacts.Count });
         return 0;
     }
 
