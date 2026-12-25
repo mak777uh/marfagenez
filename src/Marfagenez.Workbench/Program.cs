@@ -1421,7 +1421,7 @@ public static partial class WorkbenchCli
         var dryRun = options.ContainsKey("dry-run");
         var limit = int.TryParse(options.GetValueOrDefault("limit"), out var parsed) ? parsed : int.MaxValue;
         var batch = options.GetValueOrDefault("batch") ?? "kg-import-v0";
-        var sourceCommit = options.GetValueOrDefault("commit") ?? "5d8b306e4a270069129009051b80b32e2fd48327";
+        var sourceCommit = options.GetValueOrDefault("commit") ?? "6cacb8f7d13f7c2675c3c529e033e4782a521ccb";
         var records = new List<(string File, int Line, JsonElement Root, string Kind)>();
         foreach (var fileName in new[] { "definitions.jsonl", "claims.jsonl" })
         {

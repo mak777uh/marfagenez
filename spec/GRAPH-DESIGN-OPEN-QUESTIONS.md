@@ -2,6 +2,7 @@
 
 **Статус:** рабочий вопросник, 2026-12-25. Это **не спецификация и не решение**. Ни одна схема здесь не заморожена.
 **Назначение:** собрать в одном месте всё, что неясно до C6.0/C7.0 (design-first, DEC-0019), чтобы владелец мог ответить, а затем родить `MATHGRAPH-V1.md` и `PUBLICATION-EVIDENCE-GRAPH-V1.md`.
+**Основа после ответа владельца:** DEC-0020 — D1–D8 приняты как basis для V1; это не значит, что все 163 вопроса закрыты или схема заморожена.
 **Как читать:** вопросы сгруппированы; у каждого есть стабильный ID (`M-…`, `S-…`, `X-…`, `L-…`). Ссылки относительные, от корня `spec/`.
 
 ---
@@ -149,7 +150,7 @@
 - **M-55.** Один Concept с несколькими определениями: это revision одного узла или разные Assertion? Как быть с синонимами и переводом?
 - **M-56.** Нужна ли модель immutable records + revisions? Изменение текста = новая revision? Или mutable row + event history? Как отвечать на вопрос «что было 10 декабря»?
 - **M-57.** Минимальный provenance для imported узла/ребра: source file, commit, line/offset, quote, source sha256, batch, extractor version, imported_at, actor? Что обязательно для authored узла, а что — только для imported?
-- **M-58.** Какой commit/хэш считать происхождением старого архива? В [MathImportKg](../src/Marfagenez.Workbench/Program.cs) сейчас есть default `5d8b306e4a27006912900905180b32e2fd48327`, а [recovered README](../recovered-historical-intake/2026-12-24/README.md) ссылается на `6cacb8f7d13f7c2675c3c529e033e4782a521ccb` и tree `9b873e3ba446b1f8f33e2a19b80f55d4795318fc`. Какой provenance корректен для каких файлов?
+- **M-58.** Какой commit/хэш считать происхождением старого архива? Проверено 2026-12-25: default `MathImportKg` исправлен с отсутствующего в локальной истории `5d8b306e…` на `6cacb8f7d13f7c2675c3c529e033e4782a521ccb`, указанный в [recovered README](../recovered-historical-intake/2026-12-24/README.md); tree и blob для `kg/claims.jsonl` совпадают. Подтверждаем `6cacb8f7…` как commit для `kg/*` и нужно ли отдельно фиксировать tree/recovered-файлы?
 - **M-59.** Нужно ли хранить исходный полный текст/JSON в CAS или только hash+locator? Если источник — внешняя ссылка, когда делать snapshot? Что делать с недоступными/удалёнными ссылками?
 - **M-60.** Длинные тексты/переводы: храним оригинал и перевод раздельно? Какой язык канонический? Кто владеет переводом и как hash?
 - **M-61.** Алиасы старых ID: `C-001`, `F-023`, `L-062`, `DEF-11`, `EXP-…`, `FINDING-…` — все становятся aliases? Или только релевантные? Как избежать коллизий `F-…` (formula) с `FINDING-…`?
@@ -281,7 +282,7 @@
 - **L-12.** `candidates.jsonl`, `bridges.jsonl`, `evidence_paths.json`, `contradictions.graph.json`, `reachability-report.json` — derived/hints; могут ли они быть seed для candidate-связей, или их надо пересчитать из primary и не импортировать?
 - **L-13.** Старые `archived-runs.jsonl`, `lab/`, `results/`, `docs/FINDING-*` — как связывать с новыми RunManifest/EvidencePassage? Заменяют ли они `experiment` kind? Как избежать дублирования с `marfagenez1/results`?
 - **L-14.** Старые ID (`C-001`, `F-023`, `L-062`, `DEF-11`, `EXP-2026-…`, `FINDING-…`) — сохранять как aliases навсегда или только в mapping manifest? Что делать, если новый объект объединяет несколько старых?
-- **L-15.** Старый provenance commit: где точный snapshot commit/tree? В [recovered README](../recovered-historical-intake/2026-12-24/README.md) указаны `6cacb8f7d13f7c2675c3c529e033e4782a521ccb` / tree `9b873e3ba446b1f8f33e2a19b80f55d4795318fc`, в `MathImportKg` default — `5d8b306e4a27006912900905180b32e2fd48327`. Какой из них писать в provenance для `kg/*`? Нужно ли отдельно фиксировать commit/tree для recovered?
+- **L-15.** Старый provenance commit: проверено, что `5d8b306e…` отсутствует в локальной истории, а `6cacb8f7…` существует; `MathImportKg` default теперь `6cacb8f7…`, tree `9b873e3b…` из recovered README. Подтверждаем эту привязку; нужно ли отдельно фиксировать commit/tree для recovered-файлов, которые добавлялись после declared snapshot?
 - **L-16.** `embeddings.bin`/`embeddings.meta.json` (2.5MB) — это retrieval-инструмент, не знание. Игнорировать при импорте или архивировать? Если использовать — как помечать, что similarity не является truth/evidence?
 - **L-17.** Accounting: для реально перенесённых источников достаточно статусов `imported` / `merged_into` / `quarantined` / `orphan` / `superseded`? Нужно ли вести отдельный manifest по old ID → new ID; где он живёт?
 - **L-18.** Если мы начнём v1 и поймём, что текущие v0-импорты/таблицы неверны — можно ли очистить `math_*`/`publication_*` в `workbench.db` и переимпортировать с нуля? Или должна быть миграция? (В старом архиве ничего не удаляем.)
