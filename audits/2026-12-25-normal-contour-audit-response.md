@@ -281,3 +281,10 @@
 
 - Новая команда `math proof replay-artifact <artifact-sha> --project DIR`: читает `cas/<sha>` из directory БД, проверяет SHA-256 CAS, module/declaration/source_file/source_sha256/manifest_sha256/core_only/toolchain, заново запускает pinned `lake build`, `#print axioms`, `leanchecker`, сравнивает axioms с artifact; БД не мутирует. `ok` true только при точном совпадении axioms.
 - Workbench test `math proof replay artifact` — PASS (реальный def11 artifact); всего 213 Workbench + 60 role + 85 stress = 358 PASS. Это локальный replay из CAS; CI job `lean-proof-replay` пока пересоздаёт proof через verify, а не переносит artifact между runner'ами.
+
+## Раунд 34 (artifact export/upload/replay между runner'ами)
+
+- `verify-proof-checker.ps1` получил `-ExportDir`: сохраняет `checker.db`, `cas/` и `artifact-sha.txt` (SHA verification artifact).
+- Добавлен `scripts/verify-proof-artifact-replay.ps1`: читает bundle, вызывает `math proof replay-artifact <sha> --project pilots/def11-organization --db bundle/checker.db`, проверяет `axioms_match: true`.
+- `.github/workflows/windows-ci.yml`: job `lean-proof-export` собирает Workbench, проверяет real def11, экспортирует и загружает artifact `proof-verification-artifact`; job `lean-proof-replay` (needs export) на свежем runner скачивает bundle и запускает replay script. Это внешний перенос verification artifact между runner'ами (CI live-прогон на GitHub не выполнялся в этой сессии; локально export→fresh-process replay прошёл).
+- Локальная проверка export/replay: `export_exit=0`, `replay_exit=0`, artifact sha `ca700fc6ccac6379b24beac4ceca2e4fb3c2e5304eddc3668dbc6a36ca580882`.

@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
-    [string]$Exe = ''
+    [string]$Exe = '',
+    [string]$ExportDir = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -47,6 +48,9 @@ try {
     if ($verify.Output -notmatch '"exit_code"\s*:\s*0' -or $verify.Output -notmatch '"recheck_exit_code"\s*:\s*0') {
         throw "real Lean checker did not report success: $($verify.Output)"
     }
+    $artifactMatch = [regex]::Match($verify.Output, '"artifact_sha256"\s*:\s*"([0-9a-f]{64})"')
+    if (-not $artifactMatch.Success) { throw "real Lean checker did not report an artifact_sha256: $($verify.Output)" }
+    $artifactSha = $artifactMatch.Groups[1].Value
     Invoke-Mzf @('math', 'formalization', 'add', 'f-def11', '--assertion', 'a-def11',
         '--formal-statement', 'Organization theorem (DEF-11 core pilot)', '--module', 'Organization',
         '--declaration', 'Medium.COT.organization_iff_organizationB', '--mapping-kind', 'proves') | Out-Null
@@ -61,6 +65,14 @@ try {
     $replay = Invoke-Mzf @('event', 'replay', '--check')
     if ($replay.Output -notmatch '"ok":\s*true') { throw "event replay failed: $($replay.Output)" }
     Write-Host "[PASS] Real Lean proof checker: $($verify.Output)"
+    if (-not [string]::IsNullOrWhiteSpace($ExportDir)) {
+        $exportRoot = [IO.Path]::GetFullPath($ExportDir)
+        New-Item -ItemType Directory -Path $exportRoot -Force | Out-Null
+        Copy-Item -LiteralPath $db -Destination (Join-Path $exportRoot 'checker.db') -Force
+        Copy-Item -LiteralPath (Join-Path $root 'cas') -Destination (Join-Path $exportRoot 'cas') -Recurse -Force
+        Set-Content -LiteralPath (Join-Path $exportRoot 'artifact-sha.txt') -Value $artifactSha -NoNewline -Encoding ascii
+        Write-Host "[PASS] Exported verification artifact bundle to $exportRoot (artifact_sha256=$artifactSha)"
+    }
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
