@@ -198,6 +198,7 @@ public static partial class WorkbenchCli
     private static int MathProofCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 2 && args[0] == "verify") return MathProofVerifyCommand(connection, args, options);
+        if (args.Count == 2 && args[0] == "replay-artifact") return MathArtifactReplayCommand(connection, args[1], options);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: math proof add <proof-id> --target ASSERTION --kind lean --status checked --toolchain TEXT --source-sha SHA --command TEXT --axioms a,b [--proof-link proves] [--result-json JSON]");
         RequireRoleActor(connection, options, "mathematician");
         var id = args[1];

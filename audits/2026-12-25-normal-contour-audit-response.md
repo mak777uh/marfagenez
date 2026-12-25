@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 212 Workbench + 60 role + 85 stress = 357 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 213 Workbench + 60 role + 85 stress = 358 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -276,3 +276,8 @@
 ## Раунд 32 (отдельный Lean artifact-replay job)
 
 - В `.github/workflows/windows-ci.yml` добавлен отдельный job `lean-proof-replay` (checkout, .NET 10, elan/pinned Lean 4.35.0, `scripts/verify-proof-checker.ps1`), независимый от основного `windows-contract` verify job. Это отдельная CI-проверка реального Lean proof checker + artifact-bound acceptance; полный внешний replay сохранённого artifact на другом runner/из архива пока не заявляется.
+
+## Раунд 33 (external verification-artifact replay)
+
+- Новая команда `math proof replay-artifact <artifact-sha> --project DIR`: читает `cas/<sha>` из directory БД, проверяет SHA-256 CAS, module/declaration/source_file/source_sha256/manifest_sha256/core_only/toolchain, заново запускает pinned `lake build`, `#print axioms`, `leanchecker`, сравнивает axioms с artifact; БД не мутирует. `ok` true только при точном совпадении axioms.
+- Workbench test `math proof replay artifact` — PASS (реальный def11 artifact); всего 213 Workbench + 60 role + 85 stress = 358 PASS. Это локальный replay из CAS; CI job `lean-proof-replay` пока пересоздаёт proof через verify, а не переносит artifact между runner'ами.
