@@ -110,6 +110,8 @@ Human ↔ Main (native harness)
 
 ### Этап 3 — Task Continuity + Broker Gateway (P0/P1)
 
+- [x] **Broker baseline в verify (раунд 18):** `verify-harness-broker.ps1` (238 assertions) и `verify-harness-mcp-gateway.ps1` включены в `run.ps1 verify`; это проверенная основа run authority/journal/outbox/MCP transport, но не полный end-to-end PoC с реальным DeepSeek Harness.
+
 1. Один реальный end-to-end PoC на Windows 11 с установленным native harness: Main ставит задачу, worker получает её через Broker, пишет checkpoint/journal, публикует artifact, завершает/падает.
 2. Расширить Broker MCP API до полного проверяемого набора: task describe/claim/checkpoint, artifact publish/read, result submit, verification request/status, accept/reject; idempotency key для каждой операции; identity и capabilities из bound context, не из аргументов агента.
 3. Убедиться, что worker не может читать/менять чужие данные, указывая чужой cabinet; policy/capability проверяются Broker.

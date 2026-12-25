@@ -197,3 +197,8 @@
 
 - В main DB цель `g-g1` отмечена `done`; добавлена follow-up цель `g-g1-mathlib` (Mathlib/multi-module verification и artifact replay CI, priority 25).
 - `goal next` теперь возвращает `g-task-continuity` (priority 15), затем `g-g2`/`g-g3`/`g-g1-mathlib`; `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы и проходят drift-check.
+
+## Раунд 18 (Task Continuity baseline в verify)
+
+- В `run.ps1 verify` включены существующие `scripts/verify-harness-broker.ps1` (**238 broker authorization/journal/ledger assertions**) и `scripts/verify-harness-mcp-gateway.ps1` (Windows broker MCP gateway publish/transport tests). Оба проходят на текущем HEAD; это базовый Task Continuity/Broker слой, но ещё не сквозной PoC с реальным DeepSeek Harness worker.
+- Workbench/role/stress счётчик остаётся 192+60+85 = 337; полный verify включает harness broker/gateway.

@@ -69,6 +69,10 @@ switch ($Command) {
         }
         & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Workbench and role-scenario tests passed.'
+        & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Task-scoped broker authorization/journal tests passed.'
+        & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Broker MCP gateway tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-code-intelligence-fixtures.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Open code-intelligence fixture corpus and SHA-256 pins are valid.'
         & (Join-Path $repoRoot 'scripts/verify-code-donor-ledger.ps1') -RepoRoot $repoRoot
