@@ -136,6 +136,7 @@ try
     Check("work next", Contains(RunOut("work", "next", "--role", "mathematician", "--db", db), "w-test"));
     Check("work claim", Contains(RunOut("work", "claim", "w-test", "--cabinet", "cab-math", "--db", db), "\"attempt_no\": 1"));
     Check("context bundle", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"event_cursor\""));
+    Check("context bundle decisions", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "Use universal adapter"));
     Check("context bundle complete flag", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--db", db), "\"complete\": true"));
     Check("context tier t0", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--tier", "t0", "--db", db), "\"has_more\": true"));
     Check("context token budget", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "1", "--db", db), "\"open_goals\": null"));

@@ -119,6 +119,8 @@ Human ↔ Main (native harness)
 
 ### Этап 4 — Organizational Memory & Context (P1)
 
+- [x] **ContextBundle memory (раунд 13):** секция `decisions` и submitted work добавлены в ContextBundle; paging/catch-up API после `omitted_sections` и отдельная Derived/Organizational Memory модель остаются следующими шагами.
+
 1. В ContextBundle добавить decisions (ревизии/причины), submitted/accepted results, отрицательные результаты/ограничения, freshness/stale reasons, а не только открытые цели/задачи/последние checkpoints.
 2. Добавить API продолжения после `omitted_sections`: paging/cursor по всем авторитетным таблицам и событиям; `event_cursor` должен уметь выдавать все изменения после указанной позиции.
 3. Разделить Task Journal / Organizational Memory / Derived Memory; summaries/embeddings всегда ссылаются на первичные записи.

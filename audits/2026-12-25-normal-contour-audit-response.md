@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 188 Workbench + 60 role + 85 stress = 333 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 189 Workbench + 60 role + 85 stress = 334 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -171,3 +171,8 @@
 - `math waiver add` требует explicit main cabinet; self-waiver запрещён (approver != proof.created_by); `math waiver list` доступен для проверки.
 - Proof verification с неизвестными аксиомами теперь требует одновременно waiver JSON на proof и approved, не истёкшую `math_waiver_v1` запись, покрывающую все неизвестные аксиомы; одного свободного JSON недостаточно.
 - Проверка: 188 Workbench + 60 role + 85 stress = 333 PASS; real def11 script PASS; основной DB V1 = 0.
+
+## Раунд 13 (ContextBundle memory)
+
+- ContextBundle включает секцию `decisions` (последние 10 записей decision) и `work_items` со статусами `queued`, `running` и `submitted`, а не только queued/running; добавлено в payload, token-budget и tier handling. Тест `context bundle decisions` PASS; cold-start eval по-прежнему 6/6. Полный paging/catch-up API после omitted_sections остаётся в плане.
+- Проверка: 189 Workbench + 60 role + 85 stress = 334 PASS; default DB V1 = 0.
