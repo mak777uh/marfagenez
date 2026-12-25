@@ -186,3 +186,20 @@ Human ↔ Main (native harness)
 - Разрешать ли production backup основной БД сейчас и по какому каталогу/retention?
 - Нужен ли отдельный read-only/derived Graphiti worker или достаточно SQLite FTS/Graph V1 до первых реальных противоречий?
 - Какой бюджет/латентность допустимы для Lean/Mathlib CI перед первым scientific acceptance?
+
+## 9. Дополнения из второго внешнего ответа (Qwen, snapshot 7d2d3be74)
+
+Этот ответ независимо подтвердил N2 (manifest/backup race — уже исправлен) и добавил следующие конкретные находки; они учтены в плане:
+
+- **N1 — `--system`/env bypass role checks.** `RequireMainActor`/`RequireRoleActor` принимали system без cabinet, включая `math accept`. Сделано минимальное закрытие: `math accept` теперь требует явный `--cabinet` роли `main`; `--system`/`MZF_ACTOR=system` отклоняется (`math acceptance rejects system bypass`). Полное разделение submitter/checker/approver и waiver authority остаётся частью G1.
+- **N2 — backup manifest race.** Исправлено: manifest, schema_version, event_head, artifacts и CAS closure строятся из read-only snapshot БД; orphan CAS в пакет не попадает; тест `backup excludes orphan CAS`.
+- **N3 — provider identity / arXiv multi-entry.** Добавлена базовая cross-check identity: Crossref/DataCite DOI, OpenAlex Work/DOI, arXiv entry выбирается по запрошенному id (multi-entry без совпадения — ошибка); negative test `sci provider rejects wrong DOI`. Полные offline positive fixtures и rights records — G3.
+- **N4 — миграции сейчас append-only; v15 rebuild может изменить порядок колонок.** Поэтому canonical event envelope/upcasters и migration fixtures (G2) должны быть сделаны **до** v15 schema hardening; старые позиционные события без `columns` нельзя безопасно маппить после rebuild.
+- **N5 — forward schema guard.** `ApplySchemaMigrations` теперь отказывает, если `PRAGMA user_version` новее поддерживаемой схемы; negative test `future schema rejected` (v999 → отказ).
+- **N6 — пустая очередь целей.** `GOAL-QUEUE.md` не содержит открытых G1/G2/G3/Task Continuity задач; main DB и очередь не изменялись без отдельного решения владельца. Следующий рабочий пакет нужно завести явными целями (g-g1, g-g2, g-g3, continuity) после подтверждения.
+- **N7 — `work accept` не резолвит `result_ref`.** Подтверждено как F-22; отложено до первого реального work acceptance, но тогда должно стать блокирующим (artifact/CAS/event resolution).
+- **N8 — freshness.** `CHECK` допускает только CURRENT/STALE/UNKNOWN; нужны BLOCKED/NOT_APPLICABLE с rationale; `event_seq` в `UpsertFreshness` нужно привязать к seq собственного события. Отложено в dependency/freshness слой.
+- **N9 — def11 уже kernel-checked** (Lean 4.35.0, axioms propext/Quot.sound; `leanchecker --fresh`) — это готовый positive fixture для G1-MVP core-only.
+- **N10 — Harness.Broker** уже содержит run authority/journal/outbox/idempotency; использовать как доверенный invocation-context/broker PoC, не строить параллельный IAM.
+
+Порядок из второго ответа: G1 MVP на def11 (core-only) → G2 fixtures/envelope v3/rebuild → G3 fixtures/identity/RightsRecord → dependency/freshness → v15 schema. Конкретные предложения Qwen по G2: envelope v3 с типизированным `key` и `row` JSON-объектом, `graph.row.upserted`/`tombstone`, upcasters с `UNRECOVERABLE` для неоднозначного legacy, `event rebuild --to <fresh.db>`, канонический digest, `schema_migration` checksums и line identity через file/handle identity. Это принято как направление PoC, не как реализованное.

@@ -49,7 +49,7 @@ pwsh ./run.ps1 mzf mcp --cabinet CABINET
 - Лаборатория: `mzf experiment run` v0 — реальный процесс, timeout, stdout/stderr в CAS и `run_manifest`.
 - Графы: схема и CLI-заготовки для math/literature; наполнения пока нет — сначала дизайн V1.
 
-Актуальная проверка на 2026-12-25: **322 PASS** (177 Workbench + 60 role + 85 stress), `run.ps1 verify` exit 0. Подробности — в [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md), аудит-статус — в [audits/2026-12-25-normal-contour-audit-response.md](audits/2026-12-25-normal-contour-audit-response.md), план развития — в [spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md).
+Актуальная проверка на 2026-12-25: **325 PASS** (180 Workbench + 60 role + 85 stress), `run.ps1 verify` exit 0. Подробности — в [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md), аудит-статус — в [audits/2026-12-25-normal-contour-audit-response.md](audits/2026-12-25-normal-contour-audit-response.md), план развития — в [spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md).
 
 ## Документы и карта решений
 

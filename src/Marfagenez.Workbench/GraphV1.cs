@@ -275,10 +275,20 @@ public static partial class WorkbenchCli
         return 0;
     }
 
+    private static void RequireMainCabinetForAcceptance(SqliteConnection connection, Dictionary<string, string> options)
+    {
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet))
+            throw new InvalidOperationException("math acceptance requires an explicit --cabinet with role main; --system/MZF_ACTOR bypass is not allowed");
+        var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet));
+        if (row is null) throw new ArgumentException("actor cabinet not found: " + cabinet);
+        if (!string.Equals(Convert.ToString(row[0]), "main", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("math acceptance requires a main-role cabinet");
+    }
+
     private static int MathV1Accept(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2) throw new ArgumentException("usage: math accept <concept|assertion|proof> <object-id> --rationale TEXT [--evidence-refs a,b]");
-        RequireMainActor(connection, options);
+        RequireMainCabinetForAcceptance(connection, options);
         var objectKind = args[0].ToLowerInvariant();
         var objectId = args[1];
         if (objectKind is not ("concept" or "assertion" or "proof")) throw new ArgumentException("object kind must be concept|assertion|proof");

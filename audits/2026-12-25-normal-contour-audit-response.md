@@ -112,3 +112,11 @@
 - `verify`: 177 Workbench + 60 role + 85 stress = **322 PASS**; pilot smoke PASS; cold-start eval 6/6; default DB V1 = 0.
 - Внешний обзор архитектуры и подходов зафиксирован в [AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](../spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md): Goal Frontier, Task Journal/Organizational/Derived Memory, G1 real Lean worker (`lake check --paranoid`, artifact provenance), G2 clean-DB rebuild/fixtures, G3 rights/fixtures, dependency/freshness graph split, backup/ops, continuity eval, measured self-improvement и исследовательские PoC (Inspect AI, Graphiti, Snakemake/Nextflow patterns, Temporal patterns, RO-Crate/in-toto, etc.).
 - Принятые ограничения: не строить собственный agent runtime, не переходить на graph DB/микросервисы, не делать внешние проекты источником истины, не запускать production backup/очистку без владельца.
+
+## Раунд 6 (второй внешний ответ, Qwen)
+
+- **N1:** `math accept` теперь требует явный `--cabinet` роли `main`; `--system`/MZF_ACTOR bypass отклоняется; negative test `math acceptance rejects system bypass`. Полное разделение submitter/checker/approver и waiver authority остаётся G1.
+- **N3:** добавлена базовая provider identity cross-check (Crossref/DataCite DOI, OpenAlex Work/DOI, arXiv entry по requested id; multi-entry mismatch — ошибка); negative test `sci provider rejects wrong DOI`.
+- **N5:** forward schema guard: БД с `user_version` новее поддерживаемой схемы отвергается; test `future schema rejected`.
+- **N2/N4/N6–N10:** backup snapshot fix и дополнения зафиксированы в [AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](../spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md); очередь main DB не менялась без решения владельца.
+- Проверка: 180 Workbench + 60 role + 85 stress = 325 PASS; pilot smoke PASS; cold-start eval 6/6; default DB V1 = 0.

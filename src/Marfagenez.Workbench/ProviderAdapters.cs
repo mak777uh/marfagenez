@@ -44,7 +44,7 @@ public static partial class WorkbenchCli
         }
         if (bytes.Length > 4 * 1024 * 1024) throw new InvalidDataException("provider response exceeds 4 MiB metadata budget");
         var body = Encoding.UTF8.GetString(bytes);
-        var extracted = ExtractProviderMetadata(provider, body);
+        var extracted = ExtractProviderMetadata(provider, body, providerId);
         if (extracted.TryGetValue("parse_error", out var parseError) && parseError is not null)
             throw new InvalidDataException("provider response parse failed: " + parseError);
         if (string.IsNullOrWhiteSpace(Convert.ToString(extracted.GetValueOrDefault("title"))))
@@ -90,7 +90,7 @@ public static partial class WorkbenchCli
         _ => throw new ArgumentException("unknown provider")
     };
 
-    private static Dictionary<string, object?> ExtractProviderMetadata(string provider, string body)
+    private static Dictionary<string, object?> ExtractProviderMetadata(string provider, string body, string requestedId)
     {
         var result = new Dictionary<string, object?> { ["provider"] = provider };
         try
@@ -99,11 +99,14 @@ public static partial class WorkbenchCli
             {
                 var document = XDocument.Parse(body);
                 XNamespace atom = "http://www.w3.org/2005/Atom";
-                var entry = document.Root?.Element(atom + "entry");
+                var entries = document.Root?.Elements(atom + "entry").ToList() ?? new List<XElement>();
+                var expectedArxiv = NormalizeArxivId(requestedId);
+                var entry = entries.FirstOrDefault(candidate =>
+                    string.Equals(NormalizeArxivId(candidate.Element(atom + "id")?.Value), expectedArxiv, StringComparison.OrdinalIgnoreCase));
                 var title = entry?.Element(atom + "title")?.Value.Trim();
                 if (entry is null || string.IsNullOrWhiteSpace(title) || string.Equals(title, "Error", StringComparison.OrdinalIgnoreCase))
                 {
-                    result["parse_error"] = "arXiv entry missing or error feed";
+                    result["parse_error"] = "arXiv entry missing, error feed, or id does not match requested id";
                     return result;
                 }
                 result["title"] = title;
@@ -145,12 +148,83 @@ public static partial class WorkbenchCli
                 result["year"] = attributes.TryGetProperty("publicationYear", out var py) && py.TryGetInt32(out var y) ? y : null;
                 result["publisher"] = StringAt(attributes, "publisher");
             }
+            var identityError = ProviderIdentityError(provider, requestedId, result);
+            if (identityError is not null) result["parse_error"] = identityError;
         }
         catch (Exception exception) when (exception is JsonException or System.Xml.XmlException)
         {
             result["parse_error"] = exception.Message;
         }
         return result;
+    }
+
+    private static string? NormalizeDoi(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var text = value.Trim();
+        if (text.StartsWith("doi:", StringComparison.OrdinalIgnoreCase)) text = text[4..].Trim();
+        if (Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Host.EndsWith("doi.org", StringComparison.OrdinalIgnoreCase))
+            text = uri.AbsolutePath.TrimStart('/');
+        return text.ToLowerInvariant();
+    }
+
+    private static string NormalizeArxivId(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var text = value.Trim();
+        if (text.StartsWith("arXiv:", StringComparison.OrdinalIgnoreCase)) text = text[6..];
+        var marker = text.IndexOf("/abs/", StringComparison.OrdinalIgnoreCase);
+        if (marker < 0) marker = text.IndexOf("/pdf/", StringComparison.OrdinalIgnoreCase);
+        if (marker >= 0) text = text[(marker + 5)..];
+        if (text.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) text = text[..^4];
+        return System.Text.RegularExpressions.Regex.Replace(text, @"v\d+$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim('/').ToLowerInvariant();
+    }
+
+    private static string? NormalizeOpenAlexWorkId(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var text = value.Trim().TrimEnd('/');
+        var slash = text.LastIndexOf('/');
+        if (slash >= 0) text = text[(slash + 1)..];
+        return text.StartsWith("W", StringComparison.OrdinalIgnoreCase) ? text.ToUpperInvariant() : null;
+    }
+
+    private static string? ProviderIdentityError(string provider, string requestedId, Dictionary<string, object?> extracted)
+    {
+        switch (provider)
+        {
+            case "crossref":
+            case "datacite":
+            {
+                var expected = NormalizeDoi(requestedId);
+                if (expected is null || !expected.StartsWith("10.", StringComparison.Ordinal)) return null;
+                var actual = NormalizeDoi(Convert.ToString(extracted.GetValueOrDefault("doi")));
+                return string.Equals(expected, actual, StringComparison.Ordinal) ? null : $"provider response DOI does not match requested id: expected {expected}, got {actual ?? "missing"}";
+            }
+            case "openalex":
+            {
+                var requested = requestedId.Trim();
+                if (requested.StartsWith("doi:", StringComparison.OrdinalIgnoreCase) || requested.StartsWith("10.", StringComparison.Ordinal) ||
+                    requested.Contains("doi.org/", StringComparison.OrdinalIgnoreCase))
+                {
+                    var expectedDoi = NormalizeDoi(requested);
+                    var actualDoi = NormalizeDoi(Convert.ToString(extracted.GetValueOrDefault("doi")));
+                    return string.Equals(expectedDoi, actualDoi, StringComparison.Ordinal) ? null : $"OpenAlex response DOI does not match requested id: expected {expectedDoi}, got {actualDoi ?? "missing"}";
+                }
+                var expectedWork = NormalizeOpenAlexWorkId(requested);
+                if (expectedWork is null) return null;
+                var actualWork = NormalizeOpenAlexWorkId(Convert.ToString(extracted.GetValueOrDefault("url")));
+                return string.Equals(expectedWork, actualWork, StringComparison.Ordinal) ? null : $"OpenAlex response id does not match requested id: expected {expectedWork}, got {actualWork ?? "missing"}";
+            }
+            case "arxiv":
+            {
+                var expected = NormalizeArxivId(requestedId);
+                var actual = NormalizeArxivId(Convert.ToString(extracted.GetValueOrDefault("url")));
+                return string.Equals(expected, actual, StringComparison.Ordinal) ? null : "arXiv entry id does not match requested id";
+            }
+            default:
+                return null;
+        }
     }
 
     private static string DefaultOpenAlexEndpoint(string id)

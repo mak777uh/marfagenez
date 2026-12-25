@@ -11,7 +11,7 @@
 ## Verification evidence
 
 - `./run.ps1 verify` → **exit 0**.
-- **177 Workbench + 60 role + 85 stress = 322 PASS** (includes Graph V1 pilot importer smoke test on a disposable DB; backup snapshot excludes orphan CAS and derives manifest from the snapshot).
+- **180 Workbench + 60 role + 85 stress = 325 PASS** (includes Graph V1 pilot importer smoke test on a disposable DB; backup snapshot excludes orphan CAS and derives manifest from the snapshot).
 - `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
 - Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
 - Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).

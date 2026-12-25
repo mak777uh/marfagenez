@@ -1,4 +1,5 @@
 using Marfagenez.Workbench;
+using Microsoft.Data.Sqlite;
 
 Environment.SetEnvironmentVariable("MZF_ACTOR", "system");
 var root = Path.Combine(Path.GetTempPath(), "mzf-workbench-test-" + Guid.NewGuid().ToString("N"));
@@ -12,11 +13,22 @@ var crossrefFixture = Path.Combine(root, "crossref-fixture.json");
 File.WriteAllText(crossrefFixture, "{\"message\":{\"title\":[\"Chemical Organisation Theory\"],\"DOI\":\"10.1007/s11538-006-9130-8\",\"URL\":\"https://doi.org/10.1007/s11538-006-9130-8\",\"container-title\":[\"Bulletin of Mathematical Biology\"],\"issued\":{\"date-parts\":[[2007,4,18]]}}}");
 var badProviderFixture = Path.Combine(root, "bad-provider-fixture.html");
 File.WriteAllText(badProviderFixture, "<html>not a provider metadata response</html>");
+var wrongDoiFixture = Path.Combine(root, "wrong-doi-fixture.json");
+File.WriteAllText(wrongDoiFixture, "{\"message\":{\"title\":[\"Different work\"],\"DOI\":\"10.9999/wrong\",\"URL\":\"https://doi.org/10.9999/wrong\"}}");
 
 var passed = 0;
 try
 {
     Check("init", Run("init", "--db", db) == 0);
+    var futureDb = Path.Combine(root, "future.db");
+    using (var futureConnection = new SqliteConnection($"Data Source={futureDb}"))
+    {
+        futureConnection.Open();
+        using var futureCommand = futureConnection.CreateCommand();
+        futureCommand.CommandText = "CREATE TABLE future_marker(id INTEGER); PRAGMA user_version=999;";
+        futureCommand.ExecuteNonQuery();
+    }
+    Check("future schema rejected", Run("init", "--db", futureDb) == 1);
     Check("capabilities", Contains(RunOut("capabilities", "--db", db), "no harness name is hardcoded"));
     Check("project goal", Contains(RunOut("project-goal", "show", "--db", db), "Эволюционирующая организация"));
     Check("goal add root", Contains(RunOut("goal", "add", "Root", "--id", "g-root", "--priority", "10", "--db", db), "g-root"));
@@ -80,9 +92,9 @@ try
     Check("math v1 definitions visible", Contains(RunOut("math", "v1", "show", "a-def11", "--db", db), "def11b"));
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--db", db) == 0);
     Check("math v1 conflict candidate add", Run("math", "assertion", "add", "a-conflict", "--kind", "conjecture", "--statement", "Conflicting candidate to keep visible", "--db", db) == 0);
-    Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--db", db) == 1);
+    Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math proof add informal checked", Run("math", "proof", "add", "p-informal", "--target", "a-f018", "--kind", "informal", "--status", "checked", "--db", db) == 0);
-    Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--db", db) == 1);
+    Check("math acceptance rejects non-lean proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "informal pilot", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math v1 proof add", Run("math", "proof", "add", "p-f018", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"witness\":\"pilot\"}", "--checker-kind", "leanchecker", "--checker-version", "4.35.0", "--db", db) == 0);
     Check("math proof rejects note-only non-vacuity", Run("math", "proof", "add", "p-bad-witness", "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", "{\"note\":\"not a witness\"}", "--db", db) == 1);
     var nonVacuousBad = new[] { "[\"not a witness\"]", "\"anything\"", "true" };
@@ -92,8 +104,9 @@ try
         if (Run("math", "proof", "add", "p-bad-nonvacuity-" + nonVacuousBadRejected, "--target", "a-f018", "--kind", "lean", "--status", "checked", "--toolchain", "4.35.0", "--source-sha", "146298047c616948fafdacafaef9f14e48fb2eabb5aa84acbf9ce5dd54b85bec", "--command", "lake env lean CheckAxioms.lean", "--axioms", "propext,Classical.choice,Quot.sound", "--mathlib-rev", "56a005855ea17e0b0958f73ec801ae140b0a1679", "--manifest-sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--non-vacuity", badNonVacuity, "--db", db) == 1) nonVacuousBadRejected++;
     }
     Check("math proof rejects array/string/bool non-vacuity", nonVacuousBadRejected == nonVacuousBad.Length);
-    Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--db", db) == 1);
-    Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--db", db) == 0);
+    Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--cabinet", "cab-main", "--db", db) == 1);
+    Check("math acceptance rejects system bypass", Run("math", "accept", "assertion", "a-f018", "--rationale", "system bypass", "--db", db) == 1);
+    Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--cabinet", "cab-main", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
     Check("math v1 proof version-aware", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "56a005855ea17e0b0958f73ec801ae140b0a1679"));
     Check("sci work add", Run("sci", "work", "add", "w-c007", "--title", "Channel count pilot", "--type", "paper", "--year", "2026", "--db", db) == 0);
@@ -161,6 +174,7 @@ try
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
     Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));
+    Check("sci provider rejects wrong DOI", Run("sci", "provider", "fetch", "snap-provider-wrong-doi", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", wrongDoiFixture, "--db", db) == 1);
     Check("sci provider malformed rejected", Run("sci", "provider", "fetch", "snap-provider-bad-json", "--provider", "crossref", "--id", "x", "--file", badProviderFixture, "--db", db) == 1);
     Check("sci provider store-raw requires rights basis", Run("sci", "provider", "fetch", "snap-provider-no-rights", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--db", db) == 1);
     Check("sci provider store raw explicit", Contains(RunOut("sci", "provider", "fetch", "snap-provider-raw", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--store-raw", "--rights-basis", "public metadata license", "--db", db), "\"raw_stored_in_cas\": true"));
@@ -209,7 +223,7 @@ try
     Check("graph cycle evidenced_by", Run("link", "add", "mg_assertion:a-f018", "evidenced_by", "sci_passage:p-c007", "--db", db) == 0);
     Check("graph cycle assertion revise", Contains(RunOut("math", "assertion", "revise", "a-f018", "--statement", "Two linear channels have exponent 1; legacy m=2 1/(m+1)=1/3 corrected", "--db", db), "\"revision_no\": 2"));
     Check("acceptance revoked by revise", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "\"revoked_at\": \""));
-    Check("stale proof acceptance rejected", Run("math", "accept", "assertion", "a-f018", "--rationale", "stale proof", "--db", db) == 1);
+    Check("stale proof acceptance rejected", Run("math", "accept", "assertion", "a-f018", "--rationale", "stale proof", "--cabinet", "cab-main", "--db", db) == 1);
     Check("graph cycle show revision", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "a-f018-r2"));
     Check("graph cycle link validate", Run("link", "validate", "--db", db) == 0);
     Check("graph cycle replay", Run("event", "replay", "--check", "--db", db) == 0);

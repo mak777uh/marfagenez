@@ -2333,7 +2333,9 @@ public static partial class WorkbenchCli
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
         var version = Convert.ToInt32(Scalar(connection, "PRAGMA user_version"));
-        if (version >= CurrentSchemaVersion) return;
+        if (version > CurrentSchemaVersion)
+            throw new InvalidOperationException($"database schema v{version} is newer than supported v{CurrentSchemaVersion}; refusing to open with an older Workbench");
+        if (version == CurrentSchemaVersion) return;
         using var transaction = BeginWrite(connection);
         if (version < 1) version = 1;
         if (version < 2)
