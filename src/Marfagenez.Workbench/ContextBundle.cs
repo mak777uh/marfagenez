@@ -45,6 +45,12 @@ public static partial class WorkbenchCli
             sci_passages = Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1"),
             sci_stances = Scalar(connection, "SELECT COUNT(*) FROM sci_stance_edge_v1")
         };
+        var conflicts = QueryAll(connection, "SELECT id,src_object_id,rel,dst_object_id,status,rationale FROM object_link WHERE rel='contradicts' ORDER BY created_at", null)
+            .Select(r => new { link_id = r[0], src = r[1], rel = r[2], dst = r[3], status = r[4], rationale = r[5] }).ToList();
+        var nonCurrentFreshness = QueryAll(connection, "SELECT subject_kind,subject_id,state,reason,checked_at FROM freshness_state WHERE state<>'CURRENT' ORDER BY state,subject_kind,subject_id", null)
+            .Select(r => new { subject_kind = r[0], subject_id = r[1], state = r[2], reason = r[3], checked_at = r[4] }).ToList();
+        var auditPending = QueryAll(connection, "SELECT b.audit_id,COUNT(*) FROM audit_block b LEFT JOIN disposition d ON d.block_id=b.id WHERE d.block_id IS NULL GROUP BY b.audit_id ORDER BY b.audit_id", null)
+            .Select(r => new { audit_id = r[0], pending_blocks = r[1] }).ToList();
         var sections = new List<(string Name, string Tier, object? Content)>
         {
             ("identity", "T0", new { bundle_version = 1, cabinet_id = cabinet, role, event_cursor = cursor }),
@@ -54,6 +60,9 @@ public static partial class WorkbenchCli
             ("inbox_unacked", "T1", inbox),
             ("checkpoints", "T1", checkpoints),
             ("graph_v1", "T1", graphV1),
+            ("conflicts", "T1", conflicts),
+            ("freshness_noncurrent", "T1", nonCurrentFreshness),
+            ("audit_pending", "T1", auditPending),
             ("code_map_digest", "T2", mapDigest)
         };
         var enabled = tier == "t0" ? new HashSet<string> { "T0" } : tier == "t1" ? new HashSet<string> { "T0", "T1" } : new HashSet<string> { "T0", "T1", "T2" };
@@ -83,10 +92,14 @@ public static partial class WorkbenchCli
             ["inbox_unacked"] = selected.GetValueOrDefault("inbox_unacked"),
             ["checkpoints"] = selected.GetValueOrDefault("checkpoints"),
             ["graph_v1"] = selected.GetValueOrDefault("graph_v1"),
+            ["conflicts"] = selected.GetValueOrDefault("conflicts"),
+            ["freshness_noncurrent"] = selected.GetValueOrDefault("freshness_noncurrent"),
+            ["audit_pending"] = selected.GetValueOrDefault("audit_pending"),
             ["code_map_digest"] = selected.GetValueOrDefault("code_map_digest"),
             ["sections"] = selected,
             ["omitted_sections"] = omitted,
             ["has_more"] = omitted.Count > 0,
+            ["complete"] = omitted.Count == 0,
             ["token_budget"] = budget,
             ["estimated_tokens"] = used,
             ["limits"] = new { inbox_max = 10, checkpoints_max = 5, token_estimate = "UTF-8 JSON chars / 4; budget is an approximation, not a model tokenizer" }
