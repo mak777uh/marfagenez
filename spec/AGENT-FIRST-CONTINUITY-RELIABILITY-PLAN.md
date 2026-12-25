@@ -136,6 +136,8 @@ Human ↔ Main (native harness)
 
 ### Этап 5 — Dependency/Freshness + G3 + Schema (P1/P2)
 
+- [x] **G3 offline fixtures (раунд 19):** положительные fixtures для OpenAlex/arXiv/DataCite добавлены к Crossref; identity cross-check проверяется в тестах. Live smoke, RightsRecord и source-text passage verification остаются.
+
 1. Разделить Knowledge Graph (supports/refutes/cites/contradicts/mentions) и Dependency Graph (derived_from/depends_on/verified_against/built_from/generated_by).
 2. `dependency_registry`: source/target kind/id/revision/hash, dependency kind, created_by; direct invalidation rules per relation; outbox/queue; idempotent recheck; stale reasons; historical acceptance remains.
 3. Freshness states: `current/stale/unknown/blocked/not_applicable`; `stale != false`; downstream dependents не пересчитываются по cites/mentions/contradicts.

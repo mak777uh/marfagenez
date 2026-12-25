@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 192 Workbench + 60 role + 85 stress = 337 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 195 Workbench + 60 role + 85 stress = 340 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -202,3 +202,8 @@
 
 - В `run.ps1 verify` включены существующие `scripts/verify-harness-broker.ps1` (**238 broker authorization/journal/ledger assertions**) и `scripts/verify-harness-mcp-gateway.ps1` (Windows broker MCP gateway publish/transport tests). Оба проходят на текущем HEAD; это базовый Task Continuity/Broker слой, но ещё не сквозной PoC с реальным DeepSeek Harness worker.
 - Workbench/role/stress счётчик остаётся 192+60+85 = 337; полный verify включает harness broker/gateway.
+
+## Раунд 19 (G3 offline fixtures)
+
+- Добавлены положительные offline fixtures и тесты для OpenAlex, arXiv Atom, DataCite (включая identity cross-check против запрошенного id); теперь все четыре провайдера имеют deterministic positive + negative fixtures (Crossref уже был). Live-smoke для OpenAlex/arXiv/DataCite, RightsRecord, source-text passage verification остаются открытыми.
+- Проверка: 195 Workbench + 60 role + 85 stress = 340 PASS; full verify включает 238 broker + 15 MCP gateway assertions; default DB V1 = 0.
