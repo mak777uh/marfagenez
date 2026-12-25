@@ -288,3 +288,8 @@
 - Добавлен `scripts/verify-proof-artifact-replay.ps1`: читает bundle, вызывает `math proof replay-artifact <sha> --project pilots/def11-organization --db bundle/checker.db`, проверяет `axioms_match: true`.
 - `.github/workflows/windows-ci.yml`: job `lean-proof-export` собирает Workbench, проверяет real def11, экспортирует и загружает artifact `proof-verification-artifact`; job `lean-proof-replay` (needs export) на свежем runner скачивает bundle и запускает replay script. Это внешний перенос verification artifact между runner'ами (CI live-прогон на GitHub не выполнялся в этой сессии; локально export→fresh-process replay прошёл).
 - Локальная проверка export/replay: `export_exit=0`, `replay_exit=0`, artifact sha `ca700fc6ccac6379b24beac4ceca2e4fb3c2e5304eddc3668dbc6a36ca580882`.
+
+## Раунд 35 (live GitHub Actions: исправление elan-init)
+
+- Проверка GitHub Actions API показала: свежие runs на `master` падали на шаге **Install pinned Lean 4.35.0 toolchain** (в обоих job'ах), до самого verify. Причина: workflow вызывал `./elan-init.ps1 -y`, но актуальный elan-init принимает параметр **`-NoPrompt`** (не `-y`). Исправлено в обоих job'ах workflow.
+- Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
