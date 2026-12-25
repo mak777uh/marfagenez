@@ -2,7 +2,7 @@
 
 - **Статус:** `warn`
 - **База:** `C:\MarfagenezData\workbench.db` (schema v13)
-- **События:** 44, seq=44, chain valid=True
+- **События:** 45, seq=45, chain valid=True
 - **Work:** `{}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
@@ -12,7 +12,6 @@
 - **Freshness:** `{}`
 
 ## Открытые цели
-- `g-p4` — P4 — engine-aware lab runner, benchmark and closeout (in_progress, priority 50)
 
 ## Work, ожидающий принятия
 - нет

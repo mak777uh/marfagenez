@@ -1,0 +1,29 @@
+# Normal Contour closeout — 2026-12-25
+
+## Delivered
+
+- **P0 spine:** typed object registry/xref and validation; versioned event envelope (hash v1 legacy/v2 new), actor/aggregate/payload-hash metadata; audit follow-up coverage and close gate; generated `GOAL-QUEUE.md`; work acceptance (`submitted` → `done` + `accepted_at`); freshness contract; health/system brief; provenance intake.
+- **P1 freeze:** frozen `MATHGRAPH-V1.md` and `PUBLICATION-EVIDENCE-GRAPH-V1.md`; Lean 4.35.0 pin; Mathlib v4.35.0 cache check; DEF-11 core proof (`leanchecker`, axioms `[propext, Quot.sound]`); F-018/F-013 Mathlib proofs (axioms `[propext, Classical.choice, Quot.sound]`); corrected C-007 arithmetic; L-042 rights-limited metadata note.
+- **P2 vertical cycle:** MathGraph/SciGraph V1 tables and commands; acceptance requires checked proof/Main; `Work` vs `WorkVersion` (OpenAlex alias not PK); locator/hash passage verification; citation separate from stance; typed lineage/impact/conflicts; provider metadata adapters with hashed CAS snapshots (Crossref live-smoked for L-042); first canonical test cycle revision; full V1 row-event replay reconstruction; graph digest + backup/restore round-trip.
+- **P3 continuity:** ContextBundle tiers/token budget/explicit `omitted_sections`/`complete`; graph conflicts/freshness/audit-pending sections; cold-start eval 6/6; generated `SYSTEM-BRIEF.md` with drift check; MCP parity for health/brief/context/graph read/audit coverage/work accept.
+- **P4 lab/benchmark:** engine/tool/protocol/env/seeds/input-hash metadata per run; timeout cancellation and resource profiles retained; coding-agent continuity benchmark preregistered with anti-Goodhart protocol.
+
+## Verification evidence
+
+- `./run.ps1 verify` → **exit 0**.
+- **158 Workbench + 60 role + 85 stress = 303 PASS**.
+- `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
+- Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
+- Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).
+
+## Explicit boundaries / deferred follow-ups
+
+- **Europe PMC / OpenCitations:** intentionally not enabled until benchmark coverage is measured (P4.2). Current adapters cover OpenAlex/Crossref/arXiv/DataCite metadata only; Crossref live smoke passed, other providers are implemented but not all live-smoked. Retraction/correction-driven automatic stale propagation is not claimed complete.
+- **External harness/ACP conformance:** deferred until after the single-agent phase; explicitly not a gate for this contour (P4.4).
+- **Coding-agent continuity benchmark:** preregistered (`evals/coding-agent-continuity-prereg.md`); scored multi-seed model runs are follow-ups, not claimed results.
+- **Legacy v0 tables:** `math_node`/`publication_work` remain read-only legacy inputs and are not reconstructed by V1 event replay; no 1644-node bulk import was performed.
+- **Rights:** no unlicensed full-text PDF/body was introduced; L-042 is metadata/WorkVersion/snapshot only in the selected importer.
+
+## Goal-queue state
+
+After this closeout the contour goals P0–P4 are recorded done in the DB; `GOAL-QUEUE.md` is the generated projection. Future provider/benchmark/external-harness work is a new cycle, not hidden inside this one.

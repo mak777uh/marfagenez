@@ -17,6 +17,6 @@
 | g-p3 | P3 — ContextBundle, cold-start eval, system brief and docs sync | contour | 40 | done | ["g-p2"] | spec/NORMAL-CONTOUR-PLAN.md#p3 |
 | g-c7 | C7 — Scientific/Publication graph from first principles | contour | 45 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c7 |
 | g-c8 | C8 — laboratory runner and resource selection | contour | 50 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c8 |
-| g-p4 | P4 — engine-aware lab runner, benchmark and closeout | contour | 50 | in_progress | ["g-p3"] | spec/NORMAL-CONTOUR-PLAN.md#p4 |
+| g-p4 | P4 — engine-aware lab runner, benchmark and closeout | contour | 50 | done | ["g-p3"] | spec/NORMAL-CONTOUR-PLAN.md#p4 |
 | g-c9 | C9 — impact, practical utility and metrics | contour | 60 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c9 |
 | g-c10 | C10 — queue as data and operations | contour | 70 | superseded | ["g-wave0"] | GOAL-QUEUE.md#c10 |
