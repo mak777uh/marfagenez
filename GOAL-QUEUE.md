@@ -79,7 +79,7 @@
 
 **DEC-0019:** старый граф и его формат не переносим и не считаем каноническими. `marfagenez1` — справочный источник; перенос данных начинается только после проектирования и фиксации нового формата.
 
-- [ ] **C6.0 Design MathGraph v1 from first principles:** узлы/рёбра/оси статусов/views/provenance; не наследовать старую схему; сравнить старые форматы только как справочные; заморозить спецификацию до заполнения.
+- [ ] **C6.0 Design MathGraph v1 from first principles:** узлы/рёбра/оси статусов/views/provenance; не наследовать старую схему; сравнить старые форматы только как справочные; заморозить спецификацию до заполнения. Вопросы для решения владельца: [spec/GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md).
 - [ ] **C6.1 Селективное отображение источников** после фиксации v1: определения/claims/FORMULA-доки/Lean-указатели/evidence — только выбранные источники, с provenance; `nodes.jsonl`/`graph.json` — cross-check, не истина; `migrate.py` не запускать.
 - [ ] **C6.2 Views/CLI:** `math list|show|depends|impact|evidence|gaps|delta`; раздельные оси; candidate→accepted; import never raises status; duplicate/conflict.
 - [ ] **C6.3 Lean-пилот:** стабильная Lean 4 + mathlib (сейчас Lean 4.33.1/elan 4.5.0/Lake 5.0.0; зафиксировать совместимую версию); `#print axioms`, non-vacuity, replay; `lean_checked` только после re-verify.
@@ -90,7 +90,7 @@
 
 **DEC-0019:** научный граф тоже создаём с нуля; `recovered-historical-intake`/`literature-schema.json` — справочный материал, не обязательный формат.
 
-- [ ] **C7.0 Design Scientific/Publication Evidence Graph v1 from first principles:** сущности/связи/оси/views/provenance; заморозить до наполнения; решить, что именно нужно для научных результатов.
+- [ ] **C7.0 Design Scientific/Publication Evidence Graph v1 from first principles:** сущности/связи/оси/views/provenance; заморозить до наполнения; решить, что именно нужно для научных результатов. Вопросы: [spec/GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md).
 - [ ] **C7.1 Provider adapters:** OpenAlex, Crossref, arXiv, DataCite (сначала); Europe PMC/OpenCitations позже; rate-limit/backoff/Retry-After; raw snapshots в CAS; лицензии/бюджет.
 - [ ] **C7.2 Импорт в новый формат:** Work/WorkVersion/Author/Venue/Citation/Dataset/Software/ProviderSnapshot/EvidencePassage; старую схему не считать каноном.
 - [ ] **C7.3** Stance edges: supports/refutes/uses/defines/mentions + quote/locator/hash/decision_delta; citation ≠ support; accepted only with provenance; orphan/quarantine.

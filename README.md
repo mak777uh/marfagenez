@@ -6,6 +6,8 @@
 
 Начните с `AGENTS.md`, `KERNEL.md`, `ADR/0001-platform.md` и `ARCHITECTURE-PLAN.md`. Проверка репозитория: `pwsh ./run.ps1 verify`. Проверка готовности локальной среды: `pwsh ./run.ps1 doctor`. Code Intelligence CLI: `code inventory`, `code status`, `code files`, `code symbols`, `code calls`, `code references` and `code coverage` are read-only; `code index` is operator/kernel-only and writes the separate SQLite index. Examples: `pwsh ./run.ps1 code symbols --workspace <path> --contains CSharpIndexer --kind NamedType`, `pwsh ./run.ps1 code calls --workspace <path> --symbol Scan`, `pwsh ./run.ps1 code references --workspace <path> --symbol CSharpIndexer`, `pwsh ./run.ps1 code coverage --workspace <path>`. Read-only stdio MCP for native harnesses: `pwsh ./run.ps1 code mcp --workspace <absolute-local-path>` (requires an existing index; no index/rebuild tool is exposed).
 
+Открытые вопросы по проектированию MathGraph и Scientific/Publication–Evidence Graph (все неясности, ссылки на контур и legacy-графы): [spec/GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md).
+
 `marfagenez1/` — read-only archive: не запускайте оттуда runtime, скрипты или workflow. Новые case cards и импорты должны ссылаться на архивные данные через SHA/provenance.
 
 Первичная локальная инвентаризация установленных native harnesses (H0 discovery, только чтение):
@@ -48,4 +50,4 @@ pwsh ./run.ps1 mzf experiment run <plan-id> --command <executable> --args-json '
 pwsh ./run.ps1 mzf mcp --cabinet CABINET
 ```
 
-Мутации требуют явного actor: `--cabinet CABINET` (роль кабинета) либо `--system` / `MZF_ACTOR=system` для bootstrap/операторских вызовов. Read-only MCP stdio сейчас покрывает capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify; mutating MCP tools ещё в очереди C2.1b.
+Мутации требуют явного actor: `--cabinet CABINET` (роль кабинета) либо `--system` / `MZF_ACTOR=system` для bootstrap/операторских вызовов. `mzf mcp` покрывает read-only tools (capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify) и mutating tools для bound-cabinet (work claim/heartbeat/finish, msg send/ack, artifact put, checkpoint add).
