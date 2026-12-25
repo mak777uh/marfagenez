@@ -112,7 +112,7 @@ public static partial class WorkbenchCli
         var graphTables = new[]
         {
             "math_concept_v1", "math_assertion_v1", "math_assertion_revision_v1", "math_definition_v1",
-            "math_proof_v1", "math_acceptance_v1", "math_verification_v1", "sci_work_v1", "sci_work_version_v1",
+            "math_proof_v1", "math_acceptance_v1", "math_verification_v1", "math_formalization_v1", "sci_work_v1", "sci_work_version_v1",
             "sci_provider_snapshot_v1", "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1"
         };
         var replayedRows = graphTables.ToDictionary(table => table, _ => new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal));

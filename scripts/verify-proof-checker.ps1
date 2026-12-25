@@ -47,6 +47,11 @@ try {
     if ($verify.Output -notmatch '"exit_code"\s*:\s*0' -or $verify.Output -notmatch '"recheck_exit_code"\s*:\s*0') {
         throw "real Lean checker did not report success: $($verify.Output)"
     }
+    Invoke-Mzf @('math', 'formalization', 'add', 'f-def11', '--assertion', 'a-def11',
+        '--formal-statement', 'Organization theorem (DEF-11 core pilot)', '--module', 'Organization',
+        '--declaration', 'Medium.COT.organization_iff_organizationB', '--mapping-kind', 'proves') | Out-Null
+    Invoke-Mzf @('math', 'formalization', 'review', 'f-def11', '--status', 'approved',
+        '--rationale', 'checked formalization binding for def11', '--cabinet', 'cab-main') | Out-Null
     $accept = Invoke-Mzf @('math', 'accept', 'assertion', 'a-def11', '--rationale', 'kernel verified def11', '--cabinet', 'cab-main')
     if ($accept.Output -notmatch '"verification_sha256"') {
         # The accept output is intentionally compact; the show query is the authoritative check.

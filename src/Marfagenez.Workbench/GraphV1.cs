@@ -320,6 +320,18 @@ public static partial class WorkbenchCli
                 if (verifiedProof is null)
                     throw new InvalidOperationException("assertion acceptance requires a kernel-verified ProofRecord artifact for this exact revision (run: math proof verify)");
                 acceptanceVerificationSha = FindVerificationArtifact(connection, Convert.ToString(verifiedProof[14])!, acceptedRevision, acceptedContentHash);
+                var verifiedMeta = QuerySingle(connection, "SELECT module,declaration FROM math_verification_v1 WHERE artifact_sha256=@sha", cmd => cmd.Parameters.AddWithValue("@sha", acceptanceVerificationSha!))
+                    ?? throw new InvalidOperationException("verification artifact row missing");
+                var formalizationCount = Scalar(connection, "SELECT COUNT(*) FROM math_formalization_v1 WHERE assertion_id=@id AND assertion_revision=@rev AND assertion_content_sha256=@hash AND module=@module AND declaration=@decl AND review_status='approved'", cmd =>
+                {
+                    cmd.Parameters.AddWithValue("@id", objectId);
+                    cmd.Parameters.AddWithValue("@rev", acceptedRevision!);
+                    cmd.Parameters.AddWithValue("@hash", acceptedContentHash!);
+                    cmd.Parameters.AddWithValue("@module", Convert.ToString(verifiedMeta[0])!);
+                    cmd.Parameters.AddWithValue("@decl", Convert.ToString(verifiedMeta[1])!);
+                });
+                if (formalizationCount == 0)
+                    throw new InvalidOperationException("assertion acceptance requires an approved FormalizationRecord binding natural-language assertion -> formal module/declaration for this exact revision");
             }
         }
         if (objectKind == "proof")

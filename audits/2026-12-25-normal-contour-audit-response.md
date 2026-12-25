@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 183 Workbench + 60 role + 85 stress = 328 PASS; реальный Lean 4.35.0 checker на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 186 Workbench + 60 role + 85 stress = 331 PASS; реальный Lean 4.35.0 checker + FormalizationRecord на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -150,3 +150,10 @@
 - `math accept assertion/proof` теперь **требует** verification artifact: для assertion — совпадающий по revision/content hash proof, для proof — verification с artifact SHA; artifact проверяется в CAS по SHA-256. `--system`/env bypass acceptance остаётся запрещён.
 - Workbench tests используют реальный pinned Lean 4.35.0 на `pilots/def11-organization` (183 checks); dedicated `scripts/verify-proof-checker.ps1` проверяет positive artifact-backed acceptance и negative acceptance-before-verification. Workflow `windows-ci.yml` устанавливает elan/Lean 4.35.0 перед `run.ps1 verify`.
 - **Остаётся в G1 (не заявляется done):** FormalizationRecord (NL → formal model → Lean declaration), отдельная waiver-authority таблица/review, независимый от PATH/trusted checker worker, проверка многомодульных/Mathlib-проектов, отдельный CI job/плановое воспроизведение artifact; в основном DB V1-строки всё ещё 0.
+
+## Раунд 10 (FormalizationRecord)
+
+- Schema v16: добавлена `math_formalization_v1` (assertion/revision/content hash, formal_statement, module, declaration, mapping_kind `proves|proves_under_assumptions|weaker_case|adjacent_model`, assumptions_json, candidate/approved/rejected, reviewer/rationale). Таблица входит в row-events/replay/graph digest.
+- Команды `math formalization add` (mathematician) и `math formalization review --status approved|rejected` (main cabinet). Acceptance теоремы теперь требует **approved FormalizationRecord**, точно совпадающий с module/declaration проверенного VerificationArtifact и текущей revision/content hash; без него — отказ (`math acceptance requires approved formalization`).
+- Real `def11` script обновлён: proof verify → formalization add/review → accept; Workbench tests: 186 checks; total 331 PASS.
+- Остаётся в G1: отдельная waiver-authority/review таблица, trusted checker worker вне PATH, многомодульный/Mathlib verification, отдельный CI artifact replay; FormalizationRecord пока проверяет структурную привязку, а не содержательную корректность формализации (это внешний/научный аудит).

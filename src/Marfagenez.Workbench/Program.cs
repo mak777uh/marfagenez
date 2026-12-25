@@ -1449,6 +1449,7 @@ public static partial class WorkbenchCli
             "concept" => MathConceptCommand(connection, args.Skip(1).ToList(), options),
             "assertion" => MathAssertionCommand(connection, args.Skip(1).ToList(), options),
             "definition" => MathDefinitionCommand(connection, args.Skip(1).ToList(), options),
+            "formalization" => MathFormalizationCommand(connection, args.Skip(1).ToList(), options),
             "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
             "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
             "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
@@ -2328,7 +2329,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 15;
+    private const int CurrentSchemaVersion = 16;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2603,6 +2604,32 @@ public static partial class WorkbenchCli
             }
             AddColumnIfMissing(connection, transaction, "math_acceptance_v1", "verification_sha256", "TEXT");
             version = 15;
+        }
+        if (version < 16)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS math_formalization_v1(
+                        formalization_id TEXT PRIMARY KEY,
+                        assertion_id TEXT NOT NULL REFERENCES math_assertion_v1(assertion_id),
+                        assertion_revision INTEGER NOT NULL,
+                        assertion_content_sha256 TEXT NOT NULL,
+                        formal_statement TEXT NOT NULL,
+                        module TEXT NOT NULL,
+                        declaration TEXT NOT NULL,
+                        mapping_kind TEXT NOT NULL CHECK(mapping_kind IN ('proves','proves_under_assumptions','weaker_case','adjacent_model')),
+                        assumptions_json TEXT NOT NULL,
+                        review_status TEXT NOT NULL CHECK(review_status IN ('candidate','approved','rejected')),
+                        reviewer_cabinet TEXT,
+                        rationale TEXT,
+                        created_at TEXT NOT NULL,
+                        reviewed_at TEXT);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 16;
         }
         using (var cmd = connection.CreateCommand())
         {
