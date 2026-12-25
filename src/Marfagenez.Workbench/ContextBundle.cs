@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
 namespace Marfagenez.Workbench;
@@ -28,19 +29,67 @@ public static partial class WorkbenchCli
         object? mapDigest = null;
         if (options.TryGetValue("workspace", out var workspace) && !string.IsNullOrWhiteSpace(workspace))
             mapDigest = BuildMapDigest(workspace, 10);
-        var payload = new
+        var tier = (options.GetValueOrDefault("tier") ?? "full").ToLowerInvariant();
+        if (tier is not ("t0" or "t1" or "full")) throw new ArgumentException("--tier must be t0|t1|full");
+        var budget = 4000;
+        if (options.TryGetValue("token-budget", out var rawBudget) && (!int.TryParse(rawBudget, out budget) || budget < 1))
+            throw new ArgumentException("--token-budget must be a positive integer");
+        var projectGoal = ProjectGoal(connection);
+        var graphV1 = new
         {
-            ok = true,
-            cabinet_id = cabinet,
-            role,
-            event_cursor = cursor,
-            project_goal = ProjectGoal(connection),
-            open_goals = openGoals,
-            work_items = workItems,
-            inbox_unacked = inbox,
-            checkpoints,
-            code_map_digest = mapDigest,
-            limits = new { inbox_max = 10, checkpoints_max = 5, note = "derived bundle; code_map_digest is present only when --workspace was supplied; freshness is a git working-tree heuristic" }
+            math_concepts = Scalar(connection, "SELECT COUNT(*) FROM math_concept_v1"),
+            math_assertions = Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1"),
+            math_proofs = Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1"),
+            math_acceptances = Scalar(connection, "SELECT COUNT(*) FROM math_acceptance_v1"),
+            sci_works = Scalar(connection, "SELECT COUNT(*) FROM sci_work_v1"),
+            sci_passages = Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1"),
+            sci_stances = Scalar(connection, "SELECT COUNT(*) FROM sci_stance_edge_v1")
+        };
+        var sections = new List<(string Name, string Tier, object? Content)>
+        {
+            ("identity", "T0", new { bundle_version = 1, cabinet_id = cabinet, role, event_cursor = cursor }),
+            ("project_goal", "T0", projectGoal),
+            ("open_goals", "T1", openGoals),
+            ("work_items", "T1", workItems),
+            ("inbox_unacked", "T1", inbox),
+            ("checkpoints", "T1", checkpoints),
+            ("graph_v1", "T1", graphV1),
+            ("code_map_digest", "T2", mapDigest)
+        };
+        var enabled = tier == "t0" ? new HashSet<string> { "T0" } : tier == "t1" ? new HashSet<string> { "T0", "T1" } : new HashSet<string> { "T0", "T1", "T2" };
+        var selected = new Dictionary<string, object?>();
+        var omitted = new List<string>();
+        var used = 0;
+        foreach (var section in sections)
+        {
+            if (!enabled.Contains(section.Tier)) { omitted.Add(section.Name); continue; }
+            if (section.Content is null && section.Name == "code_map_digest") continue;
+            var tokens = (JsonSerializer.Serialize(section.Content).Length + 3) / 4;
+            if (used + tokens > budget) { omitted.Add(section.Name); continue; }
+            selected[section.Name] = section.Content;
+            used += tokens;
+        }
+        var payload = new Dictionary<string, object?>
+        {
+            ["ok"] = true,
+            ["bundle_version"] = 1,
+            ["tier"] = tier,
+            ["cabinet_id"] = cabinet,
+            ["role"] = role,
+            ["event_cursor"] = cursor,
+            ["project_goal"] = projectGoal,
+            ["open_goals"] = selected.GetValueOrDefault("open_goals"),
+            ["work_items"] = selected.GetValueOrDefault("work_items"),
+            ["inbox_unacked"] = selected.GetValueOrDefault("inbox_unacked"),
+            ["checkpoints"] = selected.GetValueOrDefault("checkpoints"),
+            ["graph_v1"] = selected.GetValueOrDefault("graph_v1"),
+            ["code_map_digest"] = selected.GetValueOrDefault("code_map_digest"),
+            ["sections"] = selected,
+            ["omitted_sections"] = omitted,
+            ["has_more"] = omitted.Count > 0,
+            ["token_budget"] = budget,
+            ["estimated_tokens"] = used,
+            ["limits"] = new { inbox_max = 10, checkpoints_max = 5, token_estimate = "UTF-8 JSON chars / 4; budget is an approximation, not a model tokenizer" }
         };
         WriteJson(payload);
         return 0;
