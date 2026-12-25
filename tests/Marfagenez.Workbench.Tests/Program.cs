@@ -8,6 +8,8 @@ var auditFile = Path.Combine(root, "mini-audit.md");
 File.WriteAllText(auditFile, "# Mini audit\n\n- First substantive claim.\n- Second substantive claim.\n");
 var fenceAuditFile = Path.Combine(root, "fence-audit.md");
 File.WriteAllText(fenceAuditFile, "# Fence audit\n\nParagraph outside fence.\n\n```\nthis is not an audit block\n```\n\n- List item outside fence.\n");
+var crossrefFixture = Path.Combine(root, "crossref-fixture.json");
+File.WriteAllText(crossrefFixture, "{\"message\":{\"title\":[\"Chemical Organisation Theory\"],\"DOI\":\"10.1007/s11538-006-9130-8\",\"URL\":\"https://doi.org/10.1007/s11538-006-9130-8\",\"container-title\":[\"Bulletin of Mathematical Biology\"],\"issued\":{\"date-parts\":[[2007,4,18]]}}}");
 
 var passed = 0;
 try
@@ -128,6 +130,8 @@ try
     Check("health backup age", Contains(RunOut("health", "--db", db), "\"backup_age_hours\":") && !Contains(RunOut("health", "--db", db), "\"backup_age_hours\": null"));
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
     Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 1"));
+    Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
+    Check("sci provider invalid rejected", Run("sci", "provider", "fetch", "snap-provider-bad", "--provider", "nope", "--id", "x", "--file", crossrefFixture, "--db", db) == 1);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));

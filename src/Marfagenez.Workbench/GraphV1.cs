@@ -297,6 +297,7 @@ public static partial class WorkbenchCli
             "passage" => SciPassageCommand(connection, args.Skip(1).ToList(), options),
             "stance" => SciStanceCommand(connection, args.Skip(1).ToList(), options),
             "citation" => SciCitationCommand(connection, args.Skip(1).ToList(), options),
+            "provider" => SciProviderCommand(connection, args.Skip(1).ToList(), options),
             "list" => SciList(connection, options),
             "show" => SciShow(connection, args.Skip(1).ToList()),
             _ => Unknown("sci " + args[0])
