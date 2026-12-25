@@ -192,3 +192,8 @@
 
 - `context-bundle --section <name>` возвращает выбранную секцию (например, decisions или events_since) с явным `requested_section` и обычным token-budget/omitted_sections; добавлен тест `context bundle section fetch`.
 - Проверка: 192 Workbench + 60 role + 85 stress = 337 PASS; реальный Lean checker PASS; cold-start eval 6/6; default DB V1 = 0.
+
+## Раунд 17 (очередь после G1-MVP)
+
+- В main DB цель `g-g1` отмечена `done`; добавлена follow-up цель `g-g1-mathlib` (Mathlib/multi-module verification и artifact replay CI, priority 25).
+- `goal next` теперь возвращает `g-task-continuity` (priority 15), затем `g-g2`/`g-g3`/`g-g1-mathlib`; `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы и проходят drift-check.
