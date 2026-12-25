@@ -378,3 +378,7 @@
 ## Раунд 53 (live CI на текущем HEAD)
 
 - Live GitHub Actions run **51783135798** на commit `cc43b36872a8f130dfd0a35af8202b6d17f404d6` (math waiver show): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success. Локальный полный verify на этом HEAD также прошёл (219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+
+## Раунд 54 (event list type filter)
+
+- `event list` получил `--type TYPE` фильтр (case-insensitive) в дополнение к `--after`/`--limit`; тест `event catch-up after cursor` расширен проверкой type filter. Счётчик остаётся 219 Workbench + 60 role + 85 stress = 364 PASS.

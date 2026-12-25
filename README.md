@@ -109,3 +109,4 @@ pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
 
 **Пояснение к разделу:** это краткое описание для людей, а не юридическая консультация. Юридически обязательные условия задаются файлами [`LICENSE`](LICENSE) и [`NOTICE-ACCESS-RESTRICTIONS.md`](NOTICE-ACCESS-RESTRICTIONS.md); применимое законодательство сохраняет силу. Ограничение действует, пока владелец явно не отменит или не уточнит его.
 
+

@@ -175,7 +175,7 @@ try
     Check("main can edit goals", Contains(RunOut("bootstrap", "--role", "main", "--db", db), "\"can_edit_goals\": true"));
     Check("decision add", Contains(RunOut("decision", "add", "Use universal adapter", "--rationale", "owner decision", "--db", db), "Use universal adapter"));
     Check("decision event", Contains(RunOut("event", "list", "--db", db), "decision.added"));
-    Check("event catch-up after cursor", RunOut("event", "list", "--after", "999999", "--db", db).Trim() == "[]");
+    Check("event catch-up after cursor", RunOut("event", "list", "--after", "999999", "--db", db).Trim() == "[]" && Contains(RunOut("event", "list", "--type", "decision.added", "--db", db), "decision.added") && !Contains(RunOut("event", "list", "--type", "decision.added", "--db", db), "\"type\": \"audit.closed\""));
     Check("decision list", Contains(RunOut("decision", "list", "--db", db), "Use universal adapter"));
     Check("audit ingest", Contains(RunOut("audit", "ingest", auditFile, "--id", "testaudit", "--db", db), "\"blocks\": 2"));
     Check("audit ingest skips code fences", Contains(RunOut("audit", "ingest", fenceAuditFile, "--id", "fenceaudit", "--db", db), "\"blocks\": 2"));
