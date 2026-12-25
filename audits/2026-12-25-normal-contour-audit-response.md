@@ -267,3 +267,8 @@
 
 - Добавлена команда `event validate`: проверяет все события; для `graph.v1.row` требуются string table/key, непустой columns (имена колонок), row той же арности, positive integer schema_version; для `object.link.added` — string id/src/rel/dst. Legacy positional envelope без columns даёт ошибку; возвращает `{ok, events, graph_v1_rows, object_links, errors[]}` и exit 1 при ошибках.
 - Тест `event envelope validate` PASS; проверка: 212 Workbench + 60 role + 85 stress = 357 PASS.
+
+## Раунд 31 (ACP transport baseline в verify)
+
+- В `run.ps1 verify` включён `scripts/verify-harness-acp.ps1`: **111 first-party ACP v1 process transport assertions** (Windows process launcher/job/session transport; один AppContainer loopback probe честно помечен INCONCLUSIVE_TIMEOUT, не считается policy denial). Exit 0 на текущем HEAD.
+- Это расширяет автоматическую проверку native harness transport, но по-прежнему не является end-to-end ACP PoC с реальным DeepSeek Harness worker.
