@@ -272,3 +272,7 @@
 
 - В `run.ps1 verify` включён `scripts/verify-harness-acp.ps1`: **111 first-party ACP v1 process transport assertions** (Windows process launcher/job/session transport; один AppContainer loopback probe честно помечен INCONCLUSIVE_TIMEOUT, не считается policy denial). Exit 0 на текущем HEAD.
 - Это расширяет автоматическую проверку native harness transport, но по-прежнему не является end-to-end ACP PoC с реальным DeepSeek Harness worker.
+
+## Раунд 32 (отдельный Lean artifact-replay job)
+
+- В `.github/workflows/windows-ci.yml` добавлен отдельный job `lean-proof-replay` (checkout, .NET 10, elan/pinned Lean 4.35.0, `scripts/verify-proof-checker.ps1`), независимый от основного `windows-contract` verify job. Это отдельная CI-проверка реального Lean proof checker + artifact-bound acceptance; полный внешний replay сохранённого artifact на другом runner/из архива пока не заявляется.
