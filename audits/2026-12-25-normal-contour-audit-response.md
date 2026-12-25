@@ -365,3 +365,7 @@
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
 - Проверка: 215 Workbench + 60 role + 85 stress = 360 PASS.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
+
+## Раунд 50 (live CI после ACP fix)
+
+- Live GitHub Actions run **51782313636** на commit `e3e4c95343994c2aa3581684c32190d6670fc795`: **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — все success. Это подтверждает исправление ACP startup race и полный verify на GitHub Windows runner.
