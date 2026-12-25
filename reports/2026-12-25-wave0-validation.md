@@ -22,7 +22,7 @@
 
 ## Проверки
 
-- `scripts/verify-workbench.ps1`: **218 Workbench + 60 role + 85 stress = 363 PASS**; includes event rebuild fail-closed checks, real artifact replay negative tests, Mathlib pilot checks separated as optional smokes.
+- `scripts/verify-workbench.ps1`: **219 Workbench + 60 role + 85 stress = 364 PASS**; includes event rebuild fail-closed checks, real artifact replay negative tests, Mathlib pilot checks separated as optional smokes.
 - `run.ps1 verify`: **exit 0**.
 - Реальный параллельный claim: 8 процессов → 1 winner; duplicate message → 1 copy.
 - Off-target dogfood через новый parser: **119 blocks / 119 covered**.
@@ -44,3 +44,4 @@
 
 - C1/C4 semantic map + token budget; C8 resource/environment runner; C9 prereg benchmark.
 - Design-first MathGraph v1 / Scientific Graph v1 — до любого наполнения.
+

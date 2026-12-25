@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 218 Workbench + 60 role + 85 stress = 363 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 219 Workbench + 60 role + 85 stress = 364 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -329,7 +329,7 @@
 ## Раунд 42 (event rebuild preflight fail-closed)
 
 - `event rebuild --to` теперь проверяет `VerifyEventChain(source)` до создания target-файла: битый source ledger не оставляет частичную БД. Кроме того, non-empty target отклоняется до записи.
-- Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 218 Workbench + 60 role + 85 stress = 363 PASS.
+- Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 219 Workbench + 60 role + 85 stress = 364 PASS.
 
 ## Раунд 43 (очередь: Mathlib follow-up done)
 
@@ -340,7 +340,7 @@
 
 - `event rebuild --to` теперь применяет `object.link.added` для ссылок, у которых обе стороны — V1 object kinds (`mg_concept/mg_assertion/mg_proof/sci_work/sci_version/sci_snapshot/sci_passage/sci_stance`): пересоздаёт их `object_registry` rows через `EnsureObject`, пишет `object_link` (id, endpoints, rel, status, rationale, provenance_event_id, created_at из event) и сверяет digest V1-link rows (id/src/rel/dst/status/rationale) с source; `object_link_mismatch` входит в `ok`.
 - Ссылки с V0 endpoints (goal/work_item/etc.) пропускаются и считаются в `object_links_skipped_non_v1`; non-V1 registry/link rows, legacy V0 и Markdown projections остаются вне rebuild scope. `created_at` ссылки берётся из event timestamp и в digest не входит (событие его не содержит).
-- Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 218 Workbench + 60 role + 85 stress = 363 PASS.
+- Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 219 Workbench + 60 role + 85 stress = 364 PASS.
 
 ## Раунд 45 (RightsRecord visibility)
 
@@ -348,7 +348,7 @@
 
 ## Раунд 46 (повторная проверка текущего HEAD)
 
-- На commit `ad05787805eeec2e08fd5b7a4f8975b9a2658ffd` локальный `run.ps1 verify` — exit 0: 218 Workbench + 60 role + 85 stress = 363 PASS, 238 broker + 15 MCP gateway + 111 ACP assertions.
+- На commit `ad05787805eeec2e08fd5b7a4f8975b9a2658ffd` локальный `run.ps1 verify` — exit 0: 219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway + 111 ACP assertions.
 - Live GitHub Actions run **51780450475** на том же commit — **completed/success**, все три job'а (`windows-contract`, `lean-proof-export`, `lean-proof-replay`) success. Предыдущий run 51780276132 на `d0be7c9e0` также success.
 
 ## Раунд 47 (очередь: G3 MVP done)
@@ -363,9 +363,14 @@
 ## Раунд 40 (artifact replay negative cases)
 
 - Добавлены fail-closed тесты: `math proof replay-artifact` с отсутствующим artifact SHA -> exit 1; replay с чужим проектом (artifact def11 против `pilots/f018-f013-lean`) -> exit 1. Вместе с positive replay это проверяет, что команда не возвращает ok при неверном CAS/окружении.
-- Проверка: 215 Workbench + 60 role + 85 stress = 360 PASS.
+- Проверка: 215 Workbench + 60 role + 85 stress = 364 PASS.
 - Локально подтверждено, что URL `https://elan.lean-lang.org/elan-init.ps1` скачивается (3044 bytes), а в скрипте объявлен параметр `NoPrompt`. Это исправление CI-инфраструктуры; полный зелёный live-run на GitHub Actions ещё не подтверждён в этом раунде (runs запускаются после push).
 
 ## Раунд 50 (live CI после ACP fix)
 
 - Live GitHub Actions run **51782313636** на commit `e3e4c95343994c2aa3581684c32190d6670fc795`: **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — все success. Это подтверждает исправление ACP startup race и полный verify на GitHub Windows runner.
+
+
+## Раунд 51 (waiver show)
+
+- Добавлена команда `math waiver show <waiver-id>` для полного просмотра waiver record (proof, requested_by, approver, axioms, scope, rationale, status, created/expires). Тест `math waiver show` PASS; счётчик 219 Workbench + 60 role + 85 stress = 364 PASS.

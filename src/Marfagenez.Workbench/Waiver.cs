@@ -13,6 +13,18 @@ public static partial class WorkbenchCli
             WriteJson(rows.Select(r => new { waiver_id = r[0], proof_id = r[1], requested_by = r[2], approver = r[3], axioms = r[4], scope = r[5], rationale = r[6], status = r[7], created_at = r[8], expires_at = r[9] }).ToList());
             return 0;
         }
+        if (args.Count == 2 && args[0] == "show")
+        {
+            var row = QuerySingle(connection, "SELECT waiver_id,proof_id,requested_by,approver,axioms_json,scope,rationale,status,created_at,expires_at FROM math_waiver_v1 WHERE waiver_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]))
+                ?? throw new ArgumentException("waiver not found: " + args[1]);
+            WriteJson(new
+            {
+                waiver_id = row[0], proof_id = row[1], requested_by = row[2], approver = row[3],
+                axioms = row[4], scope = row[5], rationale = row[6], status = row[7],
+                created_at = row[8], expires_at = row[9]
+            });
+            return 0;
+        }
         if (args.Count == 2 && args[0] == "revoke")
         {
             RequireMainCabinetForAcceptance(connection, options);
@@ -39,7 +51,7 @@ public static partial class WorkbenchCli
             return 0;
         }
         if (args.Count != 2 || args[0] != "add")
-            throw new ArgumentException("usage: math waiver add <waiver-id> --proof PROOF --axioms a,b --scope TEXT --rationale TEXT [--expires-at ISO] | math waiver revoke <waiver-id> | math waiver list");
+            throw new ArgumentException("usage: math waiver add <waiver-id> --proof PROOF --axioms a,b --scope TEXT --rationale TEXT [--expires-at ISO] | math waiver revoke <waiver-id> | math waiver show <waiver-id> | math waiver list");
         RequireMainCabinetForAcceptance(connection, options);
         var id = args[1];
         var proofId = options.GetValueOrDefault("proof") ?? throw new ArgumentException("--proof is required");
