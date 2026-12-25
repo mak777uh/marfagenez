@@ -1,41 +1,29 @@
 # Marfagenez — Windows-native research system
 
-Активная система начинается в корне этого репозитория. Весь прежний tracked tree сохранён без переписывания в `marfagenez1/` как исторический snapshot.
+**Marfagenez** — внешний research control plane для долгой научной и инженерной работы агентов. Он не заменяет harness, внутри которого работает агент, и не пытается переписать его внутренний цикл. Он хранит и связывает то, что не должно зависеть от памяти модели: цель, роли и задачи, код-карту, контекст, артефакты, происхождение экспериментов, аудит и графы знаний.
 
-Новая система проектируется и исполняется только на Windows 11 x64. WSL2, Linux VM и Docker Desktop с Linux-контейнерами не входят в этот контур. Единственный управляющий entrypoint — `pwsh ./run.ps1`. Управляющее ядро — C#/.NET 10 LTS и является внешним research control plane, а не agent runtime. Агенты выполняются внутри собственных native harnesses (начальные кандидаты: Codex, DeepSeek Harness, Antigravity CLI, Goose); Marfagenez использует тонкие adapters, task-scoped capabilities и независимую проверку. Научные workers — CPython 3.14; формальный слой — Lean 4 + mathlib; durable state — SQLite + CAS на локальном NTFS. GPU-библиотеки (PyTorch/CUDA/CuPy) — только необязательный профиль под конкретную задачу.
+Активная система находится в корне репозитория (`src/`, `spec/`, `scripts/`, `run.ps1`). Весь прежний tracked tree сохранён без переписывания в [`marfagenez1/`](marfagenez1/) как исторический snapshot. [`recovered-historical-intake/`](recovered-historical-intake/) — preservation quarantine, а не активный execution root.
 
-Начните с `AGENTS.md`, `KERNEL.md`, `ADR/0001-platform.md` и `ARCHITECTURE-PLAN.md`. Проверка репозитория: `pwsh ./run.ps1 verify`. Проверка готовности локальной среды: `pwsh ./run.ps1 doctor`. Code Intelligence CLI: `code inventory`, `code status`, `code files`, `code symbols`, `code calls`, `code references` and `code coverage` are read-only; `code index` is operator/kernel-only and writes the separate SQLite index. Examples: `pwsh ./run.ps1 code symbols --workspace <path> --contains CSharpIndexer --kind NamedType`, `pwsh ./run.ps1 code calls --workspace <path> --symbol Scan`, `pwsh ./run.ps1 code references --workspace <path> --symbol CSharpIndexer`, `pwsh ./run.ps1 code coverage --workspace <path>`. Read-only stdio MCP for native harnesses: `pwsh ./run.ps1 code mcp --workspace <absolute-local-path>` (requires an existing index; no index/rebuild tool is exposed).
+## Как устроен контур
 
-Открытые вопросы по проектированию MathGraph и Scientific/Publication–Evidence Graph (все неясности, ссылки на контур и legacy-графы): [spec/GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md).
+- **Платформа:** только Windows 11 x64 + PowerShell 7. WSL2, Linux VM и Docker Desktop с Linux-контейнерами не входят в контур. Единственный управляющий entrypoint — `pwsh ./run.ps1`.
+- **Ядро:** C#/.NET 10 LTS, SQLite и CAS на локальном NTFS. Ядро — внешний research control plane, а не agent runtime.
+- **Агенты:** выполняются в собственных native harnesses; Marfagenez использует тонкие adapters, task-scoped capabilities и независимую проверку. Сейчас active phase — одна DSH-сессия Main; роли предоставляются кабинетами и `mzf` CLI/MCP. Внешние harnesses и субагенты подключаются позже.
+- **Наука:** научные workers — CPython 3.14; формальный слой — Lean 4 + mathlib; GPU-библиотеки — только необязательный профиль под конкретную задачу.
+- **Графы:** MathGraph и Scientific/Publication–Evidence Graph проектируются с первых принципов. `spec/MATHGRAPH-V0.md` и `spec/PUBLICATION-EVIDENCE-GRAPH-V0.md` — ранние проекты, не замороженный канон; старые графы не переносятся как есть ([DEC-0019](DECISIONS.md), [DEC-0020](DECISIONS.md)).
+- **Научная цель L1–L4 не меняется.** Практическая полезность, математическая корректность и эмпирическое подтверждение остаются разными классами утверждений.
 
-`marfagenez1/` — read-only archive: не запускайте оттуда runtime, скрипты или workflow. Новые case cards и импорты должны ссылаться на архивные данные через SHA/provenance.
-
-Первичная локальная инвентаризация установленных native harnesses (H0 discovery, только чтение):
+## Быстрый старт
 
 ```powershell
-pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
+pwsh ./run.ps1 verify
+pwsh ./run.ps1 doctor
+pwsh ./run.ps1 mzf status
 ```
 
-Команда проверяет только известные алиасы в локальных фиксированных каталогах PATH и стандартные uninstall-записи HKLM/HKCU; записывает локальные пути, SHA-256 и доступные version metadata. Она не запускает harnesses, не вызывает `--version`, не читает их конфиги, credentials, сессии, plugins или skills, не выполняет Authenticode trust/revocation evaluation и не делает сетевых запросов. Имена и uninstall-записи — эвристика: `NOT_FOUND_BY_THIS_DISCOVERY` не доказывает отсутствие продукта. Отчёт может содержать локальные пути; не коммить его в репозиторий. Это только установка/discovery часть H0, не одобрение harness для автономной работы. Документированный список кандидатов и статусы проверки находятся в `harness/registry.json`; он намеренно не содержит установленных версий, локальных путей, профилей или секретов. Реестр проверяется `pwsh ./run.ps1 verify` и не допускает unattended approval до H0–H4.
+Начните с [AGENTS.md](AGENTS.md), [KERNEL.md](KERNEL.md), [DECISIONS.md](DECISIONS.md) и [GOAL-QUEUE.md](GOAL-QUEUE.md). [ARCHITECTURE-PLAN.md](ARCHITECTURE-PLAN.md) оставлен как исторический план; текущая очередь и решения — в `GOAL-QUEUE.md` и `DECISIONS.md`.
 
-Научная цель L1–L4 не меняется. Практическая полезность системы, математическая корректность и эмпирическое подтверждение остаются разными классами утверждений.
-
-Marfagenez строит собственный Code Intelligence Engine на C#/.NET 10 + SQLite: собственные граф, индекс, provenance, CLI и brokered MCP-интерфейс для native harnesses. Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter, SCIP и LSP-проекты — возможные доноры отдельных компонентов/форматов, а не обязательные runtime-зависимости. Каждый заимствованный компонент проходит pinned-source, per-file license, attribution и Windows/accuracy/security gates. См. spec/OWNED-CODE-INTELLIGENCE.md и ADR/0004-owned-code-intelligence.md.
-
-## Лицензия и ограничения использования
-
-Код, контур и научные результаты Marfagenez распространяются на условиях **MIT + NO CLAUDE License (MITNC-1.0)** и дополнительного ограничения доступа из [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — той же модели, что используется в проекте `mak777uh/herness`.
-
-- [LICENSE](LICENSE) — текст MITNC-1.0 с сохранёнными copyright-уведомлениями и Section 2 / NO CLAUDE EXCLUSION;
-- [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — дополнительное ограничение, применяемое к коду, контуру, научным результатам, экспериментам, измерениям, отчётам, датасетам, весам, промптам и конфигурациям; оно не ослабляет MITNC-1.0 и следует за копиями/производными материалами (flow-down).
-
-Ограничение действует до официальной отмены или уточнения владельцем проекта. Это не юридическая консультация; применяются также нормы применимого права.
-
-## Локальные данные
-
-Рабочая БД и CAS по умолчанию: `C:\MarfagenezData\workbench.db` и `C:\MarfagenezData\cas\` (решение владельца 2026-12-25, DEC-0019). Старый каталог `%USERPROFILE%\.marfagenez` оставлен как исторический; его БД скопирована в новый путь. Переопределение: `MARFAGENEZ_HOME`, `MZF_HOME` или `--db`.
-
-## Основные команды контура
+## Основные команды
 
 ```powershell
 pwsh ./run.ps1 verify
@@ -50,4 +38,73 @@ pwsh ./run.ps1 mzf experiment run <plan-id> --command <executable> --args-json '
 pwsh ./run.ps1 mzf mcp --cabinet CABINET
 ```
 
-Мутации требуют явного actor: `--cabinet CABINET` (роль кабинета) либо `--system` / `MZF_ACTOR=system` для bootstrap/операторских вызовов. `mzf mcp` покрывает read-only tools (capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify) и mutating tools для bound-cabinet (work claim/heartbeat/finish, msg send/ack, artifact put, checkpoint add).
+Мутации требуют явного actor: `--cabinet CABINET` (роль кабинета) либо `--system` / `MZF_ACTOR=system` для bootstrap/операторских вызовов. `mzf mcp` предоставляет read-only tools (capabilities, bootstrap, context-bundle, goal list, work list, msg inbox, artifact list, event verify) и mutating tools для bound-cabinet (work claim/heartbeat/finish, msg send/ack, artifact put, checkpoint add).
+
+## Что уже работает
+
+- Workbench: goals, decisions, project goal, кабинеты/роли, WorkItems и attempts, mailbox, checkpoints, events с hash-chain; SQLite + CAS; backup/restore и artifact audit.
+- Context: `mzf context-bundle` и `mzf map-digest` с code-map digest и freshness-эвристикой; явный cursor событий.
+- Code Intelligence: собственный C#/.NET 10 + SQLite индекс и CLI/MCP (см. ниже).
+- Аудит: Audit Ledger с markdown-блоками, disposition history и покрытием.
+- Лаборатория: `mzf experiment run` v0 — реальный процесс, timeout, stdout/stderr в CAS и `run_manifest`.
+- Графы: схема и CLI-заготовки для math/literature; наполнения пока нет — сначала дизайн V1.
+
+Актуальная проверка на 2026-12-25: **234 PASS** (98 Workbench + 57 role + 79 stress), `run.ps1 verify` exit 0. Подробности — в [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md).
+
+## Документы и карта решений
+
+| Тема | Документы |
+|---|---|
+| Старт и правила | [AGENTS.md](AGENTS.md), [KERNEL.md](KERNEL.md), [DECISIONS.md](DECISIONS.md), [GOAL-QUEUE.md](GOAL-QUEUE.md) |
+| Workbench и контракты | [spec/WORKBENCH-V0-CONTRACT.md](spec/WORKBENCH-V0-CONTRACT.md), [EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md](spec/EXPERIMENT-RESOURCE-OPTIMIZATION-CONTRACT.md), [TASK-CONTRACT.md](spec/TASK-CONTRACT.md), [TASK-JOURNAL-CONTRACT.md](spec/TASK-JOURNAL-CONTRACT.md) |
+| Code Intelligence | [spec/CODE-INTELLIGENCE-CONTRACT.md](spec/CODE-INTELLIGENCE-CONTRACT.md), [spec/OWNED-CODE-INTELLIGENCE.md](spec/OWNED-CODE-INTELLIGENCE.md), [ADR/0004-owned-code-intelligence.md](ADR/0004-owned-code-intelligence.md) |
+| Дизайн графов | [GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md), [GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md](spec/GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [MATHGRAPH-V0.md](spec/MATHGRAPH-V0.md), [PUBLICATION-EVIDENCE-GRAPH-V0.md](spec/PUBLICATION-EVIDENCE-GRAPH-V0.md) |
+| Внешний аудит Graph V1 + coherence | [audits/2026-12-25-graph-v1-coherence-audit-brief.md](audits/2026-12-25-graph-v1-coherence-audit-brief.md) |
+| Проверка и отчёты | [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md), [audits/2026-12-25-external-audit-normal-contour-006-intake.md](audits/2026-12-25-external-audit-normal-contour-006-intake.md), [AUDIT-POLICY.md](AUDIT-POLICY.md) |
+
+## Code Intelligence
+
+Marfagenez строит собственный Code Intelligence Engine на C#/.NET 10 + SQLite: граф, индекс, provenance, CLI и MCP-интерфейс. Codebase Memory MCP, SpannerCG, CodeGraph, Tree-sitter, SCIP и LSP-проекты рассматриваются как возможные доноры отдельных компонентов/форматов, а не обязательные runtime-зависимости; каждый заимствованный компонент проходит pinned-source, per-file license, attribution и Windows/accuracy/security gates.
+
+CLI-команды `inventory`, `status`, `files`, `symbols`, `calls`, `references`, `coverage` — read-only. `index` — operator/kernel-only и пишет отдельный SQLite index. Например:
+
+```powershell
+pwsh ./run.ps1 code symbols --workspace <path> --contains CSharpIndexer --kind NamedType
+pwsh ./run.ps1 code calls --workspace <path> --symbol Scan
+pwsh ./run.ps1 code coverage --workspace <path>
+```
+
+`mzf code ...` — alias к тому же Code Intelligence. Read-only stdio MCP:
+
+```powershell
+pwsh ./run.ps1 code mcp --workspace <absolute-local-path>
+```
+
+Для `code mcp` нужен существующий индекс; отдельного index/rebuild MCP-tool нет. См. [spec/CODE-INTELLIGENCE-CONTRACT.md](spec/CODE-INTELLIGENCE-CONTRACT.md).
+
+## Harness discovery (H0)
+
+Первичная локальная инвентаризация установленных native harnesses — только чтение:
+
+```powershell
+pwsh -NoLogo -NoProfile -File ./scripts/inventory-native-harnesses.ps1
+```
+
+Команда проверяет известные алиасы в локальных фиксированных каталогах PATH и стандартные uninstall-записи HKLM/HKCU; записывает локальные пути, SHA-256 и доступные version metadata. Она не запускает harnesses, не вызывает `--version`, не читает их конфиги, credentials, сессии, plugins или skills, не выполняет Authenticode trust/revocation evaluation и не делает сетевых запросов. Имена и uninstall-записи — эвристика: `NOT_FOUND_BY_THIS_DISCOVERY` не доказывает отсутствие продукта. Отчёт может содержать локальные пути; не коммить его. Это только установка/discovery часть H0, не одобрение harness для автономной работы. Список кандидатов и статусы проверки — в [harness/registry.json](harness/registry.json); реестр проверяется `run.ps1 verify` и не допускает unattended approval до H0–H4.
+
+## Legacy archive
+
+[`marfagenez1/`](marfagenez1/) — read-only архив: не запускайте оттуда runtime, скрипты или workflow. Старые графы и статусы не являются каноном (DEC-0019); новые case cards и импорты должны ссылаться на архивные данные через SHA/provenance. [`recovered-historical-intake/`](recovered-historical-intake/) — preservation quarantine, не активный execution root.
+
+## Локальные данные
+
+Рабочая БД и CAS по умолчанию: `C:\MarfagenezData\workbench.db` и `C:\MarfagenezData\cas\` (DEC-0019). Старый каталог `%USERPROFILE%\.marfagenez` оставлен как исторический; его БД скопирована в новый путь. Переопределение: `MARFAGENEZ_HOME`, `MZF_HOME` или `--db`.
+
+## Лицензия и ограничения использования
+
+Код, контур и научные результаты Marfagenez распространяются на условиях **MIT + NO CLAUDE License (MITNC-1.0)** и дополнительного ограничения доступа из [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — той же модели, что используется в проекте `mak777uh/herness`.
+
+- [LICENSE](LICENSE) — текст MITNC-1.0 с сохранёнными copyright-уведомлениями и Section 2 / NO CLAUDE EXCLUSION;
+- [NOTICE-ACCESS-RESTRICTIONS.md](NOTICE-ACCESS-RESTRICTIONS.md) — дополнительное ограничение, применяемое к коду, контуру, научным результатам, экспериментам, измерениям, отчётам, датасетам, весам, промптам и конфигурациям; оно не ослабляет MITNC-1.0 и следует за копиями/производными материалами (flow-down).
+
+**Пояснение к разделу:** это краткое описание для людей, а не юридическая консультация. Юридически обязательные условия задаются файлами [`LICENSE`](LICENSE) и [`NOTICE-ACCESS-RESTRICTIONS.md`](NOTICE-ACCESS-RESTRICTIONS.md); применимое законодательство сохраняет силу. Ограничение действует, пока владелец явно не отменит или не уточнит его.
