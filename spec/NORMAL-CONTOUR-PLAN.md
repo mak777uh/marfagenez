@@ -79,7 +79,7 @@
 
 - [x] **P4.1 Engine-specific runner:** run_manifest records engine/tool_version/protocol/env/seeds/input hashes, outputs JSON preserves them; timeout cancellation/resource profiles reused from v0; Lean/Python metadata paths covered, Verus-specific worker not wired.
 - [ ] **P4.2 Providers later:** Europe PMC/OpenCitations — только после benchmark покрытия; retraction/correction update events → staleness.
-- [ ] **P4.3 Coding-agent continuity/recovery benchmark:** prereg in `evals/` before run; practical utility vs math correctness separated; anti-Goodhart metrics.
+- [x] **P4.3 Coding-agent continuity/recovery benchmark (prereg):** preregistered in [coding-agent-continuity-prereg.md](../evals/coding-agent-continuity-prereg.md) before scored runs; practical recovery separated from mathematical correctness; anti-Goodhart controls fixed. Scored multi-seed runs remain a follow-up, not a completion claim.
 - [ ] **P4.4 External harnesses:** universal adapter conformance after single-agent phase (DEC-0016); not a gate for first cycle.
 
 ---

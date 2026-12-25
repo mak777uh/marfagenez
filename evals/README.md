@@ -5,3 +5,5 @@
 ```powershell
 ./evals/cold-start-recovery.ps1
 ```
+
+- [coding-agent-continuity-prereg.md](coding-agent-continuity-prereg.md) — preregistered design for the next coding-agent continuation/recovery benchmark; practical continuity only, with anti-Goodhart controls and DB-derived ground truth.
