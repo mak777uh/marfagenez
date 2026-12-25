@@ -48,6 +48,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
     private readonly Task _monitorTask;
     private int _disposeStarted;
     private bool _disposed;
+    private volatile bool _mainStarted;
     public string? LastSupervisorError { get; private set; }
 
     private BrokerBackedHarnessGroup(BrokerIdempotencyLedger ledger, BrokerTaskRunDescriptor task, string hostInstanceId)
@@ -104,6 +105,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                         snapshot.NativeSessionId, _hostInstanceId, cancellationToken).ConfigureAwait(false);
                     _actorSessions.Add(_task.MainAgentId, actorSession);
                     _packageSids.Add(_task.MainAgentId, packageSid);
+                    _mainStarted = true;
                     return snapshot;
                 }
                 catch (Exception failure)
@@ -718,7 +720,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                     {
                         // A freshly created group has no actors until StartMainAsync completes.
                         // Do not treat that startup window as end-of-run or as a monitor failure.
-                        if (_actorSessions.Count == 0) continue;
+                        if (!_mainStarted) continue;
                         return;
                     }
                 }
@@ -728,7 +730,7 @@ public sealed class BrokerBackedHarnessGroup : IAsyncDisposable
                 }
                 catch (Exception exception)
                 {
-                    if (_actorSessions.Count == 0 && !cancellationToken.IsCancellationRequested)
+                    if (!_mainStarted && !cancellationToken.IsCancellationRequested)
                     {
                         try { await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false); }
                         catch (OperationCanceledException) { return; }

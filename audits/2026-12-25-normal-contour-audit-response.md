@@ -394,3 +394,7 @@
 ## Раунд 58 (ACP suite снова optional)
 
 - Повторный локальный прогон выявил второй ObjectDisposedException в ACP test (pipeGroup.StartMainAsync после длинной подготовки); startup-monitor fix не устранил всю flakiness. Чтобы deterministic verify не был нестабильным, ACP suite убрана из run.ps1 verify и снова запускается отдельно scripts/verify-harness-acp.ps1 (111 assertions; локально проходит не всегда). Broker/gateway suites остаются в verify. Полный verify после изменения — exit 0 (219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway).
+
+## Раунд 59 (ACP monitor guard усилен)
+
+- Добавлен явный флаг `_mainStarted`: MonitorAsync не вызывает FailClosed для группы, где StartMainAsync ещё ни разу не успешно завершился; это закрывает race даже при пустом/исключительном startup snapshot и не зависит от косвенного `_actorSessions.Count`. Два последовательных запуска `verify-harness-acp.ps1` — PASS (111 assertions), затем ACP suite возвращена в run.ps1 verify; полный verify — exit 0 (219 Workbench + 60 role + 85 stress = 364 PASS, 238 broker + 15 MCP gateway + 111 ACP).
