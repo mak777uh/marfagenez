@@ -120,3 +120,12 @@
 - **N5:** forward schema guard: БД с `user_version` новее поддерживаемой схемы отвергается; test `future schema rejected`.
 - **N2/N4/N6–N10:** backup snapshot fix и дополнения зафиксированы в [AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md](../spec/AGENT-FIRST-CONTINUITY-RELIABILITY-PLAN.md); очередь main DB не менялась без решения владельца.
 - Проверка: 180 Workbench + 60 role + 85 stress = 325 PASS; pilot smoke PASS; cold-start eval 6/6; default DB V1 = 0.
+
+## Раунд 7 (owner-approved production operations)
+
+Владелец разрешил production backup и добавление целей; native harness — **DeepSeek Harness** (текущая среда).
+
+- Backup создан: `C:\MarfagenezData\backups\20261225-112457` (snapshot `workbench.db`, schema v14, database SHA-256 `ca2c5d46f057b61a8103d70d3b9a137525415fa0709cee3d4578878a09c5316e`, 0 artifact rows — V1/научные данные не добавлялись).
+- Orphan CAS `4dd190d5…` не удалён, а перемещён в карантин `C:\MarfagenezData\orphan-quarantine\20261225-112511`; `artifact audit` → 0 orphan, `health` → `ok`, warnings `[]`.
+- В очередь добавлены цели: `g-g1` (priority 10), `g-task-continuity` (15), `g-g2` (20), `g-g3` (30); `goal next` → `g-g1`. `GOAL-QUEUE.md` и `SYSTEM-BRIEF.md` перегенерированы и проходят drift-check.
+- Основная DB V1-таблицы по-прежнему пусты; следующий инженерный фокус — G1-MVP на `def11` в DeepSeek Harness.

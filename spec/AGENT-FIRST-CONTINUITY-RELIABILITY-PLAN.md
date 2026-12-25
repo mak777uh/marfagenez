@@ -73,8 +73,8 @@ Human ↔ Main (native harness)
 - [x] M1 non-vacuity: только JSON-объект с непустым `witness`/`example`.
 - [x] Fixture provenance: `source_mode=fixture`, `http_status=null`, `fixture_sha256`; `--store-raw` требует `--rights-basis`.
 - [x] Environment-aware guard основной БД + fail-closed `msg send`.
-- [ ] **Owner decision:** backup production DB and reconcile orphan CAS separately; не делать автоматически.
-- [ ] Цели/задачи следующего цикла: G1 core-only MVP, G2 fixtures/rebuild, Task Continuity, Goal Frontier — добавить в активную очередь (сейчас `g-p0..g-p4` done и открытых целей нет).
+- [x] **Owner decision:** production DB backed up to `C:\MarfagenezData\backups\20261225-112457`; orphan CAS file moved to `C:\MarfagenezData\orphan-quarantine\20261225-112511` (not deleted); health → `ok`, 0 orphan CAS, 0 V1 rows.
+- [x] Цели следующего цикла добавлены в активную очередь: `g-g1` (priority 10), `g-task-continuity` (15), `g-g2` (20), `g-g3` (30); `goal next` returns `g-g1`.
 
 ### Этап 1 — G1 Real Lean Verification (P0, блокер scientific acceptance)
 
@@ -196,7 +196,7 @@ Human ↔ Main (native harness)
 - **N3 — provider identity / arXiv multi-entry.** Добавлена базовая cross-check identity: Crossref/DataCite DOI, OpenAlex Work/DOI, arXiv entry выбирается по запрошенному id (multi-entry без совпадения — ошибка); negative test `sci provider rejects wrong DOI`. Полные offline positive fixtures и rights records — G3.
 - **N4 — миграции сейчас append-only; v15 rebuild может изменить порядок колонок.** Поэтому canonical event envelope/upcasters и migration fixtures (G2) должны быть сделаны **до** v15 schema hardening; старые позиционные события без `columns` нельзя безопасно маппить после rebuild.
 - **N5 — forward schema guard.** `ApplySchemaMigrations` теперь отказывает, если `PRAGMA user_version` новее поддерживаемой схемы; negative test `future schema rejected` (v999 → отказ).
-- **N6 — пустая очередь целей.** `GOAL-QUEUE.md` не содержит открытых G1/G2/G3/Task Continuity задач; main DB и очередь не изменялись без отдельного решения владельца. Следующий рабочий пакет нужно завести явными целями (g-g1, g-g2, g-g3, continuity) после подтверждения.
+- **N6 — пустая очередь целей (закрыто владельцем).** После разрешения владельца добавлены `g-g1`, `g-task-continuity`, `g-g2`, `g-g3`; `GOAL-QUEUE.md` перегенерирован, `goal next` возвращает `g-g1`.
 - **N7 — `work accept` не резолвит `result_ref`.** Подтверждено как F-22; отложено до первого реального work acceptance, но тогда должно стать блокирующим (artifact/CAS/event resolution).
 - **N8 — freshness.** `CHECK` допускает только CURRENT/STALE/UNKNOWN; нужны BLOCKED/NOT_APPLICABLE с rationale; `event_seq` в `UpsertFreshness` нужно привязать к seq собственного события. Отложено в dependency/freshness слой.
 - **N9 — def11 уже kernel-checked** (Lean 4.35.0, axioms propext/Quot.sound; `leanchecker --fresh`) — это готовый positive fixture для G1-MVP core-only.
