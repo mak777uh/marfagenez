@@ -64,3 +64,9 @@
 3. **Task J / independent semantic review:** role separation is not semantic independence; need cross-model or human-expert review with explicit level, then owner sign-off.
 4. **Other P0/P1 gaps:** zero-axiom constructive fixture; manifest canonical/raw dual hash; waiver/pin stale view/refresh semantics; full actor matrix on every V1 command incl. less common flags; provider snapshot binding; full source-ref/decision-delta validation; `sci conflicts` command; clean Lean build/cache provenance; prompt-injection is policy+fixture, not a general sandbox.
 5. Main DB still has **empty V1 scientific tables**, four open goals, and no accepted scientific record. `g-sci-graph-dod` remains open.
+
+## CI confirmation after push
+
+- GitHub Actions run **51930282987** on code commit 53d169c18e482ad219fb413176de8f06a662dabb: **success** (Windows native contract, Lean proof export and replay all green).
+- Main DB V1 scientific tables remain empty; g-sci-graph-dod remains open pending recovery drill, canary, and independent semantic sign-off.
+
