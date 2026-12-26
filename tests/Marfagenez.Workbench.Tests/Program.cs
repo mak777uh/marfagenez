@@ -304,7 +304,9 @@ try
     var messageSendOutput = RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db);
     Check("message send", Contains(messageSendOutput, "Hello Main"));
     Check("message dedup", Contains(RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db), "\"duplicate\": true"));
-    Check("message idempotency key sender conflict rejected", Run("msg", "send", "cab-math", "Different sender", "--from", "cab-main", "--key", "k1", "--db", db) == 1);
+    var perSenderMessage = RunOut("msg", "send", "cab-math", "Different sender", "--from", "cab-main", "--key", "k1", "--db", db);
+    Check("message idempotency key is per sender", Contains(perSenderMessage, "\"ok\": true") && !Contains(perSenderMessage, "\"duplicate\": true"));
+    Check("message idempotency same sender changed body rejected", Run("msg", "send", "cab-main", "Changed body", "--from", "cab-math", "--key", "k1", "--db", db) == 1);
     Check("message inbox", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
     Check("message unknown recipient rejected", Run("msg", "send", "no-such-cabinet", "x", "--from", "cab-main", "--db", db) == 1);
     Check("bootstrap cabinet inbox", Contains(RunOut("bootstrap", "--cabinet", "cab-main", "--db", db), "Hello Main"));

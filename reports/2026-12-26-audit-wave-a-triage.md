@@ -10,11 +10,11 @@ The independent repository reviews were triaged against the code at `f333a9ebc9a
 4. **ContextBundle silently truncated (review finding 1).** Added `section_meta` with `returned_count`, `total_count`, `has_more` for inbox/checkpoints/decisions/accepted_results/events_since; events_since exposes `next_cursor`; top-level adds `truncated_sections`, `next_event_cursor`, and computes `has_more`/`complete` from both budget omission and SQL truncation. Existing array fields remain backward-compatible.
 5. **Checkpoint ownership (F-08).** `checkpoint add --work-item` now requires a valid work item and only the current owner (running) or Main; foreign cabinets and closed work items are rejected. Summary must be non-empty.
 6. **Message idempotency conflict (F-09, partial).** A duplicate key now returns `{duplicate:true}` only when sender, recipient, body, type and thread all match; a key reused by another message/sender now fails with an explicit conflict. The storage UNIQUE is still global rather than per-sender (schema follow-up remains).
-7. **Regression coverage.** Workbench suite grew from 236 to **247** checks: exact toolchain pin rejection, message key conflict, inbox >10 and events >50 pagination honesty/next cursor, foreign/finished checkpoint rejection.
+7. **Regression coverage.** Workbench suite grew from 236 to **248** checks: exact toolchain pin rejection, message key conflict, inbox >10 and events >50 pagination honesty/next cursor, foreign/finished checkpoint rejection.
 
 ## Verification
 
-- `run.ps1 verify`: **exit 0** — **247 Workbench + 60 role + 85 stress = 392 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**.
+- `run.ps1 verify`: **exit 0** — **248 Workbench + 60 role + 85 stress = 393 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**.
 - `scripts/smoke-role-matrix.ps1`: **37 PASS**.
 - `run.ps1 mzf status` returns clean JSON as its first output after suppressed build diagnostics.
 - Main DB untouched.
@@ -27,4 +27,5 @@ The independent repository reviews were triaged against the code at `f333a9ebc9a
 - **Literature:** persistent locator verification, rights-to-source binding, stance review transition, stale propagation: open.
 - **F-12 restore closure/NTFS, F-13 environment manifest freshness, F-14 formalization authorship/reviewer separation, F-15 axiom/assumption witness, F-16 manifest-derived required list / verify --full:** open.
 - **Message key per-sender migration:** open; current fix only fails closed on cross-sender reuse.
+
 

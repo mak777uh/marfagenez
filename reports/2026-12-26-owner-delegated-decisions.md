@@ -34,3 +34,4 @@ LabRunner is treated as a trusted local runner, not a sandbox. Streaming I/O, en
 2. Message idempotency per-sender schema migration.
 3. Literature persistent locator/rights/review/stale work.
 4. Full Lean/Mathlib verification lane and remaining documentation/manifest freshness.
+

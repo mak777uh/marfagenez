@@ -12,7 +12,7 @@
 
 ## Verification
 
-- Workbench tests: **247**; role scenarios: **60**; stress: **85** = **392 PASS**.
+- Workbench tests: **248**; role scenarios: **60**; stress: **85** = **393 PASS**.
 - `scripts/verify-workbench.ps1` also confirms `GOAL-QUEUE.md` matches the DB projection.
 - Lean pilots: DEF-11 (Lean 4.35.0, `[propext, Quot.sound]`), F-018/F-013 (Mathlib v4.35.0, `[propext, Classical.choice, Quot.sound]`); see [DEF-11 report](2026-12-25-def11-lean-pilot.md) and [F-018/F-013 report](2026-12-25-f018-f013-lean-pilot.md).
 
@@ -21,6 +21,7 @@
 - Provider adapters are metadata-only and store hashed snapshots; no unlicensed PDFs/full text are copied. OpenAlex/arXiv/DataCite paths are implemented, only Crossref was live-smoked.
 - Legacy v0 `math_node`/`publication_work` projections are not reconstructed by the V1 event replay; legacy tables are a separate layer and some legacy CLI commands can still write them (not read-only).
 - Europe PMC/OpenCitations remain disabled pending benchmark coverage; external harnesses remain after the single-agent phase.
+
 
 
 

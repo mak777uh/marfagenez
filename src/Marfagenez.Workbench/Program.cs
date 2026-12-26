@@ -1123,7 +1123,8 @@ public static partial class WorkbenchCli
         if (Scalar(connection, "SELECT COUNT(*) FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[0])) == 0)
             throw new ArgumentException("recipient cabinet not found");
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "m-" + Guid.NewGuid().ToString("N")[..8];
-        var key = options.GetValueOrDefault("key") ?? id;
+        var localKey = options.GetValueOrDefault("key") ?? id;
+        var storedKey = from + "\u001f" + localKey;
         var messageType = options.GetValueOrDefault("type") ?? "message";
         var thread = options.GetValueOrDefault("thread");
         var now = Now();
@@ -1137,13 +1138,15 @@ public static partial class WorkbenchCli
         cmd.Parameters.AddWithValue("@from", from);
         cmd.Parameters.AddWithValue("@to", args[0]);
         cmd.Parameters.AddWithValue("@body", args[1]);
-        cmd.Parameters.AddWithValue("@key", key);
+        cmd.Parameters.AddWithValue("@key", storedKey);
         cmd.Parameters.AddWithValue("@now", now);
         try { cmd.ExecuteNonQuery(); }
         catch (SqliteException exception) when (exception.SqliteErrorCode == 19)
         {
             transaction.Rollback();
-            var existing = QuerySingle(connection, "SELECT id,sender,recipient,body,type,COALESCE(thread,'') FROM message WHERE idempotency_key=@key", cmd => cmd.Parameters.AddWithValue("@key", key));
+            var existing = QuerySingle(connection,
+                "SELECT id,sender,recipient,body,type,COALESCE(thread,'') FROM message WHERE idempotency_key=@stored OR (sender=@from AND instr(idempotency_key, char(31))=0 AND idempotency_key=@local) ORDER BY CASE WHEN idempotency_key=@stored THEN 0 ELSE 1 END LIMIT 1",
+                cmd => { cmd.Parameters.AddWithValue("@stored", storedKey); cmd.Parameters.AddWithValue("@from", from); cmd.Parameters.AddWithValue("@local", localKey); });
             if (existing is not null &&
                 string.Equals(Convert.ToString(existing[1]), from, StringComparison.Ordinal) &&
                 string.Equals(Convert.ToString(existing[2]), args[0], StringComparison.Ordinal) &&
@@ -1151,11 +1154,11 @@ public static partial class WorkbenchCli
                 string.Equals(Convert.ToString(existing[4]), messageType, StringComparison.Ordinal) &&
                 string.Equals(Convert.ToString(existing[5]), thread ?? "", StringComparison.Ordinal))
             {
-                WriteJson(new { ok = true, duplicate = true, id = existing[0], from, to = args[0], key });
+                WriteJson(new { ok = true, duplicate = true, id = existing[0], from, to = args[0], key = localKey });
                 return 0;
             }
             if (existing is not null)
-                throw new InvalidOperationException("idempotency key already belongs to a different message: " + key);
+                throw new InvalidOperationException("idempotency key already belongs to a different message from this sender: " + localKey);
             throw new InvalidOperationException("message insert violated a uniqueness constraint: " + exception.Message);
         }
         if (options.TryGetValue("cabinet", out var eventCabinet) && !string.IsNullOrWhiteSpace(eventCabinet))
@@ -1168,9 +1171,9 @@ public static partial class WorkbenchCli
             CurrentActorKind = "system";
             CurrentActorId = "system";
         }
-        LogEvent(connection, "message.sent", JsonSerializer.Serialize(new { id, from, to = args[0], key }), transaction);
+        LogEvent(connection, "message.sent", JsonSerializer.Serialize(new { id, from, to = args[0], key = localKey }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread, type = messageType });
+        WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread, type = messageType, key = localKey });
         return 0;
     }
 
