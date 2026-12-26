@@ -300,6 +300,16 @@ public static partial class WorkbenchCli
         long evidenceWorks = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[0]);
         long verifiedPassages = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[1]);
         long verifiedStances = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[2]);
+        var coverageByLevel = new List<object>();
+        foreach (var level in new[] { "L1", "L2", "L3", "L4" })
+        {
+            long notesAtLevel = Scalar(connection, "SELECT COUNT(*) FROM knowledge_note_v1 WHERE goal_level=@lvl", cmd => cmd.Parameters.AddWithValue("@lvl", level));
+            long acceptedAtLevel = Scalar(connection, "SELECT COUNT(DISTINCT a.assertion_id) FROM math_assertion_v1 a JOIN math_acceptance_v1 m ON m.object_kind='assertion' AND m.object_id=a.assertion_id AND m.revoked_at IS NULL JOIN knowledge_link_v1 l ON l.src_kind='note' AND l.dst_kind='math_assertion' AND l.dst_id=a.assertion_id JOIN knowledge_note_v1 n ON n.note_id=l.src_id WHERE n.goal_level=@lvl AND a.kind IN ('formula','theorem','lemma')", cmd => cmd.Parameters.AddWithValue("@lvl", level));
+            long passagesAtLevel = Scalar(connection, "SELECT COUNT(DISTINCT p.passage_id) FROM sci_evidence_passage_v1 p JOIN knowledge_link_v1 l ON l.src_kind='note' AND l.dst_kind='sci_passage' AND l.dst_id=p.passage_id JOIN knowledge_note_v1 n ON n.note_id=l.src_id WHERE n.goal_level=@lvl AND p.review_status='verified'", cmd => cmd.Parameters.AddWithValue("@lvl", level));
+            long stancesAtLevel = Scalar(connection, "SELECT COUNT(DISTINCT s.stance_id) FROM sci_stance_edge_v1 s JOIN knowledge_link_v1 l ON l.src_kind='note' AND l.dst_kind='math_assertion' AND l.dst_id=s.target_id JOIN knowledge_note_v1 n ON n.note_id=l.src_id WHERE n.goal_level=@lvl AND s.status='verified'", cmd => cmd.Parameters.AddWithValue("@lvl", level));
+            long blockedAtLevel = Scalar(connection, "SELECT COUNT(*) FROM knowledge_task_v1 t JOIN knowledge_note_v1 n ON n.note_id=t.note_id WHERE n.goal_level=@lvl AND t.status='blocked'", cmd => cmd.Parameters.AddWithValue("@lvl", level));
+            coverageByLevel.Add(new { goal_level = level, notes = notesAtLevel, accepted_formulas_or_theorems = acceptedAtLevel, verified_passages = passagesAtLevel, verified_stances = stancesAtLevel, blocked_tasks = blockedAtLevel });
+        }
         var blockedTasks = rows.Where(r => Convert.ToString(r[3]) == "blocked").Select(r =>
         {
             var blockedNote = Convert.ToString(r[1]) ?? "";
@@ -326,6 +336,7 @@ public static partial class WorkbenchCli
             stale_blocked = blockedTasks.Count(x => x.stale_blocker),
             counts,
             evidence = new { works = evidenceWorks, verified_passages = verifiedPassages, verified_stances = verifiedStances },
+            coverage_by_level = coverageByLevel,
             blocked_tasks = blockedTasks,
             next = new Dictionary<string, object?>
             {

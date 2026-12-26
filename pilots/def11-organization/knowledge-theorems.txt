@@ -1,0 +1,4 @@
+Medium.COT.mass_maintaining_implies_selfmaintaining
+Medium.COT.closed_and_mass_maintaining_organization
+Medium.COT.mass_maintaining_not_closed
+Medium.COT.cycle_organization_nonvacuous
