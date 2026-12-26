@@ -31,6 +31,12 @@
       "priority": 16,
       "blocking_for_canary": false
     },
+    "g-sci-def11-formula-expansion": {
+      "trigger_deps": [],
+      "priority": 18,
+      "blocking_for_canary": false,
+      "formula_kind_policy": "frozen V1 has no separate formula kind; canonical formula assertions use lemma/proposition kinds with real Lean proof and formalization"
+    },
     "g-sci-mathgraph-migrate": {
       "trigger_deps": ["g-sci-graph-dod"],
       "priority": 20
