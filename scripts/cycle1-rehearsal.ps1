@@ -6,9 +6,8 @@ param(
     [Parameter(Mandatory = $true)][string]$ReportPath,
     [string]$MainDb = 'C:\MarfagenezData\workbench.db',
     [ValidateSet('rehearsal', 'staging', 'launch')][string]$Mode = 'rehearsal',
-    [string]$OwnerSourceDecisionId = '',
-    [string]$ReviewDecisionId = '',
-    [string]$OwnerLaunchDecisionId = '',
+    [string]$SourceDecisionId = '',
+    [string]$LaunchApprovalDecisionId = '',
     [double]$MaxBackupAgeHours = 24,
     [string]$Exe = '',
     [switch]$Cleanup
@@ -110,7 +109,7 @@ try {
     $inputManifestPath = Join-Path $evidence 'input-manifest.json'
     $inputManifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $inputManifestPath -Encoding UTF8
     $hInput = Get-Sha256File $inputManifestPath
-    if ($Mode -ne 'rehearsal') { Test-DecisionBinding $OwnerSourceDecisionId 'H_input' $hInput }
+    if ($Mode -ne 'rehearsal') { Test-DecisionBinding $SourceDecisionId 'H_input' $hInput }
 
     # Main creates rehearsal goal/work items; actors own their operations.
     Actor $main @('goal', 'add', 'Cycle-1 rehearsal: constructive identity and source-supported theorem', '--id', $goalId, '--priority', '10') | Out-Null
@@ -245,10 +244,10 @@ try {
     $evidenceManifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $evidenceManifestPath -Encoding UTF8
     $hEvidence = Get-Sha256File $evidenceManifestPath
     if ($Mode -eq 'launch') {
-        Test-DecisionBinding $ReviewDecisionId 'H_evidence' $hEvidence
-        Test-DecisionBinding $OwnerLaunchDecisionId 'H_evidence' $hEvidence
+        Test-DecisionBinding $SourceDecisionId 'H_input' $hInput
+        Test-DecisionBinding $LaunchApprovalDecisionId 'H_evidence' $hEvidence
     }
-    if ($Mode -eq 'staging') { if ([string]::IsNullOrWhiteSpace($OwnerSourceDecisionId)) { throw 'staging mode requires OwnerSourceDecisionId' } }
+    if ($Mode -eq 'staging') { if ([string]::IsNullOrWhiteSpace($SourceDecisionId)) { throw 'staging mode requires SourceDecisionId bound to H_input' } }
 
     $mainAfter = $null
     if ($null -ne $mainBefore) { $mainAfter = (Invoke-Mzf @('graph', 'digest', '--db', $MainDb)) | ConvertFrom-Json }
@@ -260,7 +259,8 @@ try {
         rehearsal = 'cycle1-staging'
         h_input = $hInput
         h_evidence = $hEvidence
-        owner_source_decision = $OwnerSourceDecisionId
+        main_source_decision = $SourceDecisionId
+        main_launch_decision = $LaunchApprovalDecisionId
         staging_db = $Db
         evidence_dir = $evidence
         main_db = $MainDb

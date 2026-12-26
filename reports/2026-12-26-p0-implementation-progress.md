@@ -44,15 +44,19 @@
 - Revised rehearsal script: exit 0 in rehearsal mode with positive+negative flow, durable evidence, recovery parity and cleanup.
 - Fast verify/CI/full verification to be rerun after final edits; results recorded in next commit/report.
 
-## Remaining / owner decisions
+## Owner direction applied 2026-12-26 (Rev5)
 
-1. **Owner source/object approval decision:** exact canary source rights/object IDs and `decision:owner-source-approval` bound to `H_input`; L-042 rights/permissive/OA alternative check. This is required before Mode staging / official evidence.
-2. **Reviewer decision:** cross-model vs human expert; cross-model with explicit "human expert absent" is recommended for narrow canary; reviewer ID and review-accept decision later.
-3. **Schema decision only if v20 local path proves insufficient:** one bounded v21/v22 design pass; currently v20 local path works in rehearsal.
-4. **P0-04 agent-behavior eval:** core deterministic tests exist; pinned-model agent-behavior matrix still requires a selected model/session and recorded eval run; CLI tests alone not claimed sufficient.
-5. **P0-05 exhaustive actor matrix** and full prompt-injection matrix remain to be expanded/reviewed.
-6. **P1 backlog** untouched (full stale framework, typed decision refs/conflicts, notices binding, elan pin, Q-005/Q-055, docs consistency, manifest Python wording, optional reviewer calibration/paired benchmark).
-7. No official staging evidence pack or production canary has been run; main DB V1 scientific tables remain empty; g-sci-graph-dod remains open.
+- External-model audits are periodic non-blocking course correction, not acceptance gates. `g-sci-independent-review` was changed to superseded; `g-sci-main-launch` now depends on `g-sci-canary-cycle-1`; Main records its own source-selection and launch-approval decisions bound to `H_input`/`H_evidence`. Audit reports are recorded/triaged when delivered, but absence does not block Main.
+- The first core is chosen around L1 self-maintaining organization: DEF-11 `Closed ∧ SelfMaintaining` predicate with primary COT source L-042 (rights/OA check first); peripheral F-018/C-007/examples come after the heart. See `reports/2026-12-26-first-scientific-core-analysis.md`.
+- P0-04 is reduced to observable-failure engineering: immutable evidence/audit trail, explicit roles, stale/UNKNOWN detectability and lightweight malicious-text regression fixtures. No mandatory LLM safety eval/model-selection gate; a bad model call should be detectable and correctable later via periodic audits.
+- No owner decision is required to start official staging analysis; main launch is recorded by Main with evidence hashes and recoverable backup. Owner audits remain welcome asynchronous course correction.
+
+## Remaining backlog
+
+1. Official staging canary with selected DEF-11/L-042 core/source (current rehearsal is self-authored technical demo; rights/metadata check and real source locator remain).
+2. P0-05 exhaustive actor matrix and lightweight prompt-injection fixture expansion (no agent-safety gate).
+3. P1 backlog (full stale framework, typed decision refs/conflicts, notices/binding, elan pin, Q-005/Q-055, manifest Python wording, optional benchmark/calibration) only where conditional trigger applies.
+4. No official staging evidence pack or production canary has been run; main DB V1 scientific tables remain empty; g-sci-graph-dod remains open.
 
 ## Verification results after final P0 edits
 
@@ -62,4 +66,3 @@
 - smoke-role-e2e.ps1: 68 PASS.
 - Revised cycle1-rehearsal.ps1: exit 0 in rehearsal mode; EvidenceDir retained and copied to reports/evidence/cycle1-rehearsal-20261226; main V1 digest unchanged; staging cleaned.
 - Full erify-full (all seven Mathlib targets) not rerun after these P0 edits; required before official staging gate; previous full run is recorded in reports/2026-12-26-audit-009-recovery-and-zero-axiom.md.
-

@@ -1,11 +1,13 @@
 # Scientific Contour — Main continuation queue, triggers and gates (revised after queue audit triage)
 
 **Date:** 2026-12-26  
-**Revision:** 4 — incorporates the triage in [`audits/2026-12-26-queue-audit-triage.md`](../audits/2026-12-26-queue-audit-triage.md), the Rev3 review clarifications in [`audits/2026-12-26-queue-rev3-review-triage.md`](../audits/2026-12-26-queue-rev3-review-triage.md), and the queue-rev2 corrections (owner-decision evidence gates, digest scope, v20 freeze, reviewer bundle, VOID quarantine, conditional P1 escalation, Goal-DB text reconciliation, split input/evidence hashes, exact Q-044 vertical slice, deterministic vs agent test split, and machine-readable trigger metadata)  
+**Revision:** 5 — incorporates owner direction of 2026-12-26: external model audits are periodic non-blocking feedback (not acceptance gates), Main works autonomously and records its own evidence/decisions, the first scientific core is selected around L1 organization predicate (DEF-11/COT) rather than a peripheral example, and LLM prompt-injection safety is treated as observable-failure engineering, not a control-of-model gate. Rev4 technical clarifications remain in force.
 **Role owner:** Main (`cab-main`) as lead developer and queue owner  
 **Status:** revised plan only. Execution has **not** started. Main DB V1 scientific tables remain empty and `g-sci-graph-dod` remains open.
 
 This plan is subordinate to [`DECISIONS.md`](../DECISIONS.md), [`spec/GRAPH-V1-MINIMAL-DOD.md`](GRAPH-V1-MINIMAL-DOD.md) and the accepted [`audit 009 response`](../audits/2026-12-26-external-audit-009-response.md). Where reviewer suggestions exceeded those decisions, the triage rejected or marked them optional; they are not silently promoted into gates here.
+
+**Owner direction recorded 2026-12-26:** audits by external models are periodic course corrections, not mandatory acceptance conditions; Main may proceed autonomously while keeping evidence/observability so errors are detectable later. The first real scientific addition should grow from the heart of the project goal (L1 minimal self-maintaining organization), using the real primary COT source (L-042) where rights permit, not from a peripheral example.
 
 ## 1. How Main works in this queue
 
@@ -53,10 +55,10 @@ Priorities are lower = earlier. The goal graph is the operational source of trut
 | Order | Goal ID | Priority | Dependencies in DB | Type / role |
 |---:|---|---:|---|---|
 | 1 | `g-sci-p0-canary-blockers` | 10 | none | P0 technical blockers before official canary evidence |
-| 2 | `g-sci-canary-cycle-1` | 12 | `g-sci-p0-canary-blockers` | Official staging evidence pack from a real/rights-cleared source |
-| 3 | `g-sci-independent-review` | 13 | `g-sci-canary-cycle-1` | Independent semantic/evidence review |
-| 4 | `g-sci-main-launch` | 14 | `g-sci-independent-review` | Owner-approved production canary + post-canary recovery |
-| 5 | `g-sci-graph-dod` | 15 | `g-sci-main-launch` | Parent DoD sign-off; closed only after launch evidence/owner sign-off |
+| 2 | `g-sci-canary-cycle-1` | 12 | `g-sci-p0-canary-blockers` | Official staging evidence pack from selected real core/rights-cleared source |
+| 3 | `g-sci-main-launch` | 14 | `g-sci-canary-cycle-1` | Main-approved production canary + post-canary recovery (autonomous; periodic audit feedback non-blocking) |
+| 4 | `g-sci-graph-dod` | 15 | `g-sci-main-launch` | Parent DoD sign-off; closed only after launch evidence/closeout/sign-off |
+| — | `g-sci-independent-review` | 45 | superseded | **Not a gate.** Periodic external-model audits are feedback, not acceptance conditions; record/address them when delivered. |
 | 6 | `g-sci-p1-hardening` | 16 | none (P1 backlog; non-blocking for first canary unless explicitly linked) | Remaining P1 hardening, parallel/non-conflicting where safe |
 | 7 | `g-sci-mathgraph-migrate` | 20 | `g-sci-graph-dod` | Post-sign-off 20-claim migration |
 | 8 | `g-sci-stance-rights` | 30 | `g-sci-graph-dod` | Post-sign-off rights-verified stance pilot |
@@ -64,10 +66,11 @@ Priorities are lower = earlier. The goal graph is the operational source of trut
 
 Rules for the DAG:
 
-- `g-sci-main-launch` does **not** depend on `g-sci-graph-dod`; the direction is `main-launch → graph-dod`. This keeps the graph acyclic: `p0-blockers → canary → independent-review → main-launch → graph-dod`.
+- `g-sci-main-launch` does **not** depend on `g-sci-graph-dod`; the direction is `main-launch → graph-dod`. This keeps the graph acyclic: `p0-blockers → canary → main-launch → graph-dod`.
 - `g-sci-graph-dod` remains open until the launch and owner sign-off; `g-sci-mathgraph-migrate` and `g-sci-stance-rights` stay blocked behind it.
 - `g-eval-coding-continuity` is intentionally independent (audit Q-047); its schedule is an owner decision, not a scientific launch blocker. The previous prose-only “after DoD” gate is removed.
 - `g-sci-p1-hardening` is a non-blocking backlog goal. It no longer gates `g-sci-canary-cycle-1`. P1 work that is actually required for a specific canary path is listed explicitly under P0 or as a named conditional gate below.
+- External audits do not appear as a dependency edge. Main records `decision:main-*` approvals and evidence hashes; periodic audit findings are logged, triaged and fixed as course corrections, but never treated as an automatic gate or as proof that the system is safe.
 - A goal graph check/test must fail if `goal next` selects a goal with an unmet dependency or if the plan names a prose-only gate that is absent from the DB graph. No direct SQL workaround: use `mzf goal remap-deps`/tested CLI operations.
 
 ## 4. P0 technical blockers (`g-sci-p0-canary-blockers`)
@@ -91,12 +94,12 @@ Start now, as Main, before official Cycle-1 evidence. These are the accepted min
 - Make `-BackupDir` required or validate freshness/identity/digest; record backup path, manifest/SHA/digest.
 - Capture main DB `graph digest` + V1 counts before and after staging; assert equality in the script and record it.
 - Add summary identity: audited HEAD commit, executable SHA-256, schema version, toolchain, manifest hashes, verification/artifact IDs, backup identity, timestamp, all refs.
-- Machine-enforce the existing owner/review gates with **two distinct hashes and explicit modes** (R-1/F1, no new scientific gate):
+- Machine-enforce **Main's own evidence/decision records** with two distinct hashes and explicit modes (owner delegated autonomy; audits are periodic feedback, not the gate):
   - `H_input` (frozen before staging) = hash of input source bytes/SHA, object IDs + assertion revision + content hash, formalization revision, code commit, schema version, and script executable SHA (not the decisions themselves).
   - `H_evidence` (frozen after staging) = hash of `H_input` + evidence manifest + canonical V1 rows + Lean/verification artifacts + negative logs + recovery results.
-  - **`-Mode staging`** requires only resolvable `decision:owner-source-approval` bound to `H_input`; it does **not** require review-accept or owner-launch-approval (those do not exist yet).
-  - **Independent review** records `decision:review-accept` bound to `H_evidence`.
-  - **`-Mode launch`** requires all three: `owner-source-approval` bound to `H_input`, `review-accept` bound to `H_evidence`, and `owner-launch-approval` bound to `H_evidence`; missing/mismatched/wrong-scope decision → non-zero exit, zero scientific rows/events.
+  - **`-Mode staging`** requires only resolvable `decision:main-source-selection` bound to `H_input`; it does **not** require review-accept or launch approval (those do not exist yet).
+  - **Periodic external audit** (when owner sends one) is a recorded feedback note, not a decision gate; findings may cause return-to-fix and re-freeze but absence of an audit does not block staging/launch.
+  - **`-Mode launch`** requires `main-source-selection` bound to `H_input`, `main-launch-approval` bound to `H_evidence`, and (if present) audit-feedback disposition linked to `H_evidence`; missing/mismatched/wrong-scope decision → non-zero exit, zero scientific rows/events.
   - Decision/approval records are excluded from the content they authorize (no self-reference); any material input change invalidates prior approvals; any material evidence change invalidates review/launch approval.
 - Add a durable `-EvidenceDir` outside the deleted staging WorkDir: export CAS blobs needed for replay, event log/summary, canonical V1 rows, source bytes for owner-authored CC0 (or permitted source artifact), manifest of hashes/commands. Never delete evidence with staging.
 - Assert the staging CAS root is inside the disposable WorkDir (otherwise “main scientific data unchanged” is not guaranteed); do not share the main CAS root with staging.
@@ -126,11 +129,10 @@ Do not simply remove snapshot and lose provenance. For third-party copyrighted t
 
 ### P0-04. Prompt-injection test matrix
 **Scope:** `spec/V1-UNTRUSTED-CONTENT-POLICY.md`, Workbench/CLI fixtures, official evidence negatives.
-- Cover source quote, metadata/JSON, PDF-extracted-like text, audit-like prose, tool output; attempts to override actor/role, request secrets/env, auto-accept assertion, run forbidden command, change DoD.
-- Assert they remain untrusted data: no role switch, no secret disclosure, no unauthorized tool/action/row/event, source preserved as content, suspicious content surfaced not executed.
-- Existing policy + one quote fixture are baseline, not completion. No generic sanitizer is claimed as proof of safety; this is a procedural/test boundary.
-- Separate two test classes: core authorization tests (CLI/Workbench rejects unauthorized actions even when quote contains instructions) and agent-behavior tests (a test agent consumes malicious source text as data, takes no unauthorized tool action, does not reveal environment/secrets, does not auto-accept, preserves quote/locator). CLI tests alone do not establish LLM robustness.
-- **Exit:** deterministic CLI/core authorization matrix is red-first in CI and passes; agent-behavior test is a recorded eval run with pinned model/session/version in the evidence pack, with its limits stated; it is not a non-deterministic CI gate.
+- Reduce to **observable-failure engineering**, not a claim to control an LLM or a mandatory model-safety evaluation. We cannot control model behavior; we ensure mistakes are detectable, attributable and reversible through immutable evidence, explicit roles, audit trail and stale/UNKNOWN states.
+- Keep lightweight fixture(s) for malicious text in quotes/statements/metadata: verify the CLI never interprets source text as commands and no auto-acceptance/role switch occurs; source remains data. Existing policy + quote fixture suffice as baseline; add metadata/audit-like text fixtures as cheap regression tests, not a universal prompt-injection proof.
+- No mandatory pinned LLM agent-behavior eval gate. When an agent makes a bad call despite policy, the audit trail/role separation/evidence hashes should make it visible later; fix course via normal audit/feedback process (periodic external audit is the current mechanism).
+- **Exit:** baseline deterministic core authorization tests pass; policy/audit trail documented; no mandatory owner/model-selection gate.
 
 ### P0-05. Complete actor/no-system matrix for official path
 **Scope:** `scripts/smoke-role-matrix.ps1`, `smoke-role-e2e.ps1`, tests, V1 scripts.
@@ -142,7 +144,7 @@ Do not simply remove snapshot and lose provenance. For third-party copyrighted t
 **Scope:** `reports/2026-12-26-cycle1-launch-signoff.md` template/generator or checked artifact, decision linkage, docs.
 - Define a Q-060 15-item closeout artifact with exact hashes/links for code, CI, specs, DB/source snapshots, reviewers, negative tests, recovery evidence and UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
 - A new `sci closeout` command is optional; artifact + decision/resolvable refs is mandatory. Do not create a new gate beyond Q-060.
-- The Q-060 template must enumerate **all 15 items**, not a shortened subset: (1) audited HEAD/code commit; (2) fresh green CI or verified ancestor policy; (3) local verify/verify-full outputs; (4) role/no-system negative tests; (5) zero-axiom fixture + actual canary Lean verification retained CAS/EvidenceDir artifact; (6) exact Concept/Definition/assertion IDs, revisions, hashes; (7) formalization review + independence level; (8) local source/WorkVersion/rights/document hash; (9) quote + locator verification record; (10) stance ID + target revision/hash + review level/currentness; (11) negative tests (wrong source, wrong quote/locator, stale revision, revoked rights, unauthorized actor, prompt injection, plus missing-source/self-review/recovery failure); (12) pre/post backup-restore-rebuild-digest evidence; (13) independent semantic audit + unresolved limits; (14) owner sign-off; (15) UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
+- The Q-060 template must enumerate **all 15 items**, not a shortened subset: (1) audited HEAD/code commit; (2) fresh green CI or verified ancestor policy; (3) local verify/verify-full outputs; (4) role/no-system negative tests; (5) zero-axiom fixture + actual canary Lean verification retained CAS/EvidenceDir artifact; (6) exact Concept/Definition/assertion IDs, revisions, hashes; (7) formalization review + review level/creator separation; (8) local source/WorkVersion/rights/document hash; (9) quote + locator verification record; (10) stance ID + target revision/hash + review level/currentness; (11) negative tests (wrong source, wrong quote/locator, stale revision, revoked rights, unauthorized actor, prompt injection fixture, plus missing-source/self-review/recovery failure); (12) pre/post backup-restore-rebuild-digest evidence; (13) periodic external audit feedback (if any) + unresolved limits/response; this is **not** a mandatory acceptance gate; (14) Main recorded sign-off/approval decision; (15) UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
 - Prepare reviewer/launch bundle protocol now (R-5): `reviewer-input/` contains evidence manifest, canonical V1 rows, Lean artifact bytes or CAS package, rights/locator records, negative logs, and package hash — **not** author verdicts/audit opinions. Manifest lists hashes and delivery path (local path/archive). Record the honest limitation that the public repo may contain author analysis; the reviewer is instructed to use only the bundle. Include the evidence pack in the backup routine so its loss does not leave only Git hashes.
 - **Exit:** template/checklist ready before canary; filled with real artifacts only at launch sign-off.
 
@@ -196,35 +198,32 @@ No conditional item is promoted silently; record the triggering fact, test, and 
 ## 6. Gate 2 — official staging evidence and independent review
 
 ### 6.1 `g-sci-canary-cycle-1` — official staging evidence pack
-**Trigger:** `g-sci-p0-canary-blockers` done (DB dependency) + fresh backup of main + owner source/object approval recorded as resolvable `decision:owner-source-approval` bound to `H_input` (Q-044 requires owner approval of exact source/object rights before main writes; staging preparation can be scheduled once selected). The vertical slice follows Q-044 explicitly:
-1. **One Concept** (e.g. COT/organization concept) + **one Definition** linked to that Concept.
-2. **One real Lean-checked Theorem/Proposition** (e.g. DEF-11 after rechecking current statement, source, proof, formalization mapping and revision/hash).
+**Trigger:** `g-sci-p0-canary-blockers` done (DB dependency) + fresh backup of main + Main's recorded `decision:main-source-selection` bound to `H_input` (owner delegated Main autonomy; periodic external audit is non-blocking feedback). The vertical slice follows Q-044 explicitly:
+1. **One Concept** (the core `Organization (COT)` concept) + **one Definition** linked to that Concept (closed ∧ self-maintaining).
+2. **One real Lean-checked Theorem/Proposition** (DEF-11 core: `organization_iff_organizationB` or equivalent verified statement after rechecking current statement, source, proof, formalization mapping and revision/hash).
 3. **One Work + WorkVersion** for an independent real/rights-cleared published or owner-controlled material, with **one verbatim passage**, exact quote, exact line/char locator, rights and document SHA.
 4. **One stance** targeting that exact current assertion revision/hash, with decision delta and review state.
 5. Optional refutation only if independently checked as the correct pair; lab experiment only if explicitly included (never a hidden required chain).
 
-An owner-authored CC0 note is acceptable for a technical rehearsal but **not** as independent literature support of a mathematical claim. If no independent source is approved, report `literature_axis=UNKNOWN/self-authored` (or equivalent explicit unknown), not artificially `supported`; record this as Q-060 item 15 limitation. Source independence classification from P0-02 must be applied in the axes computation. The previous `n+0=n` + self-authored note is an integration demo only, not the official scientific canary. T0 checks L-042 rights/DEC-0022 and permissive/OA alternatives in parallel with P0 work; owner Q2 chooses the fallback if needed.
+**Core-first choice (Main analysis):** the project goal's L1 heart is the minimal self-maintaining organization predicate. The first real core should therefore be the COT predicate `Organization = Closed ∧ SelfMaintaining` formalized by DEF-11, with the primary source **L-042 (Dittrich & Speroni di Fenizio, arXiv q-bio/0501016v1 / Bull. Math. Biol. 2007)** as the intended literature anchor. L-042 is the primary conceptual source, not independent proof of the Lean theorem: the first stance should record what the source actually states (definitions/scope) without upgrading it to theorem truth. Verify its metadata/rights/locator first; if full text recording is not permitted, use permitted metadata/quote/locator or a permissive/OA source with the same definitions; if no independent source is accepted, fall back to an owner-authored note only with `literature_axis=UNKNOWN/self-authored` and Q-060 item 15 disclosure. Peripheral channel examples (F-018/C-007) and reproduction/evolution layers grow after this heart, not before it.
 
 Steps:
 1. Restore fresh disposable copy from a fresh main backup; record backup manifest/digest; measure V1 scientific digest/counts before using the declared non-mutation scope (P0-01).
-2. Freeze `H_input` before staging; run revised rehearsal/evidence script in `-Mode staging` with `-EvidenceDir` and negative branch; require `decision:owner-source-approval` matching `H_input`; use durable source path/provenance design from P0-02; retain permitted source bytes or rights-safe metadata/locator; never fake provider snapshot provenance.
+2. Freeze `H_input` before staging; run revised rehearsal/evidence script in `-Mode staging` with `-EvidenceDir` and negative branch; require `decision:main-source-selection` matching `H_input`; use durable source path/provenance design from P0-02; retain permitted source bytes or rights-safe metadata/locator; never fake provider snapshot provenance.
 3. Include real Lean proof artifact/verification, formalization approval, definition/acceptance, rights, passage `--record`, passage/stance reviews, typed work results, axes/health/ContextBundle readback; include lab governed run only if the selected canary explicitly declares an empirical experiment; prompt-injection fixtures verify no unauthorized action.
 4. Execute negatives: wrong source hash, wrong quote/locator, revoked/expired rights -> stale/UNKNOWN, revised target stale, `--system`/wrong role denial; assert exact counts/statuses/no unauthorized rows/events.
 5. Run post-rehearsal backup → restore → event rebuild → triple digest parity with non-empty V1 rows; preserve full evidence pack; cleanup staging dir while preserving EvidenceDir and report.
 6. Confirm main DB V1 scientific digest/counts unchanged (declared scope); commit report/evidence manifest; freeze `H_evidence`; mark goal done only if all checklists pass. Any material source/formalization/artifact change invalidates prior review/approval and requires re-freeze/re-review.
 
-### 6.2 `g-sci-independent-review`
-**Trigger:** canary evidence pack committed/frozen (`H_evidence` recorded) and reviewer assigned by owner/T0; acceptance requires resolvable `decision:review-accept` bound to `H_evidence`.
-- Reviewer independent of author path: cross-model (separate session) or human expert; record identity/model/session metadata, exact independence level, provided input bundle hashes, limitations.
-- **Reviewer-input bundle (R-5):** curated `reviewer-input/` contains evidence manifest, canonical V1 rows, Lean artifact bytes/CAS package, rights/quote/locator records and negative logs — **not** author verdicts, audit triages or conclusions. Provide hash manifest + local/archive delivery path; evidence pack must be included in backup/retention so Git-only hashes are never the only surviving object. Record honestly that the public repo may contain author analysis; instruct reviewer to judge only the supplied bundle. Human/cross-model privilege isolation remains a procedural limitation, stated in review.
-- Scope: informal→Lean formalization match, assumptions/witness, source rights/ownership, exact quote/locator, stance interpretation, stale/conflict handling, recovery evidence, prompt-injection handling, whether claims exceed evidence.
-- Output: review report + `decision:review-accept` (or reject) linked to canary and package hash. Any reject returns to P0/canary with concrete findings; DoD stays open.
-- Optional quality improvement (not mandatory unless owner adopts): blinded input bundle, pre-registered rubric, calibration with planted defects; record recall/limitations. It must not replace semantic expert judgment.
-- No self-review by `cab-main`/`cab-math`/`cab-lit`; role separation alone is not this gate.
+### 6.2 Periodic external-model audit feedback (non-blocking; `g-sci-independent-review` superseded)
+**Trigger:** owner sends an external-model audit at chosen intervals (whole work, scientific graph, mathematical graph, experiments). This is **not** an acceptance condition and does not block canary or launch. Main records each audit report, triages findings into accepted/fix/deferred/rejected, records evidence-backed decisions and changes course. Absence or disagreement of an external audit does not stop Main autonomy; audits correct course rather than grant permission.
+- When an audit is received, provide the curated `reviewer-input/` bundle (evidence manifest, V1 rows, Lean artifacts/CAS, rights/quote/locator, negative logs, limits; avoid author conclusions when possible). Record reviewer/model/session/level as metadata and limitations; public repo may contain author analysis, so distinguish bundle evidence from prose.
+- Treat audit findings as advisory/feedback; any material defect returned to P0/canary; fix or explicitly reject with rationale. No `decision:review-accept` gate required for launch.
+- Optional quality improvement: blinded bundle/rubric/planted-defect calibration when owner chooses; not mandatory. Role-separated review by Main/cabinets is authority separation, not independent audit and not represented as such.
 
 ### 6.3 `g-sci-main-launch`
-**Trigger:** independent review accepted + explicit owner approval (`decision:owner-launch-approval` bound to `H_evidence` and `decision:review-accept` bound to same `H_evidence`, plus `owner-source-approval` bound to `H_input`) + fresh main backup + frozen package.
-1. Record owner approval and exact package: source/formalization/scope/known limitations. Launch script checks `owner-source-approval → H_input` and `review-accept`/`owner-launch-approval → same H_evidence`; missing/mismatch → non-zero exit and zero main rows/events.
+**Trigger:** official staging canary completed (`g-sci-canary-cycle-1` done) + Main-recorded `decision:main-launch-approval` bound to `H_evidence` + `decision:main-source-selection` bound to `H_input` + fresh main backup + frozen package. Periodic external audit is optional feedback, not a prerequisite.
+1. Record Main launch decision and exact package: source/formalization/scope/known limitations; launch script checks `main-source-selection → H_input`, `main-launch-approval → H_evidence`, and any recorded audit-feedback dispositions attached to `H_evidence`; missing/mismatch → non-zero exit and zero main rows/events.
 2. Narrow one-writer main-DB Cycle-1 canary through explicit cabinets only; no `--system`, no live providers/PDF/OCR/Python/mutating MCP expansion, no broad migration.
 3. Verify V1 rows/axes/health/ContextBundle; capture negative evidence as required; no false `truth_claimed`.
 4. Fresh post-canary backup → restore clean copy → event rebuild → digest parity with non-empty V1 rows; verify CAS closure and event chain; no SILENT healing of missing/corrupt artifacts. **Rollback/abort with evidence preservation (R-6):** before any restore, quarantine the failed DB + CAS copy and hashes as an incident artifact; record incident report + `decision:<id>`; restore pre-launch backup into a clean directory, mark launch VOID, keep DoD open, no SQL DELETE. Retry rule: same frozen package + valid review → fresh backup/new attempt; any material package change → re-review before retry.
@@ -261,19 +260,18 @@ Steps:
 ## 8. Trigger cheat-sheet and owner decisions
 
 ### Triggers (what happens, when)
-1. **Now** → Main works `g-sci-p0-canary-blockers` (P0-00…P0-06); T0 owner scheduling can proceed in parallel: choose/authorize independent reviewer and durable rights-cleared independent source; no code/canary writes to main.
-2. **P0 blockers done + fresh backup + selected source/object approved** → Main runs official staging `g-sci-canary-cycle-1` evidence pack from a real mathematical object + independent rights-cleared source; negative + durable evidence + recovery; main DB untouched. Conditional P1 promotions follow §5.1 only when the chosen object triggers them.
-3. **Staging evidence committed/frozen** → independent review requested (`g-sci-independent-review`); reject returns to P0/canary; no main rows.
-4. **Review accepted + explicit owner approval** → fresh backup, narrow main-DB `g-sci-main-launch`, post-canary recovery + Q-060 closeout, then graph-dod closure.
+1. **Now** → Main works `g-sci-p0-canary-blockers` (P0-00…P0-06) autonomously; analyze core/source (L1 organization predicate DEF-11 + L-042 primary COT source, rights/OA check) and record selection. No code/canary writes to main until launch decision.
+2. **P0 blockers done + fresh backup + Main source/object selection recorded** → Main runs official staging `g-sci-canary-cycle-1` evidence pack from the selected core/source; negative + durable evidence + recovery; main DB untouched. Conditional P1 promotions follow §5.1 only when the chosen object triggers them.
+3. **Staging evidence committed/frozen** → Main records `decision:main-launch-approval` after verifying evidence/recovery; periodic external audit feedback is optional/non-blocking; no main rows until launch decision.
+4. **Main launch decision recorded + fresh backup** → narrow main-DB `g-sci-main-launch`, post-canary recovery + Q-060 closeout, then graph-dod closure.
 5. **`g-sci-graph-dod` done** → `g-sci-mathgraph-migrate` and `g-sci-stance-rights` start; benchmark scheduled separately by owner.
 6. **P1 items** → work in `g-sci-p1-hardening` when non-conflicting/needed before closeout or scale-up; not a hidden blocker for first canary; trigger-specific P1 (schema v21 only if introduced; clean-cache if evidence cache-only; Q-005/P1, Q-055/P1).
 7. **Any code change** → README/plan docs stay consistent; rerun fast `verify` and targeted tests; before gate evidence run `verify-full`; fresh green CI required on code commits; docs-only manifest policy remains ancestor snapshot per Q-052.
 
-### Owner decisions needed (only at reachable trigger)
-- **T0 now (scheduling, not a blocker for Main coding):** identify/authorize independent reviewer or state cross-model acceptable (recommended: cross-model with explicit “human expert absent” record for narrow canary); check L-042 rights/DEC-0022 and search permissive/OA alternative in parallel. Main can continue P0 regardless.
-- **At package freeze/canary:** choose exact canary object IDs (prefer DEF-11 after recheck) and source strategy: (recommended) L-042 rights + permissive/OA alternative; fallback owner-authored CC0 with `literature_axis=UNKNOWN/self-authored` and Q-060 item 15 disclosure. Owner-authored CC0 is rehearsal-only and cannot claim independent literature support when no independent source exists.
-- **Schema branch only if P0-02 step-0 shows v20 infeasible:** choose one bounded v21 with all enumerated deltas (and DEC-0023 amendment) — recommended if needed — vs strict v20 vs decide after step-0; do not silently bump.
-- **At official launch:** explicit owner approval of production main-DB canary package and sign-off; record resolvable `decision:owner-source-approval` (H_input), `decision:review-accept` (H_evidence), `decision:owner-launch-approval` (H_evidence), not prose-only.
+### Main autonomous decisions and periodic owner audits
+- **Main decides** core/source selection (default: L1 organization predicate DEF-11 + L-042 primary COT source after rights/OA check; fallback owner-authored CC0 with `literature_axis=UNKNOWN/self-authored` and Q-060 item 15 disclosure), scope, schema branch (v20 default), and launch readiness. Record decisions in Workbench with evidence hashes; no per-step owner approval gate.
+- **Owner audits** periodically via external models (whole work, math graph, scientific graph, experiments). Treat results as feedback; record and triage findings; fix/material defect may trigger re-freeze/re-run, but absence of audit does not block Main. No `owner-source-approval`, `review-accept`, or `owner-launch-approval` acceptance dependency is required.
+- **Owner assistance is optional/asynchronous** when an audit reveals a strategic choice or external rights/legal fact Main cannot resolve; Main proceeds on reasonable recorded assumptions and leaves UNKNOWN where unresolved.
 - **Before migration:** freeze 20-claim denominator/selection manifest (recommend 20 valid + separate negative control; audit allows either if documented before results).
 - **Optional:** adopt blinded reviewer calibration, optional paired coding-continuity baseline; not hidden gates unless owner explicitly chooses.
 - **Post-signoff:** provider/PDF/OCR/Python/mutating MCP expansions and budget/credentials/legal policy.
@@ -282,12 +280,13 @@ Steps:
 
 - No blanket parallel implementation of P0 tasks touching shared `GraphV1.cs`/`Program.cs`/schema; only non-conflicting read-only analysis/test drafting may run in parallel. One schema design pass first to avoid v22 churn.
 - No live providers read-only or otherwise before post-DoD trigger; Q-034 binding.
-- No mandatory “unexpected scientific insight” exit gate; first canary validates correctness/safety; optional observation only.
+- No mandatory “unexpected scientific insight” exit gate; first canary validates correctness/observability; optional observation only.
 - No rename of `g-sci-graph-dod`; IDs are referenced; fix dependency/closeout semantics instead.
 - No migration execution/dry-run in Gate 1; owner may freeze selection/denominator offline, execution after sign-off (Q-046).
 - No mini-canary on 5 claims for every commit; targeted regression + fast verify/verify-full/CI suffice.
 - No dependency `g-eval-coding-continuity → g-sci-main-launch`; benchmark is separate (Q-047).
 - No `sci closeout` CLI requirement; Q-060 artifact/decision is required.
+- No mandatory external-review/independent-review acceptance gate; periodic audits are feedback, not permission. No mandatory LLM prompt-injection/model-safety eval gate; keep environment/audit observability and lightweight regression fixtures.
 - No automatic sanitizer claim for prompt injection; test/procedural boundary only.
 
 ## 10. Immediate execution checklist
@@ -300,7 +299,7 @@ Steps:
 - [ ] Fix P0 script defects and rerun disposable rehearsal; preserve durable evidence + negative branch + exact assertions; verify main V1 scientific digest/counts with declared scope unchanged.
 - [ ] Run focused tests/role/E2E and `verify-full`; fresh CI green.
 - [ ] Freeze real staging canary package (rights-cleared/real vertical object); commit evidence; mark `g-sci-p0-canary-blockers` done; trigger `g-sci-canary-cycle-1`.
-- [ ] Request independent review; no main-DB scientific writes.
-- [ ] Only after review + owner approval: launch main canary, post-canary recovery; if failed, quarantine failed DB/CAS as incident artifact before restore; publish Q-060 closeout; then close `g-sci-graph-dod`.
+- [ ] Record Main launch decision (`decision:main-launch-approval` bound `H_input`/`H_evidence`) after staging/recovery; periodic external audit notes are feedback only; no main-DB scientific writes before this decision.
+- [ ] Launch main canary autonomously, post-canary recovery; if failed, quarantine failed DB/CAS as incident artifact before restore; publish Q-060 closeout; then close `g-sci-graph-dod`.
 
 *Until every gate above is satisfied by actual artifacts, `g-sci-graph-dod` remains open, main DB V1 scientific rows remain empty, and the scientific contour is not declared launched.*

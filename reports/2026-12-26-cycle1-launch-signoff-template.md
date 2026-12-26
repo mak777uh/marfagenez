@@ -22,8 +22,8 @@
 - [ ] **10. Stance ID, target revision/hash, review level and currentness.** Include supports/refutes/other relation, decision delta and review status.
 - [ ] **11. Negative tests.** Missing source, wrong source hash, wrong quote/locator, stale revision, expired/revoked rights, unauthorized actor/system, self-review attempt, prompt injection, failed/corrupted recovery/replay. State expected non-zero/stale/UNKNOWN and no unauthorized rows/events.
 - [ ] **12. Pre- and post-canary backup / restore / rebuild / digest evidence.** Include backup paths, manifest/database SHA, graph digest triple parity, event rebuild integrity and CAS closure. Failed launch: quarantine failed DB+CAS as incident artifact before restore; VOID recorded; no SQL DELETE.
-- [ ] **13. Independent semantic audit with unresolved limits explicitly listed.** Record reviewer bundle hashes and independence level (`cross_model_review` or `human_expert_review`); do not upgrade role separation into independent expertise.
-- [ ] **14. Owner sign-off.** Explicit owner approval of this frozen package and scope; store decision reference bound to package hash.
+- [ ] **13. Periodic external audit feedback (if any) and unresolved limits.** Record external-model audit reports/feedback, triage/fixes/rejections and bundle hashes; audits are non-blocking course correction, not an acceptance gate. Role-separated review is not called independent expertise.
+- [ ] **14. Main recorded sign-off.** Main records approval of this frozen package/scope (`decision:main-launch-approval` or closeout decision bound to package hash); no per-step owner permission gate; periodic audits remain optional feedback.
 - [ ] **15. UNKNOWN / BLOCKED / DEFERRED items.** Explicit list (e.g. no live providers/PDF-OCR/Python/mutating MCP; owner-authored CC0 fallback literature axis UNKNOWN/self-authored; human expert absent if applicable) and statement that these do not invalidate the narrow canary or why they do.
 
 ## Resolution rule
