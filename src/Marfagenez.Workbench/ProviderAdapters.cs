@@ -51,7 +51,7 @@ public static partial class WorkbenchCli
             throw new InvalidDataException("provider response has no title");
         var rawSha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var sourceMode = isFixture ? "fixture" : "live";
-        var storeRaw = options.ContainsKey("store-raw");
+        var storeRaw = IsTruthyOption(options, "store-raw");
         var rightsRecordId = options.GetValueOrDefault("rights-record");
         var rightsBasis = options.GetValueOrDefault("rights-basis");
         string? rightsBasisResolved = null;
@@ -59,10 +59,14 @@ public static partial class WorkbenchCli
         {
             if (string.IsNullOrWhiteSpace(rightsRecordId))
                 throw new ArgumentException("--store-raw requires --rights-record ID (a registered sci_rights_record_v1 row)");
-            var rights = QuerySingle(connection, "SELECT source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsRecordId))
+            var rights = QuerySingle(connection, "SELECT source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at,revoked_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsRecordId))
                 ?? throw new ArgumentException("rights record not found: " + rightsRecordId);
-            if (rights[8] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[8]), out var expires) && expires < DateTimeOffset.UtcNow)
-                throw new InvalidOperationException("rights record expired: " + rightsRecordId);
+            if (rights[9] is not DBNull && !string.IsNullOrWhiteSpace(Convert.ToString(rights[9])))
+                throw new InvalidOperationException("rights record was revoked: " + rightsRecordId);
+            if (!ExpiryCurrent(rights[8], DateTimeOffset.UtcNow))
+                throw new InvalidOperationException("rights record expired or has malformed expiry: " + rightsRecordId);
+            if (Convert.ToString(rights[1]) is not ("metadata" or "full_text" or "pdf"))
+                throw new InvalidOperationException("--store-raw is not permitted by rights content_type: " + Convert.ToString(rights[1]));
             rightsBasisResolved = $"{Convert.ToString(rights[1])}:{Convert.ToString(rights[5])}";
         }
         var storedSha = storeRaw ? StoreCasBytes(Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing"), bytes) : null;

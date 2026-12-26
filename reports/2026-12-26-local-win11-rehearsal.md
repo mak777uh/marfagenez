@@ -17,7 +17,7 @@ Host: Windows 11 x64 (`C:\Users\Admin\source\repos\marfagenez`). This is the loc
 | Check | Result | Evidence |
 |---|---|---|
 | `pwsh ./run.ps1 doctor` | PASS (exit 0) | environment preflight above |
-| `pwsh ./run.ps1 verify` | PASS (exit 0) | 275 Workbench + 60 role + 85 stress = 420 PASS; 238 broker + 15 MCP + 111 ACP assertions PASS; graph pilot/import/replay; manifest gate; drift checks |
+| `pwsh ./run.ps1 verify` | PASS (exit 0) | 289 Workbench + 60 role + 85 stress = 434 PASS; 238 broker + 15 MCP + 111 ACP assertions PASS; graph pilot/import/replay; manifest gate; drift checks |
 | `pwsh ./run.ps1 verify-full` | PASS (exit 0) | fast verify + real Lean def11 export/replay + Mathlib pilot smoke (F-018, F-013, BirthDeath, F-018-refute, F-013-refute, BirthDeath-median, BirthDeath-pstar) |
 | `scripts/smoke-role-matrix.ps1` | PASS | 37 role-matrix checks |
 | `scripts/smoke-role-e2e.ps1` | PASS | 68 all-role end-to-end checks |
@@ -41,4 +41,5 @@ Host: Windows 11 x64 (`C:\Users\Admin\source\repos\marfagenez`). This is the loc
 - Graph V1 minimal DoD and first scientific goals are now queued in the main DB (`g-sci-graph-dod` first); no scientific claim was accepted in this rehearsal.
 
 Final re-run after all audit-fix edits: pwsh ./run.ps1 verify-full exited **0** (fast verify + real Lean export/replay + all seven Mathlib pilot targets). Disposable fixture-DB projection checks passed inside fast verify.
+
 

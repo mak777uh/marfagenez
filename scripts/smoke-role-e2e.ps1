@@ -58,7 +58,7 @@ try {
     Ok 'math claim' 'cab-math' @('work','claim','w-e2e-math','--lease-seconds','600')
     Ok 'math checkpoint' 'cab-math' @('checkpoint','add','--work-item','w-e2e-math','--summary','Math claimed E2E task','--cursor','step-math-1')
     Ok 'math concept' 'cab-math' @('math','concept','add','c-e2e','--label','E2E organization concept')
-    Ok 'math assertion' 'cab-math' @('math','assertion','add','a-e2e','--kind','theorem','--statement','Synthetic E2E theorem linked to the organization pilot project')
+    Ok 'math assertion' 'cab-math' @('math','assertion','add','a-e2e','--kind','theorem','--statement','Synthetic E2E theorem linked to the organization pilot project','--context','{"scope":"organization pilot theorem"}')
     $pilot = Join-Path $RepoRoot 'pilots\def11-organization'
     $sourceSha = (Get-FileHash -LiteralPath (Join-Path $pilot 'Organization.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $pilot 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -71,8 +71,8 @@ try {
     Denied 'math cannot add rights record' 'cab-math' @('sci','rights','add','rights-denied','--source','x','--content-type','full_text','--ownership-basis','x','--scope','denied')
     Denied 'math cannot add literature work' 'cab-math' @('sci','work','add','w-denied','--title','Denied','--type','paper')
     Ok 'math submit typed proof ref' 'cab-math' @('work','done','w-e2e-math','--result-ref','proof:p-e2e')
-    Ok 'math axiom add' 'cab-math' @('math','assertion','add','a-e2e-axiom','--kind','axiom','--statement','Explicit E2E synthetic assumption')
-    Ok 'math axiom revise witness' 'cab-math' @('math','assertion','revise','a-e2e-axiom','--statement','Explicit E2E synthetic assumption','--context','{"witness":"explicit E2E witness"}')
+    Ok 'math axiom add' 'cab-math' @('math','assertion','add','a-e2e-axiom','--kind','axiom','--statement','Explicit E2E synthetic assumption','--context','{"scope":"synthetic E2E test","justification":"explicit synthetic assumption","non_vacuity_witness":"explicit E2E witness"}')
+    Ok 'math axiom revise witness' 'cab-math' @('math','assertion','revise','a-e2e-axiom','--statement','Explicit E2E synthetic assumption','--context','{"scope":"synthetic E2E test revised","justification":"explicit synthetic assumption","non_vacuity_witness":"explicit E2E witness"}')
     Denied 'math axiom acceptance needs main' 'cab-math' @('math','accept','assertion','a-e2e-axiom','--rationale','math cannot accept')
 
     # Main: review and accept math; owns rights/reviews.
@@ -110,10 +110,10 @@ try {
     Ok 'main review stance verified' 'cab-main' @('sci','stance','review','st-e2e','--status','verified','--rationale','passage verified and current')
     Ok 'main accept literature work' 'cab-main' @('work','accept','w-e2e-lit','--rationale','typed passage result accepted')
     Ok 'main rights revoke' 'cab-main' @('sci','rights','revoke','rights-e2e','--rationale','E2E staleness trigger')
-    $refresh = Out 'cab-main' @('sci','freshness','refresh','--now','2030-01-01T00:00:00Z')
-    if ($refresh -notmatch [regex]::Escape('p-e2e-passage') -or $refresh -notmatch [regex]::Escape('st-e2e')) { throw "freshness did not stale passage/stance: $refresh" }
+    if ((Out 'cab-main' @('sci','show','w-e2e-paper')) -notmatch '"status"\s*:\s*"stale"') { throw 'rights revoke did not immediately stale stance/passage' }
     $checks++
-    if ((Out 'cab-main' @('sci','freshness','refresh','--now','2030-01-01T00:00:00Z')) -notmatch '"passages_staled"\s*:\s*\[\]') { throw 'freshness refresh not idempotent' }
+    $refresh = Out 'cab-main' @('sci','freshness','refresh','--now','2030-01-01T00:00:00Z')
+    if ($refresh -notmatch '"passages_staled"\s*:\s*\[\]' -or $refresh -notmatch '"stances_staled"\s*:\s*\[\]') { throw "freshness refresh not idempotent after immediate revoke stale: $refresh" }
     $checks++
     if ((Out 'cab-main' @('sci','show','w-e2e-paper')) -notmatch '"status"\s*:\s*"stale"') { throw 'stale stance not visible in sci show' }
     $checks++
@@ -144,7 +144,7 @@ try {
     # Main closes goals and checks dependency readiness/remap.
     Ok 'main close e2e goal' 'cab-main' @('goal','done','g-e2e')
     Ok 'main child goal now unblocked' 'cab-main' @('goal','done','g-e2e-child')
-    if ((Out 'cab-main' @('health')) -notmatch '"schema_version"\s*:\s*19') { throw 'schema version not 19 in E2E DB' }
+    if ((Out 'cab-main' @('health')) -notmatch '"schema_version"\s*:\s*20') { throw 'schema version not 20 in E2E DB' }
     $checks++
     foreach ($cab in @('cab-main','cab-math','cab-lit','cab-lab')) {
         $bundleResult = Raw @('context-bundle','--cabinet',$cab,'--token-budget','100000')

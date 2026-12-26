@@ -27,6 +27,8 @@ if ([string]::IsNullOrWhiteSpace($localRehearsal) -or $localRehearsal -match '^p
 }
 $head = (& git -C $RepoRoot rev-parse HEAD 2>$null).Trim()
 if ($LASTEXITCODE -ne 0 -or $head -notmatch '^[0-9a-f]{40}$') { throw 'could not resolve repository HEAD for manifest snapshot check.' }
+$shallow = (& git -C $RepoRoot rev-parse --is-shallow-repository 2>$null).Trim()
+if ($shallow -eq 'true') { throw 'manifest snapshot ancestry check requires full git history; set actions/checkout fetch-depth: 0.' }
 & git -C $RepoRoot merge-base --is-ancestor ([string]$run.commit_sha) $head 2>$null
 if ($LASTEXITCODE -ne 0) { throw "confirmed CI snapshot $($run.commit_sha) is not an ancestor of HEAD $head." }
 $headConfirmed = [string]$run.commit_sha -eq $head

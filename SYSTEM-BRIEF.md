@@ -1,14 +1,14 @@
 # SYSTEM-BRIEF — состояние контура
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
-- **База:** `C:\MarfagenezData\workbench.db` (schema v19)
-- **События:** 62, seq=62, chain valid=True
+- **База:** `C:\MarfagenezData\workbench.db` (schema v20)
+- **События:** 63, seq=63, chain valid=True
 - **Work:** `{}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
 - **Artifacts:** 0; missing in CAS: 0
-- **CAS orphan files:** 0; **last backup at:** 2026-12-26T06:49:12.3131608+00:00
+- **CAS orphan files:** 0; **last backup at:** 2026-12-26T08:02:54.5905031+00:00
 - **Freshness:** `{}`
 
 ## Открытые цели

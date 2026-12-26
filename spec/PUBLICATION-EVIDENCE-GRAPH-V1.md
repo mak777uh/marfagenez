@@ -1,6 +1,6 @@
-# PUBLICATION-EVIDENCE-GRAPH-V1 — научный / публикационный граф доказательств (freeze-candidate)
+# PUBLICATION-EVIDENCE-GRAPH-V1 — научный / публикационный граф доказательств (design baseline / freeze-candidate; partially implemented)
 
-**Статус:** **V1 frozen 2026-12-25** (after P1/M2 pilots and DEC-0020/0021/0022 closure); provider adapters and negative-test expansion continue in P2. Not a legacy import format.
+**Статус:** **Design baseline / freeze-candidate, partially implemented.** Binding launch subset для Cycle 1 — [GRAPH-V1-MINIMAL-DOD.md](GRAPH-V1-MINIMAL-DOD.md) и [DEC-0023](../DECISIONS.md). Live providers, page/PDF/OCR locators и расширенные views отложены; этот документ не является legacy import format.
 **Связи:** [MATHGRAPH-V1.md](MATHGRAPH-V1.md), [DECISIONS.md](../DECISIONS.md), [2026-12-25-graph-v1-coherence-external-audit.md](../audits/2026-12-25-graph-v1-coherence-external-audit.md), [GRAPH-DESIGN-OPEN-QUESTIONS.md](GRAPH-DESIGN-OPEN-QUESTIONS.md).
 
 ## 1. Назначение и границы

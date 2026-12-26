@@ -1,6 +1,6 @@
-# MATHGRAPH-V1 — математический граф (freeze-candidate)
+# MATHGRAPH-V1 — математический граф (design baseline / freeze-candidate; partially implemented)
 
-**Статус:** **V1 frozen 2026-12-25** (after P1/M2 pilots and DEC-0020/0022 must-fix closure); implementation verification continues in P2. This is the frozen semantic contract, not a claim that the graph is populated.
+**Статус:** **Design baseline / freeze-candidate, partially implemented.** Реальный binding launch subset для Cycle 1 — [GRAPH-V1-MINIMAL-DOD.md](GRAPH-V1-MINIMAL-DOD.md) и [DEC-0023](../DECISIONS.md); этот документ — более широкий дизайн-ориентир, а не заявление, что все его views/relations реализованы. Не является заявлением, что граф наполнен.
 **Связанные решения:** [DEC-0019](../DECISIONS.md), [DEC-0020](../DECISIONS.md), [DEC-0022](../DECISIONS.md). **Аудит:** [2026-12-25-graph-v1-coherence-external-audit.md](../audits/2026-12-25-graph-v1-coherence-external-audit.md). **Вопросы/история:** [GRAPH-DESIGN-OPEN-QUESTIONS.md](GRAPH-DESIGN-OPEN-QUESTIONS.md).
 
 ## 1. Назначение и границы

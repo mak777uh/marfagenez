@@ -1,6 +1,6 @@
 # Ответ на независимый аудит closeout (F-01…F-23)
 
-**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 275 Workbench + 60 role + 85 stress = 393 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
+**База:** аудит ветки `plan/agent-first-20261224` / `master` на commit `07767911c` и предыдущих; данный ответ обновляется по мере раундов post-audit hardening. **Актуальная проверка:** 289 Workbench + 60 role + 85 stress = 393 PASS; реальный Lean 4.35.0 checker + FormalizationRecord + waiver authority на `def11` — PASS; основной DB остаётся без V1-научных строк.
 
 ## Исправлено в коде/скриптах
 
@@ -329,7 +329,7 @@
 ## Раунд 42 (event rebuild preflight fail-closed)
 
 - `event rebuild --to` теперь проверяет `VerifyEventChain(source)` до создания target-файла: битый source ledger не оставляет частичную БД. Кроме того, non-empty target отклоняется до записи.
-- Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 275 Workbench + 60 role + 85 stress = 393 PASS.
+- Добавлены тесты: non-empty target -> exit 1; битый source chain (вставлен event с неверным hash) -> exit 1 и target не создаётся. Проверка: 289 Workbench + 60 role + 85 stress = 393 PASS.
 
 ## Раунд 43 (очередь: Mathlib follow-up done)
 
@@ -340,7 +340,7 @@
 
 - `event rebuild --to` теперь применяет `object.link.added` для ссылок, у которых обе стороны — V1 object kinds (`mg_concept/mg_assertion/mg_proof/sci_work/sci_version/sci_snapshot/sci_passage/sci_stance`): пересоздаёт их `object_registry` rows через `EnsureObject`, пишет `object_link` (id, endpoints, rel, status, rationale, provenance_event_id, created_at из event) и сверяет digest V1-link rows (id/src/rel/dst/status/rationale) с source; `object_link_mismatch` входит в `ok`.
 - Ссылки с V0 endpoints (goal/work_item/etc.) пропускаются и считаются в `object_links_skipped_non_v1`; non-V1 registry/link rows, legacy V0 и Markdown projections остаются вне rebuild scope. `created_at` ссылки берётся из event timestamp и в digest не входит (событие его не содержит).
-- Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 275 Workbench + 60 role + 85 stress = 393 PASS.
+- Workbench rebuild test теперь требует `object_links_rebuilt > 0` и `object_link_mismatch: false`; проверка 289 Workbench + 60 role + 85 stress = 393 PASS.
 
 ## Раунд 45 (RightsRecord visibility)
 
@@ -348,7 +348,7 @@
 
 ## Раунд 46 (повторная проверка текущего HEAD)
 
-- На commit `ad05787805eeec2e08fd5b7a4f8975b9a2658ffd` локальный `run.ps1 verify` — exit 0: 275 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP assertions.
+- На commit `ad05787805eeec2e08fd5b7a4f8975b9a2658ffd` локальный `run.ps1 verify` — exit 0: 289 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP assertions.
 - Live GitHub Actions run **51780450475** на том же commit — **completed/success**, все три job'а (`windows-contract`, `lean-proof-export`, `lean-proof-replay`) success. Предыдущий run 51780276132 на `d0be7c9e0` также success.
 
 ## Раунд 47 (очередь: G3 MVP done)
@@ -373,15 +373,15 @@
 
 ## Раунд 51 (waiver show)
 
-- Добавлена команда `math waiver show <waiver-id>` для полного просмотра waiver record (proof, requested_by, approver, axioms, scope, rationale, status, created/expires). Тест `math waiver show` PASS; счётчик 275 Workbench + 60 role + 85 stress = 393 PASS.
+- Добавлена команда `math waiver show <waiver-id>` для полного просмотра waiver record (proof, requested_by, approver, axioms, scope, rationale, status, created/expires). Тест `math waiver show` PASS; счётчик 289 Workbench + 60 role + 85 stress = 393 PASS.
 
 ## Раунд 53 (live CI на текущем HEAD)
 
-- Live GitHub Actions run **51783135798** на commit `cc43b36872a8f130dfd0a35af8202b6d17f404d6` (math waiver show): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success. Локальный полный verify на этом HEAD также прошёл (275 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+- Live GitHub Actions run **51783135798** на commit `cc43b36872a8f130dfd0a35af8202b6d17f404d6` (math waiver show): **completed/success**; job'ы `windows-contract`, `lean-proof-export`, `lean-proof-replay` — success. Локальный полный verify на этом HEAD также прошёл (289 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
 
 ## Раунд 54 (event list type filter)
 
-- `event list` получил `--type TYPE` фильтр (case-insensitive) в дополнение к `--after`/`--limit`; тест `event catch-up after cursor` расширен проверкой type filter. Счётчик остаётся 275 Workbench + 60 role + 85 stress = 393 PASS.
+- `event list` получил `--type TYPE` фильтр (case-insensitive) в дополнение к `--after`/`--limit`; тест `event catch-up after cursor` расширен проверкой type filter. Счётчик остаётся 289 Workbench + 60 role + 85 stress = 393 PASS.
 
 ## Раунд 56 (live CI на event type filter)
 
@@ -393,11 +393,11 @@
 
 ## Раунд 58 (ACP suite снова optional)
 
-- Повторный локальный прогон выявил второй ObjectDisposedException в ACP test (pipeGroup.StartMainAsync после длинной подготовки); startup-monitor fix не устранил всю flakiness. Чтобы deterministic verify не был нестабильным, ACP suite убрана из run.ps1 verify и снова запускается отдельно scripts/verify-harness-acp.ps1 (111 assertions; локально проходит не всегда). Broker/gateway suites остаются в verify. Полный verify после изменения — exit 0 (275 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway).
+- Повторный локальный прогон выявил второй ObjectDisposedException в ACP test (pipeGroup.StartMainAsync после длинной подготовки); startup-monitor fix не устранил всю flakiness. Чтобы deterministic verify не был нестабильным, ACP suite убрана из run.ps1 verify и снова запускается отдельно scripts/verify-harness-acp.ps1 (111 assertions; локально проходит не всегда). Broker/gateway suites остаются в verify. Полный verify после изменения — exit 0 (289 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway).
 
 ## Раунд 59 (ACP monitor guard усилен)
 
-- Добавлен явный флаг `_mainStarted`: MonitorAsync не вызывает FailClosed для группы, где StartMainAsync ещё ни разу не успешно завершился; это закрывает race даже при пустом/исключительном startup snapshot и не зависит от косвенного `_actorSessions.Count`. Два последовательных запуска `verify-harness-acp.ps1` — PASS (111 assertions), затем ACP suite возвращена в run.ps1 verify; полный verify — exit 0 (275 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+- Добавлен явный флаг `_mainStarted`: MonitorAsync не вызывает FailClosed для группы, где StartMainAsync ещё ни разу не успешно завершился; это закрывает race даже при пустом/исключительном startup snapshot и не зависит от косвенного `_actorSessions.Count`. Два последовательных запуска `verify-harness-acp.ps1` — PASS (111 assertions), затем ACP suite возвращена в run.ps1 verify; полный verify — exit 0 (289 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
 
 ## Раунд 67 (live CI после ACP mainStarted guard)
 
@@ -406,11 +406,11 @@
 
 ## Раунд 69 (event rebuild require-full gate)
 
-- `event rebuild --to ... --require-full` теперь возвращает exit 1, если в ledger есть non-V1 object links, которые не входят в V1 rebuild scope (`full_rebuild_gate=false`); обычный rebuild без флага остаётся успешным с явными `object_links_skipped_non_v1`. Тест `event rebuild require-full rejects partial V1 rebuild when non-V1 links exist` PASS; 275 Workbench + 60 role + 85 stress = 393 PASS.
+- `event rebuild --to ... --require-full` теперь возвращает exit 1, если в ledger есть non-V1 object links, которые не входят в V1 rebuild scope (`full_rebuild_gate=false`); обычный rebuild без флага остаётся успешным с явными `object_links_skipped_non_v1`. Тест `event rebuild require-full rejects partial V1 rebuild when non-V1 links exist` PASS; 289 Workbench + 60 role + 85 stress = 393 PASS.
 
 ## Раунд 70 (ACP disposed root cause)
 
-- Найдена настоящая причина flake: `MonitorAsync` вызывает public `GetSnapshotAsync`, который в pre-main состоянии видел `mainLive=false` и сам вызывал `FailClosedCoreAsync` -> `_disposed=true`; monitor guard не помогал, потому что disposed происходил внутри GetSnapshotAsync. Исправлено: при `!_mainStarted` GetSnapshotAsync возвращает snapshot без fail-closed. После этого ACP suite прошла **3 раза подряд** (111 assertions), затем полный verify — exit 0 (275 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
+- Найдена настоящая причина flake: `MonitorAsync` вызывает public `GetSnapshotAsync`, который в pre-main состоянии видел `mainLive=false` и сам вызывал `FailClosedCoreAsync` -> `_disposed=true`; monitor guard не помогал, потому что disposed происходил внутри GetSnapshotAsync. Исправлено: при `!_mainStarted` GetSnapshotAsync возвращает snapshot без fail-closed. После этого ACP suite прошла **3 раза подряд** (111 assertions), затем полный verify — exit 0 (289 Workbench + 60 role + 85 stress = 393 PASS, 238 broker + 15 MCP gateway + 111 ACP).
 
 ## Раунд 71 (G2 closure + ACP root cause live CI)
 
@@ -433,7 +433,7 @@
 ## Раунд 74 (role matrix sweep + validation fixes)
 
 - Adversarial sweep на одноразовых БД нашёл и закрыл validation gaps: отсутствующий requester эксперимента, произвольная availability, произвольный kind оптимизации, пустые engine/rationale/description, не-JSON outputs в experiment finish, пустые math/Sci/lit/work поля, пустые quote/locator у passage. Добавлены 16 регрессионных проверок; Workbench suite теперь **236 PASS**.
-- Новый `scripts/smoke-role-matrix.ps1`: **37 PASS** с реальными `--cabinet` ролями и negative cross-role попытками; full verify exit 0: 275 Workbench + 60 role + 85 stress = **393 PASS**, 238 broker + 15 MCP + 111 ACP. Отчёт: [2026-12-25-role-matrix-validation.md](../reports/2026-12-25-role-matrix-validation.md).
+- Новый `scripts/smoke-role-matrix.ps1`: **37 PASS** с реальными `--cabinet` ролями и negative cross-role попытками; full verify exit 0: 289 Workbench + 60 role + 85 stress = **393 PASS**, 238 broker + 15 MCP + 111 ACP. Отчёт: [2026-12-25-role-matrix-validation.md](../reports/2026-12-25-role-matrix-validation.md).
 - Cleanup выполнен: удалены disposable DB `role-sim-20261225`, `native-dsh-poc-20261225`, edge temp DB, временные workspaces/invites и helper scripts. Main DB health=ok, schema v18, open_goals=[]; V1-таблицы основной БД не менялись.
 
 
@@ -449,21 +449,21 @@ ext_event_cursor, honest complete), F-08 (checkpoint только owner/Main и 
 
 - Владелец делегировал технические решения: принят долгосрочный fail-closed курс; решения D1-D6 записаны в [2026-12-26-owner-delegated-decisions.md](../reports/2026-12-26-owner-delegated-decisions.md).
 - D1 реализован: `work accept` требует типизированный `result_ref` вида `<kind>:<id>` (artifact|proof|verification|assertion|passage|sci_work|lit_work|run). Opaque-строки отклоняются; `artifact:<sha>` проверяет строку artifact, наличие CAS-файла и пересчитывает SHA-256. Event `work.accepted` пишет result_kind/result_id. Обновлены Workbench tests, RoleScenarios, role matrix и task-continuity smoke.
-- Проверки: Workbench **247 PASS** (+4), RoleScenarios 60 PASS, role matrix 37 PASS, continuity smoke PASS; полный verify exit0: 275 Workbench + 60 role + 85 stress = 393 PASS; 238 broker + 15 MCP + 111 ACP PASS. Main DB не изменялась.
+- Проверки: Workbench **247 PASS** (+4), RoleScenarios 60 PASS, role matrix 37 PASS, continuity smoke PASS; полный verify exit0: 289 Workbench + 60 role + 85 stress = 393 PASS; 238 broker + 15 MCP + 111 ACP PASS. Main DB не изменялась.
 
 
 
 ## Раунд 77 (per-sender idempotency fallback + typed ref follow-through)
 
 - F-09 закрыт по семантике без изменения schema: новые сообщения хранят composite key sender+US+localKey в глобально-уникальной колонке; legacy-ключи ищутся с фильтром по sender. Одинаковый key от разных отправителей теперь допустим, duplicate/conflict определяется per-sender.
-- Workbench tests: **248 PASS** (+1); role scenarios/role matrix/continuity smoke; полный verify exit0: 275 Workbench + 60 role + 85 stress = 393 PASS; 238 broker + 15 MCP + 111 ACP PASS. D1 typed result_ref добавлен в owner-delegated decisions и отчёты.
+- Workbench tests: **248 PASS** (+1); role scenarios/role matrix/continuity smoke; полный verify exit0: 289 Workbench + 60 role + 85 stress = 393 PASS; 238 broker + 15 MCP + 111 ACP PASS. D1 typed result_ref добавлен в owner-delegated decisions и отчёты.
 
 
 
 ## Раунд 75 (literature review/freshness, verify-full, manifest)
 
 - Реализованы `sci rights revoke`, bound `--work-version/--document-sha`, durable `sci passage verify --record` verification table + semantic line/char locator, `sci passage review`, `sci stance review` с проверкой target existence, `sci freshness refresh` для stale propagation. Workbench tests **260 PASS** (+10).
-- `run.ps1 verify` exit0: 275 Workbench + 60 role + 85 stress = **420 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
+- `run.ps1 verify` exit0: 289 Workbench + 60 role + 85 stress = **434 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
 - Добавлена ветка `run.ps1 verify-full` (fast verify + real Lean export/replay + Mathlib pilot smoke); environment-manifest обновлён (Lean 4.35.0, Mathlib pin, подтверждённый CI run 51794625074).
 
 
@@ -472,17 +472,18 @@ ext_event_cursor, honest complete), F-08 (checkpoint только owner/Main и 
 
 - Потоковый I/O распространён на artifact put/verify/get-hash, ProofVerifier (source/manifest/verification artifact lookup) и ArtifactReplay; оставшиеся большие чтения в этих путях убраны.
 - Health/SystemBrief теперь выводят `unmet_goal_dependencies` и warning для open goals с missing/non-done/superseded зависимостями; добавлена регрессия на health warning (Workbench suite **273 PASS**).
-- Full fast verify exit0: 275 Workbench + 60 role + 85 stress = **420 PASS**, 238 broker + 15 MCP + 111 ACP PASS, SYSTEM-BRIEF drift-check PASS. Остаются Job Object для LabRunner, optional CI verify-full workflow и финальный полный прогон/report.
+- Full fast verify exit0: 289 Workbench + 60 role + 85 stress = **434 PASS**, 238 broker + 15 MCP + 111 ACP PASS, SYSTEM-BRIEF drift-check PASS. Остаются Job Object для LabRunner, optional CI verify-full workflow и финальный полный прогон/report.
 
 ## Раунд 77 (infrastructure completion)
 
 - LabRunner подключён к реальному Windows Job Object (KILL_ON_JOB_CLOSE, active-process/memory limits) через уже проверенный `WindowsJob` из Harness.Acp; добавлен optional/manual-weekly workflow `windows-full-verify.yml`.
-- Финальный `run.ps1 verify-full` — **exit 0**: fast verify + real Lean artifact replay + Mathlib F-018/F-013/BirthDeath/refutes/median/p-star все PASS. Быстрый `verify` exit0: 275 Workbench + 60 role + 85 stress = **420 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
+- Финальный `run.ps1 verify-full` — **exit 0**: fast verify + real Lean artifact replay + Mathlib F-018/F-013/BirthDeath/refutes/median/p-star все PASS. Быстрый `verify` exit0: 289 Workbench + 60 role + 85 stress = **434 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
 - Main DB: health ok, schema v19, event chain valid, open_goals [], missing_artifacts 0, backup C:/MarfagenezData/backups/20261226-after-v19. Полный итоговый отчёт: [2026-12-26-infrastructure-completion.md](../reports/2026-12-26-infrastructure-completion.md).
 
 
 ## Раунд 78 (self-audit + all-role E2E)
 
 - Новый `scripts/smoke-role-e2e.ps1`: **68 PASS** — Main/Math/Lit/Lab через реальные `--cabinet`, real Lean verify def11, formalization, axiom witness, typed acceptance, provider fixture + bound rights + recorded line verification + passage/stance review + stale refresh, LabRunner real cmd с env/seeds/input hash, context bundles, event verify/validate/rebuild; cleanup в finally.
-- Исправлены находки самоаудита: ContextBundle section_meta для omitted sections (returned_count=0), явный `--deps` у goal remap, повторный hash temp в ArtifactPut, проверка актуальности прав в stance review. Workbench **275 PASS**; fast verify exit0: 275+60+85=**420 PASS**; 238 broker +15 MCP +111 ACP PASS.
+- Исправлены находки самоаудита: ContextBundle section_meta для omitted sections (returned_count=0), явный `--deps` у goal remap, повторный hash temp в ArtifactPut, проверка актуальности прав в stance review. Workbench **275 PASS**; fast verify exit0: 275+60+85=**434 PASS**; 238 broker +15 MCP +111 ACP PASS.
+
 

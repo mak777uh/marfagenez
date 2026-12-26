@@ -50,8 +50,7 @@ public static partial class WorkbenchCli
         var kind = options.GetValueOrDefault("kind") ?? throw new ArgumentException("--kind is required");
         if (!AssertionKindsV1.Contains(kind)) throw new ArgumentException("invalid assertion kind");
         var statement = RequireNonEmptyText(options.GetValueOrDefault("statement"), "--statement");
-        var contextJson = options.GetValueOrDefault("context") ?? "{}";
-        EnsureJson(contextJson, "--context");
+        var contextJson = ValidateAssertionContextV1(connection, kind, options.GetValueOrDefault("context"));
         var concept = options.GetValueOrDefault("concept");
         if (concept is not null)
         {
@@ -80,7 +79,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@rid", revisionId);
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@statement", statement);
-            cmd.Parameters.AddWithValue("@sha", V1ContentHash("math-assertion-v1\n" + kind + "\n" + statement + "\n" + contextJson));
+            cmd.Parameters.AddWithValue("@sha", AssertionSemanticHashV1(kind, statement, contextJson));
             cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
@@ -111,8 +110,7 @@ public static partial class WorkbenchCli
         if (current is null) throw new ArgumentException("assertion not found: " + id);
         var kind = Convert.ToString(current[0])!;
         var statement = RequireNonEmptyText(options.GetValueOrDefault("statement"), "--statement");
-        var contextJson = options.GetValueOrDefault("context") ?? Convert.ToString(current[2]) ?? "{}";
-        EnsureJson(contextJson, "--context");
+        var contextJson = ValidateAssertionContextV1(connection, kind, options.GetValueOrDefault("context") ?? Convert.ToString(current[2]));
         var nextRevision = Convert.ToInt32(current[3]) + 1;
         var revisionId = id + "-r" + nextRevision;
         using var transaction = BeginWrite(connection);
@@ -136,19 +134,19 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@rev", nextRevision);
             cmd.Parameters.AddWithValue("@statement", statement);
-            cmd.Parameters.AddWithValue("@sha", V1ContentHash("math-assertion-v1\n" + kind + "\n" + statement + "\n" + contextJson));
+            cmd.Parameters.AddWithValue("@sha", AssertionSemanticHashV1(kind, statement, contextJson));
             cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
         LogV1Row(connection, transaction, "math_assertion_v1", "assertion_id", id);
         LogV1Row(connection, transaction, "math_assertion_revision_v1", "revision_id", revisionId);
-        var activeAcceptances = QueryAll(connection, "SELECT acceptance_id FROM math_acceptance_v1 WHERE object_kind='assertion' AND object_id=@id AND revoked_at IS NULL ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
+        var activeAcceptances = QueryAll(connection, "SELECT acceptance_id FROM math_acceptance_v1 WHERE revoked_at IS NULL AND ((object_kind='assertion' AND object_id=@id) OR (object_kind='proof' AND object_id IN (SELECT proof_id FROM math_proof_v1 WHERE target_assertion_id=@id))) ORDER BY accepted_at", cmd => cmd.Parameters.AddWithValue("@id", id));
         if (activeAcceptances.Count > 0)
         {
             using (var revoke = connection.CreateCommand())
             {
                 revoke.Transaction = transaction;
-                revoke.CommandText = "UPDATE math_acceptance_v1 SET revoked_at=@now WHERE object_kind='assertion' AND object_id=@id AND revoked_at IS NULL";
+                revoke.CommandText = "UPDATE math_acceptance_v1 SET revoked_at=@now WHERE revoked_at IS NULL AND ((object_kind='assertion' AND object_id=@id) OR (object_kind='proof' AND object_id IN (SELECT proof_id FROM math_proof_v1 WHERE target_assertion_id=@id)))";
                 revoke.Parameters.AddWithValue("@id", id);
                 revoke.Parameters.AddWithValue("@now", now);
                 revoke.ExecuteNonQuery();
@@ -157,6 +155,7 @@ public static partial class WorkbenchCli
                 LogV1Row(connection, transaction, "math_acceptance_v1", "acceptance_id", Convert.ToString(acceptance[0])!);
             LogEvent(connection, "math.v1.acceptance.revoked", JsonSerializer.Serialize(new { object_kind = "assertion", object_id = id, revision_no = nextRevision, acceptance_ids = activeAcceptances.Select(a => Convert.ToString(a[0])).ToList() }), transaction);
         }
+        MarkStancesStaleForTargetRevision(connection, transaction, id, "target_assertion_revised");
         LogEvent(connection, "math.v1.assertion.revised", JsonSerializer.Serialize(new { id, revision_id = revisionId, revision_no = nextRevision }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, assertion_id = id, revision_id = revisionId, revision_no = nextRevision, lifecycle = "candidate" });
@@ -213,6 +212,7 @@ public static partial class WorkbenchCli
         if (!EvidenceKindsV1.Contains(kind)) throw new ArgumentException("invalid proof kind");
         var status = options.GetValueOrDefault("status") ?? "unknown";
         if (!ProofStatusesV1.Contains(status)) throw new ArgumentException("invalid proof status");
+        if (status == "checked") throw new ArgumentException("--status checked is not allowed at add time; only `math proof verify` may set checked after real Lean verification");
         var toolchain = options.GetValueOrDefault("toolchain");
         var sourceSha = options.GetValueOrDefault("source-sha");
         var command = options.GetValueOrDefault("command");
@@ -224,13 +224,15 @@ public static partial class WorkbenchCli
         var checkerVersion = options.GetValueOrDefault("checker-version");
         var waiverJson = options.GetValueOrDefault("axiom-waiver") ?? "null";
         var nonVacuityJson = options.GetValueOrDefault("non-vacuity") ?? "null";
-        var coreOnly = options.ContainsKey("core-only");
-        if (kind == "lean" && status == "checked")
+        var coreOnly = IsTruthyOption(options, "core-only");
+        if (kind == "lean")
         {
-            if (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(sourceSha) || string.IsNullOrWhiteSpace(command) || axioms.Length == 0)
-                throw new ArgumentException("checked lean proof requires --toolchain, --source-sha, --command and --axioms");
+            if (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(sourceSha) || string.IsNullOrWhiteSpace(command))
+                throw new ArgumentException("lean proof requires --toolchain, --source-sha and --command");
+            if (axiomsRaw.Length > 0 && axioms.Any(string.IsNullOrWhiteSpace))
+                throw new ArgumentException("--axioms must not contain empty entries");
             if (string.IsNullOrWhiteSpace(mathlibRev) && !coreOnly)
-                throw new ArgumentException("checked lean proof requires --mathlib-rev (or explicit --core-only for a core Lean project)");
+                throw new ArgumentException("lean proof requires --mathlib-rev (or explicit --core-only for a core Lean project)");
             if (!string.IsNullOrWhiteSpace(mathlibRev) && coreOnly)
                 throw new ArgumentException("--core-only cannot be combined with --mathlib-rev");
             if (!IsSha256Hex(sourceSha)) throw new ArgumentException("--source-sha must be a 64-character SHA-256 hex digest");
@@ -295,7 +297,7 @@ public static partial class WorkbenchCli
         var objectKind = args[0].ToLowerInvariant();
         var objectId = args[1];
         if (objectKind is not ("concept" or "assertion" or "proof")) throw new ArgumentException("object kind must be concept|assertion|proof");
-        var rationale = options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required");
+        var rationale = RequireNonEmptyText(options.GetValueOrDefault("rationale"), "--rationale");
         var exists = objectKind switch
         {
             "concept" => Scalar(connection, "SELECT COUNT(*) FROM math_concept_v1 WHERE concept_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)),
@@ -303,6 +305,10 @@ public static partial class WorkbenchCli
             _ => Scalar(connection, "SELECT COUNT(*) FROM math_proof_v1 WHERE proof_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))
         };
         if (exists == 0) throw new ArgumentException(objectKind + " not found: " + objectId);
+        var activeDuplicate = Scalar(connection, "SELECT COUNT(*) FROM math_acceptance_v1 WHERE object_kind=@kind AND object_id=@id AND revoked_at IS NULL",
+            cmd => { cmd.Parameters.AddWithValue("@kind", objectKind); cmd.Parameters.AddWithValue("@id", objectId); });
+        if (Convert.ToInt64(activeDuplicate) != 0)
+            throw new InvalidOperationException("object already has an active acceptance; revoke it before re-accepting: " + objectKind + ":" + objectId);
         int? acceptedRevision = null;
         string? acceptedContentHash = null;
         string? acceptanceVerificationSha = null;
@@ -312,39 +318,56 @@ public static partial class WorkbenchCli
             var kind = Convert.ToString(assertionCurrent[0]);
             acceptedRevision = Convert.ToInt32(assertionCurrent[1]);
             acceptedContentHash = Convert.ToString(assertionCurrent[2]);
-            if (kind is ("axiom" or "assumption"))
+            if (kind is "conjecture" or "hypothesis" or "observation")
+                throw new InvalidOperationException(kind + " cannot be admitted as proved scientific truth; keep it as a candidate/open record");
+            if (kind == "definition")
             {
-                if (!HasAssertionWitness(Convert.ToString(assertionCurrent[3]) ?? "{}"))
-                    throw new InvalidOperationException(kind + " acceptance requires a non-empty witness or justification in assertion context");
+                ValidateAssertionContextV1(connection, kind!, Convert.ToString(assertionCurrent[3]));
+                if (Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM math_definition_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId))) == 0)
+                    throw new InvalidOperationException("definition acceptance requires a linked Concept in math_definition_v1");
             }
-            if (kind is not ("definition" or "axiom" or "assumption"))
+            else if (kind is "axiom" or "assumption")
+            {
+                ValidateAssertionContextV1(connection, kind!, Convert.ToString(assertionCurrent[3]));
+            }
+            else
             {
                 var proofRows = QueryAll(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256,proof_id FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
-                var verifiedProof = proofRows.FirstOrDefault(row => IsStrictCheckedProof(row) &&
-                    (row[12] is not DBNull && Convert.ToInt32(row[12]) == acceptedRevision) &&
-                    string.Equals(row[13] is DBNull ? null : Convert.ToString(row[13]), acceptedContentHash, StringComparison.Ordinal) &&
-                    FindVerificationArtifact(connection, Convert.ToString(row[14])!, acceptedRevision, acceptedContentHash) is not null);
-                if (verifiedProof is null)
-                    throw new InvalidOperationException("assertion acceptance requires a kernel-verified ProofRecord artifact for this exact revision (run: math proof verify)");
-                acceptanceVerificationSha = FindVerificationArtifact(connection, Convert.ToString(verifiedProof[14])!, acceptedRevision, acceptedContentHash);
-                var verifiedMeta = QuerySingle(connection, "SELECT module,declaration FROM math_verification_v1 WHERE artifact_sha256=@sha", cmd => cmd.Parameters.AddWithValue("@sha", acceptanceVerificationSha!))
-                    ?? throw new InvalidOperationException("verification artifact row missing");
-                var formalizationCount = Scalar(connection, "SELECT COUNT(*) FROM math_formalization_v1 WHERE assertion_id=@id AND assertion_revision=@rev AND assertion_content_sha256=@hash AND module=@module AND declaration=@decl AND review_status='approved'", cmd =>
+                var verifiedProof = proofRows.FirstOrDefault(row =>
                 {
-                    cmd.Parameters.AddWithValue("@id", objectId);
-                    cmd.Parameters.AddWithValue("@rev", acceptedRevision!);
-                    cmd.Parameters.AddWithValue("@hash", acceptedContentHash!);
-                    cmd.Parameters.AddWithValue("@module", Convert.ToString(verifiedMeta[0])!);
-                    cmd.Parameters.AddWithValue("@decl", Convert.ToString(verifiedMeta[1])!);
+                    if (!IsStrictCheckedProof(connection, Convert.ToString(row[14])!, row)) return false;
+                    if (row[12] is DBNull || Convert.ToInt32(row[12]) != acceptedRevision) return false;
+                    if (!string.Equals(row[13] is DBNull ? null : Convert.ToString(row[13]), acceptedContentHash, StringComparison.Ordinal)) return false;
+                    var verificationSha = FindVerificationArtifact(connection, Convert.ToString(row[14])!, acceptedRevision, acceptedContentHash);
+                    if (verificationSha is null) return false;
+                    var verifiedMeta = QuerySingle(connection, "SELECT module,declaration FROM math_verification_v1 WHERE artifact_sha256=@sha", cmd => cmd.Parameters.AddWithValue("@sha", verificationSha));
+                    if (verifiedMeta is null) return false;
+                    var proofLink = Convert.ToString(row[0]);
+                    var mappingKind = proofLink == "proves" ? "proves" : "proves_under_assumptions";
+                    var formalizationCount = Scalar(connection, "SELECT COUNT(*) FROM math_formalization_v1 WHERE assertion_id=@id AND assertion_revision=@rev AND assertion_content_sha256=@hash AND module=@module AND declaration=@decl AND mapping_kind=@mapping AND review_status='approved'", cmd =>
+                    {
+                        cmd.Parameters.AddWithValue("@id", objectId);
+                        cmd.Parameters.AddWithValue("@rev", acceptedRevision!);
+                        cmd.Parameters.AddWithValue("@hash", acceptedContentHash!);
+                        cmd.Parameters.AddWithValue("@module", Convert.ToString(verifiedMeta[0])!);
+                        cmd.Parameters.AddWithValue("@decl", Convert.ToString(verifiedMeta[1])!);
+                        cmd.Parameters.AddWithValue("@mapping", mappingKind);
+                    });
+                    if (Convert.ToInt64(formalizationCount) == 0) return false;
+                    acceptanceVerificationSha = verificationSha;
+                    return true;
                 });
-                if (formalizationCount == 0)
-                    throw new InvalidOperationException("assertion acceptance requires an approved FormalizationRecord binding natural-language assertion -> formal module/declaration for this exact revision");
+                if (verifiedProof is null)
+                    throw new InvalidOperationException("assertion acceptance requires a kernel-verified ProofRecord + approved compatible FormalizationRecord for this exact revision");
+                if (kind == "counterexample" &&
+                    Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM math_edge_v1 WHERE src_id=@id AND rel='refutes' AND status='accepted'", cmd => cmd.Parameters.AddWithValue("@id", objectId))) == 0)
+                    throw new InvalidOperationException("counterexample acceptance requires an accepted math_edge_v1 refutes edge");
             }
         }
         if (objectKind == "proof")
         {
             var proofRow = QuerySingle(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256 FROM math_proof_v1 WHERE proof_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)) ?? throw new ArgumentException("proof not found: " + objectId);
-            if (!string.Equals(Convert.ToString(proofRow[2]), "checked", StringComparison.Ordinal) || !IsStrictCheckedProof(proofRow))
+            if (!string.Equals(Convert.ToString(proofRow[2]), "checked", StringComparison.Ordinal) || !IsStrictCheckedProof(connection, objectId, proofRow))
                 throw new InvalidOperationException("only strict version-aware checked Lean proof records can be accepted");
             acceptedRevision = proofRow[12] is DBNull ? null : Convert.ToInt32(proofRow[12]);
             acceptedContentHash = proofRow[13] is DBNull ? null : Convert.ToString(proofRow[13]);
@@ -439,6 +462,12 @@ public static partial class WorkbenchCli
 
     private static int SciWorkCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
+        if (args.Count > 0 && args[0] == "notice")
+        {
+            if (args.Count != 3 || args[1] != "add")
+                throw new ArgumentException("usage: sci work notice add <notice-id> --work WORK [--version VER] --kind retraction|erratum|correction|withdrawal --source-ref REF --rationale TEXT");
+            return SciWorkNoticeCommand(connection, args[2], options);
+        }
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci work add <work-id> --title TEXT [--type paper] [--year N] [--locator TEXT] [--duplicate-of WORK] [--payload JSON]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
@@ -562,13 +591,15 @@ public static partial class WorkbenchCli
         var quoteNorm = RequireNonEmptyText(options.GetValueOrDefault("quote-norm") ?? quoteOriginal, "--quote-norm");
         var quoteKind = options.GetValueOrDefault("quote-kind") ?? "verbatim";
         if (!QuoteKindsV1.Contains(quoteKind)) throw new ArgumentException("invalid quote-kind");
+        var sourceSha = options.GetValueOrDefault("source-sha");
+        if (!string.IsNullOrWhiteSpace(sourceSha) && !IsSha256Hex(sourceSha)) throw new ArgumentException("--source-sha must be a 64-hex SHA-256 digest");
         var access = options.GetValueOrDefault("access-level") ?? "fragment_read";
         if (!AccessLevelsV1.Contains(access)) throw new ArgumentException("invalid access-level");
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO sci_evidence_passage_v1(passage_id,work_id,work_version_id,snapshot_id,locator_json,quote_original,quote_norm,quote_sha256,source_sha256,quote_kind,access_level,review_status,created_at) VALUES(@id,@work,@version,@snap,@locator,@orig,@norm,@qsha,@ssha,@qkind,@access,'candidate',@now)";
+            cmd.CommandText = "INSERT INTO sci_evidence_passage_v1(passage_id,work_id,work_version_id,snapshot_id,locator_json,quote_original,quote_norm,quote_sha256,source_sha256,quote_kind,access_level,review_status,created_at,created_by) VALUES(@id,@work,@version,@snap,@locator,@orig,@norm,@qsha,@ssha,@qkind,@access,'candidate',@now,@by)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@work", work);
             cmd.Parameters.AddWithValue("@version", version);
@@ -577,10 +608,11 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@orig", quoteOriginal);
             cmd.Parameters.AddWithValue("@norm", quoteNorm);
             cmd.Parameters.AddWithValue("@qsha", Sha256(quoteNorm));
-            cmd.Parameters.AddWithValue("@ssha", (object?)options.GetValueOrDefault("source-sha") ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@ssha", (object?)sourceSha ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@qkind", quoteKind);
             cmd.Parameters.AddWithValue("@access", access);
             cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@by", CurrentActorId ?? CurrentActorKind ?? "unknown");
             cmd.ExecuteNonQuery();
         }
         LogV1Row(connection, transaction, "sci_evidence_passage_v1", "passage_id", id);
@@ -592,6 +624,8 @@ public static partial class WorkbenchCli
 
     private static int SciPassageVerify(SqliteConnection connection, string passageId, Dictionary<string, string> options)
     {
+        RequireRoleActor(connection, options, "literature");
+        var recordRequested = IsTruthyOption(options, "record");
         var row = QuerySingle(connection, "SELECT quote_norm,quote_original,quote_sha256,locator_json,quote_kind,access_level,review_status,work_version_id FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageId));
         if (row is null) throw new ArgumentException("passage not found: " + passageId);
         var quoteNorm = Convert.ToString(row[0]) ?? "";
@@ -621,16 +655,19 @@ public static partial class WorkbenchCli
                 ?? throw new ArgumentException("rights record not found: " + rightsId);
             var contentType = Convert.ToString(rights[0]);
             if (contentType is not ("full_text" or "pdf")) throw new InvalidOperationException("source-file verification requires a full_text or pdf rights record");
-            if (rights[1] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[1]), out var expires) && expires <= DateTimeOffset.UtcNow)
-                throw new InvalidOperationException("rights record expired: " + rightsId);
+            if (!RightsCurrent(connection, rightsId, DateTimeOffset.UtcNow))
+                throw new InvalidOperationException("rights record is expired, revoked, or malformed: " + rightsId);
             var path = Path.GetFullPath(sourceFile);
             if (!File.Exists(path)) throw new FileNotFoundException("source text file not found", path);
             actualSourceSha = Sha256FileStreamed(path);
             var text = File.ReadAllText(path);
-            sourceTextMatch = text.Contains(quoteNorm, StringComparison.OrdinalIgnoreCase) || text.Contains(quoteOriginal, StringComparison.OrdinalIgnoreCase);
-            EvaluatePassageLocator(text, quoteOriginal, quoteNorm, locator, out locatorVerified);
-            if (options.ContainsKey("record"))
+            var quoteKind = Convert.ToString(row[4]) ?? "verbatim";
+            var comparison = quoteKind == "verbatim" ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            sourceTextMatch = text.Contains(quoteNorm, comparison) || text.Contains(quoteOriginal, comparison);
+            EvaluatePassageLocator(text, quoteOriginal, quoteNorm, locator, quoteKind, out locatorVerified);
+            if (recordRequested)
             {
+                if (quoteKind == "translation") throw new InvalidOperationException("translation quote_kind cannot be recorded as verbatim locator-verified");
                 var rightsVersion = rights[2] is DBNull ? null : Convert.ToString(rights[2]);
                 var rightsDocumentSha = rights[3] is DBNull ? null : Convert.ToString(rights[3]);
                 if (!string.Equals(rightsVersion, Convert.ToString(row[7]), StringComparison.Ordinal))
@@ -641,12 +678,12 @@ public static partial class WorkbenchCli
                     throw new InvalidOperationException("recorded verification requires quote hash, non-empty locator, source quote match and semantic locator match (line or char_start/char_end)");
             }
         }
-        else if (options.ContainsKey("record"))
+        else if (recordRequested)
         {
             throw new ArgumentException("--record requires --source-file and --rights-record");
         }
         var verified = hashOk && locatorOk && quotePresent && (sourceTextMatch is null || sourceTextMatch.Value);
-        if (options.ContainsKey("record"))
+        if (recordRequested)
         {
             recordedVerificationId = "pv-" + Guid.NewGuid().ToString("N")[..12];
             using var recordTx = BeginWrite(connection);
@@ -663,7 +700,7 @@ public static partial class WorkbenchCli
                 cmd.Parameters.AddWithValue("@locator", locator);
                 cmd.Parameters.AddWithValue("@now", Now());
                 cmd.Parameters.AddWithValue("@verifier", CurrentActorId ?? CurrentActorKind ?? "unknown");
-                cmd.Parameters.AddWithValue("@details", JsonSerializer.Serialize(new { locator_verified = true, quote_match = true, source_text_match = true }));
+                cmd.Parameters.AddWithValue("@details", JsonSerializer.Serialize(new { locator_verified = true, quote_match = true, source_text_match = true, quote_kind = Convert.ToString(row[4]) ?? "verbatim", normalization = "lf-nfc" }));
                 cmd.ExecuteNonQuery();
             }
             LogV1Row(connection, recordTx, "sci_passage_verification_v1", "verification_id", recordedVerificationId);
@@ -684,13 +721,15 @@ public static partial class WorkbenchCli
             locator_verified = locatorVerified,
             verification_id = recordedVerificationId,
             note = sourceTextMatch is null
-                ? "structural locator + quote hash check; pass --source-file with --rights-record for local source-text comparison"
-                : "structural locator + quote hash + local source-file substring check; recorded verification additionally requires line or char_start/char_end locator semantics and rights binding"
+                ? "structural_check only (quote hash + locator JSON container); source locator is NOT verified until --source-file and --rights-record are supplied"
+                : locatorVerified
+                    ? "source locator verified against local file; --record additionally requires rights binding, matching work version/document SHA, and non-translation quote"
+                    : "structural_check only; locator was not verified against the local source (page-only/unsupported locator)"
         });
         return verified ? 0 : 1;
     }
 
-    private static void EvaluatePassageLocator(string text, string quoteOriginal, string quoteNorm, string locatorJson, out bool locatorVerified)
+    private static void EvaluatePassageLocator(string text, string quoteOriginal, string quoteNorm, string locatorJson, string quoteKind, out bool locatorVerified)
     {
         locatorVerified = false;
         try
@@ -698,18 +737,35 @@ public static partial class WorkbenchCli
             using var document = JsonDocument.Parse(locatorJson);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object) return;
-            bool ContainsQuote(string region) => region.Contains(quoteNorm, StringComparison.OrdinalIgnoreCase) || region.Contains(quoteOriginal, StringComparison.OrdinalIgnoreCase);
-            if (root.TryGetProperty("line", out var lineElement) && lineElement.TryGetInt32(out var line))
+            var comparison = quoteKind == "verbatim" ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            bool ContainsQuote(string region) => region.Contains(quoteNorm, comparison) || region.Contains(quoteOriginal, comparison);
+            var normalizedText = NormalizeTextV1(text);
+            var lines = normalizedText.Split('\n');
+            var didCheck = false;
+            var allChecksPass = true;
+            if (root.TryGetProperty("line", out var lineElement))
             {
-                var lines = text.Split('\n');
-                if (line >= 1 && line <= lines.Length)
-                    locatorVerified = ContainsQuote(lines[line - 1].TrimEnd('\r'));
-                return;
+                if (!lineElement.TryGetInt32(out var line) || line < 1 || line > lines.Length) return;
+                didCheck = true;
+                allChecksPass &= ContainsQuote(lines[line - 1]);
             }
-            if (root.TryGetProperty("char_start", out var startElement) && root.TryGetProperty("char_end", out var endElement) &&
-                startElement.TryGetInt32(out var start) && endElement.TryGetInt32(out var end) &&
-                start >= 0 && end > start && end <= text.Length)
-                locatorVerified = ContainsQuote(text[start..end]);
+            if (root.TryGetProperty("line_start", out var lineStartElement) || root.TryGetProperty("line_end", out var lineEndElement))
+            {
+                if (!root.TryGetProperty("line_start", out lineStartElement) || !root.TryGetProperty("line_end", out lineEndElement) ||
+                    !lineStartElement.TryGetInt32(out var lineStart) || !lineEndElement.TryGetInt32(out var lineEnd) ||
+                    lineStart < 1 || lineEnd < lineStart || lineEnd > lines.Length) return;
+                didCheck = true;
+                allChecksPass &= ContainsQuote(string.Join("\n", lines[(lineStart - 1)..lineEnd]));
+            }
+            if (root.TryGetProperty("char_start", out var startElement) || root.TryGetProperty("char_end", out var endElement))
+            {
+                if (!root.TryGetProperty("char_start", out startElement) || !root.TryGetProperty("char_end", out endElement) ||
+                    !startElement.TryGetInt32(out var start) || !endElement.TryGetInt32(out var end) ||
+                    start < 0 || end <= start || end > normalizedText.Length) return;
+                didCheck = true;
+                allChecksPass &= ContainsQuote(normalizedText[start..end]);
+            }
+            locatorVerified = didCheck && allChecksPass;
         }
         catch (JsonException) { locatorVerified = false; }
     }
@@ -717,43 +773,29 @@ public static partial class WorkbenchCli
     private static int SciStanceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 2 && args[0] == "review") return SciStanceReview(connection, args[1], options);
-        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci stance add <stance-id> --passage PASSAGE --target-kind assertion|claim --target-id ID --rel supports|refutes|uses|defines|mentions [--decision-delta JSON] [--rationale TEXT]");
+        if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci stance add <stance-id> --passage PASSAGE --target-kind assertion --target-id ID --rel supports|refutes|uses|defines|mentions [--decision-delta JSON] [--rationale TEXT]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
         var passage = options.GetValueOrDefault("passage") ?? throw new ArgumentException("--passage is required");
         if (Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passage)) == 0)
             throw new ArgumentException("passage not found: " + passage);
         var targetKind = options.GetValueOrDefault("target-kind") ?? "assertion";
-        if (targetKind is "math" or "math_assertion") throw new ArgumentException("stance target must not be a MathGraph assertion; use typed xref/EvidenceRef");
-        if (targetKind is not ("assertion" or "claim" or "hypothesis" or "question")) throw new ArgumentException("invalid target-kind");
+        if (targetKind is "math" or "math_assertion" or "claim" or "hypothesis" or "question")
+            throw new ArgumentException("V1 stance target-kind must be 'assertion' (legacy claim/math targets are forbidden)");
+        if (targetKind != "assertion") throw new ArgumentException("invalid target-kind; only assertion is allowed in V1");
         var target = options.GetValueOrDefault("target-id") ?? throw new ArgumentException("--target-id is required");
-        var targetExists = targetKind switch
-        {
-            "assertion" or "hypothesis" or "question" => Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", target)),
-            "claim" => Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", target)),
-            _ => (object)0
-        };
-        if (Convert.ToInt64(targetExists) == 0) throw new ArgumentException("stance target not found: " + targetKind + ":" + target);
+        var targetRow = QuerySingle(connection, "SELECT a.kind,a.current_revision,r.content_sha256 FROM math_assertion_v1 a JOIN math_assertion_revision_v1 r ON r.assertion_id=a.assertion_id AND r.revision_no=a.current_revision WHERE a.assertion_id=@id",
+            cmd => cmd.Parameters.AddWithValue("@id", target)) ?? throw new ArgumentException("stance target assertion not found: " + target);
+        if (Convert.ToString(targetRow[0]) is "definition" or "axiom")
+            throw new ArgumentException("stance target must be a scientific/empirical claim, not a definition or axiom: " + target);
         var rel = options.GetValueOrDefault("rel") ?? throw new ArgumentException("--rel is required");
         if (!StanceRelsV1.Contains(rel)) throw new ArgumentException("invalid stance relation");
-        var delta = options.GetValueOrDefault("decision-delta");
-        if (rel is "supports" or "refutes")
-        {
-            if (string.IsNullOrWhiteSpace(delta)) throw new ArgumentException("supports/refutes requires --decision-delta JSON");
-            EnsureJson(delta, "--decision-delta");
-            using var doc = JsonDocument.Parse(delta);
-            if (doc.RootElement.TryGetProperty("kind", out var k) && k.GetString() == "none")
-            {
-                if (!doc.RootElement.TryGetProperty("explanation", out var ex) || string.IsNullOrWhiteSpace(ex.GetString()))
-                    throw new ArgumentException("decision-delta kind=none requires explanation");
-            }
-        }
-        if (delta is not null) EnsureJson(delta, "--decision-delta");
+        var delta = ValidateDecisionDeltaV1(rel, options.GetValueOrDefault("decision-delta"));
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO sci_stance_edge_v1(stance_id,passage_id,target_kind,target_id,rel,decision_delta_json,status,rationale,created_at) VALUES(@id,@passage,@kind,@target,@rel,@delta,'candidate',@rationale,@now)";
+            cmd.CommandText = "INSERT INTO sci_stance_edge_v1(stance_id,passage_id,target_kind,target_id,rel,decision_delta_json,status,rationale,created_at,created_by,target_revision_no,target_content_sha256) VALUES(@id,@passage,@kind,@target,@rel,@delta,'candidate',@rationale,@now,@by,@rev,@hash)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@passage", passage);
             cmd.Parameters.AddWithValue("@kind", targetKind);
@@ -762,13 +804,48 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@delta", (object?)delta ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@rationale", (object?)options.GetValueOrDefault("rationale") ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@by", CurrentActorId ?? CurrentActorKind ?? "unknown");
+            cmd.Parameters.AddWithValue("@rev", Convert.ToInt32(targetRow[1]));
+            cmd.Parameters.AddWithValue("@hash", Convert.ToString(targetRow[2])!);
             cmd.ExecuteNonQuery();
         }
         LogV1Row(connection, transaction, "sci_stance_edge_v1", "stance_id", id);
         LogEvent(connection, "sci.stance.added", JsonSerializer.Serialize(new { id, passage, rel, target_kind = targetKind, target_id = target }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, stance_id = id, status = "candidate", target_kind = targetKind, target_id = target, rel });
+        WriteJson(new { ok = true, stance_id = id, status = "candidate", target_kind = targetKind, target_id = target, target_revision_no = Convert.ToInt32(targetRow[1]), rel });
         return 0;
+    }
+
+    private static string? ValidateDecisionDeltaV1(string rel, string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            if (rel is "supports" or "refutes") throw new ArgumentException("supports/refutes requires --decision-delta JSON");
+            return null;
+        }
+        JsonDocument document;
+        try { document = JsonDocument.Parse(raw); }
+        catch (JsonException) { throw new ArgumentException("--decision-delta must be valid JSON"); }
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) throw new ArgumentException("--decision-delta must be a JSON object");
+            if (!root.TryGetProperty("kind", out var kindElement) || kindElement.ValueKind != JsonValueKind.String)
+                throw new ArgumentException("--decision-delta requires string kind");
+            var kind = kindElement.GetString()!;
+            if (kind is not ("assumption" or "prediction" or "counterexample" or "queue" or "none"))
+                throw new ArgumentException("--decision-delta kind must be assumption|prediction|counterexample|queue|none");
+            if (rel is "supports" or "refutes")
+            {
+                if (kind == "none") throw new ArgumentException("supports/refutes cannot use decision-delta kind=none");
+            }
+            if (!root.TryGetProperty("explanation", out var explanation) || explanation.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(explanation.GetString()))
+                throw new ArgumentException("--decision-delta requires non-empty string explanation");
+            foreach (var optional in new[] { "before_ref", "after_ref" })
+                if (root.TryGetProperty(optional, out var field) && field.ValueKind != JsonValueKind.String)
+                    throw new ArgumentException($"--decision-delta {optional} must be a string when present");
+            return CanonicalJsonV1(raw);
+        }
     }
 
     private static int SciCitationCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
@@ -823,7 +900,7 @@ public static partial class WorkbenchCli
 
     private static string V1ContentHash(string text) => Sha256(text);
 
-    private static bool IsStrictCheckedProof(object?[] row)
+    private static bool IsStrictCheckedProof(SqliteConnection connection, string proofId, object?[] row)
     {
         if (Convert.ToString(row[1]) != "lean") return false;
         if (row[3] is DBNull || row[4] is DBNull || row[5] is DBNull) return false;
@@ -844,12 +921,21 @@ public static partial class WorkbenchCli
             axioms = doc.RootElement.EnumerateArray().Select(element => element.GetString() ?? "").ToArray();
         }
         catch (JsonException) { return false; }
-        if (axioms.Length == 0 || axioms.Any(axiom => string.IsNullOrWhiteSpace(axiom))) return false;
+        if (axioms.Any(axiom => string.IsNullOrWhiteSpace(axiom))) return false;
         if (axioms.Any(axiom => axiom is "sorryAx" or "Lean.ofReduceBool" or "Lean.ofReduceNat")) return false;
+        if (axioms.Length == 0) return true;
         var allowed = new HashSet<string>(StringComparer.Ordinal) { "propext", "Classical.choice", "Quot.sound" };
         if (axioms.All(axiom => allowed.Contains(axiom))) return true;
-        var waiver = row[9] is DBNull ? null : Convert.ToString(row[9]);
-        return WaiverCoversUnknown(waiver, axioms.Where(axiom => !allowed.Contains(axiom)).ToArray());
+        var unknown = axioms.Where(axiom => !allowed.Contains(axiom)).ToArray();
+        var waiverRows = QueryAll(connection, "SELECT axioms_json,status,expires_at FROM math_waiver_v1 WHERE proof_id=@id AND status='approved' ORDER BY created_at DESC",
+            cmd => cmd.Parameters.AddWithValue("@id", proofId));
+        foreach (var waiver in waiverRows)
+        {
+            if (!ExpiryCurrent(waiver[2], DateTimeOffset.UtcNow)) continue;
+            var waived = (JsonSerializer.Deserialize<string[]>(Convert.ToString(waiver[0]) ?? "[]") ?? Array.Empty<string>()).ToHashSet(StringComparer.Ordinal);
+            if (unknown.All(waived.Contains)) return true;
+        }
+        return false;
     }
 
     private static bool IsSha256Hex(string? value)

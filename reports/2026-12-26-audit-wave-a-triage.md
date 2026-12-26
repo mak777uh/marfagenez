@@ -14,7 +14,7 @@ The independent repository reviews were triaged against the code at `f333a9ebc9a
 
 ## Verification
 
-- `run.ps1 verify`: **exit 0** — **275 Workbench + 60 role + 85 stress = 393 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**.
+- `run.ps1 verify`: **exit 0** — **289 Workbench + 60 role + 85 stress = 393 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**.
 - `scripts/smoke-role-matrix.ps1`: **37 PASS**.
 - `run.ps1 mzf status` returns clean JSON as its first output after suppressed build diagnostics.
 - Main DB untouched.
@@ -27,6 +27,7 @@ The independent repository reviews were triaged against the code at `f333a9ebc9a
 - **Literature:** persistent locator verification, rights-to-source binding, stance review transition, stale propagation: open.
 - **F-12 restore closure/NTFS, F-13 environment manifest freshness, F-14 formalization authorship/reviewer separation, F-15 axiom/assumption witness, F-16 manifest-derived required list / verify --full:** open.
 - **Message key per-sender migration:** open; current fix only fails closed on cross-sender reuse.
+
 
 
 

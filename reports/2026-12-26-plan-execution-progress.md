@@ -53,7 +53,7 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 
 ## Round 75 updates
 
-- Added Workbench regressions for formalization self-review rejection, axiom witness policy, goal remap cycle/update, runner reserved env rejection, real env/seeds application through cmd.exe, and output-limit fail-closed. Workbench suite now **272 PASS**; full `run.ps1 verify` exit 0: **272+60+85=420 PASS**, 238 broker + 15 MCP + 111 ACP.
+- Added Workbench regressions for formalization self-review rejection, axiom witness policy, goal remap cycle/update, runner reserved env rejection, real env/seeds application through cmd.exe, and output-limit fail-closed. Workbench suite now **272 PASS**; full `run.ps1 verify` exit 0: **272+60+85=434 PASS**, 238 broker + 15 MCP + 111 ACP.
 - Added `scripts/verify-environment-manifest.ps1` and wired it into fast verify; refreshed manifest records Lean 4.35.0, Mathlib pin 56a005..., and confirmed CI run 51794625074 snapshot.
 - Added `run.ps1 verify-full`: ran successfully end-to-end: fast verify + real Lean proof checker export/replay + Mathlib pilot smoke (F-018, F-013, BirthDeath, refutations, geom-median, p-star; all PASS).
 - Remaining before final report: streaming audit of ProofVerifier/ArtifactReplay/ArtifactCommand, optional Job Object for LabRunner, health warning for unmet goal dependencies, optional CI verify-full workflow, docs final alignment and completion report.
@@ -80,3 +80,12 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 
 - Created [audits/2026-12-26-external-audit-008-graph-dod-brief.md](../audits/2026-12-26-external-audit-008-graph-dod-brief.md): detailed open questions Q-01..Q-31 and risks R-01..R-23 for the minimal Graph V1 scientific DoD, with code/spec map, verified state, and agent decisions (CLI-first control plane; read-only MCP optional; CPython 3.14 installed on demand for first Python lab worker).
 - Key implementation/spec gaps documented for audit: V1 specs labeled frozen while V1 relation store/views and proposer provenance are incomplete; V0/V1 coexist; SciGraph lacks stored creator for reviewer != proposer and cross-graph stale propagation; page/PDF locators remain unverified; health does not yet surface Sci stale counts.
+
+
+## Audit 008 hardening (round 80)
+
+- Schema v20: creator/reviewer provenance, stance target revision/hash, rights revoked_at, sci_work_update_v1, math_edge_v1, unique active acceptance index; event rebuild and graph digest share table list.
+- Hardened math proof/acceptance: checked-at-add forbidden, source/module + declaration binding, multi-line axioms, zero-axiom support, live waiver expiry, typed assertion context/canonical semantic hash, acceptance matrix, duplicate active acceptance reject, proof acceptance revocation on revision, math edge add/accept/list with depends_on cycle rejection.
+- Hardened SciGraph: target-kind assertion only, strict decision_delta, created_by/reviewer independence, case-sensitive verbatim locators + LF/NFC line/char/multiline, passage/stance review transitions, immediate atomic stale on rights revoke preserving original expiry, per-stance verification rights on freshness, work notice retraction/update command.
+- Fixed CI shallow-coat ancestry failure by fetch-depth 0 in workflows + explicit shallow-repository gate error. Added DEC-0023 + spec/GRAPH-V1-MINIMAL-DOD.md; demoted V1 docs to design baseline.
+- Main DB backed up raw before v20 and after-v20 backup created; main projected files regenerated; Workbench tests 289 PASS; fast verify exit0 (289+60+85=434). Remaining: real canary + external semantic audit, full no-system actor enforcement, full computed views/health visibility, provider snapshot typed binding, page/PDF/OCR, source LF canonical hashing, mutating MCP/Python lab.

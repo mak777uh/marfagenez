@@ -30,6 +30,12 @@ public static partial class WorkbenchCli
             throw new ArgumentException("--module must be a dot-separated Lean module name");
         if (!Regex.IsMatch(declaration, @"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\z"))
             throw new ArgumentException("--declaration must be a dot-separated Lean declaration name");
+        var expectedModuleSource = module.Replace('.', Path.DirectorySeparatorChar) + ".lean";
+        if (!string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(Path.Combine(project, expectedModuleSource)), StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException($"--source must be the Lean module source for --module {module} ({expectedModuleSource})");
+        var declarationShortName = declaration[(declaration.LastIndexOf('.') + 1)..];
+        if (!File.ReadAllText(sourcePath).Contains(declarationShortName, StringComparison.Ordinal))
+            throw new InvalidOperationException("--declaration short name was not found in --source: " + declarationShortName);
 
         var proof = QuerySingle(connection,
             "SELECT target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256 FROM math_proof_v1 WHERE proof_id=@id",
@@ -124,7 +130,7 @@ public static partial class WorkbenchCli
                 }) ?? throw new InvalidOperationException("unknown axioms require an approved math_waiver_v1 record: " + waiverId);
                 if (!string.Equals(Convert.ToString(waiver[1]), "approved", StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("waiver is not approved: " + waiverId);
-                if (waiver[2] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(waiver[2]), out var expires) && expires < DateTimeOffset.UtcNow)
+                if (!ExpiryCurrent(waiver[2], DateTimeOffset.UtcNow))
                     throw new InvalidOperationException("waiver has expired: " + waiverId);
                 var waiverAxioms = JsonSerializer.Deserialize<string[]>(Convert.ToString(waiver[0]) ?? "[]") ?? Array.Empty<string>();
                 if (!unknownAxioms.All(a => waiverAxioms.Contains(a, StringComparer.Ordinal)))
@@ -247,19 +253,15 @@ public static partial class WorkbenchCli
 
     private static string[] ParseLeanAxioms(string stdout, string declaration)
     {
-        foreach (var rawLine in stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        var normalized = (stdout ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+        if (!normalized.Contains(declaration, StringComparison.Ordinal))
+            throw new InvalidDataException("Lean #print axioms output did not contain declaration axioms: " + declaration);
+        if (Regex.IsMatch(normalized, Regex.Escape(declaration) + @"[^\n]*does not depend on any axioms", RegexOptions.CultureInvariant))
+            return Array.Empty<string>();
+        var match = Regex.Match(normalized, @"depends on axioms:\s*\[([^\]]*)\]", RegexOptions.Singleline | RegexOptions.CultureInvariant);
+        if (match.Success)
         {
-            var line = rawLine.Trim();
-            if (!line.Contains(declaration, StringComparison.Ordinal)) continue;
-            if (line.Contains("does not depend on any axioms", StringComparison.Ordinal)) return Array.Empty<string>();
-            var marker = "depends on axioms:";
-            var start = line.IndexOf(marker, StringComparison.Ordinal);
-            if (start < 0) continue;
-            var bracket = line.IndexOf('[', start);
-            var end = line.IndexOf(']', bracket + 1);
-            if (bracket < 0 || end < 0) continue;
-            var inner = line[(bracket + 1)..end];
-            return inner.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            return match.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(a => a.Trim('\'', '"')).Where(a => !string.IsNullOrWhiteSpace(a)).ToArray();
         }
         throw new InvalidDataException("Lean #print axioms output did not contain declaration axioms: " + declaration);

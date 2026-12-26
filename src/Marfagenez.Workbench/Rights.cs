@@ -11,24 +11,24 @@ public static partial class WorkbenchCli
     {
         if (args.Count == 1 && args[0] == "list")
         {
-            var rows = QueryAll(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at,work_version_id,document_sha256 FROM sci_rights_record_v1 ORDER BY approved_at", null);
+            var rows = QueryAll(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at,work_version_id,document_sha256,revoked_at,revoke_rationale FROM sci_rights_record_v1 ORDER BY approved_at", null);
             WriteJson(rows.Select(r => new
             {
                 rights_id = r[0], source = r[1], content_type = r[2], licence_uri = r[3],
                 permission_reference = r[4], ownership_basis = r[5], scope = r[6],
-                approved_by = r[7], approved_at = r[8], expires_at = r[9], work_version_id = r[10], document_sha256 = r[11]
+                approved_by = r[7], approved_at = r[8], expires_at = r[9], work_version_id = r[10], document_sha256 = r[11], revoked_at = r[12], revoke_rationale = r[13]
             }).ToList());
             return 0;
         }
         if (args.Count == 2 && args[0] == "show")
         {
-            var shown = QuerySingle(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at,work_version_id,document_sha256 FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]))
+            var shown = QuerySingle(connection, "SELECT rights_id,source,content_type,licence_uri,permission_reference,ownership_basis,scope,approved_by,approved_at,expires_at,work_version_id,document_sha256,revoked_at,revoke_rationale FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]))
                 ?? throw new ArgumentException("rights record not found: " + args[1]);
             WriteJson(new
             {
                 rights_id = shown[0], source = shown[1], content_type = shown[2], licence_uri = shown[3],
                 permission_reference = shown[4], ownership_basis = shown[5], scope = shown[6],
-                approved_by = shown[7], approved_at = shown[8], expires_at = shown[9], work_version_id = shown[10], document_sha256 = shown[11]
+                approved_by = shown[7], approved_at = shown[8], expires_at = shown[9], work_version_id = shown[10], document_sha256 = shown[11], revoked_at = shown[12], revoke_rationale = shown[13]
             });
             return 0;
         }
@@ -40,7 +40,8 @@ public static partial class WorkbenchCli
             if (exists == 0) throw new ArgumentException("rights record not found: " + args[1]);
             var revokedAt = Now();
             using var tx = BeginWrite(connection);
-            V1Exec(connection, tx, "UPDATE sci_rights_record_v1 SET expires_at=@now WHERE rights_id=@id", cmd => { cmd.Parameters.AddWithValue("@now", revokedAt); cmd.Parameters.AddWithValue("@id", args[1]); });
+            V1Exec(connection, tx, "UPDATE sci_rights_record_v1 SET revoked_at=@now, revoke_rationale=@rationale WHERE rights_id=@id AND revoked_at IS NULL", cmd => { cmd.Parameters.AddWithValue("@now", revokedAt); cmd.Parameters.AddWithValue("@rationale", rationale); cmd.Parameters.AddWithValue("@id", args[1]); });
+            MarkPassagesAndStancesStaleForRights(connection, tx, args[1], DateTimeOffset.UtcNow);
             LogV1Row(connection, tx, "sci_rights_record_v1", "rights_id", args[1]);
             LogEvent(connection, "sci.rights.revoked", JsonSerializer.Serialize(new { id = args[1], rationale, revoked_at = revokedAt }), tx);
             tx.Commit();
@@ -63,12 +64,16 @@ public static partial class WorkbenchCli
         var expiresAt = options.GetValueOrDefault("expires-at");
         if (!string.IsNullOrWhiteSpace(expiresAt) && !DateTimeOffset.TryParse(expiresAt, out _))
             throw new ArgumentException("--expires-at must be an ISO date/time");
-        var workVersion = options.GetValueOrDefault("work-version");
-        if (!string.IsNullOrWhiteSpace(workVersion) && Scalar(connection, "SELECT COUNT(*) FROM sci_work_version_v1 WHERE version_id=@id", cmd => cmd.Parameters.AddWithValue("@id", workVersion)) == 0)
-            throw new ArgumentException("work version not found: " + workVersion);
+        string? workVersion = null;
+        if (options.TryGetValue("work-version", out var rawWorkVersion))
+        {
+            if (string.IsNullOrWhiteSpace(rawWorkVersion)) throw new ArgumentException("--work-version must not be empty or whitespace");
+            workVersion = rawWorkVersion.Trim();
+            if (Scalar(connection, "SELECT COUNT(*) FROM sci_work_version_v1 WHERE version_id=@id", cmd => cmd.Parameters.AddWithValue("@id", workVersion)) == 0)
+                throw new ArgumentException("work version not found: " + workVersion);
+        }
         var documentSha = options.GetValueOrDefault("document-sha");
         if (!string.IsNullOrWhiteSpace(documentSha) && !IsSha256Hex(documentSha)) throw new ArgumentException("--document-sha must be 64-hex SHA-256");
-        if (workVersion is not null) workVersion = workVersion.Trim();
         if (documentSha is not null) documentSha = documentSha.ToLowerInvariant();
         var approvedBy = CurrentActorId ?? CurrentActorKind ?? "unknown";
         using var transaction = BeginWrite(connection);

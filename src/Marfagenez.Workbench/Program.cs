@@ -1527,6 +1527,7 @@ public static partial class WorkbenchCli
             "concept" => MathConceptCommand(connection, args.Skip(1).ToList(), options),
             "assertion" => MathAssertionCommand(connection, args.Skip(1).ToList(), options),
             "definition" => MathDefinitionCommand(connection, args.Skip(1).ToList(), options),
+            "edge" => MathEdgeCommand(connection, args.Skip(1).ToList(), options),
             "formalization" => MathFormalizationCommand(connection, args.Skip(1).ToList(), options),
             "waiver" => MathWaiverCommand(connection, args.Skip(1).ToList(), options),
             "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
@@ -1663,7 +1664,7 @@ public static partial class WorkbenchCli
             throw new InvalidOperationException("bulk import into the main Workbench DB is refused; use a temporary/separate DB (or explicit --allow-main-db only with owner approval)");
         var dir = Path.GetFullPath(args[0]);
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("kg directory not found: " + dir);
-        var dryRun = options.ContainsKey("dry-run");
+        var dryRun = IsTruthyOption(options, "dry-run");
         var limit = int.TryParse(options.GetValueOrDefault("limit"), out var parsed) ? parsed : int.MaxValue;
         var batch = options.GetValueOrDefault("batch") ?? "kg-import-v0";
         var sourceCommit = options.GetValueOrDefault("commit") ?? "unpinned";
@@ -2426,7 +2427,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 19;
+    private const int CurrentSchemaVersion = 20;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2811,6 +2812,51 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 19;
+        }
+        if (version < 20)
+        {
+            AddColumnIfMissing(connection, transaction, "sci_evidence_passage_v1", "created_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "created_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "target_revision_no", "INTEGER");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "target_content_sha256", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_rights_record_v1", "revoked_at", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_rights_record_v1", "revoke_rationale", "TEXT");
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS math_edge_v1(
+                        edge_id TEXT PRIMARY KEY,
+                        src_kind TEXT NOT NULL CHECK(src_kind = 'assertion'),
+                        src_id TEXT NOT NULL,
+                        rel TEXT NOT NULL CHECK(rel IN ('defines','depends_on','qualifies','refutes','contradicts')),
+                        dst_kind TEXT NOT NULL CHECK(dst_kind IN ('assertion','concept')),
+                        dst_id TEXT NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'candidate' CHECK(status IN ('candidate','accepted','rejected','superseded')),
+                        rationale TEXT NOT NULL,
+                        provenance_json TEXT NOT NULL DEFAULT '{}',
+                        created_by TEXT NOT NULL,
+                        reviewed_by TEXT,
+                        reviewed_at TEXT,
+                        review_rationale TEXT,
+                        created_at TEXT NOT NULL,
+                        CHECK((rel = 'defines' AND dst_kind = 'concept') OR (rel <> 'defines' AND dst_kind = 'assertion'))
+                    );
+                    CREATE TABLE IF NOT EXISTS sci_work_update_v1(
+                        notice_id TEXT PRIMARY KEY,
+                        work_id TEXT NOT NULL REFERENCES sci_work_v1(work_id),
+                        work_version_id TEXT REFERENCES sci_work_version_v1(version_id),
+                        kind TEXT NOT NULL CHECK(kind IN ('retraction','erratum','correction','withdrawal')),
+                        source_ref TEXT NOT NULL,
+                        rationale TEXT NOT NULL,
+                        recorded_by TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL);
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_math_acceptance_active
+                        ON math_acceptance_v1(object_kind, object_id) WHERE revoked_at IS NULL;
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 20;
         }
         using (var cmd = connection.CreateCommand())
         {

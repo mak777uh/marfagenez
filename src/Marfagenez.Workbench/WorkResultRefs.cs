@@ -11,7 +11,7 @@ public static partial class WorkbenchCli
             throw new InvalidOperationException("work item has no result_ref");
         var separator = resultRef.IndexOf(':');
         if (separator <= 0 || separator == resultRef.Length - 1)
-            throw new InvalidOperationException("result_ref must be typed as <kind>:<id> (artifact|proof|verification|assertion|passage|sci_work|lit_work|run)");
+            throw new InvalidOperationException("result_ref must be typed as <kind>:<id> (artifact|proof|verification|assertion|passage|sci_work|lit_work|run|decision|formalization|stance|edge)");
         var kind = resultRef[..separator].ToLowerInvariant();
         var id = resultRef[(separator + 1)..];
         if (string.IsNullOrWhiteSpace(id) || id.Contains('\0'))
@@ -39,6 +39,16 @@ public static partial class WorkbenchCli
                 return (kind, id);
             case "verification":
                 EnsureResultExists(connection, "math_verification_v1", "artifact_sha256", kind, id);
+                if (!IsSha256Hex(id)) throw new InvalidOperationException("verification result_ref requires a 64-hex SHA-256 artifact id");
+                var verificationHome = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
+                var verificationFile = Path.Combine(verificationHome, "cas", id.ToLowerInvariant());
+                if (!File.Exists(verificationFile)) throw new InvalidOperationException("verification CAS artifact missing for result_ref: " + id);
+                using (var verificationStream = File.OpenRead(verificationFile))
+                {
+                    var actualVerification = Convert.ToHexString(SHA256.HashData(verificationStream)).ToLowerInvariant();
+                    if (!string.Equals(actualVerification, id, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("verification CAS digest mismatch for result_ref: " + id);
+                }
                 return (kind, id);
             case "assertion":
                 EnsureResultExists(connection, "math_assertion_v1", "assertion_id", kind, id);
@@ -54,6 +64,18 @@ public static partial class WorkbenchCli
                 return (kind, id);
             case "run":
                 EnsureResultExists(connection, "run_manifest", "id", kind, id);
+                return (kind, id);
+            case "decision":
+                EnsureResultExists(connection, "decision", "id", kind, id);
+                return (kind, id);
+            case "formalization":
+                EnsureResultExists(connection, "math_formalization_v1", "formalization_id", kind, id);
+                return (kind, id);
+            case "stance":
+                EnsureResultExists(connection, "sci_stance_edge_v1", "stance_id", kind, id);
+                return (kind, id);
+            case "edge":
+                EnsureResultExists(connection, "math_edge_v1", "edge_id", kind, id);
                 return (kind, id);
             default:
                 throw new InvalidOperationException("unsupported result_ref kind: " + kind);

@@ -39,7 +39,7 @@ try {
     $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main')
     foreach ($item in $targets) {
         if ($Target -ne 'all' -and $Target -ne $item.Id) { continue }
-        $null = Invoke-Mzf @('math', 'assertion', 'add', $item.Assertion, '--kind', 'theorem', '--statement', $item.Statement)
+        $null = Invoke-Mzf @('math', 'assertion', 'add', $item.Assertion, '--kind', 'theorem', '--statement', $item.Statement, '--context', '{"scope":"mathlib pilot theorem"}')
         $null = Invoke-Mzf @('math', 'proof', 'add', $item.Proof, '--target', $item.Assertion, '--kind', 'lean', '--status', 'unknown',
             '--toolchain', '4.35.0', '--source-sha', $item.SourceSha, '--command', 'lake build',
             '--axioms', 'propext,Classical.choice,Quot.sound',

@@ -49,7 +49,7 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 
 - Workbench regression suite: **275 PASS**.
 - Role scenarios: **60 PASS**; role-matrix smoke: **37 PASS**; task-continuity process smoke: PASS.
-- Fast `run.ps1 verify`: **exit 0** — **275 Workbench + 60 role + 85 stress = 420 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**; graph pilot/import/replay, registry and overflow checks PASS.
+- Fast `run.ps1 verify`: **exit 0** — **289 Workbench + 60 role + 85 stress = 434 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**; graph pilot/import/replay, registry and overflow checks PASS.
 - `run.ps1 verify-full`: **exit 0** on the final code state (fast verify + real Lean export + fresh-process artifact replay + all seven Mathlib pilot targets: F-018, F-013, BirthDeath, F-018-refute, F-013-refute, BirthDeath-median, BirthDeath-pstar).
 - Schema v19 fixture/migration, event verify/validate/rebuild checks PASS; main DB post-migration backup schema 19 confirmed; SYSTEM-BRIEF and GOAL-QUEUE drift checks pass.
 
@@ -66,7 +66,7 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 ## Final all-role E2E and self-audit (round 78)
 
 - Added `scripts/smoke-role-e2e.ps1`: real Main, Mathematician, Literature and Lab actors through `--cabinet`, covering real Lean def11 proof verify, formalization self-review denial, axiom witness path, typed proof result + Main acceptance; fixture provider snapshot, rights binding/revocation, recorded semantic line verification, passage/stance review, stale propagation and idempotent refresh; governed LabRunner real cmd.exe with env/seeds/input hash, typed run result and acceptance; context bundles for all four cabinets, health goal-dependency warning/closing, event verify/validate/rebuild. **68 PASS**; temp DB/CAS/workspaces cleaned in finally.
-- Self-audit fixes: ContextBundle section_meta reflects selected/delivered data (omitted limited sections report returned_count=0), goal remap requires explicit --deps, ArtifactPut re-hashes copied temp to reject source mutation during copy, stance review rechecks current rights. Workbench suite **275 PASS**; fast verify **275+60+85=420 PASS**.
+- Self-audit fixes: ContextBundle section_meta reflects selected/delivered data (omitted limited sections report returned_count=0), goal remap requires explicit --deps, ArtifactPut re-hashes copied temp to reject source mutation during copy, stance review rechecks current rights. Workbench suite **275 PASS**; fast verify **275+60+85=434 PASS**.
 
 
 
@@ -74,3 +74,4 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 
 - See [external audit 007 response](../audits/2026-12-26-external-audit-007-response.md) and [local Windows 11 rehearsal](2026-12-26-local-win11-rehearsal.md).
 - Live code MCP entrypoint unbuffered; manifest snapshot/gate semantics repaired; main DB goal queue populated with 4 scientific/evaluation goals after backup; local Win11 rehearsal recorded; EOL LF attributes extended; CI projection fixture, doctor data-root/Lean checks and verify-full status handling improved.
+

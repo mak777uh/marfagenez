@@ -46,7 +46,7 @@ try {
     Ok 'math claim' 'cab-math' @('work','claim','w-matrix-math','--lease-seconds','300')
     Ok 'math concept' 'cab-math' @('math','concept','add','c-matrix','--label','Matrix concept')
     Ok 'math v0 claim' 'cab-math' @('math','add','claim','Role matrix synthetic claim','--id','m-matrix')
-    Ok 'math assertion' 'cab-math' @('math','assertion','add','a-matrix','--kind','theorem','--statement','A synthetic theorem for role matrix testing')
+    Ok 'math assertion' 'cab-math' @('math','assertion','add','a-matrix','--kind','theorem','--statement','A synthetic theorem for role matrix testing','--context','{"scope":"role-matrix injection test"}')
     Ok 'math revision' 'cab-math' @('math','assertion','revise','a-matrix','--statement','A synthetic theorem for role matrix testing, revised')
     Ok 'math submit' 'cab-math' @('work','done','w-matrix-math','--result-ref','assertion:a-matrix')
 

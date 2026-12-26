@@ -70,15 +70,13 @@ public static partial class WorkbenchCli
         RequireMainCabinetForAcceptance(connection, options);
         var status = options.GetValueOrDefault("status") ?? throw new ArgumentException("--status approved|rejected is required");
         if (status is not ("approved" or "rejected")) throw new ArgumentException("--status must be approved or rejected");
-        var rationale = options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required");
+        var rationale = RequireNonEmptyText(options.GetValueOrDefault("rationale"), "--rationale");
         var existing = QuerySingle(connection, "SELECT created_by FROM math_formalization_v1 WHERE formalization_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
             ?? throw new ArgumentException("formalization not found: " + id);
         var reviewer = CurrentActorId ?? CurrentActorKind ?? "unknown";
         var creator = Convert.ToString(existing[0]);
-        if (!string.IsNullOrWhiteSpace(creator) &&
-            !string.Equals(creator, "system", StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(creator, reviewer, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("formalization reviewer must differ from its creator; another Main cabinet or explicit system action is required");
+        if (!string.IsNullOrWhiteSpace(creator) && string.Equals(creator, reviewer, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("formalization reviewer must differ from its creator; use a different cabinet/actor");
         using var transaction = BeginWrite(connection);
         V1Exec(connection, transaction, "UPDATE math_formalization_v1 SET review_status=@status, reviewer_cabinet=@cab, reviewed_by=@cab, rationale=@rationale, reviewed_at=@now WHERE formalization_id=@id", cmd =>
         {

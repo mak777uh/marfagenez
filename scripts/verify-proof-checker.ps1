@@ -34,7 +34,7 @@ try {
 
     Invoke-Mzf @('init') | Out-Null
     Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main') | Out-Null
-    Invoke-Mzf @('math', 'assertion', 'add', 'a-def11', '--kind', 'theorem', '--statement', 'Organization theorem (DEF-11 core pilot)') | Out-Null
+    Invoke-Mzf @('math', 'assertion', 'add', 'a-def11', '--kind', 'theorem', '--statement', 'Organization theorem (DEF-11 core pilot)', '--context', '{"scope":"def11 core pilot"}') | Out-Null
     Invoke-Mzf @('math', 'proof', 'add', 'p-def11', '--target', 'a-def11', '--kind', 'lean', '--status', 'unknown',
         '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
         '--axioms', 'propext,Quot.sound', '--core-only', '--manifest-sha', $manifestSha,
