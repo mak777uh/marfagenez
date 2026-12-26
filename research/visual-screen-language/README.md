@@ -12,8 +12,13 @@ This directory contains the experimental history and current plan for a task-ori
 - [Round 037 preregistration](round-037-preregistration.md)
 - [Round 037 frozen predictions](round-037-frozen-predictions.md)
 - [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
+- [Round 038 preregistration](round-038-preregistration.md)
+- [Round 038 frozen Stage-A ROI requests](round-038-stage-a-roi-requests.md)
+- [Round 038 frozen second-pass refinement requests](round-038-stage-c-refinement-requests.md)
+- [Round 038 frozen predictions](round-038-frozen-predictions.md)
+- [Round 038 progressive-refinement report](round-038-progressive-component-refinement.md)
 
-The original reports below remain the primary records. The retrospective covers Rounds 002–035. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
+The original reports below remain the primary records. The retrospective covers Rounds 002–035. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. Round 038 is a six-scene progressive-refinement pilot: 12/12 active-control ROIs, 24/24 active states, 6/6 final decisions, zero false clicks; full-ROI zoom doubled payload, motivating component-ID micro-refinement. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
 
 ## History
 
@@ -56,10 +61,11 @@ The original reports below remain the primary records. The retrospective covers 
 | [035 — HEX16, ASCII16, Braille4 comparison](round-035-unified-raster-hex-ascii-braille-comparison.md) | Unified raster serialization/quantization | 0/72 confident labels, 0/6 positive sensitivity; Braille4 was 3.75× shorter by characters but did not improve reading. |
 | [036 — Local contrast, gradients, and edges](round-036-local-contrast-gradient-edge-screening-pilot.md) | Whole-image low-level statistics: local residual, Sobel direction, edge levels, Braille4 | Screening pilot only: 0/96 exact labels; 0/8 unique-positive sensitivity; all-REVIEW, 0 false clicks; 6/36 scenes and 4/6 arms scored. Preregistered full comparison incomplete; four clipped unscored boxes documented. |
 | [037 — Connected components and local shape tiles](round-037-connected-components-and-local-shape-tiles.md) | Global generic 8-connected components; bounds, exact row runs, Freeman chains, local binary component tiles | Six-scene composite pilot: 10/14 committed labels exact, 14/24 coverage; state 22/24; 4/6 decisions; one false click and one missed positive. Sequential exposure prevents arm-level attribution. |
+| [038 — Progressive model-selected component refinement](round-038-progressive-component-refinement.md) | Coarse global component inventory → model-selected local ROIs → one 2× refinement | Six-scene pilot: 12/12 active-control ROIs; 24/24 active states; 10/11 committed active labels exact; 6/6 decisions, 0 false clicks. Stage A+B 29,425 chars; full with zoom 67,394, so next test targets individual component IDs. |
 
 ## Important accounting notes
 
-- There are 37 experiment reports in this directory, covering 36 distinct round numbers because Round 007 has two separate reports. Rounds 036 and 037 have separate preregistration and frozen-prediction companion documents.
+- There are 38 experiment reports in this directory, covering 37 distinct round numbers because Round 007 has two separate reports. Rounds 036–038 have separate preregistration and frozen-prediction companion documents.
 - There is no Round 001 file in the current directory.
 - Reports from different rounds are not all independent replications; some are literature reviews, audits, or corrections.
 - Character counts are not tokenizer-token counts.
