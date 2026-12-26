@@ -60,7 +60,7 @@ pwsh ./run.ps1 mzf mcp --cabinet CABINET
 | Code Intelligence | [spec/CODE-INTELLIGENCE-CONTRACT.md](spec/CODE-INTELLIGENCE-CONTRACT.md), [spec/OWNED-CODE-INTELLIGENCE.md](spec/OWNED-CODE-INTELLIGENCE.md), [ADR/0004-owned-code-intelligence.md](ADR/0004-owned-code-intelligence.md) |
 | Дизайн графов | [GRAPH-DESIGN-OPEN-QUESTIONS.md](spec/GRAPH-DESIGN-OPEN-QUESTIONS.md), [GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md](spec/GRAPH-DESIGN-RECOMMENDATIONS-2026-12-25.md), [MATHGRAPH-V0.md](spec/MATHGRAPH-V0.md), [PUBLICATION-EVIDENCE-GRAPH-V0.md](spec/PUBLICATION-EVIDENCE-GRAPH-V0.md) |
 | Внешний аудит Graph V1 + coherence | [audits/2026-12-25-graph-v1-coherence-audit-brief.md](audits/2026-12-25-graph-v1-coherence-audit-brief.md) |
-| Проверка и отчёты | [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md), [audits/2026-12-25-external-audit-normal-contour-006-intake.md](audits/2026-12-25-external-audit-normal-contour-006-intake.md), [AUDIT-POLICY.md](AUDIT-POLICY.md) |
+| Проверка и отчёты | [reports/2026-12-25-wave0-validation.md](reports/2026-12-25-wave0-validation.md), [MAVI Round 041 diagnostic](reports/2026-12-26-mavi-round-041-strict-two-view-agreement-gate.md), [audits/2026-12-25-external-audit-normal-contour-006-intake.md](audits/2026-12-25-external-audit-normal-contour-006-intake.md), [AUDIT-POLICY.md](AUDIT-POLICY.md) |
 
 ## Code Intelligence
 
