@@ -245,6 +245,10 @@ try
     Check("math v1 definition add", Run("math", "assertion", "add", "a-def11", "--kind", "definition", "--statement", "Closed and self-maintaining set", "--concept", "def11", "--context", "{\"scope\":\"finite reaction networks\"}", "--db", db) == 0);
     Check("math v1 definition link second", Run("math", "definition", "add", "a-def11", "def11b", "--db", db) == 0);
     Check("math v1 definitions visible", Contains(RunOut("math", "v1", "show", "a-def11", "--db", db), "def11b"));
+    Check("math v1 native formula add", Run("math", "assertion", "add", "a-formula", "--kind", "formula", "--statement", "x = y + 1", "--context", "{\"scope\":\"integers\",\"formula_lean\":\"x = y + 1\"}", "--db", db) == 0);
+    Check("math v1 formula visible", Contains(RunOut("math", "v1", "show", "a-formula", "--db", db), "\"kind\": \"formula\""));
+    Check("math v1 formula requires formula_lean", Run("math", "assertion", "add", "a-formula-bad", "--kind", "formula", "--statement", "x = y", "--context", "{\"scope\":\"integers\"}", "--db", db) == 1);
+    Check("math v1 formula accepts extensions context", Run("math", "assertion", "add", "a-formula-ext", "--kind", "formula", "--statement", "x = y", "--context", "{\"scope\":\"integers\",\"formula_lean\":\"x = y\",\"extensions\":{\"units\":\"1\"}}", "--db", db) == 0);
     Check("math v1 theorem add", Run("math", "assertion", "add", "a-f018", "--kind", "theorem", "--statement", "Two linear channels have exponent 1", "--context", "{\"scope\":\"two linear channels\"}", "--db", db) == 0);
     Check("math v1 conflict candidate add", Run("math", "assertion", "add", "a-conflict", "--kind", "conjecture", "--statement", "Conflicting candidate to keep visible", "--context", "{\"scope\":\"unconditional\"}", "--db", db) == 0);
     Check("math acceptance requires checked proof", Run("math", "accept", "assertion", "a-f018", "--rationale", "pilot", "--cabinet", "cab-main", "--db", db) == 1);

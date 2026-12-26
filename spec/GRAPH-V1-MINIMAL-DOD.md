@@ -29,7 +29,7 @@ Migration `v19 → v20` adds/changes:
 - Lean verification requires source path to match `--module`, declaration short name to occur in source, exact toolchain/manifest checks, multiline `#print axioms` parsing, zero-axiom success, and unknown-axiom coverage by a live approved, non-expired waiver. Acceptance also checks the live waiver, not only the proof row snapshot.
 - Assertion acceptance matrix:
   - `definition`: typed context (`scope`), linked Concept in `math_definition_v1`, explicit Main cabinet + rationale;
-  - `theorem|lemma|proposition|corollary|bound`: strict checked proof + verification artifact + approved compatible formalization for current revision/hash; `mapping_kind` must match `proof_link` (`proves` or `proves_under_assumptions`);
+  - `formula|theorem|lemma|proposition|corollary|bound`: strict checked proof + verification artifact + approved compatible formalization for current revision/hash; `mapping_kind` must match `proof_link` (`proves` or `proves_under_assumptions`). Native `formula` context additionally requires non-empty `formula_lean`; schema v21 rebuilds `math_assertion_v1` to allow kind `formula` and preserves existing rows/digest.
   - `counterexample`: same strict proof/formalization plus an accepted `math_edge_v1` `refutes` edge;
   - `axiom|assumption`: typed context requires `scope`, `justification`, non-empty `non_vacuity_witness`; admitted as assumption, never as Lean truth;
   - `conjecture|hypothesis|observation`: cannot be admitted as proved truth by `math accept`; remain candidate/open records.

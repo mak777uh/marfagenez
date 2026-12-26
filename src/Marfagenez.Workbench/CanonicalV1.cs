@@ -86,7 +86,7 @@ public static partial class WorkbenchCli
             if (document.RootElement.ValueKind != JsonValueKind.Object)
                 throw new ArgumentException("--context must be a JSON object");
             var root = document.RootElement;
-            var allowedContextFields = new HashSet<string>(StringComparer.Ordinal) { "scope", "justification", "non_vacuity_witness", "assumptions", "extensions", "source", "source_sha256" };
+            var allowedContextFields = new HashSet<string>(StringComparer.Ordinal) { "scope", "justification", "non_vacuity_witness", "assumptions", "extensions", "source", "source_sha256", "formula_lean" };
             foreach (var property in root.EnumerateObject())
                 if (!allowedContextFields.Contains(property.Name))
                     throw new ArgumentException("--context has unknown top-level field: " + property.Name + " (use extensions for forward-compatible metadata)");
@@ -97,6 +97,8 @@ public static partial class WorkbenchCli
                 return value.GetString()!;
             }
             RequiredString("scope");
+            if (kind == "formula")
+                RequiredString("formula_lean");
             if (kind is "axiom" or "assumption")
             {
                 RequiredString("justification");

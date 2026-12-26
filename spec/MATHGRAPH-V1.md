@@ -26,11 +26,11 @@ MathGraph хранит **математические объекты, утвер
 | `ProofRecord` | Конкретная попытка/запись доказательства или формализации | `proof_id`, `target`, `evidence_kind`, `result`, `provenance` |
 | `EvidenceRef` | Типизированная ссылка на внешнее/вычислительное свидетельство | `evidence_ref_id`, `target_kind/id`, `artifact/run/passage/ref` |
 
-`question`/`gap` — **не** самостоятельный вид записи V1: это WorkItem/очередь; вычисляемый gap-view показывает Assertions без доказательства/источника. `counterexample` — Assertion с `kind=counterexample` или Assertion + `refutes`; `assumption` — Assertion(kind=assumption). `formula` — не отдельный узел: это представление Assertion (LaTeX/MathML/Lean term/нормализованная запись). `symbol/unit/model/applicability` — атрибуты или типизированные факты, не сваленные в один JSON без валидации.
+`question`/`gap` — **не** самостоятельный вид записи V1: это WorkItem/очередь; вычисляемый gap-view показывает Assertions без доказательства/источника. `counterexample` — Assertion с `kind=counterexample` или Assertion + `refutes`; `assumption` — Assertion(kind=assumption). `formula` — Assertion(kind=formula), не отдельная таблица-дубль: каноническая формула в `statement`, обязательное Lean-представление в `context.formula_lean` (плюс `extensions` для единиц/обозначений/применимости). `symbol/unit/model/applicability` — типизированные или явно расширяемые атрибуты, не сваленные в один непроверяемый JSON.
 
 ### 2.2. Assertion kinds
 
-Минимальный словарь: `definition`, `theorem`, `lemma`, `proposition`, `corollary`, `conjecture`, `hypothesis`, `assumption`, `observation`, `bound`, `axiom`, `counterexample`. `kind` обязателен и проверяется allowlist; тип утверждения не означает его истинности.
+Словарь: `definition`, `formula`, `theorem`, `lemma`, `proposition`, `corollary`, `conjecture`, `hypothesis`, `assumption`, `observation`, `bound`, `axiom`, `counterexample`. `kind` обязателен и проверяется allowlist; тип утверждения не означает его истинности.
 
 Определение — `Assertion(kind=definition)`; оно связывается с `Concept` ребром `defines`. У одного Concept может быть несколько определений и несколько ревизий; они не сливаются автоматически.
 

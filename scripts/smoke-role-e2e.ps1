@@ -145,7 +145,7 @@ try {
     # Main closes goals and checks dependency readiness/remap.
     Ok 'main close e2e goal' 'cab-main' @('goal','done','g-e2e')
     Ok 'main child goal now unblocked' 'cab-main' @('goal','done','g-e2e-child')
-    if ((Out 'cab-main' @('health')) -notmatch '"schema_version"\s*:\s*20') { throw 'schema version not 20 in E2E DB' }
+    if ((Out 'cab-main' @('health')) -notmatch '"schema_version"\s*:\s*21') { throw 'schema version not 21 in E2E DB' }
     $checks++
     foreach ($cab in @('cab-main','cab-math','cab-lit','cab-lab')) {
         $bundleResult = Raw @('context-bundle','--cabinet',$cab,'--token-budget','100000')

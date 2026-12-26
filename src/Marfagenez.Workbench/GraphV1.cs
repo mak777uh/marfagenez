@@ -7,7 +7,7 @@ namespace Marfagenez.Workbench;
 public static partial class WorkbenchCli
 {
     private static readonly string[] AssertionKindsV1 =
-        { "definition", "theorem", "lemma", "proposition", "corollary", "conjecture", "hypothesis", "assumption", "observation", "bound", "axiom", "counterexample" };
+    { "definition", "formula", "theorem", "lemma", "proposition", "corollary", "conjecture", "hypothesis", "assumption", "observation", "bound", "axiom", "counterexample" };
     private static readonly string[] ProofLinksV1 =
         { "proves", "proves_under_assumptions", "formalizes", "weaker_case", "adjacent_model" };
     private static readonly string[] EvidenceKindsV1 = { "informal", "lean", "computational", "literature", "axiom" };

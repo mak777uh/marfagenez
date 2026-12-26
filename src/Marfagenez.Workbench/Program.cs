@@ -2475,7 +2475,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 20;
+    private const int CurrentSchemaVersion = 21;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2483,6 +2483,15 @@ public static partial class WorkbenchCli
         if (version > CurrentSchemaVersion)
             throw new InvalidOperationException($"database schema v{version} is newer than supported v{CurrentSchemaVersion}; refusing to open with an older Workbench");
         if (version == CurrentSchemaVersion) return;
+        var disableForeignKeysForMigration = version < CurrentSchemaVersion;
+        if (disableForeignKeysForMigration)
+        {
+            using var fk = connection.CreateCommand();
+            fk.CommandText = "PRAGMA foreign_keys=OFF";
+            fk.ExecuteNonQuery();
+        }
+        try
+        {
         using var transaction = BeginWrite(connection);
         if (version < 1) version = 1;
         if (version < 2)
@@ -2591,7 +2600,7 @@ public static partial class WorkbenchCli
                         lifecycle TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
                     CREATE TABLE IF NOT EXISTS math_assertion_v1(
                         assertion_id TEXT PRIMARY KEY,
-                        kind TEXT NOT NULL CHECK(kind IN ('definition','theorem','lemma','proposition','corollary','conjecture','hypothesis','assumption','observation','bound','axiom','counterexample')),
+                        kind TEXT NOT NULL CHECK(kind IN ('definition','formula','theorem','lemma','proposition','corollary','conjecture','hypothesis','assumption','observation','bound','axiom','counterexample')),
                         statement TEXT NOT NULL, context_json TEXT NOT NULL DEFAULT '{}', lifecycle TEXT NOT NULL DEFAULT 'candidate',
                         current_revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
                     CREATE TABLE IF NOT EXISTS math_assertion_revision_v1(
@@ -2906,6 +2915,26 @@ public static partial class WorkbenchCli
             }
             version = 20;
         }
+        if (version < 21)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE math_assertion_v1_v21(
+                        assertion_id TEXT PRIMARY KEY,
+                        kind TEXT NOT NULL CHECK(kind IN ('definition','formula','theorem','lemma','proposition','corollary','conjecture','hypothesis','assumption','observation','bound','axiom','counterexample')),
+                        statement TEXT NOT NULL, context_json TEXT NOT NULL DEFAULT '{}', lifecycle TEXT NOT NULL DEFAULT 'candidate',
+                        current_revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                    INSERT INTO math_assertion_v1_v21(assertion_id,kind,statement,context_json,lifecycle,current_revision,created_at,updated_at)
+                        SELECT assertion_id,kind,statement,context_json,lifecycle,current_revision,created_at,updated_at FROM math_assertion_v1;
+                    DROP TABLE math_assertion_v1;
+                    ALTER TABLE math_assertion_v1_v21 RENAME TO math_assertion_v1;
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 21;
+        }
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
@@ -2914,6 +2943,16 @@ public static partial class WorkbenchCli
             cmd.ExecuteNonQuery();
         }
         transaction.Commit();
+        }
+        finally
+        {
+            if (disableForeignKeysForMigration)
+            {
+                using var fk = connection.CreateCommand();
+                fk.CommandText = "PRAGMA foreign_keys=ON";
+                fk.ExecuteNonQuery();
+            }
+        }
     }
 
     private static void AddColumnIfMissing(SqliteConnection connection, SqliteTransaction transaction, string table, string column, string type)
