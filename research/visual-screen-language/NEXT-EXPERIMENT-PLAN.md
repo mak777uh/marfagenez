@@ -149,7 +149,7 @@ Run matched comparisons on the same scenes. Measure both glyph transcription and
 
 If Round 036 shows no improvement over absolute luminance, do not spend many rounds merely permuting character alphabets. Move directly to topology/shape-based representations and a clearly separated classical-OCR diagnostic baseline.
 
-## 1B. Round 037 outcome (component-shape screening pilot, 2026-12-26)
+### Round 037 outcome (component-shape screening pilot, 2026-12-26)
 
 - Report: [round-037-connected-components-and-local-shape-tiles.md](round-037-connected-components-and-local-shape-tiles.md).
 - Preregistration: [round-037-preregistration.md](round-037-preregistration.md).
@@ -159,7 +159,7 @@ If Round 036 shows no improvement over absolute luminance, do not spend many rou
 - Because no per-arm predictions were frozen, this result cannot be attributed specifically to CC-TILES or used to rank CC-BASIC / CC-RUNS / CC-CHAIN8 / CC-TILES.
 - Decision: keep component tiles as the leading local-detail candidate, but do not use full-screen CC-TILES as the protocol; next test model-selected progressive refinement, equal character budget, and stronger false-action controls.
 
-## 1C. Round 038 outcome (progressive component refinement, 2026-12-26)
+### Round 038 outcome (progressive component refinement, 2026-12-26)
 
 - Report: [round-038-progressive-component-refinement.md](round-038-progressive-component-refinement.md).
 - Preregistration: [round-038-preregistration.md](round-038-preregistration.md).
@@ -185,7 +185,7 @@ Compare no second pass, one requested component, and up to three requested compo
 
 The Round 034 result shows that blindly enlarging every crop is expensive and did not recover text. The next zoom test must use the best local statistic from Round 036/037 and a model-selected ROI.
 
-## 1D. Round 039 outcome (component-ID micro-refinement, 2026-12-26)
+### Round 039 outcome (component-ID micro-refinement, 2026-12-26)
 
 - Report: [round-039-progressive-component-id-micro-refinement.md](round-039-progressive-component-id-micro-refinement.md).
 - Preregistration: [round-039-preregistration.md](round-039-preregistration.md).
@@ -322,7 +322,7 @@ Every new round should state explicitly:
 
 Start Round 040 with matched scenes containing visually confusable labels and a balanced zero/unique/multiple task. Freeze the first CC-TILES transcription, then request a second encoding of the same model-selected generic components (row runs or contour chains). Freeze the confirmation reading and final action separately. Measure label corrections, newly introduced errors, false clicks, missed positives, and character overhead. Do not treat agreement as independent proof: both views derive from the same pixels and the same model.
 
-## P7 — Round 044: controlled real Windows benchmark
+### P8 — Round 044: controlled real Windows benchmark
 
 Only after the synthetic representation passes larger confirmation and transfer gates, evaluate real Windows screenshots with independently sourced UI ground truth. Begin read-only/replay, then a disposable test app with explicit user authorization and post-action verification. Do not equate synthetic UI success with real control safety.
 
