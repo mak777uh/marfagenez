@@ -44,9 +44,8 @@ public static partial class WorkbenchCli
             known.Add(sha);
             var file = Path.Combine(cas, sha);
             if (!File.Exists(file)) { missing.Add(sha); continue; }
-            var bytes = File.ReadAllBytes(file);
-            var actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-            if (!string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase) || bytes.LongLength != Convert.ToInt64(row[1]))
+            var actual = Sha256FileStreamed(file);
+            if (!string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase) || new FileInfo(file).Length != Convert.ToInt64(row[1]))
                 mismatched.Add(sha);
         }
         var orphans = Directory.Exists(cas)
@@ -72,7 +71,7 @@ public static partial class WorkbenchCli
         }
         var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var cas = Path.Combine(home, "cas");
-        var dbHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(backupDb))).ToLowerInvariant();
+        var dbHash = Sha256FileStreamed(backupDb);
         var createdAt = Now();
         int schemaVersion;
         int artifactCount;
@@ -94,12 +93,13 @@ public static partial class WorkbenchCli
                 RequireArtifactSha(artifact.sha256);
                 var sourceFile = Path.Combine(cas, artifact.sha256);
                 if (!File.Exists(sourceFile)) throw new InvalidDataException("artifact missing from live CAS during backup: " + artifact.sha256);
-                var sourceBytes = File.ReadAllBytes(sourceFile);
-                var actual = Convert.ToHexString(SHA256.HashData(sourceBytes)).ToLowerInvariant();
-                if (!string.Equals(actual, artifact.sha256, StringComparison.OrdinalIgnoreCase) || sourceBytes.LongLength != artifact.size)
+                var actual = Sha256FileStreamed(sourceFile);
+                if (!string.Equals(actual, artifact.sha256, StringComparison.OrdinalIgnoreCase) || new FileInfo(sourceFile).Length != artifact.size)
                     throw new InvalidDataException("artifact CAS hash/size mismatch during backup: " + artifact.sha256);
                 Directory.CreateDirectory(outCas);
-                File.Copy(sourceFile, Path.Combine(outCas, artifact.sha256), overwrite: true);
+                var backupCasFile = Path.Combine(outCas, artifact.sha256);
+                if (File.Exists(backupCasFile)) File.Delete(backupCasFile);
+                CopyFileStreamed(sourceFile, backupCasFile);
                 casEntries.Add(new { file = artifact.sha256, sha256 = artifact.sha256, size = artifact.size });
             }
             artifactCount = artifacts.Count;
@@ -149,19 +149,26 @@ public static partial class WorkbenchCli
         var expectedDbHash = root.GetProperty("database_sha256").GetString() ?? throw new InvalidDataException("manifest database_sha256 missing");
         var backupDb = Path.Combine(source, "workbench.db");
         if (!File.Exists(backupDb)) throw new FileNotFoundException("backup database missing", backupDb);
-        var actualDbHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(backupDb))).ToLowerInvariant();
+        var actualDbHash = Sha256FileStreamed(backupDb);
         if (!string.Equals(actualDbHash, expectedDbHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("backup database SHA-256 mismatch");
+        EnsureLocalNtfs(Path.Combine(target, "workbench.db"));
         Directory.CreateDirectory(target);
         var targetDb = Path.Combine(target, "workbench.db");
         File.Copy(backupDb, targetDb, overwrite: false);
         var sourceCas = Path.Combine(source, "cas");
         var targetCas = Path.Combine(target, "cas");
-        if (Directory.Exists(sourceCas))
+        var closure = root.GetProperty("cas_files").EnumerateArray().Select(entry => entry.GetProperty("file").GetString() ?? throw new InvalidDataException("manifest cas file name missing")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Directory.CreateDirectory(targetCas);
+        foreach (var name in closure)
         {
-            Directory.CreateDirectory(targetCas);
-            foreach (var file in Directory.GetFiles(sourceCas))
-                File.Copy(file, Path.Combine(targetCas, Path.GetFileName(file)), overwrite: false);
+            RequireArtifactSha(name);
+            var sourceFile = Path.Combine(sourceCas, name);
+            if (!File.Exists(sourceFile)) throw new FileNotFoundException("backup CAS file missing: " + name, sourceFile);
+            var actual = Sha256FileStreamed(sourceFile);
+            if (!string.Equals(actual, name, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("backup CAS file hash mismatch: " + name);
+            CopyFileStreamed(sourceFile, Path.Combine(targetCas, name));
         }
         using var connection = OpenReadOnly(targetDb);
         var integrity = QuerySingle(connection, "PRAGMA integrity_check", null);
@@ -183,7 +190,7 @@ public static partial class WorkbenchCli
         {
             var name = Path.GetFileName(file);
             RequireArtifactSha(name);
-            var actual = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))).ToLowerInvariant();
+            var actual = Sha256FileStreamed(file);
             if (!string.Equals(actual, name, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("restored CAS file hash mismatch: " + name);
         }
@@ -195,7 +202,7 @@ public static partial class WorkbenchCli
             var file = Path.Combine(targetCas, sha);
             if (!File.Exists(file)) throw new InvalidDataException("restored artifact missing in CAS: " + sha);
             if (new FileInfo(file).Length != Convert.ToInt64(row[1])) throw new InvalidDataException("restored artifact size mismatch: " + sha);
-            var actual = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))).ToLowerInvariant();
+            var actual = Sha256FileStreamed(file);
             if (!string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("restored artifact hash mismatch: " + sha);
         }
         var schemaVersion = Convert.ToInt32(QuerySingle(connection, "PRAGMA user_version", null)![0]);

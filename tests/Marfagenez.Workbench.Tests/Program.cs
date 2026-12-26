@@ -346,8 +346,10 @@ try
     Check("backup", Run("backup", backupDir, "--db", db) == 0 && File.Exists(Path.Combine(backupDir, "manifest.json")));
     Check("backup excludes orphan CAS", sha is not null && !File.Exists(Path.Combine(backupDir, "cas", orphanCasName)) && File.Exists(Path.Combine(backupDir, "cas", sha)));
     Check("health backup age", Contains(RunOut("health", "--db", db), "\"backup_age_hours\":") && !Contains(RunOut("health", "--db", db), "\"backup_age_hours\": null"));
+    var backupUnlistedName = new string('e', 64);
+    File.WriteAllText(Path.Combine(backupDir, "cas", backupUnlistedName), "unlisted backup file");
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
-    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 2") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)));
+    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 2") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)) && !File.Exists(Path.Combine(restoredDir, "cas", backupUnlistedName)));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
     Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));
@@ -416,6 +418,19 @@ try
     Check("experiment finish rejects invalid outputs JSON", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--outputs", "not-json", "--db", db) == 1);
     Check("experiment finish", runId is not null && Run("experiment", "finish", runId, "--status", "success", "--actual-runtime", "50m", "--actual-cost", "small", "--db", db) == 0);
     Check("experiment runs", Contains(RunOut("experiment", "runs", "--db", db), "success"));
+    var reconcilePlanOutput = RunOut("experiment", "plan", "x-big", "--resource", "cpu-a", "--engine", "python", "--rationale", "reconcile test", "--db", db);
+    var reconcilePlanId = ExtractJsonString(reconcilePlanOutput, "id");
+    var reconcileRunId = reconcilePlanId is null ? null : ExtractJsonString(RunOut("experiment", "start", reconcilePlanId, "--db", db), "run_id");
+    using (var reconcileConnection = new SqliteConnection("Data Source=" + db))
+    {
+        reconcileConnection.Open();
+        using var stale = reconcileConnection.CreateCommand();
+        stale.CommandText = "UPDATE run_manifest SET started_at='2026-01-01T00:00:00.0000000+00:00' WHERE id=@id";
+        stale.Parameters.AddWithValue("@id", reconcileRunId);
+        stale.ExecuteNonQuery();
+    }
+    Check("experiment reconcile marks stale running run interrupted", reconcileRunId is not null && Run("experiment", "reconcile", "--grace-seconds", "0", "--db", db) == 0 && Contains(RunOut("experiment", "runs", "--db", db), "\"interrupted\""));
+    Check("experiment reconcile is idempotent", Contains(RunOut("experiment", "reconcile", "--grace-seconds", "0", "--db", db), "\"reconciled\": []"));
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
     Check("graph cycle proof link", Run("link", "add", "mg_assertion:a-f018", "has_proof", "mg_proof:p-f018", "--db", db) == 0);
     Check("graph cycle tested_by", Run("link", "add", "mg_assertion:a-f018", "tested_by", "experiment_spec:x-big", "--db", db) == 0);

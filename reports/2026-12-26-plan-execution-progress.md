@@ -24,3 +24,10 @@ Approved plan work started from commit `164431f05` / `ffdac4e64` lineage. This r
 ## Pending from approved plan
 
 Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights binding/passage verification review/stance review/staleness; `verify-full`; environment manifest; explicit v18→v19 fixture and new-feature regression tests; final main DB backup/migration decision and completion report.
+
+## Round 71-72 additions
+
+- Streaming file SHA/copy helpers; artifact audit, backup and restore hashing/copy are streamed; restore copies only manifest cas_files closure and checks local NTFS first.
+- New `experiment reconcile [--run ID] [--grace-seconds N]` marks dead/old running manifests interrupted and plan failed; validates interrupted status; idempotent.
+- Added Workbench regression tests for unlisted backup CAS exclusion, stale-run reconcile and idempotence. Workbench suite: **250 PASS**.
+

@@ -1958,6 +1958,7 @@ public static partial class WorkbenchCli
             "start" => ExperimentStart(connection, args.Skip(1).ToList(), options),
             "run" => ExperimentRun(connection, args.Skip(1).ToList(), options),
             "finish" => ExperimentFinish(connection, args.Skip(1).ToList(), options),
+            "reconcile" => ExperimentReconcile(connection, args.Skip(1).ToList(), options),
             "plans" => ExperimentPlans(connection),
             "runs" => ExperimentRuns(connection),
             "validate" => ExperimentValidate(connection),
@@ -2217,7 +2218,7 @@ public static partial class WorkbenchCli
         var bigWithoutOptimization = Scalar(connection, "SELECT COUNT(*) FROM experiment_spec e WHERE e.size='big' AND EXISTS (SELECT 1 FROM experiment_plan p WHERE p.experiment_id=e.id) AND NOT EXISTS (SELECT 1 FROM optimization_attempt o WHERE o.experiment_id=e.id)");
         var runsWithoutPlan = Scalar(connection, "SELECT COUNT(*) FROM run_manifest r LEFT JOIN experiment_plan p ON p.id=r.plan_id LEFT JOIN resource_profile res ON res.id=r.resource_id WHERE p.id IS NULL OR res.id IS NULL");
         var unavailablePlans = Scalar(connection, "SELECT COUNT(*) FROM experiment_plan p JOIN resource_profile r ON r.id=p.resource_id WHERE r.availability='unavailable'");
-        var invalidRunStatus = Scalar(connection, "SELECT COUNT(*) FROM run_manifest WHERE exit_status NOT IN ('running','success','failed','cancelled')");
+        var invalidRunStatus = Scalar(connection, "SELECT COUNT(*) FROM run_manifest WHERE exit_status NOT IN ('running','success','failed','cancelled','interrupted')");
         var ok = bigWithoutOptimization == 0 && runsWithoutPlan == 0 && unavailablePlans == 0 && invalidRunStatus == 0;
         WriteJson(new { ok, big_plans_without_optimization = bigWithoutOptimization, runs_without_plan_or_resource = runsWithoutPlan, plans_on_unavailable_resource = unavailablePlans, invalid_run_status = invalidRunStatus });
         return ok ? 0 : 1;
