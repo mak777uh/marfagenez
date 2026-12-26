@@ -34,8 +34,8 @@
     "local_windows_11_validation": "verified 2026-12-26 on host Windows 11 x64; see reports/2026-12-26-local-win11-rehearsal.md",
     "latest_confirmed_run": {
       "workflow": "Windows native contract",
-      "run_id": 51908413213,
-      "commit_sha": "efd108fa1a8845a6a485e9d3e277946737cbe094",
+      "run_id": 51920809809,
+      "commit_sha": "0fa3018e5b7f28901ca7518a041c62afffe9c014",
       "conclusion": "success",
       "verified_on": "2026-12-26"
     },

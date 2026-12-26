@@ -70,3 +70,10 @@
 6. `math_edge_v1` commands are tested for add/accept/cycle/wrong-kind; full view/command integration (impact/conflicts) and broad relation conformance remain to be completed.
 
 The goal should **not** be marked closed solely on this response; next gate is fresh CI + a thin real canary and external semantic review.
+
+## Final evidence after canonical LF hash fix (2026-12-26)
+
+- GitHub Actions on 67b12e37a0912ee5c06b51f2118368c0ebb2afe1 and final code commit  fa3018e5b7f28901ca7518a041c62afffe9c014: **Windows native contract success** (run 51920809809 on 0fa; export and replay jobs success). Root cause of prior CI failures was shallow-checkout ancestry plus CRLF-vs-LF source hash mismatch; fixed by etch-depth: 0, shared canonical LF/NFC hash helper and canonical source hashing in ProofVerifier/ArtifactReplay.
+- Local un.ps1 verify-full after these changes: **exit 0** — 289 Workbench +60 role +85 stress, external Lean replay, all seven Mathlib pilot targets PASS. Local fast verify after manifest docs update still required before final push.
+- Main DB raw pre-v20 copy: C:/MarfagenezData/backups/20261226-before-v20-raw; migrated schema v20; post-v20 backup C:/MarfagenezData/backups/20261226-after-v20-hardening (schema 20, 0 artifacts).
+

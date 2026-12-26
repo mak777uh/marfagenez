@@ -89,3 +89,8 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 - Hardened SciGraph: target-kind assertion only, strict decision_delta, created_by/reviewer independence, case-sensitive verbatim locators + LF/NFC line/char/multiline, passage/stance review transitions, immediate atomic stale on rights revoke preserving original expiry, per-stance verification rights on freshness, work notice retraction/update command.
 - Fixed CI shallow-coat ancestry failure by fetch-depth 0 in workflows + explicit shallow-repository gate error. Added DEC-0023 + spec/GRAPH-V1-MINIMAL-DOD.md; demoted V1 docs to design baseline.
 - Main DB backed up raw before v20 and after-v20 backup created; main projected files regenerated; Workbench tests 289 PASS; fast verify exit0 (289+60+85=434). Remaining: real canary + external semantic audit, full no-system actor enforcement, full computed views/health visibility, provider snapshot typed binding, page/PDF/OCR, source LF canonical hashing, mutating MCP/Python lab.
+
+### Final hardening verification
+
+- CI root cause fixed: workflows use fetch-depth: 0; proof source hashing canonical LF/NFC via scripts/canonical-file-hash.ps1 and ProofVerifier/ArtifactReplay; hardcoded pilot hashes updated. GitHub Actions run 51920809809 on code commit 0fa3018e5 passed all jobs (export, replay, Windows native contract).
+- Local verify-full after fix: exit 0; Workbench 289, role 60, stress 85; external Lean replay + Mathlib 7/7. Final docs/manifest commit follows 0fa; manifest snapshot updated to 0fa/run 51920809809.
