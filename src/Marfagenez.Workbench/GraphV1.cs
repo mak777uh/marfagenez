@@ -430,6 +430,7 @@ public static partial class WorkbenchCli
             "stance" => SciStanceCommand(connection, args.Skip(1).ToList(), options),
             "citation" => SciCitationCommand(connection, args.Skip(1).ToList(), options),
             "provider" => SciProviderCommand(connection, args.Skip(1).ToList(), options),
+            "freshness" => SciFreshnessCommand(connection, args.Skip(1).ToList(), options),
             "list" => SciList(connection, options),
             "show" => SciShow(connection, args.Skip(1).ToList()),
             _ => Unknown("sci " + args[0])
@@ -543,6 +544,7 @@ public static partial class WorkbenchCli
     private static int SciPassageCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count == 2 && args[0] == "verify") return SciPassageVerify(connection, args[1], options);
+        if (args.Count == 2 && args[0] == "review") return SciPassageReview(connection, args[1], options);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci passage add <passage-id> --work WORK --version VERSION --snapshot SNAP --locator-json JSON --quote-original TEXT [--quote-norm TEXT] [--quote-kind verbatim] [--access-level fragment_read] [--source-sha SHA]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
@@ -590,7 +592,7 @@ public static partial class WorkbenchCli
 
     private static int SciPassageVerify(SqliteConnection connection, string passageId, Dictionary<string, string> options)
     {
-        var row = QuerySingle(connection, "SELECT quote_norm,quote_original,quote_sha256,locator_json,quote_kind,access_level,review_status FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageId));
+        var row = QuerySingle(connection, "SELECT quote_norm,quote_original,quote_sha256,locator_json,quote_kind,access_level,review_status,work_version_id FROM sci_evidence_passage_v1 WHERE passage_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageId));
         if (row is null) throw new ArgumentException("passage not found: " + passageId);
         var quoteNorm = Convert.ToString(row[0]) ?? "";
         var quoteOriginal = Convert.ToString(row[1]) ?? "";
@@ -608,21 +610,66 @@ public static partial class WorkbenchCli
         catch (JsonException) { }
         var quotePresent = !string.IsNullOrWhiteSpace(quoteNorm) || !string.IsNullOrWhiteSpace(quoteOriginal);
         bool? sourceTextMatch = null;
+        var locatorVerified = false;
+        string? rightsId = null;
+        string? actualSourceSha = null;
+        string? recordedVerificationId = null;
         if (options.TryGetValue("source-file", out var sourceFile))
         {
-            var rightsId = options.GetValueOrDefault("rights-record") ?? throw new ArgumentException("--source-file requires --rights-record ID");
-            var rights = QuerySingle(connection, "SELECT content_type,expires_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsId))
+            rightsId = options.GetValueOrDefault("rights-record") ?? throw new ArgumentException("--source-file requires --rights-record ID");
+            var rights = QuerySingle(connection, "SELECT content_type,expires_at,work_version_id,document_sha256 FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsId))
                 ?? throw new ArgumentException("rights record not found: " + rightsId);
             var contentType = Convert.ToString(rights[0]);
             if (contentType is not ("full_text" or "pdf")) throw new InvalidOperationException("source-file verification requires a full_text or pdf rights record");
-            if (rights[1] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[1]), out var expires) && expires < DateTimeOffset.UtcNow)
+            if (rights[1] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(rights[1]), out var expires) && expires <= DateTimeOffset.UtcNow)
                 throw new InvalidOperationException("rights record expired: " + rightsId);
             var path = Path.GetFullPath(sourceFile);
             if (!File.Exists(path)) throw new FileNotFoundException("source text file not found", path);
+            actualSourceSha = Sha256FileStreamed(path);
             var text = File.ReadAllText(path);
             sourceTextMatch = text.Contains(quoteNorm, StringComparison.OrdinalIgnoreCase) || text.Contains(quoteOriginal, StringComparison.OrdinalIgnoreCase);
+            EvaluatePassageLocator(text, quoteOriginal, quoteNorm, locator, out locatorVerified);
+            if (options.ContainsKey("record"))
+            {
+                var rightsVersion = rights[2] is DBNull ? null : Convert.ToString(rights[2]);
+                var rightsDocumentSha = rights[3] is DBNull ? null : Convert.ToString(rights[3]);
+                if (!string.Equals(rightsVersion, Convert.ToString(row[7]), StringComparison.Ordinal))
+                    throw new InvalidOperationException("recorded verification requires rights record bound to the passage work_version_id");
+                if (string.IsNullOrWhiteSpace(rightsDocumentSha) || !string.Equals(rightsDocumentSha, actualSourceSha, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("recorded verification requires rights record document_sha256 equal to the source file SHA-256");
+                if (!hashOk || !locatorOk || !quotePresent || sourceTextMatch != true || !locatorVerified)
+                    throw new InvalidOperationException("recorded verification requires quote hash, non-empty locator, source quote match and semantic locator match (line or char_start/char_end)");
+            }
+        }
+        else if (options.ContainsKey("record"))
+        {
+            throw new ArgumentException("--record requires --source-file and --rights-record");
         }
         var verified = hashOk && locatorOk && quotePresent && (sourceTextMatch is null || sourceTextMatch.Value);
+        if (options.ContainsKey("record"))
+        {
+            recordedVerificationId = "pv-" + Guid.NewGuid().ToString("N")[..12];
+            using var recordTx = BeginWrite(connection);
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = recordTx;
+                cmd.CommandText = "INSERT INTO sci_passage_verification_v1(verification_id,passage_id,work_version_id,quote_sha256,source_sha256,rights_id,locator_json,quote_match,locator_verified,verified_at,verifier,details_json) VALUES(@id,@passage,@version,@quote,@source,@rights,@locator,1,1,@now,@verifier,@details)";
+                cmd.Parameters.AddWithValue("@id", recordedVerificationId);
+                cmd.Parameters.AddWithValue("@passage", passageId);
+                cmd.Parameters.AddWithValue("@version", Convert.ToString(row[7])!);
+                cmd.Parameters.AddWithValue("@quote", Convert.ToString(row[2])!);
+                cmd.Parameters.AddWithValue("@source", actualSourceSha!);
+                cmd.Parameters.AddWithValue("@rights", rightsId!);
+                cmd.Parameters.AddWithValue("@locator", locator);
+                cmd.Parameters.AddWithValue("@now", Now());
+                cmd.Parameters.AddWithValue("@verifier", CurrentActorId ?? CurrentActorKind ?? "unknown");
+                cmd.Parameters.AddWithValue("@details", JsonSerializer.Serialize(new { locator_verified = true, quote_match = true, source_text_match = true }));
+                cmd.ExecuteNonQuery();
+            }
+            LogV1Row(connection, recordTx, "sci_passage_verification_v1", "verification_id", recordedVerificationId);
+            LogEvent(connection, "sci.passage.verified", JsonSerializer.Serialize(new { verification_id = recordedVerificationId, passage_id = passageId, work_version_id = Convert.ToString(row[7]), source_sha256 = actualSourceSha, rights_id = rightsId }), recordTx);
+            recordTx.Commit();
+        }
         WriteJson(new
         {
             ok = verified,
@@ -634,15 +681,42 @@ public static partial class WorkbenchCli
             access_level = row[5],
             review_status = row[6],
             source_text_match = sourceTextMatch,
+            locator_verified = locatorVerified,
+            verification_id = recordedVerificationId,
             note = sourceTextMatch is null
                 ? "structural locator + quote hash check; pass --source-file with --rights-record for local source-text comparison"
-                : "structural locator + quote hash + local source-file substring check; page/locator semantics are still not verified"
+                : "structural locator + quote hash + local source-file substring check; recorded verification additionally requires line or char_start/char_end locator semantics and rights binding"
         });
         return verified ? 0 : 1;
     }
 
+    private static void EvaluatePassageLocator(string text, string quoteOriginal, string quoteNorm, string locatorJson, out bool locatorVerified)
+    {
+        locatorVerified = false;
+        try
+        {
+            using var document = JsonDocument.Parse(locatorJson);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return;
+            bool ContainsQuote(string region) => region.Contains(quoteNorm, StringComparison.OrdinalIgnoreCase) || region.Contains(quoteOriginal, StringComparison.OrdinalIgnoreCase);
+            if (root.TryGetProperty("line", out var lineElement) && lineElement.TryGetInt32(out var line))
+            {
+                var lines = text.Split('\n');
+                if (line >= 1 && line <= lines.Length)
+                    locatorVerified = ContainsQuote(lines[line - 1].TrimEnd('\r'));
+                return;
+            }
+            if (root.TryGetProperty("char_start", out var startElement) && root.TryGetProperty("char_end", out var endElement) &&
+                startElement.TryGetInt32(out var start) && endElement.TryGetInt32(out var end) &&
+                start >= 0 && end > start && end <= text.Length)
+                locatorVerified = ContainsQuote(text[start..end]);
+        }
+        catch (JsonException) { locatorVerified = false; }
+    }
+
     private static int SciStanceCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
+        if (args.Count == 2 && args[0] == "review") return SciStanceReview(connection, args[1], options);
         if (args.Count != 2 || args[0] != "add") throw new ArgumentException("usage: sci stance add <stance-id> --passage PASSAGE --target-kind assertion|claim --target-id ID --rel supports|refutes|uses|defines|mentions [--decision-delta JSON] [--rationale TEXT]");
         RequireRoleActor(connection, options, "literature");
         var id = args[1];
@@ -653,6 +727,13 @@ public static partial class WorkbenchCli
         if (targetKind is "math" or "math_assertion") throw new ArgumentException("stance target must not be a MathGraph assertion; use typed xref/EvidenceRef");
         if (targetKind is not ("assertion" or "claim" or "hypothesis" or "question")) throw new ArgumentException("invalid target-kind");
         var target = options.GetValueOrDefault("target-id") ?? throw new ArgumentException("--target-id is required");
+        var targetExists = targetKind switch
+        {
+            "assertion" or "hypothesis" or "question" => Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", target)),
+            "claim" => Scalar(connection, "SELECT COUNT(*) FROM math_node WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", target)),
+            _ => (object)0
+        };
+        if (Convert.ToInt64(targetExists) == 0) throw new ArgumentException("stance target not found: " + targetKind + ":" + target);
         var rel = options.GetValueOrDefault("rel") ?? throw new ArgumentException("--rel is required");
         if (!StanceRelsV1.Contains(rel)) throw new ArgumentException("invalid stance relation");
         var delta = options.GetValueOrDefault("decision-delta");

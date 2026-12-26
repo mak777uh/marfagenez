@@ -38,3 +38,13 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 - Stress runner fixture updated to provide a real input file hash; stress suite passes real cmd.exe run.
 - Schema v19 was first opened on main DB by verify's brief-drift check (before a fresh pre-v19 backup); existing pre-v19 backup manifest schema was 14; post-migration backup created at C:/MarfagenezData/backups/20261226-after-v19 (schema 19) and SYSTEM-BRIEF regenerated. Main DB V1 counts unchanged; health ok.
 
+
+## Round 74 additions: Wave B literature core
+
+- `sci rights add` supports optional `--work-version` and `--document-sha`; new main-only `sci rights revoke` sets expiry and logs event; list/show include binding fields.
+- `sci passage verify --record` requires full_text/pdf rights bound to passage work_version and exact document SHA; verifies quote hash/substring and semantic locator (line or char_start/char_end); writes `sci_passage_verification_v1` row + V1 row + event. Diagnostic (no --record) remains read-only and page-only locator stays unverified.
+- New main-only `sci passage review --status verified|rejected --verification ID` validates successful verification and current rights before marking passage verified.
+- New main-only `sci stance review --status verified|rejected` requires passage verified and persists passage_verification_id; stance add now checks target existence (assertion/hypothesis/question in math_assertion_v1; claim in math_node).
+- New `sci freshness refresh [--now ISO]` marks passages stale when verification/rights no longer valid and verified stances stale when supporting passage/verification not current; idempotent events/V1 row logs.
+- Workbench tests grew 250 -> **260 PASS** covering bound rights, record verification, verified review, stance review, rights revoke, staleness and refresh idempotence.
+
