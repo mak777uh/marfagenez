@@ -2,3 +2,8 @@ Medium.COT.mass_maintaining_implies_selfmaintaining
 Medium.COT.closed_and_mass_maintaining_organization
 Medium.COT.mass_maintaining_not_closed
 Medium.COT.cycle_organization_nonvacuous
+Medium.COT.maintenance_inequality_nondecreasing
+Medium.COT.maintenance_nondecreasing_iff
+Medium.COT.maintenance_can_break_viability
+Medium.COT.lineage_persistence_condition
+Medium.COT.lineage_can_decline

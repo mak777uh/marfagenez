@@ -1,6 +1,6 @@
 name = "def11-organization"
 version = "0.1.0"
-defaultTargets = ["Organization", "MassMaintaining", "OrganizationAssembly", "OrganizationWitness"]
+defaultTargets = ["Organization", "MassMaintaining", "OrganizationAssembly", "OrganizationWitness", "MaintenanceTime", "LineagePersistence", "KnowledgeAll"]
 
 [[lean_lib]]
 name = "Organization"
@@ -13,3 +13,12 @@ name = "OrganizationAssembly"
 
 [[lean_lib]]
 name = "OrganizationWitness"
+
+[[lean_lib]]
+name = "MaintenanceTime"
+
+[[lean_lib]]
+name = "LineagePersistence"
+
+[[lean_lib]]
+name = "KnowledgeAll"

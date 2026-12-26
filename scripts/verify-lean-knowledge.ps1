@@ -10,7 +10,7 @@ try {
     $theorems = @(Get-Content -LiteralPath $manifestPath | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
     if ($theorems.Count -eq 0) { Write-Host 'Empty Lean knowledge theorem manifest.'; exit 1 }
     $probe = Join-Path $project ('axioms-check-' + [guid]::NewGuid().ToString('N') + '.lean')
-    $probeLines = @('import OrganizationWitness') + @($theorems | ForEach-Object { "#print axioms $_" })
+    $probeLines = @('import KnowledgeAll') + @($theorems | ForEach-Object { "#print axioms $_" })
     Set-Content -LiteralPath $probe -Encoding UTF8 -Value $probeLines
     try {
         $axiomOutput = & lake env lean $probe 2>&1

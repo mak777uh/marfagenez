@@ -2,16 +2,16 @@
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
 - **База:** `C:\MarfagenezData\workbench.db` (schema v22)
-- **События:** 1065, seq=1065, chain valid=True
+- **События:** 1129, seq=1129, chain valid=True
 - **Work:** `{"done":4}`
 - **Сообщения без ack:** 0
 - **Внешние lab handoff-сообщения (cab-lab):** 4
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
-- **Artifacts:** 15; missing in CAS: 0
-- **CAS orphan files:** 0; **last backup at:** 2026-12-26T18:41:10.6357666+00:00
+- **Artifacts:** 17; missing in CAS: 0
+- **CAS orphan files:** 0; **last backup at:** 2026-12-26T18:59:34.5858976+00:00
 - **Freshness:** `{}`
-- **V1 наука:** admitted current=14, candidate/unadmitted=5, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
+- **V1 наука:** admitted current=16, candidate/unadmitted=5, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
 
 ## Открытые цели
 - `g-sci-p1-hardening` — P1 scientific hardening backlog (non-blocking) (open, priority 16)
