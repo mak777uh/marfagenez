@@ -32,3 +32,5 @@ Coordinates are half-open `[x0,x1) × [y0,y1)` in the 128×92 screen. The receiv
 - Two local regions per screen; 36 total.
 - No local masks, labels, active positions, hidden classes or target coordinates have been viewed.
 - After the first view, freeze both active labels and baseline action. The mandatory second view will cover both active-control regions on every screen.
+
+> **VOID — not part of scored evidence.** These requests refer to the seed-410126 dataset invalidated before scoring because contact-sheet images were viewed by the visual-capable assistant. Use only `round-041-restart-stage-a-roi-requests.md` for the replacement text-only batch.
