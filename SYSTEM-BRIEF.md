@@ -2,13 +2,13 @@
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
 - **База:** `C:\MarfagenezData\workbench.db` (schema v22)
-- **События:** 275, seq=275, chain valid=True
+- **События:** 365, seq=365, chain valid=True
 - **Work:** `{"done":4}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
-- **Artifacts:** 7; missing in CAS: 0
-- **CAS orphan files:** 0; **last backup at:** 2026-12-26T15:10:52.2060563+00:00
+- **Artifacts:** 9; missing in CAS: 0
+- **CAS orphan files:** 0; **last backup at:** 2026-12-26T15:50:31.7712743+00:00
 - **Freshness:** `{}`
 - **V1 наука:** admitted current=8, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
 
