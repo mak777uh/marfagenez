@@ -1261,8 +1261,8 @@ public static partial class WorkbenchCli
         RequireExplicitActor(connection, options);
         var path = Path.GetFullPath(args[0]);
         if (!File.Exists(path)) throw new FileNotFoundException("artifact file not found", path);
-        var bytes = File.ReadAllBytes(path);
-        var sha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var sha = Sha256FileStreamed(path);
+        var artifactSize = new FileInfo(path).Length;
         var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var cas = Path.Combine(home, "cas");
         Directory.CreateDirectory(cas);
@@ -1274,7 +1274,8 @@ public static partial class WorkbenchCli
             {
                 using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    stream.Write(bytes, 0, bytes.Length);
+                    using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, FileOptions.SequentialScan);
+                    input.CopyTo(stream, 131072);
                     stream.Flush(flushToDisk: true);
                 }
                 TestFailpoint("artifact_after_temp_before_move");
@@ -1291,14 +1292,14 @@ public static partial class WorkbenchCli
         cmd.Transaction = transaction;
         cmd.CommandText = "INSERT OR IGNORE INTO artifact(sha256,size,kind,original_path,created_at) VALUES(@sha,@size,@kind,@path,@now)";
         cmd.Parameters.AddWithValue("@sha", sha);
-        cmd.Parameters.AddWithValue("@size", bytes.LongLength);
+        cmd.Parameters.AddWithValue("@size", artifactSize);
         cmd.Parameters.AddWithValue("@kind", options.GetValueOrDefault("kind") ?? "file");
         cmd.Parameters.AddWithValue("@path", path);
         cmd.Parameters.AddWithValue("@now", Now());
         cmd.ExecuteNonQuery();
-        LogEvent(connection, "artifact.put", JsonSerializer.Serialize(new { sha256 = sha, size = bytes.LongLength }), transaction);
+        LogEvent(connection, "artifact.put", JsonSerializer.Serialize(new { sha256 = sha, size = artifactSize }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, sha256 = sha, size = bytes.LongLength, cas_path = target });
+        WriteJson(new { ok = true, sha256 = sha, size = artifactSize, cas_path = target });
         return 0;
     }
 
@@ -1334,9 +1335,9 @@ public static partial class WorkbenchCli
         var row = QuerySingle(connection, "SELECT sha256,size FROM artifact WHERE sha256=@sha", cmd => cmd.Parameters.AddWithValue("@sha", sha));
         if (row is null) throw new ArgumentException("artifact row not found");
         if (!File.Exists(source)) throw new FileNotFoundException("artifact file not found", source);
-        var bytes = VerifyArtifactHash(source, sha);
-        if (bytes.LongLength != Convert.ToInt64(row[1])) throw new InvalidDataException("artifact size mismatch");
-        WriteJson(new { ok = true, sha256 = sha, size = bytes.LongLength });
+        var size = VerifyArtifactHash(source, sha);
+        if (size != Convert.ToInt64(row[1])) throw new InvalidDataException("artifact size mismatch");
+        WriteJson(new { ok = true, sha256 = sha, size });
         return 0;
     }
 
@@ -1345,13 +1346,12 @@ public static partial class WorkbenchCli
         if (sha.Length != 64 || sha.Any(ch => !Uri.IsHexDigit(ch))) throw new ArgumentException("artifact sha256 must be 64 hex characters");
     }
 
-    private static byte[] VerifyArtifactHash(string path, string expectedSha)
+    private static long VerifyArtifactHash(string path, string expectedSha)
     {
-        var bytes = File.ReadAllBytes(path);
-        var actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var actual = Sha256FileStreamed(path);
         if (!string.Equals(actual, expectedSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"artifact hash mismatch: expected {expectedSha}, got {actual}");
-        return bytes;
+        return new FileInfo(path).Length;
     }
 
     private static int CheckpointCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)

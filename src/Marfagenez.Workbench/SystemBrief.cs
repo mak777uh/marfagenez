@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
 namespace Marfagenez.Workbench;
@@ -94,6 +95,19 @@ public static partial class WorkbenchCli
         else if (backupAgeHours > 24) warnings.Add($"last backup is {backupAgeHours} hours old");
         if (missingFollowup != 0) warnings.Add($"{missingFollowup} audit dispositions missing follow-up");
         if (unacked != 0) warnings.Add($"{unacked} unacknowledged messages");
+        var goalStates = QueryAll(connection, "SELECT id,status,deps_json FROM goal", null).ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToString(r[1])!, StringComparer.Ordinal);
+        var unmetGoalDependencies = new List<Dictionary<string, object?>>();
+        foreach (var goal in goalsOpen)
+        {
+            var goalId = Convert.ToString(goal["id"])!;
+            var depsRaw = QuerySingle(connection, "SELECT deps_json FROM goal WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", goalId))?[0] as string;
+            var deps = string.IsNullOrWhiteSpace(depsRaw) ? Array.Empty<string>() : (JsonSerializer.Deserialize<string[]>(depsRaw) ?? Array.Empty<string>());
+            var blocked = deps.Where(dep => !goalStates.TryGetValue(dep, out var dependencyStatus) || !string.Equals(dependencyStatus, "done", StringComparison.Ordinal))
+                .Select(dep => new Dictionary<string, object?> { ["id"] = dep, ["status"] = goalStates.TryGetValue(dep, out var dependencyStatus) ? dependencyStatus : "missing" }).ToList();
+            if (blocked.Count > 0)
+                unmetGoalDependencies.Add(new Dictionary<string, object?> { ["goal_id"] = goalId, ["blocked_by"] = blocked });
+        }
+        if (unmetGoalDependencies.Count != 0) warnings.Add($"{unmetGoalDependencies.Count} open goals have unmet dependencies");
         var staleCount = freshnessCounts.GetValueOrDefault("STALE");
         var unknownCount = freshnessCounts.GetValueOrDefault("UNKNOWN");
         if (staleCount != 0) warnings.Add($"{staleCount} stale subjects");
@@ -125,6 +139,7 @@ public static partial class WorkbenchCli
             ["oldest_open_goal_age_hours"] = oldestOpenGoalAgeHours,
             ["freshness_counts"] = freshnessCounts,
             ["non_current_freshness"] = nonCurrentFreshness,
+            ["unmet_goal_dependencies"] = unmetGoalDependencies,
             ["warnings"] = warnings,
             ["notes"] = new[]
             {

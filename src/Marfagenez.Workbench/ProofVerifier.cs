@@ -55,8 +55,7 @@ public static partial class WorkbenchCli
         if (!IsNonVacuousJson(nonVacuityJson)) throw new InvalidOperationException("proof record has no acceptable non-vacuity witness/example");
         if (!WaiverAcceptable(waiverJson)) throw new InvalidOperationException("proof record has an invalid axiom waiver");
 
-        var sourceBytes = File.ReadAllBytes(sourcePath);
-        var actualSourceSha = Convert.ToHexString(SHA256.HashData(sourceBytes)).ToLowerInvariant();
+        var actualSourceSha = Sha256FileStreamed(sourcePath);
         if (!string.Equals(actualSourceSha, expectedSourceSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"source SHA-256 mismatch: expected {expectedSourceSha}, got {actualSourceSha}");
 
@@ -69,10 +68,10 @@ public static partial class WorkbenchCli
 
         var manifestPath = Path.Combine(project, "lake-manifest.json");
         if (!File.Exists(manifestPath)) throw new FileNotFoundException("lake-manifest.json not found in project", manifestPath);
-        var manifestBytes = File.ReadAllBytes(manifestPath);
-        var actualManifestSha = Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant();
+        var actualManifestSha = Sha256FileStreamed(manifestPath);
         var computedCoreOnly = false;
-        using (var manifestDocument = JsonDocument.Parse(manifestBytes))
+        using (var manifestStream = File.OpenRead(manifestPath))
+        using (var manifestDocument = JsonDocument.Parse(manifestStream))
         {
             if (!manifestDocument.RootElement.TryGetProperty("packages", out var packages) || packages.ValueKind != JsonValueKind.Array)
                 throw new InvalidDataException("lake-manifest.json has no packages array");
@@ -282,8 +281,7 @@ public static partial class WorkbenchCli
         var home = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var file = Path.Combine(home, "cas", sha);
         if (!File.Exists(file)) return null;
-        var bytes = File.ReadAllBytes(file);
-        var actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var actual = Sha256FileStreamed(file);
         return string.Equals(actual, sha, StringComparison.OrdinalIgnoreCase) ? sha : null;
     }
 

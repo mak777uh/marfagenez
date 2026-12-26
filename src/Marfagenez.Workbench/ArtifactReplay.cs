@@ -15,11 +15,11 @@ public static partial class WorkbenchCli
         var casHome = Path.GetDirectoryName(connection.DataSource) ?? throw new InvalidOperationException("database directory missing");
         var artifactPath = Path.Combine(casHome, "cas", artifactSha.ToLowerInvariant());
         if (!File.Exists(artifactPath)) throw new FileNotFoundException("verification artifact not found in CAS", artifactPath);
-        var artifactBytes = File.ReadAllBytes(artifactPath);
-        var actualArtifactSha = Convert.ToHexString(SHA256.HashData(artifactBytes)).ToLowerInvariant();
+        var actualArtifactSha = Sha256FileStreamed(artifactPath);
         if (!string.Equals(actualArtifactSha, artifactSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("verification artifact CAS hash mismatch");
-        using var document = JsonDocument.Parse(artifactBytes);
+        using var artifactStream = File.OpenRead(artifactPath);
+        using var document = JsonDocument.Parse(artifactStream);
         var root = document.RootElement;
         string RequiredString(string name) =>
             root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString())
@@ -48,16 +48,16 @@ public static partial class WorkbenchCli
         if (!sourcePath.StartsWith(project + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("artifact source_file must stay inside the project");
         if (!File.Exists(sourcePath)) throw new FileNotFoundException("replayed source not found", sourcePath);
-        var actualSourceSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant();
+        var actualSourceSha = Sha256FileStreamed(sourcePath);
         if (!string.Equals(actualSourceSha, expectedSourceSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("replayed source SHA-256 mismatch");
         var manifestPath = Path.Combine(project, "lake-manifest.json");
         if (!File.Exists(manifestPath)) throw new FileNotFoundException("lake-manifest.json not found", manifestPath);
-        var manifestBytes = File.ReadAllBytes(manifestPath);
-        var actualManifestSha = Convert.ToHexString(SHA256.HashData(manifestBytes)).ToLowerInvariant();
+        var actualManifestSha = Sha256FileStreamed(manifestPath);
         if (!string.Equals(actualManifestSha, expectedManifestSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("replayed manifest SHA-256 mismatch");
-        using (var manifest = JsonDocument.Parse(manifestBytes))
+        using (var manifestStream = File.OpenRead(manifestPath))
+        using (var manifest = JsonDocument.Parse(manifestStream))
         {
             if (!manifest.RootElement.TryGetProperty("packages", out var packages) || packages.ValueKind != JsonValueKind.Array)
                 throw new InvalidDataException("lake-manifest.json has no packages array");

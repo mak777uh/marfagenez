@@ -194,6 +194,7 @@ try
     Check("goal next child after dependency", Contains(RunOut("goal", "next", "--db", db), "g-child"));
     Check("goal reorder", Run("goal", "reorder", "g-child", "1", "--db", db) == 0);
     Check("goal remap setup", Run("goal", "add", "Remap base goal", "--id", "g-remap-base", "--priority", "90", "--db", db) == 0 && Run("goal", "add", "Remap dependent goal", "--id", "g-remap-dependent", "--priority", "91", "--deps", "g-remap-base", "--db", db) == 0);
+    Check("health reports unmet goal dependency", Contains(RunOut("health", "--db", db), "\"unmet_goal_dependencies\"") && Contains(RunOut("health", "--db", db), "g-remap-dependent"));
     Check("goal remap rejects cycle", Run("goal", "remap-deps", "g-remap-base", "--deps", "g-remap-dependent", "--db", db) == 1);
     Check("goal remap updates deps", Run("goal", "remap-deps", "g-remap-dependent", "--deps", "g-root", "--db", db) == 0 && Contains(RunOut("goal", "list", "--db", db), "g-remap-dependent"));
     Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
