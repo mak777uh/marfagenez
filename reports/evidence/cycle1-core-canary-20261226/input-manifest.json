@@ -1,0 +1,26 @@
+{
+  "schema_version": 20,
+  "toolchain": "4.35.0",
+  "head_commit": "870f323e3a8caf89bd0a56a17eab4783f1284508",
+  "exe_sha256": "55255053b6add9ac2e318c73edc414b0eb700bf28de24c21eb3a93e1eb2859d3",
+  "core_object": "DEF-11 closed and self-maintaining organization predicate",
+  "source": "L-042 arXiv q-bio/0501016v1 metadata/abstract; abstract-level quote only; no full text/PDF stored",
+  "source_file": "sources/L-042-arxiv-0501016-abstract.txt",
+  "source_sha256": "855897c1af284edf62db7e715f16e84f7ad24608b6d4548025229721c35564cb",
+  "source_independence": "independent-abstract-metadata",
+  "source_locator": "line 9",
+  "quote": "The theory consists of two parts. The first part introduces the concept of a chemical organization as a closed and mass-maintaining set of components.",
+  "def11_source_sha256": "1ee4b31f56d87148ba4fc5032ff7d8c6e49b180c4cb2d42e910d1dae88302b3f",
+  "def11_manifest_sha256": "e8f2ad8038dea8831be9d190545badbae88e02ccde740bb0157354762bf370d5",
+  "ids": {
+    "concept": "organization_cot",
+    "definition": "def11_organization",
+    "theorem": "def11_organization_theorem",
+    "proof": "def11_proof",
+    "formalization": "def11_formalization",
+    "work": "work-L-042",
+    "version": "L-042-arxiv-2005-v1",
+    "passage": "L-042-abstract-passage",
+    "stance": "L-042-stance-def11"
+  }
+}

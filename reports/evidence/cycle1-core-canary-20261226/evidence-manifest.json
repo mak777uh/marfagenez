@@ -1,0 +1,17 @@
+{
+  "schema_version": 20,
+  "h_input": "d5c04fba5081f8f5c9c8dcc30a100071f745be2fe5e314f7c0a8b1e748067537",
+  "toolchain": "4.35.0",
+  "head_commit": "870f323e3a8caf89bd0a56a17eab4783f1284508",
+  "exe_sha256": "55255053b6add9ac2e318c73edc414b0eb700bf28de24c21eb3a93e1eb2859d3",
+  "files": {
+    "cas/e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3": "e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3",
+    "health.json": "46d636eef5c01329bce04d6459e2455bd29528274d638dd44bcf5f848ed73ea3",
+    "sources/L-042-arxiv-0501016-abstract.txt": "b34fc32e4796de8d6cafe808539c8600ee87e7a0a7c74faf6e8f521894a6a6b2",
+    "staging.db": "7e9384782f26159e5bcb9c563de31f13c5b1fa06dfe7e44a5a473df202bf6146",
+    "staging-digest.json": "8c61f7ed71b5a62851bc46471b0c5f8e3e215741cee5aece8433e1ffc8d10836",
+    "input-manifest.json": "d5c04fba5081f8f5c9c8dcc30a100071f745be2fe5e314f7c0a8b1e748067537",
+    "theorem-axes.json": "53f603612e73d82ae047bd0a1a4f90b108becd8b0af782aa8d6328a9f4509736"
+  },
+  "created_at_utc": "2026-12-26T13:45:41.0403038Z"
+}
