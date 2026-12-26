@@ -43,3 +43,6 @@ Main must not only execute role cycles: every **30 new cycle journals** (cycle-b
 - The script does not itself call an LLM and does not auto-edit code or DB; it creates the audit gate/packet and records completion. Main remains the agent making review/edits/decisions.
 - Lab/experimenter tasks stay external; Main must not mark them done without real evidence.
 - Scheduled prompts are self-contained and point to this contract; scheduled tasks live in the harness scheduler (09:00 and 21:00 Europe/Moscow).
+- **Schema freeze policy (audit 010, S7/F-09):** keep schema v22 across the audit window (~100 cycles/one week) unless a concrete blocked gap requires a migration; prepare schema changes as a separate migration-window batch, not ad hoc per cycle.
+- **Impact ledger:** every periodic audit/compact-summary includes cycles, Δaccepted, Δproofs, Δverified sources/passages/stances, Δblocked closed, events, schema changes, time/token estimate where available, and closed evidence-loops per 30 cycles. If two consecutive blocks drop in closed loops/30, trigger a lane review (not a gate).
+- **Materiality filter:** triage external audits in one time-boxed batch; act now on findings that change accepted claims, gates, evidence closure or safety; defer cosmetic/backlog items with an owner/decision.

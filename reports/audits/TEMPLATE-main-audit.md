@@ -10,6 +10,8 @@
 - Is the contour moving toward L1–L4 goals? (Yes/No/Partial, with evidence.)
 - Metrics vs previous audit: health, events, accepted assertions/proofs, verified works/passages/stances, notes, links, WIP, stale/blocked tasks, external lab handoffs.
 - Coverage by level (L1–L4): notes / accepted formulas-theorems / verified passages / verified stances / blocked.
+- **Impact ledger (mandatory):** cycles since previous audit; Δaccepted proofs/formulas; Δverified sources/passages/stances; Δblocked closed; events; schema changes (expected 0 under freeze v22); estimated time/tokens if available; closed evidence-loops / 30 cycles.
+- **Materiality filter:** report only changes that affect accepted claims, goals/gates, safety/integrity, or evidence closure; put cosmetic/backlog items in a bounded list rather than expanding the audit.
 
 ## 2. Whole-project and role review
 
