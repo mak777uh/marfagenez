@@ -8,9 +8,14 @@ This directory contains the experimental history and current plan for a task-ori
 - [Impact-first continuation plan after Round 036](NEXT-EXPERIMENT-PLAN.md)
 - [Round 036 preregistration](round-036-preregistration.md)
 - [Round 036 frozen predictions](round-036-frozen-predictions.md)
+- [Round 036 preregistration](round-036-preregistration.md)
+- [Round 036 frozen predictions](round-036-frozen-predictions.md)
 - [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
+- [Round 037 preregistration](round-037-preregistration.md)
+- [Round 037 frozen predictions](round-037-frozen-predictions.md)
+- [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
 
-The original reports below remain the primary records. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
+The original reports below remain the primary records. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
 
 ## History
 
@@ -52,10 +57,11 @@ The original reports below remain the primary records. Round 036 is a limited sc
 | [034 — Unified grayscale with active zoom](round-034-unified-grayscale-raster-active-zoom.md) | Single 16-level raster + 2× ROI zoom | Active controls 12/12; label transcriptions 0/24; positive sensitivity 0/4. |
 | [035 — HEX16, ASCII16, Braille4 comparison](round-035-unified-raster-hex-ascii-braille-comparison.md) | Unified raster serialization/quantization | 0/72 confident labels, 0/6 positive sensitivity; Braille4 was 3.75× shorter by characters but did not improve reading. |
 | [036 — Local contrast, gradients, and edges](round-036-local-contrast-gradient-edge-screening-pilot.md) | Whole-image low-level statistics: local residual, Sobel direction, edge levels, Braille4 | Screening pilot only: 0/96 exact labels; 0/8 unique-positive sensitivity; all-REVIEW, 0 false clicks; 6/36 scenes and 4/6 arms scored. Preregistered full comparison incomplete; four clipped unscored boxes documented. |
+| [037 — Connected components and local shape tiles](round-037-connected-components-and-local-shape-tiles.md) | Global generic 8-connected components; bounds, exact row runs, Freeman chains, local binary component tiles | Six-scene composite pilot: 10/14 committed labels exact, 14/24 coverage; state 22/24; 4/6 decisions; one false click and one missed positive. Sequential exposure prevents arm-level attribution. |
 
 ## Important accounting notes
 
-- There are 36 experiment reports in this directory, covering 35 distinct round numbers because Round 007 has two separate reports. Round 036 has separate preregistration and frozen-prediction companion documents.
+- There are 37 experiment reports in this directory, covering 36 distinct round numbers because Round 007 has two separate reports. Rounds 036 and 037 have separate preregistration and frozen-prediction companion documents.
 - There is no Round 001 file in the current directory.
 - Reports from different rounds are not all independent replications; some are literature reviews, audits, or corrections.
 - Character counts are not tokenizer-token counts.
