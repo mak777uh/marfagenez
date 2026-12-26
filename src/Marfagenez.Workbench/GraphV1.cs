@@ -838,7 +838,7 @@ public static partial class WorkbenchCli
             var rights = QuerySingle(connection, "SELECT content_type,expires_at,work_version_id,document_sha256 FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", rightsId))
                 ?? throw new ArgumentException("rights record not found: " + rightsId);
             var contentType = Convert.ToString(rights[0]);
-            if (contentType is not ("full_text" or "pdf")) throw new InvalidOperationException("source-file verification requires a full_text or pdf rights record");
+            if (contentType is not ("full_text" or "pdf" or "abstract")) throw new InvalidOperationException("source-file verification requires a full_text, pdf, or abstract rights record");
             if (!RightsCurrent(connection, rightsId, DateTimeOffset.UtcNow))
                 throw new InvalidOperationException("rights record is expired, revoked, or malformed: " + rightsId);
             var path = Path.GetFullPath(sourceFile);

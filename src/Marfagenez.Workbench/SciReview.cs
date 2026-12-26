@@ -19,7 +19,7 @@ public static partial class WorkbenchCli
         if (rights is null) return false;
         if (rights[2] is not DBNull && !string.IsNullOrWhiteSpace(Convert.ToString(rights[2]))) return false;
         var contentType = Convert.ToString(rights[0]);
-        if (contentType is not ("full_text" or "pdf")) return false;
+        if (contentType is not ("full_text" or "pdf" or "abstract")) return false;
         return ExpiryCurrent(rights[1], now);
     }
 
@@ -291,4 +291,3 @@ public static partial class WorkbenchCli
         return 0;
     }
 }
-
