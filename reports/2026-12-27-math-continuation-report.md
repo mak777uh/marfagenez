@@ -40,18 +40,14 @@ Manifest guard (`knowledge-theorems.txt` + `KnowledgeAll.lean` + `verify-lean-kn
 - No new manual notes created; notes revised with exact scope/limits; followup tasks closed.
 - No new lab requests; 4 external handoff messages / 5 external lab tasks remain external.
 
-## 4. MAVI cleanup status
-
-Owner correction executed: `research/visual-screen-language/` removed from current master tree; erroneous audit-010 files and baseline packet removed; MAVI references absent from tracked current tree; DB correction decision `d-3d8ffe8d` records the erroneous attribution and retracts prior decisions only as to MAVI/audit-010 scope. Old commits remain in shared git history; no force-rewrite was done.
-
-## 5. Honest next obligations
+## 4. Honest next obligations
 
 1. **L2:** define `faithfulBirths` explicitly via offspring, copy fidelity, reproduction cost, damage/repair; derive a richer persistence inequality or counterexample. Current lemma is an accounting identity only.
 2. **L1 maintenance:** multi-step/multidimensional flow; boundary `max(s/dr, min(K*s, capacity+s))`, surplus `s=regrow*available-maintenance`, recovery `T=epsilon*a/b` remain hypotheses/obligations.
 3. **Real-valued LP/Theorem 1:** deferred separately; integer-flux DEF-11 limitation remains explicit.
 4. **Empirical axis:** untouched and `not_tested`; no experiments launched per owner direction.
 
-## 6. Backup / verification
+## 5. Backup / verification
 
 - Backup: `C:\MarfagenezData\backups\20261227-post-math-old-experiments`; DB SHA-256 `a875d0546fed88fa1cba469d405810daed9d9b2e14e5e05878ef2e666c47ab97`.
 - `run.ps1 verify` exit 0 (Workbench checks, role/stress checks, Lean knowledge manifest guard).
