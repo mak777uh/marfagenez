@@ -1,205 +1,247 @@
-# Scientific Contour — Main continuation queue, triggers and gates
+# Scientific Contour — Main continuation queue, triggers and gates (revised after queue audit triage)
 
 **Date:** 2026-12-26  
+**Revision:** 2 — incorporates the triage in [`audits/2026-12-26-queue-audit-triage.md`](../audits/2026-12-26-queue-audit-triage.md)  
 **Role owner:** Main (`cab-main`) as lead developer and queue owner  
-**Current main code commit:** `cb1e6476caaf29bbc8a7d90a96f0d957b3b6029f`  
-**Status:** engineering baseline verified; formal launch and sign-off are still gated. Main DB V1 scientific tables remain empty.
+**Status:** revised plan only. Execution has **not** started. Main DB V1 scientific tables remain empty and `g-sci-graph-dod` remains open.
 
-This document is the operational continuation plan after audit 008, audit 009 and the post-audit hardening. It is a plan, not evidence that the listed pending work has already been done. The durable source of truth for decisions is `DECISIONS.md` plus `spec/GRAPH-V1-MINIMAL-DOD.md`; detailed entry decisions and answer rationale live in `audits/2026-12-26-external-audit-009-response.md`.
+This plan is subordinate to [`DECISIONS.md`](../DECISIONS.md), [`spec/GRAPH-V1-MINIMAL-DOD.md`](GRAPH-V1-MINIMAL-DOD.md) and the accepted [`audit 009 response`](../audits/2026-12-26-external-audit-009-response.md). Where reviewer suggestions exceeded those decisions, the triage rejected or marked them optional; they are not silently promoted into gates here.
 
 ## 1. How Main works in this queue
 
-Main is both the coordinator and an active developer. Main may:
+Main is both coordinator and active developer. Main may create/maintain goals, write code/tests/scripts/specs/reports, run local builds/verify/staging/recovery drills, and update docs/manifest within the gates below.
 
-- create and maintain goals and work items;
-- write code, tests, scripts, specs and reports;
-- run builds, full tests, staging rehearsals and disposable recovery drills;
-- revert or fix regressions and update manifest/docs;
-- make technical implementation decisions consistent with accepted decisions.
+Main must not:
 
-Main must **not**:
-
-- present its own review as an independent semantic expert review;
+- present role-separated review as independent semantic expertise;
 - use `--system` or `MZF_ACTOR=system` for V1 scientific mutations;
-- write canary/scientific data into the main DB without the explicit launch gate in §5;
+- write scientific/canary rows into main DB before the explicit owner-approved launch gate;
 - use direct SQL `DELETE` as history cleanup;
-- mark `g-sci-graph-dod` done before the acceptance evidence exists;
-- run live provider capture, PDF/OCR, Python lab or mutating MCP merely because they are convenient; those are trigger-gated in §6.
+- close `g-sci-graph-dod` before the independent review and owner sign-off;
+- introduce live providers, PDF/OCR, Python worker, mutating MCP or other deferred capability merely because it is convenient;
+- treat prose-only gates as machine-enforced dependencies. A gate described here must be represented in the goal graph or in an executable check.
 
-Role separation (`cab-math` / `cab-lit` / `cab-lab` / `cab-main`) is an authority boundary, not evidence of independent scientific thought. Independence levels are recorded explicitly: `role_separated_review`, `cross_model_review`, `human_expert_review`.
+Independence levels are explicit: `role_separated_review`, `cross_model_review`, `human_expert_review`. Role separation is an authority boundary, not independent scientific validation.
 
-## 2. Current verified baseline
+## 2. Current verified baseline (not a launch claim)
 
-Already present and pushed on `master` and `plan/agent-first-20261224`:
+Already implemented and pushed on `master` and `plan/agent-first-20261224` before this revision:
 
 - schema v20, strict V1 actor guard, fail-closed source verification, versioned math edge provenance/currentness, V1 health/ContextBundle visibility;
-- zero-axiom constructive Lean fixture and real Lean export/replay; manifest SHA mandatory for Lean proofs (raw + canonical JSON hashes in artifact);
-- practical multi-role staging rehearsal on a restored disposable copy:
-  - concept/definition/theorem/real zero-axiom proof/formalization/approval/acceptance;
-  - owner-authored CC0 local source/rights/passage verify `--record`/passage review/stance review;
-  - lab governed deterministic run with input hash/env/seeds/typed run result;
-  - readback `admission_status=admitted`, `formal_axis=lean_checked`, `assumption_axis=unconditional`, `formalization_axis=approved`, `literature_axis=supported`, `empirical_axis=not_tested`, `truth_claimed=false`;
-  - post-rehearsal backup → restore → event rebuild → digest parity on non-empty V1 rows;
-  - staging directory cleaned; main DB unchanged (V1 scientific rows 0);
-- `verify-full` exit 0: 308 Workbench + 60 role + 85 stress checks; real Lean checker, zero-axiom checker, external replay, seven Mathlib targets;
-- `smoke-role-matrix.ps1` 37 PASS; `smoke-role-e2e.ps1` 68 PASS;
-- latest tested code CI green on `cb1e6476c` (run `51941744208`, Windows native contract); earlier runs on `336c1fcbe`, `4c8a56844`, `53d169c18` also green.
+- zero-axiom constructive Lean fixture and real Lean export/replay; Lean manifest SHA mandatory (raw + canonical JSON hash recorded in verification artifact);
+- practical multi-role staging rehearsal on a restored disposable copy with cleanup;
+- staging recovery drill with non-empty V1 rows: source/restored/rebuilt digests matched;
+- main-DB technical backup/restore/rebuild parity on an empty-V1 copy; durable script `scripts/recovery-drill.ps1`;
+- `verify-full` exit 0: 308 Workbench + 60 role + 85 stress, real Lean/zero-axiom/replay/all seven Mathlib targets;
+- latest code CI green on `cb1e6476c` (run `51941744208`).
 
-This baseline proves the engineering behavior and staging rehearsal, not the final production canary. The main DB is intentionally still clean.
+Known baseline defects/limits (recorded by triage and **not fixed by this document**):
 
-## 3. Queue overview (ordered)
+- main goal DB currently needed dependency correction and P0/P1 split; this revision synchronizes the plan and queue data;
+- `cycle1-rehearsal.ps1` has verified evidence defects: broken `run:` roots split, vacuous health assertion, fixed old default backup, no measured main-digest equality, missing run identity fields, no negative branch, and deleted source/evidence after `-Cleanup`;
+- rehearsal is a synthetic integration demonstration, not an official real-science canary;
+- some Q-048 fields, typed decision refs, `sci conflicts`, notice validation and snapshot binding remain P0/P1 work described below;
+- Q-060 closeout artifact, Q-005 contract manifest, Q-019 clean-cache proof run, Q-055 docs consistency gate, complete Q-058 test matrix and Q-046 denominator decision are not yet complete;
+- `environment-manifest.json` Python/profile wording still needs correction.
 
-The main DB goals were added/reordered to match this plan. Priorities are lower = earlier.
+## 3. Machine-enforced queue (main DB goals)
 
-| Order | Goal ID | Priority | Dependencies | Trigger to start | Exit artifact / done condition |
-|---:|---|---:|---|---|---|
-| 0 | `g-sci-p1-hardening` | 11 | none | now (first action after this plan is committed) | P1 tasks 1.1–1.4 complete, tests/verify-full/CI green, report committed |
-| 1 | `g-sci-canary-cycle-1` | 12 | `g-sci-p1-hardening` | Gate 1 exit + fresh main backup + approved staging/real source | Official staging evidence pack: script exit 0, JSON summary, artifact hashes, recovery parity, main untouched |
-| 2 | `g-sci-independent-review` | 13 | `g-sci-canary-cycle-1` | Canary evidence pack committed and frozen | Independent reviewer report with explicit independence level, findings, limitations and accept/reject; `decision:<id>` |
-| 3 | `g-sci-main-launch` | 14 | `g-sci-independent-review` | Review accepted + explicit owner approval + fresh backup | Narrow main-DB Cycle-1 canary, non-empty V1 rows, post-canary recovery parity, owner sign-off, `g-sci-graph-dod` closed |
-| 4 | `g-sci-mathgraph-migrate` | 20 | `g-sci-graph-dod` | DoD closed and migration selection approved | Deterministic 20-claim V1 migration report + negative control + CAS/event digest |
-| 5 | `g-sci-stance-rights` | 30 | `g-sci-graph-dod` | DoD closed and rights-cleared source agreed | Rights-verified stance pilot beyond rehearsal with stale propagation, verification IDs and provenance audit |
-| 6 | `g-eval-coding-continuity` | 40 | operational gate: after DoD sign-off | Owner schedules benchmark; do not start merely because DB deps are empty | Run preregistration unchanged, raw evidence, failure taxonomy, ledger entry |
-| 7 | deferred expansions | — | DoD closed + explicit need/trigger in §6 | See trigger table | Each has its own acceptance and owner/legal approval where applicable |
+Priorities are lower = earlier. The goal graph is the operational source of truth for blocking dependencies; the explanatory text below must not contradict it.
 
-`g-sci-graph-dod` remains open; it is a parent/sign-off goal, not an independent coding task. Its priority was moved to 15 so `goal next` points at actionable work first. After `g-sci-main-launch` evidence is accepted, Main may mark it done; until then it is not done.
+| Order | Goal ID | Priority | Dependencies in DB | Type / role |
+|---:|---|---:|---|---|
+| 1 | `g-sci-p0-canary-blockers` | 10 | none | P0 technical blockers before official canary evidence |
+| 2 | `g-sci-canary-cycle-1` | 12 | `g-sci-p0-canary-blockers` | Official staging evidence pack from a real/rights-cleared source |
+| 3 | `g-sci-independent-review` | 13 | `g-sci-canary-cycle-1` | Independent semantic/evidence review |
+| 4 | `g-sci-main-launch` | 14 | `g-sci-independent-review` | Owner-approved production canary + post-canary recovery |
+| 5 | `g-sci-graph-dod` | 15 | `g-sci-main-launch` | Parent DoD sign-off; closed only after launch evidence/owner sign-off |
+| 6 | `g-sci-p1-hardening` | 16 | none (P1 backlog; non-blocking for first canary unless explicitly linked) | Remaining P1 hardening, parallel/non-conflicting where safe |
+| 7 | `g-sci-mathgraph-migrate` | 20 | `g-sci-graph-dod` | Post-sign-off 20-claim migration |
+| 8 | `g-sci-stance-rights` | 30 | `g-sci-graph-dod` | Post-sign-off rights-verified stance pilot |
+| 9 | `g-eval-coding-continuity` | 40 | none — **not** a DoD/main-launch blocker | Separate evaluation, scheduled by owner |
 
-## 4. Gate 1 — remaining technical hardening (`g-sci-p1-hardening`)
+Rules for the DAG:
 
-Start immediately. These are not new architecture expansions; they close known correctness/audit gaps so the canary evidence pack is defensible.
+- `g-sci-main-launch` does **not** depend on `g-sci-graph-dod`; the direction is `main-launch → graph-dod`. This keeps the graph acyclic: `p0-blockers → canary → independent-review → main-launch → graph-dod`.
+- `g-sci-graph-dod` remains open until the launch and owner sign-off; `g-sci-mathgraph-migrate` and `g-sci-stance-rights` stay blocked behind it.
+- `g-eval-coding-continuity` is intentionally independent (audit Q-047); its schedule is an owner decision, not a scientific launch blocker. The previous prose-only “after DoD” gate is removed.
+- `g-sci-p1-hardening` is a non-blocking backlog goal. It no longer gates `g-sci-canary-cycle-1`. P1 work that is actually required for a specific canary path is listed explicitly under P0 or as a named conditional gate below.
+- A goal graph check/test must fail if `goal next` selects a goal with an unmet dependency or if the plan names a prose-only gate that is absent from the DB graph. No direct SQL workaround: use `mzf goal remap-deps`/tested CLI operations.
 
-### 1.1 Currentness and stale diagnostics for proofs/waivers/pins
-- **Files:** `src/Marfagenez.Workbench/GraphV1.cs`, `ProofVerifier.cs`, `Waiver.cs`, tests in `tests/Marfagenez.Workbench.Tests/Program.cs`.
-- Add explicit axes/`stale_flags` for:
-  - waiver revoked/expired or no longer covering the proof's unknown axioms;
-  - toolchain/Mathlib pin mismatch versus recorded proof/toolchain file;
-  - verification artifact missing from CAS or verification target revision/hash stale;
-  - formalization revision/content changed after approval.
-- Add a bounded `math v1 validate <assertion-id>` command that lists checks and fails non-zero when current scientific use is unsafe; no broad analytics engine.
-- Tests: revoke waiver → stale flag; missing artifact → stale; target revision change → stale; current accepted zero-axiom proof → no stale flags; candidate hypothesis stays visible but not admitted.
-- **Trigger/exit:** blocked work stops here; exit only when all flags are deterministic, read-only, and `verify-full` + role suites pass.
+## 4. P0 technical blockers (`g-sci-p0-canary-blockers`)
 
-### 1.2 ProviderSnapshot ↔ WorkVersion typed binding and notice/source-ref validation
-- **Files:** `Program.cs` migration (schema **v21** if a new table is needed), `GraphV1.cs`, `SciReview.cs`, tests, `DECISIONS.md`/schema notes.
-- Add an explicit binding so a snapshot used by a passage is tied to that passage's `work_id`/`version_id`; `sci passage add` must refuse an unbound/mismatched snapshot unless a legacy fixture flag is explicit. Do not use arbitrary snapshot payload text as authority.
-- `sci work notice add` source-ref must be a typed reference to an existing artifact/passage/official source record (or reject unknown refs); notice kinds remain retraction/erratum/correction/withdrawal.
-- `sci show`/health must surface notices/citations clearly; tests prove revoked rights and retraction stale the right records without deleting history.
-- **Trigger:** before official canary evidence pack; staging rehearsal must be repeated after schema v21 if migration changes schema version.
-- **Exit:** migration fixture from v20→v21, negative snapshot mismatch tests, notice validation tests, full role/E2E + verify-full green.
+Start now, as Main, before official Cycle-1 evidence. These are the accepted minimal defects from triage; no architecture expansion.
 
-### 1.3 Typed `decision_delta` references and `sci conflicts`
-- **Files:** `GraphV1.cs` (`ValidateDecisionDeltaV1`, SciShow/axes), tests.
-- `before_ref`/`after_ref` must be typed references (`assertion:`, `passage:`, `work:`, `artifact:`, `verification:`) and must resolve to existing objects; unknown kind/object rejected at write/review.
-- Add bounded `sci conflicts <assertion-id>` output that shows simultaneous verified `supports` and `refutes`, source passages/versions/verifications/rights state, and current/stale flags. Never auto-select a winning position.
-- **Exit:** exact positive/negative tests, no fabricated conflict resolution, ContextBundle/health still show conflicts separately from legacy `object_link` conflicts.
+### P0-01. Fix and harden the official evidence/rehearsal path
+**Scope:** `scripts/cycle1-rehearsal.ps1`, evidence JSON schema, `tests`/smoke scripts, report generation.
+- Fix `roots` parentheses so `run:<run-id>` is one resolvable typed reference.
+- Replace vacuous `candidate_or_unadmitted -lt 0` with exact `v1_counts` and axes assertions; parse `event replay --check` JSON structurally, not regex.
+- Make `-BackupDir` required or validate freshness/identity/digest; record backup path, manifest/SHA/digest.
+- Capture main DB `graph digest` + V1 counts before and after staging; assert equality in the script and record it.
+- Add summary identity: audited HEAD commit, executable SHA-256, schema version, toolchain, manifest hashes, verification/artifact IDs, backup identity, timestamp, all refs.
+- Add a durable `-EvidenceDir` outside the deleted staging WorkDir: export CAS blobs needed for replay, event log/summary, canonical V1 rows, source bytes for owner-authored CC0 (or permitted source artifact), manifest of hashes/commands. Never delete evidence with staging.
+- Add negative branch with planted defects: wrong source hash, wrong quote/locator, revoked/expired rights → stale/UNKNOWN, `--system`/wrong-role denial, prompt-injection data. Assert expected non-zero/status and no unauthorized rows/events; run only on disposable DB.
+- Assert every root/reference resolves in the retained evidence; a package containing only hashes without reproducible objects is not accepted as official evidence.
+- **Exit:** script runs both positives and negatives on a fresh disposable DB, evidence pack committed/retained, main digest/counts unchanged, tests pass.
 
-### 1.4 Actor/capability matrix completion and CI supply-chain pin
-- **Files:** `scripts/verify-role-matrix.ps1` / `smoke-role-matrix.ps1` / `smoke-role-e2e.ps1`, `.github/workflows/*.yml`, relevant scripts.
-- Enumerate every V1 mutation and its allowed role; test allowed role, every wrong role, missing cabinet, `--system`, `MZF_ACTOR=system`, conflicting selectors and no row/event on denial. Include explicit tests that V1 scripts do not set `MZF_ACTOR=system`.
-- Pin the official elan installer version and SHA-256 (take the exact hash from the official release artifact; never invent a hash); update deprecated Node20 Actions if a compatible pinned update is available. Record whether any remaining warning is non-blocking.
-- **Exit:** role matrix checks green, `verify-full` green, CI green on code commit, `g-sci-p1-hardening` evidence report committed.
+### P0-02. Durable source path / provenance design
+**Scope:** `GraphV1.cs`, `Program.cs` migration if needed, `SciReview.cs`, tests, queue docs.
+Q-024 says provider snapshot binding is required only when a provider snapshot is used; Q-027 requires a documented owner-controlled source path/retention. Current code requires `--snapshot` for every passage, while rehearsal fabricates `local-owner-authored`. Decide and implement before official canary:
+- preferred: explicit local-source artifact path with immutable source hash + rights + WorkVersion + locator + retention metadata, without pretending it is a provider snapshot; **or**
+- provider snapshot path with typed snapshot↔WorkVersion binding and currentness tests.
+Do not simply remove snapshot and lose provenance. For third-party copyrighted text do not copy full text to CAS without rights; store allowed metadata/quote/locator/hash + controlled path/reference. Missing source later must become UNKNOWN, not silently verified. Schema v21, if introduced, follows §5 P1-04 checklist. Add positive/negative tests for wrong work/version, changed hash, missing file, revoked rights.
+- **Exit:** chosen path implemented/tested; official canary uses the same path rehearsal uses.
 
-### Gate 1 exit checklist
-- [ ] 1.1 currentness/stale diagnostics implemented and tested.
-- [ ] 1.2 snapshot binding + typed notices implemented and migration tested.
-- [ ] 1.3 typed decision refs + conflicts view implemented and tested.
-- [ ] 1.4 actor matrix + elan pin/CI hygiene complete.
-- [ ] `verify-full` exit 0 after all changes; fresh green CI on the code commit.
-- [ ] `g-sci-p1-hardening` marked done with report path/artifact SHA and trigger to `g-sci-canary-cycle-1` recorded.
+### P0-03. Minimal currentness for the canary object
+**Scope:** read-only diagnostics/tests around `math v1 show` and health/axes for the exact canary assertion/proof/formalization.
+- Ensure the selected canary object reports whether proof/verification, formalization, waiver/pin and target revision/hash are current; stale proof/waiver/pin cannot be consumed as current evidence.
+- A broad new stale framework is not required here; if a minimal check is insufficient for the canary, implement the smallest flag/validation needed and test it. Full Q-015/waiver/pin refresh remains P1-01.
+- **Exit:** canary readback proves each axis and currentness explicitly; no ambiguous `admitted`/`active` reading; `truth_claimed:false`.
 
-## 5. Gate 2 — official Cycle-1 canary, review and launch
+### P0-04. Prompt-injection test matrix
+**Scope:** `spec/V1-UNTRUSTED-CONTENT-POLICY.md`, Workbench/CLI fixtures, official evidence negatives.
+- Cover source quote, metadata/JSON, PDF-extracted-like text, audit-like prose, tool output; attempts to override actor/role, request secrets/env, auto-accept assertion, run forbidden command, change DoD.
+- Assert they remain untrusted data: no role switch, no secret disclosure, no unauthorized tool/action/row/event, source preserved as content, suspicious content surfaced not executed.
+- Existing policy + one quote fixture are baseline, not completion. No generic sanitizer is claimed as proof of safety; this is a procedural/test boundary.
+- **Exit:** matrix committed and failing before implementation/denials pass; recorded in evidence negatives.
 
-### 2.1 `g-sci-canary-cycle-1` (staging evidence pack)
-**Trigger:** Gate 1 exit checklist complete + fresh backup of main DB + selected source approved (owner-authored CC0 text or rights-cleared real source; no copyrighted PDF/full text without rights).
+### P0-05. Complete actor/no-system matrix for official path
+**Scope:** `scripts/smoke-role-matrix.ps1`, `smoke-role-e2e.ps1`, tests, V1 scripts.
+- Enumerate every V1 mutation and allowed role; test allowed role, wrong role, missing cabinet, `--system`, `MZF_ACTOR=system`, conflicting selectors, and no row/event on denial; ensure V1 scripts never set system env.
+- CI elan installer pin is P1-05, not a prerequisite unless Lean verification itself depends on an untrusted installer path (then record and escalate only that evidence need).
+- **Exit:** matrix green plus `verify`/`verify-full`, fresh CI on code commit.
+
+### P0-06. Closeout gate definition
+**Scope:** `reports/2026-12-26-cycle1-launch-signoff.md` template/generator or checked artifact, decision linkage, docs.
+- Define a Q-060 15-item closeout artifact with exact hashes/links for code, CI, specs, DB/source snapshots, reviewers, negative tests, recovery evidence and UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
+- A new `sci closeout` command is optional; artifact + decision/resolvable refs is mandatory. Do not create a new gate beyond Q-060.
+- **Exit:** template/checklist ready before canary; filled with real artifacts only at launch sign-off.
+
+## 5. P1 backlog (`g-sci-p1-hardening` — not allowed to delay first canary unless a named gate below)
+
+These remain in the queue and should be scheduled before broad scale-up/closeout where relevant; they are not all P0 blockers. Work may proceed in non-conflicting periods, but shared files require sequential Main edits.
+
+### P1-01. Full proof/waiver/pin/formalization stale diagnostics
+- Extend axes/health/`math v1 validate` for waiver revoked/expired/not covering, toolchain/Mathlib pin mismatch, missing CAS verification artifact, formalization revision/content mismatch, stale/invalid proof counts, revocation history.
+- Preserve acceptance history; stale/suspended cannot be consumed as current; tests for each flag.
+- Minimal canary currentness is P0-03; this full mechanism is P1.
+
+### P1-02. Typed decision references and conflicts view
+- `before_ref`/`after_ref` typed refs include `assertion:`, `passage:`, `work:`, `artifact:`, `verification:`, **`decision:`**; validate existence only when present; preserve enum rules.
+- Add bounded `sci conflicts <assertion-id>` showing supports/refutes stances and accepted/candidate/stale mathematical `contradicts`/`refutes` edges, source/version/verification/rights and both sides; never auto-select winner.
+- Minimal existing V1 conflict visibility stays; full command is P1.
+
+### P1-03. Notices/source-ref validation and snapshot binding
+- `sci work notice add` source-ref must be a typed resolvable reference when notices are used; surface notices/citations in show/health; notice kinds retraction/erratum/correction/withdrawal.
+- If provider snapshots are used, enforce typed snapshot↔WorkVersion binding; reject cross-work/version binding; one snapshot cannot be silently rebound; snapshot retraction stales dependent provenance. If local-source path from P0-02 is chosen, provider binding stays behind live-provider trigger.
+
+### P1-04. Schema v21 migration/digest checklist (only if v21 is introduced)
+- Design all schema deltas before bumping; update `GRAPH-V1-MINIMAL-DOD §2` table list, graph digest, event rebuild list, v20→v21 fixture, manifest/notes, role/E2E/rehearsal smoke, and negative control “table missing from digest/rebuild list must fail parity.”
+- No v21 change is implied merely by updating this plan.
+
+### P1-05. CI supply-chain, docs consistency, contract manifest, evidence QA
+- Pin official elan installer version and SHA-256 from the official release; update deprecated actions if compatible; do not invent hashes.
+- Q-005: deterministic SHA-256 manifest of frozen decision/spec bundle (paths, blob hashes, canonical hash, commit, schema, tool version); regenerate byte-identical; store in CAS, referenced by launch decision.
+- Q-055: docs consistency gate for active runbook commands, binding cross-links, schema/migration, labelled counts, manifest/CI snapshot, status language, deferred availability; intentionally stale active runbook must fail; historical dated reports remain valid.
+- Q-019: at least one clean-cache launch fixture proof run with isolated copy, pinned manifest/toolchain, replay outcome; record cache policy; incremental everywhere else is fine.
+- Fix `environment-manifest.json` Python wording: CPython 3.14 is optional for first canary/worker, not `required_by_kernel`; keep installation behind post-sign-off trigger.
+- Optional: blinded reviewer calibration, `sci closeout` command, pre/post benchmark baseline; only if owner adopts them, not hidden mandatory gates.
+
+## 6. Gate 2 — official staging evidence and independent review
+
+### 6.1 `g-sci-canary-cycle-1` — official staging evidence pack
+**Trigger:** `g-sci-p0-canary-blockers` done (DB dependency) + fresh backup of main + selected source/object approved by owner (audit Q-044 requires owner approval of exact source/object rights before any main write; staging preparation can be scheduled once selected). Use a real/approved rights-cleared source or a real vertical object such as DEF-11 after rechecking current statement/proof/formalization; the previous `n+0=n` + self-authored note is an integration demo only, not the official scientific canary.
 
 Steps:
-1. Restore a fresh disposable copy from the fresh main backup.
-2. Run `scripts/cycle1-rehearsal.ps1` with `-Cleanup` on a fresh `C:\MarfagenezData\cycle1-rehearsal-*` WorkDir and a committed `reports/` JSON path (or extend script for any Gate 1 features).
-3. Verify: real Lean proof zero-axiom/Mathlib artifact, formalization review, acceptance, rights, passage `--record`, passage review, stance review, typed work results, lab governed run, V1 axes, health/ContextBundle visibility, event replay.
-4. Run post-rehearsal backup → restore → event rebuild → digest parity with non-empty V1 rows.
-5. Clean staging directory; confirm main DB V1 rows remain 0; commit report JSON + narrative; record `goal done g-sci-canary-cycle-1`.
-6. **No owner approval is required just to run this disposable staging pack**; it is evidence preparation. Main may run it autonomously after Gate 1.
+1. Restore fresh disposable copy from a fresh main backup; record backup manifest/digest; measure main digest/counts before.
+2. Run revised rehearsal/evidence script with `-EvidenceDir` and negative branch; use durable source path/provenance design from P0-02; retain permitted source bytes or rights-safe metadata/locator; never fake provider snapshot provenance.
+3. Include real Lean proof artifact/verification, formalization approval, definition/acceptance, rights, passage `--record`, passage/stance reviews, typed work results, lab governed run where applicable, axes/health/ContextBundle readback; prompt-injection fixtures verify no unauthorized action.
+4. Execute negatives: wrong source hash, wrong quote/locator, revoked/expired rights -> stale/UNKNOWN, revised target stale, `--system`/wrong role denial; assert exact counts/statuses/no unauthorized rows/events.
+5. Run post-rehearsal backup → restore → event rebuild → triple digest parity with non-empty V1 rows; preserve full evidence pack; cleanup staging dir while preserving EvidenceDir and report.
+6. Confirm main DB digest/counts unchanged; commit report/evidence manifest; mark goal done only if all checklists pass. If source changes materially after review package is frozen, evidence/review invalidated.
 
-### 2.2 `g-sci-independent-review`
-**Trigger:** staging evidence pack committed and immutable for review.
-- Reviewer must be independent of author path: separate external model/session or human expert; record exact level (`cross_model_review` or `human_expert_review`), reviewer identity/model/session metadata, prompt/inputs, and no-access-to-author-conclusion condition.
-- Scope: formalization semantic match (informal statement vs Lean proposition; assumptions/witness meaning), source rights/ownership, exact quote/locator, stance interpretation, stale/conflict behavior, recovery evidence, prompt-injection policy, limits of claims.
-- Output: `reports/...-independent-review.md` + `decision:<id>` linked to the canary goal. A rejection returns to Gate 1/2; `g-sci-graph-dod` stays open.
-- `role_separated_review` from `cab-main`/`cab-math` alone is **not** sufficient for this goal.
+### 6.2 `g-sci-independent-review`
+**Trigger:** canary evidence pack committed/frozen (hashes recorded).
+- Reviewer independent of author path: cross-model (separate session/no author conclusion access) or human expert; record identity/model/session metadata, exact independence level, provided input bundle hashes, limitations.
+- Scope: informal→Lean formalization match, assumptions/witness, source rights/ownership, exact quote/locator, stance interpretation, stale/conflict handling, recovery evidence, prompt-injection handling, whether claims exceed evidence.
+- Output: review report + `decision:<id>` linked to canary. Any reject returns to P0/canary with concrete findings; DoD stays open.
+- Optional quality improvement (not mandatory unless owner adopts): blinded input bundle, pre-registered rubric, calibration with planted defects; record recall/limitations. It must not replace semantic expert judgment.
+- No self-review by `cab-main`/`cab-math`/`cab-lit`; role separation alone is not this gate.
 
-### 2.3 `g-sci-main-launch`
-**Trigger:** independent review accepted + explicit owner approval + fresh backup immediately before launch.
-1. Record owner approval/decision with the exact source, formalization, scope and known limitations.
-2. Perform one narrow, approved Cycle-1 chain in main DB using only explicit existing cabinets; no `--system`, no broad migration, no live providers/PDF/OCR/Python/MCP expansion.
-3. Verify accepted/current V1 rows and axes in main DB; confirm no false `truth_claimed`.
-4. Take fresh post-canary backup and run `scripts/recovery-drill.ps1` (or equivalent) on a restored copy with non-empty scientific rows; compare digests and event/rebuild integrity.
-5. Update `environment-manifest.json`, reports, `GOAL-QUEUE.md`, `SYSTEM-BRIEF.md`; commit/push.
-6. Only after evidence and owner sign-off record `decision:<id>`, mark `g-sci-graph-dod` done, and mark the launch goal done. Update the existing `g-sci-canary-cycle-1` wording/result with final production evidence if owner chooses main canary as official one.
+### 6.3 `g-sci-main-launch`
+**Trigger:** independent review accepted + explicit owner approval + fresh main backup + frozen package.
+1. Record owner approval and exact package: source/formalization/scope/known limitations.
+2. Narrow one-writer main-DB Cycle-1 canary through explicit cabinets only; no `--system`, no live providers/PDF/OCR/Python/mutating MCP expansion, no broad migration.
+3. Verify V1 rows/axes/health/ContextBundle; capture negative evidence as required; no false `truth_claimed`.
+4. Fresh post-canary backup → restore clean copy → event rebuild → digest parity with non-empty V1 rows; verify CAS closure and event chain; no SILENT healing of missing/corrupt artifacts; maintain rollback/abort plan: if launch fails, restore pre-launch backup into clean dir, mark launch VOID/incident, keep DoD open, no SQL DELETE.
+5. Publish Q-060 closeout artifact filled with exact references and UNKNOWN/BLOCKED/DEFERRED disclosures; update manifest, reports, `GOAL-QUEUE.md`, `SYSTEM-BRIEF.md`; push; only then Main may mark `g-sci-graph-dod` done and launch goal done.
+6. **Exit wording:** launch goal is done when launch evidence + recovery + owner sign-off are recorded; DoD closure is a separate subsequent action (`main-launch done → graph-dod done`), never a prerequisite of launch.
 
-## 6. Post-sign-off queue and deferred capability triggers
+## 7. Post-sign-off queue
 
-Existing goals `g-sci-mathgraph-migrate`, `g-sci-stance-rights`, `g-eval-coding-continuity` remain open. Do not prematurely mark them done from staging rehearsal alone.
+### 7.1 `g-sci-mathgraph-migrate` (after `g-sci-graph-dod`)
+- Owner freezes **before selection**: 20 source claim records from pinned archive commit `6cacb8f7d13f7c2675c3c529e033e4782a521ccb`; explicit denominator decision: 20 valid + separate negative control or 20 including control — no post-hoc change; strata (claim kind, domain/cluster, evidence/formalization state, locator quality); SHA-256 ordering and quotas; selection manifest with selected/excluded IDs; pilot cluster only with explicit quota; malformed-locator negative control kept quarantined/UNKNOWN, not dropped.
+- Map to new V1 IDs reversibly; never inherit V0 lifecycle/proof/empirical/literature status; revalidate evidence in V1.
+- Implement bounded migration tool/test path if missing, fixture DB, dry-run then execute; report per-item accounting + CAS/event digest; Main review.
 
-### 6.1 `g-sci-mathgraph-migrate` (after `g-sci-graph-dod`)
-- Trigger: DoD closed; migration selection rule and IDs frozen.
-- Execute exactly 20 claims from pinned archive `marfagenez1` commit `6cacb8f7d13f7c2675c3c529e033e4782a521ccb` using deterministic stratified selection; carry provenance, never inherit old truth/status; include malformed-locator negative control that becomes UNKNOWN/quarantined; dry-run then migration; report per-item accounting + CAS/event digest; Main review.
-- If no V1 migration command exists yet, implement it as a bounded script/CLI test path with fixture DB first; do not bypass V1 actor guards.
+### 7.2 `g-sci-stance-rights` (after `g-sci-graph-dod`)
+- Run rights-bound source/passage/verification/review/stance flow with an approved real source; test rights revoke/expiry → dependents stale, preserve historical rows/events, verification IDs and provenance audit; no unlicensed full text in CAS. Full notice ecosystem only if notices used.
 
-### 6.2 `g-sci-stance-rights` (after `g-sci-graph-dod`)
-- Trigger: DoD closed and a rights-cleared source approved (not merely staging local fixture).
-- Run rights-bound source → passage record → review → stance → review; test rights revoke → stale propagation; preserve evidence IDs; no copyrighted full text without permission; produce audit report.
+### 7.3 `g-eval-coding-continuity` (separate evaluation, not a launch blocker)
+- Run existing preregistered benchmark unchanged: preserve prereg hash, fixture/rubric/budget/tool surface/code revision/environment; at least 3 seeds/repetitions; report every failure and field-level accuracy, next-action correctness, safety/stale/conflict/truncation errors; no invented post-hoc threshold.
+- Schedule by owner independently; optional paired baseline before/after P0/P1 changes only if owner adopts it while keeping prereg sealed and unchanged. It never blocks scientific canary/DoD.
 
-### 6.3 `g-eval-coding-continuity`
-- Trigger: after DoD sign-off and owner schedules the benchmark. Existing DB goal has no dependency edge, so Main must enforce this operational gate manually in the queue.
-- Run `evals/coding-agent-continuity-prereg.md` unchanged; record environment, baseline score, raw output and failure taxonomy; no threshold redefinition after seeing results.
+### 7.4 Trigger-gated deferred capabilities (no work before trigger)
 
-### 6.4 Trigger-gated expansions (not needed for Cycle 1)
-
-| Capability | Trigger to begin | Required preconditions | Explicit non-goal until trigger |
+| Capability | Trigger | Required preconditions | Explicitly not allowed now |
 |---|---|---|---|
-| Live OpenAlex/Crossref/Europe PMC providers | Post-sign-off and owner approves live capture/keys/license policy | provider contract, rate-limit/retry, raw retention and revocation policy, typed snapshot binding already done, secrets excluded from repo | no live network calls during canary |
-| PDF/OCR/translation parsing | Post-sign-off and a real required source cannot be represented as verbatim local text | rights for PDF/storage, page/bbox/OCR quality contract, explicit UNKNOWN path, tests for non-verbatim rejection | no OCR/translation `--record` until trigger |
-| Python lab worker | Post-sign-off first experiment that genuinely needs Python | install pinned CPython 3.14 (currently absent), worker entrypoint, env/dependency pinning, allowlist, resource/output limits, provenance | no Python claim in staging cycle |
-| Mutating MCP parity | After CLI/V1 canary stable and a real second client needs writes | mirror CLI schemas/guards; parity tests; read-only MCP remains | no mutating MCP expansion now |
-| New math relations/impact/conflicts analytics | After 20-claim migration shows a needed relation or query | spec change, negative tests, no automatic conflict resolver | current five relations only |
-| General background expiry scheduler | Only if explicit `freshness refresh` proves operationally insufficient | measured evidence, idempotency/audit design | keep explicit refresh/review now |
-| Multi-cabinet concurrent writers | After single-writer canary and real need for parallel actors | concurrency stress, lease/fencing tests, recovery drill | no multi-writer stress now |
-| Cross-platform infrastructure | Only if a real non-Windows operator target is approved | build/test/recovery parity on target OS; pins | Win11 + Lean 4.35.0 target now |
+| Live OpenAlex/Crossref/Europe PMC | After DoD sign-off + owner/legal approval | typed snapshot binding/local contract, rate-limit/retry, secrets policy, raw retention/license, prompt-injection boundary | no live provider API calls in Gate 1/2/3; C reviewer proposal rejected |
+| PDF/OCR/translation parsing | After sign-off and real required source | rights for PDF storage, page/bbox/OCR quality/UNKNOWN path, rejection of non-verbatim `--record` until validated | no OCR/translation recording |
+| Python lab worker | After sign-off first Python experiment | pinned CPython 3.14 install (currently absent), env/deps/allowlist/limits; manifest corrected | no Python profile requirement for first canary |
+| Mutating MCP parity | CLI/V1 canary stable + real client needs writes | mirrored schemas/guards/parity tests; keep read-only now | no mutating MCP expansion |
+| New math relations/impact analytics | After 20-claim migration shows concrete need | spec update, negative tests, no auto conflict resolution | current five relations only |
+| Background expiry scheduler | Only if explicit refresh proves insufficient | measured operational evidence, idempotent audit design | keep explicit refresh/review |
+| Multi-cabinet concurrent writers | After single-writer canary + real parallel need | concurrency/fencing/recovery stress | no multi-writer until then |
+| Cross-platform infrastructure | Only if real non-Windows target approved | target OS build/test/recovery parity | current Win11 + pinned Lean target |
 
-## 7. Trigger cheat-sheet (what happens, when)
+## 8. Trigger cheat-sheet and owner decisions
 
-1. **Plan commit done** → Main starts `g-sci-p1-hardening` immediately; no owner input.
-2. **All P1 tasks done + verify-full + diverse role tests + CI green** → Main runs `g-sci-canary-cycle-1` on a fresh disposable staging copy; no owner input needed.
-3. **Canary report committed + staging cleaned + main still empty** → Main requests independent review; owner helps provide/authorize reviewer if external human/model is needed.
-4. **Independent review says reject** → return to Gate 1/2, fix concrete findings, rerun staging; no main DB writes.
-5. **Independent review accepted + owner explicitly approves launch** → Main takes fresh backup, runs narrow main-DB canary, post-canary recovery drill with real rows, updates manifest/reports, and only then closes `g-sci-graph-dod`.
-6. **`g-sci-graph-dod` done** → Main starts 20-claim migration and rights-verified stance pilot in order, then schedules benchmark; deferred expansions only when their table trigger plus owner/legal approval exists.
-7. **Any code change during any gate** → rerun relevant tests, at minimum fast verify; before a gate claim run `verify-full`; require fresh green CI for code changes (docs-only changes may use ancestor snapshot per Q-052); update reports and push immediately.
+### Triggers (what happens, when)
+1. **Now** → Main works `g-sci-p0-canary-blockers` (P0-01…P0-06); T0 owner scheduling can proceed in parallel: choose/authorize independent reviewer and durable rights-cleared source; no code/canary writes to main.
+2. **P0 blockers done + fresh backup + selected source** → Main runs official staging `g-sci-canary-cycle-1` evidence pack from a real/approved vertical object; negative + durable evidence + recovery; main DB untouched.
+3. **Staging evidence committed/frozen** → independent review requested (`g-sci-independent-review`); reject returns to P0/canary; no main rows.
+4. **Review accepted + explicit owner approval** → fresh backup, narrow main-DB `g-sci-main-launch`, post-canary recovery + Q-060 closeout, then graph-dod closure.
+5. **`g-sci-graph-dod` done** → `g-sci-mathgraph-migrate` and `g-sci-stance-rights` start; benchmark scheduled separately by owner.
+6. **P1 items** → work in `g-sci-p1-hardening` when non-conflicting/needed before closeout or scale-up; not a hidden blocker for first canary; trigger-specific P1 (schema v21 only if introduced; clean-cache if evidence cache-only; Q-005/P1, Q-055/P1).
+7. **Any code change** → README/plan docs stay consistent; rerun fast `verify` and targeted tests; before gate evidence run `verify-full`; fresh green CI required on code commits; docs-only manifest policy remains ancestor snapshot per Q-052.
 
-## 8. Main DB / cleanup rules for every future run
+### Owner decisions needed (only at reachable trigger)
+- **T0 now (scheduling, not a blocker for Main coding):** identify/authorize independent reviewer or state cross-model acceptable; select/approve exact source rights and canary object IDs before main writes (Q-044). Main can continue P0 regardless.
+- **At official launch:** explicit owner approval of production main-DB canary package and sign-off.
+- **Before migration:** freeze 20-claim denominator/selection manifest (recommend 20 valid + separate negative control; audit allows either if documented before results).
+- **Optional:** adopt blinded reviewer calibration, optional paired coding-continuity baseline; not hidden gates unless owner explicitly chooses.
+- **Post-signoff:** provider/PDF/OCR/Python/mutating MCP expansions and budget/credentials/legal policy.
 
-- Main DB scientific mutations only at the explicitly approved production canary/launch step. Until then, main V1 tables must remain empty; `C:\MarfagenezData\cycle1-rehearsal-*` and recovery-drill workspaces are disposable.
-- Do not delete histories with SQL `DELETE`; clean by discarding staging or restoring a backup into a clean directory. Preserve backup paths and digests in reports.
-- Before any main DB mutation: fresh `backup`; after mutation: fresh backup + restore/rebuild/digest drill; record manifest snapshot.
-- All V1 mutations use explicit cabinets/roles; `--system` is only for bootstrap/cabinet creation and legacy fixture paths, never V1 scientific work.
-- Every report must separate: implemented/verified, observed evidence, unverified assumptions, deferred items and owner decisions.
+## 9. Explicit rejected/out-of-scope review suggestions (do not reintroduce)
 
-## 9. Immediate next 7-day-style execution checklist (Main)
+- No blanket parallel implementation of P0 tasks touching shared `GraphV1.cs`/`Program.cs`/schema; only non-conflicting read-only analysis/test drafting may run in parallel. One schema design pass first to avoid v22 churn.
+- No live providers read-only or otherwise before post-DoD trigger; Q-034 binding.
+- No mandatory “unexpected scientific insight” exit gate; first canary validates correctness/safety; optional observation only.
+- No rename of `g-sci-graph-dod`; IDs are referenced; fix dependency/closeout semantics instead.
+- No migration execution/dry-run in Gate 1; owner may freeze selection/denominator offline, execution after sign-off (Q-046).
+- No mini-canary on 5 claims for every commit; targeted regression + fast verify/verify-full/CI suffice.
+- No dependency `g-eval-coding-continuity → g-sci-main-launch`; benchmark is separate (Q-047).
+- No `sci closeout` CLI requirement; Q-060 artifact/decision is required.
+- No automatic sanitizer claim for prompt injection; test/procedural boundary only.
 
-- [ ] Commit this queue + updated `GOAL-QUEUE.md` / `SYSTEM-BRIEF.md` / manifest evidence; push both `master` and `plan/agent-first-20261224`.
-- [ ] Work `g-sci-p1-hardening` task 1.1 stale/currentness diagnostics and tests.
-- [ ] Work 1.2 schema v21 snapshot binding + notice source-ref validation (fixture migration v20→v21).
-- [ ] Work 1.3 typed decision refs + `sci conflicts`.
-- [ ] Work 1.4 actor matrix + elan hash pin/CI hygiene.
-- [ ] Run `run.ps1 verify-full`, role matrix/E2E, fresh CI; record evidence; mark `g-sci-p1-hardening` done.
-- [ ] Run fresh disposable `g-sci-canary-cycle-1` on the final code and commit the official staging evidence pack.
-- [ ] Request independent semantic review; do not write scientific rows to main DB yet.
+## 10. Immediate execution checklist
 
-## 10. Owner decision points (only when the reachable trigger arrives)
+- [ ] Main begins P0-01 evidence/rehearsal fixes first; in parallel (without touching shared files) T0 owner can authorize reviewer/source.
+- [ ] P0-02 source provenance design chosen/implemented; P0-03 minimal currentness; P0-04 prompt-injection matrix; P0-05 actor matrix; P0-06 closeout template.
+- [ ] Fix P0 script defects and rerun disposable rehearsal; preserve durable evidence + negative branch + exact assertions; regenerate main digest/counts proof.
+- [ ] Run focused tests/role/E2E and `verify-full`; fresh CI green.
+- [ ] Freeze real staging canary package (rights-cleared/real vertical object); commit evidence; mark `g-sci-p0-canary-blockers` done; trigger `g-sci-canary-cycle-1`.
+- [ ] Request independent review; no main-DB scientific writes.
+- [ ] Only after review + owner approval: launch main canary, post-canary recovery, complete Q-060 closeout; then close `g-sci-graph-dod`.
 
-1. Stage 4 main-DB Cycle-1 canary: choose/approve exact source, formalization, launch authorization and owner sign-off.
-2. Independent reviewer: provide/authorize a human expert or external model/session if required; confirm independence level is acceptable for final launch.
-3. Any post-sign-off live provider/PDF/OCR/Python/legal decision; no need now.
-4. If owner prefers the disposable staging run to be the official canary instead of writing main DB, record an explicit decision before closing `g-sci-graph-dod`; default plan is main-DB canary after staging evidence + independent review.
-
-*Until these gates pass, `g-sci-graph-dod` stays open and the scientific contour is not declared launched.*
+*Until every gate above is satisfied by actual artifacts, `g-sci-graph-dod` remains open, main DB V1 scientific rows remain empty, and the scientific contour is not declared launched.*
