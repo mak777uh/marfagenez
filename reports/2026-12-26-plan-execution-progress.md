@@ -1,0 +1,26 @@
+# Plan execution progress (2026-12-26)
+
+Approved plan work started from commit `164431f05` / `ffdac4e64` lineage. This report records the schema-v19 milestone; it is not the final completion report.
+
+## Completed in this milestone
+
+- `CurrentSchemaVersion` raised to **19**; v19 migration adds:
+  - `math_formalization_v1.created_by`, `reviewed_by`;
+  - `run_manifest.runner_pid`, `runner_process_start_utc`, `command_file`;
+  - `sci_rights_record_v1.work_version_id`, `document_sha256`;
+  - `sci_evidence_passage_v1.reviewed_by`, `reviewed_at`, `review_rationale`;
+  - `sci_stance_edge_v1.reviewed_by`, `reviewed_at`, `review_rationale`, `passage_verification_id`;
+  - new `sci_passage_verification_v1` table (added to EventRebuild projection list).
+- `math formalization add` records `created_by`; `review` records `reviewed_by` and rejects same non-system creator/reviewer.
+- `math accept assertion` for `axiom`/`assumption` now requires non-empty `witness` or `justification` in assertion context; definitions and Lean-checked theorem path unchanged.
+- New main-only `goal remap-deps <goal-id> --deps id1,id2`: validates existence, self-dependency and cycles, writes `goal.deps.remapped`.
+- Per-sender message idempotency from prior milestone retained.
+
+## Verification so far
+
+- Build succeeds; Workbench tests **248 PASS** on schema v19 (migration fixtures v8/v10/v13/v16 still upgrade; schema assertions currently still print old v18 labels — to be renamed when v19 fixture is added).
+- Main DB **not opened with v19 binary**; it remains at schema v18 and requires backup + copy migration test before first v19 access per plan.
+
+## Pending from approved plan
+
+Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights binding/passage verification review/stance review/staleness; `verify-full`; environment manifest; explicit v18→v19 fixture and new-feature regression tests; final main DB backup/migration decision and completion report.

@@ -43,7 +43,7 @@ public static partial class WorkbenchCli
         using (var cmd = connection.CreateCommand())
         {
             cmd.Transaction = transaction;
-            cmd.CommandText = "INSERT INTO math_formalization_v1(formalization_id,assertion_id,assertion_revision,assertion_content_sha256,formal_statement,module,declaration,mapping_kind,assumptions_json,review_status,created_at) VALUES(@id,@a,@rev,@hash,@stmt,@module,@decl,@mapping,@assumptions,'candidate',@now)";
+            cmd.CommandText = "INSERT INTO math_formalization_v1(formalization_id,assertion_id,assertion_revision,assertion_content_sha256,formal_statement,module,declaration,mapping_kind,assumptions_json,review_status,created_at,created_by) VALUES(@id,@a,@rev,@hash,@stmt,@module,@decl,@mapping,@assumptions,'candidate',@now,@created_by)";
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@a", assertionId);
             cmd.Parameters.AddWithValue("@rev", revision);
@@ -54,6 +54,7 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@mapping", mappingKind);
             cmd.Parameters.AddWithValue("@assumptions", assumptions);
             cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@created_by", CurrentActorId ?? CurrentActorKind ?? "unknown");
             cmd.ExecuteNonQuery();
         }
         LogV1Row(connection, transaction, "math_formalization_v1", "formalization_id", id);
@@ -70,14 +71,20 @@ public static partial class WorkbenchCli
         var status = options.GetValueOrDefault("status") ?? throw new ArgumentException("--status approved|rejected is required");
         if (status is not ("approved" or "rejected")) throw new ArgumentException("--status must be approved or rejected");
         var rationale = options.GetValueOrDefault("rationale") ?? throw new ArgumentException("--rationale is required");
-        if (Scalar(connection, "SELECT COUNT(*) FROM math_formalization_v1 WHERE formalization_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id)) == 0)
-            throw new ArgumentException("formalization not found: " + id);
+        var existing = QuerySingle(connection, "SELECT created_by FROM math_formalization_v1 WHERE formalization_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
+            ?? throw new ArgumentException("formalization not found: " + id);
+        var reviewer = CurrentActorId ?? CurrentActorKind ?? "unknown";
+        var creator = Convert.ToString(existing[0]);
+        if (!string.IsNullOrWhiteSpace(creator) &&
+            !string.Equals(creator, "system", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(creator, reviewer, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("formalization reviewer must differ from its creator; another Main cabinet or explicit system action is required");
         using var transaction = BeginWrite(connection);
-        V1Exec(connection, transaction, "UPDATE math_formalization_v1 SET review_status=@status, reviewer_cabinet=@cab, rationale=@rationale, reviewed_at=@now WHERE formalization_id=@id", cmd =>
+        V1Exec(connection, transaction, "UPDATE math_formalization_v1 SET review_status=@status, reviewer_cabinet=@cab, reviewed_by=@cab, rationale=@rationale, reviewed_at=@now WHERE formalization_id=@id", cmd =>
         {
             cmd.Parameters.AddWithValue("@id", id);
             cmd.Parameters.AddWithValue("@status", status);
-            cmd.Parameters.AddWithValue("@cab", CurrentActorId ?? CurrentActorKind ?? "unknown");
+            cmd.Parameters.AddWithValue("@cab", reviewer);
             cmd.Parameters.AddWithValue("@rationale", rationale);
             cmd.Parameters.AddWithValue("@now", Now());
         });

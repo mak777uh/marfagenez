@@ -406,6 +406,7 @@ public static partial class WorkbenchCli
             "reorder" => GoalReorder(connection, args.Skip(1).ToList(), options),
             "done" => GoalSetStatus(connection, args.Skip(1).ToList(), "done", options),
             "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null, options),
+            "remap-deps" => GoalRemapDeps(connection, args.Skip(1).ToList(), options),
             _ => Unknown("goal " + args[0])
         };
     }
@@ -532,6 +533,39 @@ public static partial class WorkbenchCli
         });
         if (ready is null) WriteJson(new { ok = true, next = (object?)null });
         else WriteJson(new { ok = true, next = ready });
+        return 0;
+    }
+
+    private static int GoalRemapDeps(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: goal remap-deps <goal-id> --deps id1,id2");
+        RequireMainActor(connection, options);
+        var id = args[0];
+        if (Scalar(connection, "SELECT COUNT(*) FROM goal WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", id)) == 0)
+            throw new ArgumentException("goal not found: " + id);
+        var deps = (options.GetValueOrDefault("deps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToArray();
+        foreach (var dep in deps)
+        {
+            if (string.Equals(dep, id, StringComparison.Ordinal))
+                throw new ArgumentException("goal cannot depend on itself");
+            if (Scalar(connection, "SELECT COUNT(*) FROM goal WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", dep)) == 0)
+                throw new ArgumentException("dependency goal not found: " + dep);
+            if (GoalReaches(connection, dep, id))
+                throw new ArgumentException("goal dependency would create a cycle: " + dep);
+        }
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE goal SET deps_json=@deps, updated_at=@now WHERE id=@id";
+            cmd.Parameters.AddWithValue("@deps", JsonSerializer.Serialize(deps));
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "goal.deps.remapped", JsonSerializer.Serialize(new { id, deps }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, id, deps });
         return 0;
     }
 
@@ -2386,7 +2420,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 18;
+    private const int CurrentSchemaVersion = 19;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2733,6 +2767,44 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 18;
+        }
+        if (version < 19)
+        {
+            AddColumnIfMissing(connection, transaction, "math_formalization_v1", "created_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "math_formalization_v1", "reviewed_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "run_manifest", "runner_pid", "INTEGER");
+            AddColumnIfMissing(connection, transaction, "run_manifest", "runner_process_start_utc", "TEXT");
+            AddColumnIfMissing(connection, transaction, "run_manifest", "command_file", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_rights_record_v1", "work_version_id", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_rights_record_v1", "document_sha256", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_evidence_passage_v1", "reviewed_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_evidence_passage_v1", "reviewed_at", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_evidence_passage_v1", "review_rationale", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "reviewed_by", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "reviewed_at", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "review_rationale", "TEXT");
+            AddColumnIfMissing(connection, transaction, "sci_stance_edge_v1", "passage_verification_id", "TEXT");
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS sci_passage_verification_v1(
+                        verification_id TEXT PRIMARY KEY,
+                        passage_id TEXT NOT NULL,
+                        work_version_id TEXT NOT NULL,
+                        quote_sha256 TEXT NOT NULL,
+                        source_sha256 TEXT NOT NULL,
+                        rights_id TEXT NOT NULL,
+                        locator_json TEXT NOT NULL,
+                        quote_match INTEGER NOT NULL,
+                        locator_verified INTEGER NOT NULL,
+                        verified_at TEXT NOT NULL,
+                        verifier TEXT NOT NULL,
+                        details_json TEXT NOT NULL);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 19;
         }
         using (var cmd = connection.CreateCommand())
         {

@@ -308,10 +308,15 @@ public static partial class WorkbenchCli
         string? acceptanceVerificationSha = null;
         if (objectKind == "assertion")
         {
-            var assertionCurrent = QuerySingle(connection, "SELECT a.kind,a.current_revision,r.content_sha256 FROM math_assertion_v1 a JOIN math_assertion_revision_v1 r ON r.assertion_id=a.assertion_id AND r.revision_no=a.current_revision WHERE a.assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)) ?? throw new InvalidOperationException("assertion has no current revision");
+            var assertionCurrent = QuerySingle(connection, "SELECT a.kind,a.current_revision,r.content_sha256,a.context_json FROM math_assertion_v1 a JOIN math_assertion_revision_v1 r ON r.assertion_id=a.assertion_id AND r.revision_no=a.current_revision WHERE a.assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)) ?? throw new InvalidOperationException("assertion has no current revision");
             var kind = Convert.ToString(assertionCurrent[0]);
             acceptedRevision = Convert.ToInt32(assertionCurrent[1]);
             acceptedContentHash = Convert.ToString(assertionCurrent[2]);
+            if (kind is ("axiom" or "assumption"))
+            {
+                if (!HasAssertionWitness(Convert.ToString(assertionCurrent[3]) ?? "{}"))
+                    throw new InvalidOperationException(kind + " acceptance requires a non-empty witness or justification in assertion context");
+            }
             if (kind is not ("definition" or "axiom" or "assumption"))
             {
                 var proofRows = QueryAll(connection, "SELECT proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256,proof_id FROM math_proof_v1 WHERE target_assertion_id=@id AND status='checked' AND proof_link IN ('proves','proves_under_assumptions')", cmd => cmd.Parameters.AddWithValue("@id", objectId));
@@ -768,6 +773,21 @@ public static partial class WorkbenchCli
 
     private static bool IsSha256Hex(string? value)
         => !string.IsNullOrWhiteSpace(value) && value.Length == 64 && value.All(character => Uri.IsHexDigit(character));
+
+    private static bool HasAssertionWitness(string contextJson)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(contextJson);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return false;
+            foreach (var property in root.EnumerateObject())
+                if ((property.NameEquals("witness") || property.NameEquals("justification")) && JsonValueNonEmpty(property.Value))
+                    return true;
+            return false;
+        }
+        catch (JsonException) { return false; }
+    }
 
     private static bool IsNonVacuousJson(string? json)
     {

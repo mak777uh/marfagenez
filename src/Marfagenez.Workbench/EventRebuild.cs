@@ -11,7 +11,8 @@ public static partial class WorkbenchCli
         "math_concept_v1", "math_assertion_v1", "math_assertion_revision_v1", "math_definition_v1",
         "math_proof_v1", "math_acceptance_v1", "math_verification_v1", "math_formalization_v1", "math_waiver_v1",
         "sci_work_v1", "sci_work_version_v1", "sci_provider_snapshot_v1",
-        "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1", "sci_rights_record_v1"
+        "sci_evidence_passage_v1", "sci_stance_edge_v1", "sci_citation_v1", "sci_rights_record_v1",
+        "sci_passage_verification_v1"
     };
 
     private static int EventRebuild(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
