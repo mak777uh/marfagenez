@@ -1,0 +1,11 @@
+{
+  "schema": "main-audit-state-v1",
+  "audit_interval_hours": 12,
+  "cycle_block_size": 30,
+  "audit_count": 0,
+  "last_time_audit_at": "2026-12-26T18:09:13.3673961+00:00",
+  "last_cycle_audit_at": null,
+  "last_cycle_audit_journal_count": 150,
+  "last_report": null,
+  "last_summary": null
+}
