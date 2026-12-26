@@ -1,7 +1,7 @@
-# MAVI continuation plan: impact-first experiments after Round 035
+# MAVI continuation plan: impact-first experiments after Round 036
 
 Date: 2026-12-26  
-Status: active research queue; next planned experiment is Round 036.  
+Status: Round 036 screening pilot completed with incomplete preregistered coverage; next experiment is Round 037 topology / contour coding.  
 Programme: Model-Aligned Visual Interface (MAVI) / Visual Screen Language.
 
 ## 0. North-star objective
@@ -34,11 +34,11 @@ Pixel PSNR, file size, and character count are diagnostic metrics, not the final
 
 ### Current bottleneck
 
-Small antialiased natural-font text inside a unified raster is not reliably readable by the current model in the tested textual encodings. Rounds 034 and 035 had zero confident label transcriptions and zero positive sensitivity, despite successful coarse geometry/state localization. Braille4 compressed the raster but did not make it more readable.
+Small antialiased natural-font text inside a unified raster is not reliably readable by the current model in the tested textual encodings. Rounds 034 and 035 had zero confident label transcriptions and zero positive sensitivity, despite successful coarse geometry/state localization. Round 036 then screened local contrast, gradients, edges, and Braille4 on six matched scenes: all four arms yielded UNKNOWN labels and REVIEW decisions (0/8 unique-positive sensitivity; 0 false clicks). This was a small same-context pilot, not the preregistered full 36-screen comparison; LUMA16 and VR1 were not model-scored. Braille4 reduced character count but did not improve reading.
 
 Therefore, the highest-value next question is:
 
-**Can low-level local-contrast, gradient, and edge representations expose glyph strokes and fine UI structure more effectively than absolute luminance, while remaining non-semantic and preserving whole-screen geometry?**
+**Can non-semantic connected-component and contour records expose glyph shape and fine UI structure more effectively than raw pixel-symbol streams, while preserving whole-screen geometry?**
 
 ### Current leading architecture hypothesis
 
@@ -119,9 +119,21 @@ Score separately:
 
 **Expected information gain:** this experiment directly attacks the only major capability gap that remains after the geometry and temporal pilots. It should tell us whether the failure is caused by absolute intensity coding, the character alphabet, loss of local contrast, or the absence of a topology-friendly edge representation.
 
-### P2 — Round 037: topology and contour coding, conditional on Round 036
+## 1A. Round 036 outcome (screening pilot, 2026-12-26)
 
-If local contrast or gradients improve reading, test how best to serialize the winning signal:
+- Report: [round-036-local-contrast-gradient-edge-screening-pilot.md](round-036-local-contrast-gradient-edge-screening-pilot.md).
+- Preregistration: [round-036-preregistration.md](round-036-preregistration.md).
+- Frozen predictions: [round-036-frozen-predictions.md](round-036-frozen-predictions.md).
+- Six of 36 scenes were model-scored, across four of six arms (CONTRAST5, GRADIENT8, EDGE2, BRAILLE4). No arm produced a confident literal transcription: 0/96 label predictions, zero active-state coverage, 0/8 unique-positive sensitivity, and 16/16 correct abstentions only because the model always returned REVIEW. No false clicks occurred.
+- The complete preregistered 36-scene comparison remains incomplete. LUMA16 and VR1 were not model-scored. The pilot cannot rank all six encodings or establish that the edge family universally fails.
+- QC found four clipped right-edge boxes in unscored S20 and S35; all six scored scenes passed the geometry checks. Preserve the defect in the record and correct the generator before future batches.
+- Interpretation: move to contour/topology representation rather than further raw pixel-grid alphabet variants. Keep OCR, if used, as a separately tagged external diagnostic after model predictions are frozen.
+
+### P2 — Round 037: topology and contour coding (next; Round 036 pilot did not improve transcription)
+
+Round 036 did not produce confident label readings in any of the four exposed pixel-grid arms. Do not spend more rounds permuting intensity alphabets. Test generic, non-semantic shape topology over the entire image. Keep the 36-screen Round 036 batch and two untested arms labelled as reserved / incomplete; do not silently count them as a negative result.
+
+Test how best to serialize low-level connected shapes:
 
 - row runs of edge pixels;
 - vertically merged edge rectangles;
@@ -263,8 +275,8 @@ Every new round should state explicitly:
 | Priority | Work | Expected impact | Why now |
 |---|---|---|---|
 | P0 | Benchmark isolation, paired scenes, leak audit, tokenizer accounting | Very high | Prevents false conclusions and makes all later experiments comparable |
-| P1 | Round 036 contrast / gradient / edge ablation | Very high | Targets the only major unresolved capability gap |
-| P2 | Round 037 contours and topology | High | Likely next representation family if intensity grids fail |
+| P1 | Round 036 contrast / gradient / edge ablation | High | Screening pilot found no transcription gain; full 36-scene comparison remains incomplete |
+| P2 | Round 037 contours and topology | Very high | Next high-information representation family after raw pixel grids failed in the pilot |
 | P3 | Round 038 model-selected local refinement | High | Builds on proven active sensing, but with better detail codes |
 | P4 | Round 039 hybrid system comparison | Very high | Measures actual end-to-end task success per budget |
 | P5 | Round 040 temporal realism and recovery | High | Converts promising delta pilot into a robust protocol |
@@ -273,14 +285,13 @@ Every new round should state explicitly:
 
 ## 6. Immediate next action
 
-Start Round 036 using the matched six-arm design in P1. Do not repeat the Round 035 absolute-luminance alphabet comparison. Preserve the same source scenes across all arms, freeze the hidden key and predictions, separate transcription from action accuracy, and publish the full result including failed or unreadable cases.
-
-If local contrast, gradients, or edges produce a genuine improvement, deepen that family. If they do not, move to contour/topology encodings rather than adding more grayscale levels or compression alphabets.
+Start Round 037 with whole-image, non-semantic connected-component and contour encodings. Compare compact component geometry, row-run outlines, and Freeman-style boundary chains on matched source rasters. Preserve all component classes without text-region classification; freeze predictions before key reveal; score literal transcription separately from state, action, and coordinate results. Do not include OCR output in the MAVI input channel. Round 036 remains a useful negative screening result, but its full preregistered evaluation is incomplete.
 
 ## 7. Relationship to the retrospective
 
 The complete retrospective and round-by-round evidence limitations are in:
 
 - [RETROSPECTIVE-ROUNDS-002-035.md](RETROSPECTIVE-ROUNDS-002-035.md)
+- [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
 
 The original 35 reports remain the primary experimental records. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
