@@ -16,7 +16,7 @@ try {
         $axiomOutput = & lake env lean $probe 2>&1
         if ($LASTEXITCODE -ne 0) { Write-Host ($axiomOutput -join "`n"); exit 1 }
         $text = $axiomOutput -join "`n"
-        $badLines = @($axiomOutput | Where-Object { $_ -match 'error|unknown identifier|declaration.*not found' })
+        $badLines = @($axiomOutput | Where-Object { $_ -match '(^|\s)error[:(]|unknown identifier|declaration.*not found' })
         $hasUnknown = ($text -notmatch 'propext' -or $text -match 'sorryAx') -or ($badLines.Count -gt 0)
         $allowedAxioms = @('propext', 'Classical.choice', 'Quot.sound')
         foreach ($line in @($axiomOutput | Where-Object { $_ -match 'depends on axioms:' })) {

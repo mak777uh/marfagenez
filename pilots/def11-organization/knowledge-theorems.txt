@@ -12,3 +12,8 @@ Medium.COT.maintenance_finite_extinction_example
 Medium.COT.lineage_expanded_persistence_condition
 Medium.COT.reproduction_cost_ceiling
 Medium.COT.lineage_expanded_can_decline
+Medium.COT.repair_correction_preserve_load_limits
+Medium.COT.damage_load_nonincreasing_all
+Medium.COT.error_load_nonincreasing_all
+Medium.COT.damage_repair_deficit_crosses_limit
+Medium.COT.error_correction_deficit_crosses_limit
