@@ -131,7 +131,7 @@ public static partial class WorkbenchCli
     private static int SciFreshnessCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1 || args[0] != "refresh") throw new ArgumentException("usage: sci freshness refresh [--now ISO]");
-        RequireExplicitActor(connection, options);
+        RequireV1Actor(connection, options, "main");
         var now = DateTimeOffset.UtcNow;
         if (options.TryGetValue("now", out var rawNow) && !DateTimeOffset.TryParse(rawNow, out now))
             throw new ArgumentException("--now must be an ISO date/time");
@@ -291,3 +291,4 @@ public static partial class WorkbenchCli
         return 0;
     }
 }
+

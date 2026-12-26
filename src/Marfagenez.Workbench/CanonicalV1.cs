@@ -86,6 +86,10 @@ public static partial class WorkbenchCli
             if (document.RootElement.ValueKind != JsonValueKind.Object)
                 throw new ArgumentException("--context must be a JSON object");
             var root = document.RootElement;
+            var allowedContextFields = new HashSet<string>(StringComparer.Ordinal) { "scope", "justification", "non_vacuity_witness", "assumptions", "extensions", "source", "source_sha256" };
+            foreach (var property in root.EnumerateObject())
+                if (!allowedContextFields.Contains(property.Name))
+                    throw new ArgumentException("--context has unknown top-level field: " + property.Name + " (use extensions for forward-compatible metadata)");
             string? RequiredString(string name)
             {
                 if (!root.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()))
@@ -105,13 +109,17 @@ public static partial class WorkbenchCli
             if (root.TryGetProperty("assumptions", out var assumptions))
             {
                 if (assumptions.ValueKind != JsonValueKind.Array) throw new ArgumentException("--context assumptions must be an array of assertion ids");
+                var seenAssumptions = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var assumption in assumptions.EnumerateArray())
                 {
                     if (assumption.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(assumption.GetString()))
                         throw new ArgumentException("--context assumptions must contain assertion ids");
                     var assumptionId = assumption.GetString()!;
-                    if (Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assumptionId)) == 0)
-                        throw new ArgumentException("--context assumption assertion not found: " + assumptionId);
+                    if (!seenAssumptions.Add(assumptionId)) throw new ArgumentException("--context assumptions must not contain duplicates: " + assumptionId);
+                    var assumptionRow = QuerySingle(connection, "SELECT kind FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assumptionId))
+                        ?? throw new ArgumentException("--context assumption assertion not found: " + assumptionId);
+                    if (Convert.ToString(assumptionRow[0]) is not ("assumption" or "axiom"))
+                        throw new ArgumentException("--context assumptions must reference only assertions with kind assumption or axiom: " + assumptionId);
                 }
             }
             return CanonicalJsonV1(raw);

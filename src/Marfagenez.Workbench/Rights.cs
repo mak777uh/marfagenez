@@ -38,6 +38,8 @@ public static partial class WorkbenchCli
             var rationale = RequireNonEmptyText(options.GetValueOrDefault("rationale"), "--rationale");
             var exists = Scalar(connection, "SELECT COUNT(*) FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]));
             if (exists == 0) throw new ArgumentException("rights record not found: " + args[1]);
+            var revoked = QuerySingle(connection, "SELECT revoked_at FROM sci_rights_record_v1 WHERE rights_id=@id", cmd => cmd.Parameters.AddWithValue("@id", args[1]));
+            if (revoked is not null && revoked[0] is not DBNull) throw new InvalidOperationException("rights record is already revoked: " + args[1]);
             var revokedAt = Now();
             using var tx = BeginWrite(connection);
             V1Exec(connection, tx, "UPDATE sci_rights_record_v1 SET revoked_at=@now, revoke_rationale=@rationale WHERE rights_id=@id AND revoked_at IS NULL", cmd => { cmd.Parameters.AddWithValue("@now", revokedAt); cmd.Parameters.AddWithValue("@rationale", rationale); cmd.Parameters.AddWithValue("@id", args[1]); });
@@ -62,8 +64,13 @@ public static partial class WorkbenchCli
             throw new ArgumentException("rights record needs --licence-uri, --permission-reference, or --ownership-basis");
         var scope = options.GetValueOrDefault("scope") ?? throw new ArgumentException("--scope is required");
         var expiresAt = options.GetValueOrDefault("expires-at");
-        if (!string.IsNullOrWhiteSpace(expiresAt) && !DateTimeOffset.TryParse(expiresAt, out _))
-            throw new ArgumentException("--expires-at must be an ISO date/time");
+        if (!string.IsNullOrWhiteSpace(expiresAt))
+        {
+            if (!DateTimeOffset.TryParse(expiresAt, out var expiresValue))
+                throw new ArgumentException("--expires-at must be an ISO date/time");
+            if (expiresValue <= DateTimeOffset.UtcNow)
+                throw new ArgumentException("--expires-at must be in the future; expired rights cannot be added retroactively");
+        }
         string? workVersion = null;
         if (options.TryGetValue("work-version", out var rawWorkVersion))
         {

@@ -18,7 +18,7 @@ public static partial class WorkbenchCli
     private static int MathFormalizationAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         var id = args[1];
-        RequireRoleActor(connection, options, "mathematician");
+        RequireV1Actor(connection, options, "mathematician");
         var assertionId = options.GetValueOrDefault("assertion") ?? throw new ArgumentException("--assertion is required");
         var assertion = QuerySingle(connection, "SELECT current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId))
             ?? throw new ArgumentException("assertion not found: " + assertionId);
@@ -39,6 +39,7 @@ public static partial class WorkbenchCli
         var declaration = options.GetValueOrDefault("declaration") ?? throw new ArgumentException("--declaration is required");
         var assumptions = options.GetValueOrDefault("assumptions") ?? "{}";
         EnsureJson(assumptions, "--assumptions");
+        if (mappingKind == "proves_under_assumptions") ValidateFormalizationAssumptions(connection, assumptions);
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -71,11 +72,15 @@ public static partial class WorkbenchCli
         var status = options.GetValueOrDefault("status") ?? throw new ArgumentException("--status approved|rejected is required");
         if (status is not ("approved" or "rejected")) throw new ArgumentException("--status must be approved or rejected");
         var rationale = RequireNonEmptyText(options.GetValueOrDefault("rationale"), "--rationale");
-        var existing = QuerySingle(connection, "SELECT created_by FROM math_formalization_v1 WHERE formalization_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
+        var existing = QuerySingle(connection, "SELECT created_by,review_status FROM math_formalization_v1 WHERE formalization_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
             ?? throw new ArgumentException("formalization not found: " + id);
+        if (Convert.ToString(existing[1]) != "candidate")
+            throw new InvalidOperationException("formalization was already reviewed; create a new formalization revision instead of overwriting history");
         var reviewer = CurrentActorId ?? CurrentActorKind ?? "unknown";
-        var creator = Convert.ToString(existing[0]);
-        if (!string.IsNullOrWhiteSpace(creator) && string.Equals(creator, reviewer, StringComparison.OrdinalIgnoreCase))
+        var creator = existing[0] is DBNull ? "" : Convert.ToString(existing[0]) ?? "";
+        if (string.IsNullOrWhiteSpace(creator))
+            throw new InvalidOperationException("formalization creator provenance is missing; review is refused");
+        if (string.Equals(creator, reviewer, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("formalization reviewer must differ from its creator; use a different cabinet/actor");
         using var transaction = BeginWrite(connection);
         V1Exec(connection, transaction, "UPDATE math_formalization_v1 SET review_status=@status, reviewer_cabinet=@cab, reviewed_by=@cab, rationale=@rationale, reviewed_at=@now WHERE formalization_id=@id", cmd =>
@@ -91,5 +96,28 @@ public static partial class WorkbenchCli
         transaction.Commit();
         WriteJson(new { ok = true, formalization_id = id, review_status = status });
         return 0;
+    }
+
+    private static void ValidateFormalizationAssumptions(SqliteConnection connection, string assumptionsJson)
+    {
+        using var document = JsonDocument.Parse(assumptionsJson);
+        if (document.RootElement.ValueKind != JsonValueKind.Array || document.RootElement.GetArrayLength() == 0)
+            throw new ArgumentException("proves_under_assumptions requires a non-empty JSON array in --assumptions");
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in document.RootElement.EnumerateArray())
+        {
+            if (element.ValueKind != JsonValueKind.Object) throw new ArgumentException("each formalization assumption must be an object");
+            foreach (var property in element.EnumerateObject())
+                if (property.Name is not ("assertion_id" or "rationale"))
+                    throw new ArgumentException("formalization assumption has unknown field: " + property.Name);
+            if (!element.TryGetProperty("assertion_id", out var idElement) || idElement.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(idElement.GetString()))
+                throw new ArgumentException("formalization assumption requires string assertion_id");
+            var id = idElement.GetString()!;
+            if (!seen.Add(id)) throw new ArgumentException("formalization assumptions must not contain duplicates: " + id);
+            var row = QuerySingle(connection, "SELECT kind FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
+                ?? throw new ArgumentException("formalization assumption assertion not found: " + id);
+            if (Convert.ToString(row[0]) is not ("assumption" or "axiom"))
+                throw new ArgumentException("formalization assumptions must reference kind assumption or axiom: " + id);
+        }
     }
 }

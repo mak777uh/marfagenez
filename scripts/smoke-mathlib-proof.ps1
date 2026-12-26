@@ -7,7 +7,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$env:MZF_ACTOR = 'system'
+$env:MZF_ACTOR = $null
 $env:MZF_PROOF_TIMEOUT_SECONDS = $TimeoutSeconds.ToString()
 
 $exe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
@@ -23,7 +23,9 @@ try {
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $project 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
     function Invoke-Mzf {
         param([string[]]$Arguments)
-        $out = & $exe @Arguments --db $db 2>&1
+        $effective = @($Arguments)
+        if ($effective.Count -gt 0 -and $effective[0] -eq 'math') { $effective += @('--cabinet', 'cab-math') }
+        $out = & $exe @effective --db $db 2>&1
         if ($LASTEXITCODE -ne 0) { throw "mzf $($Arguments -join ' ') failed: $($out -join "`n")" }
         return ($out -join "`n")
     }
@@ -37,7 +39,8 @@ try {
         @{ Id = 'p-star'; Assertion = 'a-bd-pstar'; Proof = 'p-bd-pstar'; Statement = 'BirthDeath p star equals rho div'; Source = 'BirthDeath.lean'; SourceSha = $sourceShaBirthDeath; Module = 'BirthDeath'; Declaration = 'Medium.p_star_eq_rho_div'; Witness = 'BirthDeath-pstar' }
     )
     $null = Invoke-Mzf @('init')
-    $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main')
+    $null = Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main', '--system')
+    $null = Invoke-Mzf @('cabinet', 'create', 'Mathematician', '--role', 'mathematician', '--id', 'cab-math', '--system')
     foreach ($item in $targets) {
         if ($Target -ne 'all' -and $Target -ne $item.Id) { continue }
         $null = Invoke-Mzf @('math', 'assertion', 'add', $item.Assertion, '--kind', 'theorem', '--statement', $item.Statement, '--context', '{"scope":"mathlib pilot theorem"}')

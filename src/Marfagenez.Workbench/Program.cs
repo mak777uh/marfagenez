@@ -454,6 +454,22 @@ public static partial class WorkbenchCli
             throw new InvalidOperationException($"cabinet role {role} is not allowed; required one of: main,{string.Join(",", allowedRoles)}");
     }
 
+    // V1 scientific mutations never accept the legacy system actor or anonymous callers.
+    // Unlike RequireRoleActor, Main is not implicitly allowed unless listed in allowedRoles.
+    private static string RequireV1Actor(SqliteConnection connection, Dictionary<string, string> options, params string[] allowedRoles)
+    {
+        if (options.ContainsKey("system") || string.Equals(Environment.GetEnvironmentVariable("MZF_ACTOR"), "system", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("--system / MZF_ACTOR=system is forbidden for V1 scientific operations; use an explicit --cabinet");
+        if (!options.TryGetValue("cabinet", out var cabinet) || string.IsNullOrWhiteSpace(cabinet))
+            throw new InvalidOperationException("explicit --cabinet CABINET is required for V1 scientific operations");
+        var row = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cabinet))
+            ?? throw new ArgumentException("actor cabinet not found: " + cabinet);
+        var role = Convert.ToString(row[0]) ?? "";
+        if (!allowedRoles.Any(allowed => string.Equals(allowed, role, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"cabinet role {role} is not allowed for this V1 operation; required one of: {string.Join(",", allowedRoles)}");
+        return cabinet;
+    }
+
     private static int GoalAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 1) throw new ArgumentException("usage: goal add <title> [--type TYPE] [--priority N] [--deps id1,id2] [--source TEXT]");
@@ -1531,8 +1547,9 @@ public static partial class WorkbenchCli
             "formalization" => MathFormalizationCommand(connection, args.Skip(1).ToList(), options),
             "waiver" => MathWaiverCommand(connection, args.Skip(1).ToList(), options),
             "proof" => MathProofCommand(connection, args.Skip(1).ToList(), options),
-            "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
-            "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
+                "accept" => MathV1Accept(connection, args.Skip(1).ToList(), options),
+                "revoke" => MathV1Revoke(connection, args.Skip(1).ToList(), options),
+                "v1" => MathV1Query(connection, args.Skip(1).ToList(), options),
             _ => Unknown("math " + args[0])
         };
     }

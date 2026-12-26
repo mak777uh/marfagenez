@@ -13,7 +13,7 @@ public static partial class WorkbenchCli
     {
         if (args.Count != 2 || args[0] != "verify")
             throw new ArgumentException("usage: math proof verify <proof-id> --project DIR --source FILE --module MODULE --declaration NAME");
-        RequireExplicitActor(connection, options);
+        RequireV1Actor(connection, options, "mathematician", "main");
         var proofId = args[1];
         var project = Path.GetFullPath(options.GetValueOrDefault("project") ?? throw new ArgumentException("--project is required"));
         if (!Directory.Exists(project)) throw new DirectoryNotFoundException("Lean project directory not found: " + project);
@@ -300,3 +300,4 @@ public static partial class WorkbenchCli
         catch (JsonException) { return null; }
     }
 }
+

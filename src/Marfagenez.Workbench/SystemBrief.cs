@@ -110,8 +110,11 @@ public static partial class WorkbenchCli
         if (unmetGoalDependencies.Count != 0) warnings.Add($"{unmetGoalDependencies.Count} open goals have unmet dependencies");
         var staleCount = freshnessCounts.GetValueOrDefault("STALE");
         var unknownCount = freshnessCounts.GetValueOrDefault("UNKNOWN");
+        var v1ScientificStatus = BuildV1ScientificStatus(connection);
         if (staleCount != 0) warnings.Add($"{staleCount} stale subjects");
         if (unknownCount != 0) warnings.Add($"{unknownCount} unknown-freshness subjects");
+        var v1ReviewTotal = Convert.ToInt32(v1ScientificStatus["objects_requiring_review_total"]);
+        if (v1ReviewTotal != 0) warnings.Add($"{v1ReviewTotal} V1 scientific objects require review");
         var critical = !eventValid || danglingLinks != 0 || missingArtifacts != 0;
         return new Dictionary<string, object?>
         {
@@ -139,6 +142,7 @@ public static partial class WorkbenchCli
             ["oldest_open_goal_age_hours"] = oldestOpenGoalAgeHours,
             ["freshness_counts"] = freshnessCounts,
             ["non_current_freshness"] = nonCurrentFreshness,
+            ["v1_scientific_status"] = v1ScientificStatus,
             ["unmet_goal_dependencies"] = unmetGoalDependencies,
             ["warnings"] = warnings,
             ["notes"] = new[]
@@ -165,6 +169,8 @@ public static partial class WorkbenchCli
         builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
         builder.AppendLine($"- **CAS orphan files:** {health["orphan_cas_files"]}; **last backup at:** {health["last_backup_at"] ?? "none"}");
         builder.AppendLine($"- **Freshness:** `{System.Text.Json.JsonSerializer.Serialize(health["freshness_counts"])}`");
+        if (health["v1_scientific_status"] is Dictionary<string, object?> v1)
+            builder.AppendLine($"- **V1 наука:** admitted current={v1["assertions_accepted_current"]}, candidate/unadmitted={v1["assertions_candidate_or_unadmitted"]}, stale proofs={v1["proofs_checked_stale"]}, stale stances={v1["stances_stale"]}, revoked rights={v1["rights_revoked"]}, active conflicts={(v1["active_conflicts"] as System.Collections.ICollection)?.Count ?? 0}, objects needing review={v1["objects_requiring_review_total"]} (admission is organizational; truth_claimed=false)");
         builder.AppendLine();
         builder.AppendLine("## Открытые цели");
         if (health["open_goals"] is List<Dictionary<string, object?>> goals)

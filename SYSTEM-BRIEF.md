@@ -10,6 +10,7 @@
 - **Artifacts:** 0; missing in CAS: 0
 - **CAS orphan files:** 0; **last backup at:** 2026-12-26T08:02:54.5905031+00:00
 - **Freshness:** `{}`
+- **V1 наука:** admitted current=0, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
 
 ## Открытые цели
 - `g-sci-graph-dod` — Freeze minimal Graph V1 scientific DoD (open, priority 10)

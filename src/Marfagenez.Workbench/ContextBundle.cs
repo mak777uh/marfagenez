@@ -58,6 +58,7 @@ public static partial class WorkbenchCli
             sci_passages = Scalar(connection, "SELECT COUNT(*) FROM sci_evidence_passage_v1"),
             sci_stances = Scalar(connection, "SELECT COUNT(*) FROM sci_stance_edge_v1")
         };
+        var v1ScientificStatus = BuildV1ScientificStatus(connection);
         var conflicts = QueryAll(connection, "SELECT id,src_object_id,rel,dst_object_id,status,rationale FROM object_link WHERE rel='contradicts' ORDER BY created_at", null)
             .Select(r => new { link_id = r[0], src = r[1], rel = r[2], dst = r[3], status = r[4], rationale = r[5] }).ToList();
         var nonCurrentFreshness = QueryAll(connection, "SELECT subject_kind,subject_id,state,reason,checked_at FROM freshness_state WHERE state<>'CURRENT' ORDER BY state,subject_kind,subject_id", null)
@@ -77,6 +78,7 @@ public static partial class WorkbenchCli
             ("decisions", "T1", decisions),
             ("accepted_results", "T1", acceptedResults),
             ("graph_v1", "T1", graphV1),
+            ("v1_scientific_status", "T1", v1ScientificStatus),
             ("conflicts", "T1", conflicts),
             ("freshness_noncurrent", "T1", nonCurrentFreshness),
             ("audit_pending", "T1", auditPending),
@@ -142,6 +144,7 @@ public static partial class WorkbenchCli
             ["decisions"] = selected.GetValueOrDefault("decisions"),
             ["accepted_results"] = selected.GetValueOrDefault("accepted_results"),
             ["graph_v1"] = selected.GetValueOrDefault("graph_v1"),
+            ["v1_scientific_status"] = selected.GetValueOrDefault("v1_scientific_status"),
             ["conflicts"] = selected.GetValueOrDefault("conflicts"),
             ["freshness_noncurrent"] = selected.GetValueOrDefault("freshness_noncurrent"),
             ["audit_pending"] = selected.GetValueOrDefault("audit_pending"),

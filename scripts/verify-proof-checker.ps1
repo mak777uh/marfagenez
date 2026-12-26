@@ -7,7 +7,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$env:MZF_ACTOR = 'system'
+$env:MZF_ACTOR = $null
 
 if ([string]::IsNullOrWhiteSpace($Exe)) {
     $Exe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
@@ -27,14 +27,22 @@ try {
 
     function Invoke-Mzf {
         param([string[]]$Arguments, [switch]$AllowFailure)
-        $output = & $Exe @Arguments --db $db 2>&1
+        $effective = @($Arguments)
+        if ($effective.Count -ge 2 -and $effective[0] -eq 'math' -and -not ($effective -contains '--cabinet')) {
+            if ($effective[1] -in @('concept', 'assertion', 'definition', 'proof', 'edge') -or
+                ($effective[1] -eq 'formalization' -and $effective.Count -ge 3 -and $effective[2] -eq 'add')) {
+                $effective += @('--cabinet', 'cab-math')
+            }
+        }
+        $output = & $Exe @effective --db $db 2>&1
         $code = $LASTEXITCODE
         if (-not $AllowFailure -and $code -ne 0) { throw "mzf $($Arguments -join ' ') failed ($code): $($output -join "`n")" }
         return [pscustomobject]@{ Code = $code; Output = ($output -join "`n") }
     }
 
     Invoke-Mzf @('init') | Out-Null
-    Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main') | Out-Null
+    Invoke-Mzf @('cabinet', 'create', 'Main', '--role', 'main', '--id', 'cab-main', '--system') | Out-Null
+    Invoke-Mzf @('cabinet', 'create', 'Mathematician', '--role', 'mathematician', '--id', 'cab-math', '--system') | Out-Null
     Invoke-Mzf @('math', 'assertion', 'add', 'a-def11', '--kind', 'theorem', '--statement', 'Organization theorem (DEF-11 core pilot)', '--context', '{"scope":"def11 core pilot"}') | Out-Null
     Invoke-Mzf @('math', 'proof', 'add', 'p-def11', '--target', 'a-def11', '--kind', 'lean', '--status', 'unknown',
         '--toolchain', '4.35.0', '--source-sha', $sourceSha, '--command', 'lake build',
@@ -63,7 +71,7 @@ try {
         $show = Invoke-Mzf @('math', 'v1', 'show', 'a-def11')
         if ($show.Output -notmatch '"verification_sha256":\s*"[0-9a-f]{64}"') { throw 'acceptance did not record a verification artifact SHA' }
     }
-    $replay = Invoke-Mzf @('event', 'replay', '--check')
+    $replay = Invoke-Mzf @('event', 'replay', '--check', '--cabinet', 'cab-main')
     if ($replay.Output -notmatch '"ok":\s*true') { throw "event replay failed: $($replay.Output)" }
     Write-Host "[PASS] Real Lean proof checker: $($verify.Output)"
     if (-not [string]::IsNullOrWhiteSpace($ExportDir)) {

@@ -14,7 +14,7 @@ public static partial class WorkbenchCli
     private static int SciProviderCommand(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
     {
         if (args.Count != 2 || args[0] != "fetch") throw new ArgumentException("usage: sci provider fetch <snapshot-id> --provider openalex|crossref|arxiv|datacite --id ID [--file JSON_OR_XML] [--endpoint URL]");
-        RequireRoleActor(connection, options, "literature");
+        RequireV1Actor(connection, options, "literature");
         var snapshotId = args[1];
         var provider = (options.GetValueOrDefault("provider") ?? throw new ArgumentException("--provider is required")).ToLowerInvariant();
         if (!ProviderOrderV1.Contains(provider)) throw new ArgumentException("provider must be openalex|crossref|arxiv|datacite");
@@ -274,3 +274,4 @@ public static partial class WorkbenchCli
         return null;
     }
 }
+

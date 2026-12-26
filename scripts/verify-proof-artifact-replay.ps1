@@ -5,7 +5,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$env:MZF_ACTOR = 'system'
+$env:MZF_ACTOR = $null
 
 if ([string]::IsNullOrWhiteSpace($BundleDir)) { $BundleDir = Join-Path $RepoRoot 'proof-artifact' }
 $bundle = [IO.Path]::GetFullPath($BundleDir)
