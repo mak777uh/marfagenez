@@ -11,7 +11,7 @@
 ## Verification evidence
 
 - `./run.ps1 verify` → **exit 0**.
-- **236 Workbench + 60 role + 85 stress = 381 PASS** (adds event rebuild preflight fail-closed tests to the earlier artifact replay, envelope validation, memory, waiver, migrations, rebuild, providers, RightsRecord and source-text checks).
+- **243 Workbench + 60 role + 85 stress = 388 PASS** (adds event rebuild preflight fail-closed tests to the earlier artifact replay, envelope validation, memory, waiver, migrations, rebuild, providers, RightsRecord and source-text checks).
 - `GOAL-QUEUE.md` and `SYSTEM-BRIEF.md` both match DB projections (`verify-workbench.ps1`).
 - Lean pilot reports: [DEF-11](2026-12-25-def11-lean-pilot.md), [F-018/F-013](2026-12-25-f018-f013-lean-pilot.md), [pin/cache](2026-12-25-lean-pin-cache.md).
 - Provider note: [provider adapters](2026-12-25-provider-adapters.md). Graph cycle report: [Graph V1 cycle](2026-12-25-graph-v1-cycle.md).
@@ -28,6 +28,7 @@
 ## Goal-queue state
 
 After this closeout the contour goals P0–P4 are recorded done in the DB; `GOAL-QUEUE.md` is the generated projection. Future provider/benchmark/external-harness work is a new cycle, not hidden inside this one.
+
 
 
 

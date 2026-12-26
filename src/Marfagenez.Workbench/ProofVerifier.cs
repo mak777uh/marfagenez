@@ -26,6 +26,10 @@ public static partial class WorkbenchCli
         var declaration = options.GetValueOrDefault("declaration") ?? throw new ArgumentException("--declaration is required");
         if (string.IsNullOrWhiteSpace(module) || string.IsNullOrWhiteSpace(declaration))
             throw new ArgumentException("--module and --declaration must be non-empty");
+        if (!Regex.IsMatch(module, @"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\z"))
+            throw new ArgumentException("--module must be a dot-separated Lean module name");
+        if (!Regex.IsMatch(declaration, @"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\z"))
+            throw new ArgumentException("--declaration must be a dot-separated Lean declaration name");
 
         var proof = QuerySingle(connection,
             "SELECT target_assertion_id,proof_link,evidence_kind,status,toolchain,source_sha256,command,mathlib_rev,toolchain_manifest_sha256,axioms_json,axiom_waiver_json,non_vacuity_json,core_only,target_revision_no,target_content_sha256 FROM math_proof_v1 WHERE proof_id=@id",
@@ -45,6 +49,8 @@ public static partial class WorkbenchCli
         var targetContentHash = proof[14] is DBNull ? null : Convert.ToString(proof[14]);
         if (string.IsNullOrWhiteSpace(toolchain) || string.IsNullOrWhiteSpace(expectedCommand))
             throw new InvalidOperationException("proof record is missing toolchain/command metadata");
+        if (!Regex.IsMatch(toolchain, @"^[0-9]+\.[0-9]+\.[0-9]+\z"))
+            throw new InvalidOperationException("proof toolchain pin must be an exact X.Y.Z version: " + toolchain);
         if (!IsSha256Hex(expectedSourceSha)) throw new InvalidOperationException("proof source_sha256 is not valid SHA-256 hex");
         if (!IsNonVacuousJson(nonVacuityJson)) throw new InvalidOperationException("proof record has no acceptable non-vacuity witness/example");
         if (!WaiverAcceptable(waiverJson)) throw new InvalidOperationException("proof record has an invalid axiom waiver");
@@ -57,7 +63,8 @@ public static partial class WorkbenchCli
         var toolchainFile = Path.Combine(project, "lean-toolchain");
         if (!File.Exists(toolchainFile)) throw new FileNotFoundException("lean-toolchain not found in project", toolchainFile);
         var toolchainFileText = File.ReadAllText(toolchainFile).Trim();
-        if (!toolchainFileText.Contains(toolchain, StringComparison.OrdinalIgnoreCase))
+        var expectedToolchainFile = "leanprover/lean4:v" + toolchain;
+        if (!string.Equals(toolchainFileText, expectedToolchainFile, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"lean-toolchain does not match proof toolchain {toolchain}: {toolchainFileText}");
 
         var manifestPath = Path.Combine(project, "lake-manifest.json");
@@ -86,17 +93,18 @@ public static partial class WorkbenchCli
         var checkPath = Path.Combine(project, checkFile);
         try
         {
-            var versionRun = RunProofProcess(lake, "env lean --version", project);
+            var versionRun = RunProofProcess(lake, new[] { "env", "lean", "--version" }, project);
             if (versionRun.ExitCode != 0) throw new InvalidOperationException("Lean version check failed: " + versionRun.Stderr);
             var leanVersion = (versionRun.Stdout + "\n" + versionRun.Stderr).Trim();
-            if (!leanVersion.Contains(toolchain, StringComparison.OrdinalIgnoreCase))
+            var versionMatch = Regex.Match(leanVersion, @"(?:^|\n)Lean \(version ([0-9]+\.[0-9]+\.[0-9]+),", RegexOptions.CultureInvariant);
+            if (!versionMatch.Success || !string.Equals(versionMatch.Groups[1].Value, toolchain, StringComparison.Ordinal))
                 throw new InvalidOperationException($"Lean executable version does not match pinned toolchain {toolchain}: {leanVersion}");
 
-            var buildRun = RunProofProcess(lake, "build", project);
+            var buildRun = RunProofProcess(lake, new[] { "build" }, project);
             if (buildRun.ExitCode != 0) throw new InvalidOperationException("lake build failed: " + buildRun.Stderr);
 
             File.WriteAllText(checkPath, $"import {module}\n#print axioms {declaration}\n", new UTF8Encoding(false));
-            var axiomsRun = RunProofProcess(lake, $"env lean \"{checkFile}\"", project);
+            var axiomsRun = RunProofProcess(lake, new[] { "env", "lean", checkFile }, project);
             if (axiomsRun.ExitCode != 0) throw new InvalidOperationException("Lean axiom check failed: " + axiomsRun.Stderr);
             var actualAxioms = ParseLeanAxioms(axiomsRun.Stdout, declaration);
             var expectedAxioms = JsonSerializer.Deserialize<string[]>(expectedAxiomsJson) ?? Array.Empty<string>();
@@ -127,7 +135,7 @@ public static partial class WorkbenchCli
             // leanchecker replays the .olean through an independent kernel pass.
             // The upstream `--fresh` flag is not supported by the pinned Lean 4.35
             // build in this project; plain `leanchecker <module>` works here.
-            var recheckRun = RunProofProcess(lake, $"env leanchecker {module}", project);
+            var recheckRun = RunProofProcess(lake, new[] { "env", "leanchecker", module }, project);
             if (recheckRun.ExitCode != 0) throw new InvalidOperationException("independent leanchecker replay failed: " + recheckRun.Stderr);
 
             var verifiedAt = Now();
@@ -212,23 +220,17 @@ public static partial class WorkbenchCli
         }
     }
 
-    private static (int ExitCode, string Stdout, string Stderr) RunProofProcess(string lake, string arguments, string workDir)
+    private static (int ExitCode, string Stdout, string Stderr) RunProofProcess(string lake, IReadOnlyList<string> arguments, string workDir)
     {
-        ProcessStartInfo psi;
-        if (lake.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || lake.EndsWith(".bat", StringComparison.OrdinalIgnoreCase))
-        {
-            var command = "\"\"" + lake + "\" " + arguments + "\"";
-            psi = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe", "/d /s /c " + command);
-        }
-        else
-        {
-            psi = new ProcessStartInfo(lake, arguments);
-        }
+        if (!lake.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Lean checker must be a direct .exe with ArgumentList, not a shell wrapper: " + lake);
+        var psi = new ProcessStartInfo(lake);
         psi.WorkingDirectory = workDir;
         psi.UseShellExecute = false;
         psi.RedirectStandardOutput = true;
         psi.RedirectStandardError = true;
         psi.CreateNoWindow = true;
+        foreach (var argument in arguments) psi.ArgumentList.Add(argument);
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("failed to start Lean checker: " + lake);
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
@@ -238,7 +240,7 @@ public static partial class WorkbenchCli
         if (!process.WaitForExit(timeoutSeconds * 1000))
         {
             try { process.Kill(true); } catch { }
-            throw new TimeoutException("Lean checker timed out: " + lake + " " + arguments);
+            throw new TimeoutException("Lean checker timed out: " + lake + " " + string.Join(" ", arguments));
         }
         if (!stdout.Wait(5000) || !stderr.Wait(5000)) throw new TimeoutException("Lean checker output drain timed out");
         return (process.ExitCode, stdout.Result, stderr.Result);

@@ -31,8 +31,13 @@ public static partial class WorkbenchCli
         var acceptedResults = QueryAll(connection,
             "SELECT id,title,role,goal_id,result_ref,accepted_at FROM work_item WHERE status='done' AND accepted_at IS NOT NULL ORDER BY accepted_at DESC LIMIT 10", null)
             .Select(row => new { id = row[0], title = row[1], role = row[2], goal_id = row[3], result_ref = row[4], accepted_at = row[5] }).ToList();
+        var inboxTotal = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM message WHERE recipient=@cab AND acked_at IS NULL", cmd => cmd.Parameters.AddWithValue("@cab", cabinet)));
+        var checkpointsTotal = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM checkpoint WHERE cabinet_id=@cab", cmd => cmd.Parameters.AddWithValue("@cab", cabinet)));
+        var decisionsTotal = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM decision"));
+        var acceptedTotal = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM work_item WHERE status='done' AND accepted_at IS NOT NULL"));
         var cursor = Scalar(connection, "SELECT COALESCE(MAX(seq),0) FROM event");
         long? afterCursor = options.TryGetValue("after", out var rawAfter) && long.TryParse(rawAfter, out var parsedAfter) ? parsedAfter : null;
+        var eventsTotal = afterCursor is null ? 0L : Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM event WHERE seq>@after", cmd => cmd.Parameters.AddWithValue("@after", afterCursor.Value)));
         object? mapDigest = null;
         if (options.TryGetValue("workspace", out var workspace) && !string.IsNullOrWhiteSpace(workspace))
             mapDigest = BuildMapDigest(workspace, 10);
@@ -61,6 +66,34 @@ public static partial class WorkbenchCli
             .Select(r => new { audit_id = r[0], pending_blocks = r[1] }).ToList();
         var eventsSince = afterCursor is null ? null : QueryAll(connection, "SELECT seq,type,payload,created_at FROM event WHERE seq>@after ORDER BY seq LIMIT 50", cmd => cmd.Parameters.AddWithValue("@after", afterCursor.Value))
             .Select(r => new { seq = r[0], type = r[1], payload = r[2], created_at = r[3] }).ToList();
+        var sectionMeta = new Dictionary<string, object?>
+        {
+            ["inbox_unacked"] = new { returned_count = inbox.Count, total_count = inboxTotal, has_more = inboxTotal > inbox.Count },
+            ["checkpoints"] = new { returned_count = checkpoints.Count, total_count = checkpointsTotal, has_more = checkpointsTotal > checkpoints.Count },
+            ["decisions"] = new { returned_count = decisions.Count, total_count = decisionsTotal, has_more = decisionsTotal > decisions.Count },
+            ["accepted_results"] = new { returned_count = acceptedResults.Count, total_count = acceptedTotal, has_more = acceptedTotal > acceptedResults.Count }
+        };
+        var truncatedSections = new List<string>();
+        foreach (var pair in sectionMeta)
+        {
+            if (pair.Value is null) continue;
+            var more = pair.Key switch
+            {
+                "inbox_unacked" => inboxTotal > inbox.Count,
+                "checkpoints" => checkpointsTotal > checkpoints.Count,
+                "decisions" => decisionsTotal > decisions.Count,
+                _ => acceptedTotal > acceptedResults.Count
+            };
+            if (more) truncatedSections.Add(pair.Key);
+        }
+        long? nextEventCursor = null;
+        if (afterCursor is not null)
+        {
+            var eventCount = eventsSince?.Count ?? 0;
+            nextEventCursor = eventCount > 0 ? Convert.ToInt64(eventsSince![^1].seq) : afterCursor;
+            sectionMeta["events_since"] = new { returned_count = eventCount, total_count = eventsTotal, has_more = eventsTotal > eventCount, next_cursor = nextEventCursor };
+            if (eventsTotal > eventCount) truncatedSections.Add("events_since");
+        }
         var sections = new List<(string Name, string Tier, object? Content)>
         {
             ("identity", "T0", new { bundle_version = 1, cabinet_id = cabinet, role, event_cursor = cursor }),
@@ -122,8 +155,11 @@ public static partial class WorkbenchCli
             ["code_map_digest"] = selected.GetValueOrDefault("code_map_digest"),
             ["sections"] = selected,
             ["omitted_sections"] = omitted,
-            ["has_more"] = omitted.Count > 0,
-            ["complete"] = omitted.Count == 0,
+            ["section_meta"] = sectionMeta,
+            ["truncated_sections"] = truncatedSections,
+            ["next_event_cursor"] = nextEventCursor,
+            ["has_more"] = omitted.Count > 0 || truncatedSections.Count > 0,
+            ["complete"] = omitted.Count == 0 && truncatedSections.Count == 0,
             ["token_budget"] = budget,
             ["requested_section"] = requestedSection,
             ["estimated_tokens"] = used,

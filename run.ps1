@@ -183,9 +183,12 @@ switch ($Command) {
     'mzf' {
         $mzfProject = Join-Path $repoRoot 'src/Marfagenez.Workbench/Marfagenez.Workbench.csproj'
         $mzfExe = Join-Path $repoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
-        if (-not (Test-Path -LiteralPath $mzfExe)) {
-            & dotnet build $mzfProject --configuration Release --nologo | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw "Workbench build failed with exit code $LASTEXITCODE" }
+        # Always run the incremental build so a source edit or pull cannot leave
+        # the operator on a stale Workbench binary.
+        $buildOutput = & dotnet build $mzfProject --configuration Release --nologo 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $buildOutput | Out-Host
+            throw "Workbench build failed with exit code $LASTEXITCODE"
         }
         & $mzfExe @CommandArgs
         exit $LASTEXITCODE

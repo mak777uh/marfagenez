@@ -26,8 +26,9 @@ Accepted-but-invalid inputs before the fixes:
 
 - Workbench regression suite: **236 checks PASS** (16 new validation checks added; was 220 before this round).
 - New [smoke-role-matrix.ps1](../scripts/smoke-role-matrix.ps1): **37 checks PASS** with real `--cabinet` actors, including negative cross-role attempts (lab cannot create math concepts, math cannot create literature works, literature cannot add resources, lab cannot claim math work, math cannot accept work, repeated accept/finish rejected) and positive role flows ending in Main acceptance and event verification.
-- Full `run.ps1 verify`: **exit 0** — 236 Workbench + 60 role scenario + 85 stress = **381 PASS**; 238 broker + 15 MCP gateway + 111 ACP assertions PASS.
+- Full `run.ps1 verify`: **exit 0** — 243 Workbench + 60 role scenario + 85 stress = **388 PASS**; 238 broker + 15 MCP gateway + 111 ACP assertions PASS.
 
 ## Cleanup
 
 Removed: `C:\MarfagenezData\role-sim-20261225`, `C:\MarfagenezData\native-dsh-poc-20261225`, the edge-case temp DB, temp `workspaces`/`invites` created by the edge DB, and all temporary helper scripts. The main DB remained `health: ok`, schema v18, `open_goals: []`.
+

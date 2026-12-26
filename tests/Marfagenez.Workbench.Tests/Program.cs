@@ -238,6 +238,8 @@ try
     Check("math proof add for checker", Run("math", "proof", "add", "p-def11", "--target", "a-f018", "--kind", "lean", "--status", "unknown", "--toolchain", "4.35.0", "--source-sha", verifySourceSha, "--command", "lake build", "--axioms", "propext,Quot.sound", "--core-only", "--manifest-sha", verifyManifestSha, "--non-vacuity", "{\"witness\":\"def11\"}", "--db", db) == 0);
     Check("math proof verify rejects wrong source", Run("math", "proof", "verify", "p-def11", "--project", verifyProject, "--source", "CheckAxioms.lean", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--db", db) == 1);
     var verifiedProofOutput = RunOut("math", "proof", "verify", "p-def11", "--project", verifyProject, "--source", "Organization.lean", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--db", db);
+    Check("math proof add for substring pin", Run("math", "proof", "add", "p-bad-pin", "--target", "a-f018", "--kind", "lean", "--status", "unknown", "--toolchain", "4.3", "--source-sha", verifySourceSha, "--command", "lake build", "--axioms", "propext,Quot.sound", "--core-only", "--manifest-sha", verifyManifestSha, "--non-vacuity", "{\"witness\":\"badpin\"}", "--db", db) == 0);
+    Check("math proof verify rejects substring toolchain pin", Run("math", "proof", "verify", "p-bad-pin", "--project", verifyProject, "--source", "Organization.lean", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--db", db) == 1);
     Check("math proof verify writes artifact", Contains(verifiedProofOutput, "\"artifact_sha256\":"));
     var verifiedProofArtifact = ExtractJsonString(verifiedProofOutput, "artifact_sha256");
     Check("math proof replay artifact", verifiedProofArtifact is not null && Run("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", verifyProject, "--db", db) == 0 && Contains(RunOut("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", verifyProject, "--db", db), "\"axioms_match\": true"));
@@ -302,6 +304,7 @@ try
     var messageSendOutput = RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db);
     Check("message send", Contains(messageSendOutput, "Hello Main"));
     Check("message dedup", Contains(RunOut("msg", "send", "cab-main", "Hello Main", "--from", "cab-math", "--key", "k1", "--db", db), "\"duplicate\": true"));
+    Check("message idempotency key sender conflict rejected", Run("msg", "send", "cab-math", "Different sender", "--from", "cab-main", "--key", "k1", "--db", db) == 1);
     Check("message inbox", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
     Check("message unknown recipient rejected", Run("msg", "send", "no-such-cabinet", "x", "--from", "cab-main", "--db", db) == 1);
     Check("bootstrap cabinet inbox", Contains(RunOut("bootstrap", "--cabinet", "cab-main", "--db", db), "Hello Main"));
@@ -311,6 +314,21 @@ try
     Check("message ack real id", messageId is not null && Run("msg", "ack", messageId, "--cabinet", "cab-main", "--db", db) == 0);
     Check("message ack event", Contains(RunOut("event", "list", "--db", db), "message.acked"));
     Check("message inbox empty", !Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Hello Main"));
+    for (var pageIndex = 1; pageIndex <= 12; pageIndex++)
+        Run("msg", "send", "cab-main", "Paging " + pageIndex, "--from", "cab-math", "--key", "page-" + pageIndex, "--db", db);
+    var inboxBundle = RunOut("context-bundle", "--cabinet", "cab-main", "--token-budget", "100000", "--db", db);
+    using (var inboxDoc = System.Text.Json.JsonDocument.Parse(inboxBundle))
+    {
+        var inboxMeta = inboxDoc.RootElement.GetProperty("section_meta").GetProperty("inbox_unacked");
+        Check("context bundle inbox pagination honest", inboxMeta.GetProperty("returned_count").GetInt32() == 10 && inboxMeta.GetProperty("total_count").GetInt32() > 10 && inboxMeta.GetProperty("has_more").GetBoolean() && !inboxDoc.RootElement.GetProperty("complete").GetBoolean());
+    }
+    var catchupBundle = RunOut("context-bundle", "--cabinet", "cab-main", "--after", "0", "--token-budget", "100000", "--db", db);
+    using (var catchupDoc = System.Text.Json.JsonDocument.Parse(catchupBundle))
+    {
+        var eventMeta = catchupDoc.RootElement.GetProperty("section_meta").GetProperty("events_since");
+        var events = catchupDoc.RootElement.GetProperty("events_since");
+        Check("context bundle events pagination cursor", eventMeta.GetProperty("returned_count").GetInt32() == 50 && eventMeta.GetProperty("total_count").GetInt32() > 50 && eventMeta.GetProperty("has_more").GetBoolean() && eventMeta.GetProperty("next_cursor").GetInt64() == events[events.GetArrayLength() - 1].GetProperty("seq").GetInt64() && !catchupDoc.RootElement.GetProperty("complete").GetBoolean());
+    }
     Check("artifact put", Contains(RunOut("artifact", "put", auditFile, "--kind", "audit", "--db", db), "\"ok\": true"));
     var sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(auditFile))).ToLowerInvariant();
     var outFile = Path.Combine(root, "artifact-out.md");
@@ -342,10 +360,12 @@ try
     Check("sci provider invalid rejected", Run("sci", "provider", "fetch", "snap-provider-bad", "--provider", "nope", "--id", "x", "--file", crossrefFixture, "--db", db) == 1);
     Check("checkpoint add", Contains(RunOut("checkpoint", "add", "--cabinet", "cab-math", "--summary", "Checked first step", "--work-item", "w-test", "--db", db), "\"ok\": true"));
     Check("checkpoint list", Contains(RunOut("checkpoint", "list", "--cabinet", "cab-math", "--db", db), "Checked first step"));
+    Check("checkpoint rejects foreign cabinet", Run("checkpoint", "add", "--cabinet", "cab-math2", "--work-item", "w-test", "--summary", "foreign checkpoint", "--db", db) == 1);
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
     Check("event verify", Run("event", "verify", "--db", db) == 0);
     Check("work submit", Run("work", "done", "w-test", "--result-ref", "test-result", "--db", db) == 0);
     Check("work accept", Run("work", "accept", "w-test", "--db", db) == 0);
+    Check("checkpoint rejects finished work", Run("checkpoint", "add", "--cabinet", "cab-math", "--work-item", "w-test", "--summary", "late checkpoint", "--db", db) == 1);
     Check("work accepted visible", Contains(RunOut("work", "show", "w-test", "--db", db), "\"accepted_at\"") && Contains(RunOut("work", "show", "w-test", "--db", db), "test-result"));
     Check("context bundle accepted results", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "\"accepted_results\"") && Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "test-result"));
     Check("adapter add", Contains(RunOut("adapter", "add", "Universal Harness A", "--id", "hp-a", "--transports", "mcp,cli", "--db", db), "hp-a"));

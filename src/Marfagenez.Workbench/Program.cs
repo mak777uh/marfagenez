@@ -1123,14 +1123,16 @@ public static partial class WorkbenchCli
             throw new ArgumentException("recipient cabinet not found");
         var id = options.TryGetValue("id", out var supplied) && !string.IsNullOrWhiteSpace(supplied) ? supplied : "m-" + Guid.NewGuid().ToString("N")[..8];
         var key = options.GetValueOrDefault("key") ?? id;
+        var messageType = options.GetValueOrDefault("type") ?? "message";
+        var thread = options.GetValueOrDefault("thread");
         var now = Now();
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = "INSERT INTO message(id,thread,type,sender,recipient,body,idempotency_key,created_at) VALUES(@id,@thread,@type,@from,@to,@body,@key,@now)";
         cmd.Parameters.AddWithValue("@id", id);
-        cmd.Parameters.AddWithValue("@thread", (object?)options.GetValueOrDefault("thread") ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@type", options.GetValueOrDefault("type") ?? "message");
+        cmd.Parameters.AddWithValue("@thread", (object?)thread ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@type", messageType);
         cmd.Parameters.AddWithValue("@from", from);
         cmd.Parameters.AddWithValue("@to", args[0]);
         cmd.Parameters.AddWithValue("@body", args[1]);
@@ -1140,8 +1142,20 @@ public static partial class WorkbenchCli
         catch (SqliteException exception) when (exception.SqliteErrorCode == 19)
         {
             transaction.Rollback();
-            WriteJson(new { ok = true, duplicate = true, key });
-            return 0;
+            var existing = QuerySingle(connection, "SELECT id,sender,recipient,body,type,COALESCE(thread,'') FROM message WHERE idempotency_key=@key", cmd => cmd.Parameters.AddWithValue("@key", key));
+            if (existing is not null &&
+                string.Equals(Convert.ToString(existing[1]), from, StringComparison.Ordinal) &&
+                string.Equals(Convert.ToString(existing[2]), args[0], StringComparison.Ordinal) &&
+                string.Equals(Convert.ToString(existing[3]), args[1], StringComparison.Ordinal) &&
+                string.Equals(Convert.ToString(existing[4]), messageType, StringComparison.Ordinal) &&
+                string.Equals(Convert.ToString(existing[5]), thread ?? "", StringComparison.Ordinal))
+            {
+                WriteJson(new { ok = true, duplicate = true, id = existing[0], from, to = args[0], key });
+                return 0;
+            }
+            if (existing is not null)
+                throw new InvalidOperationException("idempotency key already belongs to a different message: " + key);
+            throw new InvalidOperationException("message insert violated a uniqueness constraint: " + exception.Message);
         }
         if (options.TryGetValue("cabinet", out var eventCabinet) && !string.IsNullOrWhiteSpace(eventCabinet))
         {
@@ -1155,7 +1169,7 @@ public static partial class WorkbenchCli
         }
         LogEvent(connection, "message.sent", JsonSerializer.Serialize(new { id, from, to = args[0], key }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread = options.GetValueOrDefault("thread"), type = options.GetValueOrDefault("type") ?? "message" });
+        WriteJson(new { ok = true, id, from, to = args[0], body = args[1], thread, type = messageType });
         return 0;
     }
 
@@ -1316,7 +1330,19 @@ public static partial class WorkbenchCli
         }
         if (!args[0].Equals("add", StringComparison.OrdinalIgnoreCase)) return Unknown("checkpoint " + args[0]);
         var cab = options.GetValueOrDefault("cabinet") ?? throw new ArgumentException("--cabinet is required");
+        RequireExplicitActor(connection, options);
         var summary = options.GetValueOrDefault("summary") ?? throw new ArgumentException("--summary is required");
+        RequireNonEmptyText(summary, "--summary");
+        var workItem = options.GetValueOrDefault("work-item");
+        if (!string.IsNullOrWhiteSpace(workItem))
+        {
+            var workRow = QuerySingle(connection, "SELECT owner_cabinet,status FROM work_item WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", workItem))
+                ?? throw new ArgumentException("work item not found: " + workItem);
+            var actorRole = QuerySingle(connection, "SELECT role_profile FROM cabinet WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", cab));
+            var isMain = actorRole is not null && string.Equals(Convert.ToString(actorRole[0]), "main", StringComparison.OrdinalIgnoreCase);
+            if (!isMain && (!string.Equals(Convert.ToString(workRow[1]), "running", StringComparison.Ordinal) || !string.Equals(workRow[0] as string, cab, StringComparison.Ordinal)))
+                throw new InvalidOperationException("only the current owner or Main may checkpoint this work item");
+        }
         var id = "chk-" + Guid.NewGuid().ToString("N")[..8];
         using var transaction = BeginWrite(connection);
         using var cmd = connection.CreateCommand();

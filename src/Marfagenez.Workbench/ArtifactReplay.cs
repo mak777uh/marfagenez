@@ -28,6 +28,12 @@ public static partial class WorkbenchCli
         var module = RequiredString("module");
         var declaration = RequiredString("declaration");
         var toolchain = RequiredString("toolchain");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(toolchain, @"^[0-9]+\.[0-9]+\.[0-9]+\z"))
+            throw new InvalidDataException("artifact toolchain pin must be an exact X.Y.Z version: " + toolchain);
+        if (!System.Text.RegularExpressions.Regex.IsMatch(module, @"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\z"))
+            throw new InvalidDataException("artifact module must be a dot-separated Lean module name");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(declaration, @"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\z"))
+            throw new InvalidDataException("artifact declaration must be a dot-separated Lean declaration name");
         var sourceRelative = RequiredString("source_file");
         var expectedSourceSha = RequiredString("source_sha256");
         var expectedManifestSha = RequiredString("manifest_sha256");
@@ -58,7 +64,8 @@ public static partial class WorkbenchCli
             if ((packages.GetArrayLength() == 0) != coreOnly) throw new InvalidOperationException("replayed core-only declaration mismatch");
         }
         var toolchainFile = Path.Combine(project, "lean-toolchain");
-        if (!File.Exists(toolchainFile) || !File.ReadAllText(toolchainFile).Contains(toolchain, StringComparison.OrdinalIgnoreCase))
+        var expectedToolchainFile = "leanprover/lean4:v" + toolchain;
+        if (!File.Exists(toolchainFile) || !string.Equals(File.ReadAllText(toolchainFile).Trim(), expectedToolchainFile, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("replayed lean-toolchain does not match artifact toolchain");
         var lake = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".elan", "bin", "lake.exe");
         if (!File.Exists(lake)) throw new InvalidOperationException("pinned elan lake.exe not found at " + lake);
@@ -66,16 +73,18 @@ public static partial class WorkbenchCli
         var checkPath = Path.Combine(project, checkFile);
         try
         {
-            var version = RunProofProcess(lake, "env lean --version", project);
-            if (version.ExitCode != 0 || !(version.Stdout + "\n" + version.Stderr).Contains(toolchain, StringComparison.OrdinalIgnoreCase))
+            var version = RunProofProcess(lake, new[] { "env", "lean", "--version" }, project);
+            var versionOutput = (version.Stdout + "\n" + version.Stderr).Trim();
+            var versionMatch = System.Text.RegularExpressions.Regex.Match(versionOutput, @"(?:^|\n)Lean \(version ([0-9]+\.[0-9]+\.[0-9]+),", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (version.ExitCode != 0 || !versionMatch.Success || !string.Equals(versionMatch.Groups[1].Value, toolchain, StringComparison.Ordinal))
                 throw new InvalidOperationException("Lean version does not match artifact toolchain");
-            var build = RunProofProcess(lake, "build", project);
+            var build = RunProofProcess(lake, new[] { "build" }, project);
             if (build.ExitCode != 0) throw new InvalidOperationException("lake build failed during replay: " + build.Stderr);
             File.WriteAllText(checkPath, $"import {module}\n#print axioms {declaration}\n", new UTF8Encoding(false));
-            var axiomsRun = RunProofProcess(lake, $"env lean \"{checkFile}\"", project);
+            var axiomsRun = RunProofProcess(lake, new[] { "env", "lean", checkFile }, project);
             if (axiomsRun.ExitCode != 0) throw new InvalidOperationException("axiom check failed during replay: " + axiomsRun.Stderr);
             var actualAxioms = ParseLeanAxioms(axiomsRun.Stdout, declaration).OrderBy(x => x, StringComparer.Ordinal).ToArray();
-            var recheck = RunProofProcess(lake, $"env leanchecker {module}", project);
+            var recheck = RunProofProcess(lake, new[] { "env", "leanchecker", module }, project);
             if (recheck.ExitCode != 0) throw new InvalidOperationException("leanchecker failed during replay: " + recheck.Stderr);
             var matches = expectedAxioms.SequenceEqual(actualAxioms, StringComparer.Ordinal);
             WriteJson(new
