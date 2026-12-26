@@ -10,14 +10,14 @@ Inspect only the generic global component records. Request local detail around t
 
 ROI coordinates below are half-open: [x0,x1) × [y0,y1). Maximum dimensions are 56×36 pixels.
 
-| Scene | First ROI | Second ROI | Generic geometric reason |
+| Scene | First ROI `[x0,x1) × [y0,y1)` | Second ROI `[x0,x1) × [y0,y1)` | Generic geometric reason |
 |---|---|---|---|
-| R38-01 | [65,4)–[115,37) | [6,50)–[56,82) | Two dominant elongated component bounds, one upper-right and one lower-left. |
-| R38-12 | [7,3)–[54,33) | [66,49)–[114,83) | Two dominant elongated component bounds, one upper-left and one lower-right. |
-| R38-03 | [65,6)–[116,36) | [4,50)–[56,81) | Two dominant elongated component bounds, one upper-right and one lower-left. |
-| R38-20 | [66,8)–[117,40) | [66,51)–[118,82) | Two dominant elongated component bounds on the right side, upper and lower. |
-| R38-29 | [65,4)–[114,36) | [6,51)–[56,80) | Two dominant elongated component bounds, one upper-right and one lower-left. |
-| R38-19 | [67,5)–[114,37) | [67,51)–[114,84) | Two dominant elongated component bounds on the right side, upper and lower. |
+| R38-01 | [65,115) × [4,37) | [6,56) × [50,82) | Two dominant elongated component bounds, one upper-right and one lower-left. |
+| R38-12 | [7,54) × [3,33) | [66,114) × [49,83) | Two dominant elongated component bounds, one upper-left and one lower-right. |
+| R38-03 | [65,116) × [6,36) | [4,56) × [50,81) | Two dominant elongated component bounds, one upper-right and one lower-left. |
+| R38-20 | [66,117) × [8,40) | [66,118) × [51,82) | Two dominant elongated component bounds on the right side, upper and lower. |
+| R38-29 | [65,114) × [4,36) | [6,56) × [51,80) | Two dominant elongated component bounds, one upper-right and one lower-left. |
+| R38-19 | [67,114) × [5,37) | [67,114) × [51,84) | Two dominant elongated component bounds on the right side, upper and lower. |
 
 ## Frozen request budget
 
