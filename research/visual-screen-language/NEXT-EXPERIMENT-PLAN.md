@@ -1,7 +1,7 @@
-# MAVI continuation plan: impact-first experiments after Round 037
+# MAVI continuation plan: impact-first experiments after Round 038
 
 Date: 2026-12-26  
-Status: Round 037 component-shape pilot produced partial natural-font reading but one false click; next experiment is Round 038 progressive model-selected refinement.  
+Status: Round 038 progressive component refinement achieved 6/6 decisions and zero false clicks in a six-scene pilot, but full-ROI zoom was too expensive; next experiment is Round 039 model-selected component-ID micro-refinement.  
 Programme: Model-Aligned Visual Interface (MAVI) / Visual Screen Language.
 
 ## 0. North-star objective
@@ -38,7 +38,7 @@ Small antialiased natural-font text inside a unified raster is not reliably read
 
 Therefore, the highest-value next question is:
 
-**Can the model use a compact global component map to request only the local shape detail needed for reliable reading and action, reducing payload while preventing false clicks?**
+**Can the model use a compact global component map to select the few exact component shapes that need further detail, maintaining safe decisions without retransmitting entire control regions?**
 
 ### Current leading architecture hypothesis
 
@@ -159,9 +159,20 @@ If Round 036 shows no improvement over absolute luminance, do not spend many rou
 - Because no per-arm predictions were frozen, this result cannot be attributed specifically to CC-TILES or used to rank CC-BASIC / CC-RUNS / CC-CHAIN8 / CC-TILES.
 - Decision: keep component tiles as the leading local-detail candidate, but do not use full-screen CC-TILES as the protocol; next test model-selected progressive refinement, equal character budget, and stronger false-action controls.
 
-### P3 — Round 038: adaptive local refinement and scale (next)
+## 1C. Round 038 outcome (progressive component refinement, 2026-12-26)
 
-Use the Round 037 component-tile representation as the leading local-detail candidate, but transmit it only after model-selected refinement. Round 037's false click makes abstention and independent confirmation central acceptance metrics.
+- Report: [round-038-progressive-component-refinement.md](round-038-progressive-component-refinement.md).
+- Preregistration: [round-038-preregistration.md](round-038-preregistration.md).
+- Frozen Stage-A ROIs: [round-038-stage-a-roi-requests.md](round-038-stage-a-roi-requests.md).
+- Frozen second-pass ROIs: [round-038-stage-c-refinement-requests.md](round-038-stage-c-refinement-requests.md).
+- Frozen decisions: [round-038-frozen-predictions.md](round-038-frozen-predictions.md).
+- Six-scene pilot: 12/12 requested ROIs fully covered one active control; active-state fields 24/24; 10/11 committed active labels exact; 6/6 decisions; 2/2 positive clicks contained, one exact centre, zero false clicks.
+- Stage-A inventory + first-pass ROIs: 29,425 characters versus 33,536 for offline full CC-TILES. Adding one 2× refinement per screen increased the total to 67,394 characters (2.01× the all-tile baseline).
+- Interpretation: sparse ROI selection is promising; the second pass must select individual generic component IDs, not magnify whole control regions.
+
+### P3 — Round 039: model-selected component-ID micro-refinement (next)
+
+Use the Round 038 global component inventory and first-pass model-selected ROIs, but ask the model to request exact generic component IDs for magnification. This should preserve the useful active-border and glyph cues without resending large frame components. Round 037's false click makes abstention and independent confirmation central acceptance metrics.
 
 For each hidden screen:
 1. Present a compact global geometry map and separate pointer state.
@@ -170,7 +181,7 @@ For each hidden screen:
 4. Permit one additional request when evidence is insufficient.
 5. Freeze the final label transcription, action decision, coordinate, and uncertainty.
 
-Compare native scale, 2×, and 3× detail, but use equal total payload budgets. Provide a compact global map of generic components first; let the model request local components or a screen-coordinate ROI. Do not select text components automatically. Include negative and ambiguous cases. A crop that makes text readable but omits nearby context may cause the wrong action; measure both.
+Compare no second pass, one requested component, and up to three requested components per scene. Magnify only the exact component masks the model names; preserve their absolute coordinates and generic IDs. Do not let the encoder rank/filter text-like components. Keep total payload under the 33,536-character full-component baseline on the matched six-scene set, if the task result permits. Include negative and ambiguous cases. A crop that makes text readable but omits nearby context may cause the wrong action; measure both.
 
 The Round 034 result shows that blindly enlarging every crop is expensive and did not recover text. The next zoom test must use the best local statistic from Round 036/037 and a model-selected ROI.
 
@@ -287,15 +298,15 @@ Every new round should state explicitly:
 | P0 | Benchmark isolation, paired scenes, leak audit, tokenizer accounting | Very high | Prevents false conclusions and makes all later experiments comparable |
 | P1 | Round 036 contrast / gradient / edge ablation | Medium | Screening pilot found no transcription gain; full 36-scene comparison remains incomplete |
 | P2 | Round 037 connected-component shape coding | Very high | First partial natural-font reading signal; still one false click and no arm isolation |
-| P3 | Round 038 model-selected progressive refinement | Very high | Tests whether component detail can be requested sparsely with safer decisions and lower payload |
-| P4 | Round 039 hybrid system comparison | Very high | Measures actual end-to-end task success per budget |
-| P5 | Round 040 temporal realism and recovery | High | Converts promising delta pilot into a robust protocol |
-| P6 | Round 041 independent model transfer | High | Establishes whether the language generalizes beyond one context/model |
-| P7 | Round 042 controlled real Windows benchmark | Very high | Essential for the ultimate goal, but synthetic protocol needs stronger controls first |
+| P3 | Round 039 model-selected component-ID micro-refinement | Very high | Preserve 6/6 pilot decisions while eliminating the expensive full-ROI zoom stage |
+| P4 | Round 040 hybrid system comparison | Very high | Measures actual end-to-end task success per budget |
+| P5 | Round 041 temporal realism and recovery | High | Converts promising delta pilot into a robust protocol |
+| P6 | Round 042 independent model transfer | High | Establishes whether the language generalizes beyond one context/model |
+| P7 | Round 043 controlled real Windows benchmark | Very high | Essential for the ultimate goal, but synthetic protocol needs stronger controls first |
 
 ## 6. Immediate next action
 
-Start Round 038 with a two-stage protocol: (1) a compact whole-screen inventory of generic connected components, with no text labels or semantic grouping; (2) model-selected requests for local component tiles or bounded screen-coordinate detail. Compare equal character budgets and one versus two refinement requests. Include zero-match, unique-match, multiple-match, ambiguous, and partly occluded targets. Freeze requested ROIs, transcription, state, and final action before revealing the key. Treat any one false click as a failure of the action gate, even when transcription improves.
+Start Round 039 from a compact global component inventory. After the first local ROI response, let the model name exact generic component IDs for 2× detail; return only those component masks, with no encoder-side text/glyph selection. Compare no zoom, one selected component, and up to three selected components. Keep the matched six-scene payload below the all-component CC-TILES baseline where possible. Freeze component requests and all predictions before key reveal. One false click fails the action gate.
 
 ## 7. Relationship to the retrospective
 
@@ -304,5 +315,6 @@ The complete retrospective and round-by-round evidence limitations are in:
 - [RETROSPECTIVE-ROUNDS-002-035.md](RETROSPECTIVE-ROUNDS-002-035.md)
 - [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
 - [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
+- [Round 038 progressive component-refinement pilot](round-038-progressive-component-refinement.md)
 
-The original 35 reports remain the primary experimental records. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
+The original 37 numbered-round reports remain the primary experimental records; Round 007 has two separate reports. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
