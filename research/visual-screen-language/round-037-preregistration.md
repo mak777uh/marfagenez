@@ -22,10 +22,10 @@ Can a generic, non-semantic decomposition of the whole screen into connected for
 - Generator seed: 370126.
 - Full hidden answer-key SHA-256: `ce5857a2261ea94858038097c93dde0906d6c165709c2c2d93726edf89a084d3`.
 - Full source-raster SHA-256: `e23b767197a50e25fb51cff3a07aeead3a85f57e857f442091015a02929ced6e`.
-- Six-screen subset-selection seed: 370127.
-- Selected scene IDs in randomized presentation order: T24, T23, T26, T31, T21, T03.
-- Selected-subset key SHA-256: `6c96f0d98fcab399f42b7ba92c26169b7f568173ae24826190557df6e24fc38f`.
-- Selected-subset raster SHA-256: `66720eb8b3a1caeb8f0c0ce2dd8dc1e58dd17bd43192cd1ad7f5c418ed0ecdba`.
+- Six-screen subset-selection seed: 370129.
+- Selected scene IDs in randomized presentation order: T30, T10, T18, T09, T14, T29.
+- Selected-subset key SHA-256: `b295a8a85bdcaf6de05ca4d89a79f5c8461880fb0d06fa10380c020ae8342c8f`.
+- Selected-subset raster SHA-256: `988e19f4e4cbb6dd86d09b44cdb4001e46aa3c4681f4d5602fc5fd1f2e3ea8e8`.
 
 These values are committed before model predictions. The model-visible payload contains none of the labels, active-mode class, target coordinates, control boxes, ground-truth centers, or candidate targets.
 
@@ -68,3 +68,6 @@ All three arms are extracted from exactly the same six source rasters. Component
 - Character counts are not tokenizer token counts. Latency and endpoint costs are unavailable.
 - No live Windows screenshot or mouse action is included.
 - If all arms return UNKNOWN / REVIEW, report the negative result and proceed to a different representation family rather than claiming success from abstention.
+## Selection audit correction before scoring
+
+A first tentative six-ID draw was discarded before any component representation was shown to the model because the analysis trace exposed the hidden class membership alongside those tentative IDs. Those six scenes are excluded from this test. The final IDs above were drawn with seed 370129 from the remaining scenes, balanced internally by class; only their IDs and subset hashes are recorded here. No labels or mode assignments for this final subset have been disclosed to the model. This correction was made before predictions and does not change the full batch or its hashes.
