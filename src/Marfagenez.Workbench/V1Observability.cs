@@ -33,7 +33,7 @@ public static partial class WorkbenchCli
         var staleStances = new HashSet<string>(StringComparer.Ordinal);
         var verifiedCurrentStances = new HashSet<string>(StringComparer.Ordinal);
         var stanceSignals = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var stance in QueryAll(connection, "SELECT s.stance_id,s.target_id,s.rel,s.status,s.target_revision_no,s.target_content_sha256,COALESCE(pv.verification_id,''),r.revoked_at,r.expires_at FROM sci_stance_edge_v1 s LEFT JOIN sci_passage_verification_v1 pv ON pv.verification_id=s.passage_verification_id LEFT JOIN sci_rights_record_v1 r ON r.rights_id=pv.rights_id WHERE s.target_kind='assertion'", null))
+        foreach (var stance in QueryAll(connection, "SELECT s.stance_id,s.target_id,s.rel,s.status,s.target_revision_no,s.target_content_sha256,COALESCE(pv.verification_id,''),r.revoked_at,r.expires_at,COALESCE(json_extract(v.payload_json,'$.source_independence'),'unknown') FROM sci_stance_edge_v1 s LEFT JOIN sci_evidence_passage_v1 p ON p.passage_id=s.passage_id LEFT JOIN sci_work_version_v1 v ON v.version_id=p.work_version_id LEFT JOIN sci_passage_verification_v1 pv ON pv.verification_id=s.passage_verification_id LEFT JOIN sci_rights_record_v1 r ON r.rights_id=pv.rights_id WHERE s.target_kind='assertion'", null))
         {
             var stanceId = Convert.ToString(stance[0])!;
             var targetId = Convert.ToString(stance[1])!;
@@ -43,7 +43,7 @@ public static partial class WorkbenchCli
             var currentStance = status == "verified" && targetRevisionOk && rightsOk && !string.IsNullOrWhiteSpace(Convert.ToString(stance[6]));
             if (currentStance) verifiedCurrentStances.Add(stanceId);
             else if (status == "stale" || (status == "verified" && (!targetRevisionOk || !rightsOk))) staleStances.Add(stanceId);
-            if (currentStance && Convert.ToString(stance[2]) is "supports" or "refutes")
+            if (currentStance && Convert.ToString(stance[9]) == "independent" && Convert.ToString(stance[2]) is "supports" or "refutes")
             {
                 if (!stanceSignals.TryGetValue(targetId, out var list)) stanceSignals[targetId] = list = new List<string>();
                 list.Add(Convert.ToString(stance[2])!);

@@ -92,6 +92,11 @@ if ((Test-Path -LiteralPath $workbenchExe) -and (Test-Path -LiteralPath $default
     } else {
         Write-Host '[SKIP] SYSTEM-BRIEF.md absent; health drift check skipped.'
     }
+    $queueConsistency = Join-Path $RepoRoot 'scripts/verify-goal-queue-consistency.ps1'
+    if (Test-Path -LiteralPath $queueConsistency -PathType Leaf) {
+        & $queueConsistency -RepoRoot $RepoRoot -DatabasePath $defaultDb -Exe $workbenchExe
+        if ($LASTEXITCODE -ne 0) { throw 'Goal-queue consistency gate failed.' }
+    }
 } else {
     Write-Host '[SKIP] Default Workbench DB not present; GOAL-QUEUE.md drift check skipped.'
 }

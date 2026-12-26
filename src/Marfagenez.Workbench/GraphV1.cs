@@ -510,7 +510,9 @@ public static partial class WorkbenchCli
             if (acceptedHash != currentHash) { admission = "admitted_stale"; stale.Add("acceptance_target_changed"); }
             else admission = "admitted";
         }
-        var proofRows = QueryAll(connection, "SELECT proof_id,proof_link,status,target_content_sha256 FROM math_proof_v1 WHERE target_assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId));
+        var currentRevisionRow = QuerySingle(connection, "SELECT current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId));
+        var currentRevision = currentRevisionRow is null ? 0 : Convert.ToInt32(currentRevisionRow[0]);
+        var proofRows = QueryAll(connection, "SELECT proof_id,proof_link,status,target_content_sha256,target_revision_no,axiom_waiver_json,toolchain,mathlib_rev FROM math_proof_v1 WHERE target_assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId));
         var hasCurrentChecked = false;
         var hasStaleChecked = false;
         var underAssumptions = kind is "axiom" or "assumption";
@@ -522,6 +524,49 @@ public static partial class WorkbenchCli
             {
                 hasCurrentChecked = true;
                 if (Convert.ToString(proof[1]) == "proves_under_assumptions") underAssumptions = true;
+                if (proof[4] is DBNull || Convert.ToInt32(proof[4]) != currentRevision)
+                    stale.Add("proof_revision_mismatch");
+                var waiverRaw = proof[5] is DBNull ? "" : Convert.ToString(proof[5]) ?? "";
+                if (!string.IsNullOrWhiteSpace(waiverRaw) && waiverRaw != "null")
+                {
+                    try
+                    {
+                        using var waiverDoc = JsonDocument.Parse(waiverRaw);
+                        var waiverRoot = waiverDoc.RootElement;
+                        if (waiverRoot.ValueKind != JsonValueKind.Object || !waiverRoot.TryGetProperty("waiver_id", out var waiverIdElement) || waiverIdElement.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(waiverIdElement.GetString()))
+                            stale.Add("waiver_malformed");
+                        else
+                        {
+                            var waiverId = waiverIdElement.GetString()!;
+                            var waiver = QuerySingle(connection, "SELECT status,expires_at FROM math_waiver_v1 WHERE waiver_id=@id", cmd => cmd.Parameters.AddWithValue("@id", waiverId));
+                            if (waiver is null || !string.Equals(Convert.ToString(waiver[0]), "approved", StringComparison.OrdinalIgnoreCase) ||
+                                (waiver[1] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(waiver[1]), out var waiverExpiry) && waiverExpiry <= DateTimeOffset.UtcNow))
+                                stale.Add("waiver_stale");
+                        }
+                    }
+                    catch (JsonException) { stale.Add("waiver_malformed"); }
+                }
+                var verification = QuerySingle(connection, "SELECT artifact_sha256,exit_code,recheck_exit_code,toolchain FROM math_verification_v1 WHERE proof_id=@pid AND target_revision_no=@rev AND target_content_sha256=@hash ORDER BY verified_at DESC LIMIT 1", cmd =>
+                {
+                    cmd.Parameters.AddWithValue("@pid", Convert.ToString(proof[0])!);
+                    cmd.Parameters.AddWithValue("@rev", currentRevision);
+                    cmd.Parameters.AddWithValue("@hash", currentHash);
+                });
+                if (verification is null)
+                {
+                    stale.Add("verification_missing");
+                }
+                else
+                {
+                    if (verification[1] is DBNull || Convert.ToInt32(verification[1]) != 0 || verification[2] is DBNull || Convert.ToInt32(verification[2]) != 0)
+                        stale.Add("verification_failed");
+                    var artifactSha = verification[0] is DBNull ? "" : Convert.ToString(verification[0]) ?? "";
+                    var casRoot = Path.Combine(Path.GetDirectoryName(connection.DataSource) ?? "", "cas");
+                    if (string.IsNullOrWhiteSpace(artifactSha) || !File.Exists(Path.Combine(casRoot, artifactSha)))
+                        stale.Add("verification_artifact_missing");
+                    if (!string.Equals(Convert.ToString(proof[6]), Convert.ToString(verification[3]), StringComparison.Ordinal))
+                        stale.Add("verification_toolchain_mismatch");
+                }
             }
             else { hasStaleChecked = true; if (!stale.Contains("proof_stale")) stale.Add("proof_stale"); }
         }
@@ -531,7 +576,7 @@ public static partial class WorkbenchCli
             : formalizationRows.Any(r => Convert.ToString(r[0]) == "approved") ? "stale"
             : formalizationRows.Any(r => Convert.ToString(r[0]) == "rejected") ? "rejected"
             : "unapproved";
-        var stances = QueryAll(connection, "SELECT s.status,s.rel,s.target_revision_no,s.target_content_sha256,COALESCE(pv.verification_id,''),r.revoked_at,r.expires_at FROM sci_stance_edge_v1 s LEFT JOIN sci_passage_verification_v1 pv ON pv.verification_id=s.passage_verification_id LEFT JOIN sci_rights_record_v1 r ON r.rights_id=pv.rights_id WHERE s.target_kind='assertion' AND s.target_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId));
+        var stances = QueryAll(connection, "SELECT s.status,s.rel,s.target_revision_no,s.target_content_sha256,COALESCE(pv.verification_id,''),r.revoked_at,r.expires_at,COALESCE(json_extract(v.payload_json,'$.source_independence'),'unknown') FROM sci_stance_edge_v1 s JOIN sci_evidence_passage_v1 p ON p.passage_id=s.passage_id LEFT JOIN sci_work_version_v1 v ON v.version_id=p.work_version_id LEFT JOIN sci_passage_verification_v1 pv ON pv.verification_id=s.passage_verification_id LEFT JOIN sci_rights_record_v1 r ON r.rights_id=pv.rights_id WHERE s.target_kind='assertion' AND s.target_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId));
         var literature = "unknown";
         if (stances.Any(s => Convert.ToString(s[0]) == "stale" || s[5] is not DBNull || (s[6] is not DBNull && DateTimeOffset.TryParse(Convert.ToString(s[6]), out var expires) && expires <= DateTimeOffset.UtcNow)))
         {
@@ -541,8 +586,9 @@ public static partial class WorkbenchCli
         else
         {
             var verified = stances.Where(s => Convert.ToString(s[0]) == "verified" && s[1] is not DBNull && Convert.ToString(s[2]) == Convert.ToString(QuerySingle(connection, "SELECT current_revision FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId))?[0]) && Convert.ToString(s[3]) == currentHash).ToList();
-            var supports = verified.Any(s => Convert.ToString(s[1]) == "supports");
-            var refutes = verified.Any(s => Convert.ToString(s[1]) == "refutes");
+            var independent = verified.Where(s => Convert.ToString(s[7]) == "independent").ToList();
+            var supports = independent.Any(s => Convert.ToString(s[1]) == "supports");
+            var refutes = independent.Any(s => Convert.ToString(s[1]) == "refutes");
             literature = supports && refutes ? "conflicting" : supports ? "supported" : refutes ? "refuted" : "unknown";
             if (supports && refutes && !stale.Contains("literature_conflict")) stale.Add("literature_conflict");
         }
@@ -553,6 +599,7 @@ public static partial class WorkbenchCli
             ["assumption_axis"] = underAssumptions ? "under_assumptions_or_assumption_record" : "unconditional",
             ["formalization_axis"] = formalization,
             ["literature_axis"] = literature,
+            ["literature_source_independence"] = stances.Any(s => Convert.ToString(s[7]) == "independent") ? "independent" : stances.Any(s => Convert.ToString(s[7]) is "self_authored" or "unknown") ? "self_authored_or_unknown" : "none",
             ["empirical_axis"] = "not_tested",
             ["stale_flags"] = stale,
             ["truth_claimed"] = false
@@ -627,6 +674,19 @@ public static partial class WorkbenchCli
             throw new ArgumentException("work not found: " + work);
         var payload = options.GetValueOrDefault("payload") ?? "{}";
         EnsureJson(payload, "--payload");
+        var sourceIndependence = options.GetValueOrDefault("source-independence");
+        if (!string.IsNullOrWhiteSpace(sourceIndependence))
+        {
+            if (sourceIndependence is not ("independent" or "self_authored" or "unknown"))
+                throw new ArgumentException("--source-independence must be independent|self_authored|unknown");
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                throw new ArgumentException("--payload must be a JSON object when --source-independence is supplied");
+            var merged = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(payload) ?? new Dictionary<string, JsonElement>();
+            using var fieldDoc = JsonDocument.Parse(JsonSerializer.Serialize(sourceIndependence));
+            merged["source_independence"] = fieldDoc.RootElement.Clone();
+            payload = JsonSerializer.Serialize(merged);
+        }
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -652,7 +712,7 @@ public static partial class WorkbenchCli
         LogV1Row(connection, transaction, "sci_work_version_v1", "version_id", id);
         LogEvent(connection, "sci.version.added", JsonSerializer.Serialize(new { id, work, openalex = options.GetValueOrDefault("openalex") }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, version_id = id, work_id = work, openalex_work_id = options.GetValueOrDefault("openalex") });
+        WriteJson(new { ok = true, version_id = id, work_id = work, openalex_work_id = options.GetValueOrDefault("openalex"), source_independence = sourceIndependence ?? "unknown" });
         return 0;
     }
 
@@ -701,8 +761,12 @@ public static partial class WorkbenchCli
         var versionWork = QuerySingle(connection, "SELECT work_id FROM sci_work_version_v1 WHERE version_id=@id", cmd => cmd.Parameters.AddWithValue("@id", version));
         if (versionWork is null) throw new ArgumentException("version not found: " + version);
         if (!string.Equals(Convert.ToString(versionWork[0]), work, StringComparison.Ordinal)) throw new ArgumentException("version does not belong to work");
-        var snapshot = options.GetValueOrDefault("snapshot") ?? throw new ArgumentException("--snapshot is required for V1 evidence passages");
-        if (Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
+        var snapshot = options.GetValueOrDefault("snapshot");
+        var sourceSha = options.GetValueOrDefault("source-sha");
+        if (string.IsNullOrWhiteSpace(snapshot) && string.IsNullOrWhiteSpace(sourceSha))
+            throw new ArgumentException("V1 evidence passage requires --snapshot or a local-source --source-sha");
+        if (!string.IsNullOrWhiteSpace(snapshot) &&
+            Scalar(connection, "SELECT COUNT(*) FROM sci_provider_snapshot_v1 WHERE snapshot_id=@id", cmd => cmd.Parameters.AddWithValue("@id", snapshot)) == 0)
             throw new ArgumentException("snapshot not found: " + snapshot);
         var locator = options.GetValueOrDefault("locator-json") ?? throw new ArgumentException("--locator-json is required");
         EnsureNonEmptyJsonContainer(locator, "--locator-json");
@@ -710,7 +774,6 @@ public static partial class WorkbenchCli
         var quoteNorm = RequireNonEmptyText(options.GetValueOrDefault("quote-norm") ?? quoteOriginal, "--quote-norm");
         var quoteKind = options.GetValueOrDefault("quote-kind") ?? "verbatim";
         if (!QuoteKindsV1.Contains(quoteKind)) throw new ArgumentException("invalid quote-kind");
-        var sourceSha = options.GetValueOrDefault("source-sha");
         if (!string.IsNullOrWhiteSpace(sourceSha) && !IsSha256Hex(sourceSha)) throw new ArgumentException("--source-sha must be a 64-hex SHA-256 digest");
         var access = options.GetValueOrDefault("access-level") ?? "fragment_read";
         if (!AccessLevelsV1.Contains(access)) throw new ArgumentException("invalid access-level");
@@ -737,7 +800,7 @@ public static partial class WorkbenchCli
         LogV1Row(connection, transaction, "sci_evidence_passage_v1", "passage_id", id);
         LogEvent(connection, "sci.passage.added", JsonSerializer.Serialize(new { id, work, version }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, passage_id = id, work_id = work, work_version_id = version, review_status = "candidate" });
+        WriteJson(new { ok = true, passage_id = id, work_id = work, work_version_id = version, snapshot_id = snapshot, source_sha256 = sourceSha, review_status = "candidate" });
         return 0;
     }
 

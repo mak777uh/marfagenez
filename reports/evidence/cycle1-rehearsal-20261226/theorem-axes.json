@@ -1,0 +1,84 @@
+{
+  "concept": null,
+  "assertion": {
+    "assertion_id": "rehearsal-theorem-zero",
+    "kind": "theorem",
+    "statement": "For every natural number n, n + 0 = n.",
+    "context_json": "{\"scope\":\"natural numbers; constructive identity\",\"source\":\"owner-authored rehearsal theorem\"}",
+    "lifecycle": "active",
+    "current_revision": 1
+  },
+  "assertion_axes": {
+    "admission_status": "admitted",
+    "formal_axis": "lean_checked",
+    "assumption_axis": "unconditional",
+    "formalization_axis": "approved",
+    "literature_axis": "stale",
+    "literature_source_independence": "self_authored_or_unknown",
+    "empirical_axis": "not_tested",
+    "stale_flags": [
+      "literature_or_rights_stale"
+    ],
+    "truth_claimed": false
+  },
+  "definitions": [],
+  "revisions": [
+    {
+      "revision_id": "rehearsal-theorem-zero-r1",
+      "revision_no": 1,
+      "statement": "For every natural number n, n + 0 = n.",
+      "content_sha256": "71dd2434e7df16ff83250607386f6ad5891c9dc83e6b41ea9cfd081e7e07f13e",
+      "created_at": "2026-12-26T12:49:09.1333110+00:00"
+    }
+  ],
+  "proofs": [
+    {
+      "proof_id": "rehearsal-proof-zero",
+      "target_assertion_id": "rehearsal-theorem-zero",
+      "proof_link": "proves",
+      "evidence_kind": "lean",
+      "status": "checked",
+      "toolchain": "4.35.0",
+      "axioms_json": "[]",
+      "mathlib_rev": {},
+      "checker_kind": "lean",
+      "axiom_waiver_json": "null",
+      "target_revision_no": 1,
+      "target_content_sha256": "71dd2434e7df16ff83250607386f6ad5891c9dc83e6b41ea9cfd081e7e07f13e",
+      "core_only": 1
+    }
+  ],
+  "verifications": [
+    {
+      "artifact_sha256": "9e0e539877e407fd4be581a531bc7ff3d8f4cdf729dd4252aeaad5c0ebd11160",
+      "proof_id": "rehearsal-proof-zero",
+      "target_revision_no": 1,
+      "target_content_sha256": "71dd2434e7df16ff83250607386f6ad5891c9dc83e6b41ea9cfd081e7e07f13e",
+      "module": "ZeroAxiom",
+      "declaration": "zero_axiom_nat_add_zero",
+      "source_sha256": "d769aab1be193d0eca678fce3452085057ec13b02d46a753d6e7db8a50987af5",
+      "manifest_sha256": "dd4dc4e29c90a0ee953f477e2970c3da34b954226a5eaade9988bf4f3459f914",
+      "toolchain": "4.35.0",
+      "core_only": 1,
+      "axioms_json": "[]",
+      "exit_code": 0,
+      "recheck_exit_code": 0,
+      "verified_at": "2026-12-26T12:49:14.5934891+00:00"
+    }
+  ],
+  "acceptances": [
+    {
+      "acceptance_id": "acc-be0ff49fa1e1",
+      "object_kind": "assertion",
+      "object_id": "rehearsal-theorem-zero",
+      "actor": "cab-main",
+      "rationale": "zero-axiom Lean proof checked and formalization approved",
+      "accepted_at": "2026-12-26T12:49:15.3842930+00:00",
+      "revision_no": 1,
+      "content_sha256": "71dd2434e7df16ff83250607386f6ad5891c9dc83e6b41ea9cfd081e7e07f13e",
+      "revoked_at": {},
+      "verification_sha256": "9e0e539877e407fd4be581a531bc7ff3d8f4cdf729dd4252aeaad5c0ebd11160"
+    }
+  ],
+  "truth_claimed": false
+}

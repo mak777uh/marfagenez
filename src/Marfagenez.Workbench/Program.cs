@@ -405,9 +405,10 @@ public static partial class WorkbenchCli
             "export-md" => GoalExportCommand(connection, options),
             "reorder" => GoalReorder(connection, args.Skip(1).ToList(), options),
             "done" => GoalSetStatus(connection, args.Skip(1).ToList(), "done", options),
-            "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null, options),
-            "remap-deps" => GoalRemapDeps(connection, args.Skip(1).ToList(), options),
-            _ => Unknown("goal " + args[0])
+                "set-status" => GoalSetStatus(connection, args.Skip(1).ToList(), null, options),
+                "remap-deps" => GoalRemapDeps(connection, args.Skip(1).ToList(), options),
+                "update" => GoalUpdate(connection, args.Skip(1).ToList(), options),
+                _ => Unknown("goal " + args[0])
         };
     }
 
@@ -584,6 +585,36 @@ public static partial class WorkbenchCli
         LogEvent(connection, "goal.deps.remapped", JsonSerializer.Serialize(new { id, deps }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, id, deps });
+        return 0;
+    }
+
+    private static int GoalUpdate(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: goal update <id> [--title TEXT] [--source TEXT] [--type TYPE]");
+        RequireMainActor(connection, options);
+        var id = args[0];
+        var existing = QuerySingle(connection, "SELECT title,type,source FROM goal WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", id))
+            ?? throw new ArgumentException("goal not found: " + id);
+        var title = options.TryGetValue("title", out var newTitle) ? RequireNonEmptyText(newTitle, "--title") : Convert.ToString(existing[0]);
+        var type = options.TryGetValue("type", out var newType) ? RequireNonEmptyText(newType, "--type") : Convert.ToString(existing[1]);
+        var source = options.TryGetValue("source", out var newSource) ? RequireNonEmptyText(newSource, "--source") : existing[2] as string;
+        if (!options.ContainsKey("title") && !options.ContainsKey("type") && !options.ContainsKey("source"))
+            throw new ArgumentException("goal update requires at least one of --title, --source, --type");
+        using var transaction = BeginWrite(connection);
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = transaction;
+            cmd.CommandText = "UPDATE goal SET title=@title, type=@type, source=@source, updated_at=@now WHERE id=@id";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@title", title!);
+            cmd.Parameters.AddWithValue("@type", type!);
+            cmd.Parameters.AddWithValue("@source", (object?)source ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@now", Now());
+            cmd.ExecuteNonQuery();
+        }
+        LogEvent(connection, "goal.updated", JsonSerializer.Serialize(new { id, title, type, source }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, id, title, type, source });
         return 0;
     }
 

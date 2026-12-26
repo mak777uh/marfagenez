@@ -1,0 +1,115 @@
+{
+  "ok": true,
+  "status": "warn",
+  "db": "C:\\MarfagenezData\\cycle1-rehearsal-20261226-f\\workbench.db",
+  "schema_version": 20,
+  "event_count": 128,
+  "event_seq": 128,
+  "event_hash_chain_valid": true,
+  "open_goals": [
+    {
+      "id": "g-sci-graph-dod",
+      "title": "Freeze minimal Graph V1 scientific DoD",
+      "status": "open",
+      "priority": 10
+    },
+    {
+      "id": "g-cycle1-rehearsal",
+      "title": "Cycle-1 rehearsal: constructive identity and source-supported theorem",
+      "status": "open",
+      "priority": 10
+    },
+    {
+      "id": "g-sci-mathgraph-migrate",
+      "title": "MathGraph V1 migration pilot: 20 archived claims with provenance",
+      "status": "open",
+      "priority": 20
+    },
+    {
+      "id": "g-sci-stance-rights",
+      "title": "Publication-Evidence Graph rights-verified stance pilot",
+      "status": "open",
+      "priority": 30
+    },
+    {
+      "id": "g-eval-coding-continuity",
+      "title": "Run scored coding-continuity benchmark per preregistration",
+      "status": "open",
+      "priority": 40
+    }
+  ],
+  "work_counts": {
+    "done": 3
+  },
+  "submitted_work": [],
+  "unacked_messages": 0,
+  "pending_audit_blocks": 0,
+  "audit_followup_missing": 0,
+  "object_links": 0,
+  "dangling_object_links": 0,
+  "artifacts": 3,
+  "missing_artifacts": 0,
+  "orphan_cas_files": 0,
+  "last_backup_at": "2026-12-26T08:02:54.5905031+00:00",
+  "backup_dir": "C:\\MarfagenezData\\backups\\20261226-after-v20-hardening",
+  "backup_age_hours": 4.77,
+  "oldest_open_goal_age_hours": 6,
+  "freshness_counts": {},
+  "non_current_freshness": [],
+  "v1_scientific_status": {
+    "truth_claimed": false,
+    "labels_note": "Admission is organizational only; formal proof, formalization review, literature support and empirical reproduction are separate axes. active/admitted is never truth.",
+    "assertions_total": 2,
+    "assertions_accepted_current": 2,
+    "assertions_admitted_stale": 0,
+    "assertions_candidate_or_unadmitted": 0,
+    "proofs_checked_current": 1,
+    "proofs_checked_stale": 0,
+    "stances_verified_current": 0,
+    "stances_stale": 1,
+    "rights_revoked": 1,
+    "rights_expired": 0,
+    "retractions": 0,
+    "corrections": 0,
+    "withdrawals": 0,
+    "active_conflicts": [],
+    "objects_requiring_review": [
+      {
+        "object_kind": "stance",
+        "object_id": "rehearsal-stance-1",
+        "reason": "stance_or_rights_not_current"
+      }
+    ],
+    "objects_requiring_review_total": 1,
+    "legacy_note": "Legacy conflicts/freshness sections (object_link/freshness_state) are V0 projections distinct from this V1 scientific status"
+  },
+  "unmet_goal_dependencies": [
+    {
+      "goal_id": "g-sci-mathgraph-migrate",
+      "blocked_by": [
+        {
+          "id": "g-sci-graph-dod",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "goal_id": "g-sci-stance-rights",
+      "blocked_by": [
+        {
+          "id": "g-sci-graph-dod",
+          "status": "open"
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "2 open goals have unmet dependencies",
+    "1 V1 scientific objects require review"
+  ],
+  "notes": [
+    "backup_state records the last backup command; health derives backup age from it",
+    "freshness_state is a manual check/list contract; automatic proof/provider invalidation is deferred and not implemented",
+    "system brief is derived from the current SQLite DB"
+  ]
+}

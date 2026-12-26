@@ -1,0 +1,3 @@
+Cycle-1 rehearsal note (owner-authored; CC0-1.0; disposable staging text)
+The identity n + 0 = n holds constructively for every natural number n by definitional reduction.
+This note is not an external publication and is used only for the staging canary rehearsal.

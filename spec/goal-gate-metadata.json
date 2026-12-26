@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "queue_plan": "spec/SCIENTIFIC-CONTOUR-CONTINUATION-QUEUE.md rev4",
+  "goals": {
+    "g-sci-p0-canary-blockers": {
+      "trigger_deps": [],
+      "priority": 10,
+      "blocking_for_canary": true
+    },
+    "g-sci-canary-cycle-1": {
+      "trigger_deps": ["g-sci-p0-canary-blockers"],
+      "priority": 12,
+      "mode": "staging",
+      "requires_decisions": ["owner-source-approval:input_hash"],
+      "forbidden_patterns": ["trigger\\s*=\\s*g-sci-p1-hardening", "math\\+literature\\+lab chain"]
+    },
+    "g-sci-independent-review": {
+      "trigger_deps": ["g-sci-canary-cycle-1"],
+      "priority": 13,
+      "mode": "review",
+      "requires_decisions": ["review-accept:evidence_hash"]
+    },
+    "g-sci-main-launch": {
+      "trigger_deps": ["g-sci-independent-review"],
+      "priority": 14,
+      "mode": "launch",
+      "requires_decisions": ["owner-source-approval:input_hash", "review-accept:evidence_hash", "owner-launch-approval:evidence_hash"],
+      "forbidden_patterns": ["and DoD sign-off"]
+    },
+    "g-sci-graph-dod": {
+      "trigger_deps": ["g-sci-main-launch"],
+      "priority": 15,
+      "closes_after": ["launch-closeout", "owner-signoff"]
+    },
+    "g-sci-p1-hardening": {
+      "trigger_deps": [],
+      "priority": 16,
+      "blocking_for_canary": false
+    },
+    "g-sci-mathgraph-migrate": {
+      "trigger_deps": ["g-sci-graph-dod"],
+      "priority": 20
+    },
+    "g-sci-stance-rights": {
+      "trigger_deps": ["g-sci-graph-dod"],
+      "priority": 30
+    },
+    "g-eval-coding-continuity": {
+      "trigger_deps": [],
+      "priority": 40,
+      "blocking_for_canary": false,
+      "separate_evaluation": true
+    }
+  }
+}

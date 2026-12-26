@@ -1,0 +1,21 @@
+{
+  "input_hash": "d02b276c17c3c652cd950866bc0195ac54d3d9bb73731118296e56d30a987a50",
+  "input_manifest": "input-manifest.json",
+  "files": {
+    "staging-graph-digest.json": "8340dd476f8f4bcba64415e4cdb2d12c7a47b23909d0a00b0c16377c17c61296",
+    "input-manifest.json": "d02b276c17c3c652cd950866bc0195ac54d3d9bb73731118296e56d30a987a50",
+    "event-validate.json": "9b4bd0574d73a868502eff50f342fe70de3c58e239c045ac9857b52bba446cd2",
+    "cas/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cas/df8a93ada3c5f87ccfd63d60ac104730440d3cf84f827c18a13101047079e65f": "df8a93ada3c5f87ccfd63d60ac104730440d3cf84f827c18a13101047079e65f",
+    "sources/rehearsal-note.txt": "47d283eda3a876218d02bd5c3245e9ca0c21fa072b2f1c63a2147423ff2b0696",
+    "cas/9e0e539877e407fd4be581a531bc7ff3d8f4cdf729dd4252aeaad5c0ebd11160": "9e0e539877e407fd4be581a531bc7ff3d8f4cdf729dd4252aeaad5c0ebd11160",
+    "theorem-axes.json": "63601c4592e0b6bb4f7e26109179a45a40ef42b771f5bb2967adfa442d0e3b8f",
+    "health.json": "8b3fa8b59e66e903deb21660b6513a6481cf51d2dcf2fa4615c0aba8ac3691cd",
+    "rehearsal.db": "b59d39aa91c0c6d5c0cbf692771e75b127881d7bb1f7296ab05108c48ef61ff6"
+  },
+  "schema_version": 20,
+  "toolchain": "4.35.0",
+  "head_commit": "e0b56d0f5a6b1b9581980a5fe05dfb823cab0282",
+  "exe_sha256": "49b3aec3b03c0ac6c92c8ef8d35c49d17467ef18694e47a24b9ec9b924ca7bb5",
+  "created_at_utc": "2026-12-26T12:49:26.1277831Z"
+}

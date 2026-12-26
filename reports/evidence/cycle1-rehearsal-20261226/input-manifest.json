@@ -1,0 +1,21 @@
+{
+  "schema_version": 20,
+  "toolchain": "4.35.0",
+  "head_commit": "e0b56d0f5a6b1b9581980a5fe05dfb823cab0282",
+  "exe_sha256": "49b3aec3b03c0ac6c92c8ef8d35c49d17467ef18694e47a24b9ec9b924ca7bb5",
+  "source_file": "sources/rehearsal-note.txt",
+  "source_sha256": "47d283eda3a876218d02bd5c3245e9ca0c21fa072b2f1c63a2147423ff2b0696",
+  "zero_source_sha256": "d769aab1be193d0eca678fce3452085057ec13b02d46a753d6e7db8a50987af5",
+  "zero_manifest_sha256": "dd4dc4e29c90a0ee953f477e2970c3da34b954226a5eaade9988bf4f3459f914",
+  "object_ids": {
+    "concept": "rehearsal-natural-identity",
+    "definition": "rehearsal-definition",
+    "theorem": "rehearsal-theorem-zero",
+    "proof": "rehearsal-proof-zero",
+    "formalization": "rehearsal-formal-zero",
+    "work": "rehearsal-work-1",
+    "version": "rehearsal-version-1",
+    "passage": "rehearsal-passage-1",
+    "stance": "rehearsal-stance-1"
+  }
+}
