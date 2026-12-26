@@ -30,11 +30,36 @@ public static partial class WorkbenchCli
         return args[0] switch
         {
             "add" => KnowledgeNoteAdd(connection, args.Skip(1).ToList(), options),
+            "classify" => KnowledgeNoteClassify(connection, args.Skip(1).ToList(), options),
             "revise" => KnowledgeNoteRevise(connection, args.Skip(1).ToList(), options),
             "show" => KnowledgeNoteShow(connection, args.Skip(1).ToList()),
             "list" => KnowledgeNoteList(connection, options),
-            _ => throw new ArgumentException("usage: knowledge note add|revise|show|list ...")
+            _ => throw new ArgumentException("usage: knowledge note add|classify|revise|show|list ...")
         };
+    }
+
+    private static int KnowledgeNoteClassify(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 1) throw new ArgumentException("usage: knowledge note classify <note-id> [--goal-level L1|L2|L3|L4] [--novelty low|medium|high] [--testability low|medium|high] [--cost low|medium|high]");
+        var noteId = args[0];
+        RequireV1Actor(connection, options, "main", "mathematician", "literature", "lab", "worker");
+        var row = QuerySingle(connection, "SELECT goal_level FROM knowledge_note_v1 WHERE note_id=@id", cmd => cmd.Parameters.AddWithValue("@id", noteId))
+            ?? throw new ArgumentException("note not found: " + noteId);
+        var currentGoal = row[0] is DBNull ? null : Convert.ToString(row[0]);
+        var goalLevel = options.ContainsKey("goal-level") ? NormalizeGoalLevel(options.GetValueOrDefault("goal-level")) : currentGoal ?? "unclassified";
+        var links = Convert.ToInt32(Scalar(connection, "SELECT COUNT(*) FROM knowledge_link_v1 WHERE (src_kind='note' AND src_id=@id) OR (dst_kind='note' AND dst_id=@id)", cmd => cmd.Parameters.AddWithValue("@id", noteId)));
+        var significance = ComputeKnowledgeSignificance(goalLevel, options.GetValueOrDefault("novelty") ?? "medium", options.GetValueOrDefault("testability") ?? "medium", options.GetValueOrDefault("cost") ?? "medium", links);
+        object storedLevel = goalLevel == "unclassified" ? DBNull.Value : goalLevel;
+        using var transaction = BeginWrite(connection);
+        V1Exec(connection, transaction, "UPDATE knowledge_note_v1 SET goal_level=@level, significance_score=@score, significance_json=@sig, updated_at=@now WHERE note_id=@id", cmd =>
+        {
+            cmd.Parameters.AddWithValue("@level", storedLevel); cmd.Parameters.AddWithValue("@score", significance.Score); cmd.Parameters.AddWithValue("@sig", JsonSerializer.Serialize(significance.Explanation)); cmd.Parameters.AddWithValue("@now", Now()); cmd.Parameters.AddWithValue("@id", noteId);
+        });
+        LogV1Row(connection, transaction, "knowledge_note_v1", "note_id", noteId);
+        LogEvent(connection, "knowledge.note.classified", JsonSerializer.Serialize(new { note_id = noteId, goal_level = goalLevel, significance_score = significance.Score }), transaction);
+        transaction.Commit();
+        WriteJson(new { ok = true, note_id = noteId, goal_level = goalLevel == "unclassified" ? null : goalLevel, significance_score = significance.Score, significance = significance.Explanation });
+        return 0;
     }
 
     private static int KnowledgeNoteAdd(SqliteConnection connection, List<string> args, Dictionary<string, string> options)

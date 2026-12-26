@@ -51,7 +51,8 @@ public static partial class WorkbenchCli
             .ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToInt64(r[1]));
         var submitted = QueryAll(connection, "SELECT id,title,role,owner_cabinet,result_ref FROM work_item WHERE status='submitted' ORDER BY created_at", null)
             .Select(r => new Dictionary<string, object?> { ["id"] = r[0], ["title"] = r[1], ["role"] = r[2], ["owner_cabinet"] = r[3], ["result_ref"] = r[4] }).ToList();
-        var unacked = Scalar(connection, "SELECT COUNT(*) FROM message WHERE acked_at IS NULL");
+        var unacked = Scalar(connection, "SELECT COUNT(*) FROM message WHERE acked_at IS NULL AND recipient <> 'cab-lab'");
+        var externalHandoffMessages = Scalar(connection, "SELECT COUNT(*) FROM message WHERE acked_at IS NULL AND recipient = 'cab-lab'");
         var pendingAudit = Scalar(connection, "SELECT COUNT(*) FROM audit_block b LEFT JOIN disposition d ON d.block_id=b.id WHERE d.block_id IS NULL");
         var missingFollowup = QueryAll(connection, "SELECT d.block_id,d.verdict,d.followup_kind,d.followup_ref,d.followup_owner,d.revisit_condition FROM disposition d JOIN audit_block b ON b.id=d.block_id WHERE d.verdict IN ('accept','modify','defer')", null)
             .Count(r => Convert.ToString(r[1]) == "defer"
@@ -129,6 +130,7 @@ public static partial class WorkbenchCli
             ["work_counts"] = workCounts,
             ["submitted_work"] = submitted,
             ["unacked_messages"] = unacked,
+            ["external_handoff_messages"] = externalHandoffMessages,
             ["pending_audit_blocks"] = pendingAudit,
             ["audit_followup_missing"] = missingFollowup,
             ["object_links"] = linkCount,
@@ -164,6 +166,7 @@ public static partial class WorkbenchCli
         builder.AppendLine($"- **События:** {health["event_count"]}, seq={health["event_seq"]}, chain valid={health["event_hash_chain_valid"]}");
         builder.AppendLine($"- **Work:** `{System.Text.Json.JsonSerializer.Serialize(health["work_counts"])}`");
         builder.AppendLine($"- **Сообщения без ack:** {health["unacked_messages"]}");
+        builder.AppendLine($"- **Внешние lab handoff-сообщения (cab-lab):** {health["external_handoff_messages"]}");
         builder.AppendLine($"- **Audit blocks без disposition:** {health["pending_audit_blocks"]}; follow-up missing: {health["audit_followup_missing"]}");
         builder.AppendLine($"- **Object links:** {health["object_links"]}; dangling: {health["dangling_object_links"]}");
         builder.AppendLine($"- **Artifacts:** {health["artifacts"]}; missing in CAS: {health["missing_artifacts"]}");
