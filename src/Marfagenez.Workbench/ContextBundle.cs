@@ -66,34 +66,6 @@ public static partial class WorkbenchCli
             .Select(r => new { audit_id = r[0], pending_blocks = r[1] }).ToList();
         var eventsSince = afterCursor is null ? null : QueryAll(connection, "SELECT seq,type,payload,created_at FROM event WHERE seq>@after ORDER BY seq LIMIT 50", cmd => cmd.Parameters.AddWithValue("@after", afterCursor.Value))
             .Select(r => new { seq = r[0], type = r[1], payload = r[2], created_at = r[3] }).ToList();
-        var sectionMeta = new Dictionary<string, object?>
-        {
-            ["inbox_unacked"] = new { returned_count = inbox.Count, total_count = inboxTotal, has_more = inboxTotal > inbox.Count },
-            ["checkpoints"] = new { returned_count = checkpoints.Count, total_count = checkpointsTotal, has_more = checkpointsTotal > checkpoints.Count },
-            ["decisions"] = new { returned_count = decisions.Count, total_count = decisionsTotal, has_more = decisionsTotal > decisions.Count },
-            ["accepted_results"] = new { returned_count = acceptedResults.Count, total_count = acceptedTotal, has_more = acceptedTotal > acceptedResults.Count }
-        };
-        var truncatedSections = new List<string>();
-        foreach (var pair in sectionMeta)
-        {
-            if (pair.Value is null) continue;
-            var more = pair.Key switch
-            {
-                "inbox_unacked" => inboxTotal > inbox.Count,
-                "checkpoints" => checkpointsTotal > checkpoints.Count,
-                "decisions" => decisionsTotal > decisions.Count,
-                _ => acceptedTotal > acceptedResults.Count
-            };
-            if (more) truncatedSections.Add(pair.Key);
-        }
-        long? nextEventCursor = null;
-        if (afterCursor is not null)
-        {
-            var eventCount = eventsSince?.Count ?? 0;
-            nextEventCursor = eventCount > 0 ? Convert.ToInt64(eventsSince![^1].seq) : afterCursor;
-            sectionMeta["events_since"] = new { returned_count = eventCount, total_count = eventsTotal, has_more = eventsTotal > eventCount, next_cursor = nextEventCursor };
-            if (eventsTotal > eventCount) truncatedSections.Add("events_since");
-        }
         var sections = new List<(string Name, string Tier, object? Content)>
         {
             ("identity", "T0", new { bundle_version = 1, cabinet_id = cabinet, role, event_cursor = cursor }),
@@ -132,6 +104,28 @@ public static partial class WorkbenchCli
             selected[section.Name] = section.Content;
             used += tokens;
         }
+        var eventCount = eventsSince?.Count ?? 0;
+        var nextEventCursor = !selected.ContainsKey("events_since") ? null : eventCount > 0 ? Convert.ToInt64(eventsSince![^1].seq) : afterCursor;
+        var inboxReturned = selected.ContainsKey("inbox_unacked") ? inbox.Count : 0;
+        var checkpointsReturned = selected.ContainsKey("checkpoints") ? checkpoints.Count : 0;
+        var decisionsReturned = selected.ContainsKey("decisions") ? decisions.Count : 0;
+        var acceptedReturned = selected.ContainsKey("accepted_results") ? acceptedResults.Count : 0;
+        var eventsReturned = selected.ContainsKey("events_since") ? eventCount : 0;
+        var sectionMeta = new Dictionary<string, object?>
+        {
+            ["inbox_unacked"] = new { returned_count = inboxReturned, total_count = inboxTotal, has_more = inboxTotal > inboxReturned },
+            ["checkpoints"] = new { returned_count = checkpointsReturned, total_count = checkpointsTotal, has_more = checkpointsTotal > checkpointsReturned },
+            ["decisions"] = new { returned_count = decisionsReturned, total_count = decisionsTotal, has_more = decisionsTotal > decisionsReturned },
+            ["accepted_results"] = new { returned_count = acceptedReturned, total_count = acceptedTotal, has_more = acceptedTotal > acceptedReturned }
+        };
+        if (afterCursor is not null)
+            sectionMeta["events_since"] = new { returned_count = eventsReturned, total_count = eventsTotal, has_more = eventsTotal > eventsReturned, next_cursor = nextEventCursor };
+        var truncatedSections = new List<string>();
+        if (selected.ContainsKey("inbox_unacked") && inboxTotal > inboxReturned) truncatedSections.Add("inbox_unacked");
+        if (selected.ContainsKey("checkpoints") && checkpointsTotal > checkpointsReturned) truncatedSections.Add("checkpoints");
+        if (selected.ContainsKey("decisions") && decisionsTotal > decisionsReturned) truncatedSections.Add("decisions");
+        if (selected.ContainsKey("accepted_results") && acceptedTotal > acceptedReturned) truncatedSections.Add("accepted_results");
+        if (selected.ContainsKey("events_since") && eventsTotal > eventsReturned) truncatedSections.Add("events_since");
         var payload = new Dictionary<string, object?>
         {
             ["ok"] = true,

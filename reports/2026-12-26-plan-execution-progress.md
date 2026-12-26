@@ -53,8 +53,15 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 
 ## Round 75 updates
 
-- Added Workbench regressions for formalization self-review rejection, axiom witness policy, goal remap cycle/update, runner reserved env rejection, real env/seeds application through cmd.exe, and output-limit fail-closed. Workbench suite now **272 PASS**; full `run.ps1 verify` exit 0: **272+60+85=418 PASS**, 238 broker + 15 MCP + 111 ACP.
+- Added Workbench regressions for formalization self-review rejection, axiom witness policy, goal remap cycle/update, runner reserved env rejection, real env/seeds application through cmd.exe, and output-limit fail-closed. Workbench suite now **272 PASS**; full `run.ps1 verify` exit 0: **272+60+85=420 PASS**, 238 broker + 15 MCP + 111 ACP.
 - Added `scripts/verify-environment-manifest.ps1` and wired it into fast verify; refreshed manifest records Lean 4.35.0, Mathlib pin 56a005..., and confirmed CI run 51794625074 snapshot.
 - Added `run.ps1 verify-full`: ran successfully end-to-end: fast verify + real Lean proof checker export/replay + Mathlib pilot smoke (F-018, F-013, BirthDeath, refutations, geom-median, p-star; all PASS).
 - Remaining before final report: streaming audit of ProofVerifier/ArtifactReplay/ArtifactCommand, optional Job Object for LabRunner, health warning for unmet goal dependencies, optional CI verify-full workflow, docs final alignment and completion report.
+
+
+
+## Round 76 self-audit and full role E2E
+
+- Self-audit found/fixed: ContextBundle section_meta now reflects actual selected/delivered sections (omitted limited section returns_count=0, has_more honest) and next_event_cursor null if events omitted; goal remap-deps requires explicit --deps option; ArtifactPut re-hashes temp copy to reject mutation during copy; stance review checks rights still current for the selected passage verification. Regression tests: Workbench **275 PASS**.
+- Added `scripts/smoke-role-e2e.ps1` — all-role end-to-end synthetic scenario with real roles via `--cabinet`: Main goal/dependency/decision/review/accept/rights; Math real Lean def11 proof verify + formalization + typed proof result + axiom witness + self-review/cross-role denials; Literature fixture snapshot, bound rights, recorded line verification, passage/stance review, revoke/stale refresh idempotence, typed passage result; Lab resource/plan/governed cmd.exe run with env/seeds/input hash/typed run result; all four context bundles, event verify/validate/rebuild. **68 PASS**; run cleans its temp DB/CAS/workspaces in finally.
 

@@ -192,13 +192,14 @@ mzf math validate | mzf lit validate | mzf experiment validate
 - `--cabinet` actor: math mutations — mathematician/main, lit — literature/main, resource/experiment — lab/main; Main может любую роль.
 - Валидаторы math/lit/experiment проверяют инварианты; bad accepted edge, malformed import, unavailable GPU, big-run без optimization отклоняются.
 - `mzf capabilities` transports = `cli`, `mcp_stdio`; `acp`/`api` указаны только как future. `mzf mcp` реализует read-only tools (capabilities/bootstrap/context-bundle/goal list/work list/msg inbox/artifact list/event verify) и bound-cabinet mutating tools (work claim/heartbeat/finish/accept, msg send/ack, artifact put, checkpoint add).
-- Итог последнего среза (2026-12-25, раунд 42): 273 Workbench + 60 role scenario + 85 stress = 393 PASS; `run.ps1 verify` exit 0; реальный Lean checker check — PASS (`scripts/verify-proof-checker.ps1`); optional hardened profile — `scripts/verify-hardened.ps1`; актуальный closeout — [normal-contour-closeout.md](../reports/2026-12-25-normal-contour-closeout.md), ответ на аудит — [normal-contour-audit-response.md](../audits/2026-12-25-normal-contour-audit-response.md).
+- Итог последнего среза (2026-12-25, раунд 42): 275 Workbench + 60 role scenario + 85 stress = 393 PASS; `run.ps1 verify` exit 0; реальный Lean checker check — PASS (`scripts/verify-proof-checker.ps1`); optional hardened profile — `scripts/verify-hardened.ps1`; актуальный closeout — [normal-contour-closeout.md](../reports/2026-12-25-normal-contour-closeout.md), ответ на аудит — [normal-contour-audit-response.md](../audits/2026-12-25-normal-contour-audit-response.md).
 
 ## Recovery boundary (G2 closure)
 
 - `event rebuild --to <fresh-db>` rebuilds the **Graph V1 tables** from `graph.v1.row` and restores `object_registry`/`object_link` rows whose endpoints are V1 objects; it verifies integrity/FK/event chain and compares canonical digests.
 - Legacy positional row envelopes, missing/future `schema_version`, non-empty target and corrupt source chains fail closed. Additive schema changes are mapped by column name; there is no ambiguous positional upcast.
 - V0 workbench tables, non-V1 registry/links, search/cache/Markdown projections are **snapshot-only**: use `backup`/`restore` for full Workbench recovery. They are reported as skipped by `event rebuild`; `--require-full` exits 1 when such links exist. `event rebuild` must not be described as full-database recovery.
+
 
 
 

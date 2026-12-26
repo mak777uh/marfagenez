@@ -77,6 +77,9 @@ public static partial class WorkbenchCli
             passageVerificationId = verification is null ? null : Convert.ToString(verification[0]);
             if (string.IsNullOrWhiteSpace(passageVerificationId))
                 throw new InvalidOperationException("verified stance requires a successful passage verification record");
+            var verificationRights = QuerySingle(connection, "SELECT rights_id FROM sci_passage_verification_v1 WHERE verification_id=@id", cmd => cmd.Parameters.AddWithValue("@id", passageVerificationId))?[0] as string;
+            if (string.IsNullOrWhiteSpace(verificationRights) || !RightsCurrent(connection, verificationRights, DateTimeOffset.UtcNow))
+                throw new InvalidOperationException("verified stance requires current full_text/pdf rights for the passage verification");
         }
         using var transaction = BeginWrite(connection);
         V1Exec(connection, transaction, "UPDATE sci_stance_edge_v1 SET status=@status, reviewed_by=@reviewer, reviewed_at=@now, review_rationale=@rationale, passage_verification_id=@pv WHERE stance_id=@id",

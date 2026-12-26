@@ -543,7 +543,9 @@ public static partial class WorkbenchCli
         var id = args[0];
         if (Scalar(connection, "SELECT COUNT(*) FROM goal WHERE id=@id", cmd => cmd.Parameters.AddWithValue("@id", id)) == 0)
             throw new ArgumentException("goal not found: " + id);
-        var deps = (options.GetValueOrDefault("deps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToArray();
+        if (!options.TryGetValue("deps", out var rawDeps))
+            throw new ArgumentException("--deps is required (pass --deps '' to clear dependencies)");
+        var deps = rawDeps.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToArray();
         foreach (var dep in deps)
         {
             if (string.Equals(dep, id, StringComparison.Ordinal))
@@ -1278,6 +1280,9 @@ public static partial class WorkbenchCli
                     input.CopyTo(stream, 131072);
                     stream.Flush(flushToDisk: true);
                 }
+                var copiedSha = Sha256FileStreamed(temp);
+                if (!string.Equals(copiedSha, sha, StringComparison.Ordinal))
+                    throw new InvalidDataException("artifact file changed while copying to CAS; retry from a stable snapshot");
                 TestFailpoint("artifact_after_temp_before_move");
                 File.Move(temp, target, overwrite: true);
             }
