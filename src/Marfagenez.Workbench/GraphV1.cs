@@ -237,8 +237,8 @@ public static partial class WorkbenchCli
             if (!string.IsNullOrWhiteSpace(mathlibRev) && coreOnly)
                 throw new ArgumentException("--core-only cannot be combined with --mathlib-rev");
             if (!IsSha256Hex(sourceSha)) throw new ArgumentException("--source-sha must be a 64-character SHA-256 hex digest");
-            if (!string.IsNullOrWhiteSpace(mathlibRev) && !IsSha256Hex(manifestSha))
-                throw new ArgumentException("--manifest-sha must be a 64-character SHA-256 hex digest when using Mathlib");
+        if (!IsSha256Hex(manifestSha ?? ""))
+            throw new ArgumentException("--manifest-sha must be a 64-character SHA-256 hex digest for every Lean proof (including --core-only)");
             if (!IsNonVacuousJson(nonVacuityJson)) throw new ArgumentException("--non-vacuity must be a JSON object with a non-empty witness or example field");
             if (!WaiverAcceptable(waiverJson)) throw new ArgumentException("--axiom-waiver must be null or an object with non-empty actor, rationale and scope");
         }

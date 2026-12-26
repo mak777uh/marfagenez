@@ -89,6 +89,7 @@ public static partial class WorkbenchCli
             throw new InvalidOperationException($"manifest SHA-256 mismatch: expected {expectedManifestSha}, got {actualManifestSha}");
         if (!computedCoreOnly && string.IsNullOrWhiteSpace(mathlibRev))
             throw new InvalidOperationException("non-core proof requires mathlib_rev");
+        var manifestCanonicalJsonSha = Sha256(CanonicalJsonV1(File.ReadAllText(manifestPath)));
 
         var lake = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".elan", "bin", "lake.exe");
         if (!File.Exists(lake))
@@ -160,6 +161,7 @@ public static partial class WorkbenchCli
                 source_file = sourceRelative.Replace('\\', '/'),
                 source_sha256 = actualSourceSha,
                 manifest_sha256 = actualManifestSha,
+                manifest_canonical_json_sha256 = manifestCanonicalJsonSha,
                 toolchain_file = toolchainFileText,
                 toolchain = toolchain,
                 mathlib_rev = mathlibRev,
@@ -300,4 +302,3 @@ public static partial class WorkbenchCli
         catch (JsonException) { return null; }
     }
 }
-

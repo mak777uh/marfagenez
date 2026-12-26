@@ -1,0 +1,6 @@
+name = "ZeroAxiom"
+version = "0.1.0"
+defaultTargets = ["ZeroAxiom"]
+
+[[lean_lib]]
+name = "ZeroAxiom"

@@ -74,6 +74,34 @@ try {
     $replay = Invoke-Mzf @('event', 'replay', '--check', '--cabinet', 'cab-main')
     if ($replay.Output -notmatch '"ok":\s*true') { throw "event replay failed: $($replay.Output)" }
     Write-Host "[PASS] Real Lean proof checker: $($verify.Output)"
+
+    $zeroProject = Join-Path $RepoRoot 'pilots/zero-axiom-lean'
+    $zeroSourceSha = Get-CanonicalTextSha256 -Path (Join-Path $zeroProject 'ZeroAxiom.lean')
+    $zeroManifestSha = (Get-FileHash -LiteralPath (Join-Path $zeroProject 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+    Invoke-Mzf @('math', 'assertion', 'add', 'a-zero', '--kind', 'theorem', '--statement', 'Constructive identity: n + 0 = n', '--context', '{"scope":"zero-axiom constructive fixture"}') | Out-Null
+    Invoke-Mzf @('math', 'proof', 'add', 'p-zero', '--target', 'a-zero', '--kind', 'lean', '--status', 'unknown',
+        '--toolchain', '4.35.0', '--source-sha', $zeroSourceSha, '--command', 'lake build',
+        '--core-only', '--manifest-sha', $zeroManifestSha, '--non-vacuity', '{"witness":"zero-axiom-identity"}') | Out-Null
+    $zeroVerify = Invoke-Mzf @('math', 'proof', 'verify', 'p-zero', '--project', $zeroProject, '--source', 'ZeroAxiom.lean',
+        '--module', 'ZeroAxiom', '--declaration', 'zero_axiom_nat_add_zero')
+    if ($zeroVerify.Output -notmatch '"exit_code"\s*:\s*0' -or $zeroVerify.Output -notmatch '"recheck_exit_code"\s*:\s*0' -or $zeroVerify.Output -notmatch '"axioms"\s*:\s*\[\s*\]') {
+        throw "zero-axiom Lean checker did not confirm an empty axiom set: $($zeroVerify.Output)"
+    }
+    $zeroArtifactMatch = [regex]::Match($zeroVerify.Output, '"artifact_sha256"\s*:\s*"([0-9a-f]{64})"')
+    if (-not $zeroArtifactMatch.Success) { throw "zero-axiom Lean checker did not report artifact_sha256: $($zeroVerify.Output)" }
+    Invoke-Mzf @('math', 'formalization', 'add', 'f-zero', '--assertion', 'a-zero',
+        '--formal-statement', 'Zero-axiom constructive identity n + 0 = n', '--module', 'ZeroAxiom',
+        '--declaration', 'zero_axiom_nat_add_zero', '--mapping-kind', 'proves') | Out-Null
+    Invoke-Mzf @('math', 'formalization', 'review', 'f-zero', '--status', 'approved',
+        '--rationale', 'checked zero-axiom constructive binding', '--cabinet', 'cab-main') | Out-Null
+    $zeroAccept = Invoke-Mzf @('math', 'accept', 'assertion', 'a-zero', '--rationale', 'zero-axiom kernel verification accepted', '--cabinet', 'cab-main')
+    if ($zeroAccept.Output -notmatch '"verification_sha256"') {
+        $zeroShow = Invoke-Mzf @('math', 'v1', 'show', 'a-zero')
+        if ($zeroShow.Output -notmatch '"formal_axis":\s*"lean_checked"' -or $zeroShow.Output -notmatch '"assumption_axis":\s*"unconditional"') {
+            throw 'zero-axiom acceptance did not produce unconditional Lean-checked axes'
+        }
+    }
+    Write-Host "[PASS] Zero-axiom constructive Lean fixture: $($zeroVerify.Output)"
     if (-not [string]::IsNullOrWhiteSpace($ExportDir)) {
         $exportRoot = [IO.Path]::GetFullPath($ExportDir)
         New-Item -ItemType Directory -Path $exportRoot -Force | Out-Null
