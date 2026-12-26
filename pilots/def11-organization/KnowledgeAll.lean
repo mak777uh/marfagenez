@@ -10,3 +10,6 @@ import StochasticLineage
 import RafClosure
 import RafUnion
 import ReflectedMarkov
+import ReflectedBufferGeneral
+import RafMaximum
+import ReflectedMarkovMass

@@ -30,4 +30,10 @@ Medium.COT.RAF_unionAll
 Medium.COT.load_failure_three_steps_from_zero
 Medium.COT.load_zero_inflow_no_failure
 Medium.COT.load_positive_failure_probability
+Medium.COT.reflected_buffer_failure_general
+Medium.COT.reflected_buffer_no_failure_before_L
+Medium.COT.reflected_buffer_failure_positive
+Medium.COT.maxRAF_members_iff_allRAFUnion
+Medium.COT.maxRAF_unique_members
+Medium.COT.loadDist_mass
 Medium.COT.lineageDist_mass
