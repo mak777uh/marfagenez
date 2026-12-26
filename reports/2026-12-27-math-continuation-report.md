@@ -1,6 +1,6 @@
 # Math continuation report — 2026-12-27
 
-**Owner direction:** finish mathematics first; no new experiments/new lab requests; revisit old experiments before new ones; no MAVI/foreign research lane.
+**Owner direction:** finish mathematics first; no new experiments/new lab requests; revisit old experiments before new ones; no foreign research lane.
 
 ## 1. Old experiments reconciled
 
