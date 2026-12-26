@@ -24,7 +24,7 @@ var dataCiteFixture = Path.Combine(root, "datacite-fixture.json");
 File.WriteAllText(dataCiteFixture, "{\"data\":{\"attributes\":{\"titles\":[{\"title\":\"DataCite fixture work\"}],\"doi\":\"10.1000/datacite-test\",\"url\":\"https://example.org/work\",\"publicationYear\":2021,\"publisher\":\"Fixture Repository\"}}}");
 var verifyProject = Path.Combine(FindRepoRoot(), "pilots", "def11-organization");
 var verifySource = Path.Combine(verifyProject, "Organization.lean");
-var verifySourceSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(verifySource))).ToLowerInvariant();
+    var verifySourceSha = WorkbenchCli.CanonicalTextFileSha256(verifySource);
 var verifyManifestSha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(verifyProject, "lake-manifest.json")))).ToLowerInvariant();
 
 var passed = 0;

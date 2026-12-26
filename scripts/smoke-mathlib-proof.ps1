@@ -13,12 +13,13 @@ $env:MZF_PROOF_TIMEOUT_SECONDS = $TimeoutSeconds.ToString()
 $exe = Join-Path $RepoRoot 'src/Marfagenez.Workbench/bin/Release/net10.0/win-x64/Marfagenez.Workbench.exe'
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Workbench executable not found: $exe" }
 $project = Join-Path $RepoRoot 'pilots/f018-f013-lean'
+. (Join-Path $RepoRoot 'scripts/canonical-file-hash.ps1')
 $root = Join-Path ([IO.Path]::GetTempPath()) ('mzf-mathlib-proof-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root -Force | Out-Null
 $db = Join-Path $root 'mathlib.db'
 try {
-    $sourceShaChannel = (Get-FileHash -LiteralPath (Join-Path $project 'ChannelExponents.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
-    $sourceShaBirthDeath = (Get-FileHash -LiteralPath (Join-Path $project 'BirthDeath.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sourceShaChannel = Get-CanonicalTextSha256 -Path (Join-Path $project 'ChannelExponents.lean')
+    $sourceShaBirthDeath = Get-CanonicalTextSha256 -Path (Join-Path $project 'BirthDeath.lean')
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $project 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
     function Invoke-Mzf {
         param([string[]]$Arguments)

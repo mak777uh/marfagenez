@@ -60,7 +60,8 @@ try {
     Ok 'math concept' 'cab-math' @('math','concept','add','c-e2e','--label','E2E organization concept')
     Ok 'math assertion' 'cab-math' @('math','assertion','add','a-e2e','--kind','theorem','--statement','Synthetic E2E theorem linked to the organization pilot project','--context','{"scope":"organization pilot theorem"}')
     $pilot = Join-Path $RepoRoot 'pilots\def11-organization'
-    $sourceSha = (Get-FileHash -LiteralPath (Join-Path $pilot 'Organization.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    . (Join-Path $RepoRoot 'scripts\canonical-file-hash.ps1')
+    $sourceSha = Get-CanonicalTextSha256 -Path (Join-Path $pilot 'Organization.lean')
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $pilot 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
     Ok 'math proof add' 'cab-math' @('math','proof','add','p-e2e','--target','a-e2e','--kind','lean','--status','unknown','--toolchain','4.35.0','--source-sha',$sourceSha,'--command','lake build','--axioms','propext,Quot.sound','--core-only','--manifest-sha',$manifestSha,'--non-vacuity','{"witness":"role-e2e"}','--checker-kind','leanchecker','--checker-version','4.35.0')
     $proofVerify = Out 'cab-math' @('math','proof','verify','p-e2e','--project',$pilot,'--source','Organization.lean','--module','Organization','--declaration','Medium.COT.organization_iff_organizationB')

@@ -61,7 +61,7 @@ public static partial class WorkbenchCli
         if (!IsNonVacuousJson(nonVacuityJson)) throw new InvalidOperationException("proof record has no acceptable non-vacuity witness/example");
         if (!WaiverAcceptable(waiverJson)) throw new InvalidOperationException("proof record has an invalid axiom waiver");
 
-        var actualSourceSha = Sha256FileStreamed(sourcePath);
+        var actualSourceSha = Sha256CanonicalTextFile(sourcePath);
         if (!string.Equals(actualSourceSha, expectedSourceSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"source SHA-256 mismatch: expected {expectedSourceSha}, got {actualSourceSha}");
 

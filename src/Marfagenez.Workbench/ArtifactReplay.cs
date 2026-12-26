@@ -48,7 +48,7 @@ public static partial class WorkbenchCli
         if (!sourcePath.StartsWith(project + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("artifact source_file must stay inside the project");
         if (!File.Exists(sourcePath)) throw new FileNotFoundException("replayed source not found", sourcePath);
-        var actualSourceSha = Sha256FileStreamed(sourcePath);
+        var actualSourceSha = Sha256CanonicalTextFile(sourcePath);
         if (!string.Equals(actualSourceSha, expectedSourceSha, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("replayed source SHA-256 mismatch");
         var manifestPath = Path.Combine(project, "lake-manifest.json");

@@ -1,0 +1,2 @@
+import ChannelExponents
+#print axioms Medium.twoLinearChannels_ratio

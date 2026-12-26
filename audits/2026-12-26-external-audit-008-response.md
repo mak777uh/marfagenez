@@ -30,6 +30,7 @@
   - duplicate active acceptance rejected; revision revokes both assertion and proof acceptances and marks dependent stances stale.
 - Minimal V1 edges implemented via `math edge add|accept|list` and `math_edge_v1`; `depends_on` cycle rejection (candidate/accepted), typed endpoint/kind checks, Main-only acceptance with creator != reviewer.
 - `math import-kg --dry-run` boolean parsing uses explicit true/false helper.
+- Lean source SHA-256 is now computed on canonical LF/NFC UTF-8 text in ProofVerifier and ArtifactReplay; pilot scripts use the shared `scripts/canonical-file-hash.ps1` helper and canonical hash constants. This was validated after CI exposed the CRLF-vs-LF mismatch (`BirthDeath.lean` canonical b47f0db3…).
 
 ### Publication–Evidence hardening
 
@@ -65,7 +66,7 @@
 2. Live CI for the hardening commit must be observed green; only old snapshot efd108fa is confirmed.
 3. Full no-system actor ban is not enforced for all existing fixture/test call sites; explicit cabinets are used in runbooks/E2E but shared helper still allows `MZF_ACTOR=system` for legacy tests.
 4. Full computed `math v1` views (`depends/impact/conflicts/gaps/validate`, active/revoked acceptance filtering) and cross-graph health/ContextBundle stale/conflict visibility are not yet implemented; current views remain partial.
-5. Provider snapshot → WorkVersion typed binding, cross-platform canonical LF source hash, page/PDF/OCR parsing, full live provider policy, mutating MCP parity and Python lab worker are deferred.
+5. Provider snapshot → WorkVersion typed binding, page/PDF/OCR parsing, full live provider policy, mutating MCP parity and Python lab worker are deferred. Canonical LF source hashing for Lean proofs is implemented locally but requires fresh CI to confirm.
 6. `math_edge_v1` commands are tested for add/accept/cycle/wrong-kind; full view/command integration (impact/conflicts) and broad relation conformance remain to be completed.
 
 The goal should **not** be marked closed solely on this response; next gate is fresh CI + a thin real canary and external semantic review.

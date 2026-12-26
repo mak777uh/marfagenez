@@ -17,11 +17,12 @@ $lakePath = Join-Path $HOME '.elan/bin/lake.exe'
 if (-not (Test-Path -LiteralPath $lakePath -PathType Leaf)) { throw "Pinned Lean lake executable not found at $lakePath; install the pinned Lean 4.35.0 toolchain before running the real checker gate." }
 
 $project = Join-Path $RepoRoot 'pilots/def11-organization'
+. (Join-Path $RepoRoot 'scripts/canonical-file-hash.ps1')
 $root = Join-Path ([IO.Path]::GetTempPath()) ('mzf-proof-checker-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root -Force | Out-Null
 $db = Join-Path $root 'checker.db'
 try {
-    $sourceSha = (Get-FileHash -LiteralPath (Join-Path $project 'Organization.lean') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sourceSha = Get-CanonicalTextSha256 -Path (Join-Path $project 'Organization.lean')
     $manifestSha = (Get-FileHash -LiteralPath (Join-Path $project 'lake-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
 
     function Invoke-Mzf {

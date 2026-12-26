@@ -12,6 +12,11 @@ public static partial class WorkbenchCli
         return normalized;
     }
 
+    private static string Sha256CanonicalTextFile(string path)
+        => Sha256(NormalizeTextV1(File.ReadAllText(path, Encoding.UTF8)));
+
+    public static string CanonicalTextFileSha256(string path) => Sha256CanonicalTextFile(path);
+
     private static string CanonicalJsonV1(string json, bool omitLegacyProvenance = false)
     {
         using var document = JsonDocument.Parse(json);
