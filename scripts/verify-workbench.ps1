@@ -52,6 +52,34 @@ try {
     $env:MZF_ACTOR = $previousActor
     Remove-Item -LiteralPath $pilotDir -Recurse -Force -ErrorAction SilentlyContinue
 }
+# CI-safe projection fixture: always exercise GOAL-QUEUE/SYSTEM-BRIEF exports and
+# drift checks on a disposable DB, even when the owner's C:\MarfagenezData is absent.
+$projectionDir = Join-Path ([IO.Path]::GetTempPath()) ('mzf-projection-smoke-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $projectionDir -Force | Out-Null
+try {
+    $projectionDb = Join-Path $projectionDir 'projection.db'
+    $projectionGoal = Join-Path $projectionDir 'GOAL-QUEUE.md'
+    $projectionBrief = Join-Path $projectionDir 'SYSTEM-BRIEF.md'
+    & $workbenchExe init --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Projection fixture init failed with exit code $LASTEXITCODE" }
+    & $workbenchExe cabinet create Main --role main --id cab-main --system --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Projection fixture cabinet create failed with exit code $LASTEXITCODE" }
+    & $workbenchExe goal add 'CI projection fixture goal' --id g-ci-projection --priority 10 --cabinet cab-main --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Projection fixture goal add failed with exit code $LASTEXITCODE" }
+    & $workbenchExe goal export-md --out $projectionGoal --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Projection fixture goal export failed with exit code $LASTEXITCODE" }
+    & $workbenchExe goal export-md --out $projectionGoal --check --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Projection fixture GOAL-QUEUE drift check failed.' }
+    & $workbenchExe system brief --out $projectionBrief --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Projection fixture brief export failed with exit code $LASTEXITCODE" }
+    & $workbenchExe system brief --out $projectionBrief --check --db $projectionDb | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Projection fixture SYSTEM-BRIEF drift check failed.' }
+    if (-not (Select-String -LiteralPath $projectionGoal -SimpleMatch 'g-ci-projection' -Quiet)) { throw 'Projection fixture GOAL-QUEUE omitted the fixture goal.' }
+    if (-not (Select-String -LiteralPath $projectionBrief -SimpleMatch 'g-ci-projection' -Quiet)) { throw 'Projection fixture SYSTEM-BRIEF omitted the fixture goal.' }
+    Write-Host '[PASS] Disposable fixture-DB GOAL-QUEUE and SYSTEM-BRIEF projection checks.'
+} finally {
+    Remove-Item -LiteralPath $projectionDir -Recurse -Force -ErrorAction SilentlyContinue
+}
 if ((Test-Path -LiteralPath $workbenchExe) -and (Test-Path -LiteralPath $defaultDb)) {
     & $workbenchExe goal export-md --out (Join-Path $RepoRoot 'GOAL-QUEUE.md') --db $defaultDb --check | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "GOAL-QUEUE.md differs from Workbench DB projection" }

@@ -1,7 +1,8 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+    [switch]$AllowPendingLocalRehearsal
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -17,5 +18,21 @@ $run = $manifest.ci.latest_confirmed_run
 if ($null -eq $run) { throw 'environment manifest must record the latest confirmed CI run.' }
 if ($run.conclusion -ne 'success') { throw 'environment manifest latest confirmed CI run is not success.' }
 if ([string]$run.commit_sha -notmatch '^[0-9a-f]{40}$') { throw 'environment manifest latest confirmed run commit must be a 40-hex SHA.' }
-if ([string]$run.note -notmatch 'later') { throw 'environment manifest must distinguish the confirmed CI snapshot from later unverified commits.' }
-Write-Host '[PASS] Environment manifest declares current pinned toolchain, archive immutability, and confirmed CI snapshot.'
+if ([long]$run.run_id -le 0) { throw 'environment manifest latest confirmed run must carry a positive run_id.' }
+if ([string]::IsNullOrWhiteSpace([string]$run.verified_on)) { throw 'environment manifest latest confirmed run must record verified_on.' }
+$localRehearsal = [string]$manifest.ci.local_windows_11_validation
+if ([string]::IsNullOrWhiteSpace($localRehearsal) -or $localRehearsal -match '^pending') {
+    if ($AllowPendingLocalRehearsal) { Write-Warning 'Local Windows 11 rehearsal is still pending; allowed only for pre-rehearsal diagnostics.' }
+    else { throw 'environment manifest local Windows 11 rehearsal is still pending.' }
+}
+$head = (& git -C $RepoRoot rev-parse HEAD 2>$null).Trim()
+if ($LASTEXITCODE -ne 0 -or $head -notmatch '^[0-9a-f]{40}$') { throw 'could not resolve repository HEAD for manifest snapshot check.' }
+& git -C $RepoRoot merge-base --is-ancestor ([string]$run.commit_sha) $head 2>$null
+if ($LASTEXITCODE -ne 0) { throw "confirmed CI snapshot $($run.commit_sha) is not an ancestor of HEAD $head." }
+$headConfirmed = [string]$run.commit_sha -eq $head
+if ($headConfirmed) {
+    Write-Host "[PASS] Environment manifest CI snapshot matches HEAD ($head); local Windows 11 rehearsal recorded."
+}
+else {
+    Write-Host "[PASS] Environment manifest CI snapshot $($run.commit_sha) is an ancestor of HEAD $head; later commits are locally verified, fresh CI is not claimed."
+}

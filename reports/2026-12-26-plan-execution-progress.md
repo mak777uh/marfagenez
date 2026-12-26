@@ -65,3 +65,13 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 - Self-audit found/fixed: ContextBundle section_meta now reflects actual selected/delivered sections (omitted limited section returns_count=0, has_more honest) and next_event_cursor null if events omitted; goal remap-deps requires explicit --deps option; ArtifactPut re-hashes temp copy to reject mutation during copy; stance review checks rights still current for the selected passage verification. Regression tests: Workbench **275 PASS**.
 - Added `scripts/smoke-role-e2e.ps1` — all-role end-to-end synthetic scenario with real roles via `--cabinet`: Main goal/dependency/decision/review/accept/rights; Math real Lean def11 proof verify + formalization + typed proof result + axiom witness + self-review/cross-role denials; Literature fixture snapshot, bound rights, recorded line verification, passage/stance review, revoke/stale refresh idempotence, typed passage result; Lab resource/plan/governed cmd.exe run with env/seeds/input hash/typed run result; all four context bundles, event verify/validate/rebuild. **68 PASS**; run cleans its temp DB/CAS/workspaces in finally.
 
+
+## Round 79 external audit 007 response
+
+- P0-1: `run.ps1 code mcp` changed to one incremental build + direct exe passthrough (no buffering); engine MCP smoke now requires initialize response while stdin is open — PASS.
+- P0-2: manifest snapshot updated to efd108fa / CI run 51908413213; manifest gate checks snapshot ancestry of HEAD + non-pending local rehearsal instead of literal note word.
+- P0-3: main DB backed up to C:/MarfagenezData/backups/20261226-before-science-goals; four scientific/evaluation goals with DoD/source added; GOAL-QUEUE (25 goals) and SYSTEM-BRIEF regenerated; first next = g-sci-graph-dod. Health warn reflects 2 dependent goals waiting for graph-dod.
+- P0-4: local Windows 11 rehearsal report added (doctor exit0, verify exit0 275+60+85=420, verify-full exit0, role matrix 37, role E2E 68, continuity PASS, cold-start 6/6); manifest local validation marked verified.
+- P0-5: .gitattributes pins LF for active /evals/**, /pilots/**, /science/** (archive untouched).
+- P1: CI fixture DB projection checks added to verify-workbench; doctor checks data-root NTFS/write/free-space and Lean 4.35.0, CPython 3.14 WARN; verify-full checks status via \True and child scripts explicit exit 0; full-verify workflow honestly named manual/weekly.
+- Full disposition: audits/2026-12-26-external-audit-007-response.md; local rehearsal: reports/2026-12-26-local-win11-rehearsal.md.

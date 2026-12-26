@@ -69,3 +69,8 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 - Self-audit fixes: ContextBundle section_meta reflects selected/delivered data (omitted limited sections report returned_count=0), goal remap requires explicit --deps, ArtifactPut re-hashes copied temp to reject source mutation during copy, stance review rechecks current rights. Workbench suite **275 PASS**; fast verify **275+60+85=420 PASS**.
 
 
+
+## Post-audit 007 fixes (2026-12-26 late)
+
+- See [external audit 007 response](../audits/2026-12-26-external-audit-007-response.md) and [local Windows 11 rehearsal](2026-12-26-local-win11-rehearsal.md).
+- Live code MCP entrypoint unbuffered; manifest snapshot/gate semantics repaired; main DB goal queue populated with 4 scientific/evaluation goals after backup; local Win11 rehearsal recorded; EOL LF attributes extended; CI projection fixture, doctor data-root/Lean checks and verify-full status handling improved.

@@ -1,4 +1,4 @@
-name: Windows full verification (manual/nightly)
+name: Windows full verification (manual/weekly)
 
 on:
   workflow_dispatch:

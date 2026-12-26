@@ -197,7 +197,6 @@ try {
     if (-not $mcpProcess.Start()) {
         throw 'Failed to start the read-only MCP process.'
     }
-    $stdoutTask = $mcpProcess.StandardOutput.ReadToEndAsync()
     $stderrTask = $mcpProcess.StandardError.ReadToEndAsync()
     $mcpRequests = @(
         '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1"}}}',
@@ -207,16 +206,29 @@ try {
         '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code.symbols","arguments":{"contains":"CSharpIndexer","kind":"NamedType","limit":10}}}',
         '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code.index","arguments":{}}}'
     )
-    foreach ($request in $mcpRequests) {
+    $mcpProcess.StandardInput.WriteLine($mcpRequests[0])
+    $mcpProcess.StandardInput.Flush()
+    $firstLineTask = $mcpProcess.StandardOutput.ReadLineAsync()
+    if (-not $firstLineTask.Wait(15000)) {
+        $mcpProcess.Kill($true)
+        throw 'MCP stdio did not answer initialize while stdin was still open (buffered entrypoint).'
+    }
+    $firstResponse = $firstLineTask.Result
+    if ([string]::IsNullOrWhiteSpace($firstResponse)) {
+        $mcpProcess.Kill($true)
+        throw 'MCP stdio closed stdout before answering initialize.'
+    }
+    foreach ($request in $mcpRequests[1..($mcpRequests.Count - 1)]) {
         $mcpProcess.StandardInput.WriteLine($request)
     }
+    $remainingStdoutTask = $mcpProcess.StandardOutput.ReadToEndAsync()
     $mcpProcess.StandardInput.Close()
 
     if (-not $mcpProcess.WaitForExit(30000)) {
         $mcpProcess.Kill($true)
         throw 'Read-only MCP stdio process exceeded its 30-second test bound.'
     }
-    $mcpStdout = $stdoutTask.GetAwaiter().GetResult()
+    $mcpStdout = $firstResponse + [Environment]::NewLine + $remainingStdoutTask.GetAwaiter().GetResult()
     $mcpStderr = $stderrTask.GetAwaiter().GetResult()
     if ($mcpProcess.ExitCode -ne 0) {
         throw "Read-only MCP process exited with $($mcpProcess.ExitCode): $mcpStderr"

@@ -1,2 +1,6 @@
 # Keep the byte-pinned evaluation fixtures identical across Windows checkouts.
 /evals/code-intelligence/** text eol=lf
+# Active science and pilot inputs are hashed from working-tree bytes by proof/import smokes.
+/evals/** text eol=lf
+/pilots/** text eol=lf
+/science/** text eol=lf

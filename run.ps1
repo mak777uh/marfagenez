@@ -172,16 +172,16 @@ switch ($Command) {
     }
     'verify-full' {
         $verifyRunner = Join-Path $repoRoot 'run.ps1'
-        & $verifyRunner verify | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "Fast verify failed with exit code $LASTEXITCODE" }
+        & $verifyRunner verify
+        if (-not $?) { throw 'Fast verify failed.' }
         $bundle = Join-Path ([IO.Path]::GetTempPath()) ('mzf-proof-full-' + [guid]::NewGuid().ToString('N'))
         try {
-            & (Join-Path $repoRoot 'scripts/verify-proof-checker.ps1') -RepoRoot $repoRoot -ExportDir $bundle | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw "Real Lean proof export failed with exit code $LASTEXITCODE" }
-            & (Join-Path $repoRoot 'scripts/verify-proof-artifact-replay.ps1') -RepoRoot $repoRoot -BundleDir $bundle | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw "Real Lean proof replay failed with exit code $LASTEXITCODE" }
-            & (Join-Path $repoRoot 'scripts/smoke-mathlib-proof.ps1') -RepoRoot $repoRoot -Target all | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw "Mathlib pilot verification failed with exit code $LASTEXITCODE" }
+            & (Join-Path $repoRoot 'scripts/verify-proof-checker.ps1') -RepoRoot $repoRoot -ExportDir $bundle
+            if (-not $?) { throw 'Real Lean proof export failed.' }
+            & (Join-Path $repoRoot 'scripts/verify-proof-artifact-replay.ps1') -RepoRoot $repoRoot -BundleDir $bundle
+            if (-not $?) { throw 'Real Lean proof replay failed.' }
+            & (Join-Path $repoRoot 'scripts/smoke-mathlib-proof.ps1') -RepoRoot $repoRoot -Target all
+            if (-not $?) { throw 'Mathlib pilot verification failed.' }
             Write-Host '[PASS] verify-full: fast verify + real Lean export/replay + Mathlib pilot smoke.'
         }
         finally {
@@ -191,14 +191,15 @@ switch ($Command) {
     'code' {
         if (@($CommandArgs).Count -eq 0) { throw 'Use: pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>' }
         $codeProject = Join-Path $repoRoot 'src/Marfagenez.CodeIntelligence/Marfagenez.CodeIntelligence.csproj'
-        $dotnetArguments = @('run', '--project', $codeProject, '--configuration', 'Release', '--no-launch-profile', '--') + @($CommandArgs)
-        $dotnetOutput = & dotnet @dotnetArguments 2>&1
-        $dotnetExitCode = $LASTEXITCODE
-        if ($dotnetExitCode -ne 0) {
-            $dotnetDiagnostics = ($dotnetOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
-            throw "Code-intelligence command failed with exit code $dotnetExitCode. Diagnostics: $dotnetDiagnostics"
+        $codeExe = Join-Path $repoRoot 'src/Marfagenez.CodeIntelligence/bin/Release/net10.0/win-x64/Marfagenez.CodeIntelligence.exe'
+        $buildOutput = & dotnet build $codeProject --configuration Release --nologo 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $buildOutput | Out-Host
+            throw "Code-intelligence build failed with exit code $LASTEXITCODE"
         }
-        $dotnetOutput | Write-Output
+        # Direct executable passthrough keeps JSON-RPC stdio unbuffered and clean.
+        & $codeExe @CommandArgs
+        exit $LASTEXITCODE
     }
     'mzf' {
         $mzfProject = Join-Path $repoRoot 'src/Marfagenez.Workbench/Marfagenez.Workbench.csproj'
@@ -220,12 +221,32 @@ switch ($Command) {
         $sdks = & dotnet --list-sdks 2>&1
         Assert-Condition (($LASTEXITCODE -eq 0) -and (($sdks -join "`n") -match '(?m)^10\.')) '.NET 10 SDK is installed.'
         $python = Get-Command python -ErrorAction SilentlyContinue
-        Assert-Condition ($null -ne $python) 'Python command is available.'
-        $pythonVersion = & python --version 2>&1 | Out-String
-        Assert-Condition (($LASTEXITCODE -eq 0) -and ($pythonVersion -match 'Python 3\.14')) 'CPython 3.14 is available.'
-        $lean = Get-Command lean -ErrorAction SilentlyContinue
-        if ($null -ne $lean) { Write-Host '[INFO] Lean command found; exact toolchain pin is checked by the formal project.' }
-        else { Write-Host '[INFO] Lean is not required by the P0 baseline; install before the formal-math milestone.' }
+        $pythonVersion = if ($null -ne $python) { (& python --version 2>&1 | Out-String).Trim() } else { '' }
+        if ($pythonVersion -match 'Python 3\.14') {
+            Write-Host '[PASS] CPython 3.14 is available.'
+        }
+        else {
+            Write-Warning "CPython 3.14 is not active (found: '$pythonVersion'). No active Python worker requires it yet; install before the first Python-worker task."
+        }
+        $dataRoot = if (-not [string]::IsNullOrWhiteSpace($env:MARFAGENEZ_HOME)) { $env:MARFAGENEZ_HOME } else { 'C:\MarfagenezData' }
+        Assert-Condition (Test-Path -LiteralPath $dataRoot -PathType Container) "Local data root exists: $dataRoot"
+        $dataDrive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $dataRoot).Path))
+        $driveFormat = $dataDrive.DriveFormat
+        Assert-Condition ($driveFormat -eq 'NTFS') 'Local data root is on NTFS.'
+        $probeFile = Join-Path $dataRoot ('.doctor-write-probe-' + [guid]::NewGuid().ToString('N'))
+        try {
+            Set-Content -LiteralPath $probeFile -Value 'doctor' -NoNewline -Encoding ascii
+            Assert-Condition (Test-Path -LiteralPath $probeFile -PathType Leaf) 'Local data root is writable.'
+        }
+        finally {
+            if (Test-Path -LiteralPath $probeFile) { Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue }
+        }
+        $freeGb = [math]::Round($dataDrive.AvailableFreeSpace / 1GB, 2)
+        Assert-Condition ($freeGb -gt 1) "Local data drive has at least 1 GiB free ($freeGb GiB)."
+        $leanPinDir = Join-Path $HOME '.elan\toolchains\leanprover--lean4---v4.35.0'
+        if (Test-Path -LiteralPath $leanPinDir -PathType Container) { Write-Host '[PASS] Pinned Lean 4.35.0 toolchain is installed in elan.' }
+        else { Write-Host '[INFO] Pinned Lean 4.35.0 toolchain is not installed; fast verify does not require it, verify-full does.' }
         Write-Host 'Windows 11 local environment preflight passed.'
+        exit 0
     }
 }

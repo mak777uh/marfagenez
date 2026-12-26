@@ -31,14 +31,18 @@
   },
   "ci": {
     "workflow": ".github/workflows/windows-ci.yml",
-    "local_windows_11_validation": "pending",
+    "local_windows_11_validation": "verified 2026-12-26 on host Windows 11 x64; see reports/2026-12-26-local-win11-rehearsal.md",
     "latest_confirmed_run": {
       "workflow": "Windows native contract",
-      "run_id": 51794625074,
-      "commit_sha": "f333a9ebc9ad5290fbb9bbec472afdb1fbc15e2c",
+      "run_id": 51908413213,
+      "commit_sha": "efd108fa1a8845a6a485e9d3e277946737cbe094",
       "conclusion": "success",
-      "verified_on": "2026-12-25",
-      "note": "run 51794625074 confirmed success by owner review; later validation/literature commits are verified locally and require a fresh CI run after final push"
+      "verified_on": "2026-12-26"
+    },
+    "verification_policy": {
+      "confirmed_snapshot_must_be_ancestor_of_head": true,
+      "requires_local_windows_11_rehearsal": true,
+      "later_commits_require_fresh_ci_and_local_verification": true
     }
   },
   "science_profiles": {

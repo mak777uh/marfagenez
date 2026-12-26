@@ -27,3 +27,4 @@ if ($LASTEXITCODE -ne 0) { throw "external artifact replay failed: $($out -join 
 $text = $out -join [Environment]::NewLine
 if ($text -notmatch '"axioms_match"\s*:\s*true') { throw "external artifact replay did not confirm axioms match: $text" }
 Write-Host "[PASS] External Lean verification artifact replay: $text"
+exit 0
