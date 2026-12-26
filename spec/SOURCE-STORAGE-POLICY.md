@@ -1,56 +1,29 @@
-# Source storage policy: local full texts vs public graph
+# Source storage policy — public graph vs private research copies
 
-**Status:** owner clarification, 2026-12-25. This policy separates what may be
-kept on the owner's Windows machine from what may be committed to Git/GitHub.
+**Authority:** owner direction 2026-12-26, recorded in `DECISIONS.md` DEC-0024 (refines DEC-0021).
 
-## 1. Local machine
+## Public repository / graph / evidence packs
 
-- Full texts, PDFs and other source files that are legally accessible to the
-  owner may be stored locally under `sources/local-fulltext/` (or another
-  local-only root configured by the operator).
-- This directory is ignored by Git and is not synced to GitHub. It may be
-  absent or empty in a clone, CI, or an external auditor's checkout.
-- Local full texts are not automatically scientific evidence: storing a file
-  does not verify a passage, a claim, or a proof. Their hashes and locators
-  should be recorded only when a right-gated verification step uses them.
+- Prefer open-access / permissive / public-domain sources for stored passages, quotes and full texts.
+- Store only material whose license/terms permit redistribution, or permitted metadata, short verbatim quotes, locators and hashes.
+- Do not commit restricted full PDFs/full texts into Git, public CAS, public evidence packs or backups published with the repo.
+- Rights records state the actual content type (`abstract`, `metadata_only`, `fragment`, `full_text`/`pdf` only when permitted) and ownership/scope; never relabel restricted full text as open.
 
-## 2. Repository and GitHub
+## Private research store (local machine only)
 
-- Committed files, generated Markdown, public graph exports and audit briefs
-  may contain only material that may lawfully be published: metadata,
-  identifiers (DOI/arXiv/OpenAlex/DataCite), URLs/links, hashes, locators and
-  short quotations permitted by the applicable license/law.
-- Full texts/PDFs are never committed unless their license or explicit rights
-  record permits public redistribution. `rights_record`/policy must be
-  checked before adding any excerpt/full text to a public artifact.
-- The public graph may reference local-only full texts by an opaque local
-  reference or a public URL; it must not leak the local file contents or
-  private paths into public exports.
+Owner explicitly allows keeping complete texts locally for our own scientific reading/analysis. Root:
 
-## 3. External auditors
+`C:\MarfagenezData\private-sources\`
 
-- External audits usually receive the repository snapshot and public links;
-  they must not assume that `sources/local-fulltext/` exists.
-- Where an audit needs source-text verification, the generated audit package
-  should list the public URL/DOI and the exact locator, and optionally a
-  separately shared excerpt under a clear rights statement. The owner chooses
-  what local material, if any, to share outside Git.
+Current entries:
 
-## 4. Pipeline placement
+- `L-042\L-042-arxiv-0501016.pdf` — private research copy of Dittrich & Speroni di Fenizio, arXiv:q-bio/0501016v1; SHA-256 `729aafad73a495e7dbd8f9b3ef7a18e55b103d80cce60abd44e7f0fcfb629391`;
+- `L-042\README.txt` — provenance and do-not-publish notice.
 
-- `sci work`/`sci version`/`sci snapshot`/`sci passage` remain the graph-level
-  provenance records.
-- Local full text may be used by a rights-gated verifier (future G3) to check
-  a locator/quote hash. The verifier should store only the verification
-  artifact and public-safe evidence, not copy full text into repository files.
-- `--store-raw` provider storage remains an explicit local option with
-  `--rights-basis`; publishing/exporting raw responses is a separate rights
-  decision.
+Rules:
 
-## 5. Non-goals
-
-- This policy does not legalize redistribution of copyrighted material.
-- It does not make the public graph depend on a local-only folder being
-  present; public graph queries must work with metadata/links alone.
-- It does not change DEC-0021 or the public-repository safety rules; it makes
-  the local-vs-public boundary explicit.
+1. Private copies stay outside the Git worktree and outside `C:\MarfagenezData\cas` used by public evidence packs.
+2. Code, scripts and reports may cite the private path/reading result as research notes, but public artifacts may include only permitted quotes/metadata/hashes, never the full text.
+3. Any passage used in public scientific claims still needs an explicit rights record, locator and hash/verification; private reading does not automatically upgrade public rights.
+4. Prefer an open/permissive source when it can support the same claim; private full text is for understanding and for checking what a source actually says.
+5. This is project policy, not legal advice; per-source terms remain controlling.

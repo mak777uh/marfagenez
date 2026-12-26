@@ -37,6 +37,12 @@
       "blocking_for_canary": false,
       "formula_kind_policy": "frozen V1 has no separate formula kind; canonical formula assertions use lemma/proposition kinds with real Lean proof and formalization"
     },
+    "g-sci-body-assembly": {
+      "trigger_deps": [],
+      "priority": 17,
+      "blocking_for_canary": false,
+      "strategy": "compact important body from accumulated experiments, scientific graph and human science; short validation experiments; big evolution runs only after sufficient body and clear novelty"
+    },
     "g-sci-mathgraph-migrate": {
       "trigger_deps": ["g-sci-graph-dod"],
       "priority": 20

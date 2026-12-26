@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "generated_at_utc": "2026-12-26T15:10:11.5746984Z",
+  "db": "C:\\MarfagenezData\\workbench.db",
+  "goal_id": "g-sci-body-assembly",
+  "work_id": "w-body-formulas-1",
+  "manifest_sha256": "c90f26e467298bba7b045c2fb6089f8950514c34e3f47d4275198391896f8e8e",
+  "formula_count": 2,
+  "formulas": [
+    {
+      "assertion_id": "f018_linear_channel_ratio",
+      "kind": "formula",
+      "legacy_formula_id": "F-018",
+      "proof_id": "p-f018-linear-ratio",
+      "declaration": "Medium.twoLinearChannels_ratio",
+      "proof_artifact_sha256": "44f6f31ce1337e378b0facd1a797bc265cd02241437cec139866a8531e3aaf89",
+      "formalization": "f-f018-linear-ratio",
+      "axes": {
+        "admission_status": "admitted",
+        "formal_axis": "lean_checked",
+        "assumption_axis": "unconditional",
+        "formalization_axis": "approved",
+        "literature_axis": "unknown",
+        "literature_source_independence": "none",
+        "empirical_axis": "not_tested",
+        "stale_flags": [],
+        "truth_claimed": false
+      }
+    },
+    {
+      "assertion_id": "f013_birth_death_median",
+      "kind": "formula",
+      "legacy_formula_id": "F-013",
+      "proof_id": "p-f013-geom-median",
+      "declaration": "Medium.geom_median_rho",
+      "proof_artifact_sha256": "cab848ec5369649666dd31451b110644df5d290e13e1973f8726add227915528",
+      "formalization": "f-f013-geom-median",
+      "axes": {
+        "admission_status": "admitted",
+        "formal_axis": "lean_checked",
+        "assumption_axis": "unconditional",
+        "formalization_axis": "approved",
+        "literature_axis": "unknown",
+        "literature_source_independence": "none",
+        "empirical_axis": "not_tested",
+        "stale_flags": [],
+        "truth_claimed": false
+      }
+    }
+  ]
+}

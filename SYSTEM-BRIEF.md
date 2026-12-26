@@ -2,18 +2,19 @@
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
 - **База:** `C:\MarfagenezData\workbench.db` (schema v21)
-- **События:** 238, seq=238, chain valid=True
-- **Work:** `{"done":3}`
+- **События:** 275, seq=275, chain valid=True
+- **Work:** `{"done":4}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
-- **Artifacts:** 5; missing in CAS: 0
-- **CAS orphan files:** 0; **last backup at:** 2026-12-26T14:46:26.3198571+00:00
+- **Artifacts:** 7; missing in CAS: 0
+- **CAS orphan files:** 0; **last backup at:** 2026-12-26T15:10:52.2060563+00:00
 - **Freshness:** `{}`
-- **V1 наука:** admitted current=6, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
+- **V1 наука:** admitted current=8, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
 
 ## Открытые цели
 - `g-sci-p1-hardening` — P1 scientific hardening backlog (non-blocking) (open, priority 16)
+- `g-sci-body-assembly` — Assemble compact body of important laws from accumulated experiments, graph and human science (open, priority 17)
 - `g-sci-mathgraph-migrate` — MathGraph V1 migration pilot: 20 archived claims with provenance (open, priority 20)
 - `g-sci-stance-rights` — Publication-Evidence Graph rights-verified stance pilot (open, priority 30)
 - `g-eval-coding-continuity` — Run scored coding-continuity benchmark as separate evaluation (open, priority 40)
