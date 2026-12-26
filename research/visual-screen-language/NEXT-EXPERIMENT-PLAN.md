@@ -170,7 +170,7 @@ If Round 036 shows no improvement over absolute luminance, do not spend many rou
 - Stage-A inventory + first-pass ROIs: 29,425 characters versus 33,536 for offline full CC-TILES. Adding one 2× refinement per screen increased the total to 67,394 characters (2.01× the all-tile baseline).
 - Interpretation: sparse ROI selection is promising; the second pass must select individual generic component IDs, not magnify whole control regions.
 
-### P3 — Round 039: model-selected component-ID micro-refinement (next)
+### P3 — Round 039: model-selected component-ID micro-refinement (completed)
 
 Use the Round 038 global component inventory and first-pass model-selected ROIs, but ask the model to request exact generic component IDs for magnification. This should preserve the useful active-border and glyph cues without resending large frame components. Round 037's false click makes abstention and independent confirmation central acceptance metrics.
 
@@ -211,7 +211,7 @@ Keep the overall payload budget equal. Measure whether the second view corrects 
 
 The model must be allowed to request more information or abstain. A system that uses fewer tokens but confidently clicks a wrong or occluded control is worse than a larger, cautious one.
 
-### P5 — Round 040: temporal realism and protocol recovery
+### P5 — Round 041: hybrid MAVI system comparison
 
 Extend the successful base-plus-delta pilot beyond a single deterministic colour transition.
 
@@ -228,7 +228,7 @@ Add:
 
 Measure whether the model detects synchronization uncertainty and requests recovery rather than applying a delta to the wrong state. Compare pixel deltas, region deltas, and object-state records as separate candidate channels. Object-state records must be labelled as encoder-extracted metadata, not visual perception by the language model.
 
-### P6 — Round 041: independent model and context transfer
+### P6 — Round 042: temporal realism and protocol recovery
 
 Repeat only the strongest surviving representations on:
 - fresh independent contexts;
@@ -239,7 +239,9 @@ Do not mix results across different model versions. Record per-model differences
 
 Where an actual text-only API is unavailable, keep the current conversational self-tests as exploratory evidence and explicitly mark the cross-model question unresolved.
 
-### P7 — Round 042: controlled real-screen transfer
+### P7 — Round 043: independent model and context transfer
+
+Repeat only the strongest configuration in fresh contexts and with a second text-only model or endpoint, if available. Keep model version and endpoint tokenizer fixed and report per-model variation.
 
 Only after a synthetic representation passes the previous gates, move to a small controlled Windows benchmark:
 
@@ -320,7 +322,11 @@ Every new round should state explicitly:
 
 Start Round 040 with matched scenes containing visually confusable labels and a balanced zero/unique/multiple task. Freeze the first CC-TILES transcription, then request a second encoding of the same model-selected generic components (row runs or contour chains). Freeze the confirmation reading and final action separately. Measure label corrections, newly introduced errors, false clicks, missed positives, and character overhead. Do not treat agreement as independent proof: both views derive from the same pixels and the same model.
 
-## 7. Relationship to the retrospective
+## P7 — Round 044: controlled real Windows benchmark
+
+Only after the synthetic representation passes larger confirmation and transfer gates, evaluate real Windows screenshots with independently sourced UI ground truth. Begin read-only/replay, then a disposable test app with explicit user authorization and post-action verification. Do not equate synthetic UI success with real control safety.
+
+## 8. Relationship to the retrospective
 
 The complete retrospective and round-by-round evidence limitations are in:
 
@@ -330,4 +336,4 @@ The complete retrospective and round-by-round evidence limitations are in:
 - [Round 038 progressive component-refinement pilot](round-038-progressive-component-refinement.md)
 - [Round 039 component-ID micro-refinement pilot](round-039-progressive-component-id-micro-refinement.md)
 
-The original 38 numbered-round reports remain the primary experimental records; Round 007 has two separate reports. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
+The original 39 numbered-round reports remain the primary experimental records; Round 007 has two separate reports. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
