@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('verify', 'doctor', 'code', 'mzf')]
+    [ValidateSet('verify', 'verify-full', 'doctor', 'code', 'mzf')]
     [string]$Command = 'verify',
 
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -67,6 +67,8 @@ switch ($Command) {
             'spec/GATE-P1-SCIENCE-STATUS.md')) {
             Assert-Condition (Test-Path -LiteralPath (Join-Path $repoRoot $requiredWorkbench) -PathType Leaf) "Required Workbench file exists: $requiredWorkbench"
         }
+        & (Join-Path $repoRoot 'scripts/verify-environment-manifest.ps1') -RepoRoot $repoRoot
+        Assert-Condition ($?) 'Environment manifest freshness and pinned toolchain contract passed.'
         & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Workbench and role-scenario tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
@@ -167,6 +169,24 @@ switch ($Command) {
         }
         Assert-Condition $hasWindowsRunner 'At least one Windows runner is configured.'
         Write-Host 'Windows-native repository contract verified.'
+    }
+    'verify-full' {
+        $verifyRunner = Join-Path $repoRoot 'run.ps1'
+        & $verifyRunner verify | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Fast verify failed with exit code $LASTEXITCODE" }
+        $bundle = Join-Path ([IO.Path]::GetTempPath()) ('mzf-proof-full-' + [guid]::NewGuid().ToString('N'))
+        try {
+            & (Join-Path $repoRoot 'scripts/verify-proof-checker.ps1') -RepoRoot $repoRoot -ExportDir $bundle | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Real Lean proof export failed with exit code $LASTEXITCODE" }
+            & (Join-Path $repoRoot 'scripts/verify-proof-artifact-replay.ps1') -RepoRoot $repoRoot -BundleDir $bundle | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Real Lean proof replay failed with exit code $LASTEXITCODE" }
+            & (Join-Path $repoRoot 'scripts/smoke-mathlib-proof.ps1') -RepoRoot $repoRoot -Target all | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Mathlib pilot verification failed with exit code $LASTEXITCODE" }
+            Write-Host '[PASS] verify-full: fast verify + real Lean export/replay + Mathlib pilot smoke.'
+        }
+        finally {
+            if (Test-Path -LiteralPath $bundle) { Remove-Item -LiteralPath $bundle -Recurse -Force -ErrorAction SilentlyContinue }
+        }
     }
     'code' {
         if (@($CommandArgs).Count -eq 0) { throw 'Use: pwsh ./run.ps1 code inventory --workspace <absolute-local-workspace>' }

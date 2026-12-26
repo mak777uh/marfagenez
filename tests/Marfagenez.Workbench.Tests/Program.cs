@@ -193,6 +193,9 @@ try
     Check("goal done root", Run("goal", "done", "g-root", "--db", db) == 0);
     Check("goal next child after dependency", Contains(RunOut("goal", "next", "--db", db), "g-child"));
     Check("goal reorder", Run("goal", "reorder", "g-child", "1", "--db", db) == 0);
+    Check("goal remap setup", Run("goal", "add", "Remap base goal", "--id", "g-remap-base", "--priority", "90", "--db", db) == 0 && Run("goal", "add", "Remap dependent goal", "--id", "g-remap-dependent", "--priority", "91", "--deps", "g-remap-base", "--db", db) == 0);
+    Check("goal remap rejects cycle", Run("goal", "remap-deps", "g-remap-base", "--deps", "g-remap-dependent", "--db", db) == 1);
+    Check("goal remap updates deps", Run("goal", "remap-deps", "g-remap-dependent", "--deps", "g-root", "--db", db) == 0 && Contains(RunOut("goal", "list", "--db", db), "g-remap-dependent"));
     Check("cabinet main", Contains(RunOut("cabinet", "create", "Main", "--role", "main", "--id", "cab-main", "--db", db), "cab-main"));
     Check("cabinet worker", Contains(RunOut("cabinet", "create", "Mathematician", "--role", "mathematician", "--id", "cab-math", "--db", db), "cab-math"));
     Check("cabinet worker 2", Contains(RunOut("cabinet", "create", "Mathematician 2", "--role", "mathematician", "--id", "cab-math2", "--db", db), "cab-math2"));
@@ -247,6 +250,8 @@ try
     Check("math proof replay rejects wrong project", verifiedProofArtifact is not null && Run("math", "proof", "replay-artifact", verifiedProofArtifact, "--project", Path.Combine(FindRepoRoot(), "pilots", "f018-f013-lean"), "--db", db) == 1);
     Check("math acceptance requires approved formalization", Run("math", "accept", "assertion", "a-f018", "--rationale", "missing formalization", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math formalization add", Run("math", "formalization", "add", "f-f018", "--assertion", "a-f018", "--formal-statement", "Two linear channels have exponent 1", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--mapping-kind", "proves", "--db", db) == 0);
+    Check("math formalization add self-authored", Run("math", "formalization", "add", "f-self", "--assertion", "a-f018", "--formal-statement", "Self-reviewed mapping should be rejected", "--module", "Organization", "--declaration", "Medium.COT.organization_iff_organizationB", "--mapping-kind", "proves", "--cabinet", "cab-main", "--db", db) == 0);
+    Check("math formalization review rejects same cabinet", Run("math", "formalization", "review", "f-self", "--status", "approved", "--rationale", "self review", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math formalization review", Run("math", "formalization", "review", "f-f018", "--status", "approved", "--rationale", "mapping reviewed", "--cabinet", "cab-main", "--db", db) == 0);
     Check("math waiver add/list", Run("math", "waiver", "add", "w-informal", "--proof", "p-informal", "--axioms", "Test.axiom", "--scope", "fixture only", "--rationale", "explicit review", "--cabinet", "cab-main", "--db", db) == 0 && Contains(RunOut("math", "waiver", "list", "--db", db), "w-informal"));
     Check("math waiver show", Contains(RunOut("math", "waiver", "show", "w-informal", "--db", db), "\"approved\""));
@@ -254,6 +259,10 @@ try
     Check("math accept proof rejects informal", Run("math", "accept", "proof", "p-informal", "--rationale", "informal", "--cabinet", "cab-main", "--db", db) == 1);
     Check("math acceptance rejects system bypass", Run("math", "accept", "assertion", "a-f018", "--rationale", "system bypass", "--db", db) == 1);
     Check("math v1 accept", Run("math", "accept", "assertion", "a-f018", "--rationale", "kernel-checked pilot", "--evidence-refs", "p-f018", "--cabinet", "cab-main", "--db", db) == 0);
+    Check("math axiom add", Run("math", "assertion", "add", "a-axiom-witness", "--kind", "axiom", "--statement", "Synthetic axiom used only to test witness policy", "--db", db) == 0);
+    Check("math axiom accept without witness rejected", Run("math", "accept", "assertion", "a-axiom-witness", "--rationale", "missing witness", "--cabinet", "cab-main", "--db", db) == 1);
+    Check("math axiom revise with witness", Run("math", "assertion", "revise", "a-axiom-witness", "--statement", "Synthetic axiom used only to test witness policy", "--context", "{\"witness\":\"explicit synthetic basis for witness policy test\"}", "--db", db) == 0);
+    Check("math axiom accept with witness", Run("math", "accept", "assertion", "a-axiom-witness", "--rationale", "witness present", "--cabinet", "cab-main", "--db", db) == 0);
     Check("math v1 list", Contains(RunOut("math", "v1", "list", "--db", db), "a-f018"));
     Check("math v1 proof version-aware", Contains(RunOut("math", "v1", "show", "a-f018", "--db", db), "56a005855ea17e0b0958f73ec801ae140b0a1679"));
     Check("sci work add", Run("sci", "work", "add", "w-c007", "--title", "Channel count pilot", "--type", "paper", "--year", "2026", "--db", db) == 0);
@@ -363,7 +372,7 @@ try
     var backupUnlistedName = new string('e', 64);
     File.WriteAllText(Path.Combine(backupDir, "cas", backupUnlistedName), "unlisted backup file");
     Check("restore verify", Run("restore", backupDir, "--to", restoredDir) == 0);
-    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 2") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 2") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)) && !File.Exists(Path.Combine(restoredDir, "cas", backupUnlistedName)));
+    Check("restored state", Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"goals\": 4") && Contains(RunOut("status", "--db", Path.Combine(restoredDir, "workbench.db")), "\"artifacts\": 2") && !File.Exists(Path.Combine(restoredDir, "cas", orphanCasName)) && !File.Exists(Path.Combine(restoredDir, "cas", backupUnlistedName)));
     Check("sci provider fetch file", Contains(RunOut("sci", "provider", "fetch", "snap-provider", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db), "\"title\": \"Chemical Organisation Theory\""));
     var fixtureProvenance = RunOut("sci", "provider", "fetch", "snap-provider-fixture-mode", "--provider", "crossref", "--id", "10.1007/s11538-006-9130-8", "--file", crossrefFixture, "--db", db);
     Check("sci provider fixture provenance", Contains(fixtureProvenance, "\"source_mode\": \"fixture\"") && Contains(fixtureProvenance, "\"http_status\": null"));
@@ -445,6 +454,16 @@ try
     }
     Check("experiment reconcile marks stale running run interrupted", reconcileRunId is not null && Run("experiment", "reconcile", "--grace-seconds", "0", "--db", db) == 0 && Contains(RunOut("experiment", "runs", "--db", db), "\"interrupted\""));
     Check("experiment reconcile is idempotent", Contains(RunOut("experiment", "reconcile", "--grace-seconds", "0", "--db", db), "\"reconciled\": []"));
+    var envExperimentCreated = Run("experiment", "add", "Runner environment test", "--requester", "cab-math", "--size", "small", "--id", "x-env", "--db", db) == 0;
+    var envPlanId = envExperimentCreated ? ExtractJsonString(RunOut("experiment", "plan", "x-env", "--resource", "cpu-a", "--engine", "cmd", "--rationale", "environment contract", "--db", db), "id") : null;
+    Check("runner rejects reserved seeds env override", envPlanId is not null && Run("experiment", "run", envPlanId, "--command", "cmd.exe", "--env-json", "{\"MZF_SEEDS_JSON\":\"override\"}", "--working-dir", root, "--db", db) == 1);
+    var envRunOutput = envPlanId is null ? "" : RunOut("experiment", "run", envPlanId, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo %MZF_TEST_ENV% %MZF_SEEDS_JSON%\"]", "--env-json", "{\"MZF_TEST_ENV\":\"env-ok\"}", "--seeds-json", "{\"seed\":7}", "--working-dir", root, "--db", db);
+    var envStdoutSha = ExtractJsonString(envRunOutput, "stdout_sha256");
+    Check("runner applies env and seeds env", envStdoutSha is not null && File.Exists(Path.Combine(root, "cas", envStdoutSha)) && File.ReadAllText(Path.Combine(root, "cas", envStdoutSha)).Contains("env-ok") && File.ReadAllText(Path.Combine(root, "cas", envStdoutSha)).Contains("seed"));
+    var limitExperimentCreated = Run("experiment", "add", "Runner output limit test", "--requester", "cab-math", "--size", "small", "--id", "x-limit", "--db", db) == 0;
+    var limitPlanId = limitExperimentCreated ? ExtractJsonString(RunOut("experiment", "plan", "x-limit", "--resource", "cpu-a", "--engine", "cmd", "--rationale", "output limit", "--db", db), "id") : null;
+    var limitRunOutput = limitPlanId is null ? "" : RunOut("experiment", "run", limitPlanId, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo 0123456789\"]", "--max-output-bytes", "4", "--working-dir", root, "--db", db);
+    Check("runner output limit fails closed", Contains(limitRunOutput, "output_limit_exceeded") && Contains(limitRunOutput, "\"ok\": false"));
     Check("experiment validate", Run("experiment", "validate", "--db", db) == 0);
     Check("graph cycle proof link", Run("link", "add", "mg_assertion:a-f018", "has_proof", "mg_proof:p-f018", "--db", db) == 0);
     Check("graph cycle tested_by", Run("link", "add", "mg_assertion:a-f018", "tested_by", "experiment_spec:x-big", "--db", db) == 0);

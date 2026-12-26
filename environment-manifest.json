@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "active_workbench_partial_verified_2026-12-25",
+  "status": "active_workbench_partial_verified_2026-12-26",
   "platform": {
     "mode": "windows_only",
     "target_os": "Windows 11 x64",
@@ -11,7 +11,7 @@
   "toolchain": {
     "orchestrator": "C# / .NET 10 LTS",
     "science": "CPython 3.14 x64",
-    "formal": "Lean 4.35.0 for DEF-11 core pilot (pinned); mathlib rev pin pending cache check for F-013/F-018",
+    "formal": "Lean 4.35.0 pinned; Mathlib pilot pin 56a005855ea17e0b0958f73ec801ae140b0a1679; 7 pilot declarations verified with artifact export and replay",
     "exact_patches": "captured by P0 on the target machine"
   },
   "storage": {
@@ -34,22 +34,11 @@
     "local_windows_11_validation": "pending",
     "latest_confirmed_run": {
       "workflow": "Windows native contract",
-      "run_number": 246,
-      "run_id": 51217079551,
-      "commit_sha": "b3bf370f89537c0e441b8c468885e1e66e4cebb8",
-      "runner": "Microsoft Windows Server 2025 x64 (10.0.26100)",
+      "run_id": 51794625074,
+      "commit_sha": "f333a9ebc9ad5290fbb9bbec472afdb1fbc15e2c",
       "conclusion": "success",
-      "code_intelligence_assertions": 98,
-      "cli_smoke": "passed",
-      "mcp_process_smoke": "passed",
-      "archive_index_root_denial": "passed",
-      "status_read_only_sqlite_hash": "passed",
-      "harness_h0_discovery_schema": "passed",
-      "harness_h0_candidate_ids": 7,
-      "harness_h0_read_only_contract": "passed",
-      "harness_h0_stdout_file_output": "passed",
-      "harness_h0_no_overwrite_integrity": "passed",
-      "harness_h0_unc_path_denial": "passed"
+      "verified_on": "2026-12-25",
+      "note": "run 51794625074 confirmed success by owner review; later validation/literature commits are verified locally and require a fresh CI run after final push"
     }
   },
   "science_profiles": {
