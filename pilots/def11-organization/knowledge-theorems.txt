@@ -7,3 +7,8 @@ Medium.COT.maintenance_nondecreasing_iff
 Medium.COT.maintenance_can_break_viability
 Medium.COT.lineage_persistence_condition
 Medium.COT.lineage_can_decline
+Medium.COT.maintenance_multi_step_nondecreasing
+Medium.COT.maintenance_finite_extinction_example
+Medium.COT.lineage_expanded_persistence_condition
+Medium.COT.reproduction_cost_ceiling
+Medium.COT.lineage_expanded_can_decline
