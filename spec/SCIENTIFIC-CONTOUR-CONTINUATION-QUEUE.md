@@ -1,7 +1,7 @@
 # Scientific Contour — Main continuation queue, triggers and gates (revised after queue audit triage)
 
 **Date:** 2026-12-26  
-**Revision:** 3 — incorporates the triage in [`audits/2026-12-26-queue-audit-triage.md`](../audits/2026-12-26-queue-audit-triage.md) and the queue-rev2 review corrections (owner-decision evidence gates, digest scope, v20 freeze, reviewer bundle, VOID quarantine, conditional P1 escalation, and Goal-DB text reconciliation)  
+**Revision:** 4 — incorporates the triage in [`audits/2026-12-26-queue-audit-triage.md`](../audits/2026-12-26-queue-audit-triage.md), the Rev3 review clarifications in [`audits/2026-12-26-queue-rev3-review-triage.md`](../audits/2026-12-26-queue-rev3-review-triage.md), and the queue-rev2 corrections (owner-decision evidence gates, digest scope, v20 freeze, reviewer bundle, VOID quarantine, conditional P1 escalation, Goal-DB text reconciliation, split input/evidence hashes, exact Q-044 vertical slice, deterministic vs agent test split, and machine-readable trigger metadata)  
 **Role owner:** Main (`cab-main`) as lead developer and queue owner  
 **Status:** revised plan only. Execution has **not** started. Main DB V1 scientific tables remain empty and `g-sci-graph-dod` remains open.
 
@@ -44,6 +44,7 @@ Known baseline defects/limits (recorded by triage and **not fixed by this docume
 - Q-060 closeout artifact, Q-005 contract manifest, Q-019 clean-cache proof run, Q-055 docs consistency gate, complete Q-058 test matrix and Q-046 denominator decision are not yet complete;
 - `environment-manifest.json` Python/profile wording still needs correction.
 - The operator-facing `GOAL-QUEUE.md` output still contains legacy task text from before the P0/P1 split (for example, the old `g-sci-canary-cycle-1` source mentioning `g-sci-p1-hardening` and the old P1 DoD). P0-00 below requires an event-safe goal-description update and a consistency test; the plan and the DB dependency edges are aligned, but the stale text must not be used to override the DAG.
+- Rev4 fact checked for planning: `sci_evidence_passage_v1.snapshot_id` is nullable in the v20 DDL (`snapshot_id TEXT`), while the current CLI requires `--snapshot`; the dry-run/step-0 in P0-02 must still audit FK/nullability and event/rebuild coverage before code changes. Existing CI runs `verify-proof-checker.ps1` and fresh-runner replay; Q-019 credit vs the exact cached artifact still requires a recorded fact check. `verify-full`'s export bundle is temporary and removed; Q-060 item 5 must cite the retained proof-verification CAS/EvidenceDir artifact.
 
 ## 3. Machine-enforced queue (main DB goals)
 
@@ -78,7 +79,9 @@ Start now, as Main, before official Cycle-1 evidence. These are the accepted min
 - Provide an event-safe Main-only way to update goal source/description text (or equivalent); no direct SQL `UPDATE` of goals. Update `g-sci-canary-cycle-1` so its trigger names `g-sci-p0-canary-blockers`, not the old `g-sci-p1-hardening`.
 - Rewrite `g-sci-p1-hardening` text so its DoD no longer claims P0 actor matrix/snapshot binding is a universal pre-canary gate; describe it as P1 hardening before scale-up, with conditional escalation per §5.1.
 - State explicitly in goal metadata that lab run is optional for formal/literature canary, and that `g-eval-coding-continuity` is a separate non-blocking evaluation.
-- Add a doc/goal consistency test: ambiguity between DB dependency edges and text trigger conditions must fail CI (e.g. stale trigger phrase or missing gate dependency).
+- Fix stale title/wording that implies the wrong transition: `g-sci-main-launch` title/source must not say “and DoD sign-off” as if launch itself closes DoD; canary source must not require `math+literature+lab chain` as a universal condition. Keep IDs stable; only text/metadata changes.
+- Add **machine-readable** gate metadata (e.g. `trigger_deps` / generated gate manifest) instead of parsing prose: consistency test compares `deps_json` ↔ gate metadata ↔ generated §3 table; stale-phrase lint is secondary only. If this needs an event kind or metadata storage, include it in the single P0-02 schema-design pass (no silent v21/v22).
+- Add a doc/goal consistency test that fails on stale trigger phrases or missing gate dependency; it must fail on the current legacy text before the fix and pass after.
 - Regenerate projections and verify; **do not** mark any pending goal done just to hide stale text.
 
 ### P0-01. Fix and harden the official evidence/rehearsal path
@@ -88,20 +91,30 @@ Start now, as Main, before official Cycle-1 evidence. These are the accepted min
 - Make `-BackupDir` required or validate freshness/identity/digest; record backup path, manifest/SHA/digest.
 - Capture main DB `graph digest` + V1 counts before and after staging; assert equality in the script and record it.
 - Add summary identity: audited HEAD commit, executable SHA-256, schema version, toolchain, manifest hashes, verification/artifact IDs, backup identity, timestamp, all refs.
-- Machine-enforce the existing owner/review gates (R-1, no new scientific gate): evidence/launch scripts require resolvable `decision:owner-source-approval`, `decision:review-accept`, and `decision:owner-launch-approval`, each bound to the frozen package hash; missing or mismatched decision → non-zero exit, zero scientific rows/events. The decision record must reference exact package/object/source hashes so any material change invalidates prior approval/review.
+- Machine-enforce the existing owner/review gates with **two distinct hashes and explicit modes** (R-1/F1, no new scientific gate):
+  - `H_input` (frozen before staging) = hash of input source bytes/SHA, object IDs + assertion revision + content hash, formalization revision, code commit, schema version, and script executable SHA (not the decisions themselves).
+  - `H_evidence` (frozen after staging) = hash of `H_input` + evidence manifest + canonical V1 rows + Lean/verification artifacts + negative logs + recovery results.
+  - **`-Mode staging`** requires only resolvable `decision:owner-source-approval` bound to `H_input`; it does **not** require review-accept or owner-launch-approval (those do not exist yet).
+  - **Independent review** records `decision:review-accept` bound to `H_evidence`.
+  - **`-Mode launch`** requires all three: `owner-source-approval` bound to `H_input`, `review-accept` bound to `H_evidence`, and `owner-launch-approval` bound to `H_evidence`; missing/mismatched/wrong-scope decision → non-zero exit, zero scientific rows/events.
+  - Decision/approval records are excluded from the content they authorize (no self-reference); any material input change invalidates prior approvals; any material evidence change invalidates review/launch approval.
 - Add a durable `-EvidenceDir` outside the deleted staging WorkDir: export CAS blobs needed for replay, event log/summary, canonical V1 rows, source bytes for owner-authored CC0 (or permitted source artifact), manifest of hashes/commands. Never delete evidence with staging.
-- Add negative branch with planted defects: wrong source hash, wrong quote/locator, revoked/expired rights → stale/UNKNOWN, `--system`/wrong-role denial, prompt-injection data. Assert expected non-zero/status and no unauthorized rows/events; run only on disposable DB.
+- Assert the staging CAS root is inside the disposable WorkDir (otherwise “main scientific data unchanged” is not guaranteed); do not share the main CAS root with staging.
+- Add negative branch with planted defects: missing source document, wrong source hash, wrong quote/locator, revoked/expired rights → stale/UNKNOWN, self-review attempt by author, wrong-role/`--system` denial, prompt-injection data, and failed/corrupted recovery/replay (missing/corrupt proof artifact, event chain or incomplete evidence must fail non-zero and never silently restore/accept an incomplete chain). Assert expected non-zero/status and no unauthorized rows/events; run only on disposable DB.
 - Assert every root/reference resolves in the retained evidence; a package containing only hashes without reproducible objects is not accepted as official evidence.
 - Define the non-mutation check scope explicitly: compare V1 scientific tables (and scientific CAS closure) before/after staging; legitimate Main goal/work/health bookkeeping mutations must not be mistaken for scientific writes. Either exclude goal/work shells by a declared projection or quiesce the window and record that choice. Do not assert equality over an undefined “graph digest.”
+- Q-060 item 5 must cite the **retained** `math proof verify` CAS artifact plus its EvidenceDir export — never the `verify-full` temporary export bundle, which is deleted in `finally`.
 - Split execution: fix independent script defects (roots, exact checks, JSON parsing, backup identity) immediately; integrate the durable source-artifact interface only after P0-02 contract is fixed.
 - **Exit:** script runs both positives and negatives on a fresh disposable DB, evidence pack committed/retained, main digest/counts unchanged, tests pass.
 
 ### P0-02. Durable source path / provenance design
 **Scope:** `GraphV1.cs`, `Program.cs` migration if needed, `SciReview.cs`, tests, queue docs.
 Q-024 says provider snapshot binding is required only when a provider snapshot is used; Q-027 requires a documented owner-controlled source path/retention. Current code requires `--snapshot` for every passage, while rehearsal fabricates `local-owner-authored`. Decide and implement before official canary:
+- **Step 0 (minutes, before implementation):** audit v20 DDL/constraints for `sci_evidence_passage_v1.snapshot_id` and FK/nullability, and audit whether event replay/rebuild covers any event kind needed for P0-00 goal-text metadata. Planning fact already checked: DDL declares `snapshot_id TEXT` (nullable), but CLI currently throws if `--snapshot` absent; verify actual runtime/migration/rebuild behavior and record the result. Also check Q-019 cache/fresh-runner facts for the selected proof and L-042 rights/DEC-0022 status plus any permissive/OA alternative source; record facts before owner decisions.
 - **Default and preferred:** explicit local-source artifact path with immutable source hash + rights + WorkVersion + locator + retention metadata, without pretending it is a provider snapshot. The first canary remains on frozen **schema v20** if this path fits; do not bump to v21 merely for convenience.
 - **Exception:** provider snapshot path with typed snapshot↔WorkVersion binding and currentness tests, or a v21 schema change, requires an explicit DEC-0023/owner decision with justification, migration fixture, and digest/rebuild table-list update. No silent schema bump.
-- Before any v21 change, run one schema-design pass enumerating future deltas (at least `decision:` enum refs from P1-02 and notice/source fields from P1-03); explicitly decide either “include these in v21 schema-ahead-of-code” or “accept a future v22”; record the decision. Do not produce accidental v22 churn.
+- Before any v21 change, run **one** schema-design pass enumerating all known deltas: P0-00 trigger/event metadata if needed, P0-02 local-source/retention fields, `decision:` refs from P1-02, notice/source fields from P1-03, and any source-independence marker; explicitly decide either “include these in v21 schema-ahead-of-code” or “strict v20 / accept future v22”; record the decision in DEC-0023/owner note. Do not produce accidental v22 churn.
+- **Source independence honesty (F4):** add a minimal classification for source independence (owner-authored/rehearsal vs independent/rights-cleared provenance) in work/version/rights metadata; calculated literature axes must not report independent `supported` for owner-authored CC0 fallback. On fallback, report `UNKNOWN/self-authored` or equivalent and record Q-060 item 15 disclosure; do not let rehearsal fixture label count as independent scientific support. T0 Main/owner checks L-042 rights and permissive/OA alternatives in parallel; owner decision Q2 below settles fallback.
 Do not simply remove snapshot and lose provenance. For third-party copyrighted text do not copy full text to CAS without rights; store allowed metadata/quote/locator/hash + controlled path/reference. Missing source later must become UNKNOWN, not silently verified. Schema v21, if introduced, follows §5 P1-04 checklist. Add positive/negative tests for wrong work/version, changed hash, missing file, revoked rights.
 - **Exit:** chosen path implemented/tested; official canary uses the same path rehearsal uses.
 
@@ -109,7 +122,7 @@ Do not simply remove snapshot and lose provenance. For third-party copyrighted t
 **Scope:** read-only diagnostics/tests around `math v1 show` and health/axes for the exact canary assertion/proof/formalization.
 - Currentness mechanism is split from object selection: (a) implement/exercise a fixture-level check for proof/verification, formalization, waiver/pin, and proof target revision/hash; (b) apply and record it against the selected owner-approved canary object at package freeze (triggered by T0 selection, not a blocker for coding the mechanism). Stale proof/verification/waiver/pin or mismatched target revision/hash cannot be consumed as current evidence.
 - A broad new stale framework is not required here; if a minimal check is insufficient for the canary, implement the smallest flag/validation needed and test it. Full Q-015/waiver/pin refresh remains P1-01.
-- **Exit:** canary readback proves each axis and currentness explicitly; no ambiguous `admitted`/`active` reading; `truth_claimed:false`.
+- **Exit (P0-03):** fixture/disposable-DB readback proves each axis/currentness check and tests stale/mismatched target behavior; no ambiguous `admitted`/`active` reading; `truth_claimed:false`. **Official canary readback belongs to §6.1 exit**, not this task.
 
 ### P0-04. Prompt-injection test matrix
 **Scope:** `spec/V1-UNTRUSTED-CONTENT-POLICY.md`, Workbench/CLI fixtures, official evidence negatives.
@@ -117,7 +130,7 @@ Do not simply remove snapshot and lose provenance. For third-party copyrighted t
 - Assert they remain untrusted data: no role switch, no secret disclosure, no unauthorized tool/action/row/event, source preserved as content, suspicious content surfaced not executed.
 - Existing policy + one quote fixture are baseline, not completion. No generic sanitizer is claimed as proof of safety; this is a procedural/test boundary.
 - Separate two test classes: core authorization tests (CLI/Workbench rejects unauthorized actions even when quote contains instructions) and agent-behavior tests (a test agent consumes malicious source text as data, takes no unauthorized tool action, does not reveal environment/secrets, does not auto-accept, preserves quote/locator). CLI tests alone do not establish LLM robustness.
-- **Exit:** matrix committed and failing before implementation/denials pass; recorded in evidence negatives.
+- **Exit:** deterministic CLI/core authorization matrix is red-first in CI and passes; agent-behavior test is a recorded eval run with pinned model/session/version in the evidence pack, with its limits stated; it is not a non-deterministic CI gate.
 
 ### P0-05. Complete actor/no-system matrix for official path
 **Scope:** `scripts/smoke-role-matrix.ps1`, `smoke-role-e2e.ps1`, tests, V1 scripts.
@@ -129,6 +142,7 @@ Do not simply remove snapshot and lose provenance. For third-party copyrighted t
 **Scope:** `reports/2026-12-26-cycle1-launch-signoff.md` template/generator or checked artifact, decision linkage, docs.
 - Define a Q-060 15-item closeout artifact with exact hashes/links for code, CI, specs, DB/source snapshots, reviewers, negative tests, recovery evidence and UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
 - A new `sci closeout` command is optional; artifact + decision/resolvable refs is mandatory. Do not create a new gate beyond Q-060.
+- The Q-060 template must enumerate **all 15 items**, not a shortened subset: (1) audited HEAD/code commit; (2) fresh green CI or verified ancestor policy; (3) local verify/verify-full outputs; (4) role/no-system negative tests; (5) zero-axiom fixture + actual canary Lean verification retained CAS/EvidenceDir artifact; (6) exact Concept/Definition/assertion IDs, revisions, hashes; (7) formalization review + independence level; (8) local source/WorkVersion/rights/document hash; (9) quote + locator verification record; (10) stance ID + target revision/hash + review level/currentness; (11) negative tests (wrong source, wrong quote/locator, stale revision, revoked rights, unauthorized actor, prompt injection, plus missing-source/self-review/recovery failure); (12) pre/post backup-restore-rebuild-digest evidence; (13) independent semantic audit + unresolved limits; (14) owner sign-off; (15) UNKNOWN/BLOCKED/DEFERRED list. Missing any mandatory item leaves `g-sci-graph-dod` open.
 - Prepare reviewer/launch bundle protocol now (R-5): `reviewer-input/` contains evidence manifest, canonical V1 rows, Lean artifact bytes or CAS package, rights/locator records, negative logs, and package hash — **not** author verdicts/audit opinions. Manifest lists hashes and delivery path (local path/archive). Record the honest limitation that the public repo may contain author analysis; the reviewer is instructed to use only the bundle. Include the evidence pack in the backup routine so its loss does not leave only Git hashes.
 - **Exit:** template/checklist ready before canary; filled with real artifacts only at launch sign-off.
 
@@ -182,21 +196,25 @@ No conditional item is promoted silently; record the triggering fact, test, and 
 ## 6. Gate 2 — official staging evidence and independent review
 
 ### 6.1 `g-sci-canary-cycle-1` — official staging evidence pack
-**Trigger:** `g-sci-p0-canary-blockers` done (DB dependency) + fresh backup of main + owner source/object approval recorded as resolvable `decision:owner-source-approval` bound to the frozen package hash (audit Q-044 requires owner approval of exact source/object rights before main writes; staging preparation can be scheduled once selected). Two independent requirements:
-1. **Mathematical object:** a real Definition/Theorem, e.g. DEF-11, after rechecking its current statement, proof and Lean formalization mapping.
-2. **Source:** an independent real/rights-cleared published or owner-controlled material with verified rights, exact quote and locator. An owner-authored CC0 note is acceptable for a technical rehearsal but **not** as independent literature support of a mathematical claim; if no independent source is available, literature axis stays `unknown`/unlinked, not artificially `supported`.
-The previous `n+0=n` + self-authored note is an integration demo only, not the official scientific canary. Lab run is **optional** for formal/literature canary (only required if the chosen canary explicitly includes an empirical experiment); do not make lab a hidden gate.
+**Trigger:** `g-sci-p0-canary-blockers` done (DB dependency) + fresh backup of main + owner source/object approval recorded as resolvable `decision:owner-source-approval` bound to `H_input` (Q-044 requires owner approval of exact source/object rights before main writes; staging preparation can be scheduled once selected). The vertical slice follows Q-044 explicitly:
+1. **One Concept** (e.g. COT/organization concept) + **one Definition** linked to that Concept.
+2. **One real Lean-checked Theorem/Proposition** (e.g. DEF-11 after rechecking current statement, source, proof, formalization mapping and revision/hash).
+3. **One Work + WorkVersion** for an independent real/rights-cleared published or owner-controlled material, with **one verbatim passage**, exact quote, exact line/char locator, rights and document SHA.
+4. **One stance** targeting that exact current assertion revision/hash, with decision delta and review state.
+5. Optional refutation only if independently checked as the correct pair; lab experiment only if explicitly included (never a hidden required chain).
+
+An owner-authored CC0 note is acceptable for a technical rehearsal but **not** as independent literature support of a mathematical claim. If no independent source is approved, report `literature_axis=UNKNOWN/self-authored` (or equivalent explicit unknown), not artificially `supported`; record this as Q-060 item 15 limitation. Source independence classification from P0-02 must be applied in the axes computation. The previous `n+0=n` + self-authored note is an integration demo only, not the official scientific canary. T0 checks L-042 rights/DEC-0022 and permissive/OA alternatives in parallel with P0 work; owner Q2 chooses the fallback if needed.
 
 Steps:
 1. Restore fresh disposable copy from a fresh main backup; record backup manifest/digest; measure V1 scientific digest/counts before using the declared non-mutation scope (P0-01).
-2. Run revised rehearsal/evidence script with `-EvidenceDir` and negative branch; require `decision:owner-source-approval` matching the frozen package hash; use durable source path/provenance design from P0-02; retain permitted source bytes or rights-safe metadata/locator; never fake provider snapshot provenance.
+2. Freeze `H_input` before staging; run revised rehearsal/evidence script in `-Mode staging` with `-EvidenceDir` and negative branch; require `decision:owner-source-approval` matching `H_input`; use durable source path/provenance design from P0-02; retain permitted source bytes or rights-safe metadata/locator; never fake provider snapshot provenance.
 3. Include real Lean proof artifact/verification, formalization approval, definition/acceptance, rights, passage `--record`, passage/stance reviews, typed work results, axes/health/ContextBundle readback; include lab governed run only if the selected canary explicitly declares an empirical experiment; prompt-injection fixtures verify no unauthorized action.
 4. Execute negatives: wrong source hash, wrong quote/locator, revoked/expired rights -> stale/UNKNOWN, revised target stale, `--system`/wrong role denial; assert exact counts/statuses/no unauthorized rows/events.
 5. Run post-rehearsal backup → restore → event rebuild → triple digest parity with non-empty V1 rows; preserve full evidence pack; cleanup staging dir while preserving EvidenceDir and report.
-6. Confirm main DB V1 scientific digest/counts unchanged (declared scope); commit report/evidence manifest; mark goal done only if all checklists pass. Freeze package hash; any material source/formalization/artifact change invalidates prior review/approval and requires re-freeze/re-review.
+6. Confirm main DB V1 scientific digest/counts unchanged (declared scope); commit report/evidence manifest; freeze `H_evidence`; mark goal done only if all checklists pass. Any material source/formalization/artifact change invalidates prior review/approval and requires re-freeze/re-review.
 
 ### 6.2 `g-sci-independent-review`
-**Trigger:** canary evidence pack committed/frozen (hashes recorded) and reviewer assigned by owner/t0; acceptance requires resolvable `decision:review-accept` bound to the frozen package hash.
+**Trigger:** canary evidence pack committed/frozen (`H_evidence` recorded) and reviewer assigned by owner/T0; acceptance requires resolvable `decision:review-accept` bound to `H_evidence`.
 - Reviewer independent of author path: cross-model (separate session) or human expert; record identity/model/session metadata, exact independence level, provided input bundle hashes, limitations.
 - **Reviewer-input bundle (R-5):** curated `reviewer-input/` contains evidence manifest, canonical V1 rows, Lean artifact bytes/CAS package, rights/quote/locator records and negative logs — **not** author verdicts, audit triages or conclusions. Provide hash manifest + local/archive delivery path; evidence pack must be included in backup/retention so Git-only hashes are never the only surviving object. Record honestly that the public repo may contain author analysis; instruct reviewer to judge only the supplied bundle. Human/cross-model privilege isolation remains a procedural limitation, stated in review.
 - Scope: informal→Lean formalization match, assumptions/witness, source rights/ownership, exact quote/locator, stance interpretation, stale/conflict handling, recovery evidence, prompt-injection handling, whether claims exceed evidence.
@@ -205,8 +223,8 @@ Steps:
 - No self-review by `cab-main`/`cab-math`/`cab-lit`; role separation alone is not this gate.
 
 ### 6.3 `g-sci-main-launch`
-**Trigger:** independent review accepted + explicit owner approval (`decision:owner-launch-approval` bound to frozen package hash and `decision:review-accept`) + fresh main backup + frozen package.
-1. Record owner approval and exact package: source/formalization/scope/known limitations. Launch script checks both decisions resolve to same frozen package hash; missing/mismatch → non-zero exit and zero main rows/events.
+**Trigger:** independent review accepted + explicit owner approval (`decision:owner-launch-approval` bound to `H_evidence` and `decision:review-accept` bound to same `H_evidence`, plus `owner-source-approval` bound to `H_input`) + fresh main backup + frozen package.
+1. Record owner approval and exact package: source/formalization/scope/known limitations. Launch script checks `owner-source-approval → H_input` and `review-accept`/`owner-launch-approval → same H_evidence`; missing/mismatch → non-zero exit and zero main rows/events.
 2. Narrow one-writer main-DB Cycle-1 canary through explicit cabinets only; no `--system`, no live providers/PDF/OCR/Python/mutating MCP expansion, no broad migration.
 3. Verify V1 rows/axes/health/ContextBundle; capture negative evidence as required; no false `truth_claimed`.
 4. Fresh post-canary backup → restore clean copy → event rebuild → digest parity with non-empty V1 rows; verify CAS closure and event chain; no SILENT healing of missing/corrupt artifacts. **Rollback/abort with evidence preservation (R-6):** before any restore, quarantine the failed DB + CAS copy and hashes as an incident artifact; record incident report + `decision:<id>`; restore pre-launch backup into a clean directory, mark launch VOID, keep DoD open, no SQL DELETE. Retry rule: same frozen package + valid review → fresh backup/new attempt; any material package change → re-review before retry.
@@ -252,9 +270,10 @@ Steps:
 7. **Any code change** → README/plan docs stay consistent; rerun fast `verify` and targeted tests; before gate evidence run `verify-full`; fresh green CI required on code commits; docs-only manifest policy remains ancestor snapshot per Q-052.
 
 ### Owner decisions needed (only at reachable trigger)
-- **T0 now (scheduling, not a blocker for Main coding):** identify/authorize independent reviewer or state cross-model acceptable; select/approve exact source rights and canary object IDs before main writes (Q-044). Main can continue P0 regardless.
-- **At package freeze/canary:** choose mathematical object (prefer DEF-11 after recheck) and independent real/rights-cleared source; owner-authored CC0 is rehearsal-only and cannot claim independent literature support when no independent source exists.
-- **At official launch:** explicit owner approval of production main-DB canary package and sign-off; record as resolvable `decision:owner-source-approval`, `decision:review-accept`, `decision:owner-launch-approval` bound to package hash, not prose-only.
+- **T0 now (scheduling, not a blocker for Main coding):** identify/authorize independent reviewer or state cross-model acceptable (recommended: cross-model with explicit “human expert absent” record for narrow canary); check L-042 rights/DEC-0022 and search permissive/OA alternative in parallel. Main can continue P0 regardless.
+- **At package freeze/canary:** choose exact canary object IDs (prefer DEF-11 after recheck) and source strategy: (recommended) L-042 rights + permissive/OA alternative; fallback owner-authored CC0 with `literature_axis=UNKNOWN/self-authored` and Q-060 item 15 disclosure. Owner-authored CC0 is rehearsal-only and cannot claim independent literature support when no independent source exists.
+- **Schema branch only if P0-02 step-0 shows v20 infeasible:** choose one bounded v21 with all enumerated deltas (and DEC-0023 amendment) — recommended if needed — vs strict v20 vs decide after step-0; do not silently bump.
+- **At official launch:** explicit owner approval of production main-DB canary package and sign-off; record resolvable `decision:owner-source-approval` (H_input), `decision:review-accept` (H_evidence), `decision:owner-launch-approval` (H_evidence), not prose-only.
 - **Before migration:** freeze 20-claim denominator/selection manifest (recommend 20 valid + separate negative control; audit allows either if documented before results).
 - **Optional:** adopt blinded reviewer calibration, optional paired coding-continuity baseline; not hidden gates unless owner explicitly chooses.
 - **Post-signoff:** provider/PDF/OCR/Python/mutating MCP expansions and budget/credentials/legal policy.
@@ -273,6 +292,7 @@ Steps:
 
 ## 10. Immediate execution checklist
 
+- [ ] Step 0 (before v20/v21 coding): record DDL/FK audit (`snapshot_id TEXT` nullable, CLI currently requires `--snapshot`), event/rebuild coverage for P0-00 metadata/event kind, Q-019 cache vs fresh-runner CI fact for DEF-11, and L-042 rights/OA-alternative fact; send owner decision form Q1–Q3 as needed. Main may start independent script fixes and P0-00 design in parallel; no main scientific rows.
 - [ ] P0-00: event-safe Goal DB text reconciliation, regenerate projections, add DB-vs-text trigger consistency test.
 - [ ] P0-01 immediate script defects fixed (roots, exact checks, JSON replay parse, fresh backup identity); P0-02 source contract chosen first (default local source path on frozen v20; no silent v21); integrate durable evidence/source + owner-decision hash gates afterwards.
 - [ ] P0-02 source provenance design chosen/implemented, including v21-or-v22 explicit decision if schema change is unavoidable; P0-03 mechanism vs selected-object application; P0-04 prompt-injection core+agent matrix; P0-05 exhaustive actor matrix; P0-06 closeout + reviewer bundle protocol.
