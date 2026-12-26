@@ -1,17 +1,17 @@
 {
   "schema_version": 20,
-  "h_input": "d5c04fba5081f8f5c9c8dcc30a100071f745be2fe5e314f7c0a8b1e748067537",
+  "h_input": "2ca1eaf4104cc111fd3436a4185ca2167f08298f15e73595a5cfd369e3fd6b2c",
   "toolchain": "4.35.0",
-  "head_commit": "870f323e3a8caf89bd0a56a17eab4783f1284508",
-  "exe_sha256": "55255053b6add9ac2e318c73edc414b0eb700bf28de24c21eb3a93e1eb2859d3",
+  "head_commit": "e783821442393b340733732b90e4cf96dd52c6e2",
+  "exe_sha256": "643db50416df9b217ea7a078789c99bbab718b7b99c15df52e6ccdda180a7c18",
   "files": {
-    "cas/e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3": "e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3",
-    "health.json": "46d636eef5c01329bce04d6459e2455bd29528274d638dd44bcf5f848ed73ea3",
+    "cas/0bd3050229d813bfe2104829331bcfb779b3f3bca73bbd03a42b3f72dd9f9fd5": "0bd3050229d813bfe2104829331bcfb779b3f3bca73bbd03a42b3f72dd9f9fd5",
+    "input-manifest.json": "2ca1eaf4104cc111fd3436a4185ca2167f08298f15e73595a5cfd369e3fd6b2c",
+    "staging-digest.json": "4f472412f20cb2eb63fbc0590ed8269b87399e01e8466c6e3ea7f10e79c8fad3",
+    "health.json": "24fc006740c8215bf45e03c3b6bbe5373d220bef307685efc42237b4953343ea",
+    "staging.db": "c1c9a5a865e376ce21a263eea14e9edee7ea98e8bb802e141d2966fa762c4228",
     "sources/L-042-arxiv-0501016-abstract.txt": "b34fc32e4796de8d6cafe808539c8600ee87e7a0a7c74faf6e8f521894a6a6b2",
-    "staging.db": "7e9384782f26159e5bcb9c563de31f13c5b1fa06dfe7e44a5a473df202bf6146",
-    "staging-digest.json": "8c61f7ed71b5a62851bc46471b0c5f8e3e215741cee5aece8433e1ffc8d10836",
-    "input-manifest.json": "d5c04fba5081f8f5c9c8dcc30a100071f745be2fe5e314f7c0a8b1e748067537",
-    "theorem-axes.json": "53f603612e73d82ae047bd0a1a4f90b108becd8b0af782aa8d6328a9f4509736"
+    "theorem-axes.json": "d20f8c70cb22eb0d09bbcb3c4bef91301f5402311bea2d47449781a5c0d231ef"
   },
-  "created_at_utc": "2026-12-26T13:45:41.0403038Z"
+  "created_at_utc": "2026-12-26T13:57:02.0208532Z"
 }

@@ -1,0 +1,17 @@
+{
+  "schema_version": 20,
+  "h_input": "2ca1eaf4104cc111fd3436a4185ca2167f08298f15e73595a5cfd369e3fd6b2c",
+  "toolchain": "4.35.0",
+  "head_commit": "e783821442393b340733732b90e4cf96dd52c6e2",
+  "exe_sha256": "643db50416df9b217ea7a078789c99bbab718b7b99c15df52e6ccdda180a7c18",
+  "files": {
+    "sources/L-042-arxiv-0501016-abstract.txt": "b34fc32e4796de8d6cafe808539c8600ee87e7a0a7c74faf6e8f521894a6a6b2",
+    "input-manifest.json": "2ca1eaf4104cc111fd3436a4185ca2167f08298f15e73595a5cfd369e3fd6b2c",
+    "theorem-axes.json": "6e7e442cc72e056ba976dc33a4031c04edbbd4321924f65f6bfae0c948d48039",
+    "cas/73d91a8c5ac621b3f79fda7bb80c827b0752d67eaae920ae85786d98ec52fed5": "73d91a8c5ac621b3f79fda7bb80c827b0752d67eaae920ae85786d98ec52fed5",
+    "staging-digest.json": "356f4e8668634c34db54ed417a87d4a6d8c4cc930f494657a5dbf00200e83e39",
+    "health.json": "c820fbf963f988f586c764842a8dc758c89c28f5eb95bfb3377dc0c6ae837c43",
+    "main-canary.db": "7e175fe61c8ae8f61f8ca171a3a910ae32ab1954fcdb51f501af5043bd766e2f"
+  },
+  "created_at_utc": "2026-12-26T13:57:35.7162286Z"
+}

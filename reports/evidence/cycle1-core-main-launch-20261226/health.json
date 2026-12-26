@@ -1,0 +1,159 @@
+{
+  "ok": true,
+  "status": "warn",
+  "db": "C:\\MarfagenezData\\workbench.db",
+  "schema_version": 20,
+  "event_count": 141,
+  "event_seq": 141,
+  "event_hash_chain_valid": true,
+  "open_goals": [
+    {
+      "id": "g-sci-p0-canary-blockers",
+      "title": "Close P0 canary blockers",
+      "status": "open",
+      "priority": 10
+    },
+    {
+      "id": "g-cycle1-core-staging",
+      "title": "Cycle-1 core staging: DEF-11 organization predicate and L-042 primary metadata",
+      "status": "open",
+      "priority": 10
+    },
+    {
+      "id": "g-sci-canary-cycle-1",
+      "title": "Run official Cycle-1 staging canary evidence pack",
+      "status": "open",
+      "priority": 12
+    },
+    {
+      "id": "g-sci-main-launch",
+      "title": "Main-approved main-DB Cycle-1 canary and recovery",
+      "status": "open",
+      "priority": 14
+    },
+    {
+      "id": "g-sci-graph-dod",
+      "title": "Close minimal Graph V1 scientific DoD sign-off",
+      "status": "open",
+      "priority": 15
+    },
+    {
+      "id": "g-sci-p1-hardening",
+      "title": "P1 scientific hardening backlog (non-blocking)",
+      "status": "open",
+      "priority": 16
+    },
+    {
+      "id": "g-sci-mathgraph-migrate",
+      "title": "MathGraph V1 migration pilot: 20 archived claims with provenance",
+      "status": "open",
+      "priority": 20
+    },
+    {
+      "id": "g-sci-stance-rights",
+      "title": "Publication-Evidence Graph rights-verified stance pilot",
+      "status": "open",
+      "priority": 30
+    },
+    {
+      "id": "g-eval-coding-continuity",
+      "title": "Run scored coding-continuity benchmark as separate evaluation",
+      "status": "open",
+      "priority": 40
+    }
+  ],
+  "work_counts": {
+    "done": 2
+  },
+  "submitted_work": [],
+  "unacked_messages": 0,
+  "pending_audit_blocks": 0,
+  "audit_followup_missing": 0,
+  "object_links": 0,
+  "dangling_object_links": 0,
+  "artifacts": 1,
+  "missing_artifacts": 0,
+  "orphan_cas_files": 0,
+  "last_backup_at": "2026-12-26T13:56:43.7740350+00:00",
+  "backup_dir": "C:\\MarfagenezData\\backups\\20261226-cycle1-main-launch-backup",
+  "backup_age_hours": 0.01,
+  "oldest_open_goal_age_hours": 7.14,
+  "freshness_counts": {},
+  "non_current_freshness": [],
+  "v1_scientific_status": {
+    "truth_claimed": false,
+    "labels_note": "Admission is organizational only; formal proof, formalization review, literature support and empirical reproduction are separate axes. active/admitted is never truth.",
+    "assertions_total": 2,
+    "assertions_accepted_current": 2,
+    "assertions_admitted_stale": 0,
+    "assertions_candidate_or_unadmitted": 0,
+    "proofs_checked_current": 1,
+    "proofs_checked_stale": 0,
+    "stances_verified_current": 1,
+    "stances_stale": 0,
+    "rights_revoked": 0,
+    "rights_expired": 0,
+    "retractions": 0,
+    "corrections": 0,
+    "withdrawals": 0,
+    "active_conflicts": [],
+    "objects_requiring_review": [],
+    "objects_requiring_review_total": 0,
+    "legacy_note": "Legacy conflicts/freshness sections (object_link/freshness_state) are V0 projections distinct from this V1 scientific status"
+  },
+  "unmet_goal_dependencies": [
+    {
+      "goal_id": "g-sci-canary-cycle-1",
+      "blocked_by": [
+        {
+          "id": "g-sci-p0-canary-blockers",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "goal_id": "g-sci-main-launch",
+      "blocked_by": [
+        {
+          "id": "g-sci-canary-cycle-1",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "goal_id": "g-sci-graph-dod",
+      "blocked_by": [
+        {
+          "id": "g-sci-main-launch",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "goal_id": "g-sci-mathgraph-migrate",
+      "blocked_by": [
+        {
+          "id": "g-sci-graph-dod",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "goal_id": "g-sci-stance-rights",
+      "blocked_by": [
+        {
+          "id": "g-sci-graph-dod",
+          "status": "open"
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "5 open goals have unmet dependencies"
+  ],
+  "notes": [
+    "backup_state records the last backup command; health derives backup age from it",
+    "freshness_state is a manual check/list contract; automatic proof/provider invalidation is deferred and not implemented",
+    "system brief is derived from the current SQLite DB"
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "schema_version": 20,
   "toolchain": "4.35.0",
-  "head_commit": "870f323e3a8caf89bd0a56a17eab4783f1284508",
-  "exe_sha256": "55255053b6add9ac2e318c73edc414b0eb700bf28de24c21eb3a93e1eb2859d3",
+  "head_commit": "e783821442393b340733732b90e4cf96dd52c6e2",
+  "exe_sha256": "643db50416df9b217ea7a078789c99bbab718b7b99c15df52e6ccdda180a7c18",
   "core_object": "DEF-11 closed and self-maintaining organization predicate",
   "source": "L-042 arXiv q-bio/0501016v1 metadata/abstract; abstract-level quote only; no full text/PDF stored",
   "source_file": "sources/L-042-arxiv-0501016-abstract.txt",

@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath $DatabasePath -PathType Leaf)) { Write-Host '[S
 $metaPath = Join-Path $RepoRoot 'spec/goal-gate-metadata.json'
 if (-not (Test-Path -LiteralPath $metaPath -PathType Leaf)) { throw "Goal gate metadata missing: $metaPath" }
 $metadata = Get-Content -LiteralPath $metaPath -Raw | ConvertFrom-Json
-$rawGoals = & $Exe goal list --db $DatabasePath 2>&1
+$rawGoals = & $Exe goal list --all --db $DatabasePath 2>&1
 if ($LASTEXITCODE -ne 0) { throw "goal list failed: $($rawGoals -join "`n")" }
 $goals = ($rawGoals -join "`n") | ConvertFrom-Json
 $byId = @{}

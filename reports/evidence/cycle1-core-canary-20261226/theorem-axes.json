@@ -28,7 +28,7 @@
       "revision_no": 1,
       "statement": "In the DEF-11 finite catalytic reaction network, a molecule set is an organization (closed and self-maintaining) if and only if its organizationB predicate holds.",
       "content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
-      "created_at": "2026-12-26T13:45:25.3240239+00:00"
+      "created_at": "2026-12-26T13:56:47.2125617+00:00"
     }
   ],
   "proofs": [
@@ -50,7 +50,7 @@
   ],
   "verifications": [
     {
-      "artifact_sha256": "e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3",
+      "artifact_sha256": "0bd3050229d813bfe2104829331bcfb779b3f3bca73bbd03a42b3f72dd9f9fd5",
       "proof_id": "def11_proof",
       "target_revision_no": 1,
       "target_content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
@@ -63,21 +63,21 @@
       "axioms_json": "[\"propext\",\"Quot.sound\"]",
       "exit_code": 0,
       "recheck_exit_code": 0,
-      "verified_at": "2026-12-26T13:45:31.0184864+00:00"
+      "verified_at": "2026-12-26T13:56:52.7134778+00:00"
     }
   ],
   "acceptances": [
     {
-      "acceptance_id": "acc-7a76ad55d911",
+      "acceptance_id": "acc-2056de8ef807",
       "object_kind": "assertion",
       "object_id": "def11_organization_theorem",
       "actor": "cab-main",
       "rationale": "DEF-11 real Lean proof checked; formalization approved; source scope recorded",
-      "accepted_at": "2026-12-26T13:45:31.8771631+00:00",
+      "accepted_at": "2026-12-26T13:56:53.5029179+00:00",
       "revision_no": 1,
       "content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
       "revoked_at": {},
-      "verification_sha256": "e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3"
+      "verification_sha256": "0bd3050229d813bfe2104829331bcfb779b3f3bca73bbd03a42b3f72dd9f9fd5"
     }
   ],
   "truth_claimed": false

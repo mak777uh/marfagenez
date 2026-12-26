@@ -1,10 +1,10 @@
 {
   "ok": true,
   "status": "warn",
-  "db": "C:\\MarfagenezData\\cycle1-rehearsal-20261226-core2\\workbench.db",
+  "db": "C:\\MarfagenezData\\cycle1-rehearsal-20261226-finalstage\\workbench.db",
   "schema_version": 20,
-  "event_count": 144,
-  "event_seq": 144,
+  "event_count": 146,
+  "event_seq": 146,
   "event_hash_chain_valid": true,
   "open_goals": [
     {
@@ -74,10 +74,10 @@
   "artifacts": 1,
   "missing_artifacts": 0,
   "orphan_cas_files": 0,
-  "last_backup_at": "2026-12-26T09:58:13.6124615+00:00",
-  "backup_dir": "C:\\MarfagenezData\\recovery-drills\\20261226-script-check\\backup",
-  "backup_age_hours": 3.79,
-  "oldest_open_goal_age_hours": 6.94,
+  "last_backup_at": "2026-12-26T13:34:07.2896948+00:00",
+  "backup_dir": "C:\\MarfagenezData\\backups\\20261226-cycle1-official-staging",
+  "backup_age_hours": 0.38,
+  "oldest_open_goal_age_hours": 7.13,
   "freshness_counts": {},
   "non_current_freshness": [],
   "v1_scientific_status": {

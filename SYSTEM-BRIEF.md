@@ -2,21 +2,17 @@
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
 - **База:** `C:\MarfagenezData\workbench.db` (schema v20)
-- **События:** 90, seq=90, chain valid=True
-- **Work:** `{}`
+- **События:** 150, seq=150, chain valid=True
+- **Work:** `{"done":2}`
 - **Сообщения без ack:** 0
 - **Audit blocks без disposition:** 0; follow-up missing: 0
 - **Object links:** 0; dangling: 0
-- **Artifacts:** 0; missing in CAS: 0
-- **CAS orphan files:** 0; **last backup at:** 2026-12-26T13:34:07.2896948+00:00
+- **Artifacts:** 1; missing in CAS: 0
+- **CAS orphan files:** 0; **last backup at:** 2026-12-26T13:58:15.9321433+00:00
 - **Freshness:** `{}`
-- **V1 наука:** admitted current=0, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
+- **V1 наука:** admitted current=2, candidate/unadmitted=0, stale proofs=0, stale stances=0, revoked rights=0, active conflicts=0, objects needing review=0 (admission is organizational; truth_claimed=false)
 
 ## Открытые цели
-- `g-sci-p0-canary-blockers` — Close P0 canary blockers (open, priority 10)
-- `g-sci-canary-cycle-1` — Run official Cycle-1 staging canary evidence pack (open, priority 12)
-- `g-sci-main-launch` — Main-approved main-DB Cycle-1 canary and recovery (open, priority 14)
-- `g-sci-graph-dod` — Close minimal Graph V1 scientific DoD sign-off (open, priority 15)
 - `g-sci-p1-hardening` — P1 scientific hardening backlog (non-blocking) (open, priority 16)
 - `g-sci-mathgraph-migrate` — MathGraph V1 migration pilot: 20 archived claims with provenance (open, priority 20)
 - `g-sci-stance-rights` — Publication-Evidence Graph rights-verified stance pilot (open, priority 30)
@@ -26,7 +22,7 @@
 - нет
 
 ## Warnings
-- 5 open goals have unmet dependencies
+- нет
 
 ## Ограничения
 - backup_state records the last backup command; health derives backup age from it

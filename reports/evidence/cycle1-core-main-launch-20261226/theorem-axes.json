@@ -1,0 +1,82 @@
+{
+  "concept": null,
+  "assertion": {
+    "assertion_id": "def11_organization_theorem",
+    "kind": "theorem",
+    "statement": "In the DEF-11 finite catalytic reaction network, a molecule set is an organization (closed and self-maintaining) if and only if its organizationB predicate holds.",
+    "context_json": "{\"scope\":\"DEF-11 finite catalytic reaction network; closure and self-maintenance predicate\",\"source\":\"L-042 definitions; DEF-11 formalization\"}",
+    "lifecycle": "active",
+    "current_revision": 1
+  },
+  "assertion_axes": {
+    "admission_status": "admitted",
+    "formal_axis": "lean_checked",
+    "assumption_axis": "unconditional",
+    "formalization_axis": "approved",
+    "literature_axis": "unknown",
+    "literature_source_independence": "independent",
+    "empirical_axis": "not_tested",
+    "stale_flags": [],
+    "truth_claimed": false
+  },
+  "definitions": [],
+  "revisions": [
+    {
+      "revision_id": "def11_organization_theorem-r1",
+      "revision_no": 1,
+      "statement": "In the DEF-11 finite catalytic reaction network, a molecule set is an organization (closed and self-maintaining) if and only if its organizationB predicate holds.",
+      "content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
+      "created_at": "2026-12-26T13:57:21.4511094+00:00"
+    }
+  ],
+  "proofs": [
+    {
+      "proof_id": "def11_proof",
+      "target_assertion_id": "def11_organization_theorem",
+      "proof_link": "proves",
+      "evidence_kind": "lean",
+      "status": "checked",
+      "toolchain": "4.35.0",
+      "axioms_json": "[\"propext\",\"Quot.sound\"]",
+      "mathlib_rev": {},
+      "checker_kind": "lean",
+      "axiom_waiver_json": "null",
+      "target_revision_no": 1,
+      "target_content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
+      "core_only": 1
+    }
+  ],
+  "verifications": [
+    {
+      "artifact_sha256": "73d91a8c5ac621b3f79fda7bb80c827b0752d67eaae920ae85786d98ec52fed5",
+      "proof_id": "def11_proof",
+      "target_revision_no": 1,
+      "target_content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
+      "module": "Organization",
+      "declaration": "Medium.COT.organization_iff_organizationB",
+      "source_sha256": "1ee4b31f56d87148ba4fc5032ff7d8c6e49b180c4cb2d42e910d1dae88302b3f",
+      "manifest_sha256": "e8f2ad8038dea8831be9d190545badbae88e02ccde740bb0157354762bf370d5",
+      "toolchain": "4.35.0",
+      "core_only": 1,
+      "axioms_json": "[\"propext\",\"Quot.sound\"]",
+      "exit_code": 0,
+      "recheck_exit_code": 0,
+      "verified_at": "2026-12-26T13:57:27.0112414+00:00"
+    }
+  ],
+  "acceptances": [
+    {
+      "acceptance_id": "acc-4d94b9093ee7",
+      "object_kind": "assertion",
+      "object_id": "def11_organization_theorem",
+      "actor": "cab-main",
+      "rationale": "DEF-11 real Lean proof checked; formalization approved; source scope recorded",
+      "accepted_at": "2026-12-26T13:57:27.7977742+00:00",
+      "revision_no": 1,
+      "content_sha256": "f08b6b12f5586bcc4271f901c64cfb98c5f95d39cfaaebb9ac4cb189b13ab30d",
+      "revoked_at": {},
+      "verification_sha256": "73d91a8c5ac621b3f79fda7bb80c827b0752d67eaae920ae85786d98ec52fed5"
+    }
+  ],
+  "truth_claimed": false
+}

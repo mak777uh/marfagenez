@@ -1,0 +1,9 @@
+Title: Chemical organization theory: towards a theory of constructive dynamical systems
+Authors: Peter Dittrich, Pietro Speroni di Fenizio
+arXiv:q-bio/0501016v1, submitted 2005-01-12
+Journal reference: Bull. Math. Biol., 69(4):1199-1231, 2007
+Journal DOI: https://doi.org/10.1007/s11538-006-9130-8
+License/terms: https://arxiv.org/licenses/assumed-1991-2003/
+Retrieved from: https://arxiv.org/abs/q-bio/0501016
+Abstract:
+Complex dynamical networks consisting of many components that interact and produce each other are difficult to understand, especially, when new components may appear. In this paper we outline a theory to deal with such systems. The theory consists of two parts. The first part introduces the concept of a chemical organization as a closed and mass-maintaining set of components. This concept allows to map a complex (reaction) network to the set of organizations, providing a new view on the system's structure. The second part connects dynamics with the set of organizations, which allows to map a movement of the system in state space to a movement in the set of organizations.

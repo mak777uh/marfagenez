@@ -1,21 +1,23 @@
 {
   "ok": true,
   "mode": "official-core-staging",
-  "h_input": "d5c04fba5081f8f5c9c8dcc30a100071f745be2fe5e314f7c0a8b1e748067537",
-  "h_evidence": "65b4571d535b2b83859b4fdc67d74e9837ed45f930a925eb508f60fb7226f925",
-  "source_decision_id": "d-a3811550",
+  "h_input": "2ca1eaf4104cc111fd3436a4185ca2167f08298f15e73595a5cfd369e3fd6b2c",
+  "h_evidence": "fff8319b3fb97f139f6d00bf45b0a173973361db0d497ee53324412dcd1de9b3",
+  "source_decision_id": "d-c234d49d",
+  "launch_approval_decision_id": "",
   "source_selection": "DEF-11 organization predicate + L-042 arXiv abstract metadata",
-  "evidence_dir": "C:\\MarfagenezData\\evidence\\cycle1-core-canary-20261226-core2",
+  "evidence_dir": "C:\\MarfagenezData\\evidence\\cycle1-core-staging-20261226-final",
   "main_digest_before": "8ab2bee121de42ea812a6e4962414a4fbc1c8b1c99e7bf05984850006b2e1a49",
   "main_digest_after": "8ab2bee121de42ea812a6e4962414a4fbc1c8b1c99e7bf05984850006b2e1a49",
   "main_v1_scientific_digest_unchanged": true,
+  "main_apply": false,
   "cleaned_up": true,
-  "head_commit": "870f323e3a8caf89bd0a56a17eab4783f1284508",
-  "exe_sha256": "55255053b6add9ac2e318c73edc414b0eb700bf28de24c21eb3a93e1eb2859d3",
+  "head_commit": "e783821442393b340733732b90e4cf96dd52c6e2",
+  "exe_sha256": "643db50416df9b217ea7a078789c99bbab718b7b99c15df52e6ccdda180a7c18",
   "schema_version": 20,
   "toolchain": "4.35.0",
-  "backup_dir": "C:\\MarfagenezData\\cycle1-rehearsal-20261226-core2\\rebuild-backup",
-  "backup_created_at": "2026-12-26T16:34:07.2896948+03:00",
+  "backup_dir": "C:\\MarfagenezData\\cycle1-rehearsal-20261226-finalstage\\rebuild-backup",
+  "backup_created_at": "2026-12-26T16:56:43.774035+03:00",
   "ids": {
     "concept": "organization_cot",
     "definition": "def11_organization",
@@ -27,15 +29,15 @@
     "passage": "L-042-abstract-passage",
     "stance": "L-042-stance-def11"
   },
-  "proof_artifact_sha256": "e8f2c11cb6da947f8781d70bc09da925caea69ee4fadb0cc78415a88dad00aa3",
+  "proof_artifact_sha256": "0bd3050229d813bfe2104829331bcfb779b3f3bca73bbd03a42b3f72dd9f9fd5",
   "def11_source_sha256": "1ee4b31f56d87148ba4fc5032ff7d8c6e49b180c4cb2d42e910d1dae88302b3f",
   "def11_manifest_sha256": "e8f2ad8038dea8831be9d190545badbae88e02ccde740bb0157354762bf370d5",
   "axioms": [
     "propext",
     "Quot.sound"
   ],
-  "passage_verification_id": "pv-6a65422a4e54",
-  "source_file": "C:\\MarfagenezData\\evidence\\cycle1-core-canary-20261226-core2\\sources\\L-042-arxiv-0501016-abstract.txt",
+  "passage_verification_id": "pv-96590f028714",
+  "source_file": "C:\\MarfagenezData\\evidence\\cycle1-core-staging-20261226-final\\sources\\L-042-arxiv-0501016-abstract.txt",
   "source_sha256": "855897c1af284edf62db7e715f16e84f7ad24608b6d4548025229721c35564cb",
   "source_quote": "The theory consists of two parts. The first part introduces the concept of a chemical organization as a closed and mass-maintaining set of components.",
   "source_locator": "line 9",
@@ -66,12 +68,12 @@
   },
   "recovery_drill": {
     "ok": true,
-    "events": 144,
-    "source_digest": "633c614f674e4daa7d0e741ac28c90f85398c073df3cc52630f54cf397a00e9d",
-    "restored_digest": "633c614f674e4daa7d0e741ac28c90f85398c073df3cc52630f54cf397a00e9d",
-    "rebuilt_digest": "633c614f674e4daa7d0e741ac28c90f85398c073df3cc52630f54cf397a00e9d",
-    "event_rebuild_source_digest": "2301c118aff3b0d7c0823b35c8964f3bf57e94c08c53b3f90b8a794ba6d33147",
-    "event_rebuild_target_digest": "2301c118aff3b0d7c0823b35c8964f3bf57e94c08c53b3f90b8a794ba6d33147",
+    "events": 146,
+    "source_digest": "027c107609409c59d01f104b0183de626f049e0932b1d473a640a49da849de72",
+    "restored_digest": "027c107609409c59d01f104b0183de626f049e0932b1d473a640a49da849de72",
+    "rebuilt_digest": "027c107609409c59d01f104b0183de626f049e0932b1d473a640a49da849de72",
+    "event_rebuild_source_digest": "c961610584535cc7b33187105eba879e38dfd2e21d544ae08d96284bee957e98",
+    "event_rebuild_target_digest": "c961610584535cc7b33187105eba879e38dfd2e21d544ae08d96284bee957e98",
     "integrity_ok": true,
     "object_link_mismatch": false
   },
@@ -82,5 +84,5 @@
     "rights_revoke_stale": true,
     "corrupted_artifact_replay_fails": true
   },
-  "checked_at_utc": "2026-12-26T13:45:41.0597631Z"
+  "checked_at_utc": "2026-12-26T13:57:02.3053280Z"
 }
