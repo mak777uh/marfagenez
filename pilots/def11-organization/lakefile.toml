@@ -4,3 +4,6 @@ defaultTargets = ["Organization"]
 
 [[lean_lib]]
 name = "Organization"
+
+[[lean_lib]]
+name = "MassMaintaining"

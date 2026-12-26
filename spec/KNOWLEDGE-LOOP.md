@@ -35,6 +35,8 @@ Policy string and component breakdown are stored in `significance_json`. Periodi
 
 - `mzf knowledge note add <id> --title TEXT --body TEXT [--kind K] [--scope TEXT] [--goal-level L1..L4] [--novelty low|medium|high] [--testability low|medium|high] [--cost low|medium|high] [--formula ASSERTION] --cabinet CAB`
 - `mzf knowledge note revise <id> [--title TEXT] [--body TEXT] --rationale TEXT --cabinet CAB`
+- `mzf knowledge note classify <id> [--goal-level ...] [--novelty ...] [--testability ...] [--cost ...] --cabinet CAB`
+- `mzf knowledge board [--role main|mathematics|literature|lab] [--limit N]` — compact role queues, WIP, blockers and external lab handoffs
 - `mzf knowledge note show|list ...`, `mzf knowledge search TEXT`
 - `mzf knowledge link add <id> --src-kind K --src-id ID --rel REL --dst-kind K --dst-id ID --rationale TEXT --cabinet CAB`
 - `mzf knowledge link list`
@@ -45,3 +47,13 @@ Policy string and component breakdown are stored in `significance_json`. Periodi
 `formula → note → literature_search/lab_decision tasks → Work/Version/Passage/Stance or Experiment/Run links → math_feedback/note_followup → revised/new formula or refined note`.
 
 Progress is counted by closed connected loops, not number of formulas/notes.
+
+## Compact role discipline (post-60-cycle tuning)
+
+- **WIP cap:** no more than three active science tasks (`pending`/`in_progress`, excluding external lab handoffs). A new note must carry a new testable claim, proof obligation or documented blocker; do not create search-log or bookkeeping notes just to record activity.
+- **Automatic coalescing:** task triggers and `knowledge task add` coalesce an already active `(note_id, task_kind)` pair instead of creating a duplicate; repeated note revisions update one active `note_followup` (task id suffix reflects the latest requested revision in the ledger/event, active work remains one).
+- **Main:** one block objective at a time; choose the bottleneck, not the largest sum of scores. Do not open new lab requests while existing handoffs are unanswered. A cycle's outcome must be one of: verified source/Stance, proved/refuted Lean obligation, closed task with concrete result, or fixed system defect with a test.
+- **Mathematician:** one open proof obligation at a time. Attempt the Lean proof or counterexample first; only then update the note. Never present an already existing declaration as a new result. Output: checked Lean theorem, explicit counterexample, or precise missing assumption.
+- **Literature:** one source at a time through `candidate → license/rights check (OpenAlex/Unpaywall/PMC/PLOS/Crossref) → allowed text → passage with locator/hash → Work/Version/Passage/Stance`. If rights/locator cannot be verified, record a concrete blocker with owner/condition; do not fabricate a Work/Stance and do not write a new search-log note for every attempt.
+- **External lab boundary:** `lab_decision` tasks with `in_progress` and a `handoff:msg:` result ref are external handoffs, not work for Main/Math/Literature. They appear separately in `knowledge board` and health `external_handoff_messages`; never simulate their results or mark them done without real evidence.
+- **Bookkeeping limit:** at most two consecutive cycles may be status/hygiene-only; all other cycles must advance one of the role outputs above.

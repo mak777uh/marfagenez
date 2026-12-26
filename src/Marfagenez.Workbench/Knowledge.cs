@@ -20,7 +20,8 @@ public static partial class WorkbenchCli
             "link" => KnowledgeLinkCommand(connection, args.Skip(1).ToList(), options),
             "task" => KnowledgeTaskCommand(connection, args.Skip(1).ToList(), options),
             "search" => KnowledgeSearch(connection, args.Skip(1).ToList()),
-            _ => throw new ArgumentException("usage: knowledge note|link|task|search ...")
+            "board" => KnowledgeBoard(connection, args.Skip(1).ToList(), options),
+            _ => throw new ArgumentException("usage: knowledge note|link|task|search|board ...")
         };
     }
 
@@ -234,6 +235,16 @@ public static partial class WorkbenchCli
         var priority = options.TryGetValue("priority", out var p) && int.TryParse(p, out var parsed) ? parsed : Convert.ToInt32(Scalar(connection, "SELECT significance_score FROM knowledge_note_v1 WHERE note_id=@id", cmd => cmd.Parameters.AddWithValue("@id", noteId)));
         using var transaction = BeginWrite(connection);
         if (!KnowledgeNoteExists(connection, transaction, noteId)) throw new ArgumentException("note not found: " + noteId);
+        var activeId = QuerySingle(connection, "SELECT task_id FROM knowledge_task_v1 WHERE note_id=@nid AND task_kind=@kind AND status IN ('pending','in_progress') ORDER BY created_at LIMIT 1", cmd => { cmd.Transaction = transaction; cmd.Parameters.AddWithValue("@nid", noteId); cmd.Parameters.AddWithValue("@kind", kind); })?[0] is string existingActive ? existingActive : null;
+        if (activeId is not null)
+        {
+            V1Exec(connection, transaction, "UPDATE knowledge_task_v1 SET priority=MAX(priority,@pr), rationale=@r, updated_at=@now WHERE task_id=@id", cmd => { cmd.Parameters.AddWithValue("@pr", priority); cmd.Parameters.AddWithValue("@r", rationale); cmd.Parameters.AddWithValue("@now", Now()); cmd.Parameters.AddWithValue("@id", activeId); });
+            LogV1Row(connection, transaction, "knowledge_task_v1", "task_id", activeId);
+            LogEvent(connection, "knowledge.task.coalesced", JsonSerializer.Serialize(new { task_id = activeId, note_id = noteId, task_kind = kind, priority, actor }), transaction);
+            transaction.Commit();
+            WriteJson(new { ok = true, task_id = activeId, note_id = noteId, task_kind = kind, status = "active", priority, coalesced = true });
+            return 0;
+        }
         var taskId = options.GetValueOrDefault("id") ?? ("kt-" + Guid.NewGuid().ToString("N")[..12]);
         using (var cmd = connection.CreateCommand())
         {
@@ -245,7 +256,7 @@ public static partial class WorkbenchCli
         LogV1Row(connection, transaction, "knowledge_task_v1", "task_id", taskId);
         LogEvent(connection, "knowledge.task.enqueued", JsonSerializer.Serialize(new { task_id = taskId, note_id = noteId, task_kind = kind, priority, actor }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, task_id = taskId, note_id = noteId, task_kind = kind, status = "pending", priority });
+        WriteJson(new { ok = true, task_id = taskId, note_id = noteId, task_kind = kind, status = "pending", priority, coalesced = false });
         return 0;
     }
 
@@ -265,6 +276,43 @@ public static partial class WorkbenchCli
         LogEvent(connection, "knowledge.task.updated", JsonSerializer.Serialize(new { task_id = taskId, status, result_ref = resultRef, actor }), transaction);
         transaction.Commit();
         WriteJson(new { ok = true, task_id = taskId, status, result_ref = resultRef });
+        return 0;
+    }
+
+    private static int KnowledgeBoard(SqliteConnection connection, List<string> args, Dictionary<string, string> options)
+    {
+        if (args.Count != 0) throw new ArgumentException("usage: knowledge board [--role main|mathematics|literature|lab] [--limit N]");
+        var limit = 3;
+        if (options.TryGetValue("limit", out var rawLimit) && int.TryParse(rawLimit, out var parsedLimit)) limit = Math.Clamp(parsedLimit, 1, 10);
+        var role = options.GetValueOrDefault("role");
+        if (role is not null && role is not ("main" or "mathematics" or "literature" or "lab")) throw new ArgumentException("invalid role: " + role);
+        var rows = QueryAll(connection, "SELECT task_id,note_id,task_kind,status,priority,rationale,result_ref,updated_at FROM knowledge_task_v1 ORDER BY priority DESC, created_at", null);
+        object Row(object?[] r) => new { task_id = r[0], note_id = r[1], task_kind = r[2], status = r[3], priority = r[4], rationale = r[5], result_ref = r[6] is DBNull ? null : r[6], updated_at = r[7] };
+        var activeScience = rows.Where(r => Convert.ToString(r[3]) is "pending" or "in_progress" && Convert.ToString(r[2]) != "lab_decision").OrderByDescending(r => Convert.ToInt32(r[4])).Take(limit).Select(Row).ToList();
+        var math = rows.Where(r => Convert.ToString(r[2]) is "math_feedback" or "note_followup" && Convert.ToString(r[3]) is "pending" or "in_progress").OrderByDescending(r => Convert.ToInt32(r[4])).Take(limit).Select(Row).ToList();
+        var literature = rows.Where(r => Convert.ToString(r[2]) == "literature_search" && Convert.ToString(r[3]) is "pending" or "in_progress").OrderByDescending(r => Convert.ToInt32(r[4])).Take(limit).Select(Row).ToList();
+        var lab = rows.Where(r => Convert.ToString(r[2]) == "lab_decision" && Convert.ToString(r[3]) == "in_progress").OrderByDescending(r => Convert.ToInt32(r[4])).Take(limit).Select(Row).ToList();
+        var handoffs = QueryAll(connection, "SELECT id,thread,created_at FROM message WHERE recipient='cab-lab' AND acked_at IS NULL ORDER BY created_at", null)
+            .Select(r => new { id = r[0], thread = r[1], created_at = r[2] }).ToList();
+        var counts = rows.GroupBy(r => Convert.ToString(r[3]) ?? "unknown").ToDictionary(g => g.Key, g => g.Count());
+        var activeWip = rows.Count(r => Convert.ToString(r[3]) is "pending" or "in_progress" && Convert.ToString(r[2]) != "lab_decision");
+        WriteJson(new
+        {
+            ok = true,
+            role = role,
+            limit,
+            wip_active = activeWip,
+            blocked = counts.GetValueOrDefault("blocked", 0),
+            counts,
+            next = new Dictionary<string, object?>
+            {
+                ["main"] = activeScience,
+                ["mathematics"] = math,
+                ["literature"] = literature,
+                ["lab_external"] = lab
+            },
+            external_handoffs = new { count = handoffs.Count, items = handoffs }
+        });
         return 0;
     }
 
@@ -331,12 +379,21 @@ public static partial class WorkbenchCli
 
     private static void EnsureKnowledgeTask(SqliteConnection connection, SqliteTransaction transaction, string taskId, string noteId, string kind, int priority, string rationale, string createdBy)
     {
-        using (var exists = connection.CreateCommand())
+        var existingId = QuerySingle(connection, "SELECT task_id FROM knowledge_task_v1 WHERE task_id=@id OR (note_id=@nid AND task_kind=@kind AND status IN ('pending','in_progress')) ORDER BY CASE WHEN task_id=@id THEN 0 ELSE 1 END, created_at LIMIT 1", cmd =>
         {
-            exists.Transaction = transaction;
-            exists.CommandText = "SELECT COUNT(*) FROM knowledge_task_v1 WHERE task_id=@id";
-            exists.Parameters.AddWithValue("@id", taskId);
-            if (Convert.ToInt64(exists.ExecuteScalar()) != 0) return;
+            cmd.Transaction = transaction;
+            cmd.Parameters.AddWithValue("@id", taskId);
+            cmd.Parameters.AddWithValue("@nid", noteId);
+            cmd.Parameters.AddWithValue("@kind", kind);
+        })?[0] is string found ? found : null;
+        if (existingId is not null)
+        {
+            if (existingId == taskId) return;
+            var coalesceNow = Now();
+            V1Exec(connection, transaction, "UPDATE knowledge_task_v1 SET priority=MAX(priority,@pr), rationale=@r, updated_at=@now WHERE task_id=@id", cmd => { cmd.Parameters.AddWithValue("@pr", priority); cmd.Parameters.AddWithValue("@r", rationale); cmd.Parameters.AddWithValue("@now", coalesceNow); cmd.Parameters.AddWithValue("@id", existingId); });
+            LogV1Row(connection, transaction, "knowledge_task_v1", "task_id", existingId);
+            LogEvent(connection, "knowledge.task.coalesced", JsonSerializer.Serialize(new { task_id = existingId, requested_task_id = taskId, note_id = noteId, task_kind = kind, priority, rationale }), transaction);
+            return;
         }
         var now = Now();
         using (var cmd = connection.CreateCommand())
