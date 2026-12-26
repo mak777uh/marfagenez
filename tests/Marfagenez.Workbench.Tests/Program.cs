@@ -359,6 +359,7 @@ try
     Check("knowledge note revise creates revision and follow-up task", Contains(noteRevise, "\"revision_no\": 2") && Contains(RunOut("knowledge", "note", "show", "note-test-1", "--db", db), "\"task_kind\": \"note_followup\""));
     Check("knowledge task update marks done", Run("knowledge", "task", "update", "kt-literature_search-note-test-1", "--status", "done", "--result-ref", "artifact:literature-search-test", "--cabinet", "cab-lit", "--db", db) == 0 && Contains(RunOut("knowledge", "task", "list", "--note", "note-test-1", "--status", "done", "--db", db), "literature-search-test"));
     Check("knowledge search finds note", Contains(RunOut("knowledge", "search", "limits", "--db", db), "note-test-1"));
+    Check("knowledge note add without goal level stores null", Run("knowledge", "note", "add", "note-unclassified", "--title", "Unclassified note", "--body", "Note without explicit goal level.", "--kind", "observation", "--cabinet", "cab-math", "--db", db) == 0 && Contains(RunOut("knowledge", "note", "show", "note-unclassified", "--db", db), "\"goal_level\": null"));
     Check("knowledge events replay cleanly", Run("event", "replay", "--check", "--db", db) == 0);
     Check("sci freshness refresh idempotent", Contains(RunOut("sci", "freshness", "refresh", "--now", "2030-01-01T00:00:00Z", "--db", db), "\"passages_staled\": []"));
     Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);

@@ -270,7 +270,8 @@ public static partial class WorkbenchCli
         {
             cmd.Transaction = transaction;
             cmd.CommandText = "INSERT INTO knowledge_note_v1(note_id,title,kind,scope,lifecycle,goal_level,significance_score,significance_json,created_by,created_at,updated_at) VALUES(@id,@title,@kind,@scope,'active',@level,@score,@sig,@by,@now,@now)";
-            cmd.Parameters.AddWithValue("@id", noteId); cmd.Parameters.AddWithValue("@title", title); cmd.Parameters.AddWithValue("@kind", kind); cmd.Parameters.AddWithValue("@scope", (object?)scope ?? DBNull.Value); cmd.Parameters.AddWithValue("@level", string.IsNullOrWhiteSpace(goalLevel) ? DBNull.Value : goalLevel); cmd.Parameters.AddWithValue("@score", significance.Score); cmd.Parameters.AddWithValue("@sig", JsonSerializer.Serialize(significance.Explanation)); cmd.Parameters.AddWithValue("@by", createdBy); cmd.Parameters.AddWithValue("@now", now);
+            object storedLevel = string.IsNullOrWhiteSpace(goalLevel) || goalLevel == "unclassified" ? (object)DBNull.Value : goalLevel;
+            cmd.Parameters.AddWithValue("@id", noteId); cmd.Parameters.AddWithValue("@title", title); cmd.Parameters.AddWithValue("@kind", kind); cmd.Parameters.AddWithValue("@scope", (object?)scope ?? DBNull.Value); cmd.Parameters.AddWithValue("@level", storedLevel); cmd.Parameters.AddWithValue("@score", significance.Score); cmd.Parameters.AddWithValue("@sig", JsonSerializer.Serialize(significance.Explanation)); cmd.Parameters.AddWithValue("@by", createdBy); cmd.Parameters.AddWithValue("@now", now);
             cmd.ExecuteNonQuery();
         }
         using (var cmd = connection.CreateCommand())
@@ -328,7 +329,7 @@ public static partial class WorkbenchCli
     {
         var noteId = "note-auto-" + assertionId;
         if (KnowledgeNoteExists(connection, transaction, noteId)) return;
-        var statement = Convert.ToString(Scalar(connection, "SELECT statement FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId))) ?? assertionId;
+        var statement = Convert.ToString(QuerySingle(connection, "SELECT statement FROM math_assertion_v1 WHERE assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", assertionId))?[0]) ?? assertionId;
         var body = "Auto-created after formula acceptance.\n\nFormula: " + statement + "\n\nWhat we established: (fill in concise meaning and conditions)\nScope and limits: (fill in assumptions, domain, units)\nWhat to check next: (literature or short lab prediction)\n";
         var significance = ComputeKnowledgeSignificance("unclassified", "medium", "medium", "medium", 1);
         InsertKnowledgeNote(connection, transaction, noteId, "Accepted formula: " + assertionId, body, "finding", "auto-created formula note; requires human/agent elaboration", "unclassified", significance, "knowledge-trigger", assertionId, true);
