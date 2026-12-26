@@ -75,3 +75,8 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 - P0-5: .gitattributes pins LF for active /evals/**, /pilots/**, /science/** (archive untouched).
 - P1: CI fixture DB projection checks added to verify-workbench; doctor checks data-root NTFS/write/free-space and Lean 4.35.0, CPython 3.14 WARN; verify-full checks status via \True and child scripts explicit exit 0; full-verify workflow honestly named manual/weekly.
 - Full disposition: audits/2026-12-26-external-audit-007-response.md; local rehearsal: reports/2026-12-26-local-win11-rehearsal.md.
+
+## Audit 008 brief prepared
+
+- Created [audits/2026-12-26-external-audit-008-graph-dod-brief.md](../audits/2026-12-26-external-audit-008-graph-dod-brief.md): detailed open questions Q-01..Q-31 and risks R-01..R-23 for the minimal Graph V1 scientific DoD, with code/spec map, verified state, and agent decisions (CLI-first control plane; read-only MCP optional; CPython 3.14 installed on demand for first Python lab worker).
+- Key implementation/spec gaps documented for audit: V1 specs labeled frozen while V1 relation store/views and proposer provenance are incomplete; V0/V1 coexist; SciGraph lacks stored creator for reviewer != proposer and cross-graph stale propagation; page/PDF locators remain unverified; health does not yet surface Sci stale counts.
