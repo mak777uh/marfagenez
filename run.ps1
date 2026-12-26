@@ -69,8 +69,10 @@ switch ($Command) {
         }
         & (Join-Path $repoRoot 'scripts/verify-environment-manifest.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Environment manifest freshness and pinned toolchain contract passed.'
-        & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
-        Assert-Condition ($?) 'Workbench and role-scenario tests passed.'
+    & (Join-Path $repoRoot 'scripts/verify-workbench.ps1') -RepoRoot $repoRoot
+    Assert-Condition ($?) 'Workbench and role-scenario tests passed.'
+    & (Join-Path $repoRoot 'scripts/verify-lean-knowledge.ps1') -RepoRoot $repoRoot
+    Assert-Condition ($?) 'Lean knowledge proof libraries and axiom guard passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-broker.ps1') -RepoRoot $repoRoot
         Assert-Condition ($?) 'Task-scoped broker authorization/journal tests passed.'
         & (Join-Path $repoRoot 'scripts/verify-harness-mcp-gateway.ps1') -RepoRoot $repoRoot

@@ -296,6 +296,26 @@ public static partial class WorkbenchCli
             .Select(r => new { id = r[0], thread = r[1], created_at = r[2] }).ToList();
         var counts = rows.GroupBy(r => Convert.ToString(r[3]) ?? "unknown").ToDictionary(g => g.Key, g => g.Count());
         var activeWip = rows.Count(r => Convert.ToString(r[3]) is "pending" or "in_progress" && Convert.ToString(r[2]) != "lab_decision");
+        var evidenceRow = QuerySingle(connection, "SELECT (SELECT COUNT(*) FROM sci_work_v1), (SELECT COUNT(*) FROM sci_evidence_passage_v1 WHERE review_status='verified'), (SELECT COUNT(*) FROM sci_stance_edge_v1 WHERE status='verified')", null);
+        long evidenceWorks = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[0]);
+        long verifiedPassages = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[1]);
+        long verifiedStances = evidenceRow is null ? 0 : Convert.ToInt64(evidenceRow[2]);
+        var blockedTasks = rows.Where(r => Convert.ToString(r[3]) == "blocked").Select(r =>
+        {
+            var blockedNote = Convert.ToString(r[1]) ?? "";
+            var verifiedLinks = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM knowledge_link_v1 l JOIN sci_evidence_passage_v1 p ON l.dst_kind='sci_passage' AND l.dst_id=p.passage_id WHERE l.src_kind='note' AND l.src_id=@nid AND p.review_status='verified'", cmd => cmd.Parameters.AddWithValue("@nid", blockedNote)));
+            var acceptedFormulaLinks = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM knowledge_link_v1 l JOIN math_assertion_v1 a ON l.dst_kind='math_assertion' AND l.dst_id=a.assertion_id JOIN math_acceptance_v1 m ON m.object_kind='assertion' AND m.object_id=a.assertion_id AND m.revoked_at IS NULL WHERE l.src_kind='note' AND l.src_id=@nid", cmd => cmd.Parameters.AddWithValue("@nid", blockedNote)));
+            return new
+            {
+                task_id = r[0],
+                note_id = r[1],
+                task_kind = r[2],
+                result_ref = r[6] is DBNull ? null : r[6],
+                linked_verified_passages = verifiedLinks,
+                linked_accepted_formula = acceptedFormulaLinks,
+                stale_blocker = verifiedLinks > 0
+            };
+        }).ToList();
         WriteJson(new
         {
             ok = true,
@@ -303,7 +323,10 @@ public static partial class WorkbenchCli
             limit,
             wip_active = activeWip,
             blocked = counts.GetValueOrDefault("blocked", 0),
+            stale_blocked = blockedTasks.Count(x => x.stale_blocker),
             counts,
+            evidence = new { works = evidenceWorks, verified_passages = verifiedPassages, verified_stances = verifiedStances },
+            blocked_tasks = blockedTasks,
             next = new Dictionary<string, object?>
             {
                 ["main"] = activeScience,
