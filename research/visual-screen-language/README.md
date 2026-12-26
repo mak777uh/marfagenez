@@ -5,9 +5,7 @@ This directory contains the experimental history and current plan for a task-ori
 ## Current programme documents
 
 - [Retrospective audit of Rounds 002–035](RETROSPECTIVE-ROUNDS-002-035.md)
-- [Impact-first continuation plan after Round 036](NEXT-EXPERIMENT-PLAN.md)
-- [Round 036 preregistration](round-036-preregistration.md)
-- [Round 036 frozen predictions](round-036-frozen-predictions.md)
+- [Impact-first continuation plan after Round 037](NEXT-EXPERIMENT-PLAN.md)
 - [Round 036 preregistration](round-036-preregistration.md)
 - [Round 036 frozen predictions](round-036-frozen-predictions.md)
 - [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
@@ -15,7 +13,7 @@ This directory contains the experimental history and current plan for a task-ori
 - [Round 037 frozen predictions](round-037-frozen-predictions.md)
 - [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
 
-The original reports below remain the primary records. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
+The original reports below remain the primary records. The retrospective covers Rounds 002–035. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
 
 ## History
 
