@@ -22,7 +22,7 @@ Do non-semantic local image statistics make small antialiased natural-font label
 
 - Generator seed: 360126.
 - SHA-256 of canonical hidden answer key (IDs, label strings, active positions, class, boxes, centres):
-  `6c2f345751d7328a80641ad63092545d436de1f0d70f29349336fb2f6f2a79a711`
+  `6c2f345751d7328a80641ad63092545d436de1f0d70f29349336fb2f6a79a711`
 - SHA-256 of the concatenated 36 source rasters in ID order:
   `5d84834a8042e1fcd77b97b70b0da4283881eff696085717faab95d99581eba6`
 - These hashes are committed before scoring. The reveal must reproduce both digests before metrics are accepted.
@@ -66,3 +66,7 @@ No tokenizer token counts, endpoint latency, or independent API replication are 
 - This is a behavioral self-test in the current continuing model context. It is not an independent fresh-context or external API evaluation. Cross-arm contamination is possible because the same model context sees multiple encodings.
 - Results apply only to this synthetic renderer, small screens, and this one model/context. They do not establish OCR quality on arbitrary Windows screenshots or safe computer control.
 - Any generator defect or encoding bug invalidates the affected arm; failed arms must not be silently replaced.
+
+### Pre-scoring transcription correction
+
+The first preregistration commit accidentally inserted one extra `f` into the printed answer-key digest (65 characters). Before any model scoring, this follow-up corrects the literal to the 64-character SHA-256 digest computed from the canonical hidden key. The source-raster digest was already correct. No benchmark data, seed, labels, or predictions were changed.
