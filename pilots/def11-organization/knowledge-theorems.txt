@@ -25,4 +25,9 @@ Medium.COT.stochastic_lineage_survival_formula
 Medium.COT.stochastic_lineage_extinction_formula
 Medium.COT.raf_cycle_is_raf
 Medium.COT.raf_not_molecular_closure_one_step
+Medium.COT.RAF_append
+Medium.COT.RAF_unionAll
+Medium.COT.load_failure_three_steps_from_zero
+Medium.COT.load_zero_inflow_no_failure
+Medium.COT.load_positive_failure_probability
 Medium.COT.lineageDist_mass

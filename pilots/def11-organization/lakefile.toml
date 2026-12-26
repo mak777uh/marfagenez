@@ -1,6 +1,6 @@
 name = "def11-organization"
 version = "0.1.0"
-defaultTargets = ["Organization", "MassMaintaining", "OrganizationAssembly", "OrganizationWitness", "MaintenanceTime", "LineagePersistence", "MaintenanceDynamics", "LineageExpanded", "LineageDynamics", "LineageReflected", "ClosureOperator", "StochasticLineage", "RafClosure", "KnowledgeAll"]
+defaultTargets = ["Organization", "MassMaintaining", "OrganizationAssembly", "OrganizationWitness", "MaintenanceTime", "LineagePersistence", "MaintenanceDynamics", "LineageExpanded", "LineageDynamics", "LineageReflected", "ClosureOperator", "StochasticLineage", "RafClosure", "RafUnion", "ReflectedMarkov", "KnowledgeAll"]
 
 [[lean_lib]]
 name = "Organization"
@@ -43,3 +43,9 @@ name = "StochasticLineage"
 
 [[lean_lib]]
 name = "RafClosure"
+
+[[lean_lib]]
+name = "RafUnion"
+
+[[lean_lib]]
+name = "ReflectedMarkov"
