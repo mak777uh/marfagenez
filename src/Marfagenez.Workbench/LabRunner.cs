@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Marfagenez.Harness.Acp;
 using Microsoft.Data.Sqlite;
 
 namespace Marfagenez.Workbench;
@@ -98,6 +99,7 @@ public static partial class WorkbenchCli
         var success = false;
         var limitation = "";
         Process? process = null;
+        WindowsJob? job = null;
         try
         {
             var psi = new ProcessStartInfo(commandFile)
@@ -118,6 +120,7 @@ public static partial class WorkbenchCli
             foreach (var pair in envOverrides) psi.Environment[pair.Key] = pair.Value;
             psi.Environment["MZF_SEEDS_JSON"] = seedsJson;
             process = Process.Start(psi) ?? throw new InvalidOperationException("runner could not start the command");
+            job = WindowsJob.CreateAndAssign(process);
             var processStartedUtc = process.StartTime.ToUniversalTime().ToString("O");
             using (var meta = BeginWrite(connection))
             {
@@ -197,6 +200,7 @@ public static partial class WorkbenchCli
         }
         finally
         {
+            job?.Dispose();
             process?.Dispose();
         }
         stopwatch.Stop();

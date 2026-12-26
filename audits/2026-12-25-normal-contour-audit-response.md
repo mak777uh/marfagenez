@@ -473,3 +473,9 @@ ext_event_cursor, honest complete), F-08 (checkpoint только owner/Main и 
 - Потоковый I/O распространён на artifact put/verify/get-hash, ProofVerifier (source/manifest/verification artifact lookup) и ArtifactReplay; оставшиеся большие чтения в этих путях убраны.
 - Health/SystemBrief теперь выводят `unmet_goal_dependencies` и warning для open goals с missing/non-done/superseded зависимостями; добавлена регрессия на health warning (Workbench suite **273 PASS**).
 - Full fast verify exit0: 273 Workbench + 60 role + 85 stress = **418 PASS**, 238 broker + 15 MCP + 111 ACP PASS, SYSTEM-BRIEF drift-check PASS. Остаются Job Object для LabRunner, optional CI verify-full workflow и финальный полный прогон/report.
+
+## Раунд 77 (infrastructure completion)
+
+- LabRunner подключён к реальному Windows Job Object (KILL_ON_JOB_CLOSE, active-process/memory limits) через уже проверенный `WindowsJob` из Harness.Acp; добавлен optional/manual-weekly workflow `windows-full-verify.yml`.
+- Финальный `run.ps1 verify-full` — **exit 0**: fast verify + real Lean artifact replay + Mathlib F-018/F-013/BirthDeath/refutes/median/p-star все PASS. Быстрый `verify` exit0: 273 Workbench + 60 role + 85 stress = **418 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
+- Main DB: health ok, schema v19, event chain valid, open_goals [], missing_artifacts 0, backup C:/MarfagenezData/backups/20261226-after-v19. Полный итоговый отчёт: [2026-12-26-infrastructure-completion.md](../reports/2026-12-26-infrastructure-completion.md).
