@@ -1,7 +1,7 @@
-# MAVI continuation plan: impact-first experiments after Round 039
+# MAVI continuation plan: impact-first experiments after Round 040
 
 Date: 2026-12-26  
-Status: Round 039 component-ID refinement reduced zoom payload and avoided false clicks, but missed one positive; next experiment is Round 040 cross-view confirmation of candidate labels.  
+Status: Round 040 showed that a second serialization can increase label coverage while reducing precision and increasing false clicks; next experiment is Round 041 strict two-view agreement gating.  
 Programme: Model-Aligned Visual Interface (MAVI) / Visual Screen Language.
 
 ## 0. North-star objective
@@ -38,7 +38,7 @@ Small antialiased natural-font text inside a unified raster is not reliably read
 
 Therefore, the highest-value next question is:
 
-**Can a second, differently encoded local view independently confirm a candidate label before action, reducing missed positives and semantic false clicks without exceeding the component-tile payload budget?**
+**Can a strict two-view agreement gate prevent false actions, given that an optional second encoding can make the same model more confident without making it more accurate?**
 
 ### Current leading architecture hypothesis
 
@@ -196,7 +196,18 @@ The Round 034 result shows that blindly enlarging every crop is expensive and di
 - Component-ID zoom: 7,934 characters versus 37,969 for Round 038 full-ROI zoom (79.1% lower); total Stage A+B+C = 37,201, 8.4% below all-component CC-TILES at 40,622 characters.
 - Interpretation: component-ID micro-refinement solves the retransmission-cost problem in this pilot; label ambiguity and conservative abstention remain the next bottleneck.
 
-### P4 — Round 040: cross-view label confirmation gate (next)
+### Round 040 outcome (cross-view label confirmation, 2026-12-26)
+
+- Report: [round-040-cross-view-label-confirmation.md](round-040-cross-view-label-confirmation.md).
+- Preregistration: [round-040-preregistration.md](round-040-preregistration.md).
+- Frozen Stage-A ROIs: [round-040-stage-a-roi-requests.md](round-040-stage-a-roi-requests.md).
+- Frozen Stage-B labels and confirmation requests: [round-040-stage-b-predictions-and-confirmation-requests.md](round-040-stage-b-predictions-and-confirmation-requests.md).
+- Frozen final predictions: [round-040-frozen-predictions.md](round-040-frozen-predictions.md).
+- Twelve-scene pilot: state 48/48 and ROI containment 24/24. CC-TILES first view: 8/16 exact committed active labels, 50.0% precision, 66.7% coverage; 2 false clicks, 0 correct clicks. Optional CC-RUNS increased coverage to 79.2% but precision fell to 47.4%; final actions had 4 false clicks and 0 correct clicks.
+- The alternate view added three predictions: one exact and two wrong. It therefore increased guesses rather than reliable recognition. Do not treat agreement of two deterministic encodings interpreted by the same model as independent evidence.
+- Decision: require both views to agree on exactly one active SAVE, and require the paired active label to be read and not be SAVE. New guesses present only in the second view must not authorize action.
+
+### P4 — Round 041: strict two-view agreement gate (next)
 
 After a candidate label is inferred from CC-TILES, return a second, differently encoded view of the same pixels (for example row-run intervals or a contour chain). Compare single-view and two-view predictions on identical scenes. Freeze the first reading before the confirmation view and the final decision before key reveal. The goal is to catch mistakes like R39-23 (SAVE predicted for CLOSE) without turning every uncertain case into an automatic click.
 
@@ -211,7 +222,7 @@ Keep the overall payload budget equal. Measure whether the second view corrects 
 
 The model must be allowed to request more information or abstain. A system that uses fewer tokens but confidently clicks a wrong or occluded control is worse than a larger, cautious one.
 
-### P5 — Round 041: hybrid MAVI system comparison
+### P5 — Round 042: hybrid MAVI system comparison
 
 Extend the successful base-plus-delta pilot beyond a single deterministic colour transition.
 
@@ -228,7 +239,7 @@ Add:
 
 Measure whether the model detects synchronization uncertainty and requests recovery rather than applying a delta to the wrong state. Compare pixel deltas, region deltas, and object-state records as separate candidate channels. Object-state records must be labelled as encoder-extracted metadata, not visual perception by the language model.
 
-### P6 — Round 042: temporal realism and protocol recovery
+### P6 — Round 043: temporal realism and protocol recovery
 
 Repeat only the strongest surviving representations on:
 - fresh independent contexts;
@@ -239,7 +250,7 @@ Do not mix results across different model versions. Record per-model differences
 
 Where an actual text-only API is unavailable, keep the current conversational self-tests as exploratory evidence and explicitly mark the cross-model question unresolved.
 
-### P7 — Round 043: independent model and context transfer
+### P7 — Round 044: independent model and context transfer
 
 Repeat only the strongest configuration in fresh contexts and with a second text-only model or endpoint, if available. Keep model version and endpoint tokenizer fixed and report per-model variation.
 
@@ -312,17 +323,17 @@ Every new round should state explicitly:
 | P1 | Round 036 contrast / gradient / edge ablation | Medium | Screening pilot found no transcription gain; full 36-scene comparison remains incomplete |
 | P2 | Round 037 connected-component shape coding | Very high | First partial natural-font reading signal; still one false click and no arm isolation |
 | P3 | Round 039 component-ID micro-refinement | Very high | Reduced Stage-C cost by 79.1%; preserved zero false clicks but one positive was missed |
-| P4 | Round 040 cross-view label confirmation | Very high | Test whether a second non-semantic shape encoding corrects ambiguous/wrong labels before action |
-| P5 | Round 041 hybrid MAVI system comparison | Very high | Measure task success per payload across geometry, detail, cursor, delta and recovery channels |
-| P6 | Round 042 temporal realism and recovery | High | Turn the early delta pilot into a robust versioned protocol |
-| P7 | Round 043 independent model/context transfer | High | Establish transfer beyond one conversational context/model |
-| P8 | Round 044 controlled real Windows benchmark | Very high | Verify the selected interface on real application screenshots before any live action |
+| P4 | Round 041 strict two-view action gate | Very high | Round 040 shows optional cross-view guesses can raise false clicks; agreement gate tests a safer policy |
+| P5 | Round 042 hybrid MAVI system comparison | Very high | Measure task success per payload across geometry, detail, cursor, delta and recovery channels |
+| P6 | Round 043 temporal realism and recovery | High | Turn the early delta pilot into a robust versioned protocol |
+| P7 | Round 044 independent model/context transfer | High | Establish transfer beyond one conversational context/model |
+| P8 | Round 045 controlled real Windows benchmark | Very high | Verify the selected interface on real application screenshots before any live action |
 
 ## 6. Immediate next action
 
-Start Round 040 with matched scenes containing visually confusable labels and a balanced zero/unique/multiple task. Freeze the first CC-TILES transcription, then request a second encoding of the same model-selected generic components (row runs or contour chains). Freeze the confirmation reading and final action separately. Measure label corrections, newly introduced errors, false clicks, missed positives, and character overhead. Do not treat agreement as independent proof: both views derive from the same pixels and the same model.
+Start Round 041 with visually confusable labels and balanced zero/unique/multiple tasks. Request the second view for every candidate SAVE and the paired active control, not only UNKNOWN labels. Freeze Stage-B labels and actions first; after CC-RUNS, freeze again. A CLICK is permitted only when both views independently yield exactly one SAVE among the two active controls, both active labels are non-UNKNOWN, and both readings agree exactly. If either view is UNKNOWN, disagrees, or identifies more than one SAVE, REVIEW. Do not let a label guessed only in Stage C authorize a click. Score Stage-B baseline and gated decisions separately.
 
-### P8 — Round 044: controlled real Windows benchmark
+### P8 — Round 045: controlled real Windows benchmark
 
 Only after the synthetic representation passes larger confirmation and transfer gates, evaluate real Windows screenshots with independently sourced UI ground truth. Begin read-only/replay, then a disposable test app with explicit user authorization and post-action verification. Do not equate synthetic UI success with real control safety.
 
@@ -335,5 +346,6 @@ The complete retrospective and round-by-round evidence limitations are in:
 - [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
 - [Round 038 progressive component-refinement pilot](round-038-progressive-component-refinement.md)
 - [Round 039 component-ID micro-refinement pilot](round-039-progressive-component-id-micro-refinement.md)
+- [Round 040 cross-view label-confirmation pilot](round-040-cross-view-label-confirmation.md)
 
-The original 39 numbered-round reports remain the primary experimental records; Round 007 has two separate reports. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
+The original 40 numbered-round reports remain the primary experimental records; Round 007 has two separate reports. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
