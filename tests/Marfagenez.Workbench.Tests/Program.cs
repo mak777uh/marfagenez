@@ -349,6 +349,17 @@ try
     Check("sci rights revoke immediately stales", Run("sci", "rights", "revoke", "rights-fulltext-bound", "--rationale", "withdrawn for stale test", "--cabinet", "cab-main", "--db", db) == 0 && Contains(RunOut("sci", "show", "w-c007", "--db", db), "\"status\": \"stale\""));
     var refresh = RunOut("sci", "freshness", "refresh", "--now", "2030-01-01T00:00:00Z", "--db", db);
     Check("sci freshness reports no extra stale after revoke", Contains(refresh, "\"passages_staled\": []") && Contains(refresh, "\"stances_staled\": []"));
+    var noteAdd = RunOut("knowledge", "note", "add", "note-test-1", "--title", "Test finding", "--body", "We established that the test note can carry significance and trigger tasks.", "--kind", "finding", "--goal-level", "L1", "--novelty", "high", "--testability", "high", "--cost", "low", "--formula", "a-f018", "--cabinet", "cab-math", "--db", db);
+    Check("knowledge note add with formula link and significance", Contains(noteAdd, "\"significance_score\": 75") && Contains(noteAdd, "\"tasks_enqueued\""));
+    var noteShow1 = RunOut("knowledge", "note", "show", "note-test-1", "--db", db);
+    Check("knowledge note show includes formula backlink and default tasks", Contains(noteShow1, "\"rel\": \"derived_from\"") && Contains(noteShow1, "\"task_kind\": \"literature_search\"") && Contains(noteShow1, "\"task_kind\": \"lab_decision\""));
+    var noteLink = RunOut("knowledge", "link", "add", "klink-test-1", "--src-kind", "note", "--src-id", "note-test-1", "--rel", "supports", "--dst-kind", "sci_work", "--dst-id", "w-c007", "--rationale", "test literature evidence feedback trigger", "--cabinet", "cab-lit", "--db", db);
+    Check("knowledge evidence link auto-triggers math feedback", Contains(noteLink, "\"triggered\": true") && Contains(RunOut("knowledge", "task", "list", "--note", "note-test-1", "--db", db), "\"task_kind\": \"math_feedback\""));
+    var noteRevise = RunOut("knowledge", "note", "revise", "note-test-1", "--body", "Updated body after literature check: limits clarified.", "--rationale", "clarify limits", "--cabinet", "cab-math", "--db", db);
+    Check("knowledge note revise creates revision and follow-up task", Contains(noteRevise, "\"revision_no\": 2") && Contains(RunOut("knowledge", "note", "show", "note-test-1", "--db", db), "\"task_kind\": \"note_followup\""));
+    Check("knowledge task update marks done", Run("knowledge", "task", "update", "kt-literature_search-note-test-1", "--status", "done", "--result-ref", "artifact:literature-search-test", "--cabinet", "cab-lit", "--db", db) == 0 && Contains(RunOut("knowledge", "task", "list", "--note", "note-test-1", "--status", "done", "--db", db), "literature-search-test"));
+    Check("knowledge search finds note", Contains(RunOut("knowledge", "search", "limits", "--db", db), "note-test-1"));
+    Check("knowledge events replay cleanly", Run("event", "replay", "--check", "--db", db) == 0);
     Check("sci freshness refresh idempotent", Contains(RunOut("sci", "freshness", "refresh", "--now", "2030-01-01T00:00:00Z", "--db", db), "\"passages_staled\": []"));
     Check("sci stance supports requires delta", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "x-1", "--rel", "supports", "--db", db) == 1);
     Check("sci stance add", Run("sci", "stance", "add", "st-c007", "--passage", "p-c007", "--target-kind", "assertion", "--target-id", "a-f018", "--rel", "mentions", "--rationale", "candidate only", "--db", db) == 0);

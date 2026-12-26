@@ -103,6 +103,7 @@ public static partial class WorkbenchCli
                 "freshness" => FreshnessCommand(connection, positional, options),
                 "sci" => SciCommand(connection, positional, options),
                 "graph" => GraphCommand(connection, positional, options),
+                "knowledge" => KnowledgeCommand(connection, positional, options),
                 _ => Unknown(command)
             };
         }
@@ -133,7 +134,7 @@ public static partial class WorkbenchCli
             {
                 "capabilities", "init", "status", "backup", "restore", "code", "map-digest", "mcp", "context-bundle", "audit", "goal", "decision", "project-goal", "bootstrap",
                 "cabinet", "work", "msg", "artifact", "checkpoint", "event", "adapter", "math", "lit",
-                "resource", "experiment", "impact", "link", "system", "health", "freshness", "sci", "graph"
+                "resource", "experiment", "impact", "link", "system", "health", "freshness", "sci", "graph", "knowledge"
             },
             state = "SQLite + CAS; state is independent of the harness connection",
             identity = "cabinet id + role profile; invite file/env; no login to Marfagenez required",
@@ -2475,7 +2476,7 @@ public static partial class WorkbenchCli
         ApplySchemaMigrations(connection);
     }
 
-    private const int CurrentSchemaVersion = 21;
+    private const int CurrentSchemaVersion = 22;
 
     private static void ApplySchemaMigrations(SqliteConnection connection)
     {
@@ -2934,6 +2935,64 @@ public static partial class WorkbenchCli
                 cmd.ExecuteNonQuery();
             }
             version = 21;
+        }
+        if (version < 22)
+        {
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = transaction;
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS knowledge_note_v1(
+                        note_id TEXT PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        kind TEXT NOT NULL CHECK(kind IN ('finding','question','hypothesis','interpretation','summary','method','plan','observation')),
+                        scope TEXT,
+                        lifecycle TEXT NOT NULL DEFAULT 'active' CHECK(lifecycle IN ('active','dormant','superseded','archived')),
+                        goal_level TEXT CHECK(goal_level IS NULL OR goal_level IN ('L1','L2','L3','L4')),
+                        significance_score INTEGER NOT NULL DEFAULT 0,
+                        significance_json TEXT NOT NULL DEFAULT '{}',
+                        created_by TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL);
+                    CREATE TABLE IF NOT EXISTS knowledge_note_revision_v1(
+                        revision_id TEXT PRIMARY KEY,
+                        note_id TEXT NOT NULL REFERENCES knowledge_note_v1(note_id),
+                        revision_no INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        body TEXT NOT NULL,
+                        content_sha256 TEXT NOT NULL,
+                        created_by TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        UNIQUE(note_id, revision_no));
+                    CREATE TABLE IF NOT EXISTS knowledge_link_v1(
+                        link_id TEXT PRIMARY KEY,
+                        src_kind TEXT NOT NULL CHECK(src_kind IN ('note','math_assertion','math_concept','sci_work','sci_passage','sci_stance','experiment','run')),
+                        src_id TEXT NOT NULL,
+                        rel TEXT NOT NULL CHECK(rel IN ('derived_from','explains','raises_question','searches','supports','refutes','qualifies','contradicts','uses','defines','tests','tested_by','reports','feeds_back','related_to','refined_by','supersedes')),
+                        dst_kind TEXT NOT NULL CHECK(dst_kind IN ('note','math_assertion','math_concept','sci_work','sci_passage','sci_stance','experiment','run')),
+                        dst_id TEXT NOT NULL,
+                        rationale TEXT NOT NULL,
+                        created_by TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        UNIQUE(src_kind,src_id,rel,dst_kind,dst_id));
+                    CREATE TABLE IF NOT EXISTS knowledge_task_v1(
+                        task_id TEXT PRIMARY KEY,
+                        note_id TEXT NOT NULL REFERENCES knowledge_note_v1(note_id),
+                        task_kind TEXT NOT NULL CHECK(task_kind IN ('literature_search','math_feedback','lab_decision','note_followup')),
+                        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','in_progress','done','blocked','cancelled')),
+                        priority INTEGER NOT NULL DEFAULT 0,
+                        rationale TEXT NOT NULL,
+                        result_ref TEXT,
+                        created_by TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL);
+                    CREATE INDEX IF NOT EXISTS idx_knowledge_link_src ON knowledge_link_v1(src_kind,src_id);
+                    CREATE INDEX IF NOT EXISTS idx_knowledge_link_dst ON knowledge_link_v1(dst_kind,dst_id);
+                    CREATE INDEX IF NOT EXISTS idx_knowledge_task_note ON knowledge_task_v1(note_id,status);
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+            version = 22;
         }
         using (var cmd = connection.CreateCommand())
         {

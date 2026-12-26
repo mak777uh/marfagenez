@@ -52,6 +52,10 @@ public static partial class WorkbenchCli
         var activeConflicts = stanceSignals.Where(pair => pair.Value.Contains("supports") && pair.Value.Contains("refutes"))
             .Select(pair => new Dictionary<string, object?> { ["target_assertion_id"] = pair.Key, ["relations"] = new[] { "supports", "refutes" } }).ToList();
         var notices = QueryAll(connection, "SELECT kind,COUNT(*) FROM sci_work_update_v1 GROUP BY kind", null).ToDictionary(r => Convert.ToString(r[0])!, r => Convert.ToInt64(r[1]));
+        var knowledgeNotes = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM knowledge_note_v1"));
+        var knowledgeLinks = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM knowledge_link_v1"));
+        var knowledgePendingTasks = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM knowledge_task_v1 WHERE status IN ('pending','in_progress')"));
+        var formulasWithoutNote = Convert.ToInt64(Scalar(connection, "SELECT COUNT(*) FROM math_assertion_v1 a WHERE a.kind='formula' AND NOT EXISTS (SELECT 1 FROM knowledge_link_v1 l WHERE l.src_kind='note' AND l.dst_kind='math_assertion' AND l.dst_id=a.assertion_id AND l.rel='derived_from')"));
         var retractions = notices.GetValueOrDefault("retraction");
         var corrections = notices.GetValueOrDefault("erratum") + notices.GetValueOrDefault("correction");
         var withdrawals = notices.GetValueOrDefault("withdrawal");
@@ -77,6 +81,10 @@ public static partial class WorkbenchCli
             ["retractions"] = retractions,
             ["corrections"] = corrections,
             ["withdrawals"] = withdrawals,
+            ["knowledge_notes"] = knowledgeNotes,
+            ["knowledge_links"] = knowledgeLinks,
+            ["knowledge_tasks_pending"] = knowledgePendingTasks,
+            ["formulas_without_knowledge_note"] = formulasWithoutNote,
             ["active_conflicts"] = activeConflicts,
             ["objects_requiring_review"] = needsReview.Take(25).ToList(),
             ["objects_requiring_review_total"] = needsReview.Count,

@@ -1,7 +1,7 @@
 # SYSTEM-BRIEF — состояние контура
 
 - **Статус:** динамический; см. `mzf health` (JSON; не входит в drift-проекцию)
-- **База:** `C:\MarfagenezData\workbench.db` (schema v21)
+- **База:** `C:\MarfagenezData\workbench.db` (schema v22)
 - **События:** 275, seq=275, chain valid=True
 - **Work:** `{"done":4}`
 - **Сообщения без ack:** 0

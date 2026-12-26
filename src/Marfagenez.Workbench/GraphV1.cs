@@ -320,10 +320,12 @@ public static partial class WorkbenchCli
         int? acceptedRevision = null;
         string? acceptedContentHash = null;
         string? acceptanceVerificationSha = null;
+        string? acceptedAssertionKind = null;
         if (objectKind == "assertion")
         {
             var assertionCurrent = QuerySingle(connection, "SELECT a.kind,a.current_revision,r.content_sha256,a.context_json FROM math_assertion_v1 a JOIN math_assertion_revision_v1 r ON r.assertion_id=a.assertion_id AND r.revision_no=a.current_revision WHERE a.assertion_id=@id", cmd => cmd.Parameters.AddWithValue("@id", objectId)) ?? throw new InvalidOperationException("assertion has no current revision");
             var kind = Convert.ToString(assertionCurrent[0]);
+            acceptedAssertionKind = kind;
             acceptedRevision = Convert.ToInt32(assertionCurrent[1]);
             acceptedContentHash = Convert.ToString(assertionCurrent[2]);
             if (kind is "conjecture" or "hypothesis" or "observation")
@@ -422,6 +424,8 @@ public static partial class WorkbenchCli
         }
         LogV1Row(connection, transaction, "math_acceptance_v1", "acceptance_id", id);
         LogEvent(connection, "math.v1.acceptance.added", JsonSerializer.Serialize(new { id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind }), transaction);
+        if (objectKind == "assertion" && acceptedAssertionKind == "formula")
+            OnFormulaAcceptedKnowledgeTrigger(connection, transaction, objectId);
         transaction.Commit();
         WriteJson(new { ok = true, acceptance_id = id, object_kind = objectKind, object_id = objectId, actor = CurrentActorId ?? CurrentActorKind });
         return 0;
