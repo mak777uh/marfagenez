@@ -1,7 +1,7 @@
-# MAVI continuation plan: impact-first experiments after Round 036
+# MAVI continuation plan: impact-first experiments after Round 037
 
 Date: 2026-12-26  
-Status: Round 036 screening pilot completed with incomplete preregistered coverage; next experiment is Round 037 topology / contour coding.  
+Status: Round 037 component-shape pilot produced partial natural-font reading but one false click; next experiment is Round 038 progressive model-selected refinement.  
 Programme: Model-Aligned Visual Interface (MAVI) / Visual Screen Language.
 
 ## 0. North-star objective
@@ -38,7 +38,7 @@ Small antialiased natural-font text inside a unified raster is not reliably read
 
 Therefore, the highest-value next question is:
 
-**Can non-semantic connected-component and contour records expose glyph shape and fine UI structure more effectively than raw pixel-symbol streams, while preserving whole-screen geometry?**
+**Can the model use a compact global component map to request only the local shape detail needed for reliable reading and action, reducing payload while preventing false clicks?**
 
 ### Current leading architecture hypothesis
 
@@ -129,7 +129,7 @@ Score separately:
 - QC found four clipped right-edge boxes in unscored S20 and S35; all six scored scenes passed the geometry checks. Preserve the defect in the record and correct the generator before future batches.
 - Interpretation: move to contour/topology representation rather than further raw pixel-grid alphabet variants. Keep OCR, if used, as a separately tagged external diagnostic after model predictions are frozen.
 
-### P2 — Round 037: topology and contour coding (next; Round 036 pilot did not improve transcription)
+### P2 — Round 037: topology and contour coding (screened; partial success, no arm-level winner)
 
 Round 036 did not produce confident label readings in any of the four exposed pixel-grid arms. Do not spend more rounds permuting intensity alphabets. Test generic, non-semantic shape topology over the entire image. Keep the 36-screen Round 036 batch and two untested arms labelled as reserved / incomplete; do not silently count them as a negative result.
 
@@ -149,9 +149,19 @@ Run matched comparisons on the same scenes. Measure both glyph transcription and
 
 If Round 036 shows no improvement over absolute luminance, do not spend many rounds merely permuting character alphabets. Move directly to topology/shape-based representations and a clearly separated classical-OCR diagnostic baseline.
 
-### P3 — Round 038: adaptive local refinement and scale
+## 1B. Round 037 outcome (component-shape screening pilot, 2026-12-26)
 
-Test active ROI only after choosing a useful local-detail representation.
+- Report: [round-037-connected-components-and-local-shape-tiles.md](round-037-connected-components-and-local-shape-tiles.md).
+- Preregistration: [round-037-preregistration.md](round-037-preregistration.md).
+- Frozen predictions: [round-037-frozen-predictions.md](round-037-frozen-predictions.md).
+- Generic 8-connected components from a whole-screen threshold mask produced 137 components across six scenes. CC-RUNS/CC-TILES exact mask reconstruction and CC-CHAIN8 contour reconstruction passed.
+- Composite same-context result after sequential exposure to four arms: 10/14 committed labels exact (14/24 coverage), active-state 22/24, 4/6 decisions correct, one false click, one missed positive. One true-positive click was contained in its target with ~0.71 px centre error.
+- Because no per-arm predictions were frozen, this result cannot be attributed specifically to CC-TILES or used to rank CC-BASIC / CC-RUNS / CC-CHAIN8 / CC-TILES.
+- Decision: keep component tiles as the leading local-detail candidate, but do not use full-screen CC-TILES as the protocol; next test model-selected progressive refinement, equal character budget, and stronger false-action controls.
+
+### P3 — Round 038: adaptive local refinement and scale (next)
+
+Use the Round 037 component-tile representation as the leading local-detail candidate, but transmit it only after model-selected refinement. Round 037's false click makes abstention and independent confirmation central acceptance metrics.
 
 For each hidden screen:
 1. Present a compact global geometry map and separate pointer state.
@@ -160,7 +170,7 @@ For each hidden screen:
 4. Permit one additional request when evidence is insufficient.
 5. Freeze the final label transcription, action decision, coordinate, and uncertainty.
 
-Compare native scale, 2×, 3×, and 4× magnification, but use equal total payload budgets. Include negative and ambiguous cases. A crop that makes text readable but omits nearby context may cause the wrong action; measure both.
+Compare native scale, 2×, and 3× detail, but use equal total payload budgets. Provide a compact global map of generic components first; let the model request local components or a screen-coordinate ROI. Do not select text components automatically. Include negative and ambiguous cases. A crop that makes text readable but omits nearby context may cause the wrong action; measure both.
 
 The Round 034 result shows that blindly enlarging every crop is expensive and did not recover text. The next zoom test must use the best local statistic from Round 036/037 and a model-selected ROI.
 
@@ -275,9 +285,9 @@ Every new round should state explicitly:
 | Priority | Work | Expected impact | Why now |
 |---|---|---|---|
 | P0 | Benchmark isolation, paired scenes, leak audit, tokenizer accounting | Very high | Prevents false conclusions and makes all later experiments comparable |
-| P1 | Round 036 contrast / gradient / edge ablation | High | Screening pilot found no transcription gain; full 36-scene comparison remains incomplete |
-| P2 | Round 037 contours and topology | Very high | Next high-information representation family after raw pixel grids failed in the pilot |
-| P3 | Round 038 model-selected local refinement | High | Builds on proven active sensing, but with better detail codes |
+| P1 | Round 036 contrast / gradient / edge ablation | Medium | Screening pilot found no transcription gain; full 36-scene comparison remains incomplete |
+| P2 | Round 037 connected-component shape coding | Very high | First partial natural-font reading signal; still one false click and no arm isolation |
+| P3 | Round 038 model-selected progressive refinement | Very high | Tests whether component detail can be requested sparsely with safer decisions and lower payload |
 | P4 | Round 039 hybrid system comparison | Very high | Measures actual end-to-end task success per budget |
 | P5 | Round 040 temporal realism and recovery | High | Converts promising delta pilot into a robust protocol |
 | P6 | Round 041 independent model transfer | High | Establishes whether the language generalizes beyond one context/model |
@@ -285,7 +295,7 @@ Every new round should state explicitly:
 
 ## 6. Immediate next action
 
-Start Round 037 with whole-image, non-semantic connected-component and contour encodings. Compare compact component geometry, row-run outlines, and Freeman-style boundary chains on matched source rasters. Preserve all component classes without text-region classification; freeze predictions before key reveal; score literal transcription separately from state, action, and coordinate results. Do not include OCR output in the MAVI input channel. Round 036 remains a useful negative screening result, but its full preregistered evaluation is incomplete.
+Start Round 038 with a two-stage protocol: (1) a compact whole-screen inventory of generic connected components, with no text labels or semantic grouping; (2) model-selected requests for local component tiles or bounded screen-coordinate detail. Compare equal character budgets and one versus two refinement requests. Include zero-match, unique-match, multiple-match, ambiguous, and partly occluded targets. Freeze requested ROIs, transcription, state, and final action before revealing the key. Treat any one false click as a failure of the action gate, even when transcription improves.
 
 ## 7. Relationship to the retrospective
 
@@ -293,5 +303,6 @@ The complete retrospective and round-by-round evidence limitations are in:
 
 - [RETROSPECTIVE-ROUNDS-002-035.md](RETROSPECTIVE-ROUNDS-002-035.md)
 - [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
+- [Round 037 component-shape pilot](round-037-connected-components-and-local-shape-tiles.md)
 
 The original 35 reports remain the primary experimental records. This queue is the current programme-level plan and should be updated when a round changes the evidence boundary.
