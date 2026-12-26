@@ -21,3 +21,8 @@ Medium.COT.reflected_load_nonincreasing_all
 Medium.COT.average_drift_pathwise_counterexample
 Medium.COT.closureN_extensive
 Medium.COT.chain_closure_two_steps_closed
+Medium.COT.stochastic_lineage_survival_formula
+Medium.COT.stochastic_lineage_extinction_formula
+Medium.COT.raf_cycle_is_raf
+Medium.COT.raf_not_molecular_closure_one_step
+Medium.COT.lineageDist_mass
