@@ -40,8 +40,9 @@ Components are encoder-extracted generic geometry. The experiment asks whether t
 1. **CC-BASIC:** each component's absolute bounding box, width, height, area, and centroid. This is a shape-summary / geometry-only control and does not preserve exact contours.
 2. **CC-RUNS:** for every component, its absolute origin, dimensions, area, and every exact foreground interval on each local row. This is lossless with respect to the thresholded binary mask.
 3. **CC-CHAIN8:** for every component, its absolute bounding box and area plus Freeman 8-direction contour chain codes for all outer and hole contours. Directions: E=0, SE=1, S=2, SW=3, W=4, NW=5, N=6, NE=7. Contour starts and orientation are canonicalized deterministically.
+4. **CC-TILES:** for every component, emit its complete local threshold-mask crop as rows of `#` (foreground) and `.` (background), with the component's absolute origin and dimensions. Emit every component, including large button-outline components and tiny specks; do not filter or classify. This is a local bitmap tiling of generic connected components, not a text crop.
 
-All three arms are extracted from exactly the same six source rasters. Component ordering and coordinate convention are identical. A legend may describe the generic code, but must not identify text or UI semantics.
+All four arms are extracted from exactly the same six source rasters. Component ordering and coordinate convention are identical. A legend may describe the generic code, but must not identify text or UI semantics.
 
 ## Frozen model output per scene
 
@@ -59,7 +60,7 @@ All three arms are extracted from exactly the same six source rasters. Component
 - Unique-positive sensitivity; correct abstention on zero/multiple classes; false clicks.
 - Coordinate accuracy and click containment, where a click is made.
 - Component count and serialized character count by arm.
-- Reconstruction check: CC-RUNS must exactly reconstruct the thresholded binary mask; CC-CHAIN8 must reproduce each component's contour set. No model-reading score may be replaced by a reconstruction score.
+- Reconstruction check: CC-RUNS and CC-TILES must exactly reconstruct the thresholded binary mask; CC-CHAIN8 must reproduce each component's contour set. No model-reading score may be replaced by a reconstruction score.
 
 ## Validity limits
 
@@ -71,3 +72,7 @@ All three arms are extracted from exactly the same six source rasters. Component
 ## Selection audit correction before scoring
 
 A first tentative six-ID draw was discarded before any component representation was shown to the model because the analysis trace exposed the hidden class membership alongside those tentative IDs. Those six scenes are excluded from this test. The final IDs above were drawn with seed 370129 from the remaining scenes, balanced internally by class; only their IDs and subset hashes are recorded here. No labels or mode assignments for this final subset have been disclosed to the model. This correction was made before predictions and does not change the full batch or its hashes.
+
+## Pre-scoring extension
+
+Before any prediction was frozen or the hidden key revealed, a fourth serialization arm (CC-TILES) was added. The initial geometric records showed that the core question may be whether the receiver can interpret interval/chain notation, rather than whether generic component isolation helps. CC-TILES emits every thresholded component crop as a tiny binary grid, preserving the same components and coordinates without adding text detection or semantic filtering. This changes neither the source batch, subset, extraction threshold, nor hidden key. All four arms remain paired and will be frozen together.
