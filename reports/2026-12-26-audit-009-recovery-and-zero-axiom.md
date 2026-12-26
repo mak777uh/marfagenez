@@ -56,3 +56,8 @@ The script was executed on a fresh `C:\MarfagenezData\recovery-drills\20261226-s
 - independent semantic review of formalization and owner sign-off;
 - waiver/pin stale refresh, provider snapshot binding and other P1 items listed in `reports/2026-12-26-audit-009-p0-hardening-progress.md`;
 - independent review and owner sign-off; main-DB scientific canary rows are still empty.
+
+## CI confirmation
+
+- GitHub Actions run **51934059005** on commit `4c8a568443a3cafa3961bbeb1be3637fd7c92d50`: **success** (Windows contract, Lean proof export/replay all green).
+
