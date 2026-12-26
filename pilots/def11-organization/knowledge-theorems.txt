@@ -17,3 +17,7 @@ Medium.COT.damage_load_nonincreasing_all
 Medium.COT.error_load_nonincreasing_all
 Medium.COT.damage_repair_deficit_crosses_limit
 Medium.COT.error_correction_deficit_crosses_limit
+Medium.COT.reflected_load_nonincreasing_all
+Medium.COT.average_drift_pathwise_counterexample
+Medium.COT.closureN_extensive
+Medium.COT.chain_closure_two_steps_closed
