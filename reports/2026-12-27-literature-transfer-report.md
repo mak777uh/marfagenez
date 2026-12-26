@@ -46,7 +46,7 @@ Existing verified PMC1289388 support: replacement rate `w_i(1−μ_i)` controls 
 
 - **New verified knowledge:** RAF/catalytic-closure source, Lindley/reflected-load source, two verified stances; cross-domain transfer map with explicit non-equivalence.
 - **New candidate mathematics:** stochastic Lindley drift hypothesis `E[inflow] < repair` with equality/null-recurrence boundary; future closure fixed-point operator and random catalytic network emergence direction.
-- **Not done / not claimed:** no new Lean theorem for Lindley drift or RAF equivalence; no stochastic simulation counted as empirical; no new experiments or lab requests; no MAVI/foreign lane.
+- **Not done / not claimed:** no new Lean theorem for Lindley drift or RAF equivalence; no stochastic simulation counted as empirical; no new experiments or lab requests; no foreign research lane.
 
 ## 5. Verification / backup
 
