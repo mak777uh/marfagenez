@@ -73,3 +73,7 @@ If any condition fails, output REVIEW. A label newly guessed in the second view 
 - Any false click fails the action gate, regardless of aggregate accuracy.
 - Same continuing conversational model context; not independent API/fresh-context/cross-model evaluation.
 - Eighteen scenes provide stronger screening than prior pilots but are not enough to certify rare-event safety.
+
+## Dataset invalidation before scoring
+
+This preregistration's first generated 18-screen batch (seed 410126) was invalidated before any Stage-B predictions were frozen or the hidden key was revealed. During internal inspection, the assistant rendered component masks as contact-sheet images and viewed them using its own visual capability. That violates this programme's required text-only receiver condition. The 18 scenes and their hashes remain archived but are excluded from all text-only scores. The replacement batch uses a new seed and new hidden-key/raster hashes; see `round-041-restart-preregistration.md`. The original preregistration protocol and strict gate remain unchanged.
