@@ -5,7 +5,7 @@ This directory contains the experimental history and current plan for a task-ori
 ## Current programme documents
 
 - [Retrospective audit of Rounds 002–035](RETROSPECTIVE-ROUNDS-002-035.md)
-- [Impact-first continuation plan after Round 039](NEXT-EXPERIMENT-PLAN.md)
+- [Impact-first continuation plan after Round 040](NEXT-EXPERIMENT-PLAN.md)
 - [Round 036 preregistration](round-036-preregistration.md)
 - [Round 036 frozen predictions](round-036-frozen-predictions.md)
 - [Round 036 screening-pilot report](round-036-local-contrast-gradient-edge-screening-pilot.md)
@@ -22,8 +22,13 @@ This directory contains the experimental history and current plan for a task-ori
 - [Round 039 Stage-B predictions and component zoom requests](round-039-stage-b-predictions-and-component-requests.md)
 - [Round 039 frozen final predictions](round-039-frozen-predictions.md)
 - [Round 039 component-ID micro-refinement report](round-039-progressive-component-id-micro-refinement.md)
+- [Round 040 preregistration](round-040-preregistration.md)
+- [Round 040 Stage-A ROI requests](round-040-stage-a-roi-requests.md)
+- [Round 040 frozen Stage-B predictions and CC-RUNS requests](round-040-stage-b-predictions-and-confirmation-requests.md)
+- [Round 040 frozen final predictions](round-040-frozen-predictions.md)
+- [Round 040 cross-view confirmation report](round-040-cross-view-label-confirmation.md)
 
-The original reports below remain the primary records. The retrospective covers Rounds 002–035. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. Round 038 is a six-scene progressive-refinement pilot: 12/12 active-control ROIs, 24/24 active states, 6/6 decisions, zero false clicks; full-ROI zoom doubled payload. Round 039 used model-selected component-ID zoom: 8/9 committed active labels exact, active states 24/24, 5/6 decisions, zero false clicks and one missed unique positive. Total 37,201 characters, 8.4% below the all-component-tile baseline. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
+The original reports below remain the primary records. The retrospective covers Rounds 002–035. Round 036 is a limited screening pilot: six of 36 scenes and four of six arms were model-scored; the full preregistered comparison remains incomplete. Round 037 is a six-scene component-shape pilot with partial label reading, one false click, and no arm-specific comparison because arms were shown sequentially. Round 038 is a six-scene progressive-refinement pilot: 12/12 active-control ROIs, 24/24 active states, 6/6 decisions, zero false clicks; full-ROI zoom doubled payload. Round 039 used model-selected component-ID zoom: 8/9 committed active labels exact, active states 24/24, 5/6 decisions, zero false clicks and one missed unique positive. Total 37,201 characters, 8.4% below all component tiles. Round 040 tested optional row-run confirmation on 12 screens: state 48/48, but label precision fell from 50.0% to 47.4%, false clicks increased from two to four, and zero correct clicks were made. A strict two-view agreement gate is the next test. The retrospective consolidates Rounds 002–035; the continuation plan defines the current queue.
 
 ## History
 
@@ -68,10 +73,11 @@ The original reports below remain the primary records. The retrospective covers 
 | [037 — Connected components and local shape tiles](round-037-connected-components-and-local-shape-tiles.md) | Global generic 8-connected components; bounds, exact row runs, Freeman chains, local binary component tiles | Six-scene composite pilot: 10/14 committed labels exact, 14/24 coverage; state 22/24; 4/6 decisions; one false click and one missed positive. Sequential exposure prevents arm-level attribution. |
 | [038 — Progressive model-selected component refinement](round-038-progressive-component-refinement.md) | Coarse global component inventory → model-selected local ROIs → one 2× refinement | Six-scene pilot: 12/12 active-control ROIs; 24/24 active states; 10/11 committed active labels exact; 6/6 decisions, 0 false clicks. Stage A+B 29,425 chars; full with zoom 67,394, so next test targets individual component IDs. |
 | [039 — Component-ID micro-refinement](round-039-progressive-component-id-micro-refinement.md) | Model-selected exact generic component IDs → component-only 2× zoom | Six-scene pilot: 12/12 active ROIs; states 24/24; active-label predictions 8/9 exact (75% coverage); decisions 5/6; 0 false clicks, 1 missed positive. Total 37,201 chars, 8.4% below all-component tiles. |
+| [040 — Cross-view label confirmation](round-040-cross-view-label-confirmation.md) | CC-TILES first view → optional CC-RUNS second view | 12-scene pilot: state 48/48; label precision fell 50.0%→47.4% while coverage rose 66.7%→79.2%; false clicks 2→4; 0 valid clicks. Optional second encoding increased guesses, not reliability. |
 
 ## Important accounting notes
 
-- There are 39 experiment reports in this directory, covering 38 distinct round numbers because Round 007 has two separate reports. Rounds 036–039 have preregistration and prediction-freeze companion documents.
+- There are 40 experiment reports in this directory, covering 39 distinct round numbers because Round 007 has two separate reports. Rounds 036–040 have preregistration and prediction-freeze companion documents.
 - There is no Round 001 file in the current directory.
 - Reports from different rounds are not all independent replications; some are literature reviews, audits, or corrections.
 - Character counts are not tokenizer-token counts.
