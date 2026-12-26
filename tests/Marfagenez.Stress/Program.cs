@@ -90,7 +90,10 @@ try
     var runnerPlanOut = RunOut("experiment", "plan", "x-runner", "--resource", "stress-cpu", "--engine", "cmd", "--rationale", "runner smoke", "--db", db);
     var runnerPlanId = ExtractJsonString(runnerPlanOut, "id");
     Check("runner rejects invalid env json", Run("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--env-json", "{", "--db", db) == 1);
-    var runnerOut = RunOut("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo runner-ok\"]", "--timeout-seconds", "15", "--engine", "python", "--tool-version", "Python 3.14", "--protocol", "stress-v1", "--env-json", "{\"PYTHONHASHSEED\":\"0\"}", "--seeds-json", "{\"seed\":42}", "--input-hashes-json", "{\"input.txt\":\"abc\"}", "--db", db);
+    var runnerInput = Path.Combine(root, "runner-input.txt");
+    File.WriteAllText(runnerInput, "runner-input\n");
+    var runnerInputSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(runnerInput))).ToLowerInvariant();
+    var runnerOut = RunOut("experiment", "run", runnerPlanId!, "--command", "cmd.exe", "--args-json", "[\"/c\",\"echo runner-ok\"]", "--timeout-seconds", "15", "--engine", "python", "--tool-version", "Python 3.14", "--protocol", "stress-v1", "--env-json", "{\"PYTHONHASHSEED\":\"0\"}", "--seeds-json", "{\"seed\":42}", "--input-hashes-json", "{\"runner-input.txt\":\"" + runnerInputSha + "\"}", "--working-dir", root, "--db", db);
     Check("experiment run real process", Contains(runnerOut, "stdout_sha256") && Contains(runnerOut, "success") && Contains(runnerOut, "\"engine\": \"python\"") && Contains(runnerOut, "Python 3.14"));
     Check("experiment runs engine metadata", Contains(RunOut("experiment", "runs", "--db", db), "\"engine\": \"python\"") && Contains(RunOut("experiment", "runs", "--db", db), "stress-v1"));
     Check("runner validate", Run("experiment", "validate", "--db", db) == 0);

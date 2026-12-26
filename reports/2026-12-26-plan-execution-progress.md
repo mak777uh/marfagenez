@@ -31,3 +31,10 @@ Streaming I/O; LabRunner env/seeds/input/output and reconcile; full-text rights 
 - New `experiment reconcile [--run ID] [--grace-seconds N]` marks dead/old running manifests interrupted and plan failed; validates interrupted status; idempotent.
 - Added Workbench regression tests for unlisted backup CAS exclusion, stale-run reconcile and idempotence. Workbench suite: **250 PASS**.
 
+
+## Round 72-73 additions
+
+- LabRunner rewritten for bounded streaming stdout/stderr to CAS, cleaned environment whitelist + validated env-json strings, reserved MZF_SEEDS_JSON injection, input hash pre/post verification inside working dir, max-output-bytes limit, PID/start-time/command_file recorded in run_manifest, and real process timeout/kill handling.
+- Stress runner fixture updated to provide a real input file hash; stress suite passes real cmd.exe run.
+- Schema v19 was first opened on main DB by verify's brief-drift check (before a fresh pre-v19 backup); existing pre-v19 backup manifest schema was 14; post-migration backup created at C:/MarfagenezData/backups/20261226-after-v19 (schema 19) and SYSTEM-BRIEF regenerated. Main DB V1 counts unchanged; health ok.
+
