@@ -47,7 +47,7 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 
 ## Verification evidence
 
-- Workbench regression suite: **273 PASS**.
+- Workbench regression suite: **275 PASS**.
 - Role scenarios: **60 PASS**; role-matrix smoke: **37 PASS**; task-continuity process smoke: PASS.
 - Fast `run.ps1 verify`: **exit 0** — **275 Workbench + 60 role + 85 stress = 420 PASS**; **238 broker + 15 MCP + 111 ACP assertions PASS**; graph pilot/import/replay, registry and overflow checks PASS.
 - `run.ps1 verify-full`: **exit 0** on the final code state (fast verify + real Lean export + fresh-process artifact replay + all seven Mathlib pilot targets: F-018, F-013, BirthDeath, F-018-refute, F-013-refute, BirthDeath-median, BirthDeath-pstar).
@@ -60,5 +60,12 @@ The approved plan was executed on the Workbench/broker/literature infrastructure
 - Main DB has no V1 scientific rows or artifacts; first pilot intake and all mathematical/scientific claims are intentionally untouched.
 - Independent semantic Lean/formalization audit, literature content audit, and independent Windows security/sandbox audit remain external.
 - Main DB final health: `ok`, schema v19, `event_hash_chain_valid: true`, `open_goals: []`, `missing_artifacts: 0`, backup `C:/MarfagenezData/backups/20261226-after-v19`. The final pushed commit SHA is in the handoff message.
+
+
+
+## Final all-role E2E and self-audit (round 78)
+
+- Added `scripts/smoke-role-e2e.ps1`: real Main, Mathematician, Literature and Lab actors through `--cabinet`, covering real Lean def11 proof verify, formalization self-review denial, axiom witness path, typed proof result + Main acceptance; fixture provider snapshot, rights binding/revocation, recorded semantic line verification, passage/stance review, stale propagation and idempotent refresh; governed LabRunner real cmd.exe with env/seeds/input hash, typed run result and acceptance; context bundles for all four cabinets, health goal-dependency warning/closing, event verify/validate/rebuild. **68 PASS**; temp DB/CAS/workspaces cleaned in finally.
+- Self-audit fixes: ContextBundle section_meta reflects selected/delivered data (omitted limited sections report returned_count=0), goal remap requires explicit --deps, ArtifactPut re-hashes copied temp to reject source mutation during copy, stance review rechecks current rights. Workbench suite **275 PASS**; fast verify **275+60+85=420 PASS**.
 
 

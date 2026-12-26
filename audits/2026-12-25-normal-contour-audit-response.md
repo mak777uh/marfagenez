@@ -480,3 +480,9 @@ ext_event_cursor, honest complete), F-08 (checkpoint только owner/Main и 
 - Финальный `run.ps1 verify-full` — **exit 0**: fast verify + real Lean artifact replay + Mathlib F-018/F-013/BirthDeath/refutes/median/p-star все PASS. Быстрый `verify` exit0: 275 Workbench + 60 role + 85 stress = **420 PASS**; 238 broker + 15 MCP + 111 ACP PASS.
 - Main DB: health ok, schema v19, event chain valid, open_goals [], missing_artifacts 0, backup C:/MarfagenezData/backups/20261226-after-v19. Полный итоговый отчёт: [2026-12-26-infrastructure-completion.md](../reports/2026-12-26-infrastructure-completion.md).
 
+
+## Раунд 78 (self-audit + all-role E2E)
+
+- Новый `scripts/smoke-role-e2e.ps1`: **68 PASS** — Main/Math/Lit/Lab через реальные `--cabinet`, real Lean verify def11, formalization, axiom witness, typed acceptance, provider fixture + bound rights + recorded line verification + passage/stance review + stale refresh, LabRunner real cmd с env/seeds/input hash, context bundles, event verify/validate/rebuild; cleanup в finally.
+- Исправлены находки самоаудита: ContextBundle section_meta для omitted sections (returned_count=0), явный `--deps` у goal remap, повторный hash temp в ArtifactPut, проверка актуальности прав в stance review. Workbench **275 PASS**; fast verify exit0: 275+60+85=**420 PASS**; 238 broker +15 MCP +111 ACP PASS.
+
