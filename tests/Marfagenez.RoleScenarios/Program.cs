@@ -50,6 +50,9 @@ try
     Check("literature cannot write math", Run("math", "add", "definition", "Lit-written definition", "--cabinet", "cab-lit", "--db", db) == 1);
     Check("literature work add", Run("lit", "work", "add", "A persistence paper", "--id", "w-paper", "--year", "2026", "--doi", "10.1234/role", "--db", db) == 0);
     Check("literature stance add", Contains(RunOut("lit", "stance", "add", "w-paper", "claim", "m-claim", "supports", "limits applicability", "--quote", "The paper bounds persistence.", "--locator", "p.1", "--db", db), "ev-"));
+    var litNote = Path.Combine(root, "lit-note.txt");
+    File.WriteAllText(litNote, "Literature result: w-paper supports m-claim under stated applicability limits.\n");
+    var litSha = ExtractJsonString(RunOut("artifact", "put", litNote, "--kind", "lit-note", "--db", db), "sha256");
     Check("literature impact to math", Contains(RunOut("impact", "add", "--from", "cab-lit", "--target", "math", "--summary", "Paper supports m-claim under stated conditions", "--db", db), "cab-lit"));
     Check("literature impact to main", Contains(RunOut("impact", "add", "--from", "cab-lit", "--target", "main", "--summary", "Propose a follow-up check for m-claim", "--db", db), "cab-lit"));
     Check("literature message to main", Run("msg", "send", "cab-main", "Literature review ready", "--from", "cab-lit", "--type", "result", "--key", "lit-result", "--db", db) == 0);
@@ -76,11 +79,11 @@ try
     Check("main impact list sees all targets", Contains(RunOut("impact", "list", "--db", db), "\"target\": \"lab\"") && Contains(RunOut("impact", "list", "--db", db), "\"target\": \"math\"") && Contains(RunOut("impact", "list", "--db", db), "\"target\": \"main\""));
     Check("main sees all role messages", Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Literature review ready") && Contains(RunOut("msg", "inbox", "cab-main", "--db", db), "Lab run finished"));
     Check("main can reorder queue", Run("goal", "reorder", "g-role", "2", "--db", db) == 0);
-    Check("main submits math work", Run("work", "done", "w-math", "--result-ref", "math-result", "--db", db) == 0);
+    Check("main submits math work", Run("work", "done", "w-math", "--result-ref", "artifact:" + mathSha, "--db", db) == 0);
     Check("main accepts math work", Run("work", "accept", "w-math", "--db", db) == 0);
-    Check("main submits literature work", Run("work", "done", "w-lit", "--result-ref", "literature-result", "--db", db) == 0);
+    Check("main submits literature work", Run("work", "done", "w-lit", "--result-ref", "artifact:" + litSha, "--db", db) == 0);
     Check("main accepts literature work", Run("work", "accept", "w-lit", "--db", db) == 0);
-    Check("main submits lab work", Run("work", "done", "w-lab", "--result-ref", "lab-result", "--db", db) == 0);
+    Check("main submits lab work", Run("work", "done", "w-lab", "--result-ref", "run:" + runId, "--db", db) == 0);
     Check("main accepts lab work", Run("work", "accept", "w-lab", "--db", db) == 0);
 
     var reportPath = Path.Combine(root, "role-scenario-report.txt");

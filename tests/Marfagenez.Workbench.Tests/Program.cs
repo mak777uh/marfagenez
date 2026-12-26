@@ -363,11 +363,15 @@ try
     Check("checkpoint rejects foreign cabinet", Run("checkpoint", "add", "--cabinet", "cab-math2", "--work-item", "w-test", "--summary", "foreign checkpoint", "--db", db) == 1);
     Check("event chain", Contains(RunOut("event", "list", "--db", db), "work.claimed"));
     Check("event verify", Run("event", "verify", "--db", db) == 0);
-    Check("work submit", Run("work", "done", "w-test", "--result-ref", "test-result", "--db", db) == 0);
+    Check("work submit", Run("work", "done", "w-test", "--result-ref", "artifact:" + sha, "--db", db) == 0);
     Check("work accept", Run("work", "accept", "w-test", "--db", db) == 0);
     Check("checkpoint rejects finished work", Run("checkpoint", "add", "--cabinet", "cab-math", "--work-item", "w-test", "--summary", "late checkpoint", "--db", db) == 1);
-    Check("work accepted visible", Contains(RunOut("work", "show", "w-test", "--db", db), "\"accepted_at\"") && Contains(RunOut("work", "show", "w-test", "--db", db), "test-result"));
-    Check("context bundle accepted results", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "\"accepted_results\"") && Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "test-result"));
+    Check("work accepted visible", Contains(RunOut("work", "show", "w-test", "--db", db), "\"accepted_at\"") && Contains(RunOut("work", "show", "w-test", "--db", db), "artifact:" + sha));
+    Check("context bundle accepted results", Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "\"accepted_results\"") && Contains(RunOut("context-bundle", "--cabinet", "cab-math", "--token-budget", "100000", "--db", db), "artifact:" + sha));
+    Check("work add untyped ref", Run("work", "add", "Untyped result ref", "--role", "mathematician", "--goal", "g-child", "--id", "w-badref", "--db", db) == 0 && Run("work", "claim", "w-badref", "--cabinet", "cab-math", "--db", db) == 0 && Run("work", "done", "w-badref", "--cabinet", "cab-math", "--result-ref", "test-result", "--db", db) == 0);
+    Check("work accept rejects untyped result_ref", Run("work", "accept", "w-badref", "--db", db) == 1);
+    Check("work add missing artifact ref", Run("work", "add", "Missing artifact ref", "--role", "mathematician", "--goal", "g-child", "--id", "w-missingref", "--db", db) == 0 && Run("work", "claim", "w-missingref", "--cabinet", "cab-math", "--db", db) == 0 && Run("work", "done", "w-missingref", "--cabinet", "cab-math", "--result-ref", "artifact:" + new string('a', 64), "--db", db) == 0);
+    Check("work accept rejects missing typed result", Run("work", "accept", "w-missingref", "--db", db) == 1);
     Check("adapter add", Contains(RunOut("adapter", "add", "Universal Harness A", "--id", "hp-a", "--transports", "mcp,cli", "--db", db), "hp-a"));
     Check("adapter list", Contains(RunOut("adapter", "list", "--db", db), "Universal Harness A"));
     Check("math add definition", Contains(RunOut("math", "add", "definition", "A cell is a bounded organization.", "--id", "m-def", "--db", db), "m-def"));

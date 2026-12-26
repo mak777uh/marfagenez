@@ -40,10 +40,16 @@ try {
     $reclaimed = Invoke-Cli work claim w-cont --cabinet cab-math --lease-seconds 60 --db $db
     if ($reclaimed -notmatch '"attempt_no": 2') { throw 'recovery claim did not start attempt 2' }
     $null = Invoke-Cli checkpoint add --cabinet cab-math --work-item w-cont --summary 'Step two resumed from checkpoint' --cursor 'step-2' --db $db
-    $null = Invoke-Cli work done w-cont --cabinet cab-math --result-ref 'continuity-artifact' --db $db
+    $artifactFile = Join-Path $root 'continuity-artifact.txt'
+    Set-Content -LiteralPath $artifactFile -Value 'continuity artifact from attempt two' -Encoding UTF8
+    $artifact = Invoke-Cli artifact put $artifactFile --kind continuity --db $db
+    $artifactId = [regex]::Match($artifact, '"sha256"\s*:\s*"([0-9a-f]{64})"').Groups[1].Value
+    if ($artifactId.Length -ne 64) { throw 'artifact put did not return a SHA-256' }
+    $resultRef = 'artifact:' + $artifactId
+    $null = Invoke-Cli work done w-cont --cabinet cab-math --result-ref $resultRef --db $db
     $null = Invoke-Cli work accept w-cont --db $db
     $shown = Invoke-Cli work show w-cont --db $db
-    if ($shown -notmatch 'continuity-artifact' -or $shown -notmatch 'accepted_at') { throw 'accepted result not durable' }
+    if ($shown -notmatch [regex]::Escape($resultRef) -or $shown -notmatch 'accepted_at') { throw 'accepted result not durable' }
     Write-Host 'PASS: lease expiry -> stale -> requeue -> second attempt -> submitted/accepted artifact'
     Write-Host 'SCOPE: Workbench task state across separate processes; Broker/native DeepSeek Harness/ACP end-to-end is covered by broker/gateway suites, not by this smoke.'
 }

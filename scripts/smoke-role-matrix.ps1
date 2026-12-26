@@ -48,12 +48,12 @@ try {
     Ok 'math v0 claim' 'cab-math' @('math','add','claim','Role matrix synthetic claim','--id','m-matrix')
     Ok 'math assertion' 'cab-math' @('math','assertion','add','a-matrix','--kind','theorem','--statement','A synthetic theorem for role matrix testing')
     Ok 'math revision' 'cab-math' @('math','assertion','revise','a-matrix','--statement','A synthetic theorem for role matrix testing, revised')
-    Ok 'math submit' 'cab-math' @('work','done','w-matrix-math','--result-ref','a-matrix')
+    Ok 'math submit' 'cab-math' @('work','done','w-matrix-math','--result-ref','assertion:a-matrix')
 
     Ok 'literature claim' 'cab-lit' @('work','claim','w-matrix-lit','--lease-seconds','300')
     Ok 'literature work' 'cab-lit' @('lit','work','add','Matrix literature work','--id','w-matrix-paper','--year','2026','--doi','10.1000/role-matrix')
     Ok 'literature stance' 'cab-lit' @('lit','stance','add','w-matrix-paper','claim','m-matrix','supports','role-matrix test','--quote','A synthetic quote','--locator','p.1')
-    Ok 'literature submit' 'cab-lit' @('work','done','w-matrix-lit','--result-ref','w-matrix-paper')
+    Ok 'literature submit' 'cab-lit' @('work','done','w-matrix-lit','--result-ref','lit_work:w-matrix-paper')
 
     Ok 'lab claim' 'cab-lab' @('work','claim','w-matrix-lab','--lease-seconds','300')
     Ok 'lab resource' 'cab-lab' @('resource','add','cpu-matrix','--kind','cpu','--model','Matrix CPU')
@@ -71,7 +71,7 @@ try {
     if (-not $runId) { throw 'run id missing' }
     Ok 'lab finish' 'cab-lab' @('experiment','finish',$runId,'--status','success','--outputs','{"synthetic":true}')
     Denied 'lab finish twice rejected' 'cab-lab' @('experiment','finish',$runId,'--status','success')
-    Ok 'lab submit' 'cab-lab' @('work','done','w-matrix-lab','--result-ref',$runId)
+    Ok 'lab submit' 'cab-lab' @('work','done','w-matrix-lab','--result-ref',('run:' + $runId))
 
     Ok 'main accepts math work' 'cab-main' @('work','accept','w-matrix-math','--rationale','role matrix')
     Ok 'main accepts lit work' 'cab-main' @('work','accept','w-matrix-lit','--rationale','role matrix')

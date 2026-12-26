@@ -1082,6 +1082,7 @@ public static partial class WorkbenchCli
         if (!string.Equals(work[0] as string, "submitted", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("only a submitted work item can be accepted");
         if (string.IsNullOrWhiteSpace(work[1] as string)) throw new InvalidOperationException("work item has no result_ref");
+        var resolvedResult = ResolveWorkResultRef(connection, Convert.ToString(work[1])!);
         using var transaction = BeginWrite(connection);
         using (var cmd = connection.CreateCommand())
         {
@@ -1091,9 +1092,9 @@ public static partial class WorkbenchCli
             cmd.Parameters.AddWithValue("@id", args[0]);
             if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("work item is no longer submitted");
         }
-        LogEvent(connection, "work.accepted", JsonSerializer.Serialize(new { id = args[0], result_ref = work[1], rationale = options.GetValueOrDefault("rationale") }), transaction);
+        LogEvent(connection, "work.accepted", JsonSerializer.Serialize(new { id = args[0], result_ref = work[1], result_kind = resolvedResult.Kind, result_id = resolvedResult.Id, rationale = options.GetValueOrDefault("rationale") }), transaction);
         transaction.Commit();
-        WriteJson(new { ok = true, id = args[0], status = "done", accepted = true });
+        WriteJson(new { ok = true, id = args[0], status = "done", accepted = true, result_ref = work[1], result_kind = resolvedResult.Kind, result_id = resolvedResult.Id });
         return 0;
     }
 
