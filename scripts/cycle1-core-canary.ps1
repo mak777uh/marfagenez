@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ReportPath,
     [string]$MainDb = 'C:\MarfagenezData\workbench.db',
     [string]$Exe = '',
+    [switch]$ApplyToMain,
     [switch]$Cleanup
 )
 Set-StrictMode -Version Latest
@@ -49,10 +50,17 @@ try {
     $inputManifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $inputPath -Encoding UTF8
     $hInput = ShaFile $inputPath
     $mainBefore = if (Test-Path -LiteralPath $MainDb) { (Invoke-Mzf @('graph', 'digest', '--db', $MainDb)) | ConvertFrom-Json } else { $null }
-    Invoke-Mzf @('restore', $BackupDir, '--to', $work, '--db', $backupDb) | Out-Null
-    $Db = Join-Path $work 'workbench.db'
-    $initial = (Invoke-Mzf @('graph', 'digest', '--db', $Db)) | ConvertFrom-Json
-    if ([int]$initial.counts.math_assertion_v1 -ne 0) { throw 'staging base has pre-existing scientific assertions; choose clean main backup' }
+    if ($ApplyToMain) {
+        if (-not (Test-Path -LiteralPath $MainDb -PathType Leaf)) { throw "main DB not found: $MainDb" }
+        $Db = [IO.Path]::GetFullPath($MainDb)
+        $initial = (Invoke-Mzf @('graph', 'digest', '--db', $Db)) | ConvertFrom-Json
+        if ([int]$initial.counts.math_assertion_v1 -ne 0) { throw 'main base already has scientific assertions; narrow Cycle-1 main canary requires empty V1 base' }
+    } else {
+        Invoke-Mzf @('restore', $BackupDir, '--to', $work, '--db', $backupDb) | Out-Null
+        $Db = Join-Path $work 'workbench.db'
+        $initial = (Invoke-Mzf @('graph', 'digest', '--db', $Db)) | ConvertFrom-Json
+        if ([int]$initial.counts.math_assertion_v1 -ne 0) { throw 'staging base has pre-existing scientific assertions; choose clean main backup' }
+    }
     $main = 'cab-main'; $math = 'cab-math'; $lit = 'cab-lit'
     $decisionOut = (Actor $main @('decision', 'add', 'Main source/core selection: DEF-11 organization predicate anchored in L-042 arXiv abstract', '--context', 'Main autonomous canary decision bound to H_input', '--rationale', 'L1 heart is minimal self-maintaining organization; L-042 is primary COT source; only public abstract/metadata short quote stored, no full text', '--links', ("H_input=$hInput,g-sci-canary-cycle-1,decision:main-source-selection"))) | ConvertFrom-Json
     $sourceDecisionId = $decisionOut.id
@@ -100,12 +108,19 @@ try {
     if ($wrong.code -eq 0 -or $sys.code -eq 0) { throw 'wrong role/system unexpectedly succeeded' }; $neg['wrong_role_system_fail'] = $true
     $selfReview = Invoke-Raw @('math', 'formalization', 'review', $ids.formalization, '--status', 'approved', '--rationale', 'self review negative', '--cabinet', $math, '--db', $Db)
     if ($selfReview.code -eq 0) { throw 'self review negative unexpectedly succeeded' }; $neg['self_review_fails'] = $true
-    Invoke-Mzf @('sci', 'rights', 'revoke', 'rights-L-042-abstract', '--rationale', 'core canary negative rights branch', '--cabinet', $main, '--db', $Db) | Out-Null
-    $staleAxes = (Actor $main @('math', 'v1', 'show', $ids.theorem)) | ConvertFrom-Json
-    if ($staleAxes.assertion_axes.literature_axis -ne 'stale' -or @($staleAxes.assertion_axes.stale_flags) -notcontains 'literature_or_rights_stale') { throw 'rights revoke did not stale literature axis' }
-    $neg['rights_revoke_stale'] = $true
-    $casSrc = Join-Path $work 'cas'; Copy-Item -LiteralPath $casSrc -Destination (Join-Path $evidence 'cas') -Recurse -Force
-    Copy-Item -LiteralPath $Db -Destination (Join-Path $evidence 'staging.db') -Force
+    $casSrc = if ($ApplyToMain) { Join-Path (Split-Path -Parent $Db) 'cas' } else { Join-Path $work 'cas' }
+    if ($ApplyToMain) {
+        $staleAxes = $axes
+        $neg['rights_revoke_skipped_in_main'] = $true
+    } else {
+        Invoke-Mzf @('sci', 'rights', 'revoke', 'rights-L-042-abstract', '--rationale', 'core canary negative rights branch', '--cabinet', $main, '--db', $Db) | Out-Null
+        $staleAxes = (Actor $main @('math', 'v1', 'show', $ids.theorem)) | ConvertFrom-Json
+        if ($staleAxes.assertion_axes.literature_axis -ne 'stale' -or @($staleAxes.assertion_axes.stale_flags) -notcontains 'literature_or_rights_stale') { throw 'rights revoke did not stale literature axis' }
+        $neg['rights_revoke_stale'] = $true
+    }
+    Copy-Item -LiteralPath $casSrc -Destination (Join-Path $evidence 'cas') -Recurse -Force
+    $dbCopyName = if ($ApplyToMain) { 'main-canary.db' } else { 'staging.db' }
+    Copy-Item -LiteralPath $Db -Destination (Join-Path $evidence $dbCopyName) -Force
     (Actor $main @('math', 'v1', 'show', $ids.theorem)) | Set-Content -LiteralPath (Join-Path $evidence 'theorem-axes.json') -Encoding UTF8
     (Actor $main @('health')) | Set-Content -LiteralPath (Join-Path $evidence 'health.json') -Encoding UTF8
     (Invoke-Mzf @('graph', 'digest', '--db', $Db)) | Set-Content -LiteralPath (Join-Path $evidence 'staging-digest.json') -Encoding UTF8
@@ -121,16 +136,24 @@ try {
     $dRest = (Invoke-Mzf @('graph', 'digest', '--db', $restoredDb)) | ConvertFrom-Json
     $dReb = (Invoke-Mzf @('graph', 'digest', '--db', $rebuilt)) | ConvertFrom-Json
     if (-not $rebuildOut.ok -or -not $rebuildOut.integrity_ok -or $rebuildOut.object_link_mismatch -or $dSrc.digest -ne $dRest.digest -or $dSrc.digest -ne $dReb.digest -or $rebuildOut.source_digest -ne $rebuildOut.target_digest) { throw 'core staging recovery digest parity failed' }
-    $mainAfter = if ($null -ne $mainBefore) { (Invoke-Mzf @('graph', 'digest', '--db', $MainDb)) | ConvertFrom-Json } else { $null }
-    if ($null -ne $mainBefore -and $mainBefore.digest -ne $mainAfter.digest) { throw 'main V1 scientific digest changed during core staging' }
     $files = Get-ChildItem -LiteralPath $evidence -Recurse -File | Where-Object { $_.Name -ne 'evidence-manifest.json' }
     $hashes = @{}; foreach ($f in $files) { $rel = $f.FullName.Substring($evidence.Length + 1).Replace('\', '/'); $hashes[$rel] = ShaFile $f.FullName }
     $evManifest = [ordered]@{ schema_version = 20; h_input = $hInput; toolchain = '4.35.0'; head_commit = $head; exe_sha256 = $exeSha; files = $hashes; created_at_utc = (Get-Date).ToUniversalTime().ToString('o') }
     $evPath = Join-Path $evidence 'evidence-manifest.json'; $evManifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $evPath -Encoding UTF8; $hEvidence = ShaFile $evPath
-    $summary = [ordered]@{ ok = $true; mode = 'official-core-staging'; h_input = $hInput; h_evidence = $hEvidence; source_decision_id = $sourceDecisionId; source_selection = 'DEF-11 organization predicate + L-042 arXiv abstract metadata'; evidence_dir = $evidence; main_digest_before = if ($null -ne $mainBefore) { $mainBefore.digest } else { $null }; main_digest_after = if ($null -ne $mainAfter) { $mainAfter.digest } else { $null }; main_v1_scientific_digest_unchanged = ($null -eq $mainBefore -or $mainBefore.digest -eq $mainAfter.digest); cleaned_up = $false; head_commit = $head; exe_sha256 = $exeSha; schema_version = 20; toolchain = '4.35.0'; backup_dir = $BackupDir; backup_created_at = $bm.created_at; ids = $ids; proof_artifact_sha256 = $verify.artifact_sha256; def11_source_sha256 = $def11SourceSha; def11_manifest_sha256 = $def11ManifestSha; axioms = @($verify.axioms); passage_verification_id = $verificationId; source_file = $sourceFile; source_sha256 = $sourceSha; source_quote = $quote; source_locator = 'line 9'; source_independence = 'independent (public arXiv abstract metadata)'; axes_before_revoke = $axes.assertion_axes; axes_after_revoke = $staleAxes.assertion_axes; recovery_drill = [ordered]@{ ok = $true; events = $rebuildOut.events; source_digest = $dSrc.digest; restored_digest = $dRest.digest; rebuilt_digest = $dReb.digest; event_rebuild_source_digest = $rebuildOut.source_digest; event_rebuild_target_digest = $rebuildOut.target_digest; integrity_ok = $rebuildOut.integrity_ok; object_link_mismatch = $rebuildOut.object_link_mismatch }; negative_checks = $neg; checked_at_utc = (Get-Date).ToUniversalTime().ToString('o') }
+    $launchDecisionId = ''
+    if ($ApplyToMain) {
+        $launchOut = (Actor $main @('decision', 'add', 'Main launch approval: narrow Cycle-1 DEF-11/L-042 core canary', '--context', 'Main autonomous launch decision bound to frozen H_input/H_evidence; periodic external audits remain non-blocking feedback', '--rationale', 'Official staging and recovery passed; production-core evidence retained; literature honest unknown; explicit Main authority; backup and quarantine plan in place', '--links', ("H_input=$hInput,H_evidence=$hEvidence,g-sci-canary-cycle-1,decision:main-launch-approval,evidence:reports/evidence/cycle1-core-main-launch-20261226"))) | ConvertFrom-Json
+        $launchDecisionId = $launchOut.id
+        $decisions = (Invoke-Mzf @('decision', 'list', '--db', $Db)) | ConvertFrom-Json
+        $launchRow = @($decisions | Where-Object { $_.id -eq $launchDecisionId }) | Select-Object -First 1
+        if ($null -eq $launchRow -or [string]$launchRow.links -notmatch [regex]::Escape("H_evidence=$hEvidence") -or [string]$launchRow.links -notmatch [regex]::Escape("H_input=$hInput")) { throw 'main launch approval decision is not bound to H_input/H_evidence' }
+    }
+    $mainAfter = if ($null -ne $mainBefore) { (Invoke-Mzf @('graph', 'digest', '--db', $MainDb)) | ConvertFrom-Json } else { $null }
+    if (-not $ApplyToMain -and $null -ne $mainBefore -and $mainBefore.digest -ne $mainAfter.digest) { throw 'main V1 scientific digest changed during core staging' }
+    $summary = [ordered]@{ ok = $true; mode = $(if ($ApplyToMain) { 'official-core-main-launch' } else { 'official-core-staging' }); h_input = $hInput; h_evidence = $hEvidence; source_decision_id = $sourceDecisionId; launch_approval_decision_id = $launchDecisionId; source_selection = 'DEF-11 organization predicate + L-042 arXiv abstract metadata'; evidence_dir = $evidence; main_digest_before = if ($null -ne $mainBefore) { $mainBefore.digest } else { $null }; main_digest_after = if ($null -ne $mainAfter) { $mainAfter.digest } else { $null }; main_v1_scientific_digest_unchanged = ($null -eq $mainBefore -or $mainBefore.digest -eq $mainAfter.digest); main_apply = [bool]$ApplyToMain; cleaned_up = $false; head_commit = $head; exe_sha256 = $exeSha; schema_version = 20; toolchain = '4.35.0'; backup_dir = $BackupDir; backup_created_at = $bm.created_at; ids = $ids; proof_artifact_sha256 = $verify.artifact_sha256; def11_source_sha256 = $def11SourceSha; def11_manifest_sha256 = $def11ManifestSha; axioms = @($verify.axioms); passage_verification_id = $verificationId; source_file = $sourceFile; source_sha256 = $sourceSha; source_quote = $quote; source_locator = 'line 9'; source_independence = 'independent (public arXiv abstract metadata)'; axes_before_revoke = $axes.assertion_axes; axes_after_revoke = $staleAxes.assertion_axes; recovery_drill = [ordered]@{ ok = $true; events = $rebuildOut.events; source_digest = $dSrc.digest; restored_digest = $dRest.digest; rebuilt_digest = $dReb.digest; event_rebuild_source_digest = $rebuildOut.source_digest; event_rebuild_target_digest = $rebuildOut.target_digest; integrity_ok = $rebuildOut.integrity_ok; object_link_mismatch = $rebuildOut.object_link_mismatch }; negative_checks = $neg; checked_at_utc = (Get-Date).ToUniversalTime().ToString('o') }
     if ($Cleanup) { if (-not $work.StartsWith('C:\MarfagenezData\cycle1-rehearsal-', [StringComparison]::OrdinalIgnoreCase)) { throw "Cleanup restricted to C:\MarfagenezData\cycle1-rehearsal-* staging dirs: $work" }; Remove-Item -LiteralPath $work -Recurse -Force; $summary.cleaned_up = -not (Test-Path -LiteralPath $work); if (-not $summary.cleaned_up) { throw 'cleanup failed' } }
     $summary | ConvertTo-Json -Depth 14 | Set-Content -LiteralPath $reportFull -Encoding UTF8
-    Write-Output "[PASS] Core-1 staging canary: H_input=$hInput H_evidence=$hEvidence proof=$($verify.artifact_sha256) verification=$verificationId cleaned_up=$($summary.cleaned_up)"
+    Write-Output "[PASS] Core-1 canary ($($summary.mode)): H_input=$hInput H_evidence=$hEvidence launchDecision=$launchDecisionId proof=$($verify.artifact_sha256) verification=$verificationId cleaned_up=$($summary.cleaned_up)"
     exit 0
 }
 finally { }
